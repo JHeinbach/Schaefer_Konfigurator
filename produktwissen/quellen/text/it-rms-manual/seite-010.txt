@@ -1,0 +1,58 @@
+ Benutzerhandbuch
+
+ Auslieferungszustand / Delivery condition
+ DHCP:                                      Ausgeschaltet / off
+ Hostname:                                  Schäfer RMS
+ IP-Adresse / IP address                    192.168.0.193
+ Netzmaske / Netmask:                       255.255.255.0
+ Broadcast:                                 192.168.0.1
+ Gateway:                                   192.168.0.255
+ Primärer DNS / Primary DNS:                192.168.0.1
+ Benutzer / User:                           guest
+ Passwort / Password:                       guest
+
+
+
+1.4. Sensoren, CAN Erweiterungen und Zubehör
+Die folgenden Sensoren und Erweiterungen sind für das Gerät verfügbar.
+
+
+                 Sensor                                    Beschreibung                        Artikelnummer
+
+
+
+
+                                                      iQdata RMS temp probe                        7808200
+
+
+
+
+                                                    iQdata RMS humidity probe                      7808210
+
+
+
+
+                                                      iQdata RMS door probe                        7808220
+
+
+
+
+                                                      iQdata RMS leak probe                        7808230
+
+
+
+
+                                                                                                   7808240
+
+
+
+
+                                                   iQdata RMS leak cable probe
+
+
+
+
+      Seite 10 von 86     SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                          Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                          Stand: 16.08.2019 (technische Änderungen vorbehalten)
+

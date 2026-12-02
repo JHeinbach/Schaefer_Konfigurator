@@ -1,0 +1,48 @@
+                                                                                       Installation Scenario
+
+
+                                           Gateway Module
+                                    Power Distribution Unit – xFlex PDU
+xFlex Rack PDU
+ Insight Platform
+
+                                             Gateway Module
+                                             (Connected to IP)
+
+
+
+
+                                                                                                       Insight Platform
+                                      No                         Yes                                   Virtual Machine
+                                                   DHCP
+                                                   used?
+
+
+
+
+       No                         Yes                                        No                                        Yes
+                  More than 1                                                                IP-address
+                Gateway Module?                                                                known?
+
+
+
+
+Static fallback IP            USB configuration                  Use NFC scan via
+ 169.254.1.10                  “follow the steps                 PDU Display-app
+                              and download file”                 (identification tab)
+
+
+
+
+                                            Add connection in
+                                             Insight Platform
+                                              via Settings =>
+                                           Connections => Add
+                                                connection
+
+
+
+
+                                                                 xFlex PDU Video   PDU Display App   PDU Display App   Manuals & Software
+                                                                                       Apple            Android
+

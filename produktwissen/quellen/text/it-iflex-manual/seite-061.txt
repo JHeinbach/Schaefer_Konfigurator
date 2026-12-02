@@ -1,0 +1,66 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems iFlex PDU
+
+
+                                                               Aktuelle IPv6-Adressen von PDUs.
+
+
+
+
+         SSL-Zertifikate konfigurieren
+
+Zur Erhöhung der Sicherheit kann die Kommunikation mit SSL-Zertifikaten verschlüsselt werden.
+
+Schlüsselgenerierung
+
+Zertifikate mit öffentlichem und privatem Schlüssel können über die Weboberfläche hochgeladen werden. Die
+Zertifikate werden für die Authentifizierungsphase des Handshakes verwendet. Diese Zertifikate können in drei
+Schritten erstellt werden:
+
+    1. Erzeugen eines privaten Schlüssels
+    2. Erzeugen eines CSR (Certificate Signing Request - Zertifikatsanforderung) mit dem privaten Schlüssel.
+    3. Erstellen eines selbstsignierten Zertifikats mit dem CSR.
+
+
+Die folgenden privaten Schlüssel werden unterstützt:
+
+    1. RSA (1024 Bit)
+    2. Elliptische Kurve (secp256r1/ prime256v1 und secp384r1)
+
+Unterstützte TLS Cipher Suites:
+
+Die TLS Cipher Suites werden im folgenden Format aufgelistet (Beispiel):
+
+
+
+TLS_DHE_RSA_WITH_AES_256_GCM_SHA384
+
+    1.   TLS-Präfix
+    2.   Schlüsselaustauschalgorithmus (DHE) (ausgenommen statische Schlüssel)
+    3.   Authentifizierungsalgorithmus (RSA)
+    4.   Verschlüsselungsalgorithmus (AES)
+    5.   Verschlüsselungsstärke (256)
+    6.   Verschlüsselungsmodus (GCM)
+    7.   MAC (SHA284)
+
+
+Das hochgeladene Zertifikat wird für den "Authentication algorithm" (Authentifizierungsalgorithmus) (RSA oder
+elliptische Kurve) verwendet. Andere Optionen (Schlüsselaustausch, Verschlüsselung usw.) werden aus der Liste
+der vom Client unterstützten Optionen in "Client Hello" ausgewählt. Die folgenden Cipher Suites werden
+unterstützt:
+
+Statischer Schlüssel mit RSA:
+
+    ●    MBEDTLS_TLS_RSA_WITH_AES_128_GCM_SHA256
+    ●    MBEDTLS_TLS_RSA_WITH_AES_128_CBC_SHA256
+    ●    MBEDTLS_TLS_RSA_WITH_AES_256_CBC_SHA256
+    ●    MBEDTLS_TLS_RSA_MIT_AES_128_CBC_SHA
+    ●    MBEDTLS_TLS_RSA_MIT_AES_256_CBC_SHA
+
+
+
+
+61 von 70                               SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                                          +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+                                                                   Stand: 12.06.2024 (technische Änderungen vorbehalten)
+

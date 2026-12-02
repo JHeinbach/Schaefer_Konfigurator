@@ -1,0 +1,47 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems Edge Rack / Row
+        Gefährdungen beim Betrieb
+    •   Das Gerät in einer sauberen Umgebung betreiben, die frei von Feuchtigkeit, entflammbaren
+        Flüssigkeiten, Gasen und ätzenden Substanzen ist.
+    •   Während des Betriebes oder im Fehlerfall können einzelne Teile des Produkts heiß werden.
+        Vor dem Beginn jeglicher Arbeiten am Produkt heiße Teile abkühlen lassen.
+    •   Angaben auf dem Typenschild der Rack PDU beachten. Keine Verbraucher an das Produkt
+        anschließen, die zu einer Überlastung der Stromversorgung führen könnten. Vor der Installation
+        die vorhandenen Kapazitäten prüfen, um Gefährdungen der Betriebssicherheit
+        (Ausfallsicherheit) zu vermeiden.
+    •   Die maximale Last darf die in diesem Handbuch angegebenen Werte nicht überschreiten.
+    •   Das Produkt verfügt funktionsbedingt über Kanten für die Installation weiterer
+        Netzwerkkomponenten. Es besteht Schnittgefahr. Geeignete persönliche Schutzausrüstung
+        tragen.
+    •   Elektrische Installationen vermeiden, die die Störfestigkeit des Produkts und einzelner
+        Komponenten beeinträchtigen.
+    •   Bei Kontakt mit sich drehenden Teilen (z. B. Ventilatoren) besteht Verletzungsgefahr.
+             o Sich drehende Teile ausschließlich mit intakten Schutzvorrichtungen / Abdeckungen
+                  betreiben.
+             o Sicherstellen, dass sich keine Fremdkörper in den Schutzvorrichtungen befinden.
+             o Persönliche Schutzausrüstung tragen.
+             o Haare zusammenbinden.
+             o Keine losen Kleidungsstücke oder Schmuck im Gefahrenbereich tragen.
+    •   Bei Ausfall der Kühlanlage sind die Türen der Racks zu öffnen, um einen Wärmestau im
+        Inneren der Racks zu vermeiden. Die Wärme wird in diesem Fall als thermische Last an den
+        Aufstellungsraum abgegeben.
+    •   Je nach Betriebsbedingung kann am Produkt bei geschlossener Tür ein Betriebsgeräusch von
+        bis zu 82 dB(A) entstehen. Es besteht die Gefahr der Lärmschwerhörigkeit. Geeigneten
+        Gehörschutz tragen.
+    •   Bei Arbeiten im Bereich des Produkts geeignete persönliche Schutzausrüstung tragen und
+        entsprechende Schutzmaßnahmen ergreifen.
+    •   Niemals die Lüftungslöcher oder andere Öffnungen blockieren und keine Gegenstände in die
+        Ventilatoren hineinstecken.
+    •   Um die Standsicherheit des Produkts sicherzustellen, bei der Installation von
+        Netzwerkkomponenten im Produkt die Einzelgewichte der Komponenten beachten und diese
+        von unten beginnend im Produkt installieren. Dabei sind Komponenten mit hohem Eigengewicht
+        in den unteren und Komponenten mit geringem Eigengewicht in den oberen Positionen zu
+        installieren.
+
+
+
+
+                           SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                             +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+10 von 38                                             Stand: 21.12.2023 (technische Änderungen vorbehalten)
+

@@ -1,0 +1,64 @@
+1.3 iQdata Power
+
+
+
+
+Typ MIS                                   Monitoring Inlet Switched
+
+
+                Erfassen aller Messwerte wie Strom,                 Erfassen zusätzlicher Messwerte zu           Sicheres Erkennen aller Fehlerströme in
+                Spannung, Frequenz, Wirkleistung,                   Temperatur und/oder Luftfeuchte in           einem Rechenzentrum mit einem RCM-
+                Wirkarbeit, Scheinleistung, Power-                  einem Rack durch bis zu 2 optional           Modul des Types B bei allen PDU-Varian-
+                faktor pro Eingangsphase                            anschließbare Sensoren pro PDU               ten des Types (RCM)
+
+                Schnelle Anbindung über die                         Intelligente Schaltfunktionen z. B.
+                integrierte 10/100 MBit-Ethernet-                   zum Abschalten nicht genutzer Ports.
+                Schnittstelle                                       Identifizieren der Ports über LED
+
+
+
+
+ Master PDU                                   Eingang           Eingangs-Stecker       Länge (mm)          LS   C13           C19          Bestell-Nr.
+ iQdata Power MIS1-16/24-3 (M)               230 V / 16 A    IEC 60309 16A 1P+N+PE         1.532                24             3           7804002
+ iQdata Power MIS1-16/24-3 (M)(RCM)          230 V / 16 A    IEC 60309 16A 1P+N+PE         1.532                24             3           7804012
+ iQdata Power MIS3-16/36-0 (M)               400 V / 16 A    IEC 60309 16A 3P+N+PE       1.817,5                36                         7804022
+ iQdata Power MIS3-16/36-0 (M)(RCM)          400 V / 16 A    IEC 60309 16A 3P+N+PE       1.817,5                36                         7804032
+ iQdata Power MIS3-16/24-3 (M)               400 V / 16 A    IEC 60309 16A 3P+N+PE         1.762                24             3           7804042
+ iQdata Power MIS3-16/24-3 (M)(RCM)          400 V / 16 A    IEC 60309 16A 3P+N+PE         1.762                24             3           7804052
+ iQdata Power MIS3-16/42-0 (M)*              400 V / 16 A    IEC 60309 16A 3P+N+PE         1.945                42                         7804062
+ iQdata Power MIS3-16/42-0 (M)(RCM)*         400 V / 16 A    IEC 60309 16A 3P+N+PE         1.945                42                         7804072
+ iQdata Power MIS1-32/24-6 (M)               230 V / 32 A    IEC 60309 32A 1P+N+PE         1.762                24             6           7804082
+ iQdata Power MIS1-32/24-6 (M)(RCM)          230 V / 32 A    IEC 60309 32A 1P+N+PE         1.762           2    24             6           7804092
+ iQdata Power MIS3-32/36-0 (M)*              400 V / 32 A    IEC 60309 32A 3P+N+PE         2.037           6    36                         7804102
+ iQdata Power MIS3-32/36-0 (M)(RCM)*         400 V / 32 A    IEC 60309 32A 3P+N+PE         2.037           6    36                         7804112
+ iQdata Power MIS3-32/24-6 (M)*              400 V / 32 A    IEC 60309 32A 3P+N+PE         1.945           6    24             6           7804122
+ iQdata Power MIS3-32/24-6 (M)(RCM)*         400 V / 32 A    IEC 60309 32A 3P+N+PE         1.945           6    24             6           7804132
+ iQdata Power MIS3-32/42-0 (M)*              400 V / 32 A    IEC 60309 32A 3P+N+PE         2.170           6    42                         7804142
+ iQdata Power MIS3-32/42-0 (M)(RCM)*         400 V / 32 A    IEC 60309 32A 3P+N+PE         2.170           6    42                         7804152
+
+
+
+
+ Slave PDU                                     Eingang          Eingangs-Stecker       Länge (mm)          LS   C13           C19           Bestell-Nr.
+ iQdata Power MIS1-16/24-3 (S)                230 V / 16 A   IEC 60309 16A 1P+N+PE         1.532                24             3            7804502
+ iQdata Power MIS1-16/24-3 (S)(RCM)           230 V / 16 A   IEC 60309 16A 1P+N+PE         1.532                24             3            7804512
+ iQdata Power MIS3-16/36-0 (S)                400 V / 16 A   IEC 60309 16A 3P+N+PE       1.817,5                36                          7804522
+ iQdata Power MIS3-16/36-0 (S)(RCM)           400 V / 16 A   IEC 60309 16A 3P+N+PE       1.817,5                36                          7804532
+ iQdata Power MIS3-16/24-3 (S)                400 V / 16 A   IEC 60309 16A 3P+N+PE         1.762                24             3            7804542
+ iQdata Power MIS3-16/24-3 (S)(RCM)           400 V / 16 A   IEC 60309 16A 3P+N+PE         1.762                24             3            7804552
+ iQdata Power MIS3-16/42-0 (S)*               400 V / 16 A   IEC 60309 16A 3P+N+PE         1.945                42                          7804562
+ iQdata Power MIS3-16/42-0 (S)(RCM)*          400 V / 16 A   IEC 60309 16A 3P+N+PE         1.945                42                          7804572
+ iQdata Power MIS1-32/24-6 (S)                230 V / 32 A   IEC 60309 32A 1P+N+PE         1.762                24             6            7804582
+ iQdata Power MIS1-32/24-6 (S)(RCM)           230 V / 32 A   IEC 60309 32A 1P+N+PE         1.762           2    24             6            7804592
+ iQdata Power MIS3-32/36-0 (S)*               400 V / 32 A   IEC 60309 32A 3P+N+PE         2.037           6    36                          7804602
+ iQdata Power MIS3-32/36-0 (S)(RCM)*          400 V / 32 A   IEC 60309 32A 3P+N+PE         2.037           6    36                          7804612
+ iQdata Power MIS3-32/24-6 (S)*               400 V / 32 A   IEC 60309 32A 3P+N+PE         1.945           6    24             6            7804622
+ iQdata Power MIS3-32/24-6 (S)(RCM)*          400 V / 32 A   IEC 60309 32A 3P+N+PE         1.945           6    24             6            7804632
+ iQdata Power MIS3-32/42-0 (S)*               400 V / 32 A   IEC 60309 32A 3P+N+PE         2.170           6    42                          7804642
+ iQdata Power MIS3-32/42-0 (S)(RCM)*          400 V / 32 A   IEC 60309 32A 3P+N+PE         2.170           6    42                          7804652
+
+
+
+
+* Nur in Schränke mit Höhe 2.200 mm einbaubar                                                                                                            115
+

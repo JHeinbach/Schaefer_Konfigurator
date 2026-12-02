@@ -2,8 +2,7 @@
    SCHÄFER Konfigurator Live – E-Mail-Versand
    ---------------------------------------------------------------------
    Inhalt
-     1. Betriebsart: SMTP (Einstellungen in server/lib/config.js), Postausgang (lokal/Test ohne SMTP), aus;
-        Anmeldung mit Passwort oder bei Microsoft 365 per OAuth (Token je Stunde neu, Berechtigung SMTP.SendAsApp)
+     1. Betriebsart: SMTP (Einstellungen in server/lib/config.js), Postausgang (lokal/Test ohne SMTP), aus
      2. Öffentliche Adresse der Seite (nie aus der Host-Kopfzeile, außer lokal); in E-Mails nur als Text (pageText)
      3. sendMail(): senden und auf das Ergebnis warten – Fehler verständlich als HttpError; SCHÄFER-Logo als eingebettetes Bild;
         Anhänge (Angebotsunterlagen) optional
@@ -33,31 +32,14 @@ export function mailMode() {
 /** Kann gerade gesendet werden? (für Hinweise in der Oberfläche) */
 export const mailReady = () => mailMode() !== 'aus' && !mailProblems().length;
 
-let transport = null, tokenBis = 0;
-/** Microsoft 365 per OAuth eingerichtet? */
-const m365 = () => !!(config.mail.m365.tenant && config.mail.m365.clientId && config.mail.m365.secret);
-/** Zugriffstoken für SMTP bei Microsoft (Client-Credentials, Berechtigung SMTP.SendAsApp) @returns {Promise<{ token: string, bis: number }>} */
-async function m365Token() {
-  const o = config.mail.m365;
-  const r = await fetch(`https://login.microsoftonline.com/${encodeURIComponent(o.tenant)}/oauth2/v2.0/token`, {
-    method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, signal: AbortSignal.timeout(10_000),
-    body: new URLSearchParams({ client_id: o.clientId, client_secret: o.secret, scope: 'https://outlook.office365.com/.default', grant_type: 'client_credentials' }) });
-  const j = /** @type {any} */ (await r.json().catch(() => ({})));
-  if (!r.ok || !j.access_token) throw new Error(`Microsoft-Anmeldung abgelehnt (${r.status}): ${String(j.error_description || j.error || '').split('\n')[0].slice(0, 200)}`);
-  return { token: j.access_token, bis: Date.now() + (Number(j.expires_in) || 3600) * 1000 };
-}
+let transport = null;
 async function smtp() {
-  // Token läuft nach etwa einer Stunde ab: fünf Minuten vorher neu anmelden
-  if (transport && (!m365() || Date.now() < tokenBis - 300_000)) return transport;
+  if (transport) return transport;
   const { default: nodemailer } = await import('nodemailer');
   const m = config.mail;
-  let auth;
-  if (m365()) { const t = await m365Token(); tokenBis = t.bis; auth = { type: 'OAuth2', user: m.user, accessToken: t.token }; }
-  else auth = m.user ? { user: m.user, pass: m.password } : undefined;
-  transport?.close?.();
   transport = nodemailer.createTransport({
     host: m.host, port: m.port, secure: m.ssl, requireTLS: !m.ssl,
-    auth: /** @type {any} */ (auth),
+    auth: m.user ? { user: m.user, pass: m.password } : undefined,
     tls: { minVersion: 'TLSv1.2' },
     connectionTimeout: 10_000, greetingTimeout: 10_000, socketTimeout: 20_000,
   });

@@ -2,15 +2,14 @@
    SCHÄFER Konfigurator Live – E-Mail-Vorlagen
    ---------------------------------------------------------------------
    Inhalt
-     1. Grundgerüst: ein Rahmen für alle E-Mails (Logo, Markenstreifen oder Bild, Titel, Abschnitte, Fuß) für alle gängigen
-        Mailprogramme – Tabellen, Inline-Stile, Schrift ausgeschrieben, feste 640 px in Outlook, randlos auf dem Handy;
-        Bausteine (Eckdaten, Werte, Codes, Schritte, Anhänge, Kästen) + reiner Text als Alternative
+     1. Grundgerüst: HTML für alle gängigen Mailprogramme (Tabellen, Inline-Stile, heller Hintergrund,
+        großer 6-stelliger Code, Seite als Text) + reiner Text als Alternative
      2. Konto anlegen: Code zur Bestätigung (Kunde, Mitarbeiter), „Es gibt schon ein Konto“
      3. Passwort: vergessen (Code), kein Konto zu dieser Adresse, Passwort wurde geändert
      4. Vom Team ausgelöst: Einladung (Kunde), Code zum Passwort-Neusetzen
      5. Mitarbeiterkonten: neue Registrierung wartet (an die Verwaltung), Konto freigeschaltet
-     6. Anfragen aus dem Konfigurator: Eingangsbestätigung an den Kunden, neue Anfrage an den Vertrieb – eine Ausführung
-        oder mehrere aus dem Warenkorb (je Ausführung eine Karte; Angebotsunterlagen im Anhang, siehe server/lib/anfrage-mails.js)
+     6. Anfragen aus dem Konfigurator: Eingangsbestätigung an den Kunden, neue Anfrage an den Vertrieb
+        (Angebotsunterlagen als PDF im Anhang, siehe server/lib/anfrage-mails.js)
      7. Raumanfragen aus dem Raumplaner: Eingangsbestätigung und Anfrage an den Vertrieb (server/lib/raum-anfrage.js)
 
    Keine Links: Firmen-Mailsysteme (z. B. Microsoft 365 „Sichere Links“) schreiben Links um, rufen sie vorab auf
@@ -26,132 +25,65 @@ import { MAIL_LOGO_CID } from './mail-logo.js';
 /* ---------------------------------------------------------------------
    1. Grundgerüst
    --------------------------------------------------------------------- */
-const C = { brand: '#009FE3', brandInk: '#0079AD', brandSoft: '#EAF6FD', brandLine: '#BFE4F6', ink: '#1D1D1B', ink2: '#4A4D52', ink3: '#6B6F75',
-  line: '#E6E7EA', bg: '#EEF0F2', fill: '#F6F7F8', foot: '#F8F9FA', bild: '#F4F5F6', warnSoft: '#FBF1DE', warnLine: '#F1DDB5', warn: '#8A5A10' };
+const C = { brand: '#009FE3', brandInk: '#0079AD', ink: '#1D1D1B', ink2: '#4A4D52', ink3: '#6B6F75', line: '#E6E7EA', bg: '#F6F7F8', fill: '#F6F7F8', warnSoft: '#FBF1DE', warn: '#9A6412' };
 // Hausschrift Open Sans, wo installiert; E-Mail-Programme laden keine Webschriften – dann die Systemschrift
 const FONT = "'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
-const MONO = "'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace";
 /** HTML maskieren @param {unknown} s */
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] || c));
-/** Schrift ausgeschrieben statt Kurzform „font:“ – die versteht Outlook für Windows nicht zuverlässig
-    @param {number} size @param {number} lh Zeilenhöhe in px @param {number} [weight] @param {string} [color] @param {string} [family] */
-const f = (size, lh, weight = 400, color = C.ink2, family = FONT) => `font-family:${family};font-size:${size}px;line-height:${lh}px;font-weight:${weight};color:${color};mso-line-height-rule:exactly`;
-const p = (/** @type {string} */ html) => `<p style="margin:0 0 16px;${f(15, 24)}">${html}</p>`;
-/** Hervorhebung im Fließtext (Inhalt schon maskiert) @param {string} html */
-const B = html => `<b style="color:${C.ink};font-weight:600">${html}</b>`;
+const p = html => `<p style="margin:0 0 16px;font:15px/1.6 ${FONT};color:${C.ink2}">${html}</p>`;
 const hello = name => (name ? `Guten Tag ${esc(name)},` : 'Guten Tag,');
 const helloText = name => (name ? `Guten Tag ${name},` : 'Guten Tag,');
 // Gültigkeit in Worten: bis 1 Tag in Stunden („24 Stunden“ statt „1 Tag“), darüber in Tagen
 const dauer = min => (min > 1440 && min % 1440 === 0 ? `${min / 1440} Tage` : min % 60 === 0 ? `${min / 60} ${min === 60 ? 'Stunde' : 'Stunden'}` : `${min} Minuten`);
-/** Zeitpunkt in Worten, deutsche Zeit: „1. Dezember 2026, 13:05 Uhr“ @param {Date} d */
-const zeitpunkt = d => `${d.toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Berlin' })}, ${d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Berlin' })} Uhr`;
-
-/* Bausteine: nur Tabellen und Inline-Stile (Gmail, Outlook, Apple Mail, Handy) */
-const PAD = 40;
-/** Zeile der Karte mit Innenabstand; auf dem Handy schmaler (Klasse rand)
-    @param {string} inhalt @param {{ oben?: number, unten?: number, bg?: string }} [o] */
-const zeile = (inhalt, { oben = 0, unten = 0, bg = '#ffffff' } = {}) => `<tr><td class="rand" bgcolor="${bg}" style="background-color:${bg};padding:${oben}px ${PAD}px ${unten}px ${PAD}px">${inhalt}</td></tr>`;
-const tab = (/** @type {string} */ inhalt, stil = '') => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:separate;mso-table-lspace:0pt;mso-table-rspace:0pt;${stil}">${inhalt}</table>`;
-/** Kleine Überschrift in Großbuchstaben @param {string} t */
-const kl = (t, farbe = C.ink3) => `<div style="${f(11, 16, 700, farbe)};letter-spacing:.08em;text-transform:uppercase;margin:0 0 6px">${esc(t)}</div>`;
-const h2 = (/** @type {string} */ t) => `<h2 style="margin:0 0 14px;${f(19, 26, 600, C.ink)}">${esc(t)}</h2>`;
-/** Hinterlegter Kasten @param {string} inhalt @param {{ bg?: string, linie?: string }} [o] */
-const kasten = (inhalt, { bg = C.fill, linie = '' } = {}) => tab(`<tr><td bgcolor="${bg}" style="background-color:${bg};border-radius:10px;padding:16px 20px;${linie ? `border:1px solid ${linie};` : ''}">${inhalt}</td></tr>`);
-/** Merkmal links, Wert rechts, feine Linien @param {Array<[string, string]>} rows */
-const werte = rows => tab(rows.filter(([, v]) => v).map(([k, v], i) => {
-  const linie = `${i ? '' : `border-top:1px solid ${C.line};`}border-bottom:1px solid ${C.line}`;
-  return `<tr><td class="ab" valign="top" style="padding:11px 16px 11px 0;${linie};${f(14, 21, 400, C.ink3)}">${esc(k)}</td><td align="right" valign="top" style="padding:11px 0;${linie};${f(14, 21, 600, C.ink)}">${esc(v)}</td></tr>`;
-}).join(''));
-/** Codes gut lesbar und per Doppelklick markierbar @param {Array<[string, string, string?]>} codes */
-const codeBox = codes => {
-  const da = codes.filter(([, v]) => v);
-  return da.length ? tab(da.map(([k, v, hinweis], i) => `<tr><td bgcolor="${C.fill}" style="background-color:${C.fill};padding:16px 20px;${i ? `border-top:2px solid #ffffff;` : ''}border-radius:${da.length === 1 ? '10px' : i === 0 ? '10px 10px 0 0' : i === da.length - 1 ? '0 0 10px 10px' : '0'}">${kl(k)}<div style="${f(17, 24, 700, C.ink, MONO)};letter-spacing:.02em;word-break:break-word">${esc(v)}</div>${hinweis ? `<div style="${f(13, 20, 400, C.ink3)};margin-top:4px">${esc(hinweis)}</div>` : ''}</td></tr>`).join('')) : '';
-};
-/** Nummerierte Schritte; Titel optional @param {Array<[string, string]>} steps Titel, fertiges HTML */
-const ablauf = steps => tab(steps.map(([t, s], i) => {
-  const unten = i < steps.length - 1 ? 16 : 0;
-  return `<tr><td width="44" valign="top" style="width:44px;padding:0 0 ${unten}px"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td width="28" height="28" align="center" valign="middle" bgcolor="${C.brand}" style="width:28px;height:28px;border-radius:14px;background-color:${C.brand};${f(13, 28, 700, '#ffffff')}">${i + 1}</td></tr></table></td><td valign="top" style="padding:${t ? 3 : 2}px 0 ${unten}px">${t ? `<div style="${f(15, 22, 600, C.ink)}">${esc(t)}</div>` : ''}<div style="${f(14, 22)}">${s}</div></td></tr>`;
-}).join(''));
-/** Dateien im Anhang @param {Array<[string, string]>} anhang Dateiart, Beschreibung */
-const anhaenge = anhang => tab(anhang.map(([art, text], i) => `<tr><td width="62" valign="middle" style="width:62px;padding:${i ? 10 : 0}px 0 0"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" bgcolor="${C.brandSoft}" style="background-color:${C.brandSoft};border-radius:6px;padding:7px 9px;${f(11, 12, 700, C.brandInk)};letter-spacing:.04em">${esc(art)}</td></tr></table></td><td valign="middle" style="padding:${i ? 10 : 0}px 0 0;${f(14, 21)}">${esc(text)}</td></tr>`).join(''));
-/** Text maskiert; Vorgangsnummern (K26-00012) brechen nie am Bindestrich um @param {string} t */
-const escNr = t => esc(t).replace(/\b([A-Z]{1,4}\d{2}-\d{3,6})\b/g, '<span style="white-space:nowrap">$1</span>');
-/** Eckdaten nebeneinander (auf dem Handy untereinander) @param {Array<[string, string]>} fakten */
-const eckdaten = fakten => kasten(tab(`<tr>${fakten.filter(([, v]) => v).map(([k, v], i, a) => `<td class="fakt" valign="top" width="${Math.floor(100 / a.length)}%" style="padding:0 ${i < a.length - 1 ? 16 : 0}px 0 0">${kl(k)}<div style="${f(15, 22, 600, C.ink)}">${escNr(v)}</div></td>`).join('')}</tr>`), { bg: C.fill });
-/** Großer Code (Bestätigen, Passwort) @param {string} code */
-const codeGross = code => `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0"><tr><td bgcolor="${C.brandSoft}" style="background-color:${C.brandSoft};border:1px solid ${C.brandLine};border-radius:12px;padding:16px 28px">${kl('Ihr Code', C.brandInk)}<div style="${f(34, 42, 700, C.ink, MONO)};letter-spacing:.22em">${esc(code)}</div></td></tr></table>`;
 
 /**
- * Rahmen aller E-Mails: Logo, Markenstreifen oder großes Bild, Titel, Abschnitte (fertige Zeilen aus zeile()), Fuß.
- * Feste 640 px in Outlook (bedingte Tabelle), sonst fließend; auf dem Handy randlos.
- * @param {{ preheader: string, title: string, oberzeile?: string, einleitung: string[], bild?: string, bildText?: string, abschnitte: string[],
- *   reason: string, antwort?: string, telefon?: string }} o einleitung/abschnitte: fertiges HTML (Werte schon maskiert)
+ * @param {{ preheader: string, title: string, body: string[], code?: string, steps?: string[], note?: string,
+ *   warn?: string, after?: string[], reason: string }} o body/after/steps: fertige HTML-Absätze (Werte schon maskiert)
  */
-function rahmen(o) {
-  const fuell = '&#847;&zwnj;&nbsp;'.repeat(60);   // hält die Vorschauzeile frei von nachrutschendem Text
+function layout(o) {
+  // Code groß und gut lesbar; per Doppelklick markierbar (ein Wort, keine Leerzeichen)
+  const code = o.code ? `
+      <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:6px 0 22px"><tr>
+        <td style="border:2px solid ${C.brand};border-radius:12px;padding:14px 26px;background:#ffffff">
+          <div style="font:600 12px/1.2 ${FONT};letter-spacing:.06em;text-transform:uppercase;color:${C.ink3};margin-bottom:6px">Ihr Code</div>
+          <div style="font:700 34px/1.1 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;letter-spacing:.22em;color:${C.ink}">${esc(o.code)}</div>
+        </td></tr></table>` : '';
+  const steps = o.steps && o.steps.length ? `
+      <ol style="margin:0 0 20px;padding-left:22px;font:15px/1.6 ${FONT};color:${C.ink2}">${o.steps.map(x => `<li style="margin:0 0 4px">${x}</li>`).join('')}</ol>` : '';
+  const note = o.note ? `
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 20px"><tr>
+        <td style="background:${C.fill};border-radius:10px;padding:14px 16px;font:14px/1.5 ${FONT};color:${C.ink2}">${o.note}</td></tr></table>` : '';
+  const warn = o.warn ? `
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 20px"><tr>
+        <td style="background:${C.warnSoft};border-radius:10px;padding:14px 16px;font:14px/1.5 ${FONT};color:${C.warn}">${o.warn}</td></tr></table>` : '';
   return `<!doctype html>
-<html lang="de" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="X-UA-Compatible" content="IE=edge">
-<meta name="x-apple-disable-message-reformatting"><meta name="format-detection" content="telephone=no,date=no,address=no,email=no,url=no">
-<meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><title>${esc(o.title)}</title>
-<!--[if mso]><noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript>
-<style>table,td,div,p,h1,h2,span,b{font-family:'Segoe UI',Arial,sans-serif!important}</style><![endif]-->
-<style>
-:root{color-scheme:light;supported-color-schemes:light}
-body{margin:0!important;padding:0!important;width:100%!important}
-img{-ms-interpolation-mode:bicubic}
-a[x-apple-data-detectors],u+#body a{color:inherit!important;text-decoration:none!important;font-size:inherit!important;font-weight:inherit!important;line-height:inherit!important}
-@media only screen and (max-width:620px){
-.aussen{padding:0!important}
-.karte{border-radius:0!important;border-left:0!important;border-right:0!important}
-.rand{padding-left:22px!important;padding-right:22px!important}
-.titel{font-size:25px!important;line-height:32px!important}
-.spalte{display:block!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important}
-.spalte-bild{padding:16px 16px 0 16px!important}
-.fakt{display:block!important;width:100%!important;padding:0 0 14px 0!important;box-sizing:border-box!important}
-.ab{padding-right:10px!important}
-}
-</style></head>
-<body id="body" style="margin:0;padding:0;background-color:${C.bg};-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%">
-<div style="display:none;font-size:1px;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;mso-hide:all">${esc(o.preheader)}${fuell}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${C.bg}" style="width:100%;background-color:${C.bg}"><tr><td class="aussen" align="center" style="padding:32px 16px">
-<!--[if mso]><table role="presentation" width="640" align="center" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
-  <table class="karte" role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff" style="width:100%;max-width:640px;background-color:#ffffff;border:1px solid ${C.line};border-radius:14px;border-collapse:separate;overflow:hidden">
-    ${zeile(tab(`<tr><td valign="middle"><img src="cid:${MAIL_LOGO_CID}" width="190" height="38" alt="SCHÄFER Betriebseinrichtungen" style="display:block;border:0;outline:none;text-decoration:none;width:190px;height:38px;${f(20, 24, 800, C.brand)}"></td><td align="right" valign="middle" style="${f(11, 16, 700, C.ink3)};letter-spacing:.08em;text-transform:uppercase">Konfigurator</td></tr>`), { oben: 24, unten: 22 })}
-    ${o.bild
-      ? `<tr><td bgcolor="${C.bild}" align="center" style="background-color:${C.bild};border-top:4px solid ${C.brand};padding:20px 16px"><img src="cid:${esc(o.bild)}" width="520" alt="${esc(o.bildText || 'Ihre Konfiguration')}" style="display:block;width:100%;max-width:520px;height:auto;margin:0 auto;border:0;outline:none;text-decoration:none"></td></tr>`
-      : `<tr><td height="4" bgcolor="${C.brand}" style="height:4px;line-height:4px;font-size:0;background-color:${C.brand}">&nbsp;</td></tr>`}
-    ${zeile(`${o.oberzeile ? kl(o.oberzeile, C.brandInk) : ''}<h1 class="titel" style="margin:0 0 18px;${f(28, 36, 300, C.ink)}">${esc(o.title)}</h1>${o.einleitung.map(x => `<p style="margin:0 0 14px;${f(15, 24)}">${x}</p>`).join('')}`, { oben: 34, unten: 4 })}
-    ${o.abschnitte.filter(Boolean).join('\n    ')}
-    ${zeile('', { unten: 36 })}
-    <tr><td class="rand" bgcolor="${C.foot}" style="background-color:${C.foot};border-top:1px solid ${C.line};padding:22px ${PAD}px 24px;${f(12, 19, 400, C.ink3)}">
-      <b style="color:${C.ink2};font-weight:700">SCHÄFER Betriebseinrichtungen</b>${o.telefon ? ` &middot; Beratung <span style="white-space:nowrap">${esc(o.telefon)}</span>` : ''}<br>${esc(o.reason)} ${o.antwort ? esc(o.antwort) : 'Diese E-Mail wurde automatisch versendet. Bitte antworten Sie nicht darauf.'}
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><title>${esc(o.title)}</title></head>
+<body style="margin:0;padding:0;background:${C.bg};-webkit-text-size-adjust:100%">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:${C.bg}">${esc(o.preheader)}&#8199;&#65279;&#847;&#8199;&#65279;&#847;&#8199;&#65279;&#847;</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${C.bg}" style="background:${C.bg}"><tr><td align="center" style="padding:32px 16px">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px">
+    <tr><td style="padding:0 4px 18px">
+      <img src="cid:${MAIL_LOGO_CID}" width="222" height="44" alt="SCHÄFER Betriebseinrichtungen" style="display:inline-block;vertical-align:middle;border:0;outline:none;text-decoration:none;height:44px;width:222px;font:800 22px/1 ${FONT};letter-spacing:.06em;color:${C.brand}">
+      <span style="font:500 13px/1 ${FONT};letter-spacing:.04em;color:${C.ink3};margin-left:14px;padding-left:14px;border-left:1px solid ${C.line};vertical-align:middle">Konfigurator</span>
+    </td></tr>
+    <tr><td bgcolor="#ffffff" style="background:#ffffff;border:1px solid ${C.line};border-radius:14px;border-top:4px solid ${C.brand};padding:32px 32px 12px">
+      <h1 style="margin:0 0 18px;font:700 22px/1.3 ${FONT};color:${C.ink}">${esc(o.title)}</h1>
+      ${o.body.map(p).join('\n      ')}
+      ${o.bild ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 20px"><tr><td bgcolor="#F5F5F5" style="background:#F5F5F5;border-radius:10px;padding:8px;text-align:center"><img src="cid:${esc(o.bild)}" width="480" alt="${esc(o.bildText || 'Ihre Konfiguration')}" style="display:block;width:100%;max-width:480px;height:auto;margin:0 auto;border:0;outline:none;text-decoration:none"></td></tr></table>` : ''}
+      ${code}${steps}${note}${warn}
+      ${(o.after || []).map(p).join('\n      ')}
+    </td></tr>
+    <tr><td style="padding:20px 8px 0;font:12px/1.6 ${FONT};color:${C.ink3}">
+      ${esc(o.reason)}<br>${o.antwort ? esc(o.antwort) : 'Diese E-Mail wurde automatisch versendet. Bitte antworten Sie nicht darauf.'}<br>
+      <span style="color:${C.ink2}">SCHÄFER Konfigurator</span>
     </td></tr>
   </table>
-<!--[if mso]></td></tr></table><![endif]-->
 </td></tr></table>
 </body></html>`;
 }
-
-/**
- * Konto-E-Mails (Code, Passwort, Freischaltung) im gemeinsamen Rahmen
- * @param {{ preheader: string, title: string, body: string[], code?: string, steps?: string[], note?: string,
- *   warn?: string, after?: string[], reason: string, antwort?: string }} o body/after/steps/note/warn: fertiges HTML (Werte schon maskiert)
- */
-function layout(o) {
-  return rahmen({ preheader: o.preheader, title: o.title, reason: o.reason, antwort: o.antwort, einleitung: o.body,
-    abschnitte: [
-      o.code ? zeile(codeGross(o.code), { oben: 10 }) : '',
-      o.steps && o.steps.length ? zeile(ablauf(o.steps.map(s => /** @type {[string, string]} */ (['', s]))), { oben: 24 }) : '',
-      o.note ? zeile(kasten(`<div style="${f(14, 22)}">${o.note}</div>`), { oben: 24 }) : '',
-      o.warn ? zeile(kasten(`<div style="${f(14, 22, 400, C.warn)}">${o.warn}</div>`, { bg: C.warnSoft, linie: C.warnLine }), { oben: 20 }) : '',
-      o.after && o.after.length ? zeile(o.after.map(p).join(''), { oben: 24, unten: 0 }) : '',
-    ] });
-}
-/** Reiner Text: gleiche Aussagen, Code und Seite ausgeschrieben @param {Array<string | null>} lines */
-const plain = lines => lines.filter(l => l !== null).join('\n').replace(/\n{3,}/g, '\n\n').trim() + '\n\n-- \nSCHÄFER Betriebseinrichtungen · Konfigurator\nDiese E-Mail wurde automatisch versendet.\n';
-/** Trennlinie für den reinen Text @param {string} titel */
-const abschnittText = titel => ['', titel.toUpperCase(), '─'.repeat(Math.min(48, Math.max(12, titel.length)))];
+/** Reiner Text: gleiche Aussagen, Code und Seite ausgeschrieben @param {string[]} lines */
+const plain = lines => lines.filter(l => l !== null).join('\n').replace(/\n{3,}/g, '\n\n').trim() + '\n\n-- \nSCHÄFER Konfigurator · automatisch versendet, bitte nicht antworten\n';
 
 const AREA = { kunde: 'Kundenkonto', staff: 'Mitarbeiterkonto' };
 
@@ -303,112 +235,102 @@ export function staffApproved({ name, roleName, page }) {
 }
 
 /* ---------------------------------------------------------------------
-   6. Anfragen aus dem Konfigurator – eine Ausführung oder mehrere aus dem Warenkorb
+   6. Anfragen aus dem Konfigurator
    --------------------------------------------------------------------- */
-/** Tabelle Merkmal → Wert in hinterlegten Kästen (Raumanfragen) @param {Array<[string, string]>} rows */
-const factTable = rows => tab(rows.filter(([, v]) => v).map(([k, v], i) => `
-        <tr><td valign="top" style="padding:8px 12px 8px 0;${i ? `border-top:1px solid ${C.line};` : ''}${f(13, 20, 400, C.ink3)};width:42%">${esc(k)}</td><td valign="top" style="padding:8px 0;${i ? `border-top:1px solid ${C.line};` : ''}${f(13, 20, 600, C.ink)}">${esc(v)}</td></tr>`).join(''));
+/** Tabelle Merkmal → Wert für E-Mails (Werte maskiert) @param {Array<[string, string]>} rows */
+const factTable = rows => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 20px;border-collapse:collapse">${rows.filter(([, v]) => v).map(([k, v]) => `
+        <tr><td style="padding:8px 0;border-bottom:1px solid ${C.line};font:13px/1.5 ${FONT};color:${C.ink3};width:42%">${esc(k)}</td><td style="padding:8px 0;border-bottom:1px solid ${C.line};font:600 13px/1.5 ${FONT};color:${C.ink}">${esc(v)}</td></tr>`).join('')}</table>`;
+/* Bausteine der Anfrage-E-Mails: Bild über die volle Breite, Eckdaten, Auswahl, Kontakt, Ablauf (nur Tabellen und Inline-Stile) */
+const MONO = "'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace";
+const PAD = 'padding-left:40px;padding-right:40px';
+/** @param {string} inhalt @param {{ oben?: number, unten?: number, bg?: string }} [o] */
+const zeile = (inhalt, { oben = 0, unten = 0, bg = '#ffffff' } = {}) => `<tr><td class="rand" bgcolor="${bg}" style="background:${bg};${PAD};padding-top:${oben}px;padding-bottom:${unten}px">${inhalt}</td></tr>`;
+const tab = (/** @type {string} */ inhalt, stil = '') => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;${stil}">${inhalt}</table>`;
+const kl = (/** @type {string} */ t, farbe = C.ink3) => `<div style="font:600 11px/1.3 ${FONT};letter-spacing:.07em;text-transform:uppercase;color:${farbe};margin:0 0 6px">${esc(t)}</div>`;
+const h2 = (/** @type {string} */ t) => `<div style="font:400 20px/1.3 ${FONT};color:${C.ink};margin:0 0 12px">${esc(t)}</div>`;
+/** Merkmal links, Wert rechts, feine Linien @param {Array<[string, string]>} rows */
+const werte = rows => tab(rows.filter(([, v]) => v).map(([k, v], i) => `<tr><td valign="top" style="padding:11px 12px 11px 0;${i ? '' : `border-top:1px solid ${C.line};`}border-bottom:1px solid ${C.line};font:14px/1.45 ${FONT};color:${C.ink3}">${esc(k)}</td><td align="right" valign="top" style="padding:11px 0;${i ? '' : `border-top:1px solid ${C.line};`}border-bottom:1px solid ${C.line};font:600 14px/1.45 ${FONT};color:${C.ink}">${esc(v)}</td></tr>`).join(''));
+/** Code gut lesbar und per Doppelklick markierbar @param {Array<[string, string, string?]>} codes */
+const codeBox = codes => tab(codes.filter(([, v]) => v).map(([k, v, hinweis], i) => `<tr><td bgcolor="${C.fill}" style="background:${C.fill};padding:16px 20px;${i ? 'border-top:1px solid #ffffff;' : ''}border-radius:${codes.length === 1 ? '10px' : i ? '0 0 10px 10px' : '10px 10px 0 0'}">${kl(k)}<div style="font:700 17px/1.4 ${MONO};letter-spacing:.02em;color:${C.ink};word-break:break-word">${esc(v)}</div>${hinweis ? `<div style="font:13px/1.5 ${FONT};color:${C.ink3};margin-top:4px">${esc(hinweis)}</div>` : ''}</td></tr>`).join(''));
+/** @param {Array<[string, string]>} steps Titel, fertiges HTML */
+const ablauf = steps => tab(steps.map(([t, s], i) => `<tr><td width="44" valign="top" style="padding:0 0 ${i < steps.length - 1 ? 18 : 0}px"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td width="30" height="30" align="center" valign="middle" bgcolor="${C.brand}" style="width:30px;height:30px;border-radius:15px;background:${C.brand};font:600 14px/30px ${FONT};color:#ffffff">${i + 1}</td></tr></table></td><td valign="top" style="padding:3px 0 ${i < steps.length - 1 ? 18 : 0}px"><div style="font:600 15px/1.45 ${FONT};color:${C.ink}">${esc(t)}</div><div style="font:14px/1.55 ${FONT};color:${C.ink2}">${s}</div></td></tr>`).join(''));
+/** @param {Array<[string, string]>} anhang Dateiart, Beschreibung */
+const anhaenge = anhang => tab(anhang.map(([art, text]) => `<tr><td width="58" valign="middle" style="padding:6px 0"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" bgcolor="#EAF6FD" style="background:#EAF6FD;border-radius:6px;padding:7px 9px;font:700 11px/1 ${FONT};letter-spacing:.04em;color:${C.brandInk}">${esc(art)}</td></tr></table></td><td valign="middle" style="padding:6px 0;font:14px/1.5 ${FONT};color:${C.ink2}">${esc(text)}</td></tr>`).join(''));
 
 /**
- * Eine angefragte Ausführung (ein Vorgang)
- * @typedef {{ nummer: string, produkt: string, titel: string, menge: number, auswahl: Array<[string, string]>, preis: string,
- *   code: [string, string] | null, typ: string, bild: string, hinweis: string }} AnfragePosition
- *   code: Konfigurationscode bzw. Artikelnummer (mit Bezeichnung); typ: Typenschlüssel (intern); bild: Content-ID des eingebetteten Bildes;
- *   hinweis: Angaben nur zu dieser Ausführung (z. B. Sonderausführung)
+ * Anfrage-E-Mail: Logo, Bild der Konfiguration über die volle Breite, darunter die Abschnitte (fertige Tabellenzeilen aus zeile())
+ * @param {{ preheader: string, title: string, oberzeile: string, einleitung: string[], bild?: string, bildText?: string, abschnitte: string[], reason: string, antwort?: string, telefon?: string }} o
  */
-/** Vorgangsnummern kurz: „K26-00012“ oder „K26-00012 bis K26-00014“ @param {AnfragePosition[]} pos */
-const nummernText = pos => (pos.length === 1 ? pos[0].nummer : `${pos[0].nummer} bis ${pos[pos.length - 1].nummer}`);
-/** Ausführung als Karte: Bild links, Angaben rechts (Handy: untereinander), Codes und Hinweis darunter
-    @param {AnfragePosition} x @param {number} i @param {number} n @param {boolean} intern */
-function positionKarte(x, i, n, intern) {
-  const zeilen = /** @type {Array<[string, string]>} */ ([['Stückzahl', String(x.menge)], ...x.auswahl.slice(0, intern ? 20 : 12), ['Preis', x.preis]]).filter(([, v]) => v);
-  const liste = tab(zeilen.map(([k, v]) => `<tr><td valign="top" style="padding:3px 12px 3px 0;${f(13, 19, 400, C.ink3)};width:44%">${esc(k)}</td><td valign="top" style="padding:3px 0;${f(13, 19, 600, C.ink)}">${esc(v)}</td></tr>`).join(''));
-  const angaben = `${kl(`Position ${i + 1} von ${n} · ${x.nummer}`, C.brandInk)}<div style="margin:0 0 12px;${f(16, 23, 600, C.ink)}">${esc(x.titel)}</div>${liste}`;
-  const codes = /** @type {Array<[string, string]>} */ ([...(x.code ? [[x.code[0], x.code[1]]] : []), ...(x.typ ? [[intern ? 'Typenschlüssel (intern)' : 'Typenschlüssel', x.typ]] : [])]);
-  const codeZeile = codes.length ? `<tr><td colspan="2" bgcolor="${C.fill}" style="background-color:${C.fill};border-top:1px solid ${C.line};padding:12px 18px">${tab(`<tr>${codes.map(([k, v], j) => `<td class="fakt" valign="top" style="padding:0 ${j < codes.length - 1 ? 16 : 0}px 0 0">${kl(k)}<div style="${f(13, 19, 700, C.ink, MONO)};word-break:break-word">${esc(v)}</div></td>`).join('')}</tr>`)}</td></tr>` : '';
-  const hinweis = intern && x.hinweis ? `<tr><td colspan="2" bgcolor="${C.warnSoft}" style="background-color:${C.warnSoft};border-top:1px solid ${C.warnLine};padding:12px 18px">${kl('Zu dieser Ausführung', C.warn)}<div style="${f(13, 20, 400, C.ink)}">${esc(x.hinweis).replace(/\n/g, '<br>')}</div></td></tr>` : '';
-  const kopf = x.bild
-    ? `<tr><td class="spalte spalte-bild" width="196" valign="top" style="width:196px;padding:16px 0 16px 16px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="${C.bild}" align="center" style="background-color:${C.bild};border-radius:8px;padding:8px"><img src="cid:${esc(x.bild)}" width="164" alt="${esc(x.titel)}" style="display:block;width:100%;max-width:164px;height:auto;margin:0 auto;border:0;outline:none;text-decoration:none"></td></tr></table></td><td class="spalte" valign="top" style="padding:16px 18px">${angaben}</td></tr>`
-    : `<tr><td colspan="2" valign="top" style="padding:16px 18px">${angaben}</td></tr>`;
-  return tab(`${kopf}${codeZeile}${hinweis}`, `border:1px solid ${C.line};border-radius:12px;overflow:hidden;margin:0 0 ${i < n - 1 ? 14 : 0}px`);
+function anfrageLayout(o) {
+  return `<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><title>${esc(o.title)}</title>
+<style>@media (max-width:600px){.rand{padding-left:22px!important;padding-right:22px!important}.titel{font-size:25px!important}.aussen{padding:0!important}.karte{border-radius:0!important}}</style></head>
+<body style="margin:0;padding:0;background:#EEF0F2;-webkit-text-size-adjust:100%">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#EEF0F2">${esc(o.preheader)}&#8199;&#65279;&#847;&#8199;&#65279;&#847;&#8199;&#65279;&#847;</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#EEF0F2" style="background:#EEF0F2"><tr><td class="aussen" align="center" style="padding:32px 16px">
+  <table class="karte" role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff" style="max-width:640px;background:#ffffff;border-radius:14px;overflow:hidden">
+    ${zeile(tab(`<tr><td valign="middle"><img src="cid:${MAIL_LOGO_CID}" width="190" height="38" alt="SCHÄFER Betriebseinrichtungen" style="display:block;border:0;outline:none;text-decoration:none;width:190px;height:38px;font:800 20px/1 ${FONT};color:${C.brand}"></td><td align="right" valign="middle" style="font:600 11px/1.3 ${FONT};letter-spacing:.07em;text-transform:uppercase;color:${C.ink3}">Konfigurator</td></tr>`), { oben: 24, unten: 22 })}
+    ${o.bild ? `<tr><td bgcolor="#F4F5F6" align="center" style="background:#F4F5F6;padding:16px 0"><img src="cid:${esc(o.bild)}" width="520" alt="${esc(o.bildText || 'Ihre Konfiguration')}" style="display:block;width:100%;max-width:520px;height:auto;margin:0 auto;border:0;outline:none;text-decoration:none"></td></tr>` : `<tr><td style="height:4px;line-height:4px;font-size:0;background:${C.brand}" bgcolor="${C.brand}">&nbsp;</td></tr>`}
+    ${zeile(`${kl(o.oberzeile, C.brandInk)}<h1 class="titel" style="margin:0 0 16px;font:300 29px/1.25 ${FONT};color:${C.ink}">${esc(o.title)}</h1>${o.einleitung.map(x => `<p style="margin:0 0 12px;font:15px/1.65 ${FONT};color:${C.ink2}">${x}</p>`).join('')}`, { oben: 34, unten: 12 })}
+    ${o.abschnitte.filter(Boolean).join('\n    ')}
+    ${zeile('', { unten: 34 })}
+    <tr><td class="rand" bgcolor="#F8F9FA" style="background:#F8F9FA;border-top:1px solid ${C.line};${PAD};padding-top:22px;padding-bottom:24px;font:12px/1.65 ${FONT};color:${C.ink3}">
+      <b style="color:${C.ink2}">SCHÄFER Betriebseinrichtungen</b>${o.telefon ? ` · Beratung <span style="white-space:nowrap">${esc(o.telefon)}</span>` : ''}<br>${esc(o.reason)}${o.antwort ? ` ${esc(o.antwort)}` : ' Diese E-Mail wurde automatisch versendet. Bitte antworten Sie nicht darauf.'}
+    </td></tr>
+  </table>
+</td></tr></table>
+</body></html>`;
 }
-/** Ausführungen als Text @param {AnfragePosition[]} pos @param {boolean} intern */
-const positionenText = (pos, intern) => pos.flatMap((x, i) => [
-  ...(pos.length > 1 ? abschnittText(`Position ${i + 1} von ${pos.length}: ${x.titel}`) : abschnittText(`Ihre Ausführung: ${x.titel}`)),
-  `Vorgang: ${x.nummer}`, `Produkt: ${x.produkt}`, `Stückzahl: ${x.menge}`, ...x.auswahl.map(([k, v]) => `${k}: ${v}`), `Preis: ${x.preis}`,
-  ...(x.code ? [`${x.code[0]}: ${x.code[1]}`] : []), ...(x.typ ? [`Typenschlüssel: ${x.typ}`] : []),
-  ...(intern && x.hinweis ? ['', `Zu dieser Ausführung: ${x.hinweis}`] : [])]);
 
 /**
  * Eingangsbestätigung an den Kunden: was angekommen ist, was als Nächstes passiert, Unterlagen im Anhang
- * @param {{ name: string, positionen: AnfragePosition[], kontakt: string, telefon: string, eingang?: Date }} o
+ * Optional: code (Konfigurationscode bzw. Artikelnummer, mit Bezeichnung), typ (Typenschlüssel) und bild (Content-ID des eingebetteten Bildes)
+ * @param {{ name: string, nummer: string, produkt: string, titel: string, menge: number, auswahl: Array<[string, string]>, preis: string, kontakt: string, telefon: string, code?: [string, string] | null, typ?: string, bild?: string }} o
  */
-export function requestReceived({ name, positionen: pos, kontakt, telefon, eingang = new Date() }) {
-  const n = pos.length, eins = pos[0], summe = pos.reduce((a, x) => a + (Number(x.menge) || 1), 0);
-  const nummern = nummernText(pos);
-  const was = n === 1 ? `Ihre Konfiguration ${B(esc(eins.titel))}` : `Ihre ${B(`${n} Ausführungen`)}`;
-  const steps = /** @type {Array<[string, string]>} */ ([['Prüfung', `Wir prüfen ${n === 1 ? 'Ihre Konfiguration' : 'alle Ausführungen'} technisch und klären offene Punkte.`],
-    ['Persönlicher Kontakt', `${esc(kontakt)} meldet sich ${B('innerhalb von zwei Werktagen')} bei Ihnen.`],
-    ['Verbindliches Angebot', `Sie erhalten Ihr Angebot mit Lieferzeit${n > 1 ? ' für alle Ausführungen' : ''} – auf Wunsch inklusive Montage.`]]);
-  return { art: 'anfrage-bestaetigung', subject: n === 1 ? `Ihre Anfrage ${eins.nummer} bei SCHÄFER – ${eins.produkt}` : `Ihre Anfrage bei SCHÄFER – ${n} Ausführungen (${nummern})`,
-    text: plain([
-      helloText(name), '', `vielen Dank für Ihre Anfrage. ${n === 1 ? `Ihre Konfiguration „${eins.titel}“ ist` : `Ihre ${n} Ausführungen sind`} bei uns eingegangen und ${n === 1 ? 'liegt' : 'liegen'} unserem Vertrieb vor.`, '',
-      `${n === 1 ? 'Vorgang' : 'Vorgänge'}: ${nummern}`, `Eingegangen: ${zeitpunkt(eingang)}`, ...(n > 1 ? [`Stückzahl gesamt: ${summe}`] : []),
-      ...positionenText(pos, false),
-      ...abschnittText('So geht es weiter'), ...steps.map(([t, s], i) => `${i + 1}. ${t}: ${s.replace(/<[^>]+>/g, '')}`),
-      '', `Im Anhang finden Sie ${n === 1 ? 'Ihre Angebotsunterlagen (PDF)' : `die Angebotsunterlagen je Ausführung (${n} PDF-Dateien)`} mit allen Details.`, `Fragen vorab? Beratung: ${telefon}`]),
-    html: rahmen({ preheader: `${n === 1 ? `Vorgang ${eins.nummer}` : `${n} Ausführungen`}: Ihre Anfrage liegt unserem Vertrieb vor.`, oberzeile: n === 1 ? `Anfrage ${eins.nummer}` : `Anfrage · ${n} Ausführungen`,
-      title: 'Vielen Dank für Ihre Anfrage', telefon,
-      reason: 'Sie erhalten diese E-Mail, weil Sie im SCHÄFER Konfigurator eine Anfrage gesendet haben.',
-      bild: n === 1 ? eins.bild : '', bildText: eins.titel,
-      einleitung: [hello(name), `${was} ${n === 1 ? 'ist' : 'sind'} bei uns eingegangen und ${n === 1 ? 'liegt' : 'liegen'} unserem Vertrieb vor. Alle Einzelheiten finden Sie in den Angebotsunterlagen im Anhang.`],
-      abschnitte: [
-        zeile(eckdaten([[n === 1 ? 'Vorgang' : 'Vorgänge', nummern], ['Eingegangen', zeitpunkt(eingang)], ['Stückzahl', n === 1 ? String(summe) : `${summe} gesamt`]]), { oben: 14 }),
-        n === 1
-          ? zeile(h2('Ihre Ausführung') + werte([['Produkt', eins.produkt], ['Stückzahl', String(eins.menge)], ...eins.auswahl.slice(0, 12), ['Preis', eins.preis]]), { oben: 30 })
-            + (eins.code || eins.typ ? zeile(codeBox([...(eins.code ? [/** @type {[string, string, string]} */ ([eins.code[0], eins.code[1], eins.code[0] === 'Konfigurationscode' ? 'Damit öffnen Sie diese Ausführung jederzeit wieder im Konfigurator („Code eingeben“).' : ''])] : []), ['Typenschlüssel', eins.typ]]), { oben: 20 }) : '')
-          : zeile(h2(`Ihre ${n} Ausführungen`) + pos.map((x, i) => positionKarte(x, i, n, false)).join(''), { oben: 30 })
-            + zeile(`<p style="margin:0;${f(13, 20, 400, C.ink3)}">Mit dem Konfigurationscode öffnen Sie jede Ausführung jederzeit wieder im Konfigurator („Code eingeben“).</p>`, { oben: 12 }),
-        zeile(h2('So geht es weiter') + ablauf(steps), { oben: 34 }),
-        zeile(h2('Im Anhang') + anhaenge(n === 1 ? [['PDF', 'Angebotsunterlagen mit Bildern und allen Einzelheiten Ihrer Ausführung']] : pos.map(x => /** @type {[string, string]} */ (['PDF', `Angebotsunterlagen ${x.nummer} – ${x.titel}`]))), { oben: 34 }),
-        zeile(kasten(`<div style="${f(15, 23)}">Fragen vorab? Unsere Beratung erreichen Sie unter ${B(`<span style="white-space:nowrap">${esc(telefon)}</span>`)}.</div>`, { bg: C.brandSoft, linie: C.brandLine }), { oben: 30 }),
-      ] }) };
+export function requestReceived({ name, nummer, produkt, titel, menge, auswahl, preis, kontakt, telefon, code = null, typ = '', bild = '' }) {
+  /** @type {Array<[string, string]>} */
+  const rows = [['Vorgang', nummer], ['Produkt', produkt], ['Bezeichnung', titel !== produkt ? titel : ''], ...(code ? [code] : []), ['Stückzahl', String(menge || 1)], ...auswahl.slice(0, 12), ['Preis', preis], ['Typenschlüssel', typ]];
+  return { art: 'anfrage-bestaetigung', subject: `Ihre Anfrage ${nummer} bei SCHÄFER – ${produkt}`, text: plain([
+    helloText(name), '', `vielen Dank für Ihre Anfrage. Ihre Konfiguration „${titel}“ ist bei uns eingegangen und liegt unserem Vertrieb vor.`, '',
+    ...rows.filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`), '',
+    'So geht es weiter:', '1. Wir prüfen Ihre Konfiguration technisch.', `2. ${kontakt} meldet sich innerhalb von zwei Werktagen bei Ihnen.`, '3. Sie erhalten ein verbindliches Angebot mit Lieferzeit – auf Wunsch inklusive Montage.', '',
+    'Im Anhang finden Sie Ihre Angebotsunterlagen (PDF) mit allen Details.', `Fragen vorab? Beratung: ${telefon}`]),
+  html: anfrageLayout({ preheader: `Vorgang ${nummer}: Ihre Konfiguration liegt unserem Vertrieb vor.`, oberzeile: `Anfrage ${nummer}`, title: 'Vielen Dank für Ihre Anfrage',
+    reason: 'Sie erhalten diese E-Mail, weil Sie im SCHÄFER Konfigurator eine Anfrage gesendet haben.', telefon,
+    bild, bildText: titel,
+    einleitung: [hello(name), `Ihre Konfiguration <b style="color:${C.ink}">${esc(titel)}</b> ist bei uns eingegangen und liegt unserem Vertrieb vor. Alle Einzelheiten finden Sie in den Angebotsunterlagen im Anhang.`],
+    abschnitte: [
+      zeile(h2('Ihre Ausführung') + werte([['Produkt', produkt], ['Stückzahl', String(menge || 1)], ...auswahl.slice(0, 12), ['Preis', preis]]), { oben: 14 }),
+      code ? zeile(codeBox([[code[0], code[1], code[0] === 'Konfigurationscode' ? 'Damit öffnen Sie diese Ausführung jederzeit wieder im Konfigurator („Code eingeben“).' : ''], ...(typ ? [/** @type {[string, string]} */ (['Typenschlüssel', typ])] : [])]), { oben: 24 }) : typ ? zeile(codeBox([['Typenschlüssel', typ]]), { oben: 24 }) : '',
+      zeile(h2('So geht es weiter') + ablauf([['Prüfung', 'Wir prüfen Ihre Konfiguration technisch und klären offene Punkte.'], ['Persönlicher Kontakt', `${esc(kontakt)} meldet sich <b style="color:${C.ink}">innerhalb von zwei Werktagen</b> bei Ihnen.`], ['Verbindliches Angebot', 'Sie erhalten Ihr Angebot mit Lieferzeit – auf Wunsch inklusive Montage.']]), { oben: 34 }),
+      zeile(h2('Im Anhang') + anhaenge([['PDF', 'Angebotsunterlagen mit Bildern und allen Einzelheiten Ihrer Ausführung']]), { oben: 34 }),
+      zeile(tab(`<tr><td bgcolor="#EAF6FD" style="background:#EAF6FD;border-radius:10px;padding:18px 20px;font:15px/1.55 ${FONT};color:${C.ink2}">Fragen vorab? Unsere Beratung erreichen Sie unter <b style="color:${C.ink};white-space:nowrap">${esc(telefon)}</b>.</td></tr>`), { oben: 28 }),
+    ] }) };
 }
 /**
- * Neue Anfrage an den Vertrieb: Kontakt, Ausführungen mit Typenschlüssel, Unterlagen (PDF + Excel je Ausführung) im Anhang
- * @param {{ positionen: AnfragePosition[], kontakt: Array<[string, string]>, kommentar?: string, page: string, eingang?: Date }} o
- *   kommentar: gemeinsame Nachricht zum Warenkorb; bei einer Ausführung steht die Nachricht als hinweis an der Position
+ * Neue Anfrage an den Vertrieb: Kontakt, Typenschlüssel und Konfiguration, Unterlagen (PDF + Excel) im Anhang
+ * @param {{ nummer: string, produkt: string, titel: string, menge: number, kontakt: Array<[string, string]>, auswahl: Array<[string, string]>, preis: string, kommentar: string, page: string, code?: [string, string] | null, typ?: string, bild?: string }} o
  */
-export function requestToSales({ positionen: pos, kontakt, kommentar = '', page, eingang = new Date() }) {
-  const n = pos.length, eins = pos[0], summe = pos.reduce((a, x) => a + (Number(x.menge) || 1), 0);
+export function requestToSales({ nummer, produkt, titel, menge, kontakt, auswahl, preis, kommentar, page, code = null, typ = '', bild = '' }) {
   const firma = (kontakt.find(([k]) => k === 'Firma') || [])[1] || (kontakt.find(([k]) => k === 'Name') || [])[1] || 'Neuer Kontakt';
-  const nummern = nummernText(pos);
-  const nachricht = n === 1 ? eins.hinweis : kommentar;
-  return { art: 'anfrage-vertrieb', subject: n === 1 ? `Neue Anfrage ${eins.nummer}: ${eins.produkt} – ${firma}` : `Neue Anfrage ${nummern}: ${n} Ausführungen – ${firma}`,
-    text: plain([
-      'Guten Tag,', '', `über den Konfigurator ist eine neue Anfrage eingegangen (${n === 1 ? `Vorgang ${nummern}` : `${n} Ausführungen, Vorgänge ${nummern}`}). Bitte innerhalb von zwei Werktagen Kontakt aufnehmen.`, '',
-      `Eingegangen: ${zeitpunkt(eingang)}`, `Stückzahl gesamt: ${summe}`,
-      ...abschnittText('Kontakt'), ...kontakt.filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`),
-      ...(nachricht ? [...abschnittText('Nachricht des Kunden'), nachricht] : []),
-      ...positionenText(n === 1 ? [{ ...eins, hinweis: '' }] : pos, true), '',
-      `Bearbeiten: ${page} → „Konfigurationen“ (${n === 1 ? 'Vorgang' : 'Vorgänge'} ${nummern}). Unterlagen (PDF, Excel${n > 1 ? ' je Ausführung' : ''}) im Anhang.`]),
-    html: rahmen({ preheader: n === 1 ? `${firma} – ${eins.menge} × ${eins.titel}${eins.typ ? ` (${eins.typ})` : ''}` : `${firma} – ${n} Ausführungen, ${summe} Stück`,
-      oberzeile: n === 1 ? `Neue Anfrage ${eins.nummer}` : `Neue Anfrage · ${n} Ausführungen`, title: firma,
-      reason: 'Sie erhalten diese E-Mail, weil dieses Postfach im Mitarbeiterbereich für neue Anfragen eingetragen ist.',
-      antwort: 'Mit „Antworten“ schreiben Sie direkt an den anfragenden Kunden.',
-      bild: n === 1 ? eins.bild : '', bildText: eins.titel,
-      einleitung: [`${B(n === 1 ? `${esc(String(eins.menge))} × ${esc(eins.titel)}` : `${n} Ausführungen, ${summe} Stück`)} – bitte ${B('innerhalb von zwei Werktagen')} Kontakt aufnehmen; diese Zusage steht in der Eingangsbestätigung an den Kunden.`],
-      abschnitte: [
-        zeile(eckdaten([[n === 1 ? 'Vorgang' : 'Vorgänge', nummern], ['Eingegangen', zeitpunkt(eingang)], ['Stückzahl', String(summe)]]), { oben: 14 }),
-        nachricht ? zeile(kasten(`${kl('Nachricht des Kunden', C.warn)}<div style="${f(15, 23, 400, C.ink)}">${esc(nachricht).replace(/\n/g, '<br>')}</div>`, { bg: C.warnSoft, linie: C.warnLine }), { oben: 20 }) : '',
-        zeile(h2('Kontakt') + werte(kontakt), { oben: 30 }),
-        n === 1
-          ? (eins.typ || eins.code ? zeile(codeBox([['Typenschlüssel (intern)', eins.typ, 'Produkt und Ausführung in einer Zeile'], ...(eins.code ? [/** @type {[string, string, string]} */ ([`${eins.code[0]} (Kunde)`, eins.code[1], ''])] : [])]), { oben: 30 }) : '')
-            + zeile(h2('Ausführung') + werte([['Produkt', eins.produkt], ['Stückzahl', String(eins.menge)], ...eins.auswahl, ['Preis', eins.preis]]), { oben: 30 })
-          : zeile(h2(`${n} Ausführungen`) + pos.map((x, i) => positionKarte(x, i, n, true)).join(''), { oben: 30 }),
-        zeile(h2('Im Anhang') + anhaenge(n === 1 ? [['PDF', 'Angebotsunterlagen'], ['XLSX', 'Stückliste mit Merkmalen']] : [['PDF', `Angebotsunterlagen je Ausführung (${n} Dateien)`], ['XLSX', `Stückliste mit Merkmalen je Ausführung (${n} Dateien)`]]), { oben: 34 }),
-        zeile(kasten(`<div style="${f(14, 22)}">Bearbeiten: ${pageB(page)} → ${B('„Konfigurationen“')}, ${n === 1 ? 'Vorgang' : 'Vorgänge'} ${B(esc(nummern))}.</div>`), { oben: 26 }),
-      ] }) };
+  return { art: 'anfrage-vertrieb', subject: `Neue Anfrage ${nummer}: ${produkt} – ${firma}`, text: plain([
+    'Guten Tag,', '', `über den Konfigurator ist eine neue Anfrage eingegangen (${nummer}).`, '', ...kontakt.filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`), '',
+    typ ? `Typenschlüssel: ${typ}` : null, ...(code ? [`${code[0]}: ${code[1]}`] : []), `Produkt: ${produkt}`, `Bezeichnung: ${titel}`, `Stückzahl: ${menge || 1}`, `Preis: ${preis}`, ...auswahl.map(([k, v]) => `${k}: ${v}`), '',
+    kommentar ? `Nachricht des Kunden: ${kommentar}` : null, '', `Bearbeiten: ${page} → „Konfigurationen“ (Vorgang ${nummer}). Unterlagen (PDF, Excel) im Anhang.`]),
+  html: anfrageLayout({ preheader: `${firma} – ${menge || 1} × ${titel}${typ ? ` (${typ})` : ''}`, oberzeile: `Neue Anfrage ${nummer}`, title: firma,
+    reason: 'Sie erhalten diese E-Mail, weil dieses Postfach im Mitarbeiterbereich für neue Anfragen eingetragen ist.',
+    antwort: 'Mit „Antworten“ schreiben Sie direkt an den anfragenden Kunden.',
+    bild, bildText: titel,
+    einleitung: [`<b style="color:${C.ink}">${esc(String(menge || 1))} × ${esc(titel)}</b> – bitte innerhalb von zwei Werktagen Kontakt aufnehmen; diese Zusage steht in der Eingangsbestätigung.`],
+    abschnitte: [
+      typ || code ? zeile(codeBox([...(typ ? [/** @type {[string, string, string]} */ (['Typenschlüssel (intern)', typ, 'Produkt und Ausführung in einer Zeile'])] : []), ...(code ? [/** @type {[string, string, string]} */ ([`${code[0]} (Kunde)`, code[1], ''])] : [])]), { oben: 8 }) : '',
+      kommentar ? zeile(tab(`<tr><td bgcolor="${C.warnSoft}" style="background:${C.warnSoft};border-radius:10px;padding:16px 20px">${kl('Nachricht des Kunden', C.warn)}<div style="font:15px/1.6 ${FONT};color:${C.ink}">${esc(kommentar).replace(/\n/g, '<br>')}</div></td></tr>`), { oben: 22 }) : '',
+      zeile(h2('Kontakt') + werte(kontakt), { oben: 30 }),
+      zeile(h2('Ausführung') + werte([['Produkt', produkt], ['Stückzahl', String(menge || 1)], ...auswahl, ['Preis', preis]]), { oben: 30 }),
+      zeile(h2('Im Anhang') + anhaenge([['PDF', 'Angebotsunterlagen'], ['XLSX', 'Stückliste mit Merkmalen']]), { oben: 30 }),
+      zeile(`<p style="margin:0;font:14px/1.6 ${FONT};color:${C.ink2}">Bearbeiten: ${pageB(page)} → <b style="color:${C.ink}">„Konfigurationen“</b>, Vorgang <b style="color:${C.ink}">${esc(nummer)}</b>.</p>`, { oben: 22 }),
+    ] }) };
 }
 
 /* ---------------------------------------------------------------------

@@ -1,0 +1,49 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems iFlex PDU
+
+
+                   Wenn der Endbenutzer den Floor-Manager entweder durch Ändern von Passwörtern,
+                   Ändern der Geräte-IP oder Aktivieren von IP-Filtern gesperrt hat und ihm vor dem
+                   Verlassen des Geräts nicht wieder Zugang gewährt, muss der Floor-Manager
+                   möglicherweise einen IP-Reset durchführen (wozu die Stromversorgung der hPDU
+                   unterbrochen werden muss), um den Zugang zum Gerät wiederherzustellen.
+
+                   Firmware-Upgrades über nicht authentifiziertes Ethernet sind in beiden Colocation-Modi
+                   blockiert. Der Grund dafür ist, dass der Floor-Manager, der die Geräte über den Datenbus
+                   überwacht, sicher sein muss, dass alle Geräte mit derselben Firmware-Version arbeiten.
+                   Nicht authentifizierte Ethernet-Schnittstellen behalten den vollen Zugriff (Ausnahme:
+                   Firmware-Upgrades). Der Zugang zu diesen Schnittstellen kann nur begrenzt werden
+                   durch:
+
+
+                   ● Deaktivierung der Schnittstelle
+
+                   ● Einstellung der Schnittstelle auf Nur-Lesen (nur bei Modbus/TCP und SNMP verfügbar)
+
+                   ● Verwendung der IP-Filterfunktion, die den Ethernet-Zugriff auf das Gerät
+
+                   von bestimmten IP-Adressbereichen aus vollständig blockiert.
+
+Gerätemodus:       Ein Colocation-Gerätemodus, der dem Floor-Manager mehr Kontrolle überlässt. Bei der
+                   Variante der Datenbusverwaltung wird das Schalten über den Datenbus blockiert.
+Colocation
+(Datenbusmanag
+ement)
+
+
+
+
+Gerätemodus:       Ein Colocation-Gerätemodus, der dem Endnutzer mehr Kontrolle überlässt. Bei der
+                   Datenbus-Viewer-Variante ist der Schreibzugriff auf den Datenbus auf
+Colocation data    verwaltungsbezogene Elemente beschränkt.
+bus viewer
+(Colocation-
+Datenbus-Viewer)
+
+
+
+
+47 von 70                              SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                                         +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+                                                                  Stand: 12.06.2024 (technische Änderungen vorbehalten)
+

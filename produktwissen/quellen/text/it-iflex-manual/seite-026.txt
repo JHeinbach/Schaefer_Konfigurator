@@ -1,0 +1,47 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems iFlex PDU
+
+
+
+
+                                 In diesem Abschnitt erhalten Sie einen schnellen Überblick über
+System-                          den aktuellen Zustand der PDU: Gibt es Alarmmeldungen? Und
+                                 wenn ja, welche Alarme liegen vor und was hat sie verursacht?
+status
+                                             Die nach "drops" (Abfälle) und "overcurrent"
+                                             (Überstrom) folgende Zahl zeigt die
+                                             AUSGANGSSNUMMER des letzten Alarms an. In
+                                             diesem Beispiel gibt es einen "branch overcurrent"
+                                             (Gruppen-Überstrom) an Gruppe Nummer fünf und
+                                             einen Alarm "input overcurrent" (Eingangs-Überstrom)
+                                             am Eingang 2.
+
+                                             Wenn die Option "Auto reset alert" (Automatisches
+                                             Zurücksetzen des Alarms) aktiviert ist, werden die
+                                             Alarme nach der gewählten Zeit ohne aktive
+                                             Alarmbedingungen automatisch gelöscht.
+
+                                             Wenn ein Alarm auftritt, wird die Registerkarte
+                                             "Dashboard" rot (siehe Beispiel links).
+
+                                             "Dashboard" wird auch rot, wenn Sie in der Geräteliste
+                                             zwischen den Geräten wechseln.
+
+                                             Hinweis: Wenn ein Alarm auftritt, wird ein Trap
+                                             gesendet. Wenn mehrere Alarme auftreten, wird nur
+                                             ein Trap gesendet. Es ist Sache des Benutzers, den
+                                             Alarm zu beheben und die Ursache(n) zu überprüfen.
+
+                                 Suchen Sie nach dem Grund für einen Alarm? Im Feld <System
+                                 Status> gibt die PDU eine mögliche Ursache für den Alarm an.
+
+
+                                         9
+
+
+
+
+26 von 70               SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                          +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+                                                   Stand: 12.06.2024 (technische Änderungen vorbehalten)
+

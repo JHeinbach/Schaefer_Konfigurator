@@ -1,0 +1,63 @@
+    Benutzerhandbuch
+
+
+4)
+                                                                                              Option 3:
+
+                                                                                              Befestigen Sie den
+                                                                                              Sensor mit einer
+                                                                                              Montagehalterung an der
+                                                                                              Oberfläche
+
+
+
+
+4.3. Smoke probe
+                                                                     Rauch/Feuermelder für die
+                                                                     Innenraummontage zur Überwachung
+                                                                     unternehmenskritischer Bereiche wie
+                                                                     Serverräume oder Büroräume.
+
+                                                                     Alle Melder können in Reihe geschaltet
+                                                                     werden und somit ein Netzwerk von bis zu
+                                                                     10 Meldern errichtet werden, mit einer
+                                                                     Gesamtlänge von max. 150 m in
+                                                                     Verkettung.
+
+                                                                     Der Sensor wird automatisch vom System
+                                                                     erkannt.
+
+                                                                     Bei Branderkennung muss der Sensor
+                                                                     manuell in der WEB GUI zurückgesetzt
+                                                                     werden.
+
+
+4.3.1. Sicherheitshinweise
+
+              Bitte beachten Sie die geltenden Vorschriften für die Installation in dem Land, in dem der
++              Rauchmelder installiert und betrieben wird, und die nationalen Vorschriften zur
+               Unfallverhütung. Bitte beachten Sie auch unternehmensinterne Vorschriften, wie z.B.
+               Arbeits-, Betriebs- und Sicherheitsvorschriften.
+              Die angegebenen technischen Spezifikationen und Grenzwerte dürfen unter keinen
+               Umständen überschritten werden. Insbesondere gilt dies für den angegebenen
+               Umgebungstemperaturbereich und die IP-Schutzart.
+              Wird für eine spezielle Anwendung eine höhere IP-Schutzart gefordert, muss der Rauchmelder
+               in einem geeigneten Gehäuse mit der erforderlichen IP-Schutzart montiert werden.
+
+
+4.3.2. Anforderungen an den Standort
+    Um die einwandfreie Funktion des Gerätes zu gewährleisten, sind die im Abschnitt "Technische Daten"
+    genannten Bedingungen für den Aufstellungsort des Gerätes einzuhalten.
+
+
+
+4.3.3. Elektromagnetische Störungen
+
+    Störende elektrische Installationen (Hochfrequenz) sind zu vermeiden.
+
+
+
+        Seite 23 von 86     SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                            Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                            Stand: 16.08.2019 (technische Änderungen vorbehalten)
+

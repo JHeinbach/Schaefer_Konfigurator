@@ -1,0 +1,20 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems Edge Rack / Row
+        Ausstattungsvariante Typ 3
+Die Ausstattungsvariante Typ 3 besteht aus 3 Einzelracks. Das Technikrack enthält alle
+Produktkomponenten und bietet eine analog zu Typ 1 verbleibende Nutzhöhen. Daneben sind zwei
+weitere Nutzracks angeordnet, die mit zusätzlichen Netzwerkkomponenten bestückt werden können.
+Die Kühlung wird in Form zweier Slot-InCooler umgesetzt mit einer Kühlleistung von 20 kW.
+
+
+
+
+                             Abbildung 6: Ausstattungsvariante Typ 3
+
+
+
+
+                          SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                            +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+22 von 38                                            Stand: 21.12.2023 (technische Änderungen vorbehalten)
+

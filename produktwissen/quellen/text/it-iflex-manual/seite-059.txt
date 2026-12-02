@@ -1,0 +1,62 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems iFlex PDU
+
+
+          Konfigurieren von IPv6?
+
+                                                                   Die IPv6-Einstellungen finden Sie in der PDU-
+                                                                   Weboberfläche auf der Registerkarte <Interfaces
+                                                                   > (Schnittstellen) im Block <Network
+                                                                   Configuration > (Netzwerkkonfiguration).
+
+                                                                   Die PDU erzeugt immer eine Link-local-Adresse,
+                                                                   die mit "FE80::" beginnt.
+
+                                                                   Diese Adresse wird automatisch generiert und
+                                                                   verliert ihren Geltungsbereich beim ersten
+                                                                   Netzknoten, auf den sie trifft.3
+
+                                                                   Die IPv6-Adressen finden Sie auf der
+                                                                   Weboberfläche oder auf der Seite "IPv6 Link" auf
+                                                                   der PDU-Anzeige, wie in der folgenden Abbildung
+                                                                   dargestellt.
+
+                                                                   Um die IPv6-Unterstützung zu aktivieren, muss
+                                                                   sich der Benutzer mit der auf dem Display
+                                                                   angezeigten IPv4-Adresse bei der PDU
+                                                                   anmelden. Wählen Sie nach der Anmeldung die
+                                                                   Registerkarte "Interfaces" (Schnittstellen). Im
+                                                                   Abschnitt "network configuration"
+                                                                   (Netzwerkkonfiguration) gibt es ein Dropdown-
+                                                                   Feld mit der Bezeichnung "IP Protocol select" (IP-
+                                                                   Protokoll auswählen). Der Standardwert für
+                                                                   dieses Dropdown-Feld ist "IPv4 only" (nur IPv4).
+
+                                                                   Um IPv6 zu aktivieren, stellen Sie hier entweder
+                                                                   "IPv6 only" (nur IPv6)" oder "IPv4/IPv6 Dual-
+                                                                   Stack" ein, d. h. die PDU kann über beide
+                                                                   Protokolle kommunizieren.
+
+                                                                   Beachten Sie, dass bei der Auswahl von "IPv4
+                                                                   only" (nur IPv4) oder "IPv6 only" (nur IPv6) einer
+                                                                   der Filterbereiche auf Null gesetzt werden muss
+                                                                   (alle Adressen werden zugelassen). Damit soll
+                                                                   verhindert werden, dass sich die Benutzer selbst
+                                                                   aussperren. Filterbereiche können nachträglich
+                                                                   konfiguriert werden, wenn der Benutzer eine
+                                                                   Verbindung zur Bridge-PDU und/oder hybriden
+                                                                   PDU mit dem zuvor festgelegten Protokoll
+                                                                   hergestellt hat.
+
+
+
+
+3
+    https://en.wikipedia.org/wiki/Link-local_address#IPv6
+
+
+
+59 von 70                                   SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                                              +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+                                                                       Stand: 12.06.2024 (technische Änderungen vorbehalten)
+

@@ -1,0 +1,63 @@
+1.2 iQdata Cooling
+
+
+Heat Exchanger von SCHÄFER –
+Energiesparend und sicher
+Direkte Kühlung mit integriertem Wärmeübertrager                  Technische Daten
+Die Kühlung der IT-Komponenten kann zu einem großen Teil des      Heat Exchanger Direktkühler mit Außenkühler
+Jahres in der Freikühlung betrieben werden. In den sommerlichen   Ohne adiabate Zusatzkühlung Kühlung   Mit adiabate Zusatzkühlung
+
+Temperaturspitzen kann zusätzlich ein Wasserspeicher oder            4 kW                                 4 kW
+                                                                    10 kW                                10 kW
+Kaltwassersatz eingebunden werden, ohne dass die verschiedenen
+                                                                    20 kW                                20 kW
+Kaltwassersysteme gemischt werden.                                  30 kW                                30 kW
+Auch der Anschluss einer Wärmepumpe ist möglich.
+                                                                  Heat Exchanger mit Wärmeübertrager
+                                                                  Mit 1 Stück Wärmeübertrager           Mit 2 Stück Wärmeübertrager
+Direkte Kühlung mit zwei integrierten Wärmeübertragern
+                                                                  Wasser/Wasser
+Durch die beiden Wärmeübertrager (Heat Exchanger) kann
+                                                                    50 kW                                50 kW
+das Rechenzentrum im Freikühlbetrieb gekühlt werden. Zusätzlich     75 kW                                75 kW
+kann Wärmeenergie für eine Wärmepumpe ausgekoppelt                 100 kW                               100 kW
+und ein Kaltwassersatz an den zweiten Wärmeübertrager              200 kW                               200 kW
+                                                                   300 kW
+angeschlossen werden.
+Auch der Anschluss eines Wasserspeichers ist möglich.
+Mit den beiden Wärmeübertragern wird eine Durchmischung
+der einzelnen Kühlmedien verhindert.
+
+
+
+
+                                                                  Adiabate Zusatzkühlung
+
+Kühlungskreislauf (schematische Darstellung)
+
+                                                                                Kaltwassersatz
+
+
+
+
+                                                                                                                         Wasserspeicher
+
+
+
+
+                                                                                  Heat
+      Rechenzentrum                                                               Exchanger
+
+
+                                                                                                             Wärmepumpe
+
+
+
+
+                                                                   Freikühler
+
+
+
+
+                                                                                                                                          103
+

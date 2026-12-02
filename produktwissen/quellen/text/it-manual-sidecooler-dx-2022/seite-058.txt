@@ -1,0 +1,42 @@
+Bedienungsanleitung
+iQdata Sidecooler DX
+ Sollwerte Einstellen
+ Im Bereich Sollwerte werden alle Werte editiert, die für einen gewünschten Betrieb nötig sind.
+
+ In den Sollwert Bereich gelangen Sie über das Hauptmenü durch Drücken des Buttons     .
+ Im Nachfolgenden Fenster können Sie die angezeigten Sollwerte durch Drücken auf das jeweilige
+ Textfeld editieren. Die Eingaben werden automatisch gespeichert und übernommen und kommen direkt
+ zur Anwendung.
+
+
+
+
+ Bildschirm kann je nach Einstellung des Systems abweichen
+
+
+
+  Wert                                               Auswirkung
+
+  Ablufttemperatur vom Server                        Regelgröße Ventilatoren bei Abluftbetrieb
+
+  Temp. Offset Server Zuluft                         Regelgröße Ventilatoren bei Bypass Betrieb
+
+  Zulufttemperatur Server                            Regelgröße Regelventil
+
+  Temp. Alarm Server                                 Alarmschwelle für optionale Rackfühler
+
+  Strömungsgeschwindigkeit*                          Regelwert Ventilatoren bei Kalt/Warmgang
+
+
+
+
+ *Bei Regelung Kaltgang muss der Wert positiv sein, bei Warmgang negativ, da der Sensor bidirektional
+ misst.
+
+
+
+
+    58 von 100                                                       SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                                                      Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-
+                                                                        Stand: 12.07.2022 (technische Änderungen vorbehalten)
+

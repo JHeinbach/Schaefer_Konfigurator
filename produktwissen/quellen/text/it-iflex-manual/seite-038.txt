@@ -1,0 +1,51 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems iFlex PDU
+
+
+Identifizierung
+                                                                          Identifizierungs- und
+                                                                          Zuordnungsinformationen des Geräts
+
+
+
+
+Geräteadresse     Adresse des Geräts am Datenbus (siehe Abschnitt Schäfer IT-Systems Datenbus). Der
+                  Wert kann zwischen 1 und 65535 liegen (zwischen 1 und 247 bei Verwendung von
+                  Modbus).
+
+Firmware-         Aktuelle Firmware-Version, die auf der PDU installiert ist.
+Version
+                      ➢ Die neueste Version finden Sie auf der Website: www.schaefer-it-systems.de
+SPDM-Fassung      Die aktuelle Version des Datenmodells von Schäfer IT-Systems.
+
+Auftragsnummer    Referenz der ursprünglichen Auftragsnummer von Schäfer IT-Systems.
+
+Produkt-ID        Produktkennzeichnungsschild des Geräts.
+
+Seriennummer      Einzigartige, fortlaufende Produktionsnummer.
+
+Hardware-         Eindeutige Identifizierung des Geräte-Controllers.
+adresse
+
+Gerätename        Konfigurierbarer Gerätename, der maximal 16 Zeichen lang sein darf.
+
+                      Hinweis: Dieses Feld ist nicht mit der Funktion "erweiterter Name" verbunden und
+                      besteht immer aus maximal 16 Zeichen.
+
+Gerätestandort    Konfigurierbarer Standortname, der maximal 16 Zeichen lang sein darf.
+
+                      Hinweis: Dieses Feld ist nicht mit der Funktion "erweiterter Name" verbunden und
+                      besteht immer aus maximal 16 Zeichen.
+
+Vanity-Tag        Konfigurierbarer Vanity-Tag mit maximal 20 Zeichen.
+
+                      Hinweis: Dieses Feld ist nicht mit der Funktion "erweiterter Name" verbunden und
+                      besteht immer aus maximal 20 Zeichen.
+
+
+
+
+38 von 70                              SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                                         +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+                                                                  Stand: 12.06.2024 (technische Änderungen vorbehalten)
+

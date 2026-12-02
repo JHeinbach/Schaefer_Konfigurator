@@ -1,0 +1,65 @@
+       Das intelligente Rechenzentrum
+
+
+
+       BackCooler
+BackCooler
+Technische Daten                                                 19 kW                            23 kW                      30 kW
+Kühlung
+Nennkühlleistung * (Vorlauf: 18° C / Rücklauf: 24° C)              19 kW                             23 kW                    30 kW
+Kaltwasservolumenstrom *                                        3,0 m³/h                          3,6 m³/h                 4,7 m³/h
+Kühlmedium                                                            Wasser- oder Wasser-Glykol-Gemisch bis 33 %
+Wasserseitiger Druckverlust *                                     19 KPa                            18 KPa                  29 KPa
+Max. Betriebsdruck                                                10 bar                            10 bar                   10 bar
+Max. Luftvolumenstrom*                                       4.000 m³/h                        5.000 m³/h               6.000 m³/h
+Max. Raumfeuchte                                           8 g/kg tr. Luft                   8 g/kg tr. Luft          8 g/kg tr. Luft
+Anschluss Kaltwasser                                                 1 ¼"                              1 ¼"                     1 ¼"
+Abmessungen und Gewicht
+Breite                                                           120 mm                          120 mm                     120 mm
+Tiefe                                                            600 mm                          700 mm                     800 mm
+Höhe                                                     2.000/2.200 mm                  2.000/2.200 mm             2.000/2.200 mm
+Gewicht                                                            53 kg                           54 kg                      55 kg
+
+
+
+
+BackCooler
+                                                                                                     Bestell-Nr.      Bestell-Nr.
+ Typ
+                                                                                                     RAL 7035         RAL 9005
+ Anschlussbaugruppe oben, Türanschlag links
+ IS-1 BackCooler 23 3R 60 x 200 mm                                                                   512620100        512620150
+ IS-1 BackCooler 23 3R 60 x 220 mm                                                                   512622100        512622150
+ IS-1 BackCooler 23 3R 70 x 200 mm                                                                   512720100        512720150
+ IS-1 BackCooler 23 3R 70 x 220 mm                                                                   512722100        512722150
+ IS-1 BackCooler 23 3R 80 x 200 mm                                                                   512820100        512820150
+ IS-1 BackCooler 23 3R 80 x 220 mm                                                                   512822100        512822150
+ Anschlussbaugruppe oben, Türanschlag rechts
+ IS-1 BackCooler 23 3R 60 x 200 mm                                                                   512620300        512620350
+ IS-1 BackCooler 23 3R 60 x 220 mm                                                                   512622300        512622350
+ IS-1 BackCooler 23 3R 70 x 200 mm                                                                   512720300        512720350
+ IS-1 BackCooler 23 3R 70 x 220 mm                                                                   512722300        512722350
+ IS-1 BackCooler 23 3R 80 x 200 mm                                                                   512820300        512820350
+ IS-1 BackCooler 23 3R 80 x 220 mm                                                                   512822300        512822350
+ Anschlussbaugruppe unten, Türanschlag links
+ IS-1 BackCooler 23 3R 60 x 200 mm                                                                   512620200        512620250
+ IS-1 BackCooler 23 3R 60 x 220 mm                                                                   512622200        512622250
+ IS-1 BackCooler 23 3R 70 x 200 mm                                                                   512720200        512720250
+ IS-1 BackCooler 23 3R 70 x 220 mm                                                                   512722200        512722250
+ IS-1 BackCooler 23 3R 80 x 200 mm                                                                   512820200        512820250
+ IS-1 BackCooler 23 3R 80 x 220 mm                                                                   512822200        512822250
+ Anschlussbaugruppe unten, Türanschlag rechts
+ IS-1 BackCooler 23 3R 60 x 200 mm                                                                   512620400        512620450
+ IS-1 BackCooler 23 3R 60 x 220 mm                                                                   512622400        512622450
+ IS-1 BackCooler 23 3R 70 x 200 mm                                                                   512720400        512720450
+ IS-1 BackCooler 23 3R 70 x 220 mm                                                                   512722400        512722450
+ IS-1 BackCooler 23 3R 80 x 200 mm                                                                   512820400        512820450
+ IS-1 BackCooler 23 3R 80 x 220 mm                                                                   512822400        512822450
+
+ Zubehör
+ BackCooler Schottblende                                                                             506783950        506783960
+
+* In Abhängigkeit von der kundenspezifischen Auslegung
+
+58
+

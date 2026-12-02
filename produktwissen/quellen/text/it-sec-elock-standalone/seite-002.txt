@@ -1,0 +1,62 @@
+PRODUKTDATENBLATT
+
+Eigenschaften
+
+■ Batteriebetriebener Griff mit integriertem RFID Leser
+
+■ Konfiguration über USB-Port mit e-lock Konfigurationssoftware (Kartenverwaltung, Zeitprofile, Auslesen der
+Ereignisprotokolle)
+
+■ Extrem energieeffizienter Batteriebetrieb (Standzeit Batterie min. 3 Jahre)
+
+■ Authentifizierung über 13,56 MHz RFID-Karten möglich
+
+■ Der Griff verfügt über eine Anschlussoption für einen Türkontakt
+
+■ Datenspeicher für 2.000 Ereignisse
+
+■ Bei Spannungsausfall ist eine Notöffnung ist über den integrierten USB-Port möglich
+
+■ iQdata e-lock Stand Alone ist aufgrund seiner kabellosen Montage bestens zur Nachrüstung geeignet
+
+
+
+Öffnung mit RFID-Transponderkarte                                 Notöffnung              Batterieaustausch
+
+
+
+
+Sensorfeld berühren    Karte an Leser       Rechte LED            Notöffnung via          Schwenkgriff öffnen und
+bis linke LED blinkt   halten               blinkt grün wenn      USB-Port                die Batterieabdeckung
+wenn Karte                                  gültiges                                      entfernen.
+authorisiert                                Kartenformat
+                                                                                          Zuerst die Batterien
+                                            erkannt und der                               einsetzen, bevor der
+                                            Griff öffnet; Rote                            Griff geschlossen wird!
+                                            LED zeigt nicht
+                                            authorisierte                                 Batterieabdeckung
+                                            Karte an                                      einsetzen und
+                                                                                          verschrauben, bevor der
+                                                                                          Griff betätigt wird. Ohne
+                                                                                          Abdeckung können die
+                                                                                          Batterien herausfallen.
+
+
+
+
+Lieferumfang
+1x Schwenkgriff                                            1x Stangenschlossschraube
+2x Befestigungsschraube                                    1x Befestigungsbrücke
+
+
+Zubehör
+7809300                                     iQdata RFID Karte 13,56 MHz
+7809320                                     iQdata Türkontakt e-lock
+
+
+
+
+                             SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+              Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                Stand: 03.12.2018 (technische Änderungen vorbehalten)
+

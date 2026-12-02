@@ -1,0 +1,45 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems Edge Rack / Row
+        Manueller Bypass
+Der manuelle Bypass dient zur Sicherstellung der Spannungsversorgung aller Komponenten der Anlage
+während Wartungs- und Instandsetzungsarbeiten der USV- Anlage.
+
+                Vorsicht
+                Im Normalbetrieb muss sich der Bypassschalter immer in Position OFF
+                befinden. Die Bedienung des Bypasses darf nur durch geschultes
+                Fachpersonal erfolgen. Wird der Bypassschalter ohne Einhaltung der korrekten
+                Reihenfolge der folgend aufgeführten Schritte betätigt, führt das zu einem
+                Kurzschluss zwischen USV- und Normalnetz. Dies kann zu schweren Schäden
+                an der USV-Anlage und sämtlichen angeschlossenen Anlagenteile führen.
+
+
+Um den manuellen Bypass zu aktivieren, folgende Schritte in der genannten Reihenfolge durchführen.
+
+    1. Internen Bypass der USV-Anlage aktivieren (siehe Bedienungsanleitung USV).
+    2. Bypassschalter auf Stellung ON schalten.
+        2..1. Bypassschalter Bezeichnung:
+             2..1.1. Edge System 0:     Q2
+             2..1.2. Edge System 1:     Q3
+             2..1.3. Edge System 2,3,4: Q4
+    3. Lastschalter USV Ausgang ausschalten.
+        3..1. Lastschalter USV Ausgang Bezeichnung
+             3..1.1. Edge System 0:     S2
+             3..1.2. Edge System 1:     Q4
+             3..1.3. Edge System 2,3,4: Q5
+    4. USV-Anlage gemäß Herstellervorgaben außer Betrieb setzen.
+    5. Lastschalter USV-Eingang ausschalten.
+        5..1. Lastschalter Bezeichnung
+             5..1.1. Edge System 0:     Q1
+             5..1.2. Edge System 1:     Q2
+             5..1.3. Edge System 2,3,4: Q3
+
+
+Das Deaktivieren des manuellen Bypasses erfolgt in umgekehrter Reihenfolge.
+
+
+
+
+                           SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                             +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+29 von 38                                             Stand: 21.12.2023 (technische Änderungen vorbehalten)
+

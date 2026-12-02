@@ -1,0 +1,36 @@
+Betriebsumgebung
+Umgebungstemperatur                      Min. -5 °C / Max. 60 °C
+Relative Luftfeuchte                     Min. 5 % / Max. 95 %
+
+Packungseinheiten
+Anzahl Einheiten im Paket                Maximal zwei Stück in einer Kartonverpackung, wahlweise Großverpackung oder Verpackung frei Haus
+Paketabmessungen                         12 cm x 32 cm x abhängig von der PDU-Länge (HxBxL) ; die Verpackung ist immer 20 cm länger als die PDU-Länge
+Paketgewicht                             Konfigurationsabhängig
+
+Umwelt
+
+
+
+
+ Bleifrei               Queck-      Informationen             Ecovadis
+                       silberfrei      zur RoHS-           Nachhaltigkeits
+                                       Befreiung            Bewertung
+
+
+
+Zertifizierungen und Normen
+EMC                                      EN55032 / CISPR 32; EN55035 / CISPR 35; EN61000-3-2 / IEC 61000-3-2; EN61000-3-3 / IEC 61000-3-3
+CE-Kennzeichnung                         2011/65/EU (RoHS-Richtlinie); 2014/35/EU (Niederspannungsrichtlinie); 2014/30/EU (EMV-Richtlinie)
+ISO                                      ISO 9001 : 2015
+
+
+
+
+                                                                                                                                                                 Dr.-Nr. 0220/04.25 · Technische Änderungen vorbehalten
+                                                                                                     SCHÄFER Ausstattungssysteme GmbH
+                                                                                                     Pfannenbergstr. 1 · 57290 Neunkirchen · Germany
+                                                                                                     Vertrieb und Produktion:
+                                                                                                     Industriestr. 41 · 57518 Betzdorf · Germany
+                                                                                                     T +49 2741 283-770 · F +49 2741 283-798
+                                                                                                     sales@schaefer-it-systems.de · www.schaefer-it-systems.de
+

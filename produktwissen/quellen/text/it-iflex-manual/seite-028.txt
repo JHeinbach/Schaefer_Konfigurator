@@ -1,0 +1,69 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems iFlex PDU
+
+
+                      Es liegt immer noch ein                      Der Schwellenwert eines Eingangs kann auf der
+                      Eingangsüberstrom vor:                       Registerkarte < Input > (Eingang) geändert
+                                                                   werden.
+
+                                                                   Der Schwellenwert selbst wird im horizontalen
+                                                                   Balken (vertikale gelbe Linie) angezeigt. Wenn
+                                                                   der Schwellenwert überschritten wird, färbt sich
+                                                                   der Balken rot (siehe Beispiel links).
+
+
+                      Im obigen Beispiel liegt immer noch ein      Wenn der Überstrom behoben ist, wird der rote
+                      Überstrom am Eingang L1 vor => ROTER         Balken grün. Das bedeutet, dass es einen
+                      Balken                                       Eingangsstrom gibt; im folgenden Beispiel sind
+                                                                   es 2,09 A
+
+
+
+
+outlet overcurrent    Alarm OVERCURRENT (Überstrom) für Ausgang ..n.. wird ausgelöst.
+alert(1)-
+(Überstromalarm       Wenn mehrere Ausgänge im Alarmzustand sind, wird der Ausgang mit der höchsten Nummer
+am Ausgang)           angezeigt.
+
+                          0 = OK , "Detected at outlet 9" (Entdeckt an Ausgang 9) bedeutet, dass ein Überstrom
+                      an Ausgang "9" aufgetreten ist.
+
+input voltage drop    Dieser Alarm wird ausgelöst, wenn die Spannung an einem Eingang/einer Leitung / einer
+alert(1) (Alarm bei   Phase unter den normalen Betriebsbereich fällt, auch wenn der Abfall nur sehr kurz ist (30
+Eingangspannung       ms).
+sabfall)
+                      Wenn sich mehrere Eingänge im Alarmzustand befinden, wird nur der Alarm angezeigt, der
+                      zuerst aufgetreten ist.
+
+                          0 = OK , "3" bedeutet, dass es einen Eingangs-/Leitungs-/Phasenspannungsalarm an
+                      Phase 3 gab.
+
+outlet current drop   Ausgangsabfallalarm für Ausgangsnummer ..n..
+alert(1) (Alarm bei
+Stromabfall am        Wenn mehrere Ausgänge im Alarmzustand sind, wird der Ausgang mit der höchsten Nummer
+Ausgang)              angezeigt.
+
+                           0 = OK , "22" bedeutet, dass ein Stromabfall an Ausgang "22" aufgetreten ist.
+
+input current drop    Eingangsstromabfallalarme treten aufgrund eines plötzlichen Stromabfalls an einem Eingang
+alert(1)              auf. Wenn sich mehrere Eingänge im Alarmzustand befinden, wird nur der höchste Eingang
+(Eingangsstromabf     angezeigt.
+allalarm)
+                      '0' ist das Zeichen für eine ordnungsgemäße Funktion.
+
+sensor change         Sensorwechselalarme treten auf, wenn ein Sensortyp geändert wurde. Wenn mehrere
+alert(1)              Sensortypen geändert wurden, wird der niedrigste Sensorkanal angezeigt.
+(Sensorwechselal
+arm)                  '0' ist das Zeichen für eine ordnungsgemäße Funktion.
+
+outlet voltage drop   Für Ausgang Nummer ..n.. wird ein Spannungsabfall gemeldet, wenn die Spannung auch nur
+alert(1)              kurzzeitig (30 ms) unter den normalen Betriebsbereich fällt. Wenn mehrere Ausgänge im
+                      Alarmzustand sind, wird der Ausgang mit der höchsten Nummer angezeigt. Der
+
+
+
+
+28 von 70                                SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                                           +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+                                                                    Stand: 12.06.2024 (technische Änderungen vorbehalten)
+

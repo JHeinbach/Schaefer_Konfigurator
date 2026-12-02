@@ -1,0 +1,41 @@
+    Benutzerhandbuch
+
+4.4.1. Installation
+
+     Zur Installation von Erweiterungen schalten Sie das Gerät aus, trennen Sie die Verbindung zur Steckdose
+.    oder am Spannungseingang.
+
+
+
+     ACHTUNG! Metallfinger müssen immer nach unten zeigen bei der Montage und so weit wie möglich an
+     der zu überwachenden Fläche sein, ohne diese zu berühren
+
+    1)ACHTUNG! Metallfinger müssen immer nach unten zeigen bei der Montage und so weit wie möglich an
+      der zu überwachenden Fläche sein, ohne diese zu berühren.                    Systemübersicht
+
+                                                                                              Der Sensor wird über an
+                                                                                              einen freien Sensorport
+                                                                                              des RMS oder einer
+                                                                                              Sensorerweiterungseinhe
+                                                                                              it angeschlossen und
+                                                                                              automatisch vom RMS
+                                                                                              System erkannt.
+
+
+
+
+    2)
+                                                                                              Schneiden Sie den
+                                                                                              runden Stift mit einem
+                                                                                              Messer so ab, dass der
+                                                                                              Boden des
+                                                                                              Kunststoffgehäuses flach
+                                                                                              ist.
+
+
+
+
+         Seite 27 von 86    SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                            Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                            Stand: 16.08.2019 (technische Änderungen vorbehalten)
+

@@ -1,0 +1,62 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems iFlex PDU
+
+
+        Wie verwendet man SNMP und die MIB-Datei bei Geräten von Schäfer IT-Systems?
+
+                                         Die obige Abbildung zeigt ein visuelles Beispiel für die SNMP-MIB-
+                                         Baumstruktur einer PDU von Schäfer IT-Systems. Dies entspricht
+                                         beispielsweise einer OID: "1.3.6.1.4.1.31034.12.1.1.2". Die SNMP MIB-
+                                         Datei für Geräte von Schäfer IT-Systems kann von der Schäfer IT-
+                                         Systems Website heruntergeladen werden.
+
+
+
+                                         Grundlegende Schritte zur Verwendung von SNMP
+
+                                           1.   Öffnen Sie die Weboberfläche
+                                           2.   Navigieren Sie auf der PDU "Bridged Mode" (Brückenmodus) im
+                                           Ring zu "Interfaces" (Schnittstellen).
+                                           3.   Gehen Sie zum Abschnitt SNMP.
+                                           4.   Aktivieren Sie SNMP v1/v2c oder SNMP v3.
+                                           5.   Setzen Sie Listen-Port auf 161 und Trap-Port auf 162.
+                                           6.   Setzen Sie Traps auf aktiviert und geben Sie Trap-Zieladressen
+                                           ein.
+                                           7.   Setzen Sie das SNMP-Verhalten auf den gewünschten Wert.
+                                           8.   Ändern Sie das Standardpasswort der Lese- und Schreib-
+                                           Community.
+                                           9.   Gehen Sie zu MIB-2 und geben Sie "sysContact", "sysName" und
+                                           "sysLocation" ein.
+    10. Wenn Sie SNMP v3 verwenden, gehen Sie zum Abschnitt "User management" (Benutzerverwaltung).
+    11. Klicken Sie auf "edit on role and change" (Rolle bearbeiten) und ändern Sie die Einstellungen für
+        "snmpv3".
+    12. Starten Sie die bevorzugte SNMP-Lösung und laden Sie die MIB-Datei.
+
+
+            Wenn die PDU über Gruppen verfügt, können Kunden die Daten der Gruppen (sbdDevBranches) zur
+            Berechnung des Stromverbrauchs für ihren Kunden verwenden. Wenn die PDU keine Gruppen hat,
+            können Kunden die Eingangsdaten (sbdDevInput) zur Berechnung des Stromverbrauchs für ihre
+            Kunden verwenden.
+
+            Neu:
+
+               -   sbdDevTotals kann verwendet werden, um einen Einblick in den Gesamtstromverbrauch der
+                   PDU zu erhalten.
+               -   sbdDevBranches (OID muss verwendet werden, um Gruppendaten zu erhalten).
+
+            Die Einträge in der MIB-Datei entsprechen den Registern des Produktdatenmodells von Schäfer IT-
+            Systems (das auf der Schäfer IT-Systems Website heruntergeladen werden kann).
+
+            Wenn ein Kunde eine am Ausgang gemessene PDU ohne Gruppen hat, können die Messungen auf
+            Ausgangsebene in der Ausgangstabelle (sdbDevOutMtTable) gefunden werden. Wenn der Kunde auf
+            die Messwerte einer nicht am Ausgang gemessenen PDU mit Gruppen zugreifen möchte, verwenden
+            Sie die Gruppentabelle (sbdDevBranches), um die Messwerte der Gruppe für alle angeschlossenen
+            Ausgänge in dieser Gruppe zu erhalten.
+
+
+
+
+51 von 70                               SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                                          +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+                                                                   Stand: 12.06.2024 (technische Änderungen vorbehalten)
+

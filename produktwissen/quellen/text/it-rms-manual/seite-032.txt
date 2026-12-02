@@ -1,0 +1,49 @@
+ Benutzerhandbuch
+
+5.1.2 Anschlussbelegung
+
+
+
+
+5.1.3. TR Terminierungsschalter
+
+  Der TR-Schalter am letzten Sensor an einer CAN-Kette muss immer terminiert werden, ("ON").
+
+  An allen restlichen Sensoren in der CAN-Kette, muss der TR-Schalter auf „OFF“ stehen.
+
+
+
+  FR sollte immer auf „OFF“ stehen.
+
+
+
+  Der TR-Schalter ist immer der DP-Schalter, der dem CAN-Bus am nächsten liegt.
+
+
+
+5.1.4. Hinzufügen von CAN-Modulen
+Um das Modul an den CAN-Bus des Systems anzuschließen, wählen Sie die Schnittstelle -> CAN-
+Konfiguration -> Registerkarte CAN1 auswählen oder CAN2 (wählen Sie den angeschlossenen
+physikalischen CAN1- oder CAN2-Port am Mastermodul).
+
+Drücken Sie die Taste "Konfigurieren" und warten Sie. Das System beginnt mit der Abfrage des CAN-
+Busses, der Anzeige der Datenstrings und meldet die erfolgreiche Verbindung. In der Registerkarte in
+der Liste erscheint die Verbindung zu den Eingangs-CAN-Modulen und Sensoren.
+
+Drücken die Schaltfläche „Anwenden“ und dann die Schaltfläche „Restart“.
+
+Aktualisieren oder warten Sie in der Spalte "Systembaum", bis neue Geräte oder neue Sensoren
+erscheinen. Die grüne LED „CAN“ leuchtet am Gerät auf.
+
+Wenn die Umfrage nach Anklicken der Schaltfläche "Konfigurieren" auf "Aktualisieren" zurückgesetzt
+wird, dann ist die Leitung nicht angeschlossen oder die Terminatoren am Reifen sind nicht ausgerichtet.
+Überprüfen und ändern Sie den Status der TR-Terminatoren an den Modulen oder überprüfen und
+ändern Sie ggf. die Anschlussverkabelung.
+
+
+
+
+     Seite 32 von 86     SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                         Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                         Stand: 16.08.2019 (technische Änderungen vorbehalten)
+

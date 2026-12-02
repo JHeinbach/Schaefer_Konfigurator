@@ -1,0 +1,67 @@
+iQdata Cooling
+
+
+BackCooler von SCHÄFER – Die nachrüstbare
+und effiziente Klimalösung
+BackCooler
+Der BackCooler wird direkt an der Rückseite des IS-1 Schrankes
+montiert und vermeidet damit einen Eintritt von warmer Server-                                                               Luftauslass
+
+abluft in den Aufstellungsraum. Die Wärmeenergie der IT-Kom-                                                                 Wärmeüberträger
+
+ponenten wird ohne zusätzliche Ventilatoren vom BackCooler                        Gehäuse                                    Spritzschutz/
+                                                                                                                             Gleichrichter/Filter
+aufgenommen und kann durch das darin enthaltene Kaltwasser zur
+Rückkühlanlage gefördert werden. Durch den Wegfall der Venti-                 Warmbereich                                    Rückseite
+                                                                                                                             IT-Komponente
+                                                                              Verschiebbare
+latoren und einen besonders niedrigen luftseitigen hydraulischen               Lufttrennung
+Druckverlust arbeitet der BackCooler besonders energieeffizient.          zwischen Kalt- und
+                                                                               Warmbereich
+                                                                                                                             IT-Komponente
+
+Der BackCooler ersetzt die Rücktür des Serverschrankes und kann                 Kaltbereich
+
+bis 180 Grad geöffnet werden. Ein Verdrehen der Anschlussleitungen
+                                                                                                      Frontseite
+wird durch spezielle wasserführende Scharniere vermieden. Der                                      IT Komponente
+
+wasserseitige Durchflusswiderstand vom Kaltwasser ist äußerst gering.
+
+
+Ein Gleichrichter gewährleistet eine gleichmäßige Durchströmung                                               Lufteinlässe
+
+des Wärmeübertragers. Zusätzlich verfügt der Gleichrichter über
+eine Luftfilterfunktion nach DIN EN 779 der Filterklasse G3 und nach    Der Kaltwasseranschluss erfolgt über eine spezielle Rohrbaugruppe,
+ISO 16890 der Filterklasse Coarse 50 %.                                 in die wasserführende Drehgelenke integriert sind.
+                                                                        n Keine Kreuzung zwischen Kaltwasservor- und Kaltwasserrücklauf
+Die Lufttrennung zwischen dem warmen und kalten IS-1 Schrank-           n Sehr geringe Bautiefe
+bereich erfolgt im hinteren Bereich der IT-Komponenten. Damit           n Die verschiebbare Lufttrennung läßt sich an die jeweiligen
+befinden sich die IT-Komponenten im kalten Rackbereich und es              IT-Komponenten anpassen
+gelangt keine Wärmeenergie durch Transmission in die Server oder        n Die Abdichtung erfolgt über spezielle Bürstenleisten
+Blades zurück. Switches können ohne einen zusätzlichen Aufwand          n Freie Höheneinheiten werden mit einhängbaren Schottblenden 		
+(AirTube) im Schrank installiert werden. Durch den nur sehr kleinen        verschlossen
+Raumbereich, in dem sich warme Luft befindet, wird eine Abstrah-
+lung von Wärmeenergie in den Aufstellungsraum vermieden.                BackCooler Schottblende
+                                                                                                           Die Schottblenden werden an die
+Beim BackCooler befindet sich die Lufttrennung, zwischen warmem                                            verschiebbare Lufttrennung, zwi-
+                                                                                                           schen warmen und kalten Server-
+und kaltem Schrankbereich, hinten. Dies bietet den Vorteil, dass der
+                                                                                                           bereich, montiert. Die Lufttrennung
+größte Teil der IT-Komponenten (z. B. Server) sich im kalten Schrank-                                      befindet sich im hinteren Server-
+bereich befinden. Die Lufttrennung ist verschiebbar und wird immer                                         bereich, womit der größte Teil der
+auf den kürzesten Server eingestellt.                                                                      Server im kalten Bereich liegt.
+
+
+
+
+  Ihre Vorteile
+  n Keine zusätzliche Wärmelast im Raum
+  n Verschiebbare Lufttrennung ermöglicht Einsatz von fast allen IT-Komponenten
+  n Kaltraumkonzept, d. h. die Raumtemperatur bleibt gekühlt
+  n Hot Spots von einzelnen Schränken können zielgerichtet gekühlt werden
+  n Keine warmen Bereiche im Serverraum
+  n Geringer Platzbedarf
+
+                                                                                                                                                    57
+

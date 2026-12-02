@@ -1,0 +1,70 @@
+1.4 iQdata Monitoring
+
+
+Rack und Room Monitoring System
+
+
+iQdata RMS leak cable probe
+                                                                                                       Artikelname                            Bestell-Nr.
+
+                                                                                                       iQdata RMS leak cable probe               7808240
+
+                                                                                                       Eigenschaften
+                                                                                                       n Ein- / Ausgänge
+                                                                                                          n RJ11 Port: 1 x zur Verbindung mit dem RMS
+
+                                                                                                          n 2-polig: 1 x zum Abschluss eines leak cable
+                                                                                                       		 50, 25 oder 10
+                                                                                                       n Umgebungsbedingungen & Schutzgrad
+                                                                                                          n Maximale Höhe: 0 – 3,000 m
+
+                                                                                                          n Temperatur (Betrieb): -10 – 80 °C
+
+Sensor zur flächendeckenden Überwachung von        Maße: 18,00 x 18,00 x 60,00 mm (H x B x T)             n Temperatur (Lagerung): -10 – 85 °C
+
+Wassereinbruch. Die Messung erfolgt über ein       Gewicht: 0,75 kg                                       n Relative Luftfeuchtigkeit (Betrieb):
+
+2-Draht-Sensorkabel, welches nicht im Liefer-      Material: PVC Kunststoffgehäuse                     		 5 – 80 % RH, nicht kondensierend
+umfang enthalten ist. Der Anschluss erfolgt über   Farbe: Cremeweiß                                       n Relative Luftfeuchtigkeit (Lagerung):
+
+einen freien Sensorport und wird automatisch       Montage: Universalmontage mit Schraube              		 5 – 80 % RH, nicht kondensierend
+vom System erkannt. Für diesen Sensor sind         Lieferumfang: 1 x leak cable probe, 1 x 4-adriges      n Ansprechzeit: 1 sek.
+
+verschiedene Längen an 2-Draht-Messkabeln          RJ11 Kabel (2 m), 1 x 4.8 x 16 mm Schraube zum         n Rücksetzzeit: 1 sek.
+
+vorhanden.                                         Befestigen, 1 x doppelseitiges Klebeband               n Messbereich: 10 – 95 %
+
+                                                                                                          n Einsatzbereich: Innenbereich
+
+
+
+
+iQdata RMS leak cable 50, 25, 10
+                                                                                                       Artikelname                            Bestell-Nr.
+
+                                                                                                       iQdata RMS leak cable 50 (50 m)           7808246
+                                                                                                       iQdata RMS leak cable 25 (25 m)           7808247
+                                                                                                       iQdata RMS leak cable 10 (10 m)           7808248
+
+                                                                                                       Eigenschaften
+                                                                                                       n Messbare Medien
+                                                                                                          n Sauberes Wasser
+
+                                                                                                          n Schmutziges Wasser
+                                                                                                          n Destilliertes Wasser
+
+                                                                                                          n Säuren
+2-Draht-Wasserleckagekabel zum Anschluss an        Maße: 50 m, 25 m, 10 m (Länge)                         n Alkalien
+den Wassersensor 7808240. Das Kabelende wird       Gewicht: 0,15 kg/m                                  n Umgebungsbedingungen & Schutzgrad
+an den 2-poligen Anschlussstecker des Sensors      Material: Kabel, vernickelter Kupferdraht;             n Temperatur (Betrieb): -50 – 105 °C
+angeschlossen und erkennt verschiedene Arten       Durchmesser 3 mm; Isolierung mit doppelter             n Ansprechzeit: 7-12 sek.
+von flüssigen Medien.                              Glasfaserummantelung                                   n Einsatzbereich: flüssige Medien
+                                                   Farbe: Cremeweiß
+                                                   Lieferumfang: 1 x Leckage Kabel,
+                                                   1 x 2-poliger Anschlussstecker
+
+
+
+
+                                                                                                                                                       131
+

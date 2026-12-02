@@ -1,0 +1,60 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems Edge Rack / Row
+        Brandfrüherkennung mit Löschsystem
+Das Brandfrüherkennungssystem ist als Ansaugrauchmelder mit einem Rohrsystem verbunden, das die
+Luft aus den einzelnen Racks zu zwei eigenständigen Detektionseinheiten führt, wo die Messung der
+Aerosole stattfindet. Die Alarmparameter der Detektionseinheit können frei definiert werden. Die
+Brandfrüherkennung ist mit einem Löschsystem verbunden, welches im Brandfall ein Löschmittel
+freisetzt.
+
+  7
+
+                                                                                                 1
+  6
+
+
+  5
+
+                                                                                                 2
+  4
+
+ 3                         Grundgerät                            Rohrsystem
+
+
+                             Abbildung 2: Schema Brandfrüherkennung
+
+             1      Luftansaugung                   5      Detektionseinheit(en)
+             2      Ansaugöffnungen                 6      Luftfilter
+             3      Ansaugeinheit                   7      Ansaugrohr
+             4      Luftaustritt
+
+
+Nähere Informationen siehe Dokumentation Brandmeldeanlage
+
+        Monitoring
+Die iQdata RMS-Überwachungseinheiten dienen zur Überwachung der Umgebung im Produkt. Sie
+verfügen über eine Vielzahl an Eingängen für den Anschluss von Sensoren und bündeln die
+ausgelesenen Werte übersichtlich in einer Oberfläche, die per Webbrowser erreichbar ist.
+
+                 HINWEIS
+                 Für den Verbindungsaufbau wird ein aktueller Browser benötigt. Der über die IP-
+                 Adresse auf das RMS zugreifende PC muss sich im gleichen Netzwerk befinden wie
+                 das RMS.
+
+Nähere Informationen siehe Dokumentation Fa. SCHÄFER IT-Systems.
+
+        Sicherheits-Türschließung
+Die Sicherheits-Türschließung ist in den Türen eingelassen und besteht aus einem Schwenkgriff mit
+integriertem RFID-Leser, der per RFID-Token entsperrt wird. Die Sicherheits-Türschließung ist
+batteriebetrieben. Im Falle einer unzureichenden Ladung der Batterien kann die Sicherheits-
+Türschließung über eine externe Quelle mit Strom versorgt werden.
+
+Nähere Informationen siehe Dokumentation Türschließung
+
+
+
+
+                           SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                             +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+17 von 38                                             Stand: 21.12.2023 (technische Änderungen vorbehalten)
+

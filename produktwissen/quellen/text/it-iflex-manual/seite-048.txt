@@ -1,0 +1,64 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems iFlex PDU
+
+
+Gerätemodus:   Serverschränke haben oft eine redundante Stromversorgung. Das bedeutet, dass es eine
+               "A-Feed"-PDU und eine "B-Feed"-PDU gibt. Server und andere Rack-Geräte unterstützen
+Twin-Master    häufig einen doppelten Stromeingang. Solche Geräte werden in der Regel an beide
+               Einspeisungen angeschlossen, um maximale Redundanz zu gewährleisten. Wenn ein
+               Server hochgefahren, heruntergefahren oder neu gebootet werden muss, müssen die
+               beiden Ausgänge, die den Server mit Strom versorgen,
+               umgeschaltet werden, um synchron zu bleiben.
+
+
+
+                  -   Diese Gerätekonfiguration wird als "Twin Master"
+                      bezeichnet. Damit soll verhindert werden, dass
+                      Benutzer den Slave auf denselben Modus einstellen.
+                  -   Die erste Datenbuseinheit, die bei einem Scan
+                      gefunden wird, gilt als Switch-Slave.
+                  -   Switch-Befehle werden nur dann auf dem Datenbus
+                      gesendet, wenn Folgendes vorliegt:
+                      a. Die Einheitenliste enthält die eigene Einheit (Master)
+                      und genau eine Datenbuseinheit (den Switch-Slave).
+
+                      b. Der Switch-Slave kann Lese- und Schreibbefehle
+                      verarbeiten (er muss eine Geräteadresse ungleich Null
+                      haben).
+
+                      c. Der Switch-Slave hat die gleiche Anzahl von geschalteten Ausgängen.
+
+                  -   Wenn die Anforderungen an a, b und c der Schaltbefehle nicht erfüllt sind, wird in
+                      der Weboberfläche ein Popup in Form eines "writing to device failed"
+                      (Schreibvorgang auf das Gerät fehlgeschlagen) angezeigt.
+                  -   Die Quelle des Schaltbefehls kann eine der Ethernet-Schnittstellen wie Modbus,
+                      SNMP und die Web-Schnittstelle sein.
+                  -   Wenn ein Fehler auftritt (Master, Slave oder beide konnten beispielsweise nicht
+                      umschalten), sollte der Benutzer eine Fehlermeldung erhalten. Dazu gehört auch
+                      das Überspringen von Slave-Schaltungen aufgrund von nicht angepassten
+                      Anforderungen.
+                  -   Entsperren und Umschalten: Das Entsperren eines Master-Ausgangs führt nicht
+                      zum Entsperren des Twin-Ausgangs auf dem Slave. Stattdessen sendet der Master
+                      beim Schalten des Master-Ausgangs Entsperrungs-Schaltfolgen. Damit soll
+                      verhindert werden, dass die Entsperrungszeit auf dem Slave aufgrund von
+                      Datenbusverzögerungen oder Timer-Fehlfunktionen auf dem Slave abläuft.
+                  -   Neustart:
+                      a. Das Reboot-Register auf dem Slave wird nicht verwendet. Stattdessen sendet
+                      der Master zu Beginn und am Ende der Neustartzeit (gemessen am Master)
+                      Entsperrungssequenzen, um sicherzustellen, dass die Schaltzeitpunkte so nah wie
+                      möglich beieinander liegen. Außerdem ist in älteren Firmware-Versionen das
+                      Reboot-Register nicht implementiert.
+
+                      b. Die Ausschaltsequenz für den Slave wird vor dem Ausschalten des Masters und
+                      die Einschaltsequenz für den Slave nach dem Einschalten des Masters gesendet,
+                      um sicherzustellen, dass die Neustartzeit des Slave-Ausgangs auch bei
+                      Verzögerungen auf dem Datenbus oder einer Zeitgeberstörung auf dem Slave lang
+                      genug ist.
+
+
+
+
+48 von 70                         SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                                    +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+                                                             Stand: 12.06.2024 (technische Änderungen vorbehalten)
+

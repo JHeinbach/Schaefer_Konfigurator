@@ -1,0 +1,67 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems iFlex PDU
+
+
+        Wie findet man die Adresse, den Tag, den Namen oder den Standort der PDUs?
+
+                                    In der Anzeige "Custom" (Benutzerspezifisch) finden Sie alle
+                                    kundenspezifischen Informationen über die PDU.
+
+                                         ●     Adr = Adresse dieser Einheit auf dem Datenbus
+                                         ●     Tag = Vanity-Tag
+                                         ●     Nme = Gerätename
+                                         ●     Loc = Standort des Geräts
+
+
+
+Gerätename und Tag können über
+die Weboberfläche eingestellt
+werden. Öffnen Sie das
+Administrationshandbuch Teil IIB -
+Fernsteuerung und Überwachung:
+Web-Schnittstelle für weitere Details.
+
+
+
+        Wie kann ich die PDU-Verbindungsinformationen anzeigen?
+
+                                    Alle Informationen zur Netzwerkverbindung der PDUs finden Sie auf den
+                                    Seiten IPv4 Link und IPv6 Link.
+
+
+                                    IPv4Link:
+
+                                         ●     Lnk = aktueller Ethernet-Link-Status des Geräts
+                                         ●     St = IP-Status:
+                                                           ■ DHCP: Acquiring/Bound, Static, Static fallback
+                                                           ■ '-' wenn es keine Verbindung gibt
+                                         ●     IP = IP-Adresse des Geräts
+                                         ●     NM = Subnetzmaske des Geräts
+                                         ●     GW = IP-Adresse des Gateways oder des Routers
+                                         ●     MAC = MAC-Adresse des Geräts
+
+
+                                    Der IPv6-Link zeigt bis zu 3 IPv6-Adressen an. Die erste ist Ihre link-local-
+                                    Adresse, die immer mit FE80:: beginnt, die zweite und dritte sind Ihre LAN-
+                                    bzw. WAN-Adresse.
+
+
+
+        Wie kann ich überprüfen, in welchem Modus und mit welchem Protokoll die PDU
+        läuft?
+
+                                    In der Anzeige "IP-Interfaces" (IP-Schnittstellen) finden Sie Informationen
+                                    über den Gerätemodus, in dem die PDU arbeitet:
+
+                                         ● Modus = Hybrid, Datenbus, Bridge, Colocation ...
+                                                  Siehe Abschnitt " Schäfer IT-Systems Databus: Was ist das?" in
+                                                  diesem Handbuch. Dort werden Begriffe wie Hybrid, Bridge etc.
+                                                  erläutert.
+
+
+
+
+22 von 70                                    SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                                               +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+                                                                        Stand: 12.06.2024 (technische Änderungen vorbehalten)
+

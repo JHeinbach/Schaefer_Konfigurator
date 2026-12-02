@@ -1,0 +1,66 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems iFlex PDU
+
+
+Settings
+(Einstellungen)
+
+
+
+                                                                             Die verfügbaren Einstellungen sind je
+                                                                             nach PDU-Modell unterschiedlich.
+                                                                             Die Einstellungen an Ihrer PDU
+                                                                             können von den in der Abbildung
+                                                                             gezeigten Einstellungen abweichen.
+
+
+
+
+display backlight     Einstellung zum Ausschalten der Hintergrundbeleuchtung des Displays nach
+timeout               einer bestimmten Zeit:
+(Ausschalten der
+Hintergrundbeleu
+chtung des
+Displays nach
+Zeitüberschreitun
+g)
+
+display orientation   Einstellung für die Display-Ausrichtung auf der PDU. Mit dieser
+(Display-             Funktion kann die Ausrichtung des Displays unabhängig von der
+Ausrichtung)          Montageausrichtung der PDU korrekt eingestellt werden. Folgende
+                      Einstellungen sind möglich:
+
+
+
+
+peak duration         Konfigurierbare Zeit in Millisekunden, die eine Stromüberlastung auftreten darf, bevor ein
+[msec]                Alarm ausgelöst wird.
+(Spitzendauer)
+                             Hinweis: Wir empfehlen, diese Zeit nicht zu kurz einzustellen, da dies zu einer
+                      großen Anzahl von Alarmmeldungen führt.
+
+current drop          In diesem Dropdown-Menü können Sie auswählen, welche aktuellen Stromabfälle erkannt
+detection             werden sollen. Bitte beachten Sie, dass die Stromabfallerkennung wie folgt funktioniert:
+(Stromabfallerken     Wenn der tatsächliche Strom eines Kanals (kann ein Eingang oder ein gemessener
+nung)                 Ausgang sein) über 0,5 A (500 mA) liegt und um mehr als 50 % seines Werts abfällt, wird
+                      ein Eingangs-/Ausgangsstromabfallalarm ausgelöst.
+
+
+
+                      Beispiel:
+
+                          ●   Aktueller Strom = 0,4 A, fällt auf 0 A -> kein Alarm
+                          ●   Tatsächlicher Strom = 1 A, fällt auf 0,6 A -> kein Alarm
+                          ●   Aktueller Strom = 1 A, fällt auf 0,4 A -> Alarm wird ausgelöst
+
+
+system-wide outlet       Wert für die Verzögerungszeit zwischen zwei Schaltvorgängen in Millisekunden. Die
+delay [msec]             Standardverzögerung beträgt 250 ms seit Firmware-Version 2.68. Die
+                         Mindestverzögerung beträgt 100 ms.
+
+
+
+41 von 70                                 SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                                            +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+                                                                     Stand: 12.06.2024 (technische Änderungen vorbehalten)
+

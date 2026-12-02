@@ -1,0 +1,59 @@
+     Benutzerhandbuch
+
+1.   "Symbolleiste", beinhaltet:
+
+
+                     - Menü-Button
+
+
+
+                     - Einstellungen speichern
+
+
+                      - Verlassen
+
+2.   Das Bedienfeld "Menü" wird durch Drücken der Taste              geöffnet. Es beinhaltet:
+
+          Gesamtstatistik - zeigt allgemeine Statistiken an
+          Gruppenbaum - zeigt alle Sensoren und Geräte in einem Ordnerbaum an (der Baum wird vom
+           Administrator manuell eingerichtet)
+          Systembaum - zeigt alle Sensoren und Geräte in einem Systembaum an (der Baum wird vom System
+           automatisch eingerichtet nach Sensorgruppen)
+          Ereignisprotokoll - zeigt das Systemprotokoll an
+          Logisches Schema - um automatische Aktionen bei Ereignissen im System festzulegen
+          Kameras - zeigt alle mit dem System verbundenen Kameras an
+          Karte - entwickelt für die visuelle Platzierung von Elementen auf dem Plan/Karte
+          Benutzer - zur Verwaltung von Benutzerkonten und Berechtigungen
+          CAN-Konfiguration - zur Steuerung von CAN-Geräten
+          Diagramme - für eine vergleichende Analyse der Historie der Sensormesswerte
+          Rauchdetektoren-Reset – Zurücksetzen von ausgelösten Meldern
+          Systemeinstellungen – Verwaltung des Systems
+               o Web-GUI - Oberflächensprache, Daten-Reload-Intervall, Sound für Warnungen aktivieren
+               o Netzwerk - Netzwerkeinstellungen
+               o Zeit - Zeitzone, NTP-Server für die Zeitsynchronisation, aktuelles Gerätedatum und Uhrzeit
+               o Syslog - Syslog-Servereinstellungen
+               o DynDNS - DynDNS Diensteinstellungen
+               o SNMP - SNMP-Einstellungen
+               o Radius - Einstellungen der Passwortspeicherung
+               o SD-Karte - Optionen
+          System Menü – Informationen zum Gerät und Software
+               o Info - Firmware-Version, Web-GUI-Version, Betriebssystem, Browser, Neustart des Systems
+               o Firmware - Aktualisierung des Bedienfeldes
+               o Export - Exportieren von Sensordaten, Exportprotokoll und Exporteinstellungen;
+
+3.   Übersichtsfenster - zeigt allgemeine Statistiken an
+            Anzahl der Elemente in den folgenden Zuständen im Moment: sehr niedrig, niedrig, normal, Warnung,
+             Alarm
+            Zustand der Elemente - die Anzahl der Elemente in den folgenden Zuständen: sehr niedrig, niedrig,
+             normal, Aufmerksamkeit, Alarm
+            Aktuelles Protokoll - zeigt die letzten 5 Syslog-Ereignisse an
+            Über das System - alles über das System, die Betriebszeit, den Browser
+            Zeit - Gerätezeit, Ortszeit
+
+
+
+
+         Seite 54 von 86     SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                             Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                             Stand: 16.08.2019 (technische Änderungen vorbehalten)
+

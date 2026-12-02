@@ -1,0 +1,31 @@
+Bedienungsanleitung
+iQdata Sidecooler DX
+ Maschinenkonfiguration
+ Im Bereich Maschinenkonfiguration werden alle Werte editiert, damit der Sidecooler nach außen
+ kommunizieren kann.
+
+
+ Durch Drücken des Buttons            im Menü Maschinenkonfiguration werden die Einstellungsebenen
+ geöffnet. Diese unterteilen sich in drei Bereiche die nachfolgend beschrieben sind.
+
+
+
+
+ Modbus Einrichten
+ Rufen Sie „Modbus“ im Bereich Maschinenkonfiguration auf, um in die Einstellungseben zu gelangen.
+ Durch aktivieren des gewünschten Protokolls wird Modbus RTU oder TCP aktiviert.
+ Registerliste siehe Kapitel Modbus TCP/RTU Register
+
+ Bei Modbus TCP müssen noch die Verbindungsgeschwindigkeit und Kommunikationsprotokoll auf die
+ Gegenstelle abgestimmt und eingestellt werden.
+
+ Zum Anschluss des Sidecooler per Modbus RTU bitte das Kapitel „Kommunikationsschnittstellen“ zu
+ Rate ziehen.
+
+
+
+
+    66 von 100                                                     SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                                                    Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-
+                                                                      Stand: 12.07.2022 (technische Änderungen vorbehalten)
+

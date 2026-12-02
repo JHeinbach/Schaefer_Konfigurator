@@ -1,0 +1,48 @@
+Bedienungsanleitung
+iQdata Sidecooler DX
+ doorContactExtServRig   .1.3.6.1.4.1.46984.17.3.11      Türkontakt Erweiterungsschrank Server rechts 1
+                                                                                                                              Ro         INTEGER
+ ht1                     2                               (0=offen)
+
+ doorContactExtServRig   .1.3.6.1.4.1.46984.17.3.11      Türkontakt Erweiterungsschrank Server rechts 2
+                                                                                                                              Ro         INTEGER
+ ht2                     3                               (0=offen)
+
+                         .1.3.6.1.4.1.46984.17.3.12
+ actual_water_flow                                       Aktuelle Wärmelast                                                   Ro         INTEGER
+                         0
+
+                         .1.3.6.1.4.1.46984.17.3.12
+ power_A_state                                           Netz A status 0=nicht Akktiv 1=ok 2=nicht ok                         Ro         INTEGER
+                         2
+
+                         .1.3.6.1.4.1.46984.17.3.12
+ power_B_state                                           Netz B status 0=nicht Akktiv 1=ok 2=nicht ok                         Ro         INTEGER
+                         3
+
+                         .1.3.6.1.4.1.46984.17.3.12
+ pressure_state                                          Differenzdruck Status 0=ok 1=not ok                                  Ro         INTEGER
+                         4
+
+ PAC                     .1.3.6.1.4.1.46984.17.4
+
+ PAC Status              .1.3.6.1.4.1.46984.17.4.1       PAC Status                                                           Ro         INTEGER
+
+ PAC Errorcode           .1.3.6.1.4.1.46984.17.4.2       PAC Errorcode                                                        Ro         INTEGER
+
+ PAC Temperatur TH11     .1.3.6.1.4.1.46984.17.4.10      PAC Temperatur TH11                                                  Ro         INTEGER
+
+ PAC Temperatur TH1      .1.3.6.1.4.1.46984.17.4.11      PAC Temperatur TH1                                                   Ro         INTEGER
+
+ PAC Temperatur TH5      .1.3.6.1.4.1.46984.17.4.12      PAC Temperatur TH5                                                   Ro         INTEGER
+
+ PAC Temperatur TH2      .1.3.6.1.4.1.46984.17.4.13      PAC Temperatur TH2                                                   Ro         INTEGER
+
+ PAC Temperatur TH7      .1.3.6.1.4.1.46984.17.4.14      PAC Temperatur TH7                                                   Ro         INTEGER
+
+
+
+   78 von 100                                                       SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                                                     Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                                                       Stand: 12.07.2022 (technische Änderungen vorbehalten)
+

@@ -1,0 +1,44 @@
+PRODUKTDATENBLATT
+
+Anschlüsse
+
+
+
+
+   1.   „CAN“                          Digitalkontakt RJ12 zum Anschluss von CAN-Sensoren und CAN-
+                                       Erweiterungen in einem CAN-Bus mit Auto-Sensing
+   2.   „SD“                           SD, MicroSD-Kartenstecker mit Auswerfer, zur Datenspeicherung
+   3.   „LTE-ANTENNE“                  Kontakt für LTE-Antenne des integrierten LTE-Modems
+   4.   „MODEM STATUS“                 zeigt den SIM-Kartenstatus an. Blinken = Status ok
+   5.   „1-WIRE“                       - nicht vorhanden -
+   6.   „1-WIRE STATUS“                - nicht vorhanden -
+   7.   „LEDs: „ACT“                   zeigt den Gerätestatus an, E1, E2 meldet aktiven 12V
+                                       Alarmausgangsstatus
+   8. „LAN 10/100“                     Ethernet 10/100 Base-T-Port
+   9. „USB“                            zum Anschluss einer USB-Kamera oder Update des Geräts
+   10. „RESTART“                       startet das Gerät neu
+   11. LED: „CAN“                      zeigt CAN-Bus Status an
+       „CAN“ blinkt langsam            keine Verbindung
+       „CAN“ blinkt schnell            Konfiguration läuft
+       „CAN“ leuchtet dauerhaft        verbunden mit CAN-Gerät
+   12. „A1...A8“                       8x RJ12 analog & digital Sensor-Eingänge mit Auto-Sensing
+   13. „LEDs: RELAYS 1, 2“             zeigt potentialfreien Relaisstatus an
+   14. „DC 12V“                        Zusätzlicher Spannungsausgang
+   15. „RELAYS 1, 2“                   potentialfreie Relaisausgänge
+   16. „DRY CONTACTS 5...12“           potentialfreie Eingänge
+   17. „DRY CONTACTS 1...4“            potentialfreie Eingänge
+   18. „POWER INPUT“                   Spannungsversorgung 100-240V 50/60Hz IEC C14
+   19. „FUSE“                          2A 5x20mm Feinsicherung
+   20.                                 externer Erdungsanschluss M4 Innengewinde
+   21. „DIP-SWITCH“                    „Normal“ ↑ Off = Normalzustand / „Recovery“ ↓ On = Werkseinstellung
+   22. „THERMOSENSOR“                  interner Temperatursensor ± 1,0°C
+   23. „SIM“                           SIM-Kartensteckplatz mit Auswerfer für LTE-Modem
+   24. „OUTPUTS 12V 0,25A“             2x 12VDC max. 0,25A Alarmausgänge
+
+
+
+
+                            SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+             Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                               Stand: 28.11.2022 (technische Änderungen vorbehalten)
+

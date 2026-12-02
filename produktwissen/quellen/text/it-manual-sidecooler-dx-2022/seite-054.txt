@@ -1,0 +1,25 @@
+Bedienungsanleitung
+iQdata Sidecooler DX
+ Störumschaltung aus Verbund
+
+
+
+
+ Bei temporärer Erhöhung der Wärmelast an bestimmten Hotspots durch Leistungsspitzen oder bei
+ Störung der Kälteversorgung, kann ein Überschreiten der Zulufttemperatur-Sollwerte an einzelnen
+ Geräten auftreten.
+
+ Um hier bedarfsgerecht zu kühlen, wird der Sidecooler temporär aus der Verbundregelung getrennt und
+ erhöht die Kühlleistung so lange bis der eingestellte Sollwert wieder erreicht wird.
+
+ Damit ein Takten des Sidecooler an der Sollwert-Grenze verhindert wird, muss zunächst die Zeit
+ Rückschaltverzögerung in den Verbund verstreichen, bevor das Gerät wieder der Verbundregelung
+ zurückgeschaltet wird.
+
+
+
+
+    54 von 100                                                     SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                                                    Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-
+                                                                      Stand: 12.07.2022 (technische Änderungen vorbehalten)
+

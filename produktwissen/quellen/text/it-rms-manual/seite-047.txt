@@ -1,0 +1,44 @@
+ Benutzerhandbuch
+
+ Anschluss:
+ CAN-Bus:                                    2x CAN open Port (für Can Sensoren oder Erweiterungseinheiten)
+ Kaskadierbar:                               Ja, bis zu 10 Sensoren an einer CAN-Kette
+ Verlängerbar:                               bis zu 225m max. von RMS
+
+
+
+ Anschlüsse humi. & tempe. Probe
+
+
+
+
+     1.   LEDs: „RUN“                    zeigt den Verbindungsstatus des Geräts mit dem Hauptmodul an
+
+                                         Betriebstemperatur: -40.... +125°С; RH-Arbeitsbereich: 0 bis 100%; T-
+     2.   „Kombisensor“                  Genauigkeit: ±0,4°C im Bereich von -10 bis 85 °C;
+                                         RH-Genauigkeit: ± 3% RH im Bereich von 0 bis 80%.
+     3.   „TR“                           Terminierungsschalter zum Abschluss einer CAN-Kette
+                                         "CAN" - digitale Steckverbinder RJ12 für den Anschluss an das
+     4.   „CAN“                          Mastermodul, CAN-Sensoren oder CAN-Erweiterungen an
+                                         einem CAN-Bus, mit automatischer Erkennung.
+
+
+     5.   „FR“                           Speicherschalter zur Neuprogrammierung des Moduls
+
+
+
+
+    6. Relaiskontakte
+Das Monitoring RMS 842+ hat die Möglichkeit, bis zu zwei Kontakte zu beschalten, die über eingebaute bistabile
+Relais gesteuert werden.
+
+Die verbauten Relais verfügen über geräteunabhängige separate Ein- und Ausgänge. Das Gerät schaltet ein/aus,
+Relais bleiben in Befehlsposition!
+
+
+
+
+      Seite 47 von 86     SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                          Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                          Stand: 16.08.2019 (technische Änderungen vorbehalten)
+

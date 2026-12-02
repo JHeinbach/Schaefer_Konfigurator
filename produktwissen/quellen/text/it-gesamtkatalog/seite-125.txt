@@ -1,0 +1,50 @@
+1.4 iQdata Monitoring
+
+
+Erhöhte Verfügbarkeit für
+Ihre IT-Infrastruktur
+
+Eine lückenlose Überwachung des Rechenzentrums
+Das Monitoring nimmt auf Grund der permanenten
+Anpassungen in IT- und RZ-Räumen stetig an Bedeutung zu.
+Von Monitoren auf Schrankebene mit dem Rack Monito-
+ring System (RMS) bis hin zur Darstellung der kompletten
+Rechenzentrumsfläche (DCIM) durch eine modulare und
+skalierbare Plattform bietet das iQdata Monitoring viel-
+fältige Einsatzmöglichkeiten.
+
+
+iQdata Monitoring besteht aus
+n Rack Monitoring System                                      Web-Oberfläche des iQdata RMS
+n Room Monitoring System
+n Data Center Infrastructure Monitoring                       Die Integration von anderen Produktbereichen , wie z. B.
+                                                              intelligenter Power Distribution Units oder elektronischer Tür-
+Die ständig zunehmenden Anforderungen der IT erfordern        schließsysteme in die Rack Monitoring Lösung ist leicht
+ein permanentes Messen aller relevanten Parameter. Mit        möglich.
+dem RMS System der SCHÄFER IT-Systems werden wir diesen       Webbasierte Oberflächen lassen den Remote Zugriff jeder-
+Herausforderungen gerecht. Die verschiedenen Geräte-          zeit zu. Eine Vielzahl von gängigen IT-Protokollen werden
+größen, beginnend vom RMS 222 bis hin zum RMS 842+,           durch die Systeme unterstützt, so dass Verknüpfungen in
+ermöglichen den individuellen Einsatz eines Rackmoni-         Managementsysteme jederzeit ermöglicht werden können.
+torings, angepasst auf die jeweiligen Größen und Anforde-     Das iQdata DCIM der SCHÄFER IT-Systems erhöht die
+rungen der IT-Räumlichkeiten. Eine vielfältige Auswahl an     Ver-fügbarkeit Ihres Rechenzentrums. Dadurch werden
+Sensoren ermöglicht das lückenlose Erfassen und Bewerten      Risiken minimiert und die optimale Leistungsfähigkeit Ihrer
+von Zuständen in den Rechenzentren. Schwellwerte und          RZ- Räume erreicht. Bei einer Rechenzentrumsfläche von
+Alarmierungswerte können individuell auf die Anforderun-      100 m² bis zu mehreren 1.000 m² kann das iQdata DCIM mit
+gen der IT- und Infrastruktur eingestellt werden. So können   dem attraktiven und skalierbaren Lizenzmodell überzeugen.
+Alarmierung und das Erkennen von kritischen Zustands-         So wachsen wir modular gemeinsam mit Ihnen. Auch das
+veränderungen im laufenden Betrieb angezeigt werden.          Betreiben und Warten des iQdata DCIM Systems erfolgt fair
+Ob Schrank- oder Schrankreihen, mit dem vollständigen         und transparent.
+RMS der Firma SCHÄFER finden Sie für jede Größe die
+richtige Lösung.
+
+
+
+
+  Ihre Vorteile
+  n Permanente Kontrolle aller relevanten Daten
+  n Einfache Integration von anderen Produktbereichen
+  n Optimale Ausschöpfung der Leistungsfähigkeit Ihres Rechenzentrums
+  n Erhöhte Verfügbarkeit Ihrer IT-Infrastruktur
+
+                                                                                                                                125
+

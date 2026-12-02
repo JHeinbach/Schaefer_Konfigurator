@@ -1,0 +1,57 @@
+iQdata Cooling
+
+
+SideCooler HPC von SCHÄFER –
+Die leistungsstarke Klimalösung
+SideCooler HPC
+Der iQdata SideCooler HPC ist ein Hochleistungskühlgerät zur ener-
+giesparenden Kühlung von IT-Komponenten in einem Leistungs-
+bereich bis zu 60 kW. Mit den zwei Hochleistungswärmeübertragern,
+welche V- förmig angeordnet sind, wird eine hohe Wärmeüber-
+tragerleistung garantiert. Durch die große Wärmeübertragerfläche
+kann der SideCooler mit sehr hohen Kaltwassertemperaturen
+betrieben werden. Durch die Verwendung von EC-Ventilatoren
+und einem geringen luftseitigen Druckverlust kann der SideCooler
+besonders energiesparend betrieben werden.
+
+
+Ein übersichtlich gestaltetes Touch-Panel ermöglicht das Monito-
+ring und die Einstellung individueller Sollwerte. Der SideCooler HPC
+bietet höchste Leistungsdichte auf engstem Raum.
+
+
+Liefermöglichkeiten
+n Auf Anforderung mit automatischer Türnotöffnung lieferbar
+n Bei sehr hohen Kaltwasser- und Lufttemperaturen mit Isolierung
+   der Verkleidungsteile
+n Lieferbar in Racks bis zu 1.400 mm Tiefe.
+
+
+
+
+SideCooler Enterprise HPC 60 kW
+Technische Daten
+Kühlung
+Nennkühlleistung * (Vorlauf: 15° C / Rücklauf: 21° C)                                                        60 kW
+Kaltwasservolumenstrom *                                                                                  8,5 m³/h
+Kühlmedium                                                             Wasser- oder Wasser-Glykol-Gemisch bis 33 %
+Wasserseitiger Druckverlust *                                                                              102 kPa
+Max. Betriebsdruck                                                                                            6 bar
+Max. Luftvolumenstrom                                                                                  8.000 m³/h
+Anschluss Kaltwasser                                                                                           1 ½"
+Anschluss Kondensat                                                                                              ½"
+Abmessungen und Gewicht
+Breite                                                                                                      300 mm
+Tiefe                                                                                             1.200 / 1.400 mm
+Höhe                                                                                                      2.200 mm
+Gewicht                                                                                                 195-210 kg
+Elektro
+Anzahl der Ventilatoren                                                                                     5 Stück
+Max. Leistungsnahme                                                                                        2.650 W
+Nennspannung                                                                                     230 V / 1~ / 50 Hz
+Schutzgrad                                                                                                     IP 54
+
+* In Abhängigkeit von der kundenspezifischen Auslegung
+
+                                                                                                                       49
+

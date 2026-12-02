@@ -1,0 +1,64 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems iFlex PDU
+
+
+         www.schaefer-it-systems.de
+
+         Teil III - Handbuch für Administratoren
+
+
+         Spezielle Handbücher
+Die entsprechenden Handbücher finden Sie auf unserer Download-Seite: http://documentation.schaefer-it-
+systems.de/Documentation/
+
+
+
+ Thema                                     Zweck
+
+
+ WebAPI-Dokumentation                      Beschreibt die benutzerdefinierte WebAPI-Authentifizierung und
+                                           Ressourcenanforderungen.
+
+
+ SPDM 2.xx                                 Liste aller Register und ihrer Einstellungen.
+
+ (Datenmodell von Schäfer IT-Systems)
+
+                                               Wenn Sie Daten für Ihr DCIM sammeln, verwenden Sie bitte das
+                                           neueste SPDM. Es kann zu Änderungen der Registeradressen
+                                           kommen, die zu "fehlerhaften" Werten führen können. Für jede neue
+                                           Firmware-Version wird ein aktualisiertes Datenmodell veröffentlicht.
+
+
+ SPBUS_protokoll                           Bietet eine konkrete und klare Beschreibung für Entwickler, die das
+                                           SPBUS-Protokoll (Schäfer IT-Systems BUS) in ihre
+                                           (kundenspezifischen) Softwarelösungen integrieren wollen.
+
+
+ SPAPI                                     Beschreibung einer High-Level-API für SPBUS-Geräte, sodass
+                                           Benutzer, die die API verwenden, verstehen, wie sie zu benutzen ist,
+ (Schnittstelle von Schäfer IT-Systems     und Entwickler einer API-Implementierung die Absichten, die Struktur
+ zur Anwendungsprogrammierung)             und das Design der API verstehen, damit sie sie auf einfache Weise
+                                           implementieren, pflegen und gegebenenfalls erweitern können.
+
+
+ APIs-Tutorial                             Der Entwickler wird zu einer der SPBUS-Geräteschnittstellen geführt,
+                                           die für seine Anforderungen am besten geeignet sind.
+ "Erste Schritte mit SPBUS"
+
+
+ Modbus                                    Adressschema, Testdatei und Beispiel finden Sie auf unserer Website
+
+
+ SPST-Handbuch                             Handbuch für unser Service-Tool, das für die visuelle Übersicht über
+                                           alle angeschlossenen PDUs, Firmware-Updates und die
+                                           Durchführung von Lese- und Schreiboperationen auf Registern
+                                           verwendet wird.
+
+
+
+
+50 von 70                                SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                                           +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+                                                                    Stand: 12.06.2024 (technische Änderungen vorbehalten)
+

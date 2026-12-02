@@ -1,0 +1,66 @@
+Technische Daten*
+ Montageposition                                 Vertikal 0 HE / Horizontal 1,5 HE
+                                                 Werkzeuglose Montage durch Kunststoffknöpfe auf der Rückseite; Kompatibilität mit SCHÄFER Racks durch
+ Montageoptionen
+                                                 passenden Knopfabstand
+ Farbe konfigurierbar                            Schwarz / Rot / Blau / Grün / Gelb / Orange / Silber
+
+                                                  IEC Lock; C13, C19, Kombi (C13 / C15 / C19 / C21)
+ Steckdosentyp                                    IEC 320 C13, IEC 320 C19, CEE 7/3 (Schuko), CEE 7/5 (UTE), BS 1363, GST 18I3, T13, T23,
+                                                  IEC60309 16 A 250 V 1P+N+PE, Ausgangsleitung mit IEC 60309 1P/3P+N+PE 6h
+
+                                                  Basic- & Metered-PDU: bis zu 108 Steckdosen
+ Anzahl Steckdosen
+                                                  Monitored-, Switched-, Managed-PDU: bis zu 60 Steckdosen
+ Optionaler Leitungsschutzschalter               Thermische, hydraulisch-magnetische oder Schmelzsicherungen oder LS-Schalter
+ Optionaler Überspannungsschutz                  Hot-Swap-fähiger Überspannungsableiter Dehn Typ 3
+ Abmessungen Kommunikationsmodul                 25 mm x 55 mm x 135 mm
+*Rechtlicher Hinweis: Funktionen, Abmessungen und Gewicht sowie Konnektivität sind konfigurationsabhängig.
+
+
+Kommunikations Hardware
+
+ Modul / Anzeige                                 Die Kommunikationsmodule sind ESD-sicher und können im laufenden Betrieb ohne Unterbrechung an den Steckdosen
+                                                 ausgetauscht werden (in drei Ausführungen erhältlich). Mobile Anzeige über ein Smartphone mit der Rack PDU Display-App.
+                                                 Verbindung über NFC (Near Field Communication). LED-Ringlicht zur visuellen Statusanzeige einschließlich Alarmen und
+                                                 Warnungen. Unterstützt 32 Sensoren.
+
+ Gateway-Modul                                   Das Gateway-Modul ist mit einem 1-Gbit/s-Ethernet-RJ45-Port mit Statusleuchten, zwei Datenbus-RJ45-Ports mit Statusleuchten
+ (xFlex Insight)                                 und zwei USB-A-Ports ausgestattet. Ein zweiter 1-Gbit/s-Ethernet-Anschluss wird über USB unterstützt. Alle Schnittstellen mit
+                                                 Zero-Touch-Provisioning (Plug and Play).
+
+ Controller-Modul                                Das Controller-Modul ist mit einem 1-Gbit/s-Ethernet-RJ45-Port mit Statusleuchten, zwei DatenbusRJ45-Ports mit
+ (Embedded System)                               Statusleuchten und zwei USB-A-Ports ausgestattet. Ein zweiter 1-Gbit/s-Ethernet-Anschluss wird über USB unterstützt.
+                                                 Alle Schnittstellen mit Zero-Touch-Provisioning (Plug and Play).
+
+ Daisy-Chain-Modul                               Das Daisy-Chain-Modul leitet PDU-Daten an ein einzelnes, per LAN verbundenes Gateway- oder Controller-Modul in einem
+                                                 Ring weiter. Es ist mit zwei RJ45-Datenbusanschlüssen mit Statusleuchten und zwei USB-A-Anschlüssen ausgestattet.
+                                                 Alle Schnittstellen mit Zero-Touch-Provisioning (Plug and Play).
+
+Intelligentes Zubehör
+
+                                                  Temperaturmessung
+                                                  Temperatur- und Luftfeuchtigkeitsmessung
+ AdaptiveSensors
+                                                  Zwei digitale Eingangskontakt
+                                                  Vier digitale Eingangskontakt und zwei Ausgangskontakte (potentialfrei oder mit DC-Spannung)
+
+                                                 Erster Sensor: über USB an das Kommunikationsmodul, alle weiteren Sensoren: über RJ45 in einer Daisy Chain
+ Anschluss
+                                                 Maximal 16 Sensoren in Reihe je USB-Port (insgesamt 32)
+
+                                                 Status-LED, Grün und Rot, blinkt bei Alarmierung, USB-Kabel mit Schraubensicherung am Sensor
+ Weitere Features
+                                                 (separat erhältlich)
+
+                                                  Weiterleitung von Alarmen
+                                                  Ansteuerung von Geräten (Türgriffe, Signallampen) bei Verwendung einer externen DC-Spannungsversorgung
+ Anwendung
+                                                  Abfrage z. B. von Tür- oder Statuskontakten
+                                                  Monitoring von Temperatur und Luftfeuchtigkeit
+
+
+
+
+www.schaefer-it-systems.de
+

@@ -1,0 +1,68 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems iFlex PDU
+
+
+                                   Analog:
+
+                                     T = Temperatur [°C]
+                                     H = Feuchtigkeit [%]
+                                     R = Fehlerstrom [mA]
+
+                                              Siehe "Ablesen von Gruppendifferenzstrommessungen"
+ Beispiel: Sensor Seite 1 von 2      A = AC-Fehlerstrom [mA]
+                                     D = DC-Fehlerstrom [mA]
+                                     B = Gruppendifferenzstrom [mA]
+
+                                   Digital:
+
+                                     I = trockener Schaltkontakt
+                                     S = Fehlerstatus
+                                     Y = Aktivität
+
+
+ Beispiel: Sensor Seite 2 von 2
+
+Für alle optionalen Sensoren siehe www.schaefer-it-systems.de
+
+
+        Wie werden Gruppen-Ruhestrommessungen abgelesen?
+
+                                    L1 + L2 + L3 + N > 0 mA .... ES KÖNNTE EIN FEHLER IN IHREM SYSTEM
+                                                                   VORLIEGEN!
+
+                                  Wenn die PDU mit einem Fehlerstromsensor (RCS) ausgestattet ist, werden
+                                  die Messungen des Fehlerstroms auf den Sensorseiten angezeigt.
+
+                                  (Siehe Beispielabbildungen im vorherigen Abschnitt "Option 2: Sensorseiten").
+
+
+
+In Teilen Europas müssen elektrische Anlagen mit einer Vorrichtung zum Schutz von Personen und zur Verhütung
+von Bränden ausgestattet sein: dem Fehlerstromschutzschalter (RCD). Ein RCD schaltet den Stromkreis ab, wenn
+die Summe der Eingangs- und Ausgangsströme in den überwachten Phasen und deren Neutralleiter einen
+Schwellenwert überschreitet, z. B.: L1 + L2 + L3 + N > 30 mA
+
+Praxis im Rechenzentrum: Fehlerstromüberwachung in Verbindung mit Fehlerstromschutzeinrichtungen
+
+Viele Geräte in einem Rechenzentrum arbeiten mit einem Schaltnetzteil. Diese Stromversorgungen leiten in der
+Regel eine geringe Energiemenge an die Schutzerde ab, sodass auch ohne defekte Hardware ein gewisser
+Reststrom auftritt. Um einen einzelnen gefährlichen Fehler in einer Vielzahl harmloser kleinerer Fehler entdecken
+zu können, muss ein Netz von RC-Sensoren aufgebaut und permanent überwacht werden. Das RC-Monitoring
+kann auf verschiedene Weise stattfinden. Der RC-Sensor von Schäfer IT-Systems bietet eine Klasse-B-Messung
+und ermöglicht es unseren Kunden somit, ein RC-Überwachungssystem einzurichten, das gefährliche Situationen
+im Rechenzentrum verhindert.
+
+Wo wird der Fehlerstrom gemessen?
+
+Bei der Überwachung des Fehlerstroms an einer einzigen Stelle ist es nicht möglich festzustellen, ob der
+gemessene Wert eine Summe vieler kleiner Ströme oder ein einziger großer (gefährlicher) Strom ist. Aus diesem
+Grund trägt es zur Sicherheit des Personals in einem Rechenzentrum bei, wenn Fehlerströme an mehreren Stellen
+gemessen werden.
+
+
+
+
+21 von 70                                SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                                           +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+                                                                    Stand: 12.06.2024 (technische Änderungen vorbehalten)
+

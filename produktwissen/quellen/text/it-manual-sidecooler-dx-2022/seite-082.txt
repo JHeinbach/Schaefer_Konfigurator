@@ -1,0 +1,27 @@
+Bedienungsanleitung
+iQdata Sidecooler DX
+ 164           Differenzdruck 0=ok 1=nicht ok
+               Die nachfolgenden Werte sind nur für einen Sidecooler der Produktion DX (Kältemittel)
+ 200           PAC Register 4005: ErrorCode 8000=OK
+ 201           PAC Status-Bit 0 aus 30009: Betriebsstatus Anlage in Betrieb
+ 202           PAC Status-Bit 1 aus 30009: Störung
+ 203           PAC Status-Bit 2 aus 30009: Betriebsstatus Verdichter in Betrieb
+ 204           PAC Status-Bit 3 aus 30009: Betriebsstatus Abtaubetrieb
+ 205           PAC Status-Bit 4 aus 30009: Betriebsstatus Kühlbetrieb
+ 206           PAC Status-Bit 5 aus 30009: Betriebsstatus Heizbetrieb
+ 207           PAC Status-Bit 6 aus 30009: Schutzfunktion aktiv
+ 208           PAC Status-Bit 7 aus 30009: Vorbereitung zum Abtaubetrieb
+ 210           PAC Temperatur: TH11 Rücklufttemperatur PAC
+ 211           PAC Temperatur: TH5 Verdampfertemperatur
+ 212           PAC Temperatur: TH2 Temp Flüssigkeitsleitung
+ 213           PAC Temperatur: TH1 Zulufttemperatur PAC
+ 214           PAC Temperatur: TH7 Außentemperatur
+ 215           PAC angewählte Leistungsstufe
+
+
+
+
+  82 von 100                                                     SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                                                  Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                                                    Stand: 12.07.2022 (technische Änderungen vorbehalten)
+

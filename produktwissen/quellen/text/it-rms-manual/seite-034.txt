@@ -1,0 +1,40 @@
+ Benutzerhandbuch
+
+ Anschlüsse Extension unit
+
+
+
+
+     1.   „A1..A8“                      8x RJ12 analog & digital Sensor-Eingänge mit Auto-Sensing
+     2.   „POWER“                       zum Anschluss einer externen Stromversorgung 12V
+     3.   „TR“                          Terminierungsschalter zum Abschluss einer CAN-Kette
+          „FR“                          Speicherschalter zur Neuprogrammierung des Moduls
+                                        "CAN" - digitale Steckverbinder RJ12 für den Anschluss an das
+     4.   „CAN“                         Mastermodul, CAN-Sensoren oder CAN-Erweiterungen an
+                                        einem CAN-Bus, mit automatischer Erkennung.
+
+     5.   LEDs: „RUN“                   zeigt den Verbindungsstatus des Geräts mit dem Hauptmodul an
+
+     6.   LEDs: „ERR“                   "ERR" - zeigt an, dass das Gerät die Verbindung zum Hauptmodul
+                                        verloren hat
+
+
+
+5.2.1. Installation
+
+ Zur Installation von Erweiterungen schalten Sie das Gerät aus, trennen Sie die Verbindung zur Steckdose
+ oder am Spannungseingang.
+
+
+
+Auf der Unterseite des Gerätes befinden sich zwei Befestigungslöcher zur Montage auf Hutschiene.
+
+Seitlich befinden sich weitere 4 Befestigungslöcher zur Montage in 19“ mit optionalem Montagezubehör.
+
+
+
+
+     Seite 34 von 86     SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                         Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                         Stand: 16.08.2019 (technische Änderungen vorbehalten)
+

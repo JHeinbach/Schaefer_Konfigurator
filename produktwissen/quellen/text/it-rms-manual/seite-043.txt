@@ -1,0 +1,39 @@
+  Benutzerhandbuch
+
+
+
+
+b) Für den letzten Sensor in der Kette die Jumper auf 3 und 4. TR ist AUS.
+
+5.4.7. Prüfung der Rauchsensoren
+Nehmen Sie während des Systembetriebs eine Nadel oder Büroklammer und stecken Sie sie in die
+Bohrung an der Abdeckung des Sensors.
+
+Halten Sie gedrückt bis die LED aufblinkt. Das bedeutet, dass der Sensor Betriebsbereit ist.
+
+Um den Sensor wieder in Normalzustand zu bringen, trennen Sie diesen entweder vom System oder
+wählen Sie in der Web GUI des RMS die Registerkarte Rauchsensoren Neustart.
+
+
+
+
+5.5. pir – vibr. – temp. probe
+
+                                                Kombisensor zur Erfassung von Temperatur, Vibration
+                                                sowie passiv Infrarot Bewegungsmelder zur Überwachung
+                                                unternehmenskritischer Bereiche.
+                                                Mit diesem Sensor können Sie Ihre Räume 24/7 auf
+                                                unbefugten Zutritt oder Präsenz hin überwachen und Ihre
+                                                IT optimal schützen.
+                                                Der Anschluss erfolgt an einen freien Sensorport und wird
+                                                automatisch vom System erkannt.
+                                                Durch frei einstellbare Alarmregeln können Sie gezielt
+                                                Alarme über z.B. SNMP oder E-Mail versenden.
+
+
+
+
+      Seite 43 von 86     SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                          Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                          Stand: 16.08.2019 (technische Änderungen vorbehalten)
+

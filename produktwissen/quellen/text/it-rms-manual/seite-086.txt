@@ -1,0 +1,57 @@
+ Benutzerhandbuch
+
+Um einen Logisches Schema zu erstellen, rufen Sie im Menü >> Logisches Schema auf und drücken Sie die
+
+
+Hinzufügen-Taste          . Ein Modulares Fenster erscheint:
+
+
+
+
+Wenn Sie ein Logikschema bearbeiten oder hinzufügen, geben Sie den Namen des Logikschemas an.
+
+Erstellen Sie einen Satz von Bedingungen "IF". Wählen Sie den Namen des Elements in "Element" und den
+Zustand des Elements in "Stand" als Bedingung für die Logik.
+
+Fügen Sie im Feld "Operator" eine zusätzliche Bedingung mit "UND" oder "ODER" hinzu.
+
+
+     Ändert ein Sensor mit Analogausgang seinen Zustand sehr schnell (z.B. Schwingungssensor), kann der
+     Zustand von "Low" auf "Alarm" und umgekehrt wechseln, ohne den Zustand "Warnung" und "Normal" zu
+     durchlaufen.
+
+
+Erstellen Sie eine Reihe von ausführbaren Aktionen "THEN". Wählen Sie den Namen des Elements in "Element"
+und den Zustand des Elements in den Spalten "Zustand", in das das Element eingefügt werden soll.
+
+Geben Sie bei Bedarf im Feld "Zeitlimit" die Zeit in Sekunden an, um eine Pause zu erstellen, bevor das Element
+nach der Logik in den neuen Zustand wechselt.
+
+
+     Wenn innerhalb der angegebenen Timeout-Logik deaktiviert wird, ändert das Element seinen Zustand
+     nicht.
+
+
+
+
+11.14.              GSM / USB Modem einrichten
+Das GSM Modem wird im System verwendet, um SMS-Benachrichtigungen zu senden und SMS-
+Befehle zu empfangen.
+
+Zum Betrieb mit einem Modem:
+
+1.       Legen Sie die SIM-Karte in das Handy ein und vergewissern Sie sich, dass sie funktioniert,
+         überprüfen Sie den PIN-Code
+2.       Legen Sie die SIM-Karte in das Modem ein
+3.       Schalten Sie das Überwachungssystem ein
+4.       Konfigurieren Sie das Modem
+5.       Fügen Sie SMS-Benachrichtigungen hinzu und konfigurieren Sie die Logik- oder
+         Gruppenbenachrichtigungen
+
+
+
+
+        Seite 86 von 86    SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                           Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                           Stand: 16.08.2019 (technische Änderungen vorbehalten)
+

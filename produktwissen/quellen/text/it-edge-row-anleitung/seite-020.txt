@@ -1,0 +1,19 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems Edge Rack / Row
+        Ausstattungsvariante Typ 1
+Ähnlich zu Typ 0 werden bei der Variante Typ 1 alle Produkt- und Netzwerkkomponenten in einem
+gemeinsamen Rack angeordnet. Die Kühlung ist jedoch als Slot-InCooler gestaltet mit einer
+Kühlleistung von bis zu 10 kW.
+
+
+
+
+                             Abbildung 4: Ausstattungsvariante Typ 1
+
+
+
+
+                          SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                            +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+20 von 38                                            Stand: 21.12.2023 (technische Änderungen vorbehalten)
+

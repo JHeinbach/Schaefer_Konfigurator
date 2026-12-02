@@ -2,12 +2,11 @@
    SCHÄFER Konfigurator Live – E-Mails zu einer Anfrage aus dem Konfigurator
    ---------------------------------------------------------------------
    Inhalt
-     1. sendRequestMails(c | c[], { req, kontakt, kommentar }): nach dem Übermitteln (Gast, Kunde, nachträglich);
-        ein Vorgang (eine Ausführung) oder mehrere aus dem Warenkorb – immer EINE E-Mail je Empfänger
-        • Eingangsbestätigung an den Kunden: was angekommen ist, was als Nächstes passiert, Angebotsunterlagen (PDF je Ausführung)
-        • Anfrage an den Vertrieb (Postfach aus „Kundensicht“ + zuständige Person): Kontakt, Ausführungen, PDF und Excel
-          je Ausführung; „Antworten“ geht direkt an den Kunden
-        • je Ausführung ein eingebettetes Bild, Konfigurationscode (Kunde) und Typenschlüssel (intern)
+     1. sendRequestMails(c, { req, kontakt }): nach dem Übermitteln (Gast, Kunde, nachträglich)
+        • Eingangsbestätigung an den Kunden: was angekommen ist, was als Nächstes passiert, Angebotsunterlagen (PDF)
+        • Anfrage an den Vertrieb (Postfach aus „Kundensicht“ + zuständige Person): Kontakt, Auswahl, PDF und Excel;
+          „Antworten“ geht direkt an den Kunden
+        • beide mit eingebettetem Bild der Konfiguration, Konfigurationscode (Kunde) und Typenschlüssel (intern)
    Grundlage ist das Exportpaket aus den gespeicherten Belegdaten (exporters.exportPacket). Sind Preise für Kunden
    ausgeblendet, enthält die Kundenfassung keine Beträge; der Vertrieb erhält immer die Fassung mit Preisen.
    Ein Versandfehler bricht die Anfrage nie ab (notify) – gespeichert ist sie zu diesem Zeitpunkt bereits.
@@ -22,83 +21,62 @@ import { notify, publicOrigin, pageText } from './mail.js';
 import * as mails from './mail-vorlagen.js';
 
 const PHONE = '+49 2741 283-770';
-/** Vorschaubild des Vorgangs (data:-URL) als eingebettetes Bild für E-Mails @param {unknown} url @param {string} cid */
-function thumbAttachment(url, cid) {
+/** Vorschaubild des Vorgangs (data:-URL) als eingebettetes Bild für E-Mails @param {unknown} url */
+function thumbAttachment(url) {
   const m = typeof url === 'string' && /^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/=]+)$/.exec(url);
   if (!m) return null;
-  return { filename: `${cid}.${m[1] === 'jpeg' ? 'jpg' : m[1]}`, content: Buffer.from(m[2], 'base64'), contentType: `image/${m[1]}`, cid };
+  return { filename: `konfiguration.${m[1] === 'jpeg' ? 'jpg' : m[1]}`, content: Buffer.from(m[2], 'base64'), contentType: `image/${m[1]}`, cid: 'konfiguration' };
 }
 const eur = v => Number(v).toLocaleString('de-DE', { style: 'currency', currency: 'EUR' });
-const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
-/** Kommentar eines Vorgangs ohne Warenkorb-Vermerk und ohne die gemeinsame Nachricht (die steht einmal in der E-Mail)
-    @param {string} text @param {string} gemeinsam */
-const eigenerHinweis = (text, gemeinsam) => {
-  let t = String(text || '').replace(/^Warenkorb-Anfrage: Position \d+ von \d+\n?/, '');
-  if (gemeinsam && t.endsWith(gemeinsam)) t = t.slice(0, -gemeinsam.length);
-  return t.trim();
-};
 
 /**
- * @param {any | any[]} vorgaenge gespeicherte Vorgänge (QuoteRow), einer oder mehrere aus einem Warenkorb
- * @param {{ req: import('node:http').IncomingMessage, kontakt?: { name?: string, email?: string, unternehmen?: string, telefon?: string, plz?: string, ort?: string } | null,
- *   bilder?: Array<{ titel: string, bild: string }>, kommentar?: string }} o bilder: weitere Ansichten für die Angebotsunterlagen (nur bei einer Ausführung);
- *   kommentar: gemeinsame Nachricht des Kunden zum Warenkorb (bei einer Ausführung steht sie im Vorgang)
+ * @param {any} c gespeicherter Vorgang (QuoteRow)
+ * @param {{ req: import('node:http').IncomingMessage, kontakt?: { name?: string, email?: string } | null, bilder?: Array<{ titel: string, bild: string }> }} o bilder: weitere Ansichten für die Angebotsunterlagen
  * @returns {Promise<{ kunde: boolean }>} kunde: Bestätigung an den Kunden wurde versendet
  */
-export async function sendRequestMails(vorgaenge, { req, kontakt = null, bilder = [], kommentar = '' }) {
-  const liste = Array.isArray(vorgaenge) ? vorgaenge : [vorgaenge];
-  const mehrere = liste.length > 1;
+export async function sendRequestMails(c, { req, kontakt = null, bilder = [] }) {
   let kundeOk = false;
   try {
-    const sicht = await kundensicht.read();
-    const pos = await Promise.all(liste.map(async (c, i) => {
-      const p = exportPacket(await quotes.exportData(c));
-      const row = await catalog.productRow(c.product_id);
-      const bereich = row && catalog.normArea(row.area) === 'rack' ? 'rack' : 'betrieb';
-      const sichtbar = kundensicht.preiseSichtbar(sicht, c.product_id);
-      const preis = (/** @type {boolean} */ mitPreis) => (mitPreis && p.preise.vollstaendig && p.preise.netto != null ? `${eur(p.preise.netto)} netto` : 'auf Anfrage');
-      // Konfigurationscode (bzw. Artikelnummer bei Katalogartikeln) und Typenschlüssel (intern: Produkt und Ausführung)
-      const nr = p.nummern && p.nummern.endproduktnummer;
-      const code = nr ? /** @type {[string, string]} */ ([p.nummern.katalogartikel ? 'Artikelnummer' : 'Konfigurationscode', nr]) : null;
-      const bildDatei = thumbAttachment(c.thumbnail, mehrere ? `konfiguration-${i + 1}` : 'konfiguration');
-      const beschreibung = produkttext(c.product_id);
-      const pdf = (/** @type {boolean} */ mitPreis) => angebotPdf(p, { image: c.thumbnail, bilder: mehrere ? [] : bilder, beschreibung, preise: mitPreis, bereich });
-      const pdfKunde = await pdf(sichtbar), pdfIntern = sichtbar ? pdfKunde : await pdf(true);
-      /** @type {import('./mail-vorlagen.js').AnfragePosition} */
-      const daten = { nummer: c.quote_number, produkt: p.produkt.name, titel: p.vorgang.titel || p.produkt.name, menge: Number(p.vorgang.menge) || 1,
-        auswahl: p.merkmale.filter(m => m.wertBezeichnung !== '' && m.wertBezeichnung != null).map(m => /** @type {[string, string]} */ ([m.bezeichnung || m.merkmal, String(m.wertBezeichnung)])),
-        code, typ: (p.nummern && p.nummern.typenschluessel) || '', bild: bildDatei ? bildDatei.cid : '', preis: '', hinweis: '' };
-      const datei = `SCHAEFER_Angebotsunterlagen_${c.quote_number}.pdf`;
-      return { c, p, bildDatei, daten, preisKunde: preis(sichtbar), preisIntern: preis(true), hinweis: mehrere ? eigenerHinweis(p.vorgang.kommentar, kommentar) : String(p.vorgang.kommentar || ''),
-        pdfKunde: { filename: datei, content: pdfKunde, contentType: 'application/pdf' }, pdfIntern: { filename: datei, content: pdfIntern, contentType: 'application/pdf' },
-        xlsx: { filename: `${c.quote_number}_Stueckliste.xlsx`, content: toXlsx(p), contentType: XLSX } };
-    }));
-    const erstes = pos[0].p;
-    const kunde = /** @type {Record<string, any>} */ (erstes.kunde || {});
+    const p = exportPacket(await quotes.exportData(c));
+    const row = await catalog.productRow(c.product_id);
+    const bereich = row && catalog.normArea(row.area) === 'rack' ? 'rack' : 'betrieb';
+    const sicht = await kundensicht.read(), sichtbar = kundensicht.preiseSichtbar(sicht, c.product_id);
+    const kunde = /** @type {Record<string, any>} */ (p.kunde || {});
     const name = (kontakt && kontakt.name) || kunde.ansprechpartner || kunde.name || '';
     const email = (kontakt && kontakt.email) || kunde.email || '';
-    const bilderAnhang = pos.flatMap(x => (x.bildDatei ? [x.bildDatei] : []));
-    const eingang = new Date();
+    const auswahl = p.merkmale.filter(m => m.wertBezeichnung !== '' && m.wertBezeichnung != null).map(m => /** @type {[string, string]} */ ([m.bezeichnung || m.merkmal, String(m.wertBezeichnung)]));
+    const preis = (/** @type {boolean} */ mitPreis) => (mitPreis && p.preise.vollstaendig && p.preise.netto != null ? `${eur(p.preise.netto)} netto` : 'auf Anfrage – Angebot durch den Vertrieb');
+    const file = `SCHAEFER_Angebotsunterlagen_${c.quote_number}.pdf`;
+    const titel = p.vorgang.titel || p.produkt.name;
+    // Konfigurationscode (bzw. Artikelnummer bei Katalogartikeln) und das Bild der Konfiguration eingebettet (cid)
+    const nr = p.nummern && p.nummern.endproduktnummer;
+    const code = nr ? /** @type {[string, string]} */ ([p.nummern.katalogartikel ? 'Artikelnummer' : 'Konfigurationscode', nr]) : null;
+    // Typenschlüssel: interner Code, an dem Produkt und Ausführung direkt ablesbar sind
+    const typ = (p.nummern && p.nummern.typenschluessel) || '';
+    const bildDatei = thumbAttachment(c.thumbnail);
+    const bild = bildDatei ? bildDatei.cid : '';
 
     /* Kunde */
-    if (email) kundeOk = await notify({ to: email, ...mails.requestReceived({ name, eingang, telefon: PHONE,
-      kontakt: erstes.vertrieb ? erstes.vertrieb.name : 'Ihr persönlicher Ansprechpartner',
-      positionen: pos.map(x => ({ ...x.daten, preis: x.preisKunde })) }),
-      attachments: [...pos.map(x => x.pdfKunde), ...bilderAnhang] });
+    const beschreibung = produkttext(c.product_id);
+    const pdfKunde = await angebotPdf(p, { image: c.thumbnail, bilder, beschreibung, preise: sichtbar, bereich });
+    if (email) kundeOk = await notify({ to: email, ...mails.requestReceived({ name, nummer: c.quote_number, produkt: p.produkt.name, titel, menge: p.vorgang.menge, auswahl, preis: preis(sichtbar),
+      kontakt: p.vertrieb ? p.vertrieb.name : 'Ihr persönlicher Ansprechpartner', telefon: PHONE, code, typ, bild }), attachments: [{ filename: file, content: pdfKunde, contentType: 'application/pdf' }, ...(bildDatei ? [bildDatei] : [])] });
 
     /* Vertrieb */
-    const an = [...new Set([sicht.vertriebEmail, erstes.vertrieb && erstes.vertrieb.email].filter(Boolean))];
+    const an = [...new Set([sicht.vertriebEmail, p.vertrieb && p.vertrieb.email].filter(Boolean))];
     if (!an.length) return { kunde: kundeOk };
+    const pdfIntern = sichtbar ? pdfKunde : await angebotPdf(p, { image: c.thumbnail, bilder, beschreibung, preise: true, bereich });
     const adr = kunde.anschrift || {};
-    const ort = [(kontakt && kontakt.plz) || kunde.plz || adr.plz, (kontakt && kontakt.ort) || kunde.ort || adr.ort].filter(Boolean).join(' ');
+    const ort = [kunde.plz || adr.plz, kunde.ort || adr.ort].filter(Boolean).join(' ');
     let page = '';
     try { page = pageText(publicOrigin(req), 'staff'); } catch { page = 'Mitarbeiterbereich'; }
-    await notify({ to: an.join(', '), replyTo: email, ...mails.requestToSales({ page, eingang, kommentar: mehrere ? kommentar : '',
-      kontakt: [['Firma', (kontakt && kontakt.unternehmen) || kunde.firma || kunde.unternehmen || ''], ['Name', name], ['E-Mail', email], ['Telefon', (kontakt && kontakt.telefon) || kunde.telefon || ''], ['Ort', ort], ['Kundennummer', kunde.kundennummer || '']],
-      positionen: pos.map(x => ({ ...x.daten, preis: x.preisIntern, hinweis: x.hinweis })) }),
-      attachments: [...pos.flatMap(x => [x.pdfIntern, x.xlsx]), ...bilderAnhang] });
+    await notify({ to: an.join(', '), replyTo: email, ...mails.requestToSales({ nummer: c.quote_number, produkt: p.produkt.name, titel, menge: p.vorgang.menge, auswahl, preis: preis(true), kommentar: p.vorgang.kommentar || '', page, code, typ, bild,
+      kontakt: [['Firma', kunde.firma || kunde.unternehmen || ''], ['Name', name], ['E-Mail', email], ['Telefon', kunde.telefon || ''], ['Ort', ort], ['Kundennummer', kunde.kundennummer || '']] }),
+      attachments: [{ filename: file, content: pdfIntern, contentType: 'application/pdf' },
+        { filename: `${c.quote_number}_Stueckliste.xlsx`, content: toXlsx(p), contentType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' },
+        ...(bildDatei ? [bildDatei] : [])] });
   } catch (e) {
-    console.error('E-Mails zur Anfrage', liste.map(c => c && c.quote_number).join(', '), e);
+    console.error('E-Mails zur Anfrage', c && c.quote_number, e);
   }
   return { kunde: kundeOk };
 }

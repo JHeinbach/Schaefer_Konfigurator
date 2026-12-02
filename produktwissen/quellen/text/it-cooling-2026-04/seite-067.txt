@@ -1,0 +1,50 @@
+iQdata Cooling
+
+
+Kaltwassersätze von SCHÄFER – Für jedes
+Produkt die entsprechende Rückkühlung
+Funktionsweise                                                         Einsatzgrenzen
+Das Gerät (luftgekühlter Kaltwasser-Erzeuger) nimmt im Kühl-           Bei den Kaltwassersätzen handelt es sich um Kaltwasser-Erzeuger
+betrieb die Wärme des aus dem zu kühlenden Betriebsmedium              mit Wärmepumpen-Funktion. Der primäre Einsatzzweck der Geräte
+Wasser oder einem Gemisch aus Wasser und Glykol innerhalb eines        ist hier der Kühlbetrieb, während die Heizfunktion mittels Kreislauf-
+geschlossenen Mediumkreises im Verdampfer (Platten-Verdampfer)         umkehr eine Zusatzfunktion darstellt. Für einen reibungslosen
+auf und gibt sie an den geschlossenen Kältekreis ab. Infolge des       Gerätebetrieb und die Erhaltung der gesetzlichen Gewährleistungs-
+Wärmeaustausches kühlt sich das Medium ab, das im Kältekreis           bedingungen ist ein Einsatz der Geräte in ihren jeweiligen Einsatz-
+befindliche Kältemittel verdampft unter niedrigem Druck. Das           grenzen zwingend einzuhalten.
+gasförmige Kältemittel gelangt in einen elektrisch angetriebenen
+Kompressor (Scroll-Bauweise), der den Druck und die Temperatur         Verwendung als Kaltwassersatz
+des Kältemittels erhöht. Das gasförmige Kältemittel wird in den        Umgebungstemperatur: -20° C bis +40° C
+Lamellenverflüssiger geleitet, der infolge des Wärmeaustausches        Kaltwassereintrittstemperatur: 25° C
+das Kältemittel unter hohem Druck verflüssigen lässt. Die am
+Verflüssiger austretende Luft erwärmt die Umgebung. Das flüssige       Verwendung als Wärmepumpe
+Kältemittel wird mittels eines regelbaren Einspritzventils zurück in   Umgebungstemperatur: - 20° C bis +52° C
+den Verdampfer geleitet, wo der Kreisprozess erneut beginnt. Zur       Warmwassereintrittstemperatur: +30° C bis +50° C
+Regelung der Kühlleistung wird eine rücklauftemperaturabhängige,
+stufenlose Regelung verwendet, die neben allen Sicherheitsfunktio-     Redundanzregler
+nen den autarken Gerätebetrieb sicherstellt.                           Der Redundanzregler wird zur Kaskadierung der Kaltwassersätze
+                                                                       benötigt, sofern kein zusätzlicher SCHÄFER Freikühler Verwendung
+Ein potentialfreier Kontakt ermöglicht eine Freigabe von einer         findet.
+entfernten Stelle aus. Das Gerät ist für die Aufstellung im Außen-
+bereich konzipiert. Es kann unter bestimmten Umständen auch im
+Innenbereich eingesetzt werden. Der Kältekreis des Gerätes besteht
+aus einem Verdampfer, Kompressor, elektronischem Einspritzven-
+til, Verflüssiger, Verflüssigerventilator, Druckaufnehmer, Hoch­und
+Niederdruckwächter sowie einem 4-Wege-Umschaltventil für den
+Heizbetrieb. Der Mediumkreis besteht aus einem Rohrbündelwär-
+metauscher, einer Umwälzpumpe und einem Strömungswächter.
+
+
+
+
+  Ihre Vorteile
+  n Stufenlose Leistungsregelung dank inverter-Verdichter und elektronischem
+     Expansionsventil
+  n Einsatzgrenze Kühlbetrieb bis zu -15°C serienmäßig
+  n Potentialfreie Schaltkontakte zur Anbindung an GL T
+  n Modernes Touchpad zur einfachen Bedienung
+  n Modbus Protokoll RS 485
+  n Sammelstörmeldung Alarm
+  n Optional Kabelfernbedienung
+
+                                                                                                                                           67
+

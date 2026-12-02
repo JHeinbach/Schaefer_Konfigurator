@@ -1,0 +1,33 @@
+      iQdata Cooling
+
+
+      Anwendungen in klassischen Rechenzentren,
+      wie z. B. bei RZ Betreibern
+
+
+
+
+Lösungen                                                             n Sollte es erweiterte Anforderungen an die Entwärmungs-
+n Einhausungen                                                          leistungen geben, werden oft Nachrüstlösungen wie
+n SideCooler Economy                                                    z. B. BackCooler oder separate High-Density-Bereiche ge-
+n SideCooler Enterprise                                                 schaffen. In diesen Umgebungen kommen meistens
+n BackCooler/IVU                                                        wassergekühlte Serverschranklösungen, wie z. B. SideCooler 		
+                                                                        zum Einsatz.
+n Die Anforderungen im Rechenzentrumsumfeld, z. B. bei Colo-         n Da in diesem Segment das Rechenzentrum oftmals das
+    catern, unterscheiden sich von den dezentralen IT-Standorten.       Geschäftsmodell ist, stehen Energieeffizienz, Skalierbarkeit und 		
+n Öfter stehen größere Flächen zur Aufstellung von Racksystemen         Wirtschaftlichkeit an oberster Stelle.
+    zur Verfügung. Die Wärmelast pro Rack bewegt sich in der Regel   n So werden Rechenzentren nach gültigen Normen wie
+    bei max. 5 kW. Hier kommen oftmals Einhausungslösungen              EN50600 oder ISO 27001 zertifiziert.
+    zum Einsatz.                                                     n SCHÄFER IT-Systems bietet neben einer Vielzahl von Produkt-
+n Ob Warm- oder Kaltgangeinhausung hängt häufig von den 		              lösungen auch ein vollständiges Montage-, Service und
+    Räumlichkeiten und den Nutzungsparametern ab. 			                   Wartungskonzept an. Die daraus resultierenden kurzen
+    Eine besondere Herausforderung stellen IT Systeme dar,              Reaktionszeiten führen zu einer deutlichen Erhöhung der
+    die eine Front-to-back Lüftung ermöglichen.                         Verfügbarkeit Ihrer IT.
+    SCHÄFER IT-Systems bietet hierfür alle mechanischen 			
+    Anforderungen und Lösungen.
+
+
+
+
+8
+

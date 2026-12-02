@@ -1,0 +1,44 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems Edge Rack / Row
+        Stromverteilung (Powerbox und Stromschienen)
+Die Powerbox (alle Typen) und das Stromschienensystem (nur Typen 2-4) verteilen den Strom der
+betreiberseitigen Stromversorgung auf die einzelnen Verbraucher im SCHÄFER IT-Systems Edge
+Rack. Die Powerbox verfügt über eine selektive Einzelabsicherung, Bypass-Schalter für USV und
+Differenzstrommessung des Typs B.
+
+Nähere Informationen siehe Schaltpläne Powerbox.
+
+        Stromverteilung (Rack PDUs)
+Zwei voneinander unabhängige Rack PDUs (Power Distribution Units) versorgen die
+Netzwerkkomponenten redundant mit Strom (Einspeisung A; Einspeisung B). Über die Rack PDUs
+kann der Stromverbrauch der einzelnen Netzwerkkomponenten überwacht, verwaltet und gesteuert
+werden (je nach Ausführung).
+
+Nähere Informationen siehe Dokumentation iQdata Rack-Stromverteilung.
+
+        USV
+Die USV (Unterbrechungsfreie Stromversorgung) sorgt bei Ausfällen und Unterbrechungen der
+betreiberseitigen Stromversorgung für eine vorübergehende Autonomiezeit des Gesamtsystems, in der
+die Netzwerkkomponenten im Falle eines Stromausfalls kontrolliert heruntergefahren werden können.
+Die Versorgung der integrierten Kühlung und des Monitorings wird in diesem Zeitraum sichergestellt.
+
+Nähere Informationen siehe Dokumentation Online USV Anlage
+
+        Rack
+Je nach Ausstattungsvariante des Produkts können Nutzhöhen von bis zu 155 HE horizontal und 32 HE
+vertikal realisiert werden. Das Rack verfügt auf der Vorderseite über eine schließbare Sichttür, auf der
+Rückseite eine geschlossene Tür und kann optional mit einem Sockel versehen werden.
+
+        Kühlung
+Die integrierte Kühlung sorgt entweder in Form eines Wall-, Side- oder Slot-InCoolers für den
+Abtransport der entstehenden Wärme und kühlt die Netzwerkkomponenten bedarfsgerecht.
+
+Nähere Informationen siehe Dokumentation Fa. SCHÄFER IT-Systems.
+
+
+
+
+                            SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                              +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+18 von 38                                              Stand: 21.12.2023 (technische Änderungen vorbehalten)
+

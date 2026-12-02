@@ -1,0 +1,30 @@
+Bedienungsanleitung
+iQdata Sidecooler DX
+ 17   Tempfuehler unten, Zuluft warm                    Holding Register 103 (SINT16 F:10.0 O:0.0)                    →            Analog Input 103
+ 18   Temp. Mittelw. Abluft kalt                        Holding Register 104 (SINT16 F:10.0 O:0.0)                    →            Analog Input 104
+ 19   Tempfuehler oben, Abluft kalt                     Holding Register 105 (SINT16 F:10.0 O:0.0)                    →            Analog Input 105
+ 20   Tempfuehler Mitte, Abluft kalt                    Holding Register 106 (SINT16 F:10.0 O:0.0)                    →            Analog Input 106
+ 21   Tempfuehler unten, Abluft kalt                    Holding Register 107 (SINT16 F:10.0 O:0.0)                    →            Analog Input 107
+ 22   Temp. Wasser Zulauf                               Holding Register 108 (SINT16 F:10.0 O:0.0)                    →            Analog Input 108
+ 23   Temp. Wasser Ablauf                               Holding Register 109 (SINT16 F:10.0 O:0.0)                    →            Analog Input 109
+ 24   Rel. Feuchte %                                    Holding Register 110 (SINT16 F:10.0 O:0.0)                    →            Analog Input 110
+ 25   Ventil ist Position                               Holding Register 111 (UINT16 F:10.0 O:0.0)                    →            Analog Input 111
+ 26   Luefter 1 Solldrehz. %                            Holding Register 120 (UINT16)                                 →            Analog Input 120
+ 27   Luefter 1 akt. Drehzahl %                         Holding Register 121 (UINT16)                                 →            Analog Input 121
+ 28   Luefter 1 akt. Drehzahl U/min                     Holding Register 122 (SINT16)                                 →            Analog Input 122
+ 29   Luefter 1 akt. Status                             Holding Register 123 (UINT16)                                 →            Analog Input 123
+ 30   Luefter 1 Betriebsstunden                         Holding Register 124 (UINT16)                                 →            Analog Input 124
+ 31   Luefter 2 Solldrehz. %                            Holding Register 125 (UINT16)                                 →            Analog Input 125
+ 32   Luefter 2 akt. Drehzahl %                         Holding Register 126 (UINT16)                                 →            Analog Input 126
+ 33   Luefter 2 akt. Drehzahl U/min                     Holding Register 127 (SINT16)                                 →            Analog Input 127
+ 34   Luefter 2 akt. Status                             Holding Register 128 (UINT16)                                 →            Analog Input 128
+ 35   Luefter 2 Betriebsstunden                         Holding Register 129 (UINT16)                                 →            Analog Input 129
+ 36   Luefter 3 Solldrehz. %                            Holding Register 130 (UINT16)                                 →            Analog Input 130
+ 37   Luefter 3 akt. Drehzahl %                         Holding Register 131 (UINT16)                                 →            Analog Input 131
+ 38   Luefter 3 akt. Drehzahl U/min                     Holding Register 132 (SINT16)                                 →            Analog Input 132
+ 39   Luefter 3 akt. Status                             Holding Register 133 (UINT16)                                 →            Analog Input 133
+
+  86 von 100                                          SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                                       Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                                         Stand: 12.07.2022 (technische Änderungen vorbehalten)
+

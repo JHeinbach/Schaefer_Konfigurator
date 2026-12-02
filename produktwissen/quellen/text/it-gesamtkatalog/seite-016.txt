@@ -1,0 +1,39 @@
+       Das intelligente Rechenzentrum
+
+
+
+
+     IP20 Schutzart
+
+
+
+
+SCHÄFER IS-1 Komplettschränke für                                         Ausstattung
+Serveranwendungen                                                          1 Grundrahmen, zerlegbar, mit integrierter umlaufender
+Vielseitig verwendbar, vom kleinen Rechnerraum bis zum Großrechen-           25-mm-Rasterlochung
+zentrum. Flexibel erweiterbar für Anwendungen in Kalt- oder Warmgang-      4 galvanisch verzinkte 482,6 mm (19")-Lochwinkel mit frontseitiger und
+einhausungen. Ausgestattet mit passiv belüfteten Türen (ein- oder zwei-      seitlicher Vierkantlochung für die Aufnahme von Käfigmuttern gemäß
+flüglig) und Dach zur Kabeleinführung von oben. Der Grundrahmen sowie        IEC 297 d EIA, inkl. HE Rasterstanzungen und gegenläufiger
+sämtliche Verkleidungsteile besitzen eine hochwertige und robuste            HE Beschriftung (bei Racks B 700 asymmetrisch rechts angeordnet)
+Pulverbeschichtung.                                                        1 Fronttür, passiv belüftet (Hexagonallochung SW 6-6.7,
+                                                                             freier Querschnitt 81 %), mit Schwenkhebelgriff und Profilhalbzylinder
+Schutzart: IP 20                                                             (30/10), Schließung EK333 und 4-Punkt-Verriegelung
+Rahmenabstand vorne: 112 mm                                                1 Rücktür, passiv belüftet (Hexagonallochung SW 6-6.7,
+Statische Belastbarkeit: bis zu 18.000 N                                     freier Querschnitt 81 %), mit Schwenkhebelgriff und Profilhalbzylinder
+                                                                             (30/10), Schließung EK333, 4-Punkt-Verriegelung
+Material                                                                   2 Seitenwände, verschraubt, optional mit Vorreiber (nur bei Schränken
+ Grundgestell: Stahlblech 1,50 mm                                           mit Seitenwänden, siehe Tabelle unten)
+ Türen: Stahlblech 1,50 mm                                                1 Dach, zweiteilig mit Stanzungen für Kabeleinführungen seitlich
+ Seitenteile: Stahlblech 0,75 mm                                            (nicht bei B 600) und hinten sowie für 6 Lüfter, hinterer Ausbruch für
+ 482,6 mm (19")-Lochwinkel: Stahlblech 2,00 mm                              Kabeleinführung durch Bürstenleiste verschlossen
+                                                                           Offener Bodenrahmen
+Oberfläche/Farbe                                                           4 Nivellierfüße inkl. Schutzkappen (lose beigelegt)
+ Grundrahmen und Verkleidungsteile: pulverbeschichtet,                    1 Erdungsset montiert (Erdung aller Flachteile, zentraler Erdungspunkt)
+     RAL 7035 Lichtgrau oder RAL 9005 Tiefschwarz
+ Innenausbau: verzinkt                                                   Prüfungen/Normen
+                                                                           Erdung nach DIN VDE 0100-540
+                                                                           Einbauten nach IEC 297-1/2 (19")
+
+
+16
+

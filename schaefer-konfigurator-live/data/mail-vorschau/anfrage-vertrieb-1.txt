@@ -1,0 +1,40 @@
+Guten Tag,
+
+über den Konfigurator ist eine neue Anfrage eingegangen (Vorgang K26-00012). Bitte innerhalb von zwei Werktagen Kontakt aufnehmen.
+
+Eingegangen: 1. Dezember 2026, 13:05 Uhr
+Stückzahl gesamt: 4
+
+KONTAKT
+────────────
+Firma: Muster Logistik GmbH
+Name: Klara Kunde
+E-Mail: klara@muster.example
+Telefon: +49 271 000000
+Ort: 57072 Siegen
+
+NACHRICHT DES KUNDEN
+────────────────────
+Montage bitte mit anbieten.
+Lieferung bis KW 6 an Halle 3.
+
+IHRE AUSFÜHRUNG: KLEIDERSPIND BA26 · 3 ABTEILE À 400 MM
+────────────────────────────────────────────────
+Vorgang: K26-00012
+Produkt: Kleiderspind BA26
+Stückzahl: 4
+Abteilbreite: 400 mm
+Anzahl Abteile: 3 Abteile
+Unterbau: Sitzbank
+Fachhöhe: durchgehend
+Gehäusefarbe: Lichtgrau (RAL 7035)
+Türfarbe: Enzianblau (RAL 5010)
+Preis: auf Anfrage
+Konfigurationscode: KS-7Q2M9X4A-3
+Typenschlüssel: KLEID 400 3 SITZBA DURCH 7035 5010
+
+Bearbeiten: konfig.hnbdev.de/intern → „Konfigurationen“ (Vorgang K26-00012). Unterlagen (PDF, Excel) im Anhang.
+
+-- 
+SCHÄFER Betriebseinrichtungen · Konfigurator
+Diese E-Mail wurde automatisch versendet.

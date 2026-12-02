@@ -1,0 +1,27 @@
+     Das intelligente Rechenzentrum
+
+
+
+     Inside Ventilation-Unit
+
+
+
+
+Die Inside Ventilation-Unit von SCHÄFER – Für den sicheren             Funktionsprinzip
+Betrieb des BackCoolers                                                Die Inside Ventilation-Unit mit seinen 4 EC-Axialventilatoren sitzt
+Ein Hitzestau zwischen Serverrückseite und BackCooler kann dazu        auf der Innenseite des BackCoolers. Mit Hilfe eines bidirektionalen
+führen, dass es zu einer Rückströmung warmer Luft über die             Luftstromsensors wird die aktuelle Strömungsgeschwindigkeit
+Schottung auf die Serverzuluftseite kommt. Die Inside Ventilation-     und -richtung an einer 1HE Schottblende (Front- oder Mittelschot-
+Unit ermöglicht den sicheren Betrieb des BackCoolers auch dann,        tung) erfasst. Die Regelung wertet diese aus und steuert Ventila-
+wenn die serverseitige Luftleistung zu gering ist, um den Druck-       toren mit gleicher Drehzahl an, um einen einstellbaren Sollwert
+verlust des Wärmeübertragers zu überwinden. Dieser Fall kann           (i.d.R. 1,5 m/s) an der Warm-/Kalttrennung zu erreichen.
+eintreten, wenn eine heterogene Verteilung aktiver IT-Komponen-        Sollte im laufenden Betrieb ein Fehler auftreten (z. B. Ventilator-
+ten im Rack vorliegt.                                                  ausfall oder Kabelbruch am Sensor) erfolgt über einen potenzial-
+Die Inside Ventilation-Unit eignet sich hervorragend als Nachrüst-     freien Kontakt eine Fehlermeldung.
+komponente. Somit ist es kein Problem, wenn die Leistung der
+Server geringer ausfällt als bei Bestellung des BackCoolers zunächst
+angenommen.
+
+
+60
+

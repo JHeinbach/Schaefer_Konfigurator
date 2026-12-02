@@ -1,0 +1,58 @@
+iQdata Cooling
+
+
+WallCooler von SCHÄFER –
+Effiziente Kühlung in kompakter Form
+Kompakte Bauweise mit hoher Leistung
+Das Hochleistungskühlgerät, welches seitlich an dem Serverschrank
+angeordnet wird, dient zur effizienten Kühlung von IT-Komponen-
+ten. Die Bedienung und Wartung erfolgt von der Vorderseite aus, so
+dass auch eine Aufstellung des WallCoolers einschließlich Server-
+racks, in Ecken bzw. Nischen möglich ist.
+
+
+Ein hydrophil beschichteter Wärmeübertrager gewährleistet einen
+geringen luftseitigen Differenzdruck und beugt einer Verschmut-
+zung vor. Der Wärmeübertrager wurde so ausgelegt, dass der Wall-
+Cooler auch mit hohen Kaltwassertemperaturen betrieben werden
+kann. Alle wasserführenden Komponenten sind in einer Konden-
+satwanne angeordnet. Durch die Verwendung von EC-Ventilatoren
+kann das Kühlgerät besonders energiesparend betrieben werden.
+Das Kühlgerät ist mit Lüftermodulen n+1 Redundanz ausgelegt.
+
+
+Die gewünschte Drehzahl der Ventilatoren wird am Regler von
+Hand ausgewählt. Über das Regelventil kann die gewünschte
+Serverzulufttemperatur ohne Hilfsenergie eingestellt werden. Im
+Display, welches in der Tür integriert ist, lässt sich die vorhandene
+Serverzulufttemperatur ablesen.
+
+
+
+
+WallCooler
+Technische Daten
+Kühlung
+Nennkühlleistung * (Vorlauf: 15° C / Rücklauf: 21° C)                                                         4 kW
+Kaltwasservolumenstrom *                                                                                 0,57 m³/h
+Kühlmedium                                                              Wasser- oder Wasser-Glykol-Gemisch bis 33%
+Wasserseitiger Druckverlust *                                                                                30 kPa
+Max. Betriebsdruck                                                                                           10 bar
+Max. Luftvolumenstrom                                                                                   1.850 m³/h
+Anschluss Kaltwasser                                                                                     ¾" (DN20)
+Anschluss Kondensat                                                                                      ½" (DN15)
+Abmessungen und Gewicht
+Breite                                                                                                      300 mm
+Tiefe                                                                                                       800 mm
+Höhe                                                                                                      1.500 mm
+Gewicht                                                                                                       85 kg
+Elektro
+Anzahl der Ventilatoren                                                                                      2 Stück
+Max. Leistungsnahme                                                                                           340 W
+Nennspannung                                                                                      230 V / 1~ / 50 Hz
+Schutzgrad                                                                                                         IP
+
+* In Abhängigkeit von der kundenspezifischen Auslegung
+
+                                                                                                                        29
+

@@ -1,0 +1,47 @@
+ Benutzerhandbuch
+
+3.1. Rackmontage
+Wählen Sie einen geeigneten Einbauort für das Gerät im Rack. Es wird eine Höheneinheit benötigt. Platzieren Sie
+es an die gewünschte Position und ziehen Sie die
+Schrauben an den Distanzmuttern an.
+
+
+  Um Schäden vorzubeugen bitte alle Schrauben gleichmäßig festziehen!
+
+
+
+
+  Bei der Installation des Geräts in einem 19"-Rack ist darauf zu achten, dass keine ungleichmäßige
+  mechanische Belastung auftritt, um Schäden am Gerät vorzubeugen.
+
+  Das Gerät sollte keinesfalls als Abstellfläche genutzt werden.
+
+
+
+
+3.2. Anschluss von Spannungsversorgung und Netzwerk
+
+  Vor Inbetriebnahme beachten Sie die spezifizierten Eigenschaften zur Spannungsversorgung!
+
+
+
+  Schließen Sie die Geräte nicht an ungeerdete Steckdosen an. Stellen Sie sicher, dass der Anschluss über
+  einen Schutzkontakt verfügt.
+
+
+
+
+    1.     Das RMS 842+ wird mit dem mitgelieferten Steckerkabel am entsprechenden AC Eingang angeschlossen.
+           Die RMS 442 und 222 werden mit dem im Lieferumfang enthaltenen Netzgerät angeschlossen und mit
+           Spannung versorgt.
+
+    2.     Die Monitoring-Einheiten verfügen über einen Ethernet-Port über welchen Sie die Verbindung zum
+           Netzwerk herstellen.
+
+
+
+
+         Seite 15 von 86   SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                           Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                           Stand: 16.08.2019 (technische Änderungen vorbehalten)
+

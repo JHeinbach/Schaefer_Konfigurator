@@ -1,0 +1,48 @@
+Bedienungsanleitung
+iQdata Sidecooler DX
+ vent6Status              .1.3.6.1.4.1.46984.17.3.73   Lüfter 6 Status                                                     Ro         INTEGER ( 0 .. 65535 )
+
+ vent6OperatingHours      .1.3.6.1.4.1.46984.17.3.74   Lüfter 6 Betriebsstunden(h)                                         Ro         INTEGER ( 0 .. 4294967295 )
+
+ ValveSet                 .1.3.6.1.4.1.46984.17.3.75   Sollwert Ventil Kaltwasser (%)                                      Ro         INTEGER
+
+ ValveActual              .1.3.6.1.4.1.46984.17.3.76   Istposition Kaltwasser Ventil (%)                                   Ro         INTEGER
+
+ airFlowCur               .1.3.6.1.4.1.46984.17.3.80   Strömungssensor (m/s x 10)                                          Ro         INTEGER ( -2147483648 .. 2147483647 )
+
+ smokeAlarmStatus         .1.3.6.1.4.1.46984.17.3.85   Rauchmelder Status                                                  Ro         INTEGER ( -2147483648 .. 2147483647 )
+
+ doorContactFront         .1.3.6.1.4.1.46984.17.3.90   Türkontakt vorne (0=offen)                                          Ro         INTEGER
+
+ doorContactRear          .1.3.6.1.4.1.46984.17.3.91   Türkontakt hinten (0=offen)                                         Ro         INTEGER
+
+                          .1.3.6.1.4.1.46984.17.3.10   Tempsensor Erweiterungsschrank Server links 1 (°C x
+ tempExtServLeft1                                                                                                          Ro         INTEGER
+                          0                            10)
+
+                          .1.3.6.1.4.1.46984.17.3.10   Tempsensor Erweiterungsschrank Server links 2 (°C x
+ tempExtServLeft2                                                                                                          Ro         INTEGER
+                          1                            10)
+
+                          .1.3.6.1.4.1.46984.17.3.10   Tempsensor Erweiterungsschrank Server rechts 1 (°C
+ tempExtServRight1                                                                                                         Ro         INTEGER
+                          2                            x 10)
+
+                          .1.3.6.1.4.1.46984.17.3.10   Tempsensor Erweiterungsschrank Server rechts 2 (°C
+ tempExtServRight2                                                                                                         Ro         INTEGER
+                          3                            x 10)
+
+ doorContactExtServLeft   .1.3.6.1.4.1.46984.17.3.11   Türkontakt Erweiterungsschrank Server links 1
+                                                                                                                           Ro         INTEGER
+ 1                        0                            (0=offen)
+
+ doorContactExtServLeft   .1.3.6.1.4.1.46984.17.3.11   Türkontakt Erweiterungsschrank Server links 2
+                                                                                                                           Ro         INTEGER
+ 2                        1                            (0=offen)
+
+
+
+   77 von 100                                                    SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                                                  Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                                                    Stand: 12.07.2022 (technische Änderungen vorbehalten)
+

@@ -1,0 +1,36 @@
+iQdata Cooling
+
+
+
+
+SideCooler Economy 30 kW
+
+
+
+
+SideCooler Economy 30 kW
+Technische Daten
+Kühlung
+Nennkühlleistung * (Vorlauf: 15° C / Rücklauf: 21° C)                                          30 kW
+Kaltwasservolumenstrom *                                                                    3,0 m³/h
+Kühlmedium                                               Wasser- oder Wasser-Glykol-Gemisch bis 33%
+Wasserseitiger Druckverlust *                                                                 82 kPa
+Max. Betriebsdruck                                                                            10 bar
+Max. Luftvolumenstrom                                                                    4.000 m³/h
+Anschluss Kaltwasser                                                                      1" (DN25)
+Anschluss Kondensat                                                                       ½" (DN15)
+Abmessungen und Gewicht
+Breite                                                                                        300 mm
+Tiefe                                                                               1.000 / 1.200 mm
+Höhe                                                                                2.000 / 2.200 mm
+Gewicht                                                      H 2.000: 140/150 kg; H 2.200: 145/155 kg
+Elektro
+Anzahl der Ventilatoren                                                                       4 Stück
+Max. Leistungsnahme                                                                            680 W
+Nennspannung                                                                       230 V / 1~ / 50 Hz
+Schutzgrad                                                                                       IP 54
+
+* In Abhängigkeit von der kundenspezifischen Auslegung
+
+                                                                                                         39
+

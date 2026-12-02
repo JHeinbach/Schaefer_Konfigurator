@@ -1,0 +1,53 @@
+PRODUKTDATENBLATT
+
+iQdata Control Unit
+
+
+
+
+                                                  Abbildung ähnlich
+
+Unit als zentrale System-Steuereinheit einschließlich Ereignisspeicher mit Schnittstellen zur Konfiguration und
+Kommunikation und 2 Alarmrelais. Pro System kann nur ein Kommunikationsmodul eingesetzt werden. Zwei
+Abschluss-Widerstände für den CAN-Bus gehören zum Lieferumfang.
+Die Konfiguration erfolgt über den eingebauten Webbrowser.
+
+
+ Artikelnummer
+ 7809130                                     iQdata Control Unit
+
+
+ Abmessungen / Farbe
+ Breite (B):                                 135,00 mm
+ Tiefe (T):                                  229,00 mm
+ Höhe (H)                                    33,00 mm
+ Farbe                                       lichtgrau
+
+
+ Anschlüsse / Umgebungsbedingungen
+                                                     Spannungsversorgung:          12 V DC, 350 mA
+                                                     CAN-In / CAN-Out:             CAN-Bus Anschlüsse
+
+
+
+
+                                                                                   RS232 Sub-D9, USB, Ethernet
+                                                     Schnittstellen:
+                                                                                   RJ45
+                                                     Betriebstemperatur:           +5 … +45 °C
+
+
+
+
+ Statusindikatoren
+                                             CAN: normal AN, blinkt wenn aktiv
+ LED Anzeige:                                NWR/NWT: normal AUS, blinkt wenn Modulstatus sich ändert.
+                                             CYC: blinkt, wenn der Abrufzyklus abgeschlossen ist
+
+
+ Werkseinstellungen Netzwerk
+
+                              SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+               Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                 Stand: 03.12.2018 (technische Änderungen vorbehalten)
+

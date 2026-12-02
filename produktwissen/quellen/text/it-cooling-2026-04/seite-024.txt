@@ -1,0 +1,67 @@
+     Das intelligente Rechenzentrum
+
+
+
+     Regelung und Systemzubehör
+Rauchschalter
+                                  Zur optischen Raucherkennung in Einhausungen, Racks          Bezeichnung                                Bestell-Nr.
+                                  oder Räumen. Passend zur AREA Controller Reglerein-          Rauchschalter                              506347600
+                                  heit. Herstellerunabhängige Verwendung möglich.
+                                                                                               Technische Daten:
+                                  Lieferumfang: 1 Rauchschalter,                               - Revisionsanzeige nach DIN 14677
+                                  1 Aufputz-Montagesockel                                      - Messkammerüberwachung
+                                                                                               - Potenzialfreier Öffner
+                                                                                               - Betriebsspannung: 18 – 28 V DC
+                                                                                               - Schaltspannung: max. 30 V DC
+                                                                                               - Schaltstrom: max. 1 A
+                                                                                               - Schutzart: IP42
+                                                                                               - Farbe Gehäuse: weiß, RAL 9010
+
+
+
+
+Leckagesensor
+                                  Zur Erkennung von Wasserein- oder Wasseraustritt,            Bezeichnung                                Bestell-Nr.
+                                  z. B. durch Rohrbruch oder übermäßige Kondensat-             Leckagesensor                              506347650
+                                  bildung bei Kühlgeräten im Rechenzentrum.
+                                  Passend zur AREA Controller Reglereinheit. Hersteller-       Technische Daten:
+                                  unabhängige Verwendung möglich.                              - Schaltungsart: 2-Leiter
+                                                                                               - Schaltspannung: max. 60 V
+                                  Lieferumfang: 1 Leckagesensor,                               - Schaltstrom: max. 5 A
+                                  Befestigungsmaterial                                         - Schaltleistung: max. 0,75 W
+                                                                                               - Abmessungen in mm (B x H x T): 64 x 15,6 x 12,7
+                                                                                               - Kabellänge: 3 m
+
+
+
+
+Gitterrostplatte
+                                  Gitterrostplatten für flexible und gezielte Kaltluftzufuhr   Bezeichnung                   RAL 7035      RAL 9005
+                                  aus dem Doppelboden.                                         Gitterrostplatte              6351400       6351450
+
+
+                                  Material: Stahl                                              Technische Daten:
+                                  Oberfläche: pulverbeschichtet                                - Punktlast: 5.000 N auf Stützen
+                                  Farbe: RAL 7035 Lichtgrau, RAL 9005 Tiefschwarz              - Bruchlast : > 10.000 N
+                                  Lieferumfang: 1 Gitterrostplatte                             - Nach DIN EN 12825, Klasse 5
+                                                                                               - Freie Fläche: 80 %
+                                                                                               - Baustoffklasse: DIN 4102 T1 A1
+                                                                                               - Mascheneinteilung: 33 x 33 mm
+                                                                                               - Abmessungen in mm: 597 x 597 x 40
+
+
+
+19"-Blindblende (Kunststoff)
+                                  Zur Abdeckung von Leerfeldern oder objektspezifi-            HE                            RAL 7035      RAL 9005
+                                  schen Bestückungen im 19"-Bereich. Durch die Kunst-          1                             7978400       7978450
+                                  stoffausführung ist eine kostengünstige Vollbestückung
+                                  von nicht genutzten Schränken möglich.
+                                  Die SnapIn Blindblenden sind werkzeuglos montierbar.
+                                  Hinweis: Nur geeignet für 19"-Lochwinkel mit 9,5 mm          Material: ABS, UL94 V-0
+                                  Quadratlochung.                                              Lieferumfang: 10 Blindblenden
+
+
+
+
+24
+

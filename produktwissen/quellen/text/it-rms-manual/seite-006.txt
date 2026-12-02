@@ -1,0 +1,44 @@
+ Benutzerhandbuch
+
+1.1. Produktbeschreibung
+Die iQdata Überwachungseinheiten RMS 222, RMS 442 und RMS 842+ sind die Hauptmodule für die
+Umgebungsüberwachung. Das RMS 842+ wird zur Überwachung und Protokollierung von größeren Infrastrukturen
+in verschiedenen Gebäuden eingesetzt, während RMS 222 und RMS 442 für kleine Anlagen eingesetzt werden.
+
+Die Hauptüberwachungssysteme können nicht miteinander verbunden werden. Um die Anzahl der Sensoren und
+Geräte zu erhöhen, können stattdessen Erweiterungseinheiten wie die Extension Unit, 64DI-Unit und CAN-
+Sensoren verwendet werden. Jede Überwachungseinheit verfügt über eine integrierte Softwareoberfläche und kann
+über eine IP-Adresse verbunden werden.
+
+
+
+1.2. Produktübersicht Monitoring
+
+ Anschlüsse RMS 222
+
+
+
+
+     1.   „A1..A2“                      2x RJ12 analog & digital Sensor-Eingänge mit Auto-Sensing
+     2.   „LAN 10/100“                  Ethernet 10/100 Base-T-Port
+     3.   „USB“                         zum Anschluss einer USB-Kamera oder zurücksetzten des Geräts
+     4.   „LEDs: „ACT“                  zeigt den Gerätestatus an, E1, E2 melden 12V Relaisstatus
+     5.   „RESTART“                     startet das Gerät neu
+     6.                                 externer Erdungsanschluss M4 Innengewinde
+     7. „DIP-SWITCH“                    „Normal“ ↑ Off = Normalzustand / „Recovery“ ↓ On = Werkseinstellung
+     8. „OUTPUT 12V 0,25A“              2x 12VDC max 0,25A Alarmausgänge
+     9. „DRY CONTACTS 1...2“            potentialfreie Eingänge
+     10. „DC 12V POWER“                 Spannungsversorgung DC 12V 2A über Netzgerät
+     11. „1-WIRE STATUS“                zur Aktivierung des 1-WIRE-Bus interner Schalter auf „ON“
+          LED leuchtet grün             1-WIRE-Modul ist eingeschaltet
+     12. „1-WIRE“                       serielles Kommunikationsprotokoll, zur Kommunikation über Datenleitung
+                                        plus Massebezug zwischen Master (RMS 222) und 1-Wire Slave Gerät
+     13. „THERMOSENSOR“                 interner Temperatursensor ± 1,0°C
+
+
+
+
+      Seite 6 von 86     SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                         Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                         Stand: 16.08.2019 (technische Änderungen vorbehalten)
+

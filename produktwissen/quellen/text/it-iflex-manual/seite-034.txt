@@ -1,0 +1,56 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems iFlex PDU
+
+
+Spitzenstrom        Höchster Strom pro Gruppe seit dem letzten "reset peaks and dips" (Spitzen und Tiefpunkte
+                    zurücksetzen)
+
+                        ➢ Siehe auch Abschnitt: Registerkarte System > Reset (Zurücksetzen)
+Spannung            Tatsächliche Spannung [V] pro Gruppe
+
+Mindestspannun      Niedrigste gemessene Spannung (Tiefpunkt) [V] seit dem letzten "reset peaks and dips"
+g                   (Spitzen und Tiefpunkte zurücksetzen)
+
+                        ➢ Siehe auch Abschnitt: Registerkarte System > Reset (Zurücksetzen)
+Überstromalarm      dem Feld, in dem der maximale Strom [A] für diese Gruppe konfiguriert wird, den der
+bei                 tatsächliche Strom erreichen darf. Das Überschreiten dieser Grenze löst einen Alarm aus.
+
+                        ➢ Siehe auch Abschnitt: Registerkarte System > Reset (Zurücksetzen) und Settings
+                          (Einstellungen)
+
+
+            Wenn die PDU über Gruppen verfügt, können die Kunden die Gruppen zur Berechnung des
+            Stromverbrauchs für ihren Kunden verwenden. Wenn die PDU keine Gruppen hat, können Kunden
+            den Eingangsbereich für die Berechnung des Stromverbrauchs verwenden.
+
+
+
+
+        Registerkarte Outlets (Ausgänge)
+
+
+
+
+ #                  Diese Registerkarte bietet einen Überblick über die Konfiguration der PDU.
+
+                    In diesem Beispiel gibt es insgesamt 6 Ausgänge, von denen keiner schaltbar ist oder
+                    gemessen werden kann.
+
+                                   Wie im Beispiel zu sehen ist, hat jeder Ausgang seine eigene Leitung!
+
+ Name               Standardmäßig ist das Namensfeld auf 8 Zeichen begrenzt. Wenn die Option "erweiterter
+                    Name" aktiviert ist, können 18 Zeichen verwendet werden. Ob Sie die Namen ändern
+                    dürfen, hängt von der Benutzerrolle gemäß dem "Berechtigungsmodell" ab
+
+                        ➢ Siehe auch Abschnitt: "Weboberfläche > Berechtigungsmodell" und "Registerkarte
+                           System > Settings (Einstellungen)"
+ kWh gesamt         Gesamtleistung pro Leitung: Der Wert kann während der Lebensdauer der Geräte nicht
+                    zurückgesetzt werden!
+
+
+
+
+34 von 70                               SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                                          +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+                                                                   Stand: 12.06.2024 (technische Änderungen vorbehalten)
+

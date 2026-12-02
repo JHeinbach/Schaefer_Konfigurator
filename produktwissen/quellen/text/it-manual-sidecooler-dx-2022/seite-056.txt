@@ -1,0 +1,42 @@
+Bedienungsanleitung
+iQdata Sidecooler DX
+ Infobildschirm
+
+ Durch Auswahl des Buttons        gelangt man in den Informationsbildschirm
+ Hier können die folgenden Daten ausgelesen werden:
+
+  Wert                                   Beschreibung
+
+  SW Version                             Aktuelle Softwareversion der Steuerung
+
+  LZS Version                            Aktuelle Laufzeitsystem
+
+  Kernel Version                         Aktuelle Kernelversion
+
+  Bootloaderversion                      Aktuelle Bootloaderversion
+
+  IP Adresse                             Aktuelle IP-Adresse des Systems
+
+                                         Aktuelle Seriennummer des Terminals
+  Seriennummer Terminal
+                                         (Nötig bei Nachbestellung BACnet IP)
+
+
+
+
+ Alarmliste
+
+ Durch Auswahl des Buttons            gelangt man in die Ansicht der aktuell anstehenden Alarme.
+
+ Jeder aktive Alarm wird mit einer Uhrzeiht kommt versehen.
+ Jeder vergangene Alarm wird zus. mit einer Uhrzeit geht versehen.
+ Ein Alarm bleibt solange in der Liste, bis er durch den Benutzer quittiert worden ist.
+ Dies kann wahlweise über das Terminal oder über die Weboberfläche geschehen
+
+
+
+
+    56 von 100                                                         SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                                                        Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-
+                                                                          Stand: 12.07.2022 (technische Änderungen vorbehalten)
+

@@ -1,0 +1,55 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems iFlex PDU
+
+
+           Einführung
+
+           Energieverteilung trifft auf Intelligenz
+Die intelligente PDU (Power Distribution Unit) von Schäfer IT-Systems ist so konzipiert, dass sie viele Jahre lang
+problemlos Strom verteilt. Die PDU ist mit einem speziell von Schäfer IT-Systems entwickelten Datenbus
+ausgestattet, der es ermöglicht, viele PDUs mit einer einzigen IP-Adresse einzulesen und zu verwalten. Jede PDU
+ist mit einem Ethernet-Port ausgestattet, sodass neben den Vorteilen eines Datenbusses eine ganze Reihe neuer
+Optionen zur Verfügung stehen. PDUs von Schäfer IT-Systems führen die Anforderungen von IT und
+Infrastrukturen zusammen und sind damit ein echter Brückenbauer.
+
+           Intelligenz
+PDUs von Schäfer IT-Systems können mit verschiedenen Optionen ausgestattet werden, um weitere Intelligenz
+hinzuzufügen. Intelligenz ist auf drei verschiedenen Ebenen zu finden
+
+    ●      Eingänge/Phasen (nur Messoption)
+    ●      Gruppen – Beispiel: eine einphasige 32-A-PDU wird in zwei abgesicherte 16-A-Gruppen unterteilt (nur
+           Messoption)
+    ●      Ausgänge (Mess- und/oder Schaltoptionen)
+
+
+
+
+           Intelligenztypen
+Es gibt zwei Arten von Intelligenz, die zu einer PDU hinzugefügt werden können.
+
+Messungen
+
+Bei der Messung kann die PDU eine Reihe von Größen messen, entweder am Eingang, an den Gruppen, an den
+Ausgängen oder an einem optionalen Sensor (je nach Konfiguration).
+
+Die gemessenen Größen sind unten aufgeführt:
+
+Messung                             Einheit         Bemerkung
+
+Leistung                             (kWh)          Gesamt- und Zwischensumme
+
+Spannung                              (V)           mit Spannungsabfallerfassung
+
+Aktuell                               (A)           mit Spitzenwerterfassung und Abfallerkennung.
+
+Leistungsfaktor                       (%)
+
+Scheinbare Leistung                  (VA)
+
+
+
+
+7 von 70                                     SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                                               +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+                                                                        Stand: 12.06.2024 (technische Änderungen vorbehalten)
+

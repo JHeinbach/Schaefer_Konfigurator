@@ -1,0 +1,76 @@
+EU-Konformitätserklärung
+im Sinne der EU-Niederspannungsrichtlinie 2014/35/EU, Anh. IV
+
+
+
+
+Hersteller
+
+Schäfer Ausstattungssysteme GmbH
+Pfannenbergstr.1
+D-57290 Neunkirchen
+
+Die alleinige Verantwortung für die Ausstellung dieser Konformitätserklärung trägt der Hersteller.
+
+Gegenstand dieser Erklärung
+
+Produkt / Erzeugnis            Stromverteilerleisten
+
+Typ / Modellreihe              iQdata Basic- und Smart-Rack-PDUs (Power Distribution Units) (ab 03.2023)
+
+Der oben beschriebene Gegenstand der Erklärung erfüllt die einschlägigen Harmonisierungs-
+rechtsvorschriften der Union:
+
+2011/65/EU            Richtlinie 2011/65/EU des Europäischen Parlaments und des Rates vom 08. Juni 2011 zur
+                      zur Beschränkung der Verwendung bestimmter gefährlicher Stoffe in Elektro- und Elektronikgeräten
+                      (Neufassung)
+                      Veröffentlicht in L 174/88 vom 1.7.2011
+
+2014/30/EU            Richtlinie 2014/30/Eu des Europäischen Parlaments und des Rates vom 26. Februar 2014 zur
+                      Harmonisierung der Rechtsvorschriften der Mitgliedstaaten über die elektromagnetische Verträglichkeit
+                      (Neufassung)
+                      Veröffentlicht in L 96/79 vom 29.3.2014
+
+2014/35/EU            Richtlinie 2014/35/EU des Europäischen Parlaments und des Rates vom 26. Februar 2014 zur
+                      Harmonisierung der Rechtsvorschriften der Mitgliedstaaten über die Bereitstellung elektrischer
+                      Betriebsmittel zur Verwendung innerhalb bestimmter Spannungsgrenzen auf dem Markt
+                      Veröffentlicht in L 96/357 vom 29.3.2014
+
+2015/863/EU           Delegierte Richtlinie (Eu) 2015/863 der Kommission vom 31. März 2015 zur Änderung von Anhang II der
+                      Richtlinie 2011/65/EU des Europäischen Parlaments und des Rates hinsichtlich der Liste der Stoffe, die
+                      Beschränkungen unterliegen
+                      Veröffentlicht in L 137/10 vom 4.6.2015
+
+und den folgenden angewandten harmonisierten Normen:
+
+EN/IEC 55022          Elektromagnetische Verträglichkeit von Multimediageräten und Einrichtungen - Anforderungen an die
+                      Störaussendung (CISPR 32:2015 + COR1:2016 + A1:2019)
+
+EN/IEC 55035          Elektromagnetische Verträglichkeit von Multimediageräten - Anforderungen zur Störfestigkeit
+
+EN 62368-1            Einrichtungen für Audio/Video-, Informations- und Kommunikationstechnik
+
+
+
+
+Zusatzangaben:
+
+
+
+
+Unterzeichnet für und im Namen von:
+
+Schäfer Ausstattungssysteme GmbH
+
+ppa.
+
+
+
+
+Thomas Wermke                                                                                              Betzdorf, 05.02.2024
+Bereichsleitung Vertrieb
+
+                                                                                                                       Seite 1 / 1
+                        SCHÄFER Ausstattungssysteme GmbH  Pfannenbergstr.1  D-57290 Neunkirchen
+                                              Dokumenten-Nr.: 2024-02-05
+

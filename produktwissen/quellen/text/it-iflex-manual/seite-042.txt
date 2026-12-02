@@ -1,0 +1,66 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems iFlex PDU
+
+
+(Systemweite
+Auslassverzögerung)
+
+power up/down
+outlet behaviour
+(Verhalten des
+Ausgangs beim Ein-
+und Ausschalten)
+
+
+
+
+                      Die automatische Abschaltung ist bei PDUs von Schäfer IT-Systems werkseitig
+                      eingestellt. Wenn die Stromverteilung zur PDU ausfällt, werden alle Ausgänge
+                      abgeschaltet. Dies führt zur Abschaltung der angeschlossenen Server und anderer
+                      Geräte. Die Funktion der automatischen Abschaltung besteht darin, Stromspitzen zu
+                      vermeiden, die die Geräte beschädigen, wenn der Stromausfall behoben ist und die
+                      Stromverteilung wieder beginnt. Als Kunde haben Sie die Möglichkeit, den
+                      Einschaltmodus der Ausgänge einzustellen.
+
+                      Das Verhalten der Ausgänge kann wie folgt eingestellt werden:
+
+                          ❏ no switching on power up (Keine Umschaltung beim Einschalten)
+                      - Bei Stromausfall werden alle Ausgänge abgeschaltet. Beim Einschalten sind alle
+                      Ausgänge ausgeschaltet. Dies führt dazu, dass während die PDU hochfährt, die
+                      angeschlossenen Geräte nicht mit Strom versorgt werden.
+
+                          ❏ use system-wide outlet delay (Systemweite Auslassverzögerung verwenden)
+                      - Bei Stromausfall werden alle Ausgänge abgeschaltet. Beim Einschalten werden alle
+                      Ausgänge nacheinander in den zuletzt bekannten Status versetzt, wobei die festgelegte
+                      systemweite Auslassverzögerung berücksichtigt wird.
+
+                          ❏ use individual outlet delay (Verwendung einer individuellen Auslassverzögerung)
+                      - Bei Stromausfall werden alle Ausgänge abgeschaltet. Beim Einschalten werden alle
+                      Ausgänge in den zuletzt bekannten Status versetzt, jedoch verzögert durch die einzelne
+                      Auslassverzögerung plus feste systemweite Auslassverzögerung.
+
+                      Bitte beachten Sie, dass in diesen drei Modi eine automatische Abschaltung
+                      durchgeführt wird. Das bedeutet, dass alle Ausgänge im Falle eines Stromausfalls
+                      abgeschaltet sind.
+
+
+                            Für PDUs, die ab Februar 2018 hergestellt wurden und mit 6-Kanal-Ausgangs-
+                      Prints ausgestattet sind, gibt es eine zusätzliche Option:
+
+                           ❏ no switching on power down (Kein Umschalten beim Abschalten)
+                      - In diesem Modus werden die Ausgänge im Falle eines Stromausfalls nicht
+                      umgeschaltet, sie befinden sich beim Einschalten in genau demselben Status wie vor
+                      dem Stromausfall. Diese Option ist nur für G3 Hardware (2018) verfügbar.
+
+outlet unlock         Einstellung zum Überschreiben der Register für die Entsperrung der Ausgänge. Wenn
+override              diese Einstellung aktiviert ist, können Ausgänge umgeschaltet oder ausgeschaltet
+(Entsperrung des      werden, ohne sie vorher zu entsperren.
+Ausgangs außer
+Kraft setzen)             Dies erleichtert dem Benutzer das Umschalten von Ausgängen über SNMP,
+                          Modbus und API, macht es aber auch einfacher, einen falschen Ausgang zu
+
+
+42 von 70                              SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                                         +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+                                                                  Stand: 12.06.2024 (technische Änderungen vorbehalten)
+

@@ -1,0 +1,61 @@
+ Benutzerhandbuch
+
+
+
+                 Zubehör                                    Beschreibung                        Artikelnummer
+
+
+                                                  iQdata RMS leak cable 50 (50m)                    7808246
+
+
+                                                  iQdata RMS leak cable 25 (25m)                    7808247
+
+
+                                                  iQdata RMS leak cable 10 (10m)                    7808248
+
+
+
+
+                                                     iQdata RMS alarm beacon                        7808610
+
+
+
+
+                                                      iQdata RMS GSM Modem                          7808640
+
+
+
+
+                                                      iQdata RMS LTE Modem                          7808650
+
+
+
+
+                                                   iQdata RMS mounting bracket                      7808600
+
+
+
+
+2. Technische Daten
+Verfügbar                Nicht verfügbar                     Erweiterbar
+
+
+ Abmessungen / Gewicht / Einbau                                                  RMS842+          RMS 442          RMS 222
+ Abmessungen: (L x B x H ) in mm                                                 440x44x80       180x35x80        95x35x80
+ Gewicht:                                                                          1,5kg           0,7kg            0,4kg
+ Einbau:                                                                            19”           Desktop          Desktop
+ Umgebungseigenschaften                                                          RMS842+          RMS 442          RMS 222
+ Temperaturbereich (Betrieb): 0 – 60°C                                                                               
+ Temperaturbereich (Lagerung): -25 – 85°C                                                                            
+ Relative Luftfeuchtigkeit (Betrieb): 0- 90 %, Nichtkondensierend                                                    
+ Relative Luftfeuchtigkeit (Lagerung): 0- 95 %, Nichtkondensierend                                                   
+ Ein-/Ausgänge                                                                   RMS842+          RMS 442          RMS 222
+ Ethernet: 100Mbit                                                                                                   
+ Mini USB AB: USB 2.0 HS                                                                                             
+ Analog Port: 6P4C zum Anschluss analoger Sensoren                                    8               4                2
+
+
+      Seite 13 von 86      SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                           Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                           Stand: 16.08.2019 (technische Änderungen vorbehalten)
+

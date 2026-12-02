@@ -1,0 +1,65 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems iFlex PDU
+
+
+           Fachpersonal
+Die Installation, Wartung und Inspektion der intelligenten PDU von Schäfer IT-Systems muss von entsprechend
+geschulten Personen gemäß NEN EN 50110-1 durchgeführt werden, wobei die Spezifikationen von NEN EN
+50110-1 und NEN 3140 vollständig zu beachten sind.
+
+           Technische Installationsanforderungen
+Prüfen Sie vor der Installation und Benutzung des Systems, ob die Eigenschaften der elektrischen Anlage, an die
+es angeschlossen werden soll, den Produktspezifikationen entsprechen.
+
+    ●      Die intelligente PDU von Schäfer IT-Systems wurde für den Anschluss an elektrische Systeme entwickelt,
+           die der IEC 60364 oder in den Niederlanden der NEN 1010 entsprechen.
+    ●      Die Spannung, der maximal zulässige Strom und die Anzahl der Phasen müssen korrekt sein. Diese
+           Informationen sind auf der Vorderseite der PDU angegeben.
+    ●      Die maximal zulässige Leistung muss bei der maximalen Länge und dem Durchmesser der
+           Anschlussleitung berücksichtigt werden.
+    ●      Die Werte und Eigenschaften der in Reihe geschalteten Schutzgeräte müssen mit der PDU und den darin
+           enthaltenen Schutzelementen übereinstimmen.
+    ●      Die Umgebungsfaktoren müssen mit den Produktspezifikationen übereinstimmen.
+
+           Sichtprüfung
+Nachdem Sie den Karton geöffnet und das Verpackungsmaterial entfernt haben, müssen Sie die PDU einer
+Sichtprüfung unterziehen. Die PDU darf nicht in Betrieb genommen werden, wenn Schäden festgestellt werden, bei
+denen ein sicherer und ordnungsgemäßer Betrieb nicht gewährleistet werden kann. Bitte wenden Sie sich in
+solchen Fällen an Schäfer IT-Systems. Beachten Sie, dass bei PDUs, die mit einem Überspannungsschutz
+ausgestattet sind, der Überspannungsschutz und der jeweilige Überstromschutz (falls zutreffend) regelmäßig
+überprüft werden müssen.
+
+           Prüfung
+Jede PDU von Schäfer IT-Systems wird individuell nach der Norm NEN 3140 geprüft. Prüfberichte sind auf Anfrage
+erhältlich.
+
+
+
+
+              Für die Messung des Isolationswiderstands muss die verwendete Messspannung kleiner oder gleich
+              der Spannung gemäß der Produktspezifikation sein.
+
+
+
+           Reinigung
+Die PDU darf nur durch Abwischen des Gehäuses mit einem sauberen, trockenen Tuch gereinigt werden.
+
+           Inhalt des Pakets
+Die intelligente PDU von Schäfer IT-Systems wird in einem Versandkarton geliefert. Entsorgen Sie das
+Verpackungsmaterial in Übereinstimmung mit den örtlichen Vorschriften. Alle für die Verpackung verwendeten
+Materialien können recycelt werden. Prüfen Sie sofort nach Erhalt der Sendung, ob Sie Ihre Bestellung vollständig
+und unbeschädigt erhalten haben.
+
+Für jede PDU werden folgende Artikel geliefert:
+
+    ●      Befestigungsmaterial: Das Befestigungsmaterial kann an der PDU befestigt werden (19''- oder
+           Tischhalterungen). Wenn es separat bestellt wurde, wird es separat geliefert.
+    ●      Die Installationsanleitung (eine pro Lieferung).
+
+
+
+
+9 von 70                                   SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                                             +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+                                                                      Stand: 12.06.2024 (technische Änderungen vorbehalten)
+

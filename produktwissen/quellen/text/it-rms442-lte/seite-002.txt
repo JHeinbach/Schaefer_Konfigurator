@@ -1,0 +1,72 @@
+PRODUKTDATENBLATT
+
+Ein- / Ausgänge
+Analogsensoreingänge:                      4x RJ12 Ports
+Digitaleingänge:                           4x potentialfreie Eingänge
+Alarmausgänge:                             2x 12VDC max. 0,25A
+CAN Ports                                  2x CAN open Port (für Can Sensoren oder Erweiterungseinheiten)
+
+
+Schnittstellen
+USB:                                       1x miniAB HS-USB 2.0 (für Web-Kameras)
+Netzwerk:                                  1x 10/100 Mbit/s
+LTE / Mobilfunk:                           1x LTE-Modem
+
+
+Protokolle
+DHCP, HTTP, HTTPs, SNMP v1, SNMP v2c, SNMP v3, SNMP TRAP, SNMP GET, SMTP, SSL, FTP, Syslog,
+TLS, RADIUS,
+
+
+Statusindikatoren
+
+LED Anzeige:                               Power / ACT, Netzwerkaktivität, Alarmausgangsstatus E1 & E2,
+                                           Error LED
+
+
+Features
+
+Multilanguage Interface
+Das RMS besitzt eine Weboberfläche mit der Möglichkeit verschiedene Sprachen auszuwählen.
+
+Watchdogtimer:
+RMS 442 hat einen integrierten Watchdog Timer mit voller NTP Synchronisation.
+
+Sensorgraphen
+In der Weboberfläche können die Sensordaten als Graph angezeigt werden. Hierbei kann zwischen Anzeigen
+von Sekunden, Minuten, Stunden und Tagen umgeschaltet werden. Die Sensordaten können als XML oder
+CSV exportiert werden.
+Die Daten können im Interface abgerufen oder auf Syslog oder auf FTP heruntergeladen werden.
+
+Konfigurierbare Logik
+Über das Webinterface können verschiedenste logische Verknüfpungen für Warnungen, Alarme und
+Benachrichtigungen einrichten um ungeplante Ausfallzeiten zu vermeiden.
+
+Virtuelle Sensoren:
+Es können eine vielzahl an virtuellen Elementen angelegt werden. Diese können wiederrum in den logischen
+Verknüpfungen verwendet werden.
+E-Mail, SNMP trap, SMS Benachrichtigungen (benötigt GSM bzw. USB Modem), Timer, Trigger, Ping, IP
+Kameras, Gruppen, SNMP get.
+
+Webkameras:
+Mit dem RMS 442 können bis zu vier Webkameras integriert werden.
+Die Anzeige steht ihnen dann mit einer Auflösung von bis zu 640x480px zur Verfügung
+
+Integrierter Termosensor:
+RMS 442 System aus dem Hause SCHÄFER IT-Systems besitzt einen integrierten Temperatursensor.
+Somit ist eine Überwachung der im Gerät herrschenden Temperaturen möglich um die Gerätespezifischen
+Umgebungstemperaturen einzuhalten.
+
+Bis zu 128 Sensoren:
+Es können bis zu 128 Sensoren überwacht werden (benötigt die Erweiterungseinheit 7808100)
+
+Unterstützung von Third-Party Sensoren:
+Es werden eine Vielzahl von Third-Party Sensoren unterstützt.
+
+
+
+
+                            SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+             Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                               Stand: 28.11.2022 (technische Änderungen vorbehalten)
+

@@ -1,0 +1,17 @@
+Bedienungsanleitung
+iQdata Sidecooler DX
+                                                                          Mögliche Ursachen
+                                                                          -   Falsche Modbuseinstellungen
+                                                                          -   Leitungsverbindung defekt
+ Komm. Fehler PAC <-> SIM   Comm. error PAC <-> SIM
+                                                                          Mögliche Lösungen
+                                                                          -   Überprüfen Sie die Leitungsverbindung von MBB1 RS485 zu PAC1 RS485
+                                                                          -   Kontaktieren Sie den Kundenservice
+
+
+
+
+  100 von 100                                      SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                                    Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                                      Stand: 12.07.2022 (technische Änderungen vorbehalten)
+

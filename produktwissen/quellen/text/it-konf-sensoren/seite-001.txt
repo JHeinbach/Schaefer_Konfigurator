@@ -1,0 +1,72 @@
+EU-Konformitätserklärung
+
+
+Hersteller
+
+Schäfer Ausstattungssysteme GmbH
+Pfannenbergstr.1
+D-57290 Neunkirchen
+
+Die alleinige Verantwortung für die Ausstellung dieser Konformitätserklärung trägt der Hersteller.
+
+Gegenstand dieser Erklärung
+
+Produkt / Erzeugnis            Umgebungssensoren
+
+Typ / Modellreihe              AdaptiveSensors
+
+Der oben beschriebene Gegenstand der Erklärung erfüllt die einschlägigen Harmonisierungs-
+rechtsvorschriften der Union:
+
+2014/30/EU            Richtlinie 2014/30/EU des Europäischen Parlaments über die elektromagnetische Verträglichkeit
+
+2011/65/EU            Richtlinie 2011/30/EU des Europäischen Parlaments über die Beschränkung und Verwendung
+                      bestimmter gefährlicher Stoffe in Elektro- und Elektronikgeräten (RoHS-Richtlinie)
+
+und den folgenden angewandten harmonisierten Normen:
+
+EMV - Störaussendung:
+
+EN 55011              Industrielle, wissenschaftliche und medizinische Geräte – Funkstörungen – Klasse B
+
+EMV - Störfestigkeit:
+
+EN 61000-4-2                   Störfestigkeit gegenüber elektrostatischer Entladung (ESD)
+
+EN 61000-4-3                   Störfestigkeit gegen hochfrequente elektromagnetische Felder
+
+EN 61000-4-5                   Störfestigkeit gegen Stoßspannungen (Surge)
+
+EN 61000-4-6                   Störfestigkeit gegen leitungsgeführte Störgrößen, induziert durch hochfrequente Felder
+
+
+
+RoHS-Richtlinie:
+
+EN IEC 63000                   Technische Dokumentation zur Beurteilung von Elektro- und Elektronikgeräten hinsichtlich der
+                               Beschränkung gefährlicher Stoffe (RoHS). Zusatzangaben: EMV-Report EMVP GMK EMV 1 vom
+                               13.02.2025
+
+
+
+
+Unterzeichnet für und im Namen von:
+
+Schäfer Ausstattungssysteme GmbH
+
+ppa.
+
+
+
+
+Thomas Wermke                                                                                              Betzdorf, 26.06.2025
+
+Bereichsleitung Vertrieb
+
+
+
+
+                                                                                                                        Seite 1 / 1
+                       SCHÄFER Ausstattungssysteme GmbH  Pfannenbergstr.1  D-57290 Neunkirchen
+                                               Dokumenten-Nr.: 2026-03-17
+

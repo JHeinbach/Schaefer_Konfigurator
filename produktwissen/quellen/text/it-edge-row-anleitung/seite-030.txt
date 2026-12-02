@@ -1,0 +1,28 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems Edge Rack / Row
+
+        Instandhaltung und Wartung
+                GEFAHR
+                Beim Arbeiten an spannungsführenden Teilen besteht Lebensgefahr durch Erleiden
+                eines elektrischen Schocks. Vor dem Durchführen von Instandhaltungs- oder
+                Wartungsarbeiten die fünf Regeln der Elektrotechnik beachten.
+                    • Freischalten
+                    •   Gegen Wiedereinschalten sichern
+                    •   Spannungsfreiheit feststellen
+                    •   Erden und Kurzschließen
+                    •   Benachbarte, unter Spannung stehende Teile abdecken oder abschranken
+
+
+Der Umfang der durchzuführenden Wartungstätigkeiten richtet sich nach den beschriebenen
+Wartungstätigkeiten der verbauten Einzelkomponenten.
+
+Details zu Instandhaltungs- und Wartungstätigkeiten werden je nach System mit der Serviceabteilung
+von SCHÄFER IT-Systems festgelegt.
+
+
+
+
+                           SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                             +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+30 von 38                                             Stand: 21.12.2023 (technische Änderungen vorbehalten)
+

@@ -1,0 +1,57 @@
+      Das intelligente Rechenzentrum
+
+
+
+
+iQdata e-lock Wireless 13,56 MHz
+                                   Der iQdata e-lock ist der bisher einzige Schwenkgriff mit    Artikelname                                 Bestell-Nr.
+                                   funknetzbasierter Kommunikation. Aufgrund seiner
+                                   kabellosen und damit kostensparenden Montage ist er          Schwenkgriff
+                                                                                                                                             7809010
+                                                                                                iQdata e-lock Wireless 13,56 MHz
+                                   bestens zum Nachrüsten in Rechenzentren und ebenfalls
+                                                                                                Transponderkarte
+                                   in Mischsystemen mit e-lock Wired Griffen geeignet. Die                                                   7809300
+                                                                                                iQdata RFID Karte 13,56 MHz
+                                   Authentifizierung erfolgt über RFID. Ein hocheffizientes
+                                                                                                Anschlussoption
+                                   Energiemanagement garantiert eine lange Batterie-                                                         7809320
+                                                                                                iQdata Türkontakt e-lock
+                                   lebensdauer.
+                                   Auf Anfrage verschiedene Frequenzen und Identifikati-        Maße: 240 x 40 x 26 mm (H x B x T)
+                                   onsstandards nach ISO 7816 sowie Adaptierung an viele        Material: Polyamid / Zinkdruckguss
+                                   Schränke unterschiedlicher Hersteller möglich.               Farbe: Griffkorpus: Schwarz
+                                                                                                Schwenkhebel: Weißaluminium
+                                   Leistungsmerkmale                                            Lieferumfang: 1 x Schwenkgriff, 1 x Stangenschloss-
+                                   n Kabellose Kommunikation zum Datenaustausch über            schraube, 2 x Befestigungsschraube, 1 x Befestigungs-
+                                       Funknetz mit Access Units Wireless                       brücke
+                                       (Industriestandard je nach Landesvorschrift)
+                                   n Eine Control Unit Wireless kann über Access Units
+                                       Wireless bis zu 1.200 Griffe iQdata e-lock Wireless in
+                                       einem Funknetz ansteuern
+                                   n Extrem energieeffizienter Batteriebetrieb
+                                       (Standzeit Batterie min. 3 Jahre)
+                                   n Authentifizierung über 13,56 MHz RFID-Karten oder
+                                       über Fernöffnung möglich
+                                   n 4-Augen-Prinzip zur Authentifizierung mit
+                                       2 berechtigten Karten
+                                   n Der Griff verfügt über eine Anschlussoption für
+                                       einen Türkontakt
+                                   n In Verbindung mit der Access Unit lässt sich die
+                                       mittlere LED im Sensorfeld ansteuern, um mögliche
+                                       Störungen im Schrank, wie z. B. erhöhte Temperatur
+                                       zu signalisieren
+                                   n An eine Access Unit können 2 Griffe iQdata e-lock
+                                       angeschlossen werden
+                                   n Max. 32 Access Units können von einer Control Unit
+                                       Wireless verwaltet werden
+                                   n Bei Spannungsausfall ist eine Notöffnung über den
+                                       integrierten USB-Port möglich
+                                   n iQdata e-lock Wireless ist aufgrund seiner kabellosen
+                                       Montage bestens zur Nachrüstung geeignet
+
+
+
+
+148
+

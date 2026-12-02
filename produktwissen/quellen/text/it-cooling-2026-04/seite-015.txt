@@ -1,0 +1,60 @@
+iQdata Cooling
+
+
+Einhausungen von SCHÄFER –
+Energieeffizient und individuell
+Die Balance zwischen Energieeffizienz und                     n Der gewünschte Druck in der Einhausung kann über
+Hochverfügbarkeit                                                Strömungssensoren bedarfsgerecht eingestellt werden.
+Stetig steigende Anforderungen an die IT-Leistung führen      n Die Steuerung der Kühlungskomponenten erfolgt über
+zu immer neuen Herausforderungen im Betrieb von                  die Reglereinheit, die die Drehzahlregelung der Klima-
+Rechenzentren und Rechnerräumen. Hochverfügbare IT               geräte ansteuert (für alle gängigen Herstellerlösungen).
+muss gleichzeitig energieeffizient und ökonomisch sein. Die   n Digitale und analoge Eingänge ermöglichen die
+damit einhergehende Reduzierung der CO₂-Werte stellt ein         Überwachung von Temperaturen, Türen, Rauchschalter,
+zentrales Thema bei der Errichtung und Optimierung von           Leckagemelder etc.
+IT-Räumen und Rechenzentren dar.                              n Potenzialfreie Kontakte und digitale Ausgänge bieten die
+                                                                 Möglichkeit zur Weiterleitung von Meldungen,
+n Individueller Energiereport ermittelt grundlegende             z. B. an die GLT oder Signalleuchten.
+   Maßnahmen wie z. B. die mechanische Trennung von
+   kalter und warmer Luft.
+n Einfache Lösungen wie Blindplatten und Luft-
+   schottungen aus dem umfangreichen Produktportfolio                                            Reglerbox
+   von SCHÄFER IT-Systems erzielen meist schon eine erste
+   Optimierung.
+n Die Entscheidung für eine Kaltgang- oder Warmgang-
+   einhausung hängt oftmals von den räumlichen                      ULK                                Rack                     Rack
+   Gegebenheiten und nicht von den Energieeffizienz-
+   möglichkeiten ab.
+n Lieferung und Montage aus einer Hand sichern
+   eine ganzheitliche Lösung und die Erreichung der
+   Effizienzziele und Betriebssicherheit.
+                                                              Zwei potenzialfreie Kontakte für z. B.      4 analoge Eingänge
+
+Unschlagbar flexibel                                          n Sammelstörmeldungen                       zur Erfassung der Strömungs-
+
+Die Einhausungskomponenten sind für den Einsatz mit dem       n Betriebsstatusmeldungen                   verhältnisse
+
+SCHÄFER IT-Systems Rackportfolio optimiert. Das offene        n Signale, Alarme, Störmeldungen            4 digitale Eingänge
+
+Konzept ermöglicht aber auch jederzeit das Nachrüsten         n Beleuchtung der Einhausung                zur Überwachung von Türen,
+
+einer Einhausungslösung für bestehende Infrastrukturen.                                                   Rauchschalter und Leckagemelder
+
+
+n Herstellerunabhängiges Regelungskonzept.
+n Flexibel auf die IT-Lasten reagierende Einhausungs-
+   lösungen.
+n Umfangreiches Zubehörprogramm
+   (auch für bestehende Umgebungen).
+
+
+
+
+  Ihre Vorteile
+  n Hochverfügbarkeit bei optimaler Energieeffizienz und Ökonomie
+  n Offenes System ermöglicht jederzeit ein Nachrüsten der bestehenden IT-Infrastruktur
+  n Investitionssicher durch modularen Aufbau
+  n Herstellerunabhängiges Regelungskonzept ermöglicht die Nutzung der existierenden
+     Infrastruktur
+
+                                                                                                                                            15
+

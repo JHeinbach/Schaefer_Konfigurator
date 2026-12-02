@@ -1,0 +1,54 @@
+1.1     iQdata Rack
+
+
+SCHÄFER IS-1 Schutzschränke –
+Mit Schutzart IP54
+
+ 1 Bodenblech
+ 1 Sockel H 100 mm, geschlossen
+ 4 Nivellierfüße inkl. Schutzkappen (lose beigelegt)
+ 1 Erdungsset montiert
+     (Erdung aller Flachteile, zentraler Erdungspunkt)
+
+
+Prüfungen/Normen
+ Erdung nach DIN VDE 0100-540
+ Einbauten nach IEC 297-1/2 (19")
+
+
+
+
+Schutzschränke mit Schutzart IP54
+     Breite (mm)        Höhe (mm)       Tiefe (mm)       HE        Ebenenabstand (mm)        Seitenwände                  RAL 7035                 RAL 9005
+        600               1.300            1.000          25              747                       •                  B51612101220              B51612101225
+        600               2.100            1.000          43              747                       •                  B51620101220              B51620101225
+        800               1.300            800            25              547                       •                  B51812081220              B51812081225
+        800               2.100            800            43              547                       •                  B51820081220              B51820081225
+        800               2.100            900            43              647                       •                  B51820091220              B51820091225
+        800               2.100            1.000          43              747                       •                  B51820101220              B51820101225
+
+
+
+
+Die IP Schutzarten
+ Kennziffer 1 (Berührungsschutz)                                                   Kennziffer 2 (Wasserschutz)
+ 0     Ungeschützt                                                                 0    Kein Wasserschutz
+ 1     Geschützt gegen feste Fremdkörper größer als 50 mm (Hand)                   1    Geschützt gegen Tropfwasser
+ 2     Geschützt gegen feste Fremdkörper größer als 12 mm (Finger)                 2    Geschützt gegen Tropfwasser bis zu einer Neigung von 15 Grad
+ 3     Geschützt gegen feste Fremdkörper größer als 2,5 mm (Werkzeug)              3    Geschützt gegen Sprühwasser bis zu einer Neigung von 60 Grad
+ 4     Geschützt gegen feste Fremdkörper größer als 1 mm (Draht)                   4    Geschützt gegen Spritzwasser aus allen Richtungen
+ 5     Staubgeschützt                                                              5    Geschützt gegen Strahlwasser aus allen Richtungen
+ 6     Staubdicht                                                                  6    Geschützt bei vorübergehender Überflutung
+                                                                                   7    Geschützt beim Eintauchen in Wasser
+                                                                                   8    Geschützt beim dauernden Eintauchen nach Herstellerangaben
+
+
+
+
+     Ihre Vorteile
+     n Ideale Basis für den Anbau von Klimatisierungslösungen
+     n Durch optionale und auslegbare Schalldämmung auch im Office-Bereich einsetzbar
+     n Dank hoher Schutzart (IP54) bestens für den Industriebereich geeignet
+
+                                                                                                                                                                19
+

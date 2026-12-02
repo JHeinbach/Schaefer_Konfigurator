@@ -1,0 +1,40 @@
+     Das intelligente Rechenzentrum
+
+
+
+     SideCooler DX
+                                                                      Kaltgang
+                                                                                                       Warmgang
+
+                      Warmgang
+
+
+
+
+                                                                                                                              Rückkühler
+                                                                                                                              Wasser
+
+
+
+
+                      Außeneinheit
+                      SideCooler DX
+
+
+
+Verbrauchsverbesserung durch eine bedarfsgerechte Kühlung            Vorteile
+Bei dem intelligenten Regelkonzept arbeiten nur die SideCooler DX,   n Alle Ventilatoren der aktiven SideCooler laufen mit gleicher Drehzahl
+welche tatsächlich zur Abführung der Wärmeenergie benötigt           n Regelgröße ist die Strömungsgeschwindigkeit, gemessen über 		
+werden. Nicht benötigte SideCooler DX befinden sich im Standby-         einen Ausschnitt in der Einhausung
+Betrieb. Die Steuerung überwacht dabei die gesamte Anlage, er-       n Es sind nur die tatsächlich zur Abführung der Wärmeenergie 		
+kennt Störungen und die vorhandene Kühlauslastung der SideCooler.       benötigten SideCooler DX in Betrieb, die zur Kühlung nicht
+Bei Störungen werden Fehler an das Monitoring-Gebäudenetz               benötigten SideCooler DX befinden sich im Standby-Betrieb
+weitergeleitet. Automatisch werden von der SideCooler-Steuerung      n Rotation der SideCooler DX, welche sich im Standby befinden
+die entsprechenden fail-safe-Funktionen eingeleitet.                 n Im Standby-Betrieb sind die Ventilatoren abgeschaltet
+                                                                     n Kombination von kaltwasser- und kältemittelbasierenden
+n Alle SideCooler mit Netzwerkkabel verbinden                           SideCoolern möglich
+n Master festlegen                                                   n Optimaler Ausgleich zwischen Betriebssicherheit und
+n IP-Adresse vergeben                                                   Energieeffizienz
+
+54
+

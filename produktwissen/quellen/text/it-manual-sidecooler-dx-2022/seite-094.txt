@@ -1,0 +1,63 @@
+Bedienungsanleitung
+iQdata Sidecooler DX
+                                                                                    Vordere Türe Sidecooler offen
+                                                                                    -    Türkontaktschalter defekt
+                                                                                    -    Türe offen
+ Tür offen (vorne)                  Door open (front)
+                                                                                    Mögliche Lösung
+                                                                                    -    Neuen Türkontakt verbauen
+                                                                                    -    Türe schließen
+                                                                                    Vordere Türe Sidecooler offen
+                                                                                    -    Türkontaktschalter defekt
+                                                                                    -    Türe offen
+ Tür offen (hinten)                 Door open (rear)
+                                                                                    Mögliche Lösung
+                                                                                    -    Neuen Türkontakt verbauen
+                                                                                    -    Türe schließen
+                                                                                    Mögliche Ursache
+                                                                                    -    Zu viel Wasser in Kondensatwanne
+                                                                                    -    Lekagesensor zu niedrig
+ Kondensatwanne voll!               Destillate tank full!                           Mögliche Lösungen
+                                                                                    -    Abfluss prüfen auf Knicke etc.
+                                                                                    -    Lekagesensor in der Höhe versetzen
+                                                                                    -    Kondensatpumpe einsetzen
+                                                                                    Mögliche Ursache
+                                                                                    -    Filter verschmutzt
+                                                                                    -    Wäreübertragerfläche verbaut
+ Filter prüfen                      Check filter
+                                                                                    Mögliche Lösungen
+                                                                                    -    Filter tauschen
+                                                                                    -    Kabel etc. von Übertrager entfernen
+                                                                                    Mögliche Ursachen
+                                                                                    -    Zu hohe Luftfeuchtigkeit
+ Luftfeuchte (% r. H.) zu hoch      rel. Humidity to hight
+                                                                                    Mögliche Lösung
+                                                                                    -    Raumluft entfeuchten
+                                                                                    Mögliche Ursachen
+                                                                                    -    Zu niedrige Luftfeuchtigkeit
+ Luftfeuchte (% r. H.) zu niedrig   rel. Humidity to low
+                                                                                    Mögliche Lösung
+                                                                                    -    Raumluft befeuchten
+                                                                                    Mögliche Ursachen
+                                                                                    -    Ausfall von Ventilatoren
+                                                                                    -    Gangtüre geöffnet
+                                                                                    -    Überdruck Warmseite zu hoch
+ Abweichung Luftstromsensor         deviation airstream
+                                                                                    Mögliche Lösungen
+                                                                                    -    Ventilatoren prüfen auf Funktion
+                                                                                    -    Gangtüre schließen
+                                                                                    -    Gegenwirkenden Überdruck vermeiden
+                                                                                    Sensorplatinen werden nicht gefunden,
+ I/O-Verbindungsfehler              I/O connection error
+                                                                                    kontaktieren Sie den Kundendienst
+                                                                                    Mögliche Ursachen
+                                                                                    -    Regelventil reagiert nicht mehr
+                                                                                    -    Regelventil ist verklemmt
+ Abweichung Ventilposition          deviation valve position
+                                                                                    -    Regelventil ist spannungslos
+                                                                                    -    Regelventil fährt aktuell in Sollstellung
+                                                                                    -    Max. Ventilabweichung zu knapp eingestellt
+   94 von 100                                                SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                                              Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                                                Stand: 12.07.2022 (technische Änderungen vorbehalten)
+

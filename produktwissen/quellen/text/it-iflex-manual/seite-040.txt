@@ -1,0 +1,46 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems iFlex PDU
+
+
+Reset (Zurücksetzen)
+                                                                              PDU neu starten und
+
+                                                                              alle Alarme werden zurückgesetzt.
+
+
+
+
+restart CPU (CPU       Dies ist ein Neustart des Controllers der PDU. Nach dem Neustart werden alle Alarme und
+neu starten)           Spitzenwertregistrierungen gelöscht. Sie können sicher sein, dass die Stromverteilung
+                       während dieses Neustarts NICHT UNTERBROCHEN wird!
+
+reset alerts           Löscht alle Alarmmeldungen auf dem Gerät. Das Zurücksetzen von Alarmen bedeutet nicht,
+(Alarme                dass die Ursache des Alarms beseitigt ist. Ein ungelöster Alarm kann direkt nach dem
+zurücksetzen)          Zurücksetzen auftreten.
+
+reset peaks and        Löscht alle registrierten Spitzen und Tiefpunkte auf dem Gerät.
+dips (Spitzen und
+Tiefpunkte
+zurücksetzen)
+
+local alert reset      Ermöglicht das Löschen von Alarmen auf der PDU durch
+allowed                gleichzeitiges Drücken der Tasten "Bild auf" und "Bild ab"
+(Zurücksetzen          (neben dem Display).
+des lokalen
+Alarms erlaubt)
+
+
+auto reset alert (s)   In diesem Dropdown-Menü wählt der Benutzer aus, wie lange es dauern soll,
+(Alarm(e)              bis Alarme automatisch gelöscht werden, nachdem der Alarmzustand
+automatisch            verschwunden ist.
+zurücksetzen)
+                       Vergewissern Sie sich, dass die Alarmmeldungen von Ihrer
+                       Managementsoftware registriert werden.
+
+
+
+
+40 von 70                                  SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                                             +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+                                                                      Stand: 12.06.2024 (technische Änderungen vorbehalten)
+

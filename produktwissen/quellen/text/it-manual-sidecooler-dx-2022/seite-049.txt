@@ -1,0 +1,51 @@
+Bedienungsanleitung
+iQdata Sidecooler DX
+ Funktionsweise der Regelung
+ Ziel ist es, in den nachstehend genannten Systemen eine konstante Zulufttemperatur (Einstellbar) und
+ ein ausgeglichenes Druckverhältnis zwischen Warm und Kaltbereich zu haben. Dies wird über zwei
+ Regelstrecken im Sidecooler ermöglicht.
+
+
+
+
+ Regelung geschlossene Architektur
+ Um die eingestellte Zuluft Temperatur konstant zu halten, wird die Zuluft Temperatur zu den Servern
+ permanent vom Sidecooler gemessen. Steigt oder fällt die Temperatur über den eingestellten Sollwert,
+ wird die Leistungsstufe der Außeneinheit entsprechend hoch oder runter geschaltet, bis der eingestellte
+ Sollwert wieder konstant erreicht wird.
+
+ Um im gesamten System ausgeglichene Druckverhältnisse zu haben, werden die Ventilatoren nach
+ benötigter Luftmenge der Server gesteuert.
+
+ Hierzu wird permanent ein frei einstellbarer Temperaturoffset gemessen, der sich aus Zulufttemperatur
+ & Offsettemperatur zusammensetzt. Wird diese Temperatur überschritten, werden die Lüfter über einen
+ PID Regler angesprochen und die geförderte Luftmenge so weit erhöht, bis die Temperatur wieder den
+ eingestellten Offset erreicht.
+
+
+
+ Regelung Kaltgang / Warmgang (offene Architektur)
+ Bei der Regelung einer offenen Architektur arbeitet die gesamte Regelung wie im Punkt zuvor
+ beschrieben.
+
+ Alternativ können die Sidecooler über einen optionalen bidirektionalen Strömungssensor innerhalb der
+ Einhausung geregelt werden. Hierbei wird der Luftstrom permanent über eine Überströmöffnung
+ gemessen und die Ventilatordrehzahl geregelt.
+
+ Wird der eingestellte Sollwert für den Strömungssensor unter-, bzw. überschritten, weil z.B. von den
+ Servern mehr Luftvolumen benötigt wird, werden die Lüfter entsprechen geregelt, um ein Überströmen
+ der Luft zu vermeiden.
+
+
+
+ Regelung Hybridarchitektur
+ Die Regelung der Hybriden Architektur arbeitet so wie in Punkt „Regelung geschlossene Architektur“
+ erwähnt.
+
+
+
+
+    49 von 100                                                       SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                                                      Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-
+                                                                        Stand: 12.07.2022 (technische Änderungen vorbehalten)
+

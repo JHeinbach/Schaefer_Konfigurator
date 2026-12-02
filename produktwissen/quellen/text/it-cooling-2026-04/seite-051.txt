@@ -1,0 +1,67 @@
+iQdata Cooling
+
+
+SideCooler DX von SCHÄFER –
+Die traditionelle Klimalösung
+Bedienungshinweise zur Nutzung von Kältemittel                               Höchstmengen (in %) für das Inverkehrbringen teilfluorierter Kohlenwasserstoffe (HFKW)
+                                                                             für die Jahre 2015 - 2030 in der EU
+R410A und R32
+Bei dem Einsatz von Kältemittel, wie z. B. R410A und R32 sind                                                   100
+                                                                                                                               93
+einige Voraussetzungen für den Einsatz und sicheren Betrieb zu                                                  90
+
+
+
+
+                                                                        Menge kalkuliert in t CO2-Äquivalente
+beachten. Nachfolgend einige Bedienungshinweise zur Nutzung                                                     80
+der SideCooler DX Lösungen:                                                                                      70
+                                                                                                                60                     63
+
+1. Es ist von Beginn eine Mindestlast von 40 % zu gewährleisten                                                 50
+                                                                                                                                                  45
+Bei geringeren Lasten kann es zu einem Takten der Kälteanlage                                                   40
+kommen. Bei der Auslegung der Kälteanlagen ist auf die Kennlinien                                               30                                              31
+                                                                                                                                                                       24
+der Geräte zu achten. Bei höheren oder niedrigeren Temperaturen                                                 20                                                            21
+im Außen- und Innenbereich, verändern sich die Kennlinien, was zu                                                10
+anderen Leistungen führt.                                                                                        0
+                                                                                                                      2015            2020               2025          2030
+                                                                                                                                               Jahr
+Ein Takten der Kälteanlage führt zu
+n Höherem Energieverbrauch                                                   3. Die Betriebs -und Wartungskosten steigen in den
+n Höherem Verschleiß der Kälteanlage                                         kommenden Jahren
+n Großen Temperaturschwankungen der Serverzuluft                             Durch die F-Gas Verordnung und die bestehenden Geräterichtlinien
+n Kondensatbildung                                                           werden die Betriebs- und Wartungskosten stark steigen. Durch die
+                                                                             Verknappung der traditionellen Kältemittel R410A und R32 werden
+2. Die F-Gas Verordnung der Europäischen Union reduziert                     die reduziert zur Verfügung stehenden Kapazitäten zu massiven
+den GWP in den kommenden Jahren deutlich                                     Preissteigerungen führen. Hier muss sicher auch die Verfügbarkeit
+Dies führt dazu, dass klassische Kältemittel wie R410A und R32 in den        und Sicherheit der Kältesysteme in den Folgejahren betrachtet
+kommenden Jahren für Neuanlagen nicht mehr zu verwenden sind.                werden.
+Ab dem Jahr 2029 wird ein Verbot des Inverkehrbringens von Luft/-
+Luftklimaanlagen bis 12 kW Leistung und mit einem GWP größer 150             4. Beachtung von Sicherheitshinweisen beim Einsatz
+in Kraft treten. Ein komplettes Verbot gilt anschließend ab 2035. Bei        von R410A und R32
+Luft-/Luftklimaanlagen über 12 kW Leistung wird die GWP Grenze               Bei geschlossenen Schranksystemen kann es bei Einsatz einer
+ab dem Jahr 2027 bei unter 750 liegen. Diese Einschränkungen sind            Feuerlöschanlage (Novec) im Rack zu einem Auslösen kommen,
+aktuell „mündlich” beschlossen und müssen noch formell vom Rat               wenn es Undichtigkeiten im Kältekreislauf mit R410A und R32
+und Parlament angenommen werden. Die Abkürzung GWP steht                     gibt. Dabei ist das Kältemittel weder riechbar noch sichtbar.
+für „Global Warming Potential”, also das Erderwärmungs- bzw.
+Treibhauspotenzial einer Substanz. Der GWP-Wert eines Kältemittels           R32 zählt zu den schwer entflammbaren Kältemitteln der Klasse
+definiert dessen relatives Treibhauspotenzial in Bezug auf CO2 (auch         A2L. Damit es Feuer fangen kann, müssen die Voraussetzungen an
+als CO2-Äquivalent bezeichnet). Bei einer durchschnittlichen Laufzeit        Sauerstoffgehalt, Sättigung R32 in der Umgebung und eine Zünd-
+eines Rechenzentrums von 10 Jahren sollten der Einsatz von natür-            quelle erfüllt sein. Bei geschlossenen Schranksystemen ist beim
+lichen Kältemitteln in Bezug auf Nachhaltigkeit geprüft werden.              Einsatz von R32 auf eine mögliche Auslösung von Feuer zu achten.
+
+
+
+    ACHTUNG: Die SideCooler DX können nur mit den Außeneinheiten aus der nachfolgenden Aufstellung
+    betrieben werden! Fabrikat Mitsubishi Electric
+                            Außeneinheit R410A                                                                                          Außeneinheit R32
+     4,5 kW      > PUHZ-ZRP35VKA       15,0 kW     > PUHZ-ZRP140YKA1    4,5 kW                                               > PUZ-ZM 50VKA           15,0 kW    > PUZ-ZM 140YKA
+     8,0 kW      > PUHZ-ZRP71VHA       20,0 kW     > PUHZ-ZRP200YKA3    8,0 kW                                               > PUZ-ZM 71VHA           20,0 kW    > PUZ-ZM200YKA
+     10,0 kW     > PUHZ-ZRP100YKA      25,0 kW     > PUHZ-ZRP250YKA     10,0 kW                                              > PUZ-ZM 100YKA          25,0 kW    > PUZ-ZM250YKA
+
+
+
+                                                                                                                                                                                   51
+

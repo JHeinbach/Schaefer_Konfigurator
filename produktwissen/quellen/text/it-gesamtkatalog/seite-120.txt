@@ -1,0 +1,61 @@
+      Das intelligente Rechenzentrum
+
+
+
+
+Sensoren
+                                   Erweiterung zur Überwachung von kritischen Bereichen       Bezeichnung                            Bestell-Nr.
+                                   in Server- und Netzwerkracks. Der Sensor wird über den     Temperatursensor                         7800403
+                                   Sensoreingang der iQdata Power Smart PDUs ange-            Kombinationssensor Temperatur und
+                                                                                                                                       7800404
+                                   schlossen und automatisch erkannt.                         Luftfeuchtigkeit
+                                   Die Montage im Rack erfolgt durch einfaches Ver-
+                                   schrauben z. B. am Rahmen.
+
+                                   Lieferumfang: 1x Sensor, 1x Anschlusskabel RJ45
+                                   beidseitig 2 m
+
+
+
+GPIO Controller (General Purpose Input/Output)
+                                   Das GPIO Modul bildet die zentrale Schnittstelle           Bezeichnung                            Bestell-Nr.
+                                   zwischen den Smart PDUs und externen Geräten (z. B.        GPIO Controller                          7800402
+                                   Tür- oder Meldekontakte). Darüber hinaus erlaubt es die
+                                   physikalische Anbindung an die Gebäudeleittechnik
+                                   für die Alarmierung von eingestellten Schwellenwerten     Vorteile
+                                   wie z. B. ein Überschreiten des Fehlerstroms              n Schnittstelle zur Einbindung externer Geräte
+                                   (RCM – Residual Current Monitoring).                        an Smart PDUs
+                                   Das GPIO Modul besitzt jeweils 4 programmierbare          n Einfache Überwachung durch Visualisierung
+  Vorne                            Ein- und Ausgänge, welche in der Softwareoberfläche         und Konfiguration via Webserver
+                                   von den Smart PDUs visualisiert werden.                   n LEDs zur Visualisierung der Kontaktzustände
+                                   Die Eingangskontakte stellen eine Hilfsspannung von       n Einfache Installation
+                                   7 V zur Verfügung und können Signalketten zuge-
+                                   wiesen werden. Die potenzialfreien Ausgangskontakte
+                                   können automatisiert durch Signalketten oder manuell
+                                   über die Softwareoberfläche angesteuert werden.
+                                   Bistabile Relais ermöglichen das Schalten von Lasten
+                                   bis maximal 2 A/230 VAC oder 2 A/30 VDC.
+  Hinten                           Der Anschluss erfolgt an einem der beiden Sensor-
+                                   anschlüsse der Smart PDUs.
+                                   Eine externe Spannungsversorgung zum Betrieb des
+                                   GPIO Moduls ist nicht erforderlich.
+
+
+
+
+Universal-Montagewinkel 1 + 2 HE
+                                   Universeller Montagewinkel zum Befestigen von PDUs,       Ausführung                               Bestell-Nr.
+                                   oder 19"-Geräten am Schrankrahmen oder seitlich an den    1 HE                                     7782700
+                                   19"-Lochwinkeln.                                          2 HE                                     7782800
+
+
+                                   Material: Stahlblech 1,50 mm
+                                   Oberfläche: verzinkt
+                                   Lieferumfang: 2 Universal-Montagewinkel,
+                                   Befestigungsmaterial
+
+
+
+
+120
+

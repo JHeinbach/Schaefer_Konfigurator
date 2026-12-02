@@ -1,0 +1,55 @@
+1.1   iQdata Rack
+
+
+SCHÄFER IS-1 Systemzubehör –
+19"-Innenausbau und allgemeines Zubehör
+Potentialausgleichsschiene
+                             Zur nachträglichen horizontalen oder vertikalen Montage        Länge                     Bestell-Nr.
+                             am 25-mm-Lochraster des Grundgestells. Die Leiter-             (mm)
+
+                             anschlussklemmen können ohne Auffädeln direkt von              440                       507760200
+                                                                                            597                       507760100
+                             vorne auf die Potentialausgleichsschiene aufgesteckt
+                                                                                            1.880                     507760300
+                             werden.
+
+
+                             Material: Kupferschiene 10 x 5 mm
+                             Lieferumfang: 1 Potentialausgleichsschiene;
+                                                                                            Leiteranschlussklemmen    Bestell-Nr.
+                             2 Schienenträger (horizontal) / 3 Schienenträger (vertikal);
+                             5 Leiteranschlussklemmen 1,5 - 16 mm²;                         VE = 10 Stück              7765000
+                             1 Erdungsset; Montagematerial
+
+
+
+Zentraler Erdungsbolzen
+                             Zentraler Erdungspunkt zur Montage am Schrankrah-              zentraler Erdungsbolzen   Bestell-Nr.
+                             men. Durch den Bolzen kann eine definierte Schnittstelle
+                             zwischen Schrank und Gebäudepotentialausgleich                                            6760100
+
+                             geschaffen werden. Die Montage erfolgt direkt am
+                             25-mm-Raster des Grundgestells. Auf der Befestigungs-
+                             lasche befindet sich ein Gewindebolzen M8 x 25 mm.
+
+
+                             Material: Befestigungslasche Stahlblech 2,00 mm
+                             Oberfläche: verzinkt
+                             Lieferumfang: 1 Erdungsbolzen, Montagematerial
+
+
+Erdungsset
+                             Für die systemgerechte Erdung aller Einzelkomponenten          Erdungsset                Bestell-Nr.
+                             wie Seitenwände, Türen, Module, usw. am Grundgestell.
+                                                                                                                      507790000
+
+                             Lieferumfang: 4 x H07V-K, 6 mm², gnge, 240 mm
+                             (Flachsteckhülse 6,3 auf Ringkabelschuh M6);
+                             4 x H07V-K, 6 mm², gnge, 150 mm
+                             (zweimal Ringkabelschuh M6); Montagematerial
+
+
+
+
+                                                                                                                                 51
+

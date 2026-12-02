@@ -1,0 +1,22 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems Edge Rack / Row
+        Übersicht Varianten und Strangschemas
+Das SCHÄFER IT-Systems Edge Rack ist in 5 Ausstattungsvarianten mit Kühlleistungen von 5 kW bis
+30 kW verfügbar.
+
+        Ausstattungsvariante Typ 0
+Bei der Variante Typ 0 werden die Komponenten zur Stromverteilung und Überwachung zusammen mit
+den zu installierenden Netzwerkkomponenten in einem Rack angeordnet. Die Kühlung (max. 5 kW) ist
+bei dieser Variante als WallCooler ausgestaltet und seitlich am Rack angebracht.
+
+
+
+
+                             Abbildung 3: Ausstattungsvariante Typ 0
+
+
+
+                          SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                            +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+19 von 38                                            Stand: 21.12.2023 (technische Änderungen vorbehalten)
+

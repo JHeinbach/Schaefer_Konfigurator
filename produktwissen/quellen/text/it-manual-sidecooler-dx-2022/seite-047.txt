@@ -1,0 +1,50 @@
+Bedienungsanleitung
+iQdata Sidecooler DX
+ Überwachung nebenstehender Racks
+
+ Über eine optionale Erweiterungskarte können pro Sidecooler bis zu vier nebenstehende Racks
+ überwacht werden. Diese ist im Standard nicht enthalten.
+
+ Pro Rack sind folgende Funktionen verfügbar und werden von unserem Service eingestellt.
+
+  Anzahl                                   Funktion
+
+  1x                                       Temperatursensor
+
+  1x                                       Nottüröffnung beider Türen
+
+  1x                                       Türöffnungsüberwachung (optional auf Anfrage)
+
+
+
+
+ Temperaturüberwachung (optional)
+ Zur Aufnahme der aktuellen Temperatur in einem Rack wird ein Temperatursensor des Typs PT1000
+ mit 5m Anschlusskabel intern im Steuerungseinschub angeschlossen.
+
+ Der Temperatursensor kann frei nach Kundenwunsch im Rack positioniert werden und erfasst
+ permanent die aktuelle Temperatur.
+
+
+
+ Für eine Alarmierung bei Übertemperatur kann ein individueller Grenzwert für die
+ Serverzulufttemperatur eingestellt werden. Bei Überschreiten wird ein Fehler in der Alarmliste am
+ Bildschirm sowie die Meldung über SNMP Trap gegeben.
+
+
+
+
+ HINWEIS
+
+ Eine Anzeige von 999.9°C weist auf einen Kabelbruch / Fühlerdefekt hin.
+ Bei einer existierenden Türnotöffnung mit aktivierter Öffnung bei Übertemperatur wird eine
+ Sicherheitsöffnung des betroffenen Racks ausgeführt.
+ Ein Fühlerbruch wird per SNMP Trap gesendet. (SNMP Trap muss eingeschaltet sein).
+
+
+
+
+    47 von 100                                                       SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                                                      Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-
+                                                                        Stand: 12.07.2022 (technische Änderungen vorbehalten)
+

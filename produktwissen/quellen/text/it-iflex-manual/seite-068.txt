@@ -1,0 +1,66 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems iFlex PDU
+
+
+            Die Kommunikation über den Datenbus
+            dauert 0,2 Sekunden pro Abfrage (z. B.
+            Eingabe eines Messblocks). Wir empfehlen
+            daher, Ringe mit maximal 50 Geräten zu
+            erstellen. Dann dauert die Abfrage jedes
+            Geräts etwa zehn Sekunden.
+
+
+
+
+        Teil IV – Problemlösung
+
+        Durchführen eines "Software-Reset" Gründe für einen Software-Reset
+Wenn die Schnittstelleneinstellungen geändert werden, muss die CPU neu gestartet werden, um die neuen
+Einstellungen zu übernehmen. In der Weboberfläche erscheint ein Pop-up, wenn ein Neustart erforderlich ist:
+
+
+
+
+Aus der Ferne
+
+Ein Software-Reset kann über die Weboberfläche durchgeführt werden. Es ist wichtig zu wissen, dass ein
+Software-Reset keinen Einfluss auf die Stromverteilung der PDU hat. Es kann also jederzeit ein Reset durchgeführt
+werden, ohne dass die Stromversorgung unterbrochen werden muss und ohne dass die Einstellungen in der PDU
+verloren gehen.
+
+Lokal
+
+Die PDU kann mit einer Büroklammer oder einem ähnlich großen Gegenstand neu gestartet werden, indem damit
+die Reset-Taste gedrückt wird. Diese Taste befindet sich hinter der mit "rst" bezeichneten Öffnung auf der PDU
+neben dem Ethernet-Anschluss.
+
+
+        Durchführen eines "Factory Reset" (Werks-Reset)
+
+Wenn auf die PDU nicht mehr über das lokale Netzwerk zugegriffen werden kann, z. B. weil die Einstellungen
+geändert wurden, muss der IP-Zugriff möglicherweise wiederhergestellt werden. Das folgende Verfahren bewirkt,
+dass die PDU verschiedene Standardwerte annimmt, sodass sie im Netz wiedergefunden werden kann, ohne dass
+die anderen Einstellungen der PDU verloren gehen. Allerdings muss die Stromversorgung unterbrochen werden,
+um diesen Wiederherstellungsvorgang durchführen zu können! Das Verfahren wird in fünf Schritten beschrieben:
+
+    1. Unterbrechen Sie die Stromzufuhr zur PDU.
+
+    2. Stellen Sie die Stromzufuhr wieder her.
+
+    3. Warten Sie eine Sekunde und drücken Sie anschließend mit einer Büroklammer die Reset-Taste.
+
+    4. Warten Sie eine weitere Sekunde und drücken Sie erneut die Reset-Taste.
+
+    5. Warten Sie eine weitere Sekunde und drücken Sie erneut die Reset-Taste.
+
+Die PDU hat nun die Standardwerte für die IP-Einstellungen übernommen. Die Felder für die Zugriffskontrolle und
+die Webserver-Einstellungen wurden ebenfalls auf die Standardwerte zurückgesetzt.
+
+Bitte beachten Sie, dass durch die Unterbrechung der Stromversorgung auch die Ausgänge stromlos sind.
+Während dieses Prozesses können demnach keine Messungen durchgeführt werden.
+
+
+68 von 70                                SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                                           +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+                                                                    Stand: 12.06.2024 (technische Änderungen vorbehalten)
+

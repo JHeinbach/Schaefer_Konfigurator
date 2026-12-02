@@ -1,0 +1,75 @@
+SCHÄFER IT-Systems
+
+
+Der Spezialist für die IT-Infrastruktur
+
+
+iQdata                                                                               iQdata Cooling
+iQdata ist die Marke für ganzheitliche Systemlösungen rund
+um Ihr Rechenzentrum. Als erfahrener Spezialist für IT-Infra-
+struktur bietet Ihnen SCHÄFER IT-Systems jetzt mit iQdata
+das gesamte Produktspektrum für die Komplettausstattung
+Ihres Rechenzentrums an:
+
+
+n Rack
+n Cooling
+n Power
+n Monitoring
+n Security
+n Service
+
+
+iQdata vereint die bekannte SCHÄFER-Produktqualität                                      Die Kühlung kann mehr als ein Drittel des gesamten Energie-
+mit innovativen und intelligenten IT-Lösungen, mit denen                                 verbrauchs im Rechenzentrum ausmachen. Cooling-Lösungen
+Sie Ihr Unternehmen zukunftssicher machen. In einer nie                                  von SCHÄFER IT-Systems kühlen die Infrastruktur Ihres
+dagewesenen Fertigungstiefe entwickelt und produziert                                    Rechenzentrums mit höchster Energieeffizienz und reduzieren
+SCHÄFER IT-Systems eigene Rechenzentrumslösungen                                         Ihre Kosten nachhaltig. Zu dem vielfältigen Produktpro-
+und liefert Ihnen das Komplettsystem aus einer Hand.                                     gramm gehören eigenentwickelte Side-, Back- oder InRack-
+                                                                                         cooler sowie Einhausungen für Kalt- oder Warmgänge. Die
+Vertrauen Sie iQdata!                                                                    modulare Architektur der Cooling-Lösungen sorgt für eine
+                                                                                         individuelle Anpassung an Ihre Anforderungen. Das einheit-
+                                                                                         liche Regelungsinterface aller Produkte aus dem Bereich
+                                                                                         Cooling ermöglicht die Kommunikation der Infrastruktur über
+                                                                                         standardisierte Protokolle.
+
+
+
+                                                                                              Möchten Sie die Kühlung Ihrer IT-Komponenten
+                                                                                                    optimieren? Wir erstellen Ihnen eine
+                                                                                                      Wirtschaftlichkeits-Berechnung.
+
+
+
+   Leistungsmatrix
+                                                                                                                                                 n Luft
+     Lüfter                                                                                                                                      n Kältemittel (R 410A/R32)
+                                                                                                                                                 n Kaltwasser
+    WallCooler
+
+         Slot-InCooler
+
+       Einhausung
+
+                          SideCooler Economy
+
+                              SideCooler DX
+
+                               BackCooler
+
+                          BackCooler mit IVU
+
+                                    SideCooler Enterprise
+
+                                                            SideCooler HPC
+
+                                                                     In-RackCooler HPC
+
+
+
+   0          5          10                                 30                  40                                     60          ~150          Leistung in kW pro Rack
+
+
+
+                                                                                                                                                                              3
+

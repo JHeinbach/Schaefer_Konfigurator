@@ -1,0 +1,44 @@
+Bedienungsanleitung
+iQdata Sidecooler DX
+ Umgebungsüberwachung
+
+ Der Sidecooler ist standardmäßig mit einem Luftfeuchte
+ Sensor ausgestattet, der permanent die relative
+ Luftfeuchte misst und am Display anzeigt. Diese
+ Messung hat keinen Einfluss auf die Regelung des
+ Sidecoolers.
+
+ Zusätzlich kann der Sidecooler mit einem optischen
+ Rauchschalter ausgestattet werden und überwacht
+ permanent die Zuluft auf Rauchpartikel.
+
+ Im Fall einer Auslösung des Rauchmelders wird der
+ Sidecooler abgeschaltet
+
+ (Ventilatoren werden, sofern vorhanden abgeschaltet).
+
+ Zusätzlich können bei der optionalen Erweiterung der
+ Nottüröffnung die Türen der Racks automatisch
+ geöffnet werden, um den Zugang des Löschgases zu
+ gewährleisten.
+
+ Die Überwachten Werte sind über SNMP und Modbus,
+ sowie optional über BACnet auslesbar und werden
+ auch per SNMP Trap gemeldet.
+
+
+
+
+ HINWEIS
+ Um einen jederzeit zuverlässigen Betrieb des Rauchmelders zu gewährleisten, ist eine Jährliche
+ Funktionsprüfung durchzuführen.
+
+ Rauchmelder sollten spätestens alle 10 Jahre ausgewechselt werden.
+
+
+
+
+    43 von 100                                                       SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                                                      Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-
+                                                                        Stand: 12.07.2022 (technische Änderungen vorbehalten)
+

@@ -1,0 +1,23 @@
+Bedienungsanleitung
+iQdata Sidecooler DX
+
+
+
+
+ Wert                  Auswirkung
+
+ Handbetrieb           Stellt die Lüfter auf den Wert der „Handdrehzahl“
+
+ Hand Lüfterdrehzahl   Eingabe der Drehzahl in % für Handbetrieb
+
+ Lüfterdrehzahl Min.   Untere Grenze der Lüfterdrehzahl in Regelbetrieb
+
+ Lüfterdrehzahl Max.   Obere Grenze der Lüfterdrehzahl in Regelbetrieb
+
+
+
+
+   65 von 100                                  SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                                Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-
+                                                  Stand: 12.07.2022 (technische Änderungen vorbehalten)
+

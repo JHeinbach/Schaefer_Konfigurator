@@ -1,0 +1,63 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems iFlex PDU
+
+
+ Zwischensumm     Gesamtleistung pro Leitung seit dem letzten Zurücksetzen. Dieser Wert wird durch
+ e/               "unlocking" (Entsperren) und Klicken auf die Schaltfläche "Reset" (Zurücksetzen)
+ Zurücksetzen     zurückgesetzt.
+
+ Leistung [VA]    Scheinleistung pro Ausgang.
+
+                       Hinweis: nicht verfügbar für eine klassische PDU (= ohne Ethernet-Anschluss) oder
+                       DPM27
+
+ Leistung [W]     Reale Leistung pro Ausgang.
+
+                       Hinweis: nicht verfügbar für eine klassische PDU (= ohne Ethernet-Anschluss) oder
+                       DPM27
+
+ PF               Leistungsfaktor pro Ausgang [%] = Wirkleistung [W] / Scheinleistung [VA].
+
+ aktuell          Tatsächlicher Strom [A] pro Leitung.
+
+ Spitzenstrom     Höchster Strom pro Leitung seit dem letzten "reset peaks and dips" (Spitzen und Tiefpunkte
+                  zurücksetzen)
+
+                      ➢ Siehe auch Abschnitt: Registerkarte System > Reset (Zurücksetzen)
+ Spannung         Tatsächliche Spannung [V] pro Ausgang.
+
+ Stromalarm       Feld, in dem der maximale Strom [A], den der aktuelle Strom erreichen darf, für diesen
+                  Ausgang konfiguriert wird. Das Überschreiten dieser Grenze führt zu einem Alarm.
+
+                      ➢ Siehe auch Abschnitt: Registerkarte System > Reset (Zurücksetzen) und Settings
+                        (Einstellungen)
+
+ Verzögerung      Diese Funktion bietet die Möglichkeit, Ausgänge während des Starts auf eine
+                  benutzerdefinierte Weise zu schalten (falls konfiguriert). Die Ausgänge werden
+                  nacheinander und nicht alle auf einmal geschaltet. Das Zeitintervall, in dem die Ausgänge
+                  geschaltet werden, ist in Sekunden konfigurierbar.
+
+ Stromversorgun   Konfigurierbare Ausfallzeit, wenn ein Ausgang vom Stromnetz getrennt wird. Das bedeutet,
+ gszykluszeit     dass der Ausgang nach dem Befehl zum Einschalten (Ausschalten und Wiedereinschalten)
+                  nach Ablauf der konfigurierten Ausfallzeit wieder eingeschaltet wird. Siehe "Unlock"
+                  (Entsperren) am Ende dieser Tabell.e
+
+ Status           Zeigt je nach Hardwaremodell den konfigurierten oder den aktuellen Status des Ausgangs
+                  an. Es gibt mehrere Möglichkeiten:
+
+
+
+
+                      ➢ Siehe "Unlock" (Entsperren) am Ende dieser Tabelle.
+                       Für Geräte, die ab Februar 2018 hergestellt wurden: Der angezeigte Status des
+                  Ausgangs ist der tatsächliche Status, da eine neue Hardware implementiert wurde, die das
+                  Auslesen des tatsächlichen Status des Ausgangs ermöglicht. Je nach "Verhalten des
+                  Ausgangs beim Ein- und Ausschalten" können Sie Änderungen in der Übersicht sehen.
+
+
+
+
+35 von 70                             SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                                        +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+                                                                 Stand: 12.06.2024 (technische Änderungen vorbehalten)
+

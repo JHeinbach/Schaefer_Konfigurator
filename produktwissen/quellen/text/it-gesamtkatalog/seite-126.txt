@@ -1,0 +1,86 @@
+      Das intelligente Rechenzentrum
+
+
+
+
+iQdata RMS 222
+                                                                                                           Artikelname                             Bestell-Nr.
+
+                                                                                                           iQdata RMS 222                              7808000
+
+
+
+                                                                                                           Eigenschaften
+                                                                                                           n Ein- /Ausgänge
+                                                                                                              n Analogsensoreingänge: 2 x RJ12 Ports
+
+                                                                                                              n Digitaleingänge: 2 x potentialfreie Eingänge
+
+                                                                                                              n Alarmausgänge: 2 x 12 V DC max. 0,25 A
+
+Monitoring System zur Überwachung von z. B.          Maße: 33,10 x 139,00 x 79,40 mm (H x B x T)           n Spannungsversorgung
+Temperaturen, Türöffnung, Rauch, Leckage und         Gewicht: 0,5 kg                                          n Spannungsversorgung: 12 V DC 1 A Netzteil
+
+mehr. Kompatibel mit allen iQdata RMS Sensoren.      Material: Gehäuse 1 mm Stahlblech                        n Leistungsaufnahme: 3-10 Watt
+
+Das iQdata RMS 222 ist mit je 2 Sensor- und poten-   Farbe: RAL 9005                                          n Stromaufnahme: 120 mA
+
+tialfreien Eingängen sowie 2 Alarmkontakten das      Montage: Standgerät                                      n Externer Erdungsanschluss: ja
+
+kleinste Monitoring System zur Überwachung           Lieferumfang: 1 x RMS 222,                            n Umgebungsbedingungen & Schutzgrad
+von kleinen Räumen, IT-Schränken oder Outdoor-       1 x Patchkabel RJ45 (1 m), 1 x Netzteil 12 V DC 1A,      n Maximale Höhe: 0 – 3,000 m
+
+Schränken. Die Alarmierung kann über verschie-       1 x Schnellstartanleitung, 1 x Anschlussstecker          n Temperatur (Betrieb): 0 – 60 °C
+
+dene Wege wie SNMP, E-Mail, potentialfreies Relais   3,5 mm 3-polig, 1x Anschlussstecker 3,81 mm              n Temperatur (Lagerung): -25 – 85 °C
+
+oder Sirene ausgegeben werden und ist wie die        3-polig, 1 x MiniUSB zu USB-Kabel, 4 x selbst-           n Relative Luftfeuchtigkeit (Betrieb):
+
+Alarmschwellwerte frei einstellbar.                  klebende Gummipuffer                                  		 5 – 80 % RH, nicht kondensierend
+                                                                                                              n Relative Luftfeuchtigkeit (Lagerung):
+                                                                                                           		 5 – 80 % RH, nicht kondensierend
+
+
+
+iQdata RMS 442
+                                                                                                           Artikelname                             Bestell-Nr.
+
+                                                                                                           iQdata RMS 442                              7808010
+
+
+                                                                                                           Eigenschaften
+                                                                                                           n Ein- / Ausgänge
+                                                                                                              n Analogsensoreingänge: 4 x RJ12 Ports
+
+                                                                                                              n Digitaleingänge: 4 x potentialfreie Eingänge
+
+                                                                                                              n Alarmausgänge: 2 x 12 V DC max. 0,25 A
+
+                                                                                                              n CAN Ports: 2 x CAN open Port
+                                                                                                           		 (für Can Sensoren oder Erweiterungs-
+Monitoring System zur Überwachung von z. B.          Maße: 33,10 x 179,00 x 79,40 mm (H x B x T)           		einheiten)
+Temperaturen, Türöffnung, Rauch, Leckage und         Gewicht: 0,7 kg                                       n Spannungsversorgung
+mehr. Kompatibel mit allen iQdata RMS Sensoren.      Material: Gehäuse 1mm Stahlblech                         n Spannungsversorgung: 12 V DC 1 A Netzteil
+
+Das iQdata RMS 442 ist mit mit je 4 Sensor- und      Farbe: RAL 9005                                          n Leistungsaufnahme: 3-10 Watt
+
+potentialfreien Eingängen sowie 2 Alarmkontakten     Montage: Standgerät oder 19"                             n Stromaufnahme: 120 mA
+
+das mittlere Monitoring System zur Überwachung       (optionales Kit muss separat bestellt werden)            n Externer Erdungsanschluss: ja
+
+von kleinen Räumen, IT-Schränken oder Outdoor-       Lieferumfang: 1 x RMS 442,                            n Umgebungsbedingungen & Schutzgrad
+Schränken. Es verfügt darüber hinaus über            1 x Patchkabel RJ45 (1 m), 1 x Netzteil 12 VDC 1A,       n Maximale Höhe: 0 – 3,000 m
+
+CAN-Bus und ist dadurch auf bis zu 128 Sensoren      1 x Schnellstartanleitung, 1 x Anschlussstecker          n Temperatur (Betrieb): 0 – 60 °C
+
+erweiterbar. Die Alarmierung kann über verschie-     3,5 mm 3-polig, 1x Anschlussstecker 3,81 mm              n Temperatur (Lagerung): -25 – 85 °C
+
+dene Wege wie SNMP, E-Mail, potentialfreies Relais   3-polig, 1 x MiniUSB zu USB-Kabel, 4 x selbst-           n Relative Luftfeuchtigkeit (Betrieb):
+
+oder Sirene ausgegeben werden und ist wie die        klebende Gummipuffer                                  		 5 – 80 % RH, nicht kondensierend
+Alarmschwellwerte frei einstellbar.                                                                           n Relative Luftfeuchtigkeit (Lagerung):
+                                                                                                           		 5 – 80 % RH, nicht kondensierend
+
+
+126
+

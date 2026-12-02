@@ -1,0 +1,66 @@
+ Benutzerhandbuch
+
+1.3. Quickstartguide
+Der Quickstartguide beschreibt die Erstinstallation der iQdata Überwachungseinheiten RMS 222, RMS 442 und
+RMS 842+. Entsprechend der in diesem Handbuch beschriebenen Konfiguration können Sie über Webbrowser wie
+Firefox, Chrome oder Safari auf das System zugreifen und durch weitere Einstellungen, die Möglichkeiten der
+Umgebungsüberwachung nutzen.
+
+
+ Die iQdata-Webschnittstelle basiert auf HTML5. Für Symbole wird das SVG 1.1 Vektorformat verwendet.
+
+
+ Stellen Sie sicher, dass Sie stets die aktuellste verfügbare Browserversion benutzen.
+
+
+
+ Vielen Dank,                                                  Thank you,
+ dass Sie sich für das Monitoring System „iQdata RMS“          that you have chosen the monitoing System “iQdata
+ von SCHÄFER IT-Systems entschieden haben.                     RMS” from SCHÄFER IT-Systems.
+
+ Sollten Sie weitere Fragen haben, wenden Sie sich bitte       Should you have any further questions, please contact
+ an SCHÄFER IT-Systems.                                        SCHÄFER IT-Systems.
+
+ Bitte geben Sie unseren Mitarbeitern die folgenden            Please provide our employees with the following
+ Informationen:                                                informations:
+
+ 1.   Genaue Informationen inklusive Informationen             1. Detailed information including information about your
+      über Ihre Systemumgebung                                     system environment
+ 2.   Produktname und Seriennummer des Gerätes                 2. Product name and serial numbers of the device
+ 3.   Installierte Firmwareversion des iQdata RMS              3. Installed Firmware version of the iQdata RMS
+
+
+ Verbindungsaufbau mit dem Gerät über IP Adresse               Connection with the device via IP address
+ Alle SCHÄFER IT-Systems RMS Systeme verfügen                  All SCHÄFER IT-Systems RMS systems have an
+ über ein integriertes Webinterface. Um eine Verbindung        integrated webinterface. To establish a connection you
+ aufzubauen benötigen Sie einen aktuellen Browser.             need a current browser.
+
+ Geben Sie die IP Adresse des iQdata RMS in der                Enter the IP address of the iQdata RMS in the address line
+ Adresszeile Ihres Browsers ein und bestätigen Sie mit         of your browser and confirm with "Enter"
+ „Enter“.
+
+
+            Alle SCHÄFER IT-Systems RMS Systeme                             All SCHÄFER IT Systems RMS systems in
+            der iQdata Reihe nutzen HTML5. Stellen                          the iQdata series use HTML5. Make sure you
+            Sie sicher, dass Sie immer die aktuellste                       have always installed the latest version of the
+            Version des Browsers installiert haben.                         browser.
+            Bitte verwenden Sie ausschließlich                              Please use only Chrome, Firefox or Safari
+            Chrome, Firefox oder Safari als Browser,                        as the browser to configure the devices.
+            um die Geräte zu konfigurieren.
+
+
+            Um auf das RMS zugreifen zu können                              To access the RMS, your PC must be on the
+            muss Ihr PC im gleichen Netzwerk sich                           same network.
+            befinden.                                                       To ensure this, please set the netmask to
+            Um dies sicher zu stellen, setzen Sie bitte                     255.255.255.0 and the IP address to
+            auf Ihrem PC die Netzmaske auf                                  192.168.0.xxx on your PC.
+            255.255.255.0 und die IP Adresse auf
+            192.168.0.xxx.
+
+
+
+
+      Seite 9 von 86      SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                          Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                          Stand: 16.08.2019 (technische Änderungen vorbehalten)
+

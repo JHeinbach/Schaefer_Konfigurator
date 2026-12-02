@@ -1,0 +1,50 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems iFlex PDU
+
+
+                                   ●   Alle Alarme zurücksetzen
+
+                               Nachdem Sie ein angeschlossenes Gerät ausgewählt haben, sehen Sie im
+    Informationen zum
+                               rechten Fensterbereich die Messwerte/Informationen und erhalten Zugriff auf die
+ Gerät
+                               Fernbedienungsfunktionen.
+
+
+
+
+            Es wird empfohlen, nur eine einzige Verbindung (vier Anfragen pro Sekunde) zu einer PDU zu
+            verwenden. Wenn mehrere Verbindungen geöffnet sind, erhöht sich der Netzwerkverkehr auf der
+            bedienenden PDU und auf allen PDUs, die über den Datenbus verbunden sind, während sich die
+            Reaktionszeit verringert. Daher ist es NICHT ratsam, zu viele Weboberflächen zu öffnen, um ein
+            "Hämmern" des Datenbusses zu vermeiden.
+
+
+
+
+        Wie kann ich die Einstellungen in der Weboberfläche ändern und speichern?
+
+                               Die Weboberfläche ist gegen versehentliches Ändern von Einstellungen
+                               geschützt. Im Zusammenhang mit Ihrem Benutzerprofil haben Sie
+                               möglicherweise die Berechtigung, Informationen zu ändern: siehe
+                               "Berechtigungsmodell". Um geschützte Zellen zu öffnen, müssen Sie zunächst
+                               auf das Zeichen "Locked" (Gesperrt) klicken, woraufhin sich der Status in
+                               "Editable" (Bearbeitbar) ändert.
+
+                               Wenn Sie fertig sind, klicken Sie auf "Editable" (Bearbeitbar) oder auf das Symbol
+                               "Save changes" (Änderungen speichern), falls angezeigt, und das Zeichen ändert
+                               sich zu "Locked" (Gesperrt).
+
+
+
+        Registerkarte Dashboard
+Auf der Registerkarte Dashboard werden allgemeine PDU-Informationen angezeigt. Nachfolgend finden Sie
+Beispiel-Screenshots.
+
+
+
+
+25 von 70                               SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                                          +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+                                                                   Stand: 12.06.2024 (technische Änderungen vorbehalten)
+

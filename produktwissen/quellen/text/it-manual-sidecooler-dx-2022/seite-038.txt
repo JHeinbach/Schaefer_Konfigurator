@@ -1,0 +1,39 @@
+Bedienungsanleitung
+iQdata Sidecooler DX
+ Leitungsführung Kommunikations- und Datenkabel
+
+ Die Verlegung von Kommunikations- und Datenleitungen zur Steuerung können durch die Öffnung im
+ Dach des Geräts erfolgen. Zur Führung der Leitungen ist ein Kabelkanal vom Bereich der Einführung im
+ Dach bis zur Steuerung vorgesehen.
+
+
+
+
+ Klemme Digitale Ein- und Ausgänge (optional)
+
+
+
+ ACHTUNG
+ Gefahr durch elektrische Spannung
+
+ Jegliche Arbeit im Gerät darf nur Fachpersonal durchführen.
+
+ Das Personal muss sicherstellen, dass für den Zeitpunkt der Arbeiten das Gerät spannungsfrei und
+ gegen Widereinschalten gesichert ist
+
+
+
+
+ Anschlussstellen potentialfreie Kontakte
+ Potentialfreie Ausgänge sind optional und müssen bei Bestellung separat angegeben werden.
+ Über die Ein- und Ausgänge können verschiedene Aktionen im Sidecooler realisiert werden.
+ Diese sind im Kapitel „Monitoring“ beschrieben.
+
+
+
+
+ 
+     38 von 100                                                     SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                                                     Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-
+                                                                       Stand: 12.07.2022 (technische Änderungen vorbehalten)
+

@@ -1,0 +1,59 @@
+iQdata Cooling
+
+
+Einhausungen von SCHÄFER –
+Regelung und Systemzubehör
+19“-Blindblende, SnapIn
+                                Zur Abdeckung von Leerfeldern oder objektspezifischen               HE             VE         RAL 7035      RAL 9005
+                                Bestückung im 19"-Bereich. Durch die hochwertige und                 1             10        507976000     507976050
+                                robuste Ausführung aus Stahlblech wird die Brandlast im              2             5         507976500     507976550
+                                RZ im Vergleich zu Kunststoffblenden erheblich gesenkt.              3             5         507977000     507977050
+                                Alle SnapIn Blenden sind werkzeuglos zu montieren.                   5             2         507976800     507976850
+                                Für den Einbau reicht ein einfacher Druck auf die Schnell-
+                                verschlüsse aus („push to close“). Das Öffnen der Ver-         Material: Blindblende Stahlblech 1,25 mm, Schnell-
+                                schlüsse erfolgt durch eine Vierteldrehung („turn to open“).   verschluss POM (Polyacetal), UL94-HB
+                    Abb. 2 HE
+                                Durch den Entfall der Montage von Käfigmuttern und             Oberfläche: pulverbeschichtet
+                                Schrauben wird bis zu 85 % der Montagezeit eingespart.         Farbe: RAL 7035 Lichtgrau, RAL 9005 Tiefschwarz
+                                Hinweis: Nur geeignet für 19"-Lochwinkel mit 9,5 mm            Lieferumfang: 1 VE 19"-SnapIn Blindblenden
+                                Quadratlochung.                                                (Anzahl, siehe Tabelle)
+
+
+
+
+19“-Kabeleinführblende SnapIn mit Bürstenleiste
+                                Kabeldurchführblenden für die Durchführung von                 HE                             RAL 7035      RAL 9005
+                                Kabeln von hinten nach vorne. Die Kabeldurchführung            1                             507977600     507977650
+                                ist einseitig offen. Durch die direkt anschließende, um
+                                180° gedrehte Montage einer zweiten Blende kann der
+                                Kabeldurchführungsbereich verdoppelt werden.
+                                Werkzeuglose SnapIn Montage. Für den Einbau reicht
+                                ein einfacher Druck auf die Schnellverschlüsse aus
+                                („push to close“). Das Öffnen der Verschlüsse erfolgt          Material: Blindblende Stahlblech 1,5 mm,
+                                durch eine Vierteldrehung („turn to open“). Durch den          Bürstenleiste TPE-V/ PP, UL94-HB,
+                                Entfall der Montage von Käfigmuttern und Schrauben             Schnellverschluss POM (Polyacetal), UL94-HB
+                                wird bis zu 85 % der Montagezeit eingespart.                   Oberfläche: pulverbeschichtet
+                                Hinweis: Nur geeignet für 19“-Lochwinkel mit 9,5 mm            Farbe: RAL 7035 Lichtgrau, RAL 9005 Tiefschwarz
+                                Quadratlochung.                                                Lieferumfang: 2 Kabeleinführblenden
+
+
+
+AirTube
+                                Während Server ihre Kühlluft üblicherweise an der               Bezeichnung                               Bestell-Nr.
+                                Front ansaugen, geschieht dies bei vielen Switches von          AirTube                                   auf Anfrage
+                                der Seite.
+                                Bei energieeffizienten Rechenzentren ergibt sich durch
+                                die Kalt-/Warmtrennung innerhalb der Racks ein                 nach links, von links nach rechts, von links und/oder
+                                thermisches Problem, da in diesem Fall die Switches ihre       rechts nach hinten).
+                                Kühlluft aus dem Warmbereich der Racks ansaugen.               Der AirTube ist für viele Switchtypen auf Anfrage
+                                Dadurch besteht die Gefahr, dass die Geräte überhitzen –       erhältlich.
+                                eine gezielte Luftführung wird nötig.                          Material: Stahlblech 1,5 mm
+                                Der AirTube ermöglicht eine flexible und gezielte Kalt-        Oberfläche: pulverbeschichtet
+                                luftzuführung und Abluftführung. Dabei spielt es keine         Farbe: RAL 9005 Tiefschwarz
+                                Rolle, in welche Richtung die Luft strömt (von rechts          Lieferumfang: von Ausführung abhängig
+
+
+
+
+                                                                                                                                                        25
+

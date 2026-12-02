@@ -1,0 +1,25 @@
+ Benutzerhandbuch
+
+
+
+
+Um die Gruppe zu entfernen, klicken Sie bitte auf "Löschen".
+
+
+11.7. Benachrichtigungen erstellen
+Benachrichtigungen sollen den Benutzer über Ereignisse im Überwachungssystem informieren.
+
+ Achtung! Die Benachrichtigung erfolgt nur über Gruppen von Elementen oder mittels Logischem Schema.
+
+
+
+
+Um eine Benachrichtigung zu erstellen, drücken Sie die Taste            im Menü "Systembaum".
+
+
+
+
+      Seite 67 von 86     SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                          Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                          Stand: 16.08.2019 (technische Änderungen vorbehalten)
+

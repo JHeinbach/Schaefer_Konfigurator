@@ -4,8 +4,7 @@
    Inhalt
      1. Katalog und Produkt              GET /api/katalog, /api/produkt/:id – je Bereich (betrieb/rack)
      2. Endproduktnummer                 POST /api/nummer, GET /api/nummer/:nr
-     3. Unverbindliche Anfrage (Gast)    POST /api/anfrage – mit Eingangsbestätigung und E-Mail an den Vertrieb;
-                                         mit positionen[] mehrere Ausführungen aus dem Warenkorb (je eine ein Vorgang)
+     3. Unverbindliche Anfrage (Gast)    POST /api/anfrage – mit Eingangsbestätigung und E-Mail an den Vertrieb
                                          (Angebotsunterlagen als PDF, server/lib/anfrage-mails.js); ebenso beim Übermitteln aus dem Konto
      4. Meine Konfigurationen (Kunde)    GET/POST /api/meine/konfigurationen …
         – auch die vom Vertrieb geteilten; beide Seiten bearbeiten denselben Stand
@@ -33,8 +32,6 @@ const EIGENE_SEITE = /** @type {Record<string, string>} */ ({ 'kleiderspind-ba26
 
 /** Zuletzt angenommene Anfragen (ID des Browsers + E-Mail → Antwort), Schutz vor doppelten Vorgängen @type {Map<string, Promise<object>>} */
 const ANFRAGEN = new Map();
-/** Höchstens so viele Ausführungen je Warenkorb-Anfrage (E-Mail mit Unterlagen je Ausführung bleibt handlich) */
-const WARENKORB_MAX = 12;
 
 const clip = (v, n) => String(v ?? '').trim().slice(0, n);
 /** Drossel für öffentliche Vorgänge (atomar in der Datenbank, je 15 Minuten) – mit passender Meldung statt „Passwort vergessen?“
@@ -143,20 +140,7 @@ export function registerPublic(r) {
     await drossel(['anfrage:' + clientIp(req), { key: 'anfrage-mail:' + String(k.email).trim().toLowerCase(), max: 3 }, { key: 'anfrage:alle', max: 300 }], 'Anfragen');
     const kontakt = { name: clip(k.name, 120), unternehmen: clip(k.unternehmen, 160), email: clip(k.email, 160).toLowerCase(), telefon: clip(k.telefon, 60), plz: clip(k.plz, 10), ort: clip(k.ort, 80) };
     const customer = user && user.kind === 'kunde' ? user : null;
-    // Warenkorb: mehrere Ausführungen in einer Anfrage – je Ausführung ein Vorgang (alle oder keiner), gemeinsame E-Mails
-    const liste = Array.isArray(b.positionen) ? b.positionen : null;
-    if (liste && !liste.length) fail(400, 'Der Warenkorb ist leer.', { hinweis: 'Bitte mindestens einen Spind in den Warenkorb legen.', code: 'warenkorb_leer' });
-    if (liste && liste.length > WARENKORB_MAX) fail(400, `Bitte höchstens ${WARENKORB_MAX} Ausführungen auf einmal anfragen.`, { hinweis: 'Die übrigen einfach in einer zweiten Anfrage senden.', code: 'warenkorb_voll' });
-    const anlegenListe = async () => {
-      const kopf = { customerId: customer ? customer.id : null, ownerId: customer ? customer.ownerId : null, shared: !!customer, status: /** @type {const} */ ('uebermittelt'),
-        source: customer ? 'kunde' : 'gast', kontakt, actor: customer || { kind: 'gast', id: null, name: kontakt.name } };
-      const n = /** @type {any[]} */ (liste).length, gemeinsam = clip(b.kommentar, 1900);
-      const cs = await quotes.saveMany(/** @type {any[]} */ (liste).map((x, i) => ({ ...kopf, productId: String(x?.productId || ''), values: x?.values, title: x?.title, quantity: x?.quantity, thumb: x?.thumb,
-        kommentar: [n > 1 ? `Warenkorb-Anfrage: Position ${i + 1} von ${n}` : '', clip(x?.hinweis, 1900), gemeinsam].filter(Boolean).join('\n') })));
-      const gesendet = await sendRequestMails(cs, { req, kontakt, kommentar: gemeinsam });
-      return { ok: true, vorgang: cs[0].quote_number, nummer: cs[0].product_number, vorgaenge: cs.map(c => ({ vorgang: c.quote_number, nummer: c.product_number })), bestaetigung: gesendet.kunde };
-    };
-    const anlegen = liste ? anlegenListe : async () => {
+    const anlegen = async () => {
       const c = await quotes.save({ productId: b.productId, values: b.values, title: b.title, quantity: b.quantity, kommentar: b.kommentar, thumb: b.thumb,
         customerId: customer ? customer.id : null, ownerId: customer ? customer.ownerId : null, shared: !!customer, status: 'uebermittelt', source: customer ? 'kunde' : 'gast', kontakt,
         actor: customer || { kind: 'gast', id: null, name: kontakt.name } });

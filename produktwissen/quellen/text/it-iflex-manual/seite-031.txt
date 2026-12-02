@@ -1,0 +1,53 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems iFlex PDU
+
+
+Schnittstellen
+                                                                         Die angezeigten Daten sind
+                                                                         schreibgeschützt und geben einen
+                                                                         Überblick über die Zustände der
+                                                                         Schnittstellen.
+
+
+
+
+                                                                               Dieser Abschnitt wird nur für
+                                                                         Geräte im Bridge-Modus angezeigt,
+                                                                         nicht für Geräte in einem Ring, die
+                                                                         sich im Hybrid-Modus befinden.
+
+
+
+
+        Registerkarte Sensors (Sensoren)
+Wenn Sensoren an die PDU angeschlossen sind, kann der Benutzer auf der Registerkarte "sensors" (Sensoren)
+die Messungen ablesen und den Sensoren Namen zuweisen.
+
+
+
+
+Name               Standardmäßig ist das Namensfeld auf 8 Zeichen begrenzt. Wenn die Option "erweiterter
+                   Name" aktiviert ist, kann das Namensfeld 18 Zeichen enthalten.
+
+                       ➢ Siehe auch Abschnitt: Registerkarte System > Settings (Einstellungen)
+
+
+Typ                Zeigt den Sensortyp an. Dies wird automatisch erkannt.
+
+                       ➢ Siehe auch Abschnitt: Bedienung der PDU > Beschreibung der Bildschirme >
+                         Sensorseite(n)
+
+
+
+                       G3-Geräte, die mit einem USB-Anschluss ausgestattet sind, können zwei potenzialfreie
+                   Schaltkontakte verarbeiten (siehe Beispielbild oben)
+
+Wert               Zeigt den aktuellen Sensorwert an.
+
+
+
+
+31 von 70                             SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                                        +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+                                                                 Stand: 12.06.2024 (technische Änderungen vorbehalten)
+

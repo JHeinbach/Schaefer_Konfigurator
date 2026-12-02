@@ -1,0 +1,47 @@
+PRODUKTDATENBLATT
+
+iQdata e-lock Stand Alone 13,56 MHz
+
+
+
+
+Abbildung ähnlich                           kompatible Lochbilder                               Maße
+
+Diese Version besteht aus einem batteriebetriebenen iQdata e-lock Griff mit integriertem Kartenleser für 13,56 MHz
+Transponderkarten. Durch Vorhalten einer authorisierten Karte springt der Griff auf. Einfach per Software konfigurierbar.
+Dieser Griff benötigt zur Funktion keinerlei externe Verkabelung.
+
+Auf Anfrage verschiedene Frequenzen und Identifikationsstandards nach ISO 7816 sowie Adaptierung an viele Schränke
+unterschiedlicher Hersteller möglich.
+
+
+ Artikelnummer
+ 7809020                                         iQdata e-lock Stand Alone 13,56 MHz
+
+
+ Abmessungen / Material
+ Breite (B):                                     40,00 mm
+ Tiefe (T):                                      26,00 mm
+ Höhe (H)                                        240,00 mm
+
+
+ Material / Farbe
+ Material:                                       Polyamid / Zinkdruckguss
+ Farbe:                                          Griffkorpus: schwarz / Schwenkhebel: weißaluminium
+
+
+ Spannungsversorgung
+ Spannungsversorgung:                            2x AAA Batterie
+
+
+
+ Statusindikatoren
+ LED Anzeige:                                    Grün/Rot: Griffstatus Links/Rechts: Authentifizierung
+
+
+
+
+                                SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                 Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                   Stand: 03.12.2018 (technische Änderungen vorbehalten)
+

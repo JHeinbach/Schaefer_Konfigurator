@@ -1,0 +1,46 @@
+    Benutzerhandbuch
+
+Alle Sensoren verfügen über folgende Daten:
+
+
+
+Sensordaten
+                               Der Name wird vom System automatisch vergeben und kann jederzeit verändert
+1    Name
+                               werden.
+2    ID                        System-ID des Elements
+3    Art                       Beispiel: Temperatur, Luftfeuchtigkeit, Vibrationen
+4    Klasse                    Beispiele: analog, CAN, discrete
+
+
+Alle Sensoren verfügen über Schwellenwerteinstellungen:
+
+
+
+
+Im obigen Bild entspricht "Aktueller Wert" 29,0 und wird durch das kleine Dreieck dargestellt.
+
+Derzeit ist das Dreieck rot weil es sich oberhalb des Bereichs "Alarmniveau (hoch)“ befindet, was 23,9
+entspricht.
+
+Der Sensor zeigt an, dass der "Aktuelle Zustand" "Alarm (hoch)" ist.
+
+Dieser Wert wird vom Menü "Logisches Schema" des Systems verwendet, um den Administrator über
+den Zustand des Sensors zu benachrichtigen.
+
+Sensoren haben die Möglichkeit, den Hysteresezustand einzustellen. Die Hysterese kann eine Zeit, ein
+Wert oder eine Deaktivierung sein.
+
+Wenn die Hysterese als „time“ eingestellt ist, geht der Sensor mit einer Verzögerung von der
+angegebenen Anzahl an Sekunden in einen neuen Zustand im entsprechenden Feld über.
+
+Die Zeitzählung beginnt ab dem Zeitpunkt, an dem der Messwert des Sensors außerhalb des
+Schwellwertbereichs ist.
+
+
+
+
+     Seite 64 von 86    SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                        Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                        Stand: 16.08.2019 (technische Änderungen vorbehalten)
+

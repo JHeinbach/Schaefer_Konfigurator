@@ -1,0 +1,64 @@
+Bedienungsanleitung
+iQdata Sidecooler DX
+ Monitoring
+ Kommunikationsschnittstellen
+
+ Der Sidecooler ist immer mit den folgenden Protokollen ausgestattet:
+
+  Protokoll                                Version
+
+  SNMP                                     V2c, V3
+
+  SNMP Trap                                V2c, V3
+
+  Modbus                                   TCP
+
+  Modbus                                   RTU
+
+  HTTP(S)
+
+  FTP
+
+
+
+ Zusätzlich zu den oben genannten Protokollen können zwei potentialfreie Kontakte und zwei
+ Digitaleingänge bereitgestellt werden, sowie BACnet IP.
+
+ Die potentialfreien Kontakte und Digitaleingänge können mit verschiedenen Funktionen belegt werden
+ und über Merker verknüpft werden, sodass z.B. bei Beschalten eines Digitaleingangs ein potentialfreier
+ Kontakt geschaltet wird. Alle Ein und Ausgänge können invertiert werden.
+
+
+
+ Mögliche Beschaltungen:
+
+ Digitaleingang:
+
+  Wert                                     Auswirkung
+
+  kein                                     Eingang keine Funktion
+
+                                           Einfacher Eingang zur Verknüpfung (inkl. SNMP Trap
+  DE Eingang
+                                           Funktion)
+
+                                           -Abschaltung der Lüfter des Sidecooler von extern
+  DE ext. Abschaltung
+                                           - Meldung der Textanzeige in der Alarmliste
+                                           -Senden per Trap mit kommt /geht
+
+                                           - Meldung der Textanzeige in der Alarmliste
+  DE Alarm
+                                           -Senden per Trap mit kommt /geht
+
+                                           - Meldung der Textanzeige in der Alarmliste
+  DE Tür Notöffnung
+                                           -Senden per Trap mit kommt /geht
+
+
+
+
+    45 von 100                                                      SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                                                     Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-
+                                                                       Stand: 12.07.2022 (technische Änderungen vorbehalten)
+

@@ -1,0 +1,35 @@
+Bedienungsanleitung
+EasyNet Rack PDU Basic
+        Darstellungskonventionen
+Hervorhebungen im Text
+
+Zum Erhöhen der Lesbarkeit sind einzelne Begriffe, Absätze oder Informationen mit Auszeichnungen
+versehen. Die Auszeichnungen haben dabei die folgenden Bedeutungen:
+
+    1. Handlungsanweisungen nacheinander in der beschriebenen Reihenfolge durchführen.
+    ✓ Handlungsresultate zeigen das Ergebnis einer Handlung oder eines Handlungsschrittes an.
+    •   Aufzählungen.
+
+Legenden und Positionsnummern
+
+Wo erforderlich erfolgt eine Erläuterung des beschreibenden Textes in Form von Abbildungen. Unter
+Abbildungen befinden sich Legenden, die den Bezug zu einer Position im Bild mithilfe von
+Positionsnummern herstellt.
+
+Verweise
+
+Verweise auf Informationen innerhalb dieser Bedienungsanleitung sind in Klammern hinter der
+betreffenden Textstelle dargestellt. Beispiel: (siehe Abschnitt 1.4, „Darstellungskonventionen“).
+
+Verweise auf Informationen außerhalb dieser Bedienungsanleitung sind unterhalb der betreffenden
+Textstelle mit einer abgrenzenten Linie oben und unten dargestellt. Beispiel:
+
+Siehe Benutzerhandbuch Firma Mustermann.
+
+
+
+
+ Seite 4 von    SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+     13              Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                     Stand: 28.06.2024 (technische Änderungen vorbehalten)
+

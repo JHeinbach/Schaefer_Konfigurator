@@ -1,0 +1,48 @@
+ Benutzerhandbuch
+
+5)
+                                                                                         Der Sensor ist montiert.
+
+
+
+
+4.5 Leak cable probe
+
+                                                                     Sensor zur flächendeckenden
+                                                                     Überwachung von Wassereinbruch. Die
+                                                                     Messung erfolgt über ein 2-Draht
+
+                                                                     Sensorkabel, welches nicht im
+                                                                     Lieferumfang enthalten ist. Der Anschluss
+                                                                     erfolgt über einen freien Sensorport
+
+                                                                     und wird automatisch vom System
+                                                                     erkannt.
+
+                                                                     Für diesen Sensor sind verschiedene
+                                                                     Längen an 2 Draht Messkabeln
+                                                                     vorhanden.
+
+Artikelnummer
+7808240                                   iQdata RMS leak cable probe
+
+
+Abmessungen / Gewicht
+Breite (B):                               18,00 mm
+Tiefe (T):                                60,00 mm
+Höhe (H)                                  18,00 mm
+Gewicht:                                  75g
+
+
+
+
+Ein- / Ausgänge
+RJ11 Port                                 1x zur Verbindung mit dem RMS
+2pol.                                     1x zum Abschluss eines leak cable 50,25 oder10
+
+
+
+     Seite 29 von 86   SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                       Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                       Stand: 16.08.2019 (technische Änderungen vorbehalten)
+

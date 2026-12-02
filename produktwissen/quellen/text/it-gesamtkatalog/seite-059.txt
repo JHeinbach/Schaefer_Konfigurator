@@ -1,0 +1,70 @@
+1.2 iQdata Cooling
+
+
+Intelligente Klimatisierung
+für Ihr Rechenzentrum
+
+                                                                                                    		                                        Cooling
+
+                                                                                                    Einhausungen                                                         60
+                                                                                                    Systemzubehör                                                        64
+
+
+                                                                                                    Basiskühlung                                                         73
+
+
+                                                                                                    Sidecooler CW                                                        74
+                                                                                                    Technische Daten                                                     76
+
+
+                                                                                                    Sidecooler DX                                                        82
+                                                                                                    Technische Daten                                                     84
+     Die Kühlung kann mehr als ein Drittel des gesamten Energie-                                    Sidecooler Regelung                                                  88
+     verbrauchs im Rechenzentrum ausmachen. Cooling-Lösun-
+     gen von SCHÄFER IT-Systems kühlen die Infrastruktur Ihres                                      BackCooler                                                           90
+     Rechenzentrums mit höchster Energieeffizienz und reduzie-                                      Technische Daten                                                     92
+     ren Ihre Kosten nachhaltig.
+     Zu dem vielfältigen Produktprogramm gehören eigenent-                                          InRackcooler                                                         94
+     wickelte Side-, Back- oder InRackcooler und Einhausungen                                       Technische Daten                                                     95
+     für Kalt- oder Warmgänge. Die modulare Architektur der
+     Cooling-Lösungen sorgt für eine individuelle Anpassung an                                      Wandanbaukühlgeräte                                                  96
+     Ihre Anforderungen. Das einheitliche Regelungsinterface
+     aller Produkte aus dem Bereich Cooling ermöglicht die Kom-                                     Dachkühlgeräte                                                       98
+     munikation der Infrastruktur über standardisierte Protokolle.
+                                                                                                    Heat Exchanger                                                   100
+     Optimierte Kühlung –                                                                           Technische Daten                                                 102
+     wie viel möchten Sie einsparen?
+
+
+
+
+  Leistungsmatrix
+
+  n Basiskühlung (Luft)
+                                                                                                        InRackcooler
+  n Einhausung
+  n Kältemittel (DX)                                                                                                         Sidecooler CW
+
+
+
+
+                          Performance
+  n Kaltwasser (DW)
+                                                                                                             Sidecooler DX
+
+                                                                 Wand-/Dachklimageräte
+
+                                               Wand-/Dachklimageräte                     Einhausungen                    BackCooler
+
+                                        Dachlüfter/Lüftereinschübe
+
+
+
+
+                                               bis 2                            2 – 10                         10 – 25                       25 – 50
+                                                                                                                                               Leistung in kW pro Rack
+
+
+
+                                                                                                                                                                         59
+

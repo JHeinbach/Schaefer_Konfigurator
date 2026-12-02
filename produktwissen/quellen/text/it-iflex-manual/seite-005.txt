@@ -1,0 +1,70 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems iFlex PDU
+
+
+                      Zurücksetzen des Spitzenstroms und anderer Tiefpunkte oder Spitzenwerte ........................ 69
+
+     Recycling ................................................................................................................................................ 69
+
+     Produktspezifikationen ......................................................................................................................... 69
+
+           Service und Unterstützung ................................................................................................................ 70
+
+
+
+
+            Übersicht
+
+Die PDU (Power Distribution Unit) von Schäfer IT-Systems ist vollständig konfigurierbar und ermöglicht dem
+Kunden den Anschluss einer Vielzahl von Stromverbrauchern. Darüber hinaus verfügt die PDU über eine
+Fernverwaltung für eine Reihe von Protokollen, die es den Benutzern ermöglichen, die gemessenen Ausgänge zu
+überwachen und Alarme bei benutzerdefinierten Schwellenwerten zu erzeugen. Dieses Handbuch ist in vier
+Abschnitte unterteilt:
+
+
+
+ Teil I                         Installationshandbuch                            PDU für den Einsatz vorbereiten:
+
+
+
+                                                                                       ●     Sicherheitsfragen
+                                                                                       ●     Montage der PDU
+                                                                                       ●     Verkabelung der PDU
+
+
+
+ Teil II                          Benutzerhandbuch                               Bediener- und Benutzerteil:
+
+
+
+                                                                                       ●     Bedienung/Auslesung über das PDU-Display
+                                                                                       ●     Bedienung/Auslesung über die Weboberfläche
+                                                                                       ●     Problembehebung
+
+
+
+ Teil III                 Handbuch für Administratoren                           Admin-Teil:
+
+
+
+                                                                                       ●     Konfiguration über die Weboberfläche
+                                                                                       ●     Einrichtung über die Weboberfläche
+                                                                                       ●     Problembehebung
+
+
+
+ Teil IV                           Problembehebung                               In diesem Kapitel finden Sie häufig gestellte Fragen
+                                                                                 (FAQs).
+
+
+
+Die Benutzer können sich auf den Abschnitt konzentrieren, der ihren Bedürfnissen bei Installation, Betrieb und/oder
+Verwaltung der PDU entspricht. Der Abschnitt "Problembehebung" soll den Benutzern bei der Lösung von
+Problemen helfen. Es ist nicht erforderlich, das gesamte Handbuch zu lesen.
+
+
+
+5 von 70                                                   SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                                                             +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+                                                                                      Stand: 12.06.2024 (technische Änderungen vorbehalten)
+

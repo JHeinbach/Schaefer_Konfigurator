@@ -1,0 +1,73 @@
+      2.   Netzwerktechnik
+
+
+      Systemzubehör –
+      PX Rack
+Sockel
+                             Stationärer Sockel, durch abnehmbare Sockelblenden          Breite          Tiefe      Bestell-Nr.
+                             geeignet zur Kabelführung unterhalb der Schränke.           (mm)            (mm)
+
+                             Sockel nivellierbar durch Standard Stellfüße.               600             600        703 0606 00
+                                                                                         600             800        703 0608 00
+                             Material/Oberfläche: Stahlblech 2,00 mm, verzinkt;
+                                                                                         600            1.000       703 0610 00
+                             Sockelblenden Stahlblech 1,50 mm, pulverbeschichtet
+                                                                                         800             600        703 0806 00
+                             Farbe: RAL 7035 Lichtgrau                                   800             800        703 0808 00
+                             Lieferumfang: 4 Sockelecken; 2 Sockelblenden                800            1.000       703 0810 00
+                             geschlossen; 2 Sockelblenden perforiert; 4 Stellfüße;
+                             Montagematerial
+
+
+
+
+Bodenmodule
+                             Mehrteilige Bodenmodule zum Verschließen des Rack-          Tiefe          Anzahl      Bestell-Nr.
+                             Bodens. Mit Bürstenleisten zur Kabeleinführung.             (mm)         Bodenbleche
+
+                             Material: Auflageleisten/Boden Stahlblech 1,50 mm;          600               3        704 0606 00
+                                                                                         800               4        704 0608 00
+                             Bürstenleiste TPE-V/PP (UL94 HB)
+                                                                                         1.000             5        704 0610 00
+                             Oberfläche: verzinkt
+                             Lieferumfang: 2 Bodenauflageleisten; 1 Bodenblech T30;
+                             2 Bürstenleisten; 3/4/5 Bodenbleche T200 (siehe Tabelle);
+                             Befestigungsmaterial
+
+
+
+
+482,6 mm (19")-Lochwinkel
+                             Lochwinkel zum Einbau von 19"-Komponenten über              Höhe             HE        Bestell-Nr.
+                             die ganze Höhe im PX Rack. Die Montage ist über             (mm)
+
+                             die komplette Tiefe im 25-mm-Raster möglich. Die            1.200            25        705 1225 00
+                                                                                         2.000            43        705 2043 00
+                             gedruckte, gegenläufige HE-Bemaßung hilft beim
+                             Einbau von Equipment die jeweiligen Höheneinheiten
+                             leichter zu identifizieren. Die vordere 9,5 mm Quadrat-
+                             lochung bietet einen Materialoffset, zum Ausgleich von
+                             eingeclipsten Käfigmuttern. Extrem hohe Belastbar-
+                             keit durch die Verwendung von hochzugfestem Stahl
+                             FVZS350GD+Z275MAC nach DIN EN 10346 und
+                             DIN EN 10143.
+                             Material: Stahlblech 2,00 mm
+                             Oberfläche: verzinkt
+                             Lieferumfang: 2 Lochwinkel; 4 Befestigungswinkel;
+                             Montagematerial
+
+
+
+Erdungsset
+                             Für die systemgerechte Erdung der Verkleidungsteile am      Erdungsset                 Bestell-Nr.
+                             Grundgestell.
+                                                                                                                     7290000
+
+                             Lieferumfang: 4 x H07V-K, 6 mm², gnge, 240 mm;
+                             Montagematerial
+
+
+
+
+196
+

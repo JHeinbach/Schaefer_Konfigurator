@@ -1,0 +1,69 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems iFlex PDU
+
+
+                                Auf dem Display wird der Status angezeigt und für welches Protokoll und
+                                welche Portnummer die Verbindung verwendet wird:
+
+                                    ●     HTTP
+                                    ●     API
+                                    ●     Modbus
+                                    ●     SNMP
+                                    ●     IPMode (IPv4, IPv6 oder beides)
+                                             Wenn eine aktive Kommunikation mit der PDU stattfindet,
+                                             werden die Farben der Schnittstelle invertiert. Der Text ist weiß
+                                             und der Hintergrund blau. Wenn die Schnittstelle verwendet
+                                             wird, wird der Text blau und der Hintergrund weiß dargestellt.
+
+
+
+
+        Wie kann ich die installierte Firmware-Version überprüfen?
+
+                                Auf der Seite "About" (Über) finden Sie die Firmware-Version, die derzeit auf
+                                dem Gerät installiert ist. In diesem Beispiel lautet die Firmware-Version
+                                FW2.64.
+
+                                             Es ist wichtig, dass auf allen Geräten die neueste Firmware-
+                                             Version installiert ist. Dadurch wird der korrekte Betrieb des
+                                             Geräts und des Datenbusses sichergestellt.
+
+                                             Firmware und Service-Tools (SPST) finden Sie unter
+                                             "Downloads" auf der Schäfer IT-Systems Website.
+
+
+
+
+        Wie prüft man Informationen zur Rückverfolgbarkeit?
+
+                                Auf der Seite "About" (Über) finden Sie auch Informationen zur
+                                Seriennummer, Produktinformationen und die Bestellnummer von Schäfer IT-
+                                Systems.
+
+                                    ●     ID = eindeutige Hardware-Adresse des Controllers dieses Geräts
+                                    ●     SN = Seriennummer (befindet sich auch auf dem PDU-Gehäuse)
+                                    ●     Prt = Produktkennung (auch auf dem PDU-Gehäuse zu finden)
+                                    ●     Ord = Bestellnummer zur internen Verwendung durch Schäfer IT-
+                                          Systems
+                                    ●     Ph = Anzahl der Phasen dieses Geräts
+                                    ●     O = Gesamtzahl der Ausgänge an diesem Gerät
+                                    ●     S = Anzahl der schaltbaren Ausgänge an diesem Gerät.
+                                    ●     M = Anzahl der gemessenen Ausgänge an diesem Gerät
+
+
+
+        Teil II B - Fernsteuerung und Fernüberwachung: Weboberfläche
+
+
+        Einführung
+
+Die PDUs von Schäfer IT-Systems ermöglichen eine Fernsteuerung, die es dem Benutzer ermöglicht, ausgewählte
+Ausgänge ein- oder auszuschalten, Nutzungsdaten zu überwachen und Warnmeldungen zu konfigurierten
+
+
+
+
+23 von 70                               SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                                          +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+                                                                   Stand: 12.06.2024 (technische Änderungen vorbehalten)
+

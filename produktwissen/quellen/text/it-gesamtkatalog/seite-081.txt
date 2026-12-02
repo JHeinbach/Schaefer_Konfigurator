@@ -1,0 +1,67 @@
+1.2 iQdata Cooling
+
+
+Sidecooler CW von SCHÄFER –
+Einfach und individuell konfigurieren
+Jetzt konfigurieren
+                                              Mechanik                        Kühlmediumanschluss                          Steuerung/Monitoring
+                 1          2        3       4         5      6   7   8   9       10     11       12        13      14       15       16      17      18   19
+ SC
+ SC
+ SC
+ SC
+ SC
+ SC
+
+
+
+ 1.          Bauform                                                              9.     Kühlanschlüsse
+             O       Offener Loop                                                        U von unten
+             C       Geschlossener Loop                                                  O von oben
+             H       Hybrid Loop, hinten geschlossen                                     S    von unten durch Sockel
+             Y       Hybrid Loop, vorne geschlossen                               10.    Wärmeübertragung
+ 2.          Kühlmedium                                                                  S    Standard
+             W Wasser                                                                    V    für hohe Kaltwassertemperaturen und Kühlleistung
+             D       Kältemittel                                                  11.    Kondensatpumpe
+ 3.          Höhe                                                                        0    ohne Kondensatpumpe
+             N       2.000 mm                                                            1    mit Kondensatpumpe
+             H       2.200 mm                                                     12.    Wärmemengenzähler
+ 4.          Tiefe                                                                       0    ohne Zähler
+             1       1.000 mm                                                            1    mit Zähler
+             2       1.200 mm
+             3       Sondertiefe                                                  13.    Automatische Türnotöffnung
+ 5.          Farbe                                                                       0    ohne Türnotöffnung
+             1       RAL 7035 Lichtgrau                                                  1    mit bis zu einem Serverschrank (auf Anfrage)
+             2       RAL 9005 Tiefschwarz                                                2    mit bis zu zwei Serverschränken (auf Anfrage)
+ 6.          Rahmen                                                                      3    mit bis zu drei Serverschränken (auf Anfrage)
+             0       ohne Sockel                                                         4    mit bis zu vier Serverschränken (auf Anfrage)
+             1       mit Sockel 200 mm                                            14.    Raucherkennung
+             2       mit Sockel 100 mm                                                   0    ohne Raucherkennung
+ 7.          Spritzschutz mit Filterklasse1)                                             1    mit Raucherkennung
+             0       kein Spritzschutz                                            15.    Kommunikationsschnittstelle
+             1       G 3 (nur bei SC-C und SC-H) einseitig                               S    Standard (HTTP, Modbus TCP, TRU, SNMP V2 und V3), FTP
+             2       G 4 (nur bei SC-C und SC-H) einseitig                               B    BACnet
+             3       G 3 (nur bei SC-C und SC-H) beidseitig                       16.    Serverschranküberwachung
+             4       G 4 (nur bei SC-C und SC-H) beidseitig                              0    ohne Temperatursensoren
+ 8.          Anzahl der Ventilatormodule                                                 1 Temperatursensoren für einen Schrank
+             0       ohne                                                                2 Temperatursensoren für zwei Schränke
+             1       1 Stck. Modul                                                       3 Temperatursensoren für drei Schränke
+             2       2 Stck. Modul                                                       4 Temperatursensoren für vier Schränke
+             3       3 Stck. Modul                                                17.    Türüberwachung für Serverschränke
+             4       4 Stck. Modul                                                       0    ohne Türüberwachung
+             5       5 Stck. Modul                                                       1 Türüberwachung für einen Schrank
+             6       6 Stck. Modul (nur Höhe 2.200 mm)                                   2 Türüberwachung für zwei Schränke
+                                                                                         3 Türüberwachung für drei Schränke
+1) nicht für alle Typen verfügbar
+                                                                                         4 Türüberwachung für vier Schränke
+                                                                                  18.    Konfigurierbare Ein- und Ausgänge
+                                                                                         0    keine
+                                                                                         1 2 x potenzialfreie Kontakte und 2 x Digitaleingänge
+                                                                                  19.    Netzversorgung
+                                                                                         0 einfache Einspeisung
+                                                                                         1    A/B-Einspeisung
+
+
+
+                                                                                                                                                                81
+

@@ -1,0 +1,54 @@
+iQdata Cooling
+
+
+Umweltschonend und nachhaltig mit
+SCHÄFER – Kühlung mit natürlichem Kältemittel
+Effizient und umweltschonend gekühlt                           aufnahme im Rechenzentrum und dem im Verhältnis setzen
+Die effiziente Kühlung ist ein Kernthema beim Betrieb jedes    der tatsächlichen Energieaufnahme der IT-Ausstattung lässt
+Datacenters. Durch den technischen Wandel wie Cloud Com-       sich auf den ersten Blick eine grobe Aussage zur Energieeffizi-
+puting und den ständig wachsenden Einsatz von mobilen End-     enz geben. Während in der Vergangenheit ein PUE Faktor > 2
+geräten im privaten und unternehmerischen Umfeld kommt         weit verbreitet war, sind inzwischen Faktoren unter 1,3 möglich.
+es zunehmend zu einer Verlagerung von Rechenleistung in die    Die Produkte und Lösungen des iQdata Cooling Segmentes
+Rechenzentren. Dabei kann es sich bei einem Rechenzentrum      helfen bei der Erreichung der Effizienzziele ohne die Faktoren
+um einen dezentralen, mobilen IT Raum aber auch um ein         Betriebssicherheit und Redundanz zu vernachlässigen.
+Colocation Rechenzentrum handeln, welches an einem zen-
+tralen, festen Standort eingerichtet ist.                      Ihre Vorteile:
+                                                               n Einhaltung der internationalen Standards und Normen.
+Der Energieverbrauch steigt demzufolge exponentiell an, was    n iQdata Cooling Lösungen führen zu höchster Effizienz und
+zu hohen Energiekosten führt. Vor allem in Deutschland sind       tragen zu geringen PUE Werten bei.
+die Kosten für Energie letztendlich auch durch hohe Umlagen    n Einhaltung der Vorgaben aus der F-Gas Verordnung durch
+auf einem sehr hohen Stand. Um diesen Spannungsbogen              Einsatz natürlicher Kältemittel im Rack.
+zwischen steigenden Energiebedarfen und hohen Stromkosten      n Ausnutzen der Effizienzpotentiale durch größte
+gerecht zu werden, sind energieeffiziente Lösungen elementar      Wärmeübertrager im Rack.
+wichtig. So hat SCHÄFER IT-Systems bei der Produktentwick-     n SCHÄFER iQdata Lösung sind zukunftssicher und wachsen
+lung konsequent auf größtmögliche Wärmeübertragerflächen          mit den IT-Anforderungen.
+geachtet, die sehr hohe Luft- und Kaltwassertemperaturen
+im Kalt- und Warmbereich ermöglichen. Der aktuell gültige
+ASHRAE Standard (s. Bild) ermöglicht hier den Einsatz von       IT Equipment Environment – ASHRAE Psychrometric Chart
+höheren luftseitigen Temperaturen und erweitert ebenso den
+Rahmen für die zulässigen Raumluftwerte in Prozent.
+SCHÄFER IT-Systems nutzt diese Standards, um hier in Ver-
+bindung mit Kaltwassersätzen und Freikühlern einen höchst-
+möglichen aber sicheren Effizienzbetrieb des zentralen oder
+dezentralen Rechenzentrums zu ermöglichen.
+
+
+Der möglichst effiziente Umgang mit Energie wird aus Kosten-
+und Umweltgründen immer wichtiger. Um diesen effizienten
+Ansatz messen zu können, gibt es verschiedene Kenn- und
+Messgrößen. Im Rechenzentrumsumfeld hat sich der PUE-
+Faktor etabliert. Durch die Messung der Gesamtenergie-
+
+
+
+
+  Ihre Vorteile
+  n Senkung des Energiebedarfs und der CO2-Emission
+  n Reduzierung von Investitions- und Servicekosten
+  n Kühlung erfolgt mit umweltfreundlichem Wasser statt mit Kältemitteln
+  n Kühlung im energiesparenden Freikühlbetrieb wo immer es möglich ist
+
+
+
+                                                                                                                                  13
+

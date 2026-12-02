@@ -1,0 +1,44 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems iFlex PDU
+
+
+Eine IPv6-Adresse1 besteht aus 8 Blöcken von 4 hexadezimalen Ziffern 2, die durch Spalten ( : ) getrennt sind.
+Aufeinanderfolgende Blöcke mit Nullen können durch eine Doppelspalte ( :: ) ersetzt werden, und führende Nullen
+können weggelassen werden. Die statische Standard-IP lautet "::", was
+0000:0000:0000:0000:0000:0000:0000:0000:0000 bedeutet.
+
+
+
+IPv6-Autokonfiguration (SLAAC)
+
+Standardmäßig versucht die PDU, ihre IPv6-Adresse durch einen Prozess namens "stateless local address auto
+configuration" (SLAAC) (zustandslose automatische Konfiguration der lokalen Adresse) zu erhalten. Diese
+Einstellung kann in der Weboberfläche deaktiviert werden, indem "IPv6 Autoconfigure" auf "disabled" (deaktiviert)
+gesetzt wird. Die PDU versucht, einen Router zu finden, indem sie Router-Solicitation-Pakete über ICMP6 mit ihrer
+link-local-Adresse sendet. Dies bedeutet, dass ein IPv6-fähiger Router im Netz vorhanden sein muss und ICMP6-
+Router-Advertisement-Pakete senden muss, damit die PDU eine gültige IP6-Adresse erhält. Wenn "IPv6 fallback to
+static IP" (IPv6-Fallback auf statische IP) in der Weboberfläche aktiviert ist, verwendet die PDU ihre konfigurierten
+statischen Adressen als Fallback, wenn kein Router gefunden wird.
+
+Statische IP
+
+Um statische IPv6-Adressen zu verwenden, muss auf der PDU entweder die Einstellung "IPV6-Autoconfigure"
+deaktiviert oder "IPv6 fallback to static IP" (IPv6-Fallback auf statische IP) in der Weboberfläche aktiviert sein. Um
+die statischen IPv6-Adressen zu ändern, tragen Sie eine gültige IPv6-Adresse in die Felder "IP6 address 1"
+und/oder "IP6 address 2" ein (siehe nächstes Kapitel). Diese Einstellungen finden Sie unter "interfaces
+(Schnittstellen) → network configuration (Netzwerkkonfiguration)".
+
+
+
+
+1
+    https://en.wikipedia.org/wiki/IPv6_address
+2
+    https://en.wikipedia.org/wiki/Hexadecimal
+
+
+
+58 von 70                                  SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                                             +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+                                                                      Stand: 12.06.2024 (technische Änderungen vorbehalten)
+

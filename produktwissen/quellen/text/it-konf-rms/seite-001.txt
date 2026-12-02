@@ -1,0 +1,75 @@
+EU-Konformitätserklärung
+
+
+Hersteller
+
+Schäfer Ausstattungssysteme GmbH
+Pfannenbergstr.1
+D-57290 Neunkirchen
+
+Die alleinige Verantwortung für die Ausstellung dieser Konformitätserklärung trägt der
+Hersteller.
+Gegenstand dieser Erklärung
+Produkt / Erzeugnis:        Überwachungseinheiten, Erweiterungen und Zubehör
+
+Typ:                        7808010, 7808100, 7808110, 7808120, 7808130, 7808200, 7808210, 7808220, 7808230
+                            7808240, 7808246, 7808247, 7808248, 7808250, 7808260, 7808270, 7808280, 7808330
+                            7808400 7808410, 7808420, 7808600, 7808610, 7808620, 7808630, 7808640, 7808650
+
+Überwachungseinheiten:      iQdata RMS 442
+Erweiterungen:              iQdata RMS dry output, iQdata RMS GSM Modem, iQdata RMS LTE Modem
+Analogsensoren:             iQdata RMS temp. probe, iQdata RMS humidity probe, iQdata RMS door probe
+                            iQdata RMS vibration probe, iQdata RMS IR probe, iQdata RMS point leak probe
+                            iQdata RMS leak cable probe, iQdata RMS leak cable 10, 25, 50, iQdata RMS smoke probe
+CAN-Geräte:                 iQdata RMS extension module, iQdata RMS 64DI unit, iQdata RMS smoke hum.
+                            temp. probe, iQdata RMS pir vibration temp. probe, iQdata RMS hum. temp. probe
+AC/DC-Sensoren:             iQdata RMS 4-20mA probe, iQdata RMS voltage probe, iQdata RMS AC monitor probe
+Zubehör:                    iQdata RMS alarm beacon, iQdata RMS GSM 5m Antenne 2,5dB
+
+Der oben beschriebene Gegenstand der Erklärung erfüllt die einschlägigen
+Harmonisierungsrechtsvorschriften der Union:
+GPSD 2001/95/EG             Richtlinie 2001/95/EG des Europäischen Parlaments und des Rates vom 3. Dezember 2001
+                            über die allgemeine Produktsicherheit (Text von Bedeutung für den EWR)
+                            Amtsblatt Nr. L 011 vom 15/01/2002 S. 0004 – 0017
+
+LVD 2014/35/EU              Richtlinie 2014/35/EU des Europäischen Parlaments und des Rates vom 26. Februar 2014 zur
+                            Harmonisierung der Rechtsvorschriften der Mitgliedstaaten über die Bereitstellung elektrischer
+                            Betriebsmittel zur Verwendung innerhalb bestimmter Spannungsgrenzen auf dem Markt
+
+EMV-Richtlinie 2014/30/EU   Richtlinie 2014/30/EU des Europäischen Parlaments und des Rates vom 26. Februar 2014 zur
+                            Harmonisierung der Rechtsvorschriften der Mitgliedstaaten über die elektromagnetische
+                            Verträglichkeit (Neufassung)
+
+ROHS 2011/65/EU             Richtlinie 2014/65/EU des Europäischen Parlaments und des Rates vom 08. Juni 2011
+                            zur Beschränkung der Verwendung bestimmter gefährlicher Stoffe in Elektro- und
+                            Elektronikgeräten (Neufassung) Veröffentlicht in L 174/88 vom 01.07.2011
+
+und den folgenden angewandten harmonisierten Normen:
+EN 50581:2012               Technische Dokumentation zur Beurteilung von Elektro- und Elektronikgeräten hinsichtlich der
+                            Beschränkung gefährlicher Stoffe.
+
+EN 55022:2010               Einrichtungen der Informationstechnik - Funkstöreigenschaften - Grenzwerte und Messverfahren
+                            (CISPR 22:2008, modifiziert)
+
+EN 55024:2010 + A1:2015     Einrichtungen der Informationstechnik - Störfestigkeitseigenschaften – Grenzwerte und
+                            Prüfverfahren (CISPR 24:2010 + Cor.:2011 + A1:2015)
+
+EN 62368-1:2014             Einrichtungen für Audio/Video-, Informations- und Kommunikationstechnik – Teil 1:
+                            Sicherheitsanforderungen (IEC 62368-1:2014, modifiziert)
+
+Unterzeichnet für und im Namen von:
+
+Schäfer Ausstattungssysteme GmbH
+
+ppa.
+
+
+
+
+Thomas Wermke                                                                           Betzdorf, 31.08.2021
+Bereichsleitung Vertrieb
+
+
+
+Seite 1
+

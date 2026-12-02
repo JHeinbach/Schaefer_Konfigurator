@@ -1,0 +1,72 @@
+Betriebsanleitung AdaptiveSensors
+
+Sicherheit                                                       Installation
+Die Betriebsanleitung vor der Verwendung le-                          1. Sensor am Schrank befestigen.
+sen und verstehen.                                                    2. Einen Sensor als primären Sensor definieren
+                                                                          und diesen über USB an die Rack-PDU an-
+Bestimmungsgemäße Verwendung                                              schließen.
+Der Adaptive Sensor (nachfolgend „Produkt“                            3. Weitere Sensoren über RJ45 an den pri-
+                                                                          mären Sensor anschließen. Es gibt folgende
+genannt) dient der Überwachung der Umge-
+                                                                          Möglichkeiten für das Zusammenschalten
+bungsbedingungen innerhalb und außerhalb
+                                                                          von Sensoren:
+von IT-Racks. Das Produkt wird an die xFlex-
+                                                                        • Reihenschaltung: Die Sensoren wer-
+PDU angeschlossen.
+                                                                          den über RJ45 in Reihe geschaltet. Ein
+Beschreibung                                                              beliebiger Sensor in der Kette wird als
+                                                                          primärer Sensor über USB an die
+Die Auswertung der Umgebungsbedingungen                                   Rack-PDU angeschlossen.
+erfolgt im Monitoringsystem der Rack-PDU. Es                            • Ringverkabelung: Die Sensoren wer-
+sind vier Produkt-Varianten verfügbar:                                    den als Ring über RJ45 miteinander
+                                                                          verbunden. Der primäre Sensor wird
+ • AdaptiveSensors Temp: Einzelner Tempera-                               über USB an die Rack-PDU ange-
+   tursensor                                                              schlossen.
+ • AdaptiveSensors Temp / Hum: Kombinati-                        Inbetriebnahme
+   onssensor für Temperatur und Luftfeuchte
+ • AdaptiveSensors 2 Input: Sensor mit zwei                      Die Sensoren werden nach dem Anschluss an
+   digitalen Eingangskontakten für den An-                       die PDU automatisch von der PDU erkannt.
+   schluss eines Türkontakts sowie anderer                       Anschließend wird der Sensor in der Software
+   Geräte (Statusüberwachung)                                    der Rack-PDU konfiguriert. Für weitere Infor-
+ • AdaptiveSensors 4 Input / 2 Output: Sensor                    mationen siehe Bedienungsanleitung der
+   mit vier digitalen Eingangskontakten sowie                    Rack-PDU.
+   zwei Ausgangskontakte. Die Ausgangskon-
+   takte können entweder als potentialfreie                      Bedienung
+   Ausgänge benutzt werden oder zur Ansteu-
+                                                                 Das Produkt wird über die Software der Rack-
+   erung eines Türgriffes (Notwendigkeit eines
+   externen Netzteils für Türgriffansteuerung)                   PDU bedient. Für weitere Informationen siehe
+                                                                 Bedienungsanleitung der Rack-PDU.
+Lieferumfang
+                                                                 Anzeige und Bedienelemente
+Der Lieferumfang umfasst den jeweiligen Sen-
+                                                                 Es gibt eine Signal-LED zur Statusanzeige:
+sor.
+                                                                   Farbe                   Bedeutung
+Aufbau                                                             Grün blinkend           Betrieb fehlerfrei
+                                                                   Grün und Rot            Adressierung nach dem
+                                                                   blinkend im             Einschalten
+                                                                   Wechsel
+                1
+                                            4                      Rot blinkend            Fehlerhafte Kommunikation
+                2                                                Fehlerbehebung
+                                            5                    Kabelverbindungen prüfen oder Sensor tau-
+                                                                 schen.
+                                            6
+                                                                 Zubehör
+                3                           7
+                                                                 Zubehör ist nicht im Lieferumfang inbegriffen
+1 – Eingang/Ausgang (RJ45, bei Verkettung von Sensoren)
+                                                                 und muss bestellt werden.
+2 – Produkt (Beispiel 4 Input 2 Output)
+3 – Eingang/Ausgang (RJ45, bei Verkettung von Sensoren)            Artikel                             Artikelnummer
+4 – Eingang (für den primären Sensor, Verbindung zur PDU)          USB-A auf USB-C-Kabel               B7869986
+5 – Ausgänge (je nach Modell)                                      Türkontaktsensor 4m                 B507869980
+6 – Eingänge (je nach Modell)
+7 – Signal-LED                                                     Befestigungsschrauben für           B507963150
+                                                                   Schäfer Rack (20 Stück)
+      1 von 3                   SCHÄFER Ausstattungssysteme GmbH  Pfannenbergstr. 1  57290 Neunkirchen
+                            Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                             Stand: 20.05.2026 (technische Änderungen vorbehalten)
+

@@ -1,0 +1,30 @@
+Bedienungsanleitung
+EasyNet Rack PDU Basic
+         Wartung und Pflege
+                 GEFAHR
+                 Beim Arbeiten an spannungsführenden Teilen besteht Lebensgefahr durch Erleiden
+                 eines elektrischen Schocks. Vor dem Durchführen von Instandhaltungs- oder
+                 Wartungsarbeiten die fünf Sicherheitsregeln der Elektrotechnik beachten.
+                     • Freischalten
+                     •    Gegen Wiedereinschalten sichern
+                     •    Spannungsfreiheit feststellen
+                     •    Erden und Kurzschließen
+                     •    Benachbarte, unter Spannung stehende Teile abdecken oder abschranken
+
+
+Abgesehen von einer regelmäßigen Reinigung ist das Produkt wartungsfrei. Um das Produkt zu
+reinigen, folgende Schritte durchführen:
+
+    1. Alle Verbraucher vom Produkt trennen.
+    2. Das Produkt von der Stromversorgung trennen.
+    3. Das Produkt mit einem trockenen, sauberen und faserfreien Tuch von oberflächlichen
+       Verunreinigungen befreien.
+    ✓ Das Produkt ist gereinigt.
+
+
+
+
+ Seite 12 von   SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+      13             Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                     Stand: 28.06.2024 (technische Änderungen vorbehalten)
+

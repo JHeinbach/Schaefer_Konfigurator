@@ -1,0 +1,26 @@
+Bedienungsanleitung
+iQdata Sidecooler DX
+ SNMP Einrichten
+ Rufen Sie „SNMP“ im Bereich Maschinenkonfiguration auf, um in die Einstellungseben zu gelangen.
+
+ Allgemeine Parameter
+ In den Allgemeinen Parametern können Sie die Beschreibung und den Standort, sowie den zuständigen
+ Kontakt hinterlegen. Diese Werte können dann per SNMP get (siehe Liste MIB Dateistruktur)
+ ausgelesen werden.
+
+
+
+
+ SNMP V2 einrichten
+ Um SNMP V2c zu aktivieren, wechseln Sie per Druck auf die Pfeile in das Fenster.
+
+ Aktivieren Sie das Protokoll und vergeben Sie die Community Strings, mit dem sie die Werte auslesen
+ oder schreiben wollen. (siehe Liste MIB Dateistruktur.
+
+
+
+
+    67 von 100                                                     SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                                                    Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-
+                                                                      Stand: 12.07.2022 (technische Änderungen vorbehalten)
+

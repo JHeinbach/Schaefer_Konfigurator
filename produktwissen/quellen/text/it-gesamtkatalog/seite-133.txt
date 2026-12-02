@@ -1,0 +1,66 @@
+1.4 iQdata Monitoring
+
+
+Rack und Room Monitoring System
+
+
+iQdata RMS IR probe
+                                                                                                Artikelname                            Bestell-Nr.
+
+                                                                                                iQdata RMS IR probe                     7808270
+
+                                                                                                Eigenschaften
+                                                                                                n Anschluss
+                                                                                                   n RJ11 Port: 1 x zur Verbindung mit dem RMS
+                                                                                                		 an freien Sensorport
+                                                                                                   n Autoerkennung: ja
+
+                                                                                                   n Kaskadierbar: nein
+
+                                                                                                   n Verlängerbar: max. 50 m
+
+                                                                                                   n Leistungsaufnahme: 100 mW
+
+Passiv-Infrarot-Bewegungsmelder zur Über-         Maße: 105 x 57 x 40 mm (H x B x T)               n Erfassungswinkel: 120°
+
+wachung unternehmenskritischer Bereiche. Mit      Gewicht: 0,13 kg                                 n Maximale Distanz: 12 m
+
+diesem Sensor können Sie Ihre Räume 24/7 auf      Material: PVC Kunststoffgehäuse                  n Statusanzeige: LED
+
+unbefugten Zutritt oder Präsenz hin überwachen    Farbe: Cremeweiß                              n Umgebungsbedingungen & Schutzgrad
+und Ihre IT optimal schützen. Der Anschluss       Montage: Universalmontage mit Schraube           n Maximale Höhe: 0 – 3,000 m
+
+erfolgt an einen freien Sensorport und wird       Lieferumfang: 1x Sensor, 1 x 4-adriges RJ11      n Temperatur (Betrieb): 0 – 60 °C
+
+automatisch vom System erkannt. Durch frei ein-   Kabel (2 m), 1 x Befestigungsmaterial            n Temperatur (Lagerung): -10 – 80 °C
+
+stellbare Alarmregeln können Sie gezielt Alarme                                                    n Relative Luftfeuchtigkeit (Betrieb):
+
+über z. B. SNMP oder E-Mail versenden.                                                          		 5 – 80 % RH, nicht kondensierend
+                                                                                                   n Relative Luftfeuchtigkeit (Lagerung):
+                                                                                                		 5 – 80 % RH, nicht kondensierend
+                                                                                                   n Einsatzbereich: Innenbereich
+
+
+
+iQdata RMS mounting bracket
+                                                                                                Artikelname                            Bestell-Nr.
+
+                                                                                                iQdata RMS mounting bracket             7808600
+
+
+
+
+Adapterwinkel für RMS 442 zur Montage in 19“.     Maße: 44,45 x 440,00 mm (H x B)
+Das RMS 442 wird mit 4 Schrauben an der dafür     Gewicht: 0,2 kg
+vorgesehenen Auflagefläche befestigt und in       Material: 1 mm Stahlblech
+eine freie HE des Netzwerkschrankes montiert.     Farbe: RAL 9005
+                                                  Montage: im 19" Profil
+                                                  Lieferumfang: 1 x mounting bracket,
+                                                  1 x Montagematerial für RMS
+
+
+
+
+                                                                                                                                                133
+

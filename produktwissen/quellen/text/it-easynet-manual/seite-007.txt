@@ -1,0 +1,54 @@
+Bedienungsanleitung
+EasyNet Rack PDU Basic
+       Anforderungen an das Personal
+  •    Jede Person, die Arbeiten an dem Produkt ausführt, muss über eine der Art der Tätigkeit
+       entsprechende Fachausbildung verfügen und diese Bedienungsanleitung vollständig gelesen
+       und verstanden haben. Dies gilt für alle Lebensphasen des Produkts und insbesondere für
+       Arbeiten an der elektrischen Ausrüstung.
+  •    Das Produkt darf nur von unterwiesenem Fachpersonal bedient werden. Als unterwiesenes
+       Fachpersonal gilt, wer eine Unterweisung durch den Betreiber erhalten hat und über die ihm
+       übertragene Tätigkeit und die damit einhergehenden möglichen Gefährdungen bei
+       unsachgemäßem Verhalten unterwiesen wurde.
+  •    Das Durchführen von Arbeiten zur Reparatur des Produkts ist ausschließlich durch
+       Servicepersonal von SCHÄFER IT-Systems oder durch SCHÄFER IT-Systems autorisiertes
+       Personal zulässig.
+
+       Sicherheitshinweise
+
+       Gefährdungen durch Elektrik
+  •    Beim Arbeiten an spannungsführenden Teilen besteht Lebensgefahr durch Erleiden eines
+       elektrischen Schocks. Die fünf Sicherheitsregeln der Elektrotechnik beachten.
+              o   Freischalten
+              o   Gegen Wiedereinschalten sichern
+              o   Spannungsfreiheit feststellen
+              o   Erden und Kurzschließen
+              o   Benachbarte, unter Spannung stehende Teile abdecken oder abschranken
+  •    Kontakt von Flüssigkeiten mit spannungsführenden Teilen des Produkts verhindern. Den
+       Kontakt des Produkts mit offenem Feuer verhindern.
+  •    Vor jeglichen Arbeiten an dem Produkt die elektrische Ausrüstung auf Beschädigungen, lose
+       Verbindungen oder Verschleiß prüfen und Mängel unverzüglich beseitigen.
+  •    Das Produkt darf nur mit den in den technischen Daten definierten elektrischen
+       Anschlussspezifikationen betrieben werden.
+  •    Nicht mehrere Produkte hintereinander in Reihe schalten.
+  •    Das Produkt nicht abdecken.
+
+       Gefährdungen beim Betrieb
+  •    Das Produkt in einer sauberen Umgebung betreiben, die frei von Feuchtigkeit, entflammbaren
+       Flüssigkeiten, Gasen und ätzenden Substanzen ist.
+  •    Das Produkt keinen starken mechanischen Belastungen aussetzen (Stöße, Schläge,
+       Herunterfallen, Biegen und Knicken von Kabeln).
+  •    Während des Betriebes oder im Fehlerfall können einzelne Teile des Produkts heiß werden.
+       Vor dem Beginn jeglicher Arbeiten am Produkt heiße Teile abkühlen lassen.
+  •    Angaben auf dem Typenschild der EasyNet Rack PDU beachten. Keine Verbraucher an das
+       Produkt anschließen, die zu einer Überlastung der Stromversorgung führen könnten. Vor der
+       Installation die vorhandenen Kapazitäten prüfen, um Gefährdungen der Betriebssicherheit
+       (Ausfallsicherheit) zu vermeiden.
+  •    Das Produkt verfügt funktionsbedingt über Kanten für die Installation. Es besteht Schnittgefahr.
+       Geeignete persönliche Schutzausrüstung tragen.
+  •    Elektrische Installationen vermeiden, die die Störfestigkeit des Produkts und einzelner
+       Komponenten beeinträchtigen.
+
+Seite 7 von       SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+    13                 Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                       Stand: 28.06.2024 (technische Änderungen vorbehalten)
+

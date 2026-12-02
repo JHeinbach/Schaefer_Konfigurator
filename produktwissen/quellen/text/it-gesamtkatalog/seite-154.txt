@@ -1,0 +1,33 @@
+      Das intelligente Rechenzentrum
+
+
+
+
+iQdata CAN Tastatur
+                                   Leistungsmerkmale                                         Artikelname                Bestell-Nr.
+                                   n Die Tastatur dient in Verbindung mit einer Control
+                                       oder Access Unit zur lokalen Öffnung von aus-         iQdata CAN Tastatur        7809340
+                                                                                             iQdata Tastaturkabel 3 m   7809370
+                                       gewählten Verschlüssen durch Eingabe eines
+                                       PIN-Codes
+                                   n In Verbindung mit der Access Unit wird über die
+                                       Tastatur nur die Verschlussnummer eingegeben,
+                                       während die Transponderkarte die Berechtigung
+                                       enthält
+                                   n Alternativ ist in dieser Konstellation eine 2-Faktor-
+                                       Authentifizierung zum Öffnen eines Verschlusses
+                                       möglich (persönlicher PIN Code + Karte)
+
+
+                                   Energieversorgung: 12 VDC, 50 mA
+                                   CAN-Bus Anschlüsse: 2
+                                   Betriebstemperatur: + 5 °C bis + 45 °C
+                                   Maße: 113 x 64 x 12 mm (H x B x T)
+                                   Farbe: Tastaturkorpus: Schwarz, Tastenfeld: Weiß
+                                   Lieferumfang: CAN Tastatur, Anschlusskabel 3 m RJ11
+
+
+
+
+154
+

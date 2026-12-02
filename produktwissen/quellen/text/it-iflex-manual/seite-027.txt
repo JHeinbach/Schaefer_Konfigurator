@@ -1,0 +1,70 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems iFlex PDU
+
+
+Statuscode des         Der Code zeigt den Status des Geräts in Bezug auf Fehler an:
+Geräts
+                       0 OK Gerätestatus ist OK.
+
+                       1 Alert flagged (Alarm gekennzeichnet) Eine oder mehrere Alarme wurden gekennzeichnet.
+                       Überprüfen Sie bitte die anderen Alarmfelder, um die Ursache des Alarms zu ermitteln. Es
+                       kann sich um eine der folgenden Ursachen handeln:
+
+                                                     ◆ temperature alert (Temperaturalarm)
+                                                     ◆ input current alert (Eingangsstrom-Alarm)
+                                                     ◆ output current alert (Ausgangsstrom-Alarm)
+                                                     ◆ input voltage alert (Eingangsspannungs-Alarm)
+                                                     ◆ output current drop alert (Ausgangsstromabfallalarm)
+                                                     ◆ input current drop alert (Eingangsstromabfallalarm)
+                                                     ◆ sensor change alert (Sensorwechselalarm)
+                                                     ◆ branch overcurrent alert (Gruppenüberstromalarm)
+                                                     ◆ branch voltage alert (Gruppenspannungsalarm)
+                                                     ◆ neutral current alert (Neutralstromalarm)
+                                                     ◆ residual current alert (Fehlerstromalarm)
+                                                     ◆ hardware alert (Hardwarealarm)
+                                                     ◆
+                       2 Setting(s) initialized (Einstellung(en) initialisiert) Einige Einstellungen wurden auf
+                       Standardwerte zurückgesetzt. Dies kann nach einem Zurücksetzen auf die
+                       Werkseinstellungen oder nach einem Firmware-Upgrade auftreten.
+
+                       4 Power-on reset (Einschaltrückstellung) Das Gerät hat nach einem Stromausfall neu
+                       gebootet. Dafür kann es einen der folgenden Gründe geben:
+
+                                                    ●  Einstecken des PDU-Netzsteckers (meist absichtlich). Es
+                                                       kann unbeabsichtigt sein, wenn jemand versehentlich den
+                                                       Netzstecker gezogen hat).
+                                                   ● Stromausfall (unbeabsichtigt)
+                                                   ● Defekt in der internen Stromversorgung.
+                       8 External reset (Externer Reset) Das Gerät wurde durch Drücken der Reset-Taste am Gerät
+                       zurückgesetzt.
+
+                       16 Watchdog-Timer Das Gerät wurde aufgrund eines internen Fehlers neu gestartet.
+
+                       32 Brownout detected (Brownout entdeckt) Das Gerät wurde neu gestartet, weil ein
+                       Spannungsabfall festgestellt wurde. Dies kann ein Hinweis auf einen Defekt in der internen
+                       Stromversorgung oder auf eine Unterbrechung der externen Stromversorgung sein.
+
+                       64 Controller error (Controller-Fehler) Es wurde ein Hardwarefehler festgestellt.
+
+                       128 Slave-Reset (Slave zurückgesetzt) Es wurde ein Kommunikationsproblem mit einem
+                       Slave-Modul des Ausgangs festgestellt.
+
+temperature alert(1)   Der Temperaturalarm wird bei Temperaturen ausgelöst, die die vom Benutzer eingestellte
+(Temperaturalarm)      Höchsttemperatur überschreiten.
+
+                       '0' bedeutet ordnungsgemäßes Funktionieren.
+
+input overcurrent      Eingangsstromalarme treten bei Eingängen/Leitungen/Phasen auf, die den vom Benutzer
+alert(1)               eingestellten Maximalstrom für den jeweiligen Eingang überschreiten. Wenn sich mehrere
+(Überstromalarm        Eingänge im Alarmzustand befinden, wird nur der Alarm angezeigt, der zuerst aufgetreten ist.
+am Eingang)
+                           0 = OK , "Erkannt an Eingang 1" => es gibt/gab eine Eingangs-/Leitungs-
+                       /Phasenstrommeldung an Phase/Leitung 1
+
+
+
+
+27 von 70                                  SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                                             +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+                                                                      Stand: 12.06.2024 (technische Änderungen vorbehalten)
+

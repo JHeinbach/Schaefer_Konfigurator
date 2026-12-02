@@ -1,0 +1,66 @@
+1.5 iQdata Security
+
+
+SCHÄFER IT-Sicherheitskonzept –
+Komponenten
+iQdata e-lock Software
+                         Die datenbankgestützte iQdata e-lock Software verwaltet    Artikelname                                  Bestell-Nr.
+                         die Zutrittsberechtigungen. Sie protokolliert und doku-
+                         mentiert alle Zugriffe auf Serverschränke. Messwerte von   iQdata e-lock Software                           7809200
+
+                         Sensoren werden lückenlos erfasst und auf Grenzwert-
+                         verletzung überwacht. Die Integration in übergeordnete
+                         Systeme erfolgt über eine SQL-Schnittstelle. Größere
+                         IT-Anlagen werden häufig über mehrere verschiedene
+                         Rack-Managementsysteme gesteuert. Das kann durch die
+                         große Anzahl von Racks oder die Verteilung auf mehrere
+                         Räume oder Standorte erforderlich sein. Solche Systeme
+                         sind oft an übergeordnete Leit- oder Management-
+                         systeme angebunden. Hier ist die zentrale Bedienung,
+                         Kontrolle und Konfiguration von entscheidender Be-
+                         deutung.
+
+
+                         Leistungsmerkmale
+                         n Benutzerverwaltung                                       n Konfigurierbare Bildschirmansichten
+                            n Einfaches Hinzufügen von Benutzern und                   n Individuelle Gestaltung der Bildschirmansichten in
+
+                         		 Zuweisen von Nutzergruppen                              		 verschiedenen Fenstern
+                            n Individuelle Vergabe von Berechtigungen und           n Messwertspeicherung
+                         		 persönlichen Pin-Codes                                     n Überwachung und Registrierung der Temperatur-
+
+                         n Systemverwaltung                                         		 werte zur Ermittlung der thermischen Belastung
+                            n Verwaltung von bis zu 50 Rack-Managementsyste-           n Grafische Diagramm-Darstellung der Messwert-
+
+                         		 men mit daran angeschlossenen Komponen-                 		 verläufe von historischen oder aktuellen Daten in
+                         		 ten wie Griffe, Sensoren oder Kartenleser               		 frei definierbaren Zeitfenstern
+                         n Grundfunktionen                                             n Einfache Speicherung oder Ausdruck der
+
+                            n Einlesen von Transponderkarten                        		 Diagramme über Exportfunktion
+                            n Vergabe von Rechten für Transponderkarten mit         n Protokollierung und Auswertung
+                         		 beliebiger Zuordnung                                       n Archivierung der Ereignisse aller angeschlossenen
+
+                            n Vergabe von Zugriffsrechten für Verschlüsse           		 Systeme in einer gemeinsamen Datenbank
+                            n Zuordnung zu Schrankgruppen                              n Erstellung von kundenspezifischen Reports mit
+
+                            n Einstellen von Grenzwerten für Sensoren und           		 umfangreichen Filter- und Exportfunktionen
+                         		 Aktivieren von Alarmen                                  n Fernzugriff
+                         n Echtzeit-Überwachung                                        n Installation der Software an beliebig vielen Orten
+
+                            n Komfortable Öffnung der Griffe nach Eingabe              n Zugriff auf zentrale Datenbank als Client
+
+                         		 eines PIN-Codes                                            n Verschlüsselte Datenübertragung innerhalb des
+
+                            n Umfangreiche Steuer- und Überwachungs-                		Netzwerks
+                         		funktionen                                               n Einbindung in Fremdsysteme
+                            n Darstellung der Alarmzustände von Griffen oder           n Offene Datenbankstruktur ermöglicht die einfache
+
+                         		 Sensoren durch Farbumschlag                             		 Integration in übergeordnete Systeme über
+                            n Umfangreiche Filterfunktionen für Anzeige der         		SQL-Schnittstelle
+                         		 wichtigsten Informationen
+
+
+
+
+                                                                                                                                              151
+

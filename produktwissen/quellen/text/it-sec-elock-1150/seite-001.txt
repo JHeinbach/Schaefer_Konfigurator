@@ -1,0 +1,51 @@
+PRODUKTDATENBLATT
+
+iQdata e-lock 1150
+
+
+
+
+Abbildung ähnlich                             kompatible Lochbilder                              Maße
+
+Dieser Griff eignet sich zum Verschließen von Schränken im Innenbereich. Die Freigabe erfolgt durch Anlegen eines
+Spannungssignals von 12 V DC. Nachdem der Griff kurz in die Mulde gedrückt wurde, kann er geöffnet werden.
+
+
+ Artikelnummer
+ 7809040                                        iQdata e-lock 1150
+
+
+ Abmessungen / Material
+ Breite (B):                                    36,00 mm
+ Tiefe (T):                                     18,00 mm
+ Höhe (H)                                       170,00 mm
+
+
+ Material / Farbe
+ Material:                                      Zinkdruckguss
+ Farbe:                                         Griffkorpus: schwarz
+
+
+ Anschluss
+ Spannungsversorgung:                           12 V DC, 180 mA
+ Anschlusskabel:                                4m
+
+
+ Anschlüsse RJ45
+ Pin       Farbe              Signal
+ 1         weiß               +12 V DC
+ 2         braun              0V
+ 3         gelb               Reedkontakt
+ 4         grün               Reedkontakt
+
+
+ Statusindikatoren
+ LED Anzeige:                                   Grün: Griffstatus
+
+
+
+
+                               SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                  Stand: 03.12.2018 (technische Änderungen vorbehalten)
+

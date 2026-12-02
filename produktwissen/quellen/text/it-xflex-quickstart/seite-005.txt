@@ -1,0 +1,55 @@
+                                                                                       Installation Scenario
+
+
+                                      Daisy Chain Module
+                                  Power Distribution Unit – xFlex PDU
+
+
+
+
+                                              Daisy Chain
+                                                Module
+
+
+
+
+                                                                                                      Data Streaming
+                                              Connection                                              In-Rack security
+
+                                     • Connect databus to ring with
+                                        a Gateway or Controller
+                                                Module
+
+                                     • PDU’s will automaticly appear
+                                        in the device list in Insight
+
+
+                                                                                        Recommended:
+                                                                                         closed ring for
+                                                                                          redundancy.
+
+
+
+
+LAN connection
+                                                                                                                  No LAN
+                                                                                                              connection for
+                                                                                                              in-rack security
+
+
+
+
+                                                                                                                Link up to 99
+                                                                                                              PDUs in series
+                                                                                                              with Daisy Chain
+                                                                                                                  Modules
+            Master PDU with                                              PDUs with
+          Gateway or Controller                                         Daisy Chain
+                Module                                                    Modules
+
+
+
+
+                                                                 xFlex PDU Video   PDU Display App   PDU Display App   Manuals & Software
+                                                                                       Apple            Android
+

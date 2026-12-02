@@ -1,0 +1,31 @@
+Bedienungsanleitung
+iQdata Sidecooler DX
+                Sollwert lesen: Temperaturgrenze für Tür Notöffnung Server Erweiterung 2 links
+ 28
+                in °C × 10 (1/10tel Grad).
+                Sollwert lesen: Temperaturgrenze für Tür Notöffnung Server Erweiterung 1 rechts
+ 29
+                in °C × 10 (1/10tel Grad).
+                Sollwert lesen: Temperaturgrenze für Tür Notöffnung Server Erweiterung 2 rechts
+ 30
+                in °C × 10 (1/10tel Grad).
+ 31...99        (n. v.)
+ 100            Mittelwert der warmen Zuluft in °C × 10 (1/10tel Grad)
+ 101            Oberer Temperaturfühler der warmen Zuluft in °C × 10 (1/10tel Grad)
+ 102            Mittlerer Temperaturfühler der warmen Zuluft in °C × 10 (1/10tel Grad)
+ 103            Unterer Temperaturfühler der warmen Zuluft in °C × 10 (1/10tel Grad)
+ 104            Mittelwert der kalten abgehenden Luft in °C × 10 (1/10tel Grad)
+ 105            Oberer Temperaturfühler der kalten abgehenden Luft in °C × 10 (1/10tel Grad)
+ 106            Mittlerer Temperaturfühler der kalten abgehenden Luft in °C × 10 (1/10tel Grad)
+ 107            Unterer Temperaturfühler der kalten abgehenden Luft in °C × 10 (1/10tel Grad)
+ 108            Wasser Zulauftemperatur in °C × 10 (1/10tel Grad)
+ 109            Wasser Rücklauftemperatur in °C × 10 (1/10tel Grad)
+ 110            Relative Feuchte in Prozent × 10 (Promille)
+ 111            Aktuelle Ventilstellung in % x 10
+ 112...119      (n. v.)
+ 120            Lüfter 1 Sollwert in Prozent
+ 121            Lüfter 1 Aktuelle Lüfterdrehzahl in Prozent
+   80 von 100                                                       SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                                                     Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                                                       Stand: 12.07.2022 (technische Änderungen vorbehalten)
+

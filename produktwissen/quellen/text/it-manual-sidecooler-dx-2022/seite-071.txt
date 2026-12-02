@@ -1,0 +1,41 @@
+Bedienungsanleitung
+iQdata Sidecooler DX
+  Wert                                     Auswirkung
+
+  kein                                     Eingang keine Funktion
+
+  DA Ausgang                               Schaltet, wenn DE Eingang verknüpft
+
+  DA Sammelstörung                         Schaltet, wenn Störmeldungen im System anliegen
+
+  DA Betriebsstatus                        Schaltet, wenn Sidecooler in Betrieb
+
+                                           Schaltet, wenn Rauchalarm erkannt durch optionalen
+  DA Rauchmeldung
+                                           Rauchmelder
+
+
+
+
+ Verknüpfen von Ein zu Ausgang
+ Bei den optional erhältlichen Digitalen Eingängen und potentialfreien Ausgängen ist es möglich, diese
+ miteinander zu verknüpfen.
+
+ Somit besteht z.B. die Möglichkeit, bei einem Ereignis über einen digitalen Eingang einen der beiden
+ potentialfreien Kontakte zu schalten.
+
+
+
+ Um einen Eingang mit einem Ausgang zu verknüpfen, wird wie folg vorgegangen:
+ Auswahl des Eingangs, der verknüpft werden soll
+ Eintragen einer Merkernummer >0
+ Auswahl des Ausgangs, der mit dem Merker verknüpft werden soll
+ Eintragen des gleichen Merkerwertes
+
+
+
+
+    71 von 100                                                       SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                                                      Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-
+                                                                        Stand: 12.07.2022 (technische Änderungen vorbehalten)
+

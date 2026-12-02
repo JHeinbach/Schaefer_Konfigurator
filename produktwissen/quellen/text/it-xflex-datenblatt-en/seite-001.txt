@@ -1,0 +1,40 @@
+Technical data
+xFlex Rack PDU
+General
+Product or component type     Rack PDU
+PDU Range
+Basic                         No power monitoring
+Input Metered                 Power monitoring per phase and optionally per fuse (output group)
+Output Metered                Power monitoring per phase, monitoring per output and optional monitoring per fuse (output group)
+Switched                      Power monitoring per phase, switching per output and optional monitoring per fuse (output group)
+Managed                       Power monitoring per phase, monitoring per output, switching per output and optional monitoring per fuse (output group)
+Inline Meter                  Power monitoring for existing Basic PDUs
+
+Specifications*
+Input Voltage                 230 VAC (1 phase); 230 / 400 VAC (3 phase)
+Input current                 10 A / 16 A / 32 A / 63 A
+Load capacity                 1 phase 16 A 3.7 kVA / 1 phase 32 A 7.4 kVA / 3 phase 16 A 11,1 kVA / 3 phase 32 A 22.2 kVA / 3 phase 63 A 43.6 kVA
+Network frequency             50/60 Hz
+Cable length                  From 0.5 meter to 25 meter (standard 3 meter)
+Cable specification           1 phase 16 A 3G2,5 / 1 phase 32 A 3G6 / 3 phase 16 A 5G2,5 / 3 phase 32 A 5G6 / 3 phase 63 A 5G10;
+                              Low smoke zero halogen
+
+Cable plug or chassis input    Input position is customisable (top, bottom, front rear)
+                               1 phase 16 A; IEC60309 1P+N+PE 6hr , CEE 7/3, C14, C20, BS 1363, Wieland GST18I3, T13, T23, Terminal connection, Phoenix QPD
+                               1 phase 32 A; IEC 60309 1P+N+PE 6h, Terminal connection, Phoenix QPD
+                               3 phase 16 A; IEC 60309 3P+N+PE 6h, Wieland GST18I5, Terminal connection, Phoenix QPD
+                               3 phase 32 A; IEC 60309 3P+N+PE 6h, Terminal connection, Phoenix QPD
+                               3 phase 63 A; IEC60309 3P+N+PE 6hr
+Chassis length                Min. 209 mm up to max. 2,400 mm
+Chassis width                 65 mm
+Chassis depth                 52.5 mm / 105 mm
+Net weight                    Configuration dependent
+                              Anodised aluminium chassis with laser engraving
+Chassis
+                              Optional: personalised engraving, feed indication, logo, article number, and more
+
+
+
+
+www.schaefer-it-systems.com
+

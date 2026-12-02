@@ -1,0 +1,68 @@
+1.2 iQdata Cooling
+
+
+BackCooler von SCHÄFER –
+Das automatisch geregelte Kühlungssystem
+Regelung der Kühlleistung
+Über ein 2-Wege Regelventil erfolgt die Regelung der Kühlleistung
+in Abhängigkeit der Wärmelast. Eingebaut wird das Regelventil in
+die bauseitige Kaltwasserrohrleitung.
+
+
+Vorteile
+n Automatische Regelung der Kühlleistung durch ein Regelventil 		
+   mit einer Stromversorgung von 230 V und Sensoren
+n Einsparungen an Elektroenergie zwischen 30 % und 80 %
+   möglich, da die Pumpen nur den tatsächlichen Bedarf an
+   Kaltwasser fördern müssen
+n Die frei wählbare Einstellung der wasserseitigen Temperatur-
+   differenz ermöglicht einen sehr stabilen Betrieb der Kaltwasser-
+   sätze (kein Takten) und erhöht die Betriebsdauer
+n Die Kaltwasserrücklauftemperatur kann sehr hoch gewählt 		
+   werden und steigert so den Anteil an freier Kühlung
+
+
+Regelventil
+Ausführung                                                        Lieferumfang                                          Bestell-Nr.
+
+
+Temperaturdifferenzregelung                                       1 elektrischer Regelantrieb mit Sicherheitsfunktion   506789100
+                                                                  1 Durchgangsventil 1", Kvs 7,2
+                                                                  2 Anlegesensoren
+
+Temperaturdifferenzregelung mit Anschlussschlauch                 1 elektrischer Regelantrieb mit Sicherheitsfunktion   506789110
+                                                                  1 Durchgangsventil 1", Kvs 7,2
+                                                                  2 Anlegesensoren
+                                                                  2 sauerstoffdiffusionsdichte Flexschläuche 1"
+
+Temperaturdifferenzregelung mit Anschlussschlauch und             1 elektrischer Regelantrieb mit Sicherheitsfunktion   506789120
+Strangregulierventil                                              1 Durchgangsventil 1", Kvs 7,2
+                                                                  2 Anlegesensoren
+                                                                  2 sauerstoffdiffusionsdichte Flexschläuche 1"
+                                                                  1 Strangregulierventil
+                                                                  1 Kugelhahn 1"
+
+Temperaturdifferenzregelung + Raumtemperaturregelung              1 elektrischer Regelantrieb mit Sicherheitsfunktion   506789130
+                                                                  1 Durchgangsventil 1", Kvs 7,2
+                                                                  2 Anlegesensoren
+                                                                  1 Raumtemperatursensor
+
+Temperaturdifferenzregelung + Raumtemperaturregelung mit          1 elektrischer Regelantrieb mit Sicherheitsfunktion   506789140
+Anschlussschlauch                                                 1 Durchgangsventil 1", Kvs 7,2
+                                                                  2 Anlegesensoren
+                                                                  2 sauerstoffdiffusionsdichte Flexschläuche 1"
+                                                                  1 Raumtemperatursensor
+
+Temperaturdifferenzregelung + Raumtemperaturregelung mit          1 elektrischer Regelantrieb mit Sicherheitsfunktion   506789150
+Anschlussschlauch und Strangregulierventil                        1 Durchgangsventil 1", Kvs 7,2
+                                                                  2 Anlegesensoren
+                                                                  2 sauerstoffdiffusionsdichte Flexschläuche 1"
+                                                                  1 Strangregulierventil
+                                                                  1 Kugelhahn 1"
+                                                                  1 Raumtemperatursensor
+
+
+
+
+                                                                                                                                  93
+

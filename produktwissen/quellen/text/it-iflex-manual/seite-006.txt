@@ -1,0 +1,68 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems iFlex PDU
+
+
+
+
+           Neuigkeiten
+
+V2.72
+
+    ●      Inkonsistenz in der Weboberfläche behoben, wenn die Schnellumschaltung aktiviert, war
+    ●      Trap-Problem bei Ringzustandsänderung behoben
+
+V2.70
+
+    ●      Schnelle Umschaltfunktion zur Vereinfachung des Umschaltens mehrerer Ausgänge in der Weboberfläche
+    ●      Neue SNMP-Register verfügbar
+    ●      Korrektur der Modbus-Registerzuordnung von Registern, die seit Version 2.64 hinzugefügt wurden. Seit
+           SPDM Version 2.70 wurden mehrere Gruppen- und Summenregister in einen höheren Registerbereich
+           (21000-24054) verschoben. Das bedeutet, dass alle PDUs auf dem Datenbus die gleiche Firmware-
+           Version wie die Bridge-PDU haben müssen, um kompatibel zu bleiben. Wenn eine Bridge-PDU Version
+           2.70 oder neuer ist, sind Versionen, die neuer als 2.62 und älter als 2.70 sind, auf dem Datenbus teilweise
+           inkompatibel. Das ist auch umgekehrt der Fall.
+    ●      Fix für das Schalten eines Ausgangs nach einer bestimmten Zeit
+    ●      Verbesserungen bei der Sicherheit und den Anfangsfolgenummern
+
+
+V2.68
+
+    ●      Einführung der Hardwareunterstützung für aktualisierte Ausgangsschaltkreise.
+
+V2.66
+
+    ●      Zusätzlicher Nullleiter, Differenzstrommessung
+    ●      Warnungen für Null- und Fehlerstrom
+    ●      Kleine Fehlerbehebungen
+
+V2.64
+
+    ●      Unterstützung für maximal 6 Gruppen
+    ●      Registerkarte "Branches" (Gruppen) in der Weboberfläche hinzugefügt, Anzahl der in der Weboberfläche
+           sichtbaren Gruppen
+    ●      Überstrom- und Unterspannungswarnungen pro Gruppe hinzugefügt
+    ●      Erkennung von mehreren PDUs im Brückenmodus auf dem Datenbus
+    ●      Aktualisierte TLS-Einstellungen für bessere Verschlüsselung, verbesserte HTTPS-Unterstützung,
+           aktualisierter IP-Zugangsfilter
+    ●      SNMP-Traps für neue Gruppenalarme
+    ●      Auswahl der Anzahl der Gruppen, die auf der Registerkarte "Branches" (Gruppen) sichtbar sein sollen
+    ●      Neue Summenzeile auf der Registerkarte Input (Eingang).
+    ●      Angezeigte Gruppen und Gruppenalarme werden auf dem LCD-Display angezeigt
+    ●      Symbol für Gruppen hinzugefügt
+    ●      Summen auf der Registerkarte Input (Eingang), verfügbar für kWh-Gesamtsummen, kWh-
+           Zwischensummen, W, VA, PF und Strom.
+    ●      Aktualisierte PDU-Display-Registerkarten mit Gruppen und Summen
+    ●      Überprüfung auf ungültige Ausgangszustände und deren Korrektur beim Starten
+    ●      Aktualisierte SNMP-MIB mit neuen Funktionen
+    ●      Phasenname zur Gruppentabelle hinzugefügt
+    ●      Aktivierung von Gruppen-Traps mit der Einstellung "Input Trap Enable" (Aktivierung Eingabe-Trap).
+    ●      Neue Zertifikate, neue ECC-Standardzertifikate
+    ●      Chrome, Opera und Edge führen gleichzeitig eine HTTPS-Sitzung ohne Timeouts aus
+
+
+
+
+6 von 70                                    SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                                              +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+                                                                       Stand: 12.06.2024 (technische Änderungen vorbehalten)
+

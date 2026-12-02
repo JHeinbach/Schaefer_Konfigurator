@@ -1,0 +1,36 @@
+iQdata Cooling
+
+
+Anwendungen in High Performance
+Rechenzentren, wie z. B. bei Universitäten
+
+
+
+
+                                                                                                                                      Elvira Eberhardt / Universität Ulm
+
+
+
+
+Lösungen                                                             n In diesem Markt kommen immer mehr direktwassergekühlte 		
+n SideCooler Enterprise,                                                Serverlösungen zum Einsatz.
+n BackCooler/IVU                                                     n Die Wärme wird am Server, dem Entstehungsort, durch 		
+n SideCooler HPC                                                        sogenannte Cold Plate Systeme abgeführt.
+n In-RackCooler                                                      n Die von SCHÄFER IT-Systems entwickelten In Rack Cooling
+                                                                        Systeme nehmen die hohen Wassertemperaturen auf
+n Hier steht die Rechenleistung an oberster Stelle. Häufig sind 		      und kühlen sie in der im Rack integrierten Wärmeüberträger-		
+   die zur Verfügung gestellten Räumlichkeiten klein.                   station zurück.
+   Dadurch findet eine Verdichtung der IT Systeme auf engstem        n Oftmals ermöglichen die hohen Temperaturen auch die sog.
+   Raum statt und daraus resultierende Leistungen von bis zu            Abwärmenutzung. SCHÄFER IT-Systems stellt im System eine
+   150 kW pro Schrank.                                                  Anschlussmöglichkeit eines Bedarfskühlers zur Verfügung.
+n Die Klimatisierung findet ausschließlich auf Basis Kaltwasser 		      Die Abwärme (50°-60° C) kann somit effektiv genutzt werden.
+   statt. Hohe Temperaturen, sowohl in der Kaltwasserversorgung      n Durch die hohen Temperaturen im Wasser- und Luftbereich ist
+   als auch in den luftseitigen Schrankinnentemperaturen, 		            auf die Spezifikation der Steckdosenleisten und Monitoring-
+   ermöglichen den effizienten Betrieb der sogenannten                  systeme zu achten.
+   Clusterlösung.
+
+
+
+
+                                                                                                                                                                           9
+

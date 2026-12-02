@@ -1,0 +1,60 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems iFlex PDU
+
+
+Summe              Die Summenfelder (Firmware-Version 2.64 und höher) enthalten die Gesamtmesswerte für
+                   kWh gesamt, Zwischensumme, Scheinleistung, Wirkleistung, Leistungsfaktor und den
+                   Strom in der PDU.
+
+Neutralstrom
+
+                   Der Neutralleiter führt eine unsymmetrische Strommenge. Diese Funktion ist nur sichtbar,
+                   wenn Ihre PDU sie unterstützt. Die Alarmschwelle [A] kann eingestellt werden.
+
+
+
+
+          Registerkarte Branches (Gruppen)
+
+
+
+
+Ihre PDU ist möglicherweise mit einer Gruppenmessung ausgestattet. Eine Gruppe kann mehrere Ausgänge
+aufweisen. Jede Gruppe ist möglicherweise abgesichert. Auf der Registerkarte "Branches" (Gruppen) können Sie
+sich einen Überblick über die Messungen für alle verfügbaren Gruppen verschaffen. Wenn die PDU über keine
+Gruppenmessung verfügt, ist die Registerkarte "Branches" (Gruppen) im Menü nicht vorhanden.
+
+
+
+#                  Hier wird die Anzahl der Gruppen in der PDU angegeben. Sie hängt von der internen
+                   Konfiguration ab. In diesem Beispiel sind sechs Gruppen dargestellt.
+
+L                  Eingang / Phasennummer, zu der eine bestimmte Gruppe gehört.
+
+Name               Standardmäßig ist das Namensfeld auf 8 Zeichen begrenzt. Bei aktivierter Option
+                   "erweiterter Name" können Sie 18 Zeichen verwenden. Ob Benutzer Namen ändern dürfen,
+                   hängt von ihrer Benutzerrolle gemäß dem "Berechtigungsmodell" ab
+
+                      ➢ Siehe auch Abschnitt: "Weboberfläche > Berechtigungsmodell" und "Registerkarte
+                         System > Settings (Einstellungen)"
+kWh gesamt         Gesamtleistung pro Gruppe. Wichtig: Diese Werte können nicht zurückgesetzt werden.
+
+Zwischensumme      Gesamtleistung pro Gruppe seit der letzten Rückstellung. Dieser Wert wird durch
+/ Zurücksetzen     "unlocking" (Entsperren) und Klicken auf die Schaltfläche "reset" (Zurücksetzen)
+                   zurückgesetzt.
+
+Leistung [VA]      Scheinleistung pro Gruppe
+
+Leistung [W]       Wirkleistung pro Gruppe
+
+PF                 Leistungsfaktor pro Gruppe [%] = Wirkleistung [W] / Scheinleistung [VA]
+
+aktuell            Tatsächlicher Strom [A] pro Gruppe
+
+
+
+
+33 von 70                              SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                                         +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+                                                                  Stand: 12.06.2024 (technische Änderungen vorbehalten)
+

@@ -1,0 +1,49 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems Edge Rack / Row
+
+        Funktionsbeschreibung
+
+        Produktübersicht
+                                                              1
+
+
+
+                                                                                2
+
+
+                   8                                                           3
+
+                                                                                4
+                   7
+                                                                               5
+                   6
+
+
+
+
+                           Abbildung 1: Produktübersicht Typ 1 (Schema)
+
+             1      Brandfrüherkennung mit          5      Stromverteilung (Powerbox)
+                    Löschsystem
+             2      Monitoring                      6      USV
+             3      Stromverteilung (Rack PDUs)     7      Rack
+             4      Sicherheits-Türschließung       8      Kühlung (hier Slot-InCooler)
+
+
+Das SCHÄFER IT-Systems Edge Rack / Row ist eine flexible Systemlösung für den schnellen und
+komfortablen Aufbau von Infrastrukturumgebungen. In dem Produkt werden Netzwerkkomponenten
+verbaut, die durch die integrierten Funktionseinheiten optimal gekühlt und überwacht werden. Je nach
+Konfiguration verfügt die Lösung die oben dargestellten IT-Infrastrukturgeräte. Je nach Umfang und
+Platzbedarf der geplanten Infrastruktur kann das SCHÄFER IT-Systems Edge Rack / Row in fünf
+unterschiedlichen Ausstattungsvarianten (Typ 0 – Typ 4) verwendet werden (siehe Angang
+„Datenblätter“ Standardkonfigurationen)
+
+Das SCHÄFER IT-Systems Edge System ist für den Dauerbetrieb geeignet.
+
+
+
+
+                           SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                             +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+16 von 38                                             Stand: 21.12.2023 (technische Änderungen vorbehalten)
+

@@ -1,0 +1,28 @@
+Bedienungsanleitung
+iQdata Sidecooler DX
+ Maschinen Parameter einstellen
+
+ Im Bereich der Maschinenparameter werden alle Werte eingestellt, die für einen störungsfreien Betrieb
+ des Gerätes notwendig sind. Zudem werden dort verschiedene Systemparameter eingestellt.
+
+
+ In Diesen Bereich gelangt man über das Hauptmenü mit Druck auf           .
+ Dieser Bereich unterteilt sich in verschiedene Unterbereiche die folgt beschrieben werden.
+
+
+
+
+ Grenzwerte für Überwachung einstellen
+
+ Im Einstellbereich Überwachung/Grenzwerte werden alle Parameter gesetzt, die bei einer
+ Überschreitung der Werte zu einem Alarm führen.
+ Diese werden in der Alarmliste angezeigt und per SNMP Trap (wenn konfiguriert) versendet.
+ Dieser Bereich teilt sich auf in allgemeine- und Grenzwerte für Lüfter.
+
+
+
+
+    59 von 100                                                       SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                                                      Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-
+                                                                        Stand: 12.07.2022 (technische Änderungen vorbehalten)
+

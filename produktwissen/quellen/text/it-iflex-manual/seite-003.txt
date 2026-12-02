@@ -1,0 +1,67 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems iFlex PDU
+
+
+     Teil II – Benutzerhandbuch ................................................................................................................... 15
+
+                    Wie kann man eine PDU warten? ............................................................................................ 15
+
+                    Wie kann ich sicherstellen, dass sich der Status von schaltbaren Ausgängen während eines
+     Firmware-Upgrades oder eines Neustarts des Controllers nicht ändert? ............................................... 15
+
+
+
+
+                    Wie können die Einstellungen lokal über das PDU-Display geändert werden? ...................... 16
+
+                    Wie kann man ein blinkendes Display ausschalten? Zurücksetzen des lokalen Alarms ........ 17
+
+                    Wie prüft man den Lastausgleich, die Temperatur/Luftfeuchtigkeit oder den Status des NO/NC-
+     Kontakts? ................................................................................................................................................. 17
+
+                    Wie kommt man zurück auf die erste Seite? ........................................................................... 18
+
+                    Wie kann man den Status eines Ausgangs lokal überprüfen? ................................................ 18
+
+                    Wie kann man die Eingangs- und/oder Ausgangsmessungen überprüfen? ........................... 19
+
+                    Wie prüft man die Messungen von Gruppen? ......................................................................... 19
+
+                    Wie überprüft man die Gesamtmessungen? ........................................................................... 20
+
+                    Wie werden die Messwerte der optionalen Sensoren abgelesen und welche Optionen sind möglich?
+                    20
+
+                    Wie werden Gruppen-Ruhestrommessungen abgelesen?...................................................... 21
+
+                    Wie findet man die Adresse, den Tag, den Namen oder den Standort der PDUs? ................ 22
+
+                    Wie kann ich die PDU-Verbindungsinformationen anzeigen? ................................................. 22
+
+                    Wie kann ich überprüfen, in welchem Modus und mit welchem Protokoll die PDU läuft? ...... 22
+
+                    Wie kann ich die installierte Firmware-Version überprüfen? ................................................... 23
+
+                    Wie prüft man Informationen zur Rückverfolgbarkeit? ............................................................ 23
+
+
+
+                    Einführung ................................................................................................................................ 23
+
+                    Anmeldung ............................................................................................................................... 24
+
+                    Wie wählt man die englische oder deutsche Sprache? ........................................................... 24
+
+                    Wie vergrößert man ein Fenster in einem Bildschirm der Größe L? ....................................... 24
+
+                    Benutzeroberfläche .................................................................................................................. 24
+
+                    Wie kann ich die Einstellungen in der Weboberfläche ändern und speichern? ...................... 25
+
+
+
+
+3 von 70                                                    SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                                                              +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+                                                                                       Stand: 12.06.2024 (technische Änderungen vorbehalten)
+

@@ -1,0 +1,38 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems iFlex PDU
+
+
+
+
+        Senden von SNMP-Traps mit IPv6
+
+Die PDU ermöglicht es dem Benutzer, zwei SNMP-Trap-Ziele festzulegen. Traps treten auf, wenn in der PDU ein
+Alarm ausgelöst wurde. Diese Ziele befinden sich unter "Interfaces (Schnittstellen) → SNMP" in der PDU-
+Weboberfläche. Die Felder "trap destination address" (Trap-Zieladresse) können auf IPv4-Adressen eingestellt
+werden, wenn IPv4 aktiviert ist, und auf IPv6-Adressen, wenn IPv6 aktiviert ist, oder auf beides, wenn Dual-Stack
+bei "IP Protocol select" (Auswahl IP-Protokoll) aktiviert ist.
+
+
+
+
+                                                               IPv6-Traps verwenden
+
+
+
+
+        Alarmanzeige beenden (automatische Alarmrücksetzung)
+
+Ab Firmware 2.40 ist es möglich, eine Zeitspanne auszuwählen, nach der ein Alarm gelöscht wird, nachdem die
+Ursache des Alarms behoben wurde. Es ist nicht mehr notwendig, die Meldung auf der PDU oder über eine
+Schnittstelle zu löschen, nachdem das Ereignis, das zu einem Alarm geführt hat, behoben wurde.
+
+Wichtig: Alarme werden immer durch Probleme verursacht, die so schnell wie möglich behoben werden müssen.
+Daher ist es wichtig, dass die Alarmmeldungen in einem Managementsystem aufgezeichnet/protokolliert werden.
+
+
+
+
+63 von 70                                SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                                           +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+                                                                    Stand: 12.06.2024 (technische Änderungen vorbehalten)
+

@@ -1,0 +1,59 @@
+ Benutzerhandbuch
+
+ CAN BUS: 2x 6P6C zum Anschluss von CAN Sensoren                                                                     
+ Relaisausgänge: Bistabile Relais 240V 10A                                            3                              
+ Alarmausgänge: 12V                                                                   2               2                2
+ Spannungsversorgung                                                             RMS842+          RMS 442         RMS842+
+ Spannungseingang                                                               90-230V AC         12V DC          12V DC
+ Sicherung: Feinsicherung am Anschluss                                              1A                               
+ Max. Anschlusswert                                                                10W              10W              6W
+ Max. Stromaufnahme an Relais bzw. Alarmkontakt                                     10A            250mA           250mA
+ Anschluss Pufferbatterie                                                                                           
+ Webserver / Protokolle                                                          RMS842+          RMS 442          RMS 222
+ Webserver: Zugang über Internetbrowser                                                                             
+ LAN: Ethernet 10/100 Mbit                                                                                          
+ Netzwerkprotokolle: DHCP, HTTP, HTTPS, SNMP, SSL, FTP, Syslog                                                      
+ Betriebssystem: Linux                                                             v.3.10           v.3.10         v.3.10
+ RAM:                                                                              64Mb             64Mb            64Mb
+ CPU:                                                                             300mHz           300mHz          300mHz
+ Benachrichtigung: FTP, Syslog, SMTP, SNMP, SMS (optional)                                                          
+ Pings: Integrierte Ping-Funktion                                                                                   
+ LEDs: ACT, CN1, CN2, ERR                                                             5                5               4
+ Uhr: Integrierte Uhr mit Zeit-Synchronisation                                                                      
+ Watchdog: Integrierter Watchdog-Timer                                                                              
+ Externer Speicher                                                               RMS842+          RMS 442          RMS 222
+ MiniSD card:                                                                                                        
+ Erweiterungen                                                                   RMS842+          RMS 442          RMS 222
+ Erweiterungsmöglichkeit                                                            CAN             CAN                CAN
+ Internes Modem                                                                    3G/4G            GSM                USB
+
+
+
+3. Montage
+Die Monitoring-Einheiten können in der Vorder- oder Rückseite eines 19“- Racks montiert werden und benötigen
+dafür eine HE. Das RMS 842+ ist im Standard Lieferumfang mit Montagewinkeln für 19“ ausgestattet. Die kleineren
+Einheiten RMS 442 und 222 sind optional mit 19“ - Montagewinkeln auszustatten wie z.B. in Kombination mit
+7808600 iQdata RMS mounting bracket auf S.12. Jedes RMS ist alternativ als Desktop-Gerät nutzbar durch die
+mitgelieferten selbstklebenden Gummifüße.
+
+Vor der Installation sind folgende Bedingungen zu beachten:
+
+
+  Schließen Sie das Gerät erst nach Überprüfung der Erdung des jeweiligen Stromkreises an.
+
+
+  Schließen Sie keine selbstgebauten Sensoren und Geräte mit unbekannten Funktionen an das Gerät an!
+
+
+  Installieren Sie das Geräte nur an Orten, an denen die spezifizierten Umgebungseigenschaften
+  eingehalten sind. Die Gerätetemperatur hängt auch von der Montageposition ab. Beachten Sie dazu die
+  Werte des integrierten Temperatursensors. Eine ausreichende Luftzirkulation ist für die optimale
+  Funktionalität zu gewährleisten.
+
+
+
+
+      Seite 14 von 86      SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                           Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                           Stand: 16.08.2019 (technische Änderungen vorbehalten)
+

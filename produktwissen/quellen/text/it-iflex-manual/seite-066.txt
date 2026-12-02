@@ -1,0 +1,52 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems iFlex PDU
+
+
+Die Intelligenz der PDUs von Schäfer IT-Systems und die DPM-Energiezähler ermöglichen die Fernauslesung und
+Fernverwaltung der Geräte über IP. Es ist beispielsweise möglich, über das Webinterface, MODBUS und SNMP
+auf den Datenbus zuzugreifen.
+
+Der Datenbus bietet eine breite Palette von Optionen. Er unterstützt kundenspezifische Konfigurationen, die vom
+Benutzer gewünscht werden.
+
+Datenbus und Stromverteilung sind in der PDU von Schäfer IT-Systems getrennt. Alle Vorgänge auf dem Datenbus
+beeinträchtigen NICHT die Stromverteilung an die angeschlossenen Geräte in den Racks.
+
+Vorteile des Datenbusses:
+
+    ●   Einfach herzustellen: Wählen Sie eine PDU aus und schließen Sie sie an ein lokales Netzwerk an,
+        verketten Sie die restlichen PDUs und schon haben Sie einen Datenbus.
+    ●   Fernaktualisierung der Firmware.
+
+
+Erläuterung der Abbildung:
+    ● Der PDU/DPM-Energiezähler, der mit dem LAN verbunden ist, muss sich im Zustand "BRIDGE" (Brücke)
+        befinden; dies ist das MASTER-Gerät.
+    ● Alle "verketteten" Geräte müssen sich im "HYBRID"-Modus befinden. Dies sind die BRIDGE-Geräte.
+
+
+
+        Vermeiden von Datenverlusten aufgrund von Kabelunterbrechungen
+        Ringredundanz
+
+Der Vorteil der Ringredundanz für jede PDU besteht darin, dass ein Kabelbruch die anderen PDUs im Bus nicht
+beeinträchtigt. Dies könnte im Gegensatz dazu in einer normalen seriellen Bustopologie mit Verkettung geschehen.
+
+Doch Schäfer IT-Systems hat den Bus mit Redundanz versehen. Eine einzelne Kabelunterbrechung hat keine
+Auswirkungen auf das Auslesen oder die Steuerung der PDUs. Es wird versucht, über die alternative Route auf
+dem Ring, Zugang zu erhalten. Ein Kabelbruch wird von unserer Firmware erkannt und es wird eine
+Fehlermeldung an die Datenbank übermittelt. Dieser Fehler wird durch das "Ring"-Symbol (offen oder
+geschlossen) auf der rechten Seite der "Device list" (Geräteliste) sichtbar. Der prinzipielle Nachteil einer seriellen
+Bustopologie wird daher im System von Schäfer IT-Systems ausgeglichen.
+
+
+
+            Siehe Teil I "Anschluss eines Datenbusses" auf der PDU
+
+
+
+
+66 von 70                                  SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                                             +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+                                                                      Stand: 12.06.2024 (technische Änderungen vorbehalten)
+

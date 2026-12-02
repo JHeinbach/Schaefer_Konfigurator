@@ -1,0 +1,51 @@
+ Benutzerhandbuch
+
+5.1.5. LED-Meldeleuchte
+CAN-Sensoren verfügen über LEDs, die die folgenden Zustände anzeigen:
+
+         Rotes Dauerlicht, grünes Flackern - keine Kommunikation mit dem Mastermodul
+         Rotes Dauerlicht, grün ist aus - es besteht eine Verbindung zur Master-Einheit, diese ist aber
+          nicht im System konfiguriert.
+         Rot ist aus, Grün leuchtet konstant – Funktion ist in Ordnung
+         Alle LEDs sind aus: keine Spannung oder Sensor ist defekt.
+
+5.2. Extension unit
+
+
+                                                                 Dieses Modul ermöglicht es, die Anzahl
+                                                                 der Analogen Sensoren pro RMS um acht
+                                                                 Ports zu erhöhen.
+
+                                                                 Das Modul wird an den einen freien CAN
+                                                                 Port des RMS oder eines CAN Sensors
+                                                                 angeschlossen und automatisch vom
+                                                                 RMS System erkannt.
+
+                                                                 Die maximale Entfernung am CAN Bus
+                                                                 darf 305 Meter nicht überschreiten.
+
+                                                                 Angeschlossene Sensoren können je
+                                                                 nach Sensortyp von 50 – 100m abgesetzt
+                                                                 werden.
+
+
+
+
+ Artikelnummer
+ 7808100                                     iQdata RMS extension unit
+
+
+
+ Abmessungen / Gewicht
+ Breite (B):                                 110,00 mm
+ Tiefe (T):                                  68,00 mm
+ Höhe (H)                                    40,00 mm
+ Gewicht:                                    0,5 kg
+
+
+
+
+        Seite 33 von 86   SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                          Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                          Stand: 16.08.2019 (technische Änderungen vorbehalten)
+

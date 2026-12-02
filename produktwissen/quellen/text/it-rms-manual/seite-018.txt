@@ -1,0 +1,40 @@
+  Benutzerhandbuch
+
+3.4.2. Kaskadierung von Analog Sensoren
+Door probe, vibration probe und smoke probe sind die einzigen analogen Sensoren, die eine nicht adressierbare
+Kettenverbindung ermöglichen. Alle Sensoren in Kaskadierung werden vom System als ein Sensor erfasst. Eine
+Kette kann aus bis zu 10 Sensoren bestehen.
+
+Ein Beispiel für eine solche Verbindung:
+
+
+
+
+4. Sensoren
+4.1. GSM-Modem
+                                             GSM Modem Einheit mit dazugehöriger Antenne zum
+                                             nachträglichen Einbau in iQdata RMS Systeme.
+                                             Diese optionale Erweiterung ermöglicht die Alarmierung und
+                                             Integration von logischen Verknüpfungen über SMS
+                                             Benachrichtigungen.
+
+
+
+
+ Artikelnummer
+ 7808640                                     iQdata RMS GSM Modem
+
+
+ Abmessungen / Gewicht
+ Breite (B):                                 60,00 mm
+ Tiefe (T):                                  50,00 mm
+ Höhe (H):                                   15,00 mm
+ Gewicht:                                    50 g
+
+
+
+
+      Seite 18 von 86     SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                          Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                          Stand: 16.08.2019 (technische Änderungen vorbehalten)
+

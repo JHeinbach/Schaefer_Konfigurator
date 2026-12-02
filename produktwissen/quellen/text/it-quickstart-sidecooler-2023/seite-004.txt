@@ -1,0 +1,36 @@
+Schnellstartanleitung
+iQdata Sidecooler CW
+CWCWuickstart guide RMS
+Anschlüsse Kaltwasser
+222
+
+
+
+
+                           Anschluss Kaltwasser: 1 ¼“-Außengewinde konisch dichtend
+                           Kondensatleitung:     ½“ Schlauch an Schlauchtülle
+
+
+
+Optionaler Wärmemengenzähler
+Wird die Option „Wärmemengenzähler“ bestellt, wird dieser lose mitgeliefert und ist bauseitig durch den
+Rohrleitungsinstallateur t zu montieren.
+
+
+
+
+Der Einbau ist wahlweise im Kaltwasservorlauf bzw. Kaltwasserrücklauf möglich. Dabei ist auf
+die auf dem Ventil angegebene Fließrichtung zu achten.
+
+
+
+Funktionsdaten:
+Rohranschlüsse:              Innengewinde nach ISO 7-1
+Einbauanlage:                Stehend bis liegend (bezogen auf die Spindel)
+Handverstellung:             Getriebeausrastung (mit Drucktaste, arretierbar)
+Messprinzip:                 Ultraschall Volumenstrommessung
+
+   4 von 7                         SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                    Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                      Stand: 03.05.2023 (technische Änderungen vorbehalten)
+

@@ -1,0 +1,58 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems iFlex PDU
+
+
+                                                                  Durch die Aktivierung von IPv6 wird der PDU-
+                                                                  Anzeige eine zusätzliche Seite namens "IPv6
+                                                                  LINK" hinzugefügt (siehe Abbildung). Der aktuelle
+                                                                  IP-Modus ist auch sichtbar, wenn der Benutzer
+                                                                  zur Anzeige "IP INTERFACES" (IP-Schnittstellen)
+                                                                  navigiert.
+
+
+
+
+          Einrichten der IPv6-Adressfilterung
+
+Die Einstellungen für die IPv6-Adressfilterung finden Sie auf der Registerkarte < Interfaces > (Schnittstellen) Block
+< Access control > (Zugriffskontrolle) in der Weboberfläche. Auf der unten abgebildeten Weboberfläche können die
+Benutzer drei IP-Bereiche angeben, die Zugriff gewähren. Alles, was außerhalb dieser IP-Bereiche liegt, wird
+gesperrt. Wenn der Benutzer nur einen einzigen Bereich konfigurieren möchte, müssen alle drei Felder mit diesem
+Bereich ausgefüllt werden.
+
+              Alle Felder in "allowed IPv6 range" (erlaubter IPv6-Bereich) müssen ausgefüllt werden, damit der/die
+              Filter wirksam werden!
+
+
+
+
+Wenn Sie eine beliebige Adresse mit dem Präfix "0" einstellen, kann jede Adresse auf die Weboberfläche der PDU
+sowie SNMP, Modbus usw. zugreifen.
+
+Wenn Sie die Adresse auf "::" (alle Nullen) und das Präfix auf eine Zahl zwischen 0 und 128 setzen, wird der
+zulässige IP-Bereich auf das Netzwerk beschränkt, mit dem die PDU verbunden ist. Die Filterung wird dann
+deaktiviert.
+
+
+
+IPv6-Beispiel
+
+Wenn Sie den Filter A76F::D222:12FF:FEB0:F48/64 einstellen, wird jede Adresse zugelassen, die mit
+A76F:0000:0000:0000: (A76F::) beginnt, andere Adressen wie A76A::32D4:731B:F17B:6 werden jedoch blockiert.
+Eine ausführlichere Erläuterung finden Sie auf der Wikipedia-Seite über IPv6-Subnetting4. Bitte beachten Sie, dass
+die Filterung eine vollständige und gültige IP-Adresse erfordert, um ordnungsgemäß zu funktionieren.
+
+                                                                  IPv6-Filterbereiche
+
+
+
+
+4
+    https://en.wikipedia.org/wiki/IPv6_subnetting_reference
+
+
+
+60 von 70                                  SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                                             +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+                                                                      Stand: 12.06.2024 (technische Änderungen vorbehalten)
+

@@ -1,0 +1,52 @@
+  Benutzerhandbuch
+
+
+     Wir empfehlen, eine informativere Form der Nachricht zu verwenden, standardmäßig ist sie in der
+     folgenden Form geschrieben:
+
+
+
+
+Die Makros %5, %6, %7 sind in der Lage, durch die Elementbezeichnung {id} zu parametrieren, d.h. für diese
+Makros kann das Element festgelegt werden, für das ausgewertet werden soll.
+
+Beispiel für die Auswertung von Makros:
+
+
+
+
+Wenn ein Element mit der angegebenen Bezeichnung nicht im Text der Nachricht gefunden wird, wird eingefügt -'id
+= xxxx not found'.
+
+Wenn der Parameter {id} nicht angegeben ist, wird im Text der Nachricht ein berechneter Wert für das Element
+eingefügt, das durch das logische Schema ausgelöst wird.
+
+Seit der Version 2.4.4 ist das Makro %8 verfügbar. Das Makro% 8 wird verwendet, um die Kennung des Sensors
+zu bestimmen, wenn das Logikschema ausgelöst wird.
+
+Im Textkörper der Nachricht wird der Identifikator in einfachen Anführungszeichen angezeigt (Beispiel:'302014').
+
+Das Makro %8 kann verwendet werden, um die Kennung des Sensors zu bestimmen, wenn das Logikschema
+durch eine Änderung des Zustands der Gruppe ausgelöst wird.
+
+Angenommen, es gibt ein logisches Schema, das die Gruppenzustandsänderung mit dem Senden der
+Benachrichtigung verknüpft.
+
+Zu Beginn befinden sich alle Elemente in der Gruppe in einem normalen Zustand. Die Gruppe befindet sich auch
+im Normalzustand. Die Logik ist inaktiv.
+
+Als nächstes wird einer der Sensoren in der Gruppe ausgelöst. Dementsprechend geht die Gruppe auch in den
+Alarmzustand über. Die Logikschaltung wird aktiviert gemäß dem Betriebszustand der Gruppe. Gemäß der Vorlage
+wird der Text gebildet und die Benachrichtigung versendet.
+
+In diesem Fall wird beim Erstellen der Benachrichtigungstextmakros %5, %6 durch den Namen und den Status der
+Gruppe ersetzt. Das Makro %8 wird ersetzt durch den Wert der Kennung des ausgelösten Sensors innerhalb der
+ausgelösten Gruppe.
+
+
+
+
+      Seite 77 von 86     SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                          Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                          Stand: 16.08.2019 (technische Änderungen vorbehalten)
+

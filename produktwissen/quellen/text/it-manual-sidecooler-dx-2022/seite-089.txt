@@ -1,0 +1,21 @@
+Bedienungsanleitung
+iQdata Sidecooler DX
+ 86   Soll Grenztemp. Tuer Notoe. Srv Erw. 1 li                    Holding Register 427 (SINT16 F:10.0 O:0.0)                    ←            Analog Output 427
+ 87   Soll Grenztemp. Tuer Notoe. Srv Erw. 2 li                    Holding Register 428 (SINT16 F:10.0 O:0.0)                    ←            Analog Output 428
+ 88   Soll Grenztemp. Tuer Notoe. Srv Erw. 1 re                    Holding Register 429 (SINT16 F:10.0 O:0.0)                    ←            Analog Output 429
+ 89   Soll Grenztemp. Tuer Notoe. Srv Erw. 2 re                    Holding Register 430 (SINT16 F:10.0 O:0.0)                    ←            Analog Output 430
+ 90   Rauchmelder                                                  Coil 0 (BIT)                                                  →            Binary Input 20
+ 91   Tuerkontakt Sidecooler vorne                                 Coil 1 (BIT)                                                  →            Binary Input 1
+ 92   Tuerkontakt Sidecooler hinten                                Coil 2 (BIT)                                                  →            Binary Input 2
+ 93   Tuerkontakt Srv. 1 links                                     Coil 8 (BIT)                                                  →            Binary Input 8
+ 94   Tuerkontakt Srv. 2 links                                     Coil 9 (BIT)                                                  →            Binary Input 9
+ 95   Tuerkontakt Srv. 1 rechts                                    Coil 10 (BIT)                                                 →            Binary Input 10
+ 96   Tuerkontakt Srv. 2 rechts                                    Coil 11 (BIT)                                                 →            Binary Input 11
+
+
+
+
+  89 von 100                                                     SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                                                  Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                                                    Stand: 12.07.2022 (technische Änderungen vorbehalten)
+

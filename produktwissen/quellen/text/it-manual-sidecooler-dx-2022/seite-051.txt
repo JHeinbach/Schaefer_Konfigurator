@@ -1,0 +1,34 @@
+Bedienungsanleitung
+iQdata Sidecooler DX
+
+                         Master - Sidecooler
+
+
+
+
+ Der als Master deklarierte Sidecooler fragt bei jedem im Netz bekannten, als Slave eingestellten
+ Sidecooler den aktuellen Wert des Luft-Strömungssensors oder Leistungsstufe ab und gibt die
+ entsprechende Stellgröße je nach Einstellung an alle Slaves zurück.
+
+ Der Master gibt anhand der ermittelten Werte eine Ventilator Drehzahl oder Leistungsstufe vor, mit
+ denen alle Sidecooler laufen.
+
+                         Slave - Sidecooler
+
+
+
+
+ Kann ein Slave den Master nicht mehr erreichen, so regelt der Slave nach seinen internen
+ Regelparametern, bis der Master wieder erreichbar ist.
+
+ Vorteile einer Verbundregelung ist, dass alle Sidecooler im System eine gleichmäßige Kühlleistung und
+ ein konstantes Gesamtluftvolumen erzeugen und aufgrund der geringen Ventilatordrehzahl sehr
+ energieeffizient betrieben werden können.
+
+
+
+
+    51 von 100                                                       SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                                                      Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-
+                                                                        Stand: 12.07.2022 (technische Änderungen vorbehalten)
+

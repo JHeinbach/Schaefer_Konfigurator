@@ -1,0 +1,33 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems iFlex PDU
+
+
+
+
+    (1)
+          PDUs ohne Ethernet-Anschluss werden als klassische PDUs bezeichnet. Firmware für klassische PDUs
+          steht im FW1xxx - Bereich
+    (2)
+          Diese Option heißt "Local alert reset" (lokalen Alarm zurücksetzen) und muss über die Schnittstellen
+          aktiviert werden.
+    (3)
+          USB-Anschluss nur am g3 (Generation 3), für Firmware-Up- und Downgrade (ab FW2.52 und neuer) zu
+          verwenden.
+
+
+          Wie können die Einstellungen lokal über das PDU-Display geändert werden?
+
+Eine lokale Änderung der Einstellungen über die PDU selbst ist nicht möglich! Sie müssen eine der Schnittstellen
+verwenden.
+
+
+            Siehe den Administrator-Teil dieses Handbuchs. Dort wird erläutert, wie Sie die Einstellungen ändern
+            können.
+
+
+
+
+16 von 70                                SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                                           +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+                                                                    Stand: 12.06.2024 (technische Änderungen vorbehalten)
+

@@ -1,0 +1,48 @@
+1.3 iQdata Power
+
+
+
+
+Typ MIL                                  Monitoring Inlet Light
+
+
+               Erfassen aller Messwerte wie Strom, Spannung,                               Erfassen zusätzlicher Messwerte zu Temperatur und/
+               Frequenz, Wirkleistung, Wirkarbeit, Scheinleistung,                         oder Luftfeuchte in einem Rack durch bis zu 2 optional
+               Powerfaktor pro Eingangsphase                                               anschließbare Sensoren pro PDU
+
+
+               Schnelle Anbindung über die integrierte 10/100 MBit
+               Ethernet-Schnittstelle
+
+
+
+
+Die Monitoring Inlet Light gibt es in 1-phasigen und 3-phasigen Ausführun-         Vorteile:
+gen mit einem Leistungsbereich von 3,6-22 kW. Eine farbige Phasenzuord-            Integrierte Messung je Phase & Summe von:
+nung der Schutzkontaktsteckdosen und der IEC60320 Steckdoseneinsätze               n Strom
+erleichtert das Handling der insgesamt sehr kompakten PDU im 1HE Profil            n Leistung (Wirk-, Schein-, Blindleistung)
+(44 mm x 47 mm).                                                                   n Energie (Wirk-, Schein-, Blindenergie)
+Insgesamt überzeugt die Monitoring Inlet Light mit einer einfachen Hand-           n Zusätzlich rücksetzbarer Zähler fur Leistung und Energie
+habung. Eine integrierte Strom-, Leistungs- und Energiemessung bietet              n Spannung, Frequenz, Leistungsfaktor, Neutralleiterstrom
+einen klaren Überblick über die Kapazitätsauslastung Ihrer Stromversorgung         n Ethernet-Anschluss und integrierter Webserver
+der IT-Racks. Ein integrierter Temperatursensor sorgt für eine Selbstüber-         n Integrierter Temperatursensor
+wachung; durch zwei externe Sensoren kann die Temperatur und Luft-                 n 2 weitere Sensoren (Temperatur / Temperatur & Luftfeuchtigkeit) 		
+feuchtigkeit zusätzlich in den IT Racks über die Monitoring Inlet Light PDU            anschließbar
+mit überwacht werden.                                                              n Hochauflösendes TFT-Display, Anzeige drehbar
+Die Bedienung ist lokal am TFT-Display sowie über Webbrowser mittels               n Messgenauigkeit +/- 1 %
+Ethernet-Port möglich. Zur Kommunikation können die Protokolle HTTP,               n Eigenverbrauch < 1 Watt
+SNMP, SNMP Trap, Ethernet 10/100 MBit/s, DHCP und NTP genutzt                      n Optional auch mit Powerline Communication möglich
+werden.
+
+
+Master PDU                                  Eingang           Eingangs-Stecker     Länge (mm)       LS          C13          C19          SKS       Bestell-Nr.
+iQdata Power MIL1-16/24-3-0                230 V / 16 A    IEC 60309 16A 1P+N+PE   1033 mm                      24            3                     7804660
+iQdata Power MIL1-32/24-4-0                230 V / 32 A    IEC 60309 32A 1P+N+PE   1331 mm          2           24            4                     7804670
+iQdata Power MIL3-16/36-6-0                400 V / 16 A    IEC 60309 16A 3P+N+PE   1758 mm                      36            6                     7804680
+iQdata Power MIL1-32/24-6-6                400 V / 32 A    IEC 60309 32A 3P+N+PE   1883 mm          6           24            6             6       7804690
+
+
+
+
+                                                                                                                                                                  113
+

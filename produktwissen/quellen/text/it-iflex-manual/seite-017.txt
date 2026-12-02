@@ -1,0 +1,65 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems iFlex PDU
+
+
+        Wie kann man ein blinkendes Display ausschalten? Zurücksetzen des lokalen
+        Alarms
+
+Seit FW2.50 werden Alarme sowohl auf dem Display als auch auf der Weboberfläche dargestellt. Beispiel: Der
+angezeigte Text zeigt direkt an, welcher Alarm aufgetreten ist.
+
+Warum gibt es Alarmmeldungen?
+
+Alarme sind Signalflaggen nach dem Auftreten eines Ereignisses. Wenn beispielsweise die gemessene
+Temperatur und die Umgebungsbedingungen einen konfigurierten Wert oder
+Schwellenwert überschreiten, gibt die PDU eine Alarmmeldung aus. Dies
+umfasst:
+
+    ●  SNMP-Trap (optional).
+    ●  Der Bildschirm der PDU beginnt zu blinken.
+    ●  Auf dem Bildschirm der PDU wird die Seite "Alert" (Alarm) angezeigt, die
+       Informationen über den Vorfall enthält.
+Nachdem die Temperatur wieder gesunken ist, wird das Ereignis gelöscht, der Alarm bleibt jedoch bestehen. Die
+Anzeige blinkt, bis Sie einen "Alarm-Reset" (= löschen) durchführen.
+
+Die LCD-Anzeige blinkt nur, wenn ein Alarm aktiv ist.
+
+
+                ●   Drücken Sie eine beliebige Taste, um das Blinken kurzzeitig zu unterbrechen: Das Blinken
+ Maßna              wird unterbrochen, damit Sie die Anzeige lesen können.
+ hmen:          ●   Das Zurücksetzen des Alarms kann durch gleichzeitiges Drücken beider Scroll-Tasten
+                    erfolgen. Nach dem Zurücksetzen hört die Anzeige auf zu blinken. Hinweis: Diese Möglichkeit
+                    muss auf Ihrem Gerät aktiviert sein (siehe Admin-Teil dieser Anleitung).
+
+            Sie können die Alarmmeldung zurücksetzen, aber damit beseitigen Sie nicht die Ursache der
+            Alarmmeldung!
+
+            Wenn der Alarmzustand immer noch besteht, wird der Alarm erneut angezeigt.
+
+
+
+
+        Wie prüft man den Lastausgleich, die Temperatur/Luftfeuchtigkeit oder den Status
+        des NO/NC-Kontakts?
+
+                                  Die Abbildung zeigt drei Phasen (L1, 2 und 3). Die tatsächlichen Werte werden
+                                  in Ampere angegeben, aber auch grafisch dargestellt. Je höher die Belastung
+                                  ist, desto mehr ist der Balken gefüllt. Der grafische Balken bezieht sich auf die
+                                  maximale Nennleistung der PDU (in der Abbildung sind es 32 A). In diesem Bild
+                                  gibt es eine Zwei-Ampere-Last, nur auf L3 gibt es 2,1 A Last.
+
+
+
+                                    DS = Zustand des NO/NC-Kontakts [ O = offen, C = geschlossen ]
+                                    Te = Temperatur [Grad C] *
+                                    RH = relative Luftfeuchtigkeit [%] *
+
+                                    *nur sichtbar, wenn der entsprechende Sensor angeschlossen ist.
+
+
+
+
+17 von 70                                SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                                           +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+                                                                    Stand: 12.06.2024 (technische Änderungen vorbehalten)
+

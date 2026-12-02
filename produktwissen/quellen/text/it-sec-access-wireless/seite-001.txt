@@ -1,0 +1,54 @@
+PRODUKTDATENBLATT
+
+iQdata Access Unit Wireless EU
+
+
+
+
+                                                  Abbildung ähnlich
+
+Unit zum Öffnen von Funkgriffen der Baureihe iQdata e-lock Wireless 13,56 MHz in Verbindung mit der iQdata
+Control Unit (7809130).
+Pro Modul können bis zu 1200 Funkgriffe verwaltet werden. An der rückseitigen RS485 Schnittstelle lassen sich
+bis zu 15 weitere Module gleichen Typs anschließen. Dadurch erhöht sich die maximale Anzahl der Griffe nicht,
+aber die Reichweite der Funksignale wird verbessert
+
+
+ Artikelnummer
+ 7809120                                     iQdata Access Unit Wireless EU
+
+
+ Abmessungen / Farbe
+ Breite (B):                                 135,00 mm
+ Tiefe (T):                                  126,00 mm
+ Höhe (H)                                    33,00 mm
+ Farbe                                       lichtgrau
+
+
+ Anschlüsse / Umgebungsbedingungen
+                                                     Spannungsversorgung:          10…26 V DC, 200mA
+                                                     CAN-In / CAN-Out:             CAN-Bus Anschlüsse
+
+
+
+
+                                                     USB-Anschluss:                Werksservice
+                                                     ID switch:                    Moduladresse („0“ für Master
+                                                                                   Unit, „1“, „2“,…Slave Units
+                                                     Antenne:                      Funkkommunikation
+                                                     RS485-Anschlüsse:             Verbindung zwischen Units
+                                                     Betriebstemperatur:           +5 … +45 °C
+
+
+ Statusindikatoren
+
+ LED Anzeige:                                CAN: normal AN, blinkt wenn aktiv
+                                             STC: normal AUS, blinkt wenn Modulstatus sich ändert.
+
+
+
+
+                              SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+               Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                 Stand: 03.12.2018 (technische Änderungen vorbehalten)
+

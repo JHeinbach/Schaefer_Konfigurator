@@ -1,0 +1,51 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems iFlex PDU
+
+
+                                                                      Zeigt den Namen, die Last und die
+Load (Last)                                                           Alarmschwelle für jeden Eingang an.
+
+
+
+
+                                                                           Die Art und Weise, wie die
+                                                                      Lasten visualisiert werden, hängt von
+                                                                      den in der Konfiguration der PDU
+                                                                      festgelegten Schwellenwerten ab.
+                                                                      Siehe Registerkarte < Input >
+                                                                      (Eingang), wenn Sie den Namen
+                                                                      eines Eingangs ändern möchten.
+
+              Standardmäßig ist das Namensfeld auf 8 Zeichen begrenzt. Wenn die Option "erweiterter
+              Name" aktiviert ist, kann das Namensfeld 18 Zeichen enthalten.
+
+                  ➢ Siehe auch Abschnitt: Registerkarte System > Settings (Einstellungen)
+
+
+              In einem grafischen Balken wird die aktuelle Belastung visualisiert.
+
+              Solange die Last unter der "Alarmschwelle" liegt, ist der Balken grün.
+
+
+
+              Die Alarmschwelle wird als gelbe, vertikale Linie dargestellt.
+
+                  ➢ Siehe auch Abschnitt: Registerkarte System > Settings (Einstellungen)
+
+
+              Überschreitet die Last jedoch die maximale Warnschwelle, wird der Balken rot. Das
+              Überschreiten der Alarmschwelle führt zu zwei Ereignissen:
+
+                 1) Es tritt ein Alarm im Block "System Status" auf.
+                         ➢ Siehe auch Abschnitt: Weboberfläche > Registerkarte Dashboard >
+                              Systemstatus
+                 2) Gleichzeitig blinkt das Display der PDU.
+                         ➢ Siehe auch Abschnitt: Bedienung der PDU > Alarme: blinkende Anzeige
+
+
+
+
+30 von 70                          SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                                     +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+                                                              Stand: 12.06.2024 (technische Änderungen vorbehalten)
+

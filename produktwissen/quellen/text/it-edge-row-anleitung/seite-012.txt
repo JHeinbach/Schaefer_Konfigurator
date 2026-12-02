@@ -1,0 +1,53 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems Edge Rack / Row
+        Sicherheits- und Schutzeinrichtungen
+In das Produkt sind Sicherheits- und Schutzeinrichtungen integriert, die Gefährdungen beim Betrieb mit
+eingesetzten Netzwerkkomponenten und dem Umgang mit dem Produkt verringern. Die Sicherheits-
+und Schutzeinrichtungen dürfen in keinem Fall überbrückt, außer Betrieb gesetzt oder umgangen
+werden.
+
+        Brandbekämpfung
+Die integrierte Brandbekämpfungseinheit verfügt über einen Ansaugrauchmelder in Kombination mit
+Löschmittelbehältern. Bei Überschreiten einer in der Brandbekämpfungseinheit einstellbaren
+Lichttrübungsschwelle kann eine Löschung eingeleitet werden.
+
+Für weitere Informationen siehe Dokumentation Brandmeldeanlage
+
+        Türverriegelung
+Die Zugriffskontrolle auf die intern verbauten Komponenten erfolgt mittels eines in der Tür installierten
+elektronischen Schwenkgriffs. Der Schwenkgriff verfügt über eine Ver- und Entriegelungsfunktion, die
+über RFID-Tokens mit der erforderlichen Berechtigung gesteuert werden kann.
+
+Für weitere Informationen siehe Dokumentationen Türschließung
+
+        Sorgfaltspflichten des Betreibers
+Für einen sicheren und bestimmungemäßen Betrieb des Produkts muss der Betreiber den
+nachfolgenden Pflichten nachkommen:
+    • Der Betreiber muss die geltenden Arbeitsschutzbestimmungen kennen und umsetzen.
+    •   Der Betreiber muss dafür sorgen, dass nur Personal eingesetzt wird, das über die für die
+        jeweilige Aufgabe benötigte Ausbildung und Berechtigung verfügt und in die speziellen
+        Gegebenheiten am Standort des Produkts eingewiesen ist.
+    •   Der Betreiber muss sicherstellen, dass die Dokumentation stets in leserlichem Zustand und
+        vollständig in unmittelbarer Nähe zum Produkt zur Verfügung steht.
+    •   Der Betreiber muss sicherstellen, dass alle Sicherheitseinrichtungen regelmäßig auf
+        Funktionsfähigkeit und Vollständigkeit überprüft werden.
+    •   Der Betreiber muss die regelmäßige Wartung, Instandhaltung und Reinigung des Produkts
+        durch den Hersteller oder durch vom Hersteller autorisiertes Fachpersonal durchführen lassen.
+
+        Sorgfaltspflichten des Bedieners
+Für einen sicheren und bestimmungemäßen Betrieb des Produkts muss das bedienende Personal den
+nachfolgenden Pflichten nachkommen:
+
+    •   Die Bedienungsanleitung vollständig lesen und befolgen.
+    •   Alle Sicherheitsanweisungen und geltende Vorschriften sorgfältig lesen und beachten.
+    •   Die grundlegenden Vorschriften über Arbeitssicherheit und Unfallverhütung beachten.
+    •   Alle Sicherheitsvorschriften der mitgeltenden Dokumente lesen und beachten.
+    •   Das Verhalten im Notfall muss bekannt sein.
+
+
+
+
+                             SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                               +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+12 von 38                                               Stand: 21.12.2023 (technische Änderungen vorbehalten)
+

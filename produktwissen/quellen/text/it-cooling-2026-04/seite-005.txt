@@ -1,0 +1,57 @@
+SCHÄFER IT-Systems
+
+
+Der Blick aufs Ganze
+
+
+                       Cooling
+                       n Lüfter
+                       n WallCooler
+                       n Slot-InCooler
+                       n Einhausung
+                       n SideCooler
+                       n BackCooler/IVU
+                       n Kaltwassersätze
+                       n Freikühler
+                       n In-RackCooler
+
+
+                       Rack
+                       n Netzwerk- und Serverracks
+                       n Colocationracks
+                       n Kabelmanagement
+                       n Zubehör
+
+
+                       Power
+                       n Basic PDUs
+                       n Smart PDUs
+                       n Customized PDUs
+                       n USV-Anlagen
+
+
+                       Monitoring
+                       n Rack Monitoring Systeme
+                       n Room Monitoring Systeme
+                       n DCIM
+
+
+                       Security
+                       n Brandfrüherkennung
+                       n Racklöschsysteme
+                       n Türschließsysteme
+
+
+                       Service
+                       n Planungsunterstützungen
+                       n Energieeffizienzanalysen
+                       n Wartung/Ersatzteile
+                       n Inbetriebnahmen/Werkabnahmen
+                       n Montagen
+                       n Reinigung
+
+
+
+
+                                                        5
+

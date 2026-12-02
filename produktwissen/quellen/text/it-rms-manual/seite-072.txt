@@ -1,0 +1,34 @@
+    Benutzerhandbuch
+
+
+
+
+Versand von SMS über ein anderes iQdata RMS, das mit einem GSM-Modem (SMS Gate) ausgestattet ist
+
+Wenn mehrere RMS im selben Netzwerk verwendet werden und mindestens eines davon über ein GSM-Modem
+verfügt, können Sie SMS von anderen Gerät aus versenden, die nicht mit einem Modem ausgestattet sind.
+
+Um eine Benachrichtigung über SMS Gate zu erstellen, müssen Sie die folgenden Parameter angeben:
+
+
+
+Verfügbare Einstellungen
+1    Name                          Der Name des Elements im System
+                                   Telefonnummer des Empfängers (+421908315000), bis zu 10 Nummern.
+                                   Für mehrere Telefonnummern verwenden Sie "Leerzeichen", ";" oder ",".
+2    Telefonnummer:
+                                   Beispiel 1: +421908315000 +421908315001 +421908315002
+                                   Beispiel 2: +421908315000,+421908315001,+421908315002
+                                   Beispiel 3: +421908315000;+421908315001;+421908315002
+3    Inhalt der Nachricht          Text der Nachricht
+4    Login                         Benutzeranmeldung am Gerät mit GSM-Modem
+5    Passwort                      Passwort für die Benutzeranmeldung am Gerät mit GSM-Modem
+6    IP Adresse                    IP-Adresse des Gerätes mit GSM-Modem
+
+
+
+
+      Seite 72 von 86       SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                            Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                            Stand: 16.08.2019 (technische Änderungen vorbehalten)
+

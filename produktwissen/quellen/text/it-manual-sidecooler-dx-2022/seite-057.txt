@@ -1,0 +1,39 @@
+Bedienungsanleitung
+iQdata Sidecooler DX
+ Benutzer Anmeldung
+ Damit im Betrieb Einstellungen vorgenommen werden können wie z.B. Alarmierungsgrenzwerte,
+ Sollwerte oder LAN-Einstellungen, müssen Sie sich im System anmelden.
+
+
+               ➔ Rufen Sie im Hauptmenü die Anmeldung über               auf
+
+               ➔ Geben Sie im folgenden Fenster den Benutzernamen und Kennwort ein.
+
+               ➔ Bestätigen Sie die Eingabe durch Druck auf „Login“
+
+
+
+
+ Damit nicht alle Benutzer kompletten Zugriff auf das System haben gibt es insgesamt drei
+ Hierarchieebenen. Ab Werk sind die nachfolgenden User eingerichtet. Diese können aber bei Bedarf
+ geändert werden.
+
+
+
+  Index     User Level     User            Passwort           Berechtigung
+
+  0         kein           ---             ----               Übersicht sehen
+
+  1         user           user            2016               Sehen / Soll und Grenzwerte verändern
+
+                                                              Sehen / Soll, Grenzwerte und
+  2         admin          superuser       2017
+                                                              Systemparameter ändern
+
+
+
+
+      57 von 100                                                     SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                                                      Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-
+                                                                        Stand: 12.07.2022 (technische Änderungen vorbehalten)
+

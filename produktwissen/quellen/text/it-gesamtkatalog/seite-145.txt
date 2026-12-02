@@ -1,0 +1,53 @@
+1.5 iQdata Security
+
+
+SCHÄFER IT-Sicherheitskonzept –
+Schutz für Ihr Rechenzentrum
+
+Intelligente Zutrittskontrolle mit System                       Normen, Vorschriften und Gesetze
+Das intelligente elektronische Türschließsystem iQdata e-lock   ■ ANSI/TIA/EIA-942
+von SCHÄFER IT-Systems gewährleistet durch personifizierte         Die Norm enthält Informationen zum Schutz der Einrich-
+Zutrittskontrolle bis auf Schrankebene eine eindeutige Proto-      tungen im Rechenzentrum durch physikalische Siche-
+kollierung sowie Rückverfolgung und erhöht damit die Be-           rung. Sie weist auf die Bedeutung einer Zutrittskon-
+triebssicherheit der gesamten Anlage. Es setzt sich aus einer      trolle zu Einrichtungen im RZ und auf die personen-
+datenbankbasierten Steuersoftware, leistungsfähigen Mo-            bezogene Überwachung der Zutritte selbst hin
+dulen und elektromechanischen Griffen zusammen.                    (WER, WANN, WO).
+Der modulare Aufbau und die standardisierte Anschluss-          ■ EN 50600-2-5
+technik ermöglichen eine einfache Installation und schnelle        Spezifiziert Anforderungen und Empfehlungen für RZ 		
+Inbetriebnahme. Drahtlose Funkgriffe reduzieren den Mon-           Einrichtungen und die darin einzusetzenden Sicherheits-
+tageaufwand. Die Funktionalität des Systems lässt sich durch       systeme bezüglich unbefugtem Zutritt hinsichtlich
+Hinzufügen weiterer Module jederzeit erweitern und er-             konstruktiver, organisatorischer und technologischer 		
+gänzen.                                                            Lösungen.
+                                                                ■ ISO/IEC 27002
+Zutritt zuverlässig kontrollieren                                  - Nur autorisierte Personen erhalten Zutritt
+Mit der Software von iQdata e-lock haben Sie alle Griffe im        - Alle Besucher sollen begleitet werden, sofern ihr 		
+Blick. Die Ansichten von Zutrittskontrolle oder Betriebs-       		 Besuch nicht vorher genehmigt wurde
+zuständen sind nach Ihren Anforderungen konfigurierbar.            - Zutritt soll nur für spezifische, autorisierte Zwecke 		
+Alle Zugriffe auf Serverschränke werden erfasst und vollstän-   		 erlaubt werden
+dig dokumentiert. Alle Betriebszustände werden dargestellt         - Zutrittskontrollen wie beispielsweise Magnetkarten
+und Störungen direkt an den Bediener gemeldet.                  		 plus PIN-Code sollen eingesetzt werden
+Die offene Datenbankstruktur mit SNMP- sowie SQL- Schnitt-         - Zeitraum und Datum des Zutritts sollen festgehalten
+stelle ermöglicht eine einfache Integration in übergeordnete    		werden
+Systeme.                                                        ■ DSGVO (Datenschutzgrundverordnung, ab Mai 2018) 		
+                                                                   Verwehrung des Zugangs zu Anlagen, mit denen die
+                                                                   Verarbeitung durchgeführt wird, für Unbefugte.
+
+
+                                                                Der Betreiber eines Rechenzentrums muss in der Lage sein,
+                                                                alle Vorgänge gegenüber Kunden und den Auditoren nach-
+                                                                vollziehbar belegen zu können.
+
+
+
+
+  Ihre Vorteile
+  n Optimaler Zutrittsschutz für hochsensible Daten
+  n Webbasiertes System ermöglicht Zugriffsberechtigung und -kontrolle von nahezu überall
+  n Höchste Energieeffizienz durch automatischen Tiefschlafmodus
+  n Erhöhung der Betriebssicherheit der gesamten Anlage
+  n Erhebliche Reduzierung des Montageaufwands durch drahtlose Funkgriffe
+  n Einfache Installation und schnelle Inbetriebnahme durch modularen Aufbau und
+     standardisierte Anschlusstechnik
+
+                                                                                                                                145
+

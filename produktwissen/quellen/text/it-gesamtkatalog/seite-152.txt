@@ -1,0 +1,64 @@
+       Das intelligente Rechenzentrum
+
+
+
+
+iQdata Access Unit HID
+                                    Leistungsmerkmale                                               Artikelname                   Bestell-Nr.
+                                    n Direkter Anschluss von 2 Schwenkgriffen iQdata e-lock
+                                    n Ansteuerung der zentralen LED im Griff über                   iQdata Access Unit HID        7809100
+
+                                        Klemmenblock auf der Rückseite                              Spannungsanschluss
+                                                                                                                                  7809350
+                                                                                                    iQdata Steckernetzteil 12 V
+                                    n Max. 32 Access Units pro Control Unit
+                                    n Verwaltung von bis zu 64 Griffen unter einer IP-Adresse
+ Vorderseite                        n Spannungsversorgung mit einem Steckernetzteil für
+                                        bis zu 3 Access oder Control Units über CAN-Bus
+
+
+                                    Energieversorgung: 12 bis 24 VDC, 200 mA + Ausgänge
+                                    Griffausgänge: 2 (RJ45), max 12 V / 1 A,
+                                    oder max 24 V / 0,5 A pro Ausgang
+                                    Relaisausgänge: 2 (max. 10 VDC, 1mA)
+                                    CAN-Bus Anschlüsse: 2
+ Rückseite                          Betriebstemperatur: + 5 bis + 45 °C
+                                    Maße: 33 x 135 x 107 mm (H x B x T)
+                                    Farbe: Lichtgrau
+                                    Lieferumfang: Montagewinkel
+
+
+
+
+iQdata Access Wireless EU
+                                    Leistungsmerkmale                                               Artikelname                   Bestell-Nr.
+                                    n In Verbindung mit einer Control Unit Wireless können
+                                        mit einer Access Unit Wireless bis zu 1.200 iQdata e-lock   iQdata Access Wireless EU      7809120
+
+                                        Wireless Griffe unter einer IP-Adresse verwaltet            Spannungsanschluss
+                                                                                                                                  7809350
+                                                                                                    iQdata Steckernetzteil 12 V
+                                        werden
+                                    n Zur Verbesserung der Reichweite des Funksignals
+ Vorderseite                            können an der Access Unit Wireless max. 15 weitere
+                                        Access Units Wireless angeschlossen werden
+                                    n Funkfrequenz 868 MHz (Europa) oder 922 MHz
+                                        (USA, Singapur)
+                                    n Spannungsversorgung mit einem Steckernetzteil für
+                                        bis zu 3 Access oder Control Units über CAN-Bus
+
+
+                                    Energieversorgung: 12 bis 24 VDC, 200 mA
+ Rückseite                          RS 485 Anschlüsse: 2 zum Anschluss weiterer Access Units
+                                    Wireless
+                                    CAN-Bus Anschlüsse: 2
+                                    Betriebstemperatur: + 5 bis + 45 °C
+                                    Maße: 33 x 135 x 126 mm (H x B x T)
+                                    Farbe: Lichtgrau
+                                    Lieferumfang: Montagewinkel
+
+
+
+
+152
+

@@ -1,0 +1,26 @@
+Bedienungsanleitung
+iQdata Sidecooler DX
+ SNMP V3 einrichten
+ Um SNMP V3 zu aktivieren, wechseln Sie per Druck auf die Pfeile in das Fenster.
+
+ Aktivieren Sie das Protokoll. Bei SNMPv3 können Sie zudem die gewünschten Parameter zur
+ Verschlüsselung und Authentifizierung angeben.
+
+
+
+
+ SNMP Trap V2/3 einrichten
+ Um SNMP Trap V2/3 zu aktivieren wechseln Sie per Druck auf die Pfeile in das Fenster.
+
+ Aktivieren Sie das gewünschte Protokoll und geben Sie die IP des Trap Receivers an.
+
+ Bei SNMP Trap V2/3 können Sie zudem die gewünschten Parameter zur Verschlüsselung und
+ Authentifizierung angeben, wenn V3 ausgewählt ist.
+
+
+
+
+    68 von 100                                                     SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                                                    Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-
+                                                                      Stand: 12.07.2022 (technische Änderungen vorbehalten)
+

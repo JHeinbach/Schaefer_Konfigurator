@@ -1,0 +1,45 @@
+ Benutzerhandbuch
+
+6.1. Installation
+Um eine externe Last anzuschließen, schließen Sie die Kabel von der externen Stromversorgung an die
+entsprechenden Anschlüsse (2) der Relais-Klemmleiste. Die Last links (1) oder rechts (3) an den Anschlüssen.
+Stecken Sie die Relais-Klemmleiste in die Relaissockelklemme RLY1 oder RLY2.
+
+Auf Befehl schaltet das Relais die Last ein oder aus. Der maximal mögliche Ausgangsstrom des Relais beträgt
+10A.
+
+
+
+
+    7. Dry output
+                                                         Dieser Sensor besitzt einen potentialfreien Kontakt, der
+                                                         durch das RMS System bei Überschreitungen vom Alarm
+                                                         oder Warnwerten geschaltet werden kann.
+
+                                                         Somit ist es möglich, Fremdsysteme an zu sprechen und
+                                                         z.B. ein Umluftkühlgerät an zu schalten über einen digitalen
+                                                         Eingang bei Übertemperatur.
+
+                                                         Der Sensor wird an einen freien 12VDC Alarmausgang des
+                                                         RMS montiert.
+
+
+
+
+ Artikelnummer
+ 7808120                                     iQdata RMS dry output
+
+
+
+ Abmessungen / Gewicht
+ Breite (B):                                 18,00 mm
+ Tiefe (T):                                  60,00 mm
+ Höhe (H)                                    18,00 mm
+ Gewicht:                                    65g
+
+
+
+      Seite 48 von 86     SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                          Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                          Stand: 16.08.2019 (technische Änderungen vorbehalten)
+

@@ -1,0 +1,66 @@
+ Benutzerhandbuch
+
+
+
+
+ Artikelnummer
+ 7808250                                    iQdata RMS smoke probe
+
+
+
+ Abmessungen / Gewicht
+ Ø Durchmesser:                             100,00 mm
+ Höhe (H)                                   45,00 mm
+ Gewicht:                                   0,29 kg
+
+
+
+ Spannungsversorgung
+ Spannungsversorgung:                       Über Sensorkabel
+
+
+
+ Anschlüsse
+ Sensoranschluss:                           2x RJ12 Ports
+ Max. Distanz:                              150m von RMS System
+ Kaskadierung:                              Bis zu 10 in einer Reihe (maximal 150m Länge der Meldekette)
+
+
+ Statusindikatoren
+ LED Anzeige:                               Error LED
+
+
+
+ Abstände eines Rauchmelders
+                            Detektionsfläche eines         Empfohlene Distanz              Abstand eines Melders
+ Deckenhöhe (m)
+                            Melders                        zwischen Meldern                zur Wand
+           bis 3,5m                  bis 85                         9,0m                            4,5m
+
+    von 3,5 bis 6,0m                   bis 70                          8,5m                           4,0m
+
+    von 6,0 bis 10,0m                  bis 65                          8,0m                           4,0m
+
+    von 10,0 bis 12,0m                 bis 55                          7,5m                           3,5m
+
+
+
+
+4.3.4. Installation
+
+ Zur Installation von Erweiterungen schalten Sie das Gerät aus, trennen Sie die Verbindung zur Steckdose
+ oder am Spannungseingang.
+
+
+
+ Es ist unbedingt darauf zu achten, dass der Rauchmelder immer mit dem Sensorkopf nach unten montiert
+ wird und die Schlitze nicht abgedeckt sind. In allen anderen Positionen, kann der Rauch nicht zuverlässig
+ erkannt werden.
+
+
+
+
+     Seite 24 von 86     SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                         Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                         Stand: 16.08.2019 (technische Änderungen vorbehalten)
+

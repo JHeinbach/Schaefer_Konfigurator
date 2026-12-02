@@ -1,0 +1,41 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems Edge Rack / Row
+           Anforderungen an das Personal
+    •      Jede Person, die Arbeiten an dem Produkt ausführt, muss über eine der Art der Tätigkeit
+           entsprechende Fachausbildung verfügen und diese Bedienungsanleitung vollständig gelesen
+           und verstanden haben. Dies gilt für alle Lebensphasen des Produkts und insbesondere für
+           Arbeiten an der elektrischen Ausrüstung.
+    •      Das Produkt darf nur von unterwiesenem Fachpersonal bedient werden. Als unterwiesenes
+           Fachpersonal gilt, wer eine Unterweisung durch den Betreiber erhalten hat und über die ihm
+           übertragene Tätigkeit und die damit einhergehenden möglichen Gefährdungen bei
+           unsachgemäßem Verhalten unterwiesen wurde.
+    •      Das Durchführen von Arbeiten bei Transport, Aufstellung, Installation, Inbetriebnahme und
+           Wartung des Produkts ist ausschließlich durch Servicepersonal von SCHÄFER IT-Systems
+           oder durch SCHÄFER IT-Systems autorisiertes Personal zulässig.
+           Erforderliche Qualifikation nach Lebensphasen des Produkts
+
+            Lebensphase                  Verantwortlicher / Qualifikation
+            Transport                    Servicepersonal SCHÄFER IT-Systems
+            Aufstellung                  Servicepersonal SCHÄFER IT-Systems
+            Vorbereitung der             Unterwiesenes Fachpersonal
+            Installation (Anschluss an   Fachkenntnisse im Bereich Sanitär-, Heizungs- und
+            Kühlwasserversorgung)        Klimatechnik
+
+            Inbetriebnahme               Servicepersonal SCHÄFER IT-Systems
+                                         Unterwiesenes Fachpersonal
+            Bedienung
+                                         Fachkenntnisse im Bereich elektrischer Netzwerksysteme
+            Instandhaltung / Wartung
+                                         Servicepersonal SCHÄFER IT-Systems
+            / Reinigung
+            Außerbetriebnahme            Servicepersonal SCHÄFER IT-Systems
+            Demontage                    Unterwiesenes Fachpersonal
+            Entsorgung                   Unterwiesenes Fachpersonal
+
+
+
+
+                               SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                                 +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+8 von 38                                                  Stand: 21.12.2023 (technische Änderungen vorbehalten)
+

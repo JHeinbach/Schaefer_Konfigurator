@@ -11,7 +11,7 @@
      1. Grundlagen (Hilfen, Texte, Piktogramme)  2. Zustand und Adresse  3. 3D-Bühne (Ansichten, Türen, Szene, Maße,
      schwebendes Fenster, Rahmung; Rückgängig, Merkliste, Vorlagen und Raumplaner: extras.js)  4. Bilder und 3D-Modell herunterladen  5. Schritte und Auswahl
      (Schritt „Innenleben“: frei einteilen innen-ui.js, Spind per KI ki.js)  6. Zusammenfassung
-     7. Anfrage (fünfter Schritt), Warenkorb für mehrere Ausführungen (warenkorb.js)  8. Leiste, Dialoge, Ansicht  9. Start
+     7. Anfrage (fünfter Schritt)  8. Leiste, Dialoge, Ansicht  9. Start
    ===================================================================== */
 import * as THREE from 'three';
 import { createProductStage } from '/assets/js/product-stage.js';
@@ -19,13 +19,14 @@ import { createFenster } from './fenster.js';
 import { initKit, defineMaterials as kitMaterials } from '/assets/js/kit.js';
 import { evaluate, charById, nameOf } from '/shared/engine.js';
 import { COLORS } from '/shared/surface-library.js';
-import { bausatzLaden, aufbauen, auswahlAus, musterLaden, musterBereit } from './bausatz.js';
+import { bausatzLaden, aufbauen, auswahlAus } from './bausatz.js';
 import { umriss, pose, rand } from './rahmen.js';
 import { TEXT } from './texte.js';
 import { createVorschau } from './vorschau.js';
 import { createExtras } from './extras.js';
-import { innenBereinigen, innenKurz, innenText, istStandard, innenBreiten } from '/betriebseinrichtung/gemeinsam/spind-innen.js';
-import { createWarenkorb } from './warenkorb.js';
+import { innenBereinigen, innenKurz, innenAusKurz, innenText, istStandard, standardInnen, innenBreiten } from '/betriebseinrichtung/gemeinsam/spind-innen.js';
+import { createInnenUI } from './innen-ui.js';
+import { createSpindKi } from './ki.js';
 
 /* ---------- 1. Grundlagen ---------- */
 const PRODUKT = 'kleiderspind-ba26';
@@ -57,7 +58,6 @@ const ICON = {
 const ZUSATZ = TEXT.werte;
 // Piktogramme der Auswahl: schlichte Strichzeichnungen des Spinds
 function piktogramm(cid, vid, werte) {
-  if (cid === 'tuermuster') return tuerPiktogramm(vid);
   const n = cid === 'anzahl-abteile' ? Number(vid) : Number(werte['anzahl-abteile']) || 3;
   const breit = cid === 'abteilbreite' ? vid === '400' : werte.abteilbreite === '400';
   const halb = cid === 'fachhoehe' ? vid === 'halb' : werte.fachhoehe === 'halb';
@@ -78,18 +78,8 @@ function piktogramm(cid, vid, werte) {
   p += '<path d="M6 46.5h52" stroke="currentColor" stroke-opacity=".35"/>';
   return `<svg viewBox="0 0 64 52" aria-hidden="true">${p}</svg>`;
 }
-/** Eine Tür mit ihrer Lüftung (Merkmal „tuermuster“) */
-function tuerPiktogramm(m) {
-  let p = '<rect x="22" y="5" width="20" height="40" rx="1"/><path d="M25.5 25v3" stroke-width="1.6"/>';
-  const reihe = (ys, xs, zeichen) => ys.forEach(y => xs.forEach(x => { p += zeichen(x, y); }));
-  if (m === 'kiemen') reihe([9.5, 12.5, 15.5, 34.5, 37.5, 40.5], [28], (x, y) => `<path d="M${x} ${y}h8"/>`);
-  if (m === 's-lochung') reihe([9.5, 12, 14.5, 35.5, 38, 40.5], [27, 30, 33, 36], (x, y) => `<circle cx="${x}" cy="${y}" r=".75" fill="currentColor" stroke="none"/>`);
-  if (m === 'lochung') reihe([10, 13, 16, 19, 22, 25, 28, 31, 34, 37, 40], [30, 34], (x, y) => `<circle cx="${x}" cy="${y}" r=".7" fill="currentColor" stroke="none"/>`);
-  p += '<path d="M6 46.5h52" stroke="currentColor" stroke-opacity=".35"/>';
-  return `<svg viewBox="0 0 64 52" aria-hidden="true">${p}</svg>`;
-}
 const istFarbe = ch => (ch.values || []).length > 0 && (ch.values || []).every(v => COLORS[String(v.id)]);
-const mitPiktogramm = ch => ['anzahl-abteile', 'abteilbreite', 'fachhoehe', 'unterbau', 'tuermuster'].includes(ch.id);
+const mitPiktogramm = ch => ['anzahl-abteile', 'abteilbreite', 'fachhoehe', 'unterbau'].includes(ch.id);
 function toast(text, art = '') {
   const t = document.createElement('div'); t.className = 'toast ' + art; t.innerHTML = (art === 'fehler' ? ICON.info : ICON.haken) + `<span>${esc(text)}</span>`;
   $('#toasts').append(t); setTimeout(() => { t.style.transition = 'opacity .3s'; t.style.opacity = '0'; setTimeout(() => t.remove(), 320); }, art === 'fehler' ? 6500 : 3400);
@@ -103,9 +93,7 @@ async function api(url, opt = {}) {
 function speichern(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); }
 
 /* ---------- 2. Zustand und Adresse ---------- */
-const S = { def: null, werte: {}, ev: null, schritt: 0, schritte: [], tueren: false, bausatz: null, gesendet: null, bild: '', formular: {}, nummer: null, masse: null, innen: null, skizze: '', korbId: null };
-/* Warenkorb (warenkorb.js): mehrere Ausführungen sammeln und zusammen anfragen; S.korbId = Position, die gerade bearbeitet wird */
-const Korb = createWarenkorb({ esc });
+const S = { def: null, werte: {}, ev: null, schritt: 0, schritte: [], tueren: false, bausatz: null, gesendet: null, bild: '', formular: {}, nummer: null, masse: null, innen: null, skizze: '' };
 const UI = { umgebung: LS.get('ks-umgebung') || 'studio', masse: false, inhalt: LS.get('ks-inhalt') !== '0', qualitaet: LS.get('ks-qualitaet') || 'high' };
 function auswerten(eingabe, pinned) {
   const ev = evaluate(S.def, eingabe, pinned ? { pinned } : {});
@@ -118,11 +106,22 @@ const merkmalAnzahl = () => Math.min(4, Math.max(2, Number(S.werte['anzahl-abtei
 const anzahlJetzt = () => (S.innen ? S.innen.abteile.length : merkmalAnzahl());
 const zustand = (w = S.werte) => (S.innen ? { ...w, _innen: innenKurz(S.innen) } : { ...w });
 const sonder = () => !!S.innen && !istStandard(S.innen, S.werte.fachhoehe, S.werte['anzahl-abteile']);
-/** Werte übernehmen (Merkliste, Verlauf, Adresse). Nur Kundenansicht: eine frühere Sonderausführung („_innen“) wird nicht übernommen. */
+/** Anzahlen, die das Produkt ohne Anfrage zulässt (Regel-Engine, z. B. 400 mm nur 2–3) */
+const anzahlenErlaubt = () => (S.ev?.state?.['anzahl-abteile']?.allowed || charById(S.def, 'anzahl-abteile')?.values.map(v => v.id) || []).map(Number);
+/** Breite gleich dem Merkmal = keine eigene Breite (sonst gälte ein Standardspind als Sonderausführung) */
+function breitenAngleichen(innen) { const b = Number(S.werte.abteilbreite) || 300; innen?.abteile.forEach(a => { if (a.breite === b) a.breite = 0; }); return innen; }
+/** Werte samt Innenleben übernehmen (Merkliste, Verlauf, Adresse) */
 function alleSetzen(w = {}) {
   const { _innen, ...rest } = w;
   auswerten(rest);
-  S.innen = null;
+  S.innen = _innen ? innenAusKurz(_innen) : null;
+}
+/** Türen aller Abteile gleich → Merkmal „Fachhöhe“ passend halten (Typenschlüssel, Anfrage) */
+function fachAngleichen() {
+  if (!S.innen) return;
+  const t = new Set(S.innen.abteile.map(a => a.tuer)); if (t.size !== 1) return;
+  const soll = t.has('zwei') ? 'halb' : 'durchgehend';
+  if (S.werte.fachhoehe !== soll && charById(S.def, 'fachhoehe')?.values.some(v => String(v.id) === soll)) auswerten({ ...S.werte, fachhoehe: soll }, ['fachhoehe']);
 }
 function adresseSchreiben() {
   const q = new URLSearchParams(location.search);
@@ -135,6 +134,7 @@ function adresseSchreiben() {
 function adresseLesen() {
   const q = new URLSearchParams(location.search), out = {};
   for (const ch of S.def.characteristics) if (q.has(ch.id)) out[ch.id] = q.get(ch.id);
+  if (q.has('innen')) out._innen = q.get('innen');
   return out;
 }
 const titelText = () => {
@@ -218,8 +218,6 @@ const aufbauFertig = async () => { while (bauTimer || bauLaeuft) await new Promi
 async function umbauen() {
   if (!Stage || !S.bausatz) return;
   const nr = ++bauNr;
-  await musterLaden(S.bausatz, S.werte.tuermuster);   // gewählte Türlüftung nachladen (S-Lochung steckt im Bausatz)
-  if (nr !== bauNr) return;
   let gruppe;
   try { gruppe = aufbauen(S.bausatz, aufbauWerte()); }
   catch (e) { console.error(e); toast('Diese Ausführung kann nicht dargestellt werden.', 'fehler'); return; }
@@ -372,7 +370,7 @@ function buehneStarten() {
   Float = createFenster({
     wrap: $('#stageWrap'), spalte: $('.buehne-spalte'), slot: $('.stage-slot'), kopf: $('#kopf'), ctl: $('#fensterCtl'), lasche: $('#fensterLasche'), schliessen: $('#stageClose'),
     // beim Ausfüllen der Anfrage (Schrittansicht) bleibt der Platz für das Formular frei
-    erlaubt: () => !!S.bausatz && S.schritte[S.schritt]?.id !== 'anfrage',
+    erlaubt: () => !!S.bausatz && !(S.schritte[S.schritt]?.id === 'anfrage' && !listeAn()),
     onWechsel(z) { Stage.controls.touchScroll = z === 'angedockt'; masseZeichnen(true); if (z === 'schwebt') szeneOffen(false); },
   });
 }
@@ -397,7 +395,6 @@ function vorschauStarten() {
       const erlaubt = S.ev.state[cid]?.allowed, frei = !erlaubt || erlaubt.map(String).includes(String(vid));
       const titel = `${ch.name}: ${anzeigeWert(ch, vid)}`;
       if (!frei) return null;   // Begründung steht am „i“
-      if (cid === 'tuermuster' && !musterBereit(S.bausatz, vid)) { musterLaden(S.bausatz, vid); return null; }   // erst nach dem Laden zeigen
       const werte = zustand(evaluate(S.def, { ...S.werte, [cid]: vid }, { pinned: [cid] }).values), ausschnitt = AUSSCHNITT[cid] || 'ganz';
       const text = istFarbe(ch) ? TEXT.farbwirkung[vid] : TEXT.werthilfe?.[vid] || TEXT.merkmale[cid] || '';
       return { titel, text: text || '', werte, ausschnitt, schluessel: JSON.stringify([aufbauWerte(werte), ausschnitt, !!S.bausatz.inhalt]) };
@@ -406,6 +403,77 @@ function vorschauStarten() {
 }
 
 /* Schritt „Innenleben“ (innen-ui.js) und Spind per KI (ki.js) */
+/* Kunden- und Vertriebsansicht (Umschalter im Fuß): Kunden sehen die schlanke Auswahl; die Vertriebsansicht ergänzt den
+   Schritt „Sonderausführung“ und die KI. Eine Sonderausführung aus einem geteilten Link bleibt auch in der Kundenansicht sichtbar. */
+const vertrieb = () => document.documentElement.dataset.modus === 'vertrieb';
+/** Raumplaner nur in der Vertriebsansicht: Kunden planen keine Räume (Kopfzeile ohne Verweis) */
+const RAUM_KNOPF = '<a class="kopf-raum" href="/raum" title="Grundriss hochladen und Räume planen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3z"/><path d="M11 4v7M11 15v5M11 11h4M19 11h2"/></svg><span>Raumplaner</span></a>';
+function kopfWege() { $('.kopf-raum')?.remove(); if (vertrieb()) $('.kopf-wege')?.insertAdjacentHTML('afterbegin', RAUM_KNOPF); }
+function modusSetzen(m) {
+  const id = S.schritte[S.schritt]?.id;
+  document.documentElement.dataset.modus = m === 'vertrieb' ? 'vertrieb' : 'kunde';
+  LS.set('ks-modus', vertrieb() ? 'vertrieb' : 'kunde');
+  kopfWege(); if (vertrieb() && Ki.da() === null) Ki.pruefen().then(() => zeichnen());
+  schritteBilden();
+  const i = S.schritte.findIndex(x => x.id === id);
+  S.schritt = i >= 0 ? i : Math.max(0, S.schritte.findIndex(x => x.id === 'zusammenfassung'));
+  zeichnen();
+}
+
+/* Schritt „Sonderausführung“ (innen-ui.js) und Spind per KI (ki.js).
+   Zurück auf „Standard“ merkt sich die eigene Einteilung (auch über Neuladen), „Frei einteilen“ holt sie wieder. */
+const MERK = 'ks-sonder-merk';
+function merkenSonder() { if (S.innen && sonder()) { S.innenMerk = S.innen; LS.set(MERK, innenKurz(S.innen)); } }
+function innenSetzen(innen, { still = false } = {}) {
+  if (sendet) return;
+  if (still) { S.innen = innen; bauPlanen(); return; }   // während des Ziehens: nur 3D
+  S.innen = innen ? breitenAngleichen(innenBereinigen(innen)) : null;
+  merkenSonder();
+  fachAngleichen(); S.gesendet = null; adresseSchreiben(); bauPlanen();
+  const el = $('.il'); if (!el) { zeichnen(); return; }
+  const a = document.activeElement, fokus = a?.closest('.il') ? (a.dataset.ilH !== undefined ? `[data-il-h="${a.dataset.ilH}"]` : a.dataset.ilWand ? `[data-il-wand="${a.dataset.ilWand}"]` : a.dataset.ilFarbe ? `[data-il-farbe="${a.dataset.ilFarbe}"]` : null) : null;
+  el.outerHTML = Innen.html();
+  if (fokus) $(fokus)?.focus({ preventScroll: true });
+}
+const Innen = createInnenUI({
+  esc, innen: () => S.innen, anzahl: anzahlJetzt, breite: () => Number(S.werte.abteilbreite) || 300, fach: () => S.werte.fachhoehe,
+  farben: () => ({ korpus: S.werte.gehaeusefarbe, tuer: S.werte.tuerfarbe }),
+  setzen: (i, o) => innenSetzen(i, o), ki: () => Ki.oeffnen(), kiDa: () => Ki.da(),
+  standardAnzahl: anzahlenErlaubt,
+  // Anzahl ändern: neue Abteile wie das letzte; geht die Zahl auch ohne Anfrage, folgt das Merkmal
+  abteile(n) {
+    if (!S.innen) return;
+    const innen = innenBereinigen(S.innen, n);
+    if (anzahlenErlaubt().includes(innen.abteile.length) && String(innen.abteile.length) !== String(S.werte['anzahl-abteile'])) auswerten({ ...S.werte, 'anzahl-abteile': String(innen.abteile.length) }, ['anzahl-abteile']);
+    innenSetzen(innen);
+  },
+  standard() { merkenSonder(); innenSetzen(null); },
+  frei() {
+    // gemerkte Einteilung zurückholen; ihre Abteilzahl bleibt nur, wenn sie ohne Anfrage gar nicht ginge
+    const m = S.innenMerk || innenAusKurz(LS.get(MERK) || '');
+    const n = m && !anzahlenErlaubt().includes(m.abteile.length) ? m.abteile.length : merkmalAnzahl();
+    innenSetzen(m ? innenBereinigen(m, n) : innenBereinigen(standardInnen(n, S.werte.fachhoehe), n));
+  },
+});
+const Ki = createSpindKi({
+  esc, toast, api, dialog: (html, f) => dialog(html, f),
+  stand: () => ({ werte: S.werte, innen: S.innen ? innenKurz(S.innen) : '' }),
+  modus: () => (S.innen || S.kiBenutzt ? 'aendern' : 'neu'),
+  anwenden(r, skizze, modus) {
+    // Die KI liefert den ganzen neuen Stand (Merkmale und Sonderausführung); die Regel-Engine prüft die Merkmale
+    const neu = r.werte || {};
+    auswerten(modus === 'neu' ? neu : { ...S.werte, ...neu }, Object.keys(neu));
+    S.innen = r.innen ? breitenAngleichen(innenBereinigen(r.innen)) : null;
+    merkenSonder(); fachAngleichen(); S.kiBenutzt = true;
+    if (skizze) S.skizze = skizze; else if (modus === 'neu') S.skizze = '';
+    S.gesendet = null; adresseSchreiben(); bauPlanen();
+    const ziel = S.schritte.findIndex(x => x.id === (r.innen ? 'innenleben' : 'zusammenfassung'));
+    zeichnen(); schrittWechseln(ziel);
+    const hinweise = (r.hinweise || []).filter(Boolean);
+    if (hinweise.length) dialog(`<h2>${modus === 'neu' ? 'Spind erstellt' : 'Spind geändert'}</h2>${r.zusammenfassung ? `<p>${esc(r.zusammenfassung)}</p>` : ''}<p><b>Bitte beachten:</b></p><ul class="ki-hinweise">${hinweise.map(h => `<li>${esc(h)}</li>`).join('')}</ul><p>Alles lässt sich jetzt noch anpassen. Was der Bausatz nicht kann, gehört als Sonderwunsch in die Anfrage.</p><div class="knoepfe"><button class="btn voll" value="ok">Weiter bearbeiten</button></div>`);
+  },
+});
+const kiKarte = () => (!vertrieb() || Ki.da() === false ? '' : `<button type="button" class="il-ki start" data-akt="ki"><span class="il-ki-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.6L12 15l-1.8-4.4L5.5 9l4.7-1.4z"/><path d="M18.5 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></span><span><b>Spind mit KI erstellen oder ändern</b><small>Skizze, Foto, PDF oder Beschreibung – neuer Spind oder nur die genannten Änderungen.</small></span></button>`);
 
 /* ---------- 4. Bilder und 3D-Modell herunterladen ---------- */
 const istIOS = () => /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -565,8 +633,10 @@ function schritteBilden() {
   const ohne = S.def.characteristics.filter(c => !gruppen.some(g => g.id === c.group));
   S.schritte = [...gruppen.map(g => ({ id: g.id, name: g.name, merkmale: S.def.characteristics.filter(c => c.group === g.id) })),
     ...(ohne.length ? [{ id: 'weitere', name: 'Weitere Angaben', merkmale: ohne }] : []),
+    ...(vertrieb() ? [{ id: 'innenleben', name: 'Sonderausführung', merkmale: [] }] : []),
     { id: 'zusammenfassung', name: 'Zusammenfassung', merkmale: [] }, { id: 'anfrage', name: 'Anfrage', merkmale: [] }];
 }
+const listeAn = () => document.documentElement.dataset.design === 'liste';
 const zwei = n => String(n).padStart(2, '0');
 function sichtbar(ch) { const st = S.ev.state[ch.id]; return !(st && st.hidden); }
 const auswahlText = schritt => (schritt.id === 'innenleben' ? (sonder() ? 'Sonderausführung' : 'Standard') : schritt.merkmale.filter(sichtbar).map(ch => anzeigeWert(ch, S.werte[ch.id])).join(' · '));
@@ -605,12 +675,20 @@ function merkmalHtml(ch) {
   return `<div class="gruppe" data-merkmal="${esc(ch.id)}">${kopf}<div class="optionen" role="radiogroup" aria-labelledby="m-${esc(ch.id)}">${knoepfe}</div></div>`;
 }
 function abschnittHtml(s, i, neu = false) {
-  const kopf = `<div class="abschnitt-kopf"><h2 id="h-${esc(s.id)}">${esc(s.name)}</h2></div>`;
-  const vorlagen = i === 0 && s.merkmale.length ? Extras.vorlagenHtml() : '';
-  const body = vorlagen + (s.id === 'zusammenfassung' ? zusammenfassungHtml() : s.id === 'anfrage' ? anfrageHtml() : s.merkmale.filter(sichtbar).map(merkmalHtml).join(''));
+  const liste = listeAn();
+  const kopf = liste
+    ? `<div class="karte-kopf"><span class="nr">${zwei(i + 1)}</span><h2 id="h-${esc(s.id)}">${esc(s.name)}</h2><span class="karte-wahl">${esc(auswahlText(s))}</span></div>`
+    : `<div class="abschnitt-kopf"><h2 id="h-${esc(s.id)}">${esc(s.name)}</h2></div>`;
+  const vorlagen = i === 0 && s.merkmale.length ? (Extras.ausRaum && vertrieb() ? Extras.raumHtml() : '') + kiKarte() + Extras.vorlagenHtml() : '';
+  // Abteile und Breiten der Sonderausführung weichen vom Merkmal ab: hier sagen, wo sie eingestellt werden
+  const bs = S.innen ? innenBreiten(S.innen, S.werte.abteilbreite) : [];
+  const abweichend = s.id === 'masse' && S.innen && (bs.length !== Number(S.werte['anzahl-abteile']) || bs.some(b => b !== Number(S.werte.abteilbreite)));
+  const si = S.schritte.findIndex(x => x.id === 'innenleben');
+  const sonderHinweis = abweichend ? `<p class="il-text klein sonder-hinweis">Sonderausführung auf Anfrage: ${bs.length} ${bs.length === 1 ? 'Abteil' : 'Abteile'}, ${bs.reduce((x, y) => x + y, 0).toLocaleString('de-DE')} mm breit.${si >= 0 ? ` <button type="button" class="il-link" data-geh="${si}">Unter „Sonderausführung“ ändern</button>` : ''}</p>` : '';
+  const body = vorlagen + sonderHinweis + (s.id === 'zusammenfassung' ? zusammenfassungHtml() : s.id === 'anfrage' ? anfrageHtml() : s.id === 'innenleben' ? Innen.html() : s.merkmale.filter(sichtbar).map(merkmalHtml).join(''));
   const naechster = S.schritte[i + 1];
   const weiter = naechster ? `<div class="weiter"><button class="btn voll" type="button" data-ds="weiter">Weiter: ${esc(naechster.name)} ${ICON.pfeilR}</button></div>` : '';
-  return `<section class="abschnitt${neu ? ' neu' : ''}" data-schritt="${esc(s.id)}" aria-labelledby="h-${esc(s.id)}">${kopf}${body}${weiter}</section>`;
+  return `<section class="abschnitt${liste ? ' karte' : ''}${neu ? ' neu' : ''}" data-schritt="${esc(s.id)}" aria-labelledby="h-${esc(s.id)}">${kopf}${body}${weiter}</section>`;
 }
 function navHtml() {
   const s = S.schritte[S.schritt], n = S.schritte.length;
@@ -622,11 +700,16 @@ function navHtml() {
 function zeichnen({ neu = false, fokus = null } = {}) {
   if (!S.def) return;
   const scroll = window.scrollY;
-  $('#schritte').innerHTML = navHtml();
-  $('#inhalt').innerHTML = abschnittHtml(S.schritte[S.schritt], S.schritt, neu);
+  if (listeAn()) {
+    $('#schritte').innerHTML = '';
+    $('#inhalt').innerHTML = S.schritte.map((s, i) => abschnittHtml(s, i)).join('');
+  } else {
+    $('#schritte').innerHTML = navHtml();
+    $('#inhalt').innerHTML = abschnittHtml(S.schritte[S.schritt], S.schritt, neu);
+  }
   const jetzt = S.schritte[S.schritt]?.id;
-  document.documentElement.dataset.schritt = jetzt;
-  for (const [akt, id] of [['zusammenfassung', 'zusammenfassung'], ['anfragen', 'anfrage']]) { const b = $(`.kopf-r [data-akt="${akt}"]`); if (b) { if (jetzt === id) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); } }
+  document.documentElement.dataset.schritt = listeAn() ? '' : jetzt;
+  for (const [akt, id] of [['zusammenfassung', 'zusammenfassung'], ['anfragen', 'anfrage']]) { const b = $(`.kopf-r [data-akt="${akt}"]`); if (b) { if (!listeAn() && jetzt === id) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); } }
   bildAktualisieren();
   if (fokus) { const el = $(`[data-m="${CSS.escape(fokus.m)}"][data-v="${CSS.escape(fokus.v)}"]`); el?.focus({ preventScroll: true }); window.scrollTo(0, scroll); }
   Float?.check();
@@ -635,6 +718,7 @@ function schrittWechseln(i) {
   if (sendet) return;
   i = Math.max(0, Math.min(S.schritte.length - 1, i));
   S.schritt = i;
+  if (listeAn()) { if (S.schritte[i].id === 'anfrage') codeRegistrieren(); const el = $(`.abschnitt[data-schritt="${S.schritte[i].id}"]`); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - $('#kopf').offsetHeight - (Float?.hoehe || 0) - 14, behavior: reduziert() ? 'auto' : 'smooth' }); return; }
   zeichnen({ neu: true });
   // Kopf der Auswahl in Sicht bringen
   // Telefon: unter das kleine 3D-Fenster (beim Formular direkt unter die Kopfleiste), sonst nur zurück nach oben
@@ -677,14 +761,17 @@ const code = () => (S.nummer && S.nummer.key === schluessel() ? S.nummer.nr : (S
 const typ = () => (S.ev && S.ev.numbers && S.ev.numbers.typeKey) || '';
 function zusammenfassungHtml() {
   const zeilen = S.schritte.flatMap((s, si) => s.merkmale.filter(sichtbar).map(ch => `<div><dt>${esc(ch.name)}</dt><dd><span>${istFarbe(ch) ? `<i class="punkt" style="--c:${esc(COLORS[String(S.werte[ch.id])].hex)}"></i>` : ''}${esc(anzeigeWert(ch, S.werte[ch.id])).replace(/ (\(.*\))$/, ' <span class="zus-ral">$1</span>')}</span><button type="button" data-geh="${si}" aria-label="${esc(ch.name)} ändern">Ändern</button></dd></div>`)).join('');
+  const si = S.schritte.findIndex(x => x.id === 'innenleben');
+  const innenZeile = si < 0 && !sonder() ? '' : `<div><dt>Ausführung</dt><dd><span>${sonder() ? 'Sonderausführung' : 'Standard'}</span>${si < 0 ? `<button type="button" data-akt="sonder-weg" aria-label="Sonderausführung auf Standard zurücksetzen">Standard</button>` : `<button type="button" data-geh="${si}" aria-label="Sonderausführung ändern">Ändern</button>`}</dd></div>`;
+  const innenListe = sonder() ? `<p class="zus-innen">${innenText(S.innen, S.werte.abteilbreite).split('\n').slice(1).map(esc).join('<br>')}</p>` : '';
   return `<div class="zus">
       <div class="zus-kopf"><figure><img id="zusBild" alt="Ihr Kleiderspind" ${S.bild ? `src="${S.bild}"` : ''}></figure><div class="zus-titel"><b>${esc(titelText())}</b><span id="zusMasse">${esc(masseText())}</span></div></div>
-      <dl class="zus-liste">${zeilen}</dl>
+      <dl class="zus-liste">${zeilen}${innenZeile}</dl>${innenListe}
       <div class="code-feld"><small>Konfigurationscode</small><b id="zusCode">${esc(code())}</b><button class="mini" type="button" data-akt="code-kopieren" aria-label="Konfigurationscode kopieren">${ICON.kopie}</button>
         <p class="code-hinweis">Öffnet diese Ausführung jederzeit wieder – auch unser Vertrieb findet sie damit sofort.</p></div>
     </div>
-    ${korbHtml()}
     <p class="zus-bruecke">Bilder, Bildermappe, 3D- und AR-Modell finden Sie im 3D-Fenster unter <button type="button" data-akt="downloads">Szene › Herunterladen</button></p>
+    ${vertrieb() ? Extras.raumHtml() : ''}
     ${argumente()}`;
 }
 let bildTimer = 0, bildNr = 0;
@@ -713,83 +800,24 @@ function codeRegistrieren() {
     .catch(() => { registriert = ''; });
 }
 
-/* ---------- 7. Anfrage (fünfter Schritt) und Warenkorb ---------- */
-const kurzText = () => [...S.schritte.flatMap(s => s.merkmale).filter(sichtbar).map(ch => anzeigeWert(ch, S.werte[ch.id])), ...(sonder() ? ['Innenleben frei eingeteilt'] : [])].join(' · ');
-const KORB = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.2l2.3 11h10.2l2.1-8H6.4"/><circle cx="9.5" cy="19" r="1.4"/><circle cx="16.5" cy="19" r="1.4"/></svg>';
-const ausf = n => `${n} ${n === 1 ? 'Ausführung' : 'Ausführungen'}`;
-const summeText = () => ` · ${ausf(Korb.anzahl())}, ${Korb.stueck()} Stück`;
-const istAnfrage = () => S.schritte[S.schritt]?.id === 'anfrage';
-/** Hinweis unter Zusammenfassung bzw. Konfiguration: in den Warenkorb legen, bearbeitete Position übernehmen, schon drin */
-function korbHtml() {
-  if (S.gesendet) return '';
-  const n = Korb.anzahl(), bearbeitet = S.korbId && Korb.holen(S.korbId);
-  if (Korb.finden(zustand())) return `<div class="korb-hinweis drin">${ICON.haken}<div><b>Im Warenkorb</b><span>${esc(ausf(n))} im Warenkorb. Konfigurieren Sie den nächsten Spind oder fragen Sie alle zusammen an.</span></div>
-    <div class="korb-hinweis-knoepfe">${n < Korb.MAX ? '<button class="btn rand" type="button" data-akt="korb-weiter">Weiteren Spind konfigurieren</button>' : ''}${istAnfrage() ? '' : '<button class="btn voll" type="button" data-akt="warenkorb">Zum Warenkorb</button>'}</div></div>`;
-  if (bearbeitet) return `<div class="korb-hinweis">${KORB}<div><b>Position im Warenkorb bearbeiten</b><span>Übernehmen Sie Ihre Änderungen – oder legen Sie diese Ausführung als zusätzliche Position ab.</span></div>
-    <div class="korb-hinweis-knoepfe"><button class="btn voll" type="button" data-akt="korb-rein">Änderungen übernehmen</button>${n < Korb.MAX ? '<button class="btn rand" type="button" data-akt="korb-neu">Als neue Position</button>' : ''}</div></div>`;
-  if (n >= Korb.MAX) return '';
-  return `<div class="korb-hinweis">${KORB}<div><b>Mehrere Spinde?</b><span>Legen Sie diese Ausführung in den Warenkorb, konfigurieren Sie den nächsten und fragen Sie alle zusammen an.</span></div>
-    <div class="korb-hinweis-knoepfe"><button class="btn rand" type="button" data-akt="korb-rein">In den Warenkorb</button>${n ? '<button class="btn rand" type="button" data-akt="warenkorb">Zum Warenkorb</button>' : ''}</div></div>`;
-}
-/** Schritt „Anfrage“ mit gefülltem Warenkorb: alle Positionen, dazu die aktuelle Ausführung, falls sie noch fehlt */
-function korbTeilHtml() {
-  const n = Korb.anzahl(), bearbeitet = S.korbId && Korb.holen(S.korbId);
-  const aktuell = Korb.finden(zustand()) ? '' : `<div class="korb-aktuell"><img alt="" id="anfrageBild" ${S.bild ? `src="${S.bild}"` : ''}><div><small>${bearbeitet ? 'Geänderte Position' : 'Aktuelle Konfiguration – noch nicht im Warenkorb'}</small><b>${esc(titelText())}</b>
-    <div class="korb-hinweis-knoepfe">${bearbeitet ? `<button class="btn voll" type="button" data-akt="korb-rein">Änderungen übernehmen</button>${n < Korb.MAX ? '<button class="btn rand" type="button" data-akt="korb-neu">Als neue Position</button>' : ''}` : n < Korb.MAX ? '<button class="btn rand" type="button" data-akt="korb-rein">Auch in den Warenkorb</button>' : ''}</div></div></div>`;
-  return `<h3 class="af-teil erste">Ihr Warenkorb<span class="korb-summe" id="korbSumme">${esc(summeText())}</span></h3>
-    ${Korb.listeHtml({ bearbeitet: S.korbId, gesperrt: sendet })}${aktuell}
-    <div class="korb-mehr">${n < Korb.MAX ? '<button class="btn rand" type="button" data-akt="korb-weiter">+ Weiteren Spind konfigurieren</button>' : `<small>Höchstens ${Korb.MAX} Ausführungen je Anfrage.</small>`}</div>`;
-}
-const korbSumme = () => { const s = $('#korbSumme'); if (s) s.textContent = summeText(); };
-/** Aktuelle Ausführung in den Warenkorb (bzw. bearbeitete Position übernehmen); Bild klein genug für Speicher und Anfrage */
-let korbLaeuft = false;
-async function inKorb() {
-  if (korbLaeuft || sendet) return;
-  korbLaeuft = true;
-  try {
-    formularLesen();
-    let bild = '';
-    if (Stage && S.gruppe) {
-      try { bild = await produktbild(640, 480, { samples: 10, qualitaet: 0.82 }); if (bild.length > 70000) bild = await produktbild(480, 360, { samples: 8, qualitaet: 0.76 }); } catch { /* ohne Bild */ }
-      if (bild.length > 70000) bild = '';
-    }
-    const p = { zustand: zustand(), titel: titelText(), kurz: kurzText(), code: code(), hinweis: sonder() ? innenText(S.innen, S.werte.abteilbreite) : '', bild };
-    const ok = S.korbId && Korb.holen(S.korbId) ? Korb.ersetzen(S.korbId, p) : Korb.hinzufuegen({ ...p, menge: Number(S.formular.menge) || 1 });
-    if (!ok) { toast(Korb.anzahl() >= Korb.MAX ? `Höchstens ${Korb.MAX} Ausführungen je Anfrage – bitte zuerst diese anfragen.` : 'Der Speicher dieses Browsers ist voll oder gesperrt.', 'fehler'); return; }
-    S.korbId = null; S.formular.menge = 1;
-    zeichnen();
-  } finally { korbLaeuft = false; }
-}
-/** Position zum Bearbeiten in den Konfigurator laden */
-function korbBearbeiten(id) {
-  const x = Korb.holen(id); if (!x || sendet) return;
-  formularLesen();
-  alleSetzen(x.zustand); S.korbId = id; S.gesendet = null; adresseSchreiben(); zeichnen(); bauPlanen(); schrittWechseln(0);
-}
-
+/* ---------- 7. Anfrage (fünfter Schritt) ---------- */
 function anfrageHtml() {
   if (S.gesendet) {
-    const g = S.gesendet, viele = (g.positionen || []).length > 1;
-    const beleg = viele
-      ? g.positionen.map(p => `<div><dt>${esc(p.vorgang)}</dt><dd>${esc(p.menge)} × ${esc(p.titel)}</dd></div>`).join('')
-      : `<div><dt>Vorgang</dt><dd>${esc(g.vorgang)}</dd></div><div><dt>Konfigurationscode</dt><dd>${esc(g.code)}</dd></div>`;
     return `<div class="af-danke"><div class="haken">${ICON.haken}</div><h3 id="anfrageTitel" tabindex="-1">${esc(TEXT.anfrage.danke_titel)}</h3>
-      <p>${esc(g.mail ? TEXT.anfrage.danke_text : TEXT.anfrage.danke_ohne_mail)}</p>
-      <dl class="af-beleg">${beleg}<div><dt>${g.mail ? 'Bestätigung an' : 'E-Mail'}</dt><dd>${esc(g.email)}</dd></div></dl>
+      <p>${esc(S.gesendet.mail ? TEXT.anfrage.danke_text : TEXT.anfrage.danke_ohne_mail)}</p>
+      <dl class="af-beleg"><div><dt>Vorgang</dt><dd>${esc(S.gesendet.vorgang)}</dd></div><div><dt>Konfigurationscode</dt><dd>${esc(S.gesendet.code)}</dd></div><div><dt>${S.gesendet.mail ? 'Bestätigung an' : 'E-Mail'}</dt><dd>${esc(S.gesendet.email)}</dd></div></dl>
       <ol class="af-ablauf">${TEXT.anfrage.ablauf.map(([t, x]) => `<li><b>${esc(t)}</b>${esc(x)}</li>`).join('')}</ol>
       <button class="btn rand" type="button" data-af="neu">${ICON.zurueck} Weitere Konfiguration anfragen</button></div>`;
   }
-  const f = S.formular, korb = Korb.anzahl() > 0;
-  const oben = korb ? korbTeilHtml() : `<div class="af-konf">
-      <figure><img alt="Ihr Kleiderspind" ${S.bild ? `src="${S.bild}"` : ''} id="anfrageBild"></figure>
-      <div><b>${esc(titelText())}</b><p>${esc(kurzText())}</p><p class="af-code">Konfigurationscode <b id="anfrageCode">${esc(code())}</b></p></div>
-    </div>${korbHtml()}`;
-  const menge = korb ? '' : `<div class="feld"><label for="fMenge">Stückzahl</label><div class="stepper"><button type="button" data-menge="-1" aria-label="Eins weniger">−</button><input id="fMenge" name="menge" type="number" min="1" max="999" inputmode="numeric" value="${esc(f.menge || 1)}"><button type="button" data-menge="1" aria-label="Eins mehr">+</button></div></div>`;
+  const f = S.formular, kurz = [...S.schritte.flatMap(s => s.merkmale).filter(sichtbar).map(ch => anzeigeWert(ch, S.werte[ch.id])), ...(sonder() ? ['Innenleben frei eingeteilt'] : [])].join(' · ');
   return `<form class="af" id="anfrage" novalidate>
-    ${oben}
+    <div class="af-konf">
+      <figure><img alt="Ihr Kleiderspind" ${S.bild ? `src="${S.bild}"` : ''} id="anfrageBild"></figure>
+      <div><b>${esc(titelText())}</b><p>${esc(kurz)}</p><p class="af-code">Konfigurationscode <b id="anfrageCode">${esc(code())}</b></p></div>
+    </div>
     <h3 class="af-teil">Ihr Bedarf</h3>
     <div class="felder">
-      ${menge}
+      <div class="feld"><label for="fMenge">Stückzahl</label><div class="stepper"><button type="button" data-menge="-1" aria-label="Eins weniger">−</button><input id="fMenge" name="menge" type="number" min="1" max="999" inputmode="numeric" value="${esc(f.menge || 1)}"><button type="button" data-menge="1" aria-label="Eins mehr">+</button></div></div>
       <div class="feld"><span class="feld-l">Montage</span><label class="wahl"><input type="checkbox" name="montage"${f.montage ? ' checked' : ''}><span>Bitte mit anbieten</span></label></div>
       <div class="feld ganz"><label for="fNotiz">Nachricht <small>optional</small></label><textarea id="fNotiz" name="kommentar" maxlength="1900" rows="3" placeholder="z. B. Liefertermin, Aufstellort, Fragen zur Ausführung">${esc(f.kommentar || '')}</textarea></div>
     </div>
@@ -803,13 +831,13 @@ function anfrageHtml() {
     </div>
     <div class="honig" aria-hidden="true"><label for="fWeb">Webseite</label><input id="fWeb" name="website" tabindex="-1" autocomplete="off"></div>
     <label class="zustimmung"><input type="checkbox" name="einwilligung" required${f.einwilligung ? ' checked' : ''}><span>Ich bin einverstanden, dass SCHÄFER meine Angaben zur Bearbeitung dieser Anfrage speichert und mich dazu kontaktiert. Hinweise in der <a href="${DATENSCHUTZ}" target="_blank" rel="noopener">Datenschutzerklärung</a>.</span></label>
-    <div class="senden"><button class="btn voll breit gross" type="submit">${esc(korb && Korb.anzahl() > 1 ? `${ausf(Korb.anzahl())} unverbindlich anfragen` : TEXT.anfrage.knopf)}</button><small>${esc(TEXT.anfrage.hinweis)}</small></div>
+    <div class="senden"><button class="btn voll breit gross" type="submit">${esc(TEXT.anfrage.knopf)}</button><small>${esc(TEXT.anfrage.hinweis)}</small></div>
   </form>`;
 }
 function formularLesen() {
   const f = $('#anfrage'); if (!f) return;
   const d = new FormData(f);
-  S.formular = { name: d.get('name'), email: d.get('email'), unternehmen: d.get('unternehmen'), telefon: d.get('telefon'), ort: d.get('ort'), menge: d.get('menge') ?? S.formular.menge, kommentar: d.get('kommentar'), montage: !!d.get('montage'), einwilligung: !!d.get('einwilligung') };
+  S.formular = { name: d.get('name'), email: d.get('email'), unternehmen: d.get('unternehmen'), telefon: d.get('telefon'), ort: d.get('ort'), menge: d.get('menge'), kommentar: d.get('kommentar'), montage: !!d.get('montage'), einwilligung: !!d.get('einwilligung') };
 }
 function feldFehler(input, text) {
   input.setAttribute('aria-invalid', 'true');
@@ -823,62 +851,44 @@ let sendet = false, anfrageId = '', anfrageStand = '';
 async function senden() {
   const f = $('#anfrage'); if (!f || sendet) return;
   formularLesen();
-  const korb = Korb.lesen();
-  const d = { ...S.formular }, menge = korb.length ? 1 : Number(d.menge), website = $('#fWeb').value;
+  const d = { ...S.formular }, menge = Number(d.menge), website = $('#fWeb').value;
   let fehler = null;
   const melden = (feld, text) => { feldFehler(feld, text); fehler ||= feld; };
-  if (!korb.length && (!Number.isInteger(menge) || menge < 1 || menge > 999)) melden($('#fMenge'), 'Bitte eine Stückzahl von 1 bis 999 angeben.');
+  if (!Number.isInteger(menge) || menge < 1 || menge > 999) melden($('#fMenge'), 'Bitte eine Stückzahl von 1 bis 999 angeben.');
   if (!String(d.name || '').trim()) melden($('#fName'), 'Bitte Ihren Namen angeben.');
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(d.email || '').trim())) melden($('#fMail'), 'Bitte eine gültige E-Mail-Adresse angeben.');
   if (!d.einwilligung) melden($('[name="einwilligung"]'), 'Bitte stimmen Sie der Verarbeitung Ihrer Angaben zu.');
   if (fehler) { fehler.focus(); return; }
   // Ausführung und Angaben dieses Moments: Bilder, Vorgang und Nummer gehören zusammen
   const werte = { ...S.werte }, titel = titelText(), key = schluessel(), innen = sonder() ? innenText(S.innen, S.werte.abteilbreite) : '', skizze = S.skizze;
-  const stand = JSON.stringify([zustand(), d, menge, !!skizze, korb.map(x => [x.id, x.menge, x.zeit])]);
+  const stand = JSON.stringify([zustand(), d, menge, !!skizze]);
   if (anfrageStand !== stand) { anfrageStand = stand; anfrageId = crypto.randomUUID?.() || String(Date.now()) + Math.random().toString(36).slice(2); }   // gleicher Inhalt erneut gesendet = gleiche Anfrage
-  const [plz, ...ortTeile] = String(d.ort || '').trim().split(/\s+/), istPlz = /^\d{4,5}$/.test(plz || '');
-  const kontakt = { name: d.name.trim(), email: d.email.trim(), unternehmen: String(d.unternehmen || '').trim(), telefon: String(d.telefon || '').trim(), plz: istPlz ? plz : '', ort: istPlz ? ortTeile.join(' ') : String(d.ort || '').trim() };
-  const gemeinsam = [d.montage ? 'Montage bitte mit anbieten.' : '', String(d.kommentar || '').trim()].filter(Boolean).join('\n');
   sendet = true;
   let r = null;
-  if (korb.length) {
-    // Warenkorb: alle Positionen in einer Anfrage, Bilder kommen aus dem Warenkorb
-    r = await arbeiten(korb.length > 1 ? `Ihre Anfrage mit ${ausf(korb.length)} wird gesendet …` : 'Ihre Anfrage wird gesendet …', async p => {
-      p(0.3);
-      const antwort = await api('/api/anfrage', { method: 'POST', body: {
-        positionen: korb.map(x => { const { _innen, ...values } = x.zustand; return { productId: PRODUKT, values, title: x.titel, quantity: x.menge, thumb: x.bild || undefined, hinweis: x.hinweis }; }),
-        anfrageId, kommentar: gemeinsam, kontakt, einwilligung: true, website } });
-      p(1); return antwort;
-    });
-  } else {
-    await arbeiten('Ihre Anfrage wird gesendet …', async p => {
-      let bild = ''; const bilder = [];
-      if (Stage && S.gruppe) {
-        try { bild = await produktbild(1200, 900, { samples: 16 }); if (bild.length > 390000) bild = await produktbild(800, 600, { samples: 10 }); } catch { /* ohne Bild */ }
-        p(0.4);
-        for (const [shot, t] of [['front', 'Front'], ['open', UI.inhalt && S.bausatz?.inhalt ? 'Innenraum mit Beispielbestückung' : 'Innenraum']]) {
-          try { const b = await produktbild(900, 900, { samples: 14, shot, qualitaet: 0.86 }); if (b.length <= 220000) bilder.push({ titel: t, bild: b }); } catch { /* ohne diese Ansicht */ }
-          p(shot === 'front' ? 0.6 : 0.8);
-        }
+  await arbeiten('Ihre Anfrage wird gesendet …', async p => {
+    let bild = ''; const bilder = [];
+    if (Stage && S.gruppe) {
+      try { bild = await produktbild(1200, 900, { samples: 16 }); if (bild.length > 390000) bild = await produktbild(800, 600, { samples: 10 }); } catch { /* ohne Bild */ }
+      p(0.4);
+      for (const [shot, t] of [['front', 'Front'], ['open', UI.inhalt && S.bausatz?.inhalt ? 'Innenraum mit Beispielbestückung' : 'Innenraum']]) {
+        try { const b = await produktbild(900, 900, { samples: 14, shot, qualitaet: 0.86 }); if (b.length <= 220000) bilder.push({ titel: t, bild: b }); } catch { /* ohne diese Ansicht */ }
+        p(shot === 'front' ? 0.6 : 0.8);
       }
-      if (skizze && skizze.length <= 220000) bilder.push({ titel: 'Vorlage des Kunden (KI-Upload)', bild: skizze });
-      r = await api('/api/anfrage', { method: 'POST', body: {
-        productId: PRODUKT, values: werte, title: titel, quantity: menge, anfrageId, thumb: bild, bilder,
-        kommentar: [innen, gemeinsam].filter(Boolean).join('\n'), kontakt, einwilligung: true, website } });
-      p(1);
-    });
-  }
+    }
+    if (skizze && skizze.length <= 220000) bilder.push({ titel: 'Vorlage des Kunden (KI-Upload)', bild: skizze });
+    const [plz, ...ortTeile] = String(d.ort || '').trim().split(/\s+/), istPlz = /^\d{4,5}$/.test(plz || '');
+    r = await api('/api/anfrage', { method: 'POST', body: {
+      productId: PRODUKT, values: werte, title: titel, quantity: menge, anfrageId, thumb: bild, bilder,
+      kommentar: [innen, d.montage ? 'Montage bitte mit anbieten.' : '', String(d.kommentar || '').trim()].filter(Boolean).join('\n'),
+      kontakt: { name: d.name.trim(), email: d.email.trim(), unternehmen: String(d.unternehmen || '').trim(), telefon: String(d.telefon || '').trim(), plz: istPlz ? plz : '', ort: istPlz ? ortTeile.join(' ') : String(d.ort || '').trim() },
+      einwilligung: true, website } });
+    p(1);
+  });
   sendet = false;
-  if (!r) { zeichnen(); return; }   // Meldung kam schon
-  if (korb.length) {
-    S.gesendet = { vorgang: r.vorgang, email: kontakt.email, code: r.nummer || korb[0].code, mail: r.bestaetigung !== false,
-      positionen: (r.vorgaenge || []).map((v, i) => ({ vorgang: v.vorgang, titel: korb[i] ? korb[i].titel : '', menge: korb[i] ? korb[i].menge : 1 })) };
-    Korb.leeren(); S.korbId = null;
-  } else {
-    S.gesendet = { vorgang: r.vorgang, email: kontakt.email, code: r.nummer || code(), mail: r.bestaetigung !== false };
-    if (r.nummer) S.nummer = { key, nr: r.nummer };
-  }
+  if (!r) return;   // Meldung kam schon
+  S.gesendet = { vorgang: r.vorgang, email: d.email.trim(), code: r.nummer || code(), mail: r.bestaetigung !== false };
   anfrageStand = '';
+  if (r.nummer) S.nummer = { key, nr: r.nummer };
   zeichnen(); schrittWechseln(S.schritte.findIndex(x => x.id === 'anfrage')); $('#anfrageTitel')?.focus({ preventScroll: true });
 }
 
@@ -911,6 +921,11 @@ function codeDialog() {
     } catch (e) { feldFehler(input, e.message); return false; }
   });
 }
+function ansichtSetzen(a) {
+  document.documentElement.dataset.design = a === 'liste' ? 'liste' : 'schaefer';
+  LS.set('ks-ansicht', a === 'liste' ? 'liste' : 'schaefer');
+  zeichnen();
+}
 function listeOffen(an) {
   const cur = $('#dsCur'); if (!cur) return;
   $('.ds-liste')?.remove();
@@ -930,6 +945,13 @@ function bedienungBinden() {
     t.style.setProperty('--dx', dx + 'px');
   };
   document.addEventListener('pointerover', tippHalten); document.addEventListener('focusin', tippHalten);
+  // Schritt „Innenleben“: Klicks, Eingaben (beim Bestätigen), Ziehen in der Zeichnung
+  document.addEventListener('click', e => { if (e.target.closest('.il') && Innen.klick(e)) e.stopImmediatePropagation(); }, true);
+  document.addEventListener('change', e => { if (e.target.closest('.il')) Innen.eingabe(e); });
+  document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches?.('.il [data-il-h]')) { e.preventDefault(); Innen.eingabe(e); } });
+  document.addEventListener('pointerdown', e => { if (e.target.closest('[data-il-svg]')) Innen.runter(e); });
+  document.addEventListener('pointermove', e => Innen.ziehen(e));
+  document.addEventListener('pointerup', e => Innen.hoch(e)); document.addEventListener('pointercancel', e => Innen.hoch(e));
   document.addEventListener('click', e => {
     if (e.target.closest('.opt-i')) { e.preventDefault(); e.target.closest('.opt-i').focus(); return; }   // „i“ zeigt nur die Begründung
     const opt = e.target.closest('[data-m][data-v]');
@@ -942,33 +964,29 @@ function bedienungBinden() {
     const ld = e.target.closest('[data-laden]'); if (ld) { laden(ld.dataset.laden); return; }
     const af = e.target.closest('[data-af]')?.dataset.af;
     if (af === 'neu') { S.gesendet = null; S.formular.kommentar = ''; S.formular.menge = 1; zeichnen(); schrittWechseln(0); return; }
-    // Warenkorb im Schritt „Anfrage“: Stückzahl, Bearbeiten, Entfernen
-    const kp = e.target.closest('[data-korb]'), km = e.target.closest('[data-korb-menge]');
-    if (kp && km) { const i = $('[data-korb-eingabe]', kp); i.value = Korb.setzeMenge(kp.dataset.korb, (Number(i.value) || 1) + Number(km.dataset.korbMenge)); korbSumme(); return; }
-    if (kp && e.target.closest('[data-korb-bearbeiten]')) { korbBearbeiten(kp.dataset.korb); return; }
-    if (kp && e.target.closest('[data-korb-weg]')) { formularLesen(); Korb.entfernen(kp.dataset.korb); if (S.korbId === kp.dataset.korb) S.korbId = null; zeichnen(); return; }
     const m = e.target.closest('[data-menge]');
     if (m) { const i = $('#fMenge'); i.value = Math.max(1, Math.min(999, (Number(i.value) || 1) + Number(m.dataset.menge))); formularLesen(); return; }
     const vl = e.target.closest('[data-vorlage]'); if (vl) { Extras.vorlage(Number(vl.dataset.vorlage)); return; }
     const akt = e.target.closest('[data-akt]')?.dataset.akt;
-    if (akt === 'rueck') Extras.zurueck();
+    if (akt === 'raum') { e.preventDefault(); if (vertrieb()) Extras.raum(); }
+    else if (akt === 'rueck') Extras.zurueck();
     else if (akt === 'vor') Extras.vor();
     else if (akt === 'merken') Extras.speichern();
     else if (akt === 'merkliste') Extras.liste();
     else if (akt === 'teilen') teilen();
-    else if (akt === 'warenkorb') { formularLesen(); schrittWechseln(S.schritte.findIndex(x => x.id === 'anfrage')); }
-    else if (akt === 'korb-rein') inKorb();
-    else if (akt === 'korb-neu') { S.korbId = null; inKorb(); }
-    else if (akt === 'korb-weiter') { formularLesen(); S.korbId = null; S.gesendet = null; zeichnen(); schrittWechseln(0); }
     else if (akt === 'code') codeDialog();
+    else if (akt === 'ki') Ki.oeffnen();
+    else if (akt === 'sonder-weg') { merkenSonder(); innenSetzen(null); }
     else if (akt === 'neu') { auswerten({ 'anzahl-abteile': '3' }); S.innen = null; S.skizze = ''; S.gesendet = null; S.schritt = 0; adresseSchreiben(); zeichnen(); bauPlanen(); }
     else if (akt === 'zusammenfassung' || akt === 'anfragen') schrittWechseln(S.schritte.findIndex(x => x.id === (akt === 'anfragen' ? 'anfrage' : 'zusammenfassung')));
     else if (akt === 'downloads') { UI.tab = 'laden'; $('#szene').hidden = true; szeneOffen(true); if (Float?.enabled) window.scrollTo({ top: 0, behavior: reduziert() ? 'auto' : 'smooth' }); }
     else if (akt === 'code-kopieren') navigator.clipboard?.writeText(code()).catch(() => {});
+    const md = e.target.closest('[data-modus]'); if (md) { modusSetzen(md.dataset.modus); return; }
+    const an = e.target.closest('[data-ansicht]');
+    if (an) ansichtSetzen(an.dataset.ansicht);
   });
   // Anfrageformular (Schritt 5): Eingaben merken, damit sie beim Wechseln der Schritte erhalten bleiben
   document.addEventListener('input', e => { if (e.target.closest('#anfrage')) formularLesen(); });
-  document.addEventListener('change', e => { const i = e.target.closest?.('[data-korb-eingabe]'); if (i) { i.value = Korb.setzeMenge(i.closest('[data-korb]').dataset.korb, i.value); korbSumme(); } });
   document.addEventListener('submit', e => { if (e.target.id === 'anfrage') { e.preventDefault(); senden(); } });
   // Pfeiltasten in Auswahlgruppen (Radiogruppe)
   document.addEventListener('keydown', e => {
@@ -978,24 +996,32 @@ function bedienungBinden() {
     const i = alle.indexOf(opt), j = (i + (['ArrowRight', 'ArrowDown'].includes(e.key) ? 1 : -1) + alle.length) % alle.length;
     e.preventDefault(); waehlen(alle[j].dataset.m, alle[j].dataset.v);
   });
+  // Ansicht „Alles untereinander“: Schrittzähler folgt dem Scrollen
+  window.addEventListener('scroll', () => {
+    if (!listeAn()) return;
+    const secs = $$('.abschnitt'); let cur = 0;
+    secs.forEach((s, i) => { if (s.getBoundingClientRect().top < window.innerHeight * 0.4) cur = i; });
+    S.schritt = cur;
+  }, { passive: true });
 }
 
 /* ---------- 9. Start ---------- */
 // Prüfhilfe nur lokal (Entwicklung): Zustand, Bühne und Auswahl von außen erreichbar
-if (['localhost', '127.0.0.1'].includes(location.hostname)) window.__ks = { S, UI, R, rand: () => rand(punkteFuer(S.tueren), Stage.camera, Stage.controls.target), raender, bau: () => !!(bauTimer || bauLaeuft), get Stage() { return Stage; }, waehlen, zeigeAnsicht, laden, zentriert, exportGruppe, produktbild };
+if (['localhost', '127.0.0.1'].includes(location.hostname)) window.__ks = { S, UI, R, innenSetzen: (i, o) => innenSetzen(i, o), Innen: () => Innen, Ki: () => Ki, rand: () => rand(punkteFuer(S.tueren), Stage.camera, Stage.controls.target), raender, bau: () => !!(bauTimer || bauLaeuft), get Stage() { return Stage; }, waehlen, zeigeAnsicht, laden, zentriert, exportGruppe, produktbild };
 function fehlerSeite(text) { if (text) $('#fehlerText').textContent = text; $('#fehlerSeite').hidden = false; }
 async function start() {
   if (!window.__ksWebGL) { fehlerSeite(); return; }
-  bedienungBinden(); Korb.zaehler();
+  bedienungBinden();
   let def;
   try { def = (await api(`/api/produkt/${PRODUKT}?bereich=betrieb`)).definition; }
   catch (e) { fehlerSeite(e.status === 404 ? 'Der Kleiderspind BA26 ist gerade nicht verfügbar. Bitte versuchen Sie es später erneut.' : 'Die Produktdaten konnten nicht geladen werden. Bitte prüfen Sie Ihre Internetverbindung und laden Sie die Seite neu.'); return; }
   S.def = def;
-  schritteBilden();
+  schritteBilden(); kopfWege();
   // Start: Code aus der Adresse, sonst Werte aus der Adresse, sonst 3 Abteile wie im CAD-Modell
   const q = new URLSearchParams(location.search);
   // Aus dem Raumplaner zum Bearbeiten geöffnet: dieselbe Ausführung zeigen
   let start = Extras.ausRaum?.konfiguration?.werte || adresseLesen();
+  if (vertrieb()) Ki.pruefen().then(da => { if (da !== null) zeichnen(); });   // Kundenansicht fragt die KI gar nicht erst an
   if (q.get('code')) { try { const r = await api('/api/nummer/' + encodeURIComponent(q.get('code').toUpperCase())); if (r.productId === PRODUKT) start = r.values; else throw new Error(); } catch { setTimeout(() => toast('Dieser Konfigurationscode ist nicht bekannt – Sie sehen die Grundausführung.', 'fehler'), 1200); } }
   alleSetzen(Object.keys(start).length ? start : { 'anzahl-abteile': '3' });
   Extras.merken(zustand());

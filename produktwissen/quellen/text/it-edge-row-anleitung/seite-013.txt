@@ -1,0 +1,66 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems Edge Rack / Row
+
+          Technische Daten
+Die nachfolgenden Informationen beschreiben die wichtigsten Spezifikationen des Gesamtsystems.
+
+Detaillierte Informationen zu den Spezifikationen der Einzelkomponenten siehe beiliegende
+Zulieferer-Dokumentationen.
+
+          SCHÄFER IT-Systems Edge Rack
+                             Typ 0                       Typ 1                       Typ 2
+ Basisdaten
+ Breite (B)                  1 100 mm                    800 mm                      1 600 mm
+ Tiefe (T)                   1 200 mm                    1 200 mm                    1 200 mm
+                             2 000 mm / 2 200 mm         2 000 mm / 2 200 mm         2 000 mm / 2 200 mm
+ Höhe (H)                    (zzgl. optionaler Sockel    (zzgl. optionaler Sockel    (zzgl. optionaler Sockel
+                             100 mm / 200 mm)            100 mm / 200 mm)            100 mm / 200 mm)
+ Gewicht (kg)                388                         498                         878
+ Nutzhöhe                    H 2.000 = 30HE /            H 2.000 = 26HE /            H 2.000 = 63HE /
+                             H 2.200 = 34HE              H 2.200 = 30HE              H 2.200 = 71HE
+ Geräuschemission            ≤ 82 dB(A)                  ≤ 82 dB(A)                  ≤ 82 dB(A)
+ Schutzklasse                IP54                        IP54                        IP54
+ Zutrittskontrolle
+ System                      SCHÄFER e-lock              SCHÄFER e-lock              SCHÄFER e-lock
+                             stand-alone system          stand-alone system          stand-alone system
+ Frequenzband (MHz)          868                         868                         868
+ Maximale Sendeleistung      2,24 mW                     2,24 mW                     4,48 mW
+ Rackkühlung
+ Kühlleistung                5 kW                        10 kW                       15 kW
+ Bauart                      WallCooler, max.            Slot-InCooler, max.         2 x Slot-InCooler, max. je
+                             1 850 m³/h                  4 000 m³/h                  4 000 m³/h
+ USV
+ Technologie                 Online USV VFI-SS gem.      Online USV VFI-SS gem.      Online USV VFI-SS gem.
+                             IEC 62040-3                 IEC 62040-3                 IEC 62040-3
+ Leistung                    6 kVA / 6 kW                10 kVA /10 kW               20 kVA / 20 kW
+                             (Powerfaktor 1)             (Powerfaktor 1)             (Powerfaktor 1).
+ Überbrückungszeit (bei
+                             12 min.                     21 min.                     28 min.
+ 100 % Last | cos phi 0,7)
+ Eingang                     230 V~ (1-phasig)           400 V~ (3-phasig)           400 V~ (3-phasig)
+ Ausgang                     230 V~ (1-phasig)           230 V~ (1-phasig)           400 V~ (3-phasig)
+ Powerbox
+ Einspeisung                 230 V~ (1-phasig)           230/400 V~ (3-phasig)       230/400 V~ (3-phasig)
+                             Festanschluss               Festanschluss               Festanschluss
+ Differenzstrommessung       Typ B                       Typ B                       Typ B
+ Empf. Vorsicherung          MCB C40A                    MCB C63A                    MCB C63A
+ Rack PDUs
+ 2 x Basic Rack PDU je       230 V~ (1-phasig) | 32 A,   230 V~ (1-phasig) | 32 A,   230/400 V~ (3-phasig) |
+ Nutzrack (1 x USV-Netz,     je PDU 24 x C13 &           je PDU 24 x C13 &           16 A, je PDU 36 x C13 &
+ 1 x Normalnetz)             4 x C19, 2 PDUs             4 x C19, 2 PDUs             6 x C19, 2 PDUs
+ Racklöschung
+ Löschmittel                 NOVEC 1230                  NOVEC 1230                  NOVEC 1230
+ Monitoring
+                                           8 Analogsensoren,                  16 Analogsensoren,
+ Eingang / Ausgang                        76 x Digitalsensoren /              76 x Digitalsensoren /
+                                                2 x Relais                    2 x Relais
+ Protokolle                  DHCP, HTTP, HTTPs, SNMP v1, SNMP v2c, SNMP v3, SNMP TRAP, SNMP GET,
+                                               SMTP, SSL, FTP, Syslog, TLS, RADIUS
+
+
+
+
+                              SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                                +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+13 von 38                                                Stand: 21.12.2023 (technische Änderungen vorbehalten)
+

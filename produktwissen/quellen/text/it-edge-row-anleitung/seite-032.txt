@@ -1,0 +1,24 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems Edge Rack / Row
+
+ Fehler                 Mögliche Ursache                       Empfohlene Maßnahme
+
+ Netzwerk nicht         Ports oder MAC werden geblockt         IT-Administrator kontaktieren
+ erreichbar
+ Spannungsversorgung    Entsprechende Sicherung in der         Ursache für Auslösen der Sicherung
+ an den integrierten    Powerbox hat ausgelöst                 (z. B. Überlastung) überprüfen und
+ Infrastrukturgeräten                                          Sicherung wieder einschalten
+ (PDU, Kühlgerät,
+ Branderkennung,
+ RMS) fehlt
+ Spannungsversorgung    Fehler der betreiberseitigen           Überprüfung der betreiberseitigen
+ Feed B fehlt           Stromversorgung, Feed B wird nicht     Stromversorgung
+                        von der USV versorgt
+
+
+
+
+                         SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                           +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+32 von 38                                           Stand: 21.12.2023 (technische Änderungen vorbehalten)
+

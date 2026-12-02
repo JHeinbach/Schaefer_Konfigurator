@@ -1,0 +1,45 @@
+        Das intelligente Rechenzentrum
+
+
+
+        Typ MII                                    Monitoring Inlet Inline
+
+
+                  Erfassen aller Messwerte wie Strom, Spannung,                             Erfassen zusätzlicher Messwerte zu Temperatur und/
+                  Frequenz, Wirkleistung, Wirkarbeit, Scheinleistung,                       oder Luftfeuchte in einem Rack durch bis zu 2 optional
+                  Powerfaktor pro Eingangsphase                                             anschließbare Sensoren pro PDU
+
+
+                  Sicheres Erkennen aller Fehlerströme in einem                             Schnelle Anbindung über die integrierte 10/100 MBit
+                  Rechenzentrum mit einem RCM-Modul des Types B                             Ethernet-Schnittstelle
+                  bei allen PDU-Varianten des Types (RCM)
+
+
+
+
+      Nachrüstung aller Funktionen der iQdata Smart PDUs bei bestehenden Umgebungen sowie Verbrauchern.
+      Ausführung als Lösung zum Zwischenstecken.
+
+      Einfache Befestigung im 19“-Bereich auf Schrankebene.
+
+      n Stromeingang: 3,0 m H05VV-F mit CEE Stecker
+      n Stromausgang: 3,0 m H05VV-F mit CEE Kupplung
+
+
+
+
+ MI Inline                                       Eingang            Eingangs-Stecker        Ausgangsbuchse            Länge (mm)         RCM         Bestell-Nr.
+ iQdata Power MI Inline 1-16/19"                230 V / 16 A     IEC 60309 16A 1P+N+PE   IEC 60309 16A 1P+N+PE             19"                       7804700
+ iQdata Power MI Inline 1-32/19"                230 V / 32 A     IEC 60309 32A 1P+N+PE   IEC 60309 32A 1P+N+PE             19"                       7804710
+ iQdata Power MI Inline 3-16/19"                400 V / 16 A     IEC 60309 16A 3P+N+PE   IEC 60309 16A 3P+N+PE             19"                       7804720
+ iQdata Power MI Inline 3-32/19"                400 V / 32 A     IEC 60309 32A 3P+N+PE   IEC 60309 32A 3P+N+PE             19"                       7804730
+ iQdata Power MI Inline 1-16/19" (RCM)          230 V / 16 A     IEC 60309 16A 1P+N+PE   IEC 60309 16A 1P+N+PE             19"             x         7804740
+ iQdata Power MI Inline 1-32/19" (RCM)          230 V / 32 A     IEC 60309 32A 1P+N+PE   IEC 60309 32A 1P+N+PE             19"             x         7804750
+ iQdata Power MI Inline 3-16/19" (RCM)          400 V / 16 A     IEC 60309 16A 3P+N+PE   IEC 60309 16A 3P+N+PE             19"             x         7804760
+ iQdata Power MI Inline 3-32/19" (RCM)          400 V / 32 A     IEC 60309 32A 3P+N+PE   IEC 60309 32A 3P+N+PE             19"             x         7804770
+
+
+
+
+114
+

@@ -1,0 +1,19 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems Edge Rack / Row
+        Ausstattungsvariante Typ 4
+Die Ausstattungsvariante Typ 4 besteht aus 4 Einzelracks. Das Technikrack enthält alle
+Produktkomponenten und bietet eine analog zu Typ 1 verbleibende Nutzhöhen. Daneben sind drei
+weitere Nutzracks angeordnet, die mit zusätzlichen Netzwerkkomponenten bestückt werden können.
+Die Kühlung wird in Form eines SideCoolers umgesetzt mit einer Kühlleistung von 30 kW.
+
+
+
+
+                              Abbildung 7: Ausstattungsvariante Typ
+
+
+
+                          SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                            +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+23 von 38                                            Stand: 21.12.2023 (technische Änderungen vorbehalten)
+

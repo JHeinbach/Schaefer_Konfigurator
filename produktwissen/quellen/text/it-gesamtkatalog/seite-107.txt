@@ -1,0 +1,54 @@
+1.3 iQdata Power
+
+
+Hochverfügbarkeit der Stromversorgung
+intelligent gelöst
+
+Die Hochverfügbarkeit der Stromverteilung in einem Server-     Merkmale im Überblick1)
+schrank ist ein absolutes Muss. Mit den Power Distribution     n Robustes und schmales Design (44 mm) aus verwindungs-
+Units der Reihen Basic, Smart sowie Customized bietet               steifem eloxiertem Aluminiumprofil
+SCHÄFER IT-Systems ein hochwertiges Produktportfolio an,       n Sehr geringe Profileinbautiefe von 65 mm
+das die Hochverfügbarkeit eines Rechenzentrums oder            n Geringer Eigenverbrauch
+Serverraumes sicherstellt und zugleich den wirtschaftlichen    n Messgenauigkeit von +/- 1 %
+Aspekt mit betrachtet.                                         n Temperaturbeständigkeit bis 60 °C
+                                                               n Messung von Strom, Spannung, Frequenz, Wirk-,
+Basic PDU                                                           Scheinleistung, Wirkenergie, Powerfaktor, Blindleistung,
+Die Basic PDUs werden überall dort eingesetzt, wo eine              Blindenergie, Scheinenergie pro Phase oder Ausgang
+Hochverfügbarkeit, jedoch kein Management/Monitoring           n N-Leiter Überwachung zur Schieflastermittlung von bis zu
+benötigt wird. Durch ihre äußerst kompakte Bauform lassen           11 PDUs (bei 3-phasigen Varianten)
+sie sich platzsparend im Serverschrank einbauen.               n Daisy Chain von bis zu 11 PDUs (verschiedener Ausstattung)
+                                                               n Unterstützte Protokolle: HTTP, HTTPS, SSL, SSH, NTP, Telnet,
+Merkmale im Überblick                                               TCP/IP v4 und v6, DHCP, DNS, NTP, Syslog, SNMP v1,
+n Robustes und schmales Design (47 mm Profileinbautiefe)            v2c und v3, SMTP, ModBus TCP2), Modbus RTU2), LDAP
+n Verwindungssteifes eloxiertes Aluminiumprofil                n Schalten aller Ausgänge per bistabilen Relais
+n Sicherer Kontakt durch hohe Qualitätsanforderungen           n Sicherungsüberwachung (nur bei 32 A Varianten)
+n Temperaturbeständigkeit bis 60 °C                            n Interner GPIO (General Purpose Input/Output), Anschluss
+n Ausführungen in Schuko, C13 und C19                               mit Ein- und Ausgang z. B. als potentialfreier Kontakt
+n Leistungsdichte von 3,6 kW – 22 kW                           n Zusätzliche Anschlussmöglichkeit für externes GPIO-Modul
+n Varianten mit Netzfilter und Überspannungsschutz                  mit 4 Ein- und Ausgängen (optional erhältlich, siehe Zubehör)
+                                                               n Enviromentmonitoring über zwei Sensorports pro PDU
+Smart PDU                                                      n Wahlweise mit oder ohne RCM (Differenzstrommessung)
+Mit dem Einsatz einer Smart PDU haben Sie stets alle rele-     n Alle PDUs in 16 verschiedenen Ausführungsvarianten für ein
+vanten Messdaten für einen sicheren und hochverfügbaren             optimales Preis-/Leistungsverhältnis
+Rechenzentrumsbetrieb im Blick. Die Messwerte können
+entweder direkt vor Ort über ein 128 x 128 Pixel OLED Dis-     1) 2) Gilt nicht für MIL Monitoring Inlet Light
+
+play oder remote über das Netzwerk ausgelesen bzw. an
+ein DCIM-System weitergeleitet werden. Wahlweise können
+die PDUs als reine monitored- und auch als monitored/
+switched Kombination eingesetzt werden. Zudem besteht
+die Möglichkeit, alle Varianten mit einer Differenzstrommes-
+sung des „Typs B“ auszustatten, die es ermöglicht, Fehler-
+ströme pro Phase zu erkennen.
+
+
+
+
+  Ihre Vorteile
+  n Robustes und schmales Design
+  n Verwindungssteifes eloxiertes Aluminiumprofil
+  n Hohe Temperaturbeständigkeit
+  n In vielen verschiedenen Ausführungen erhältlich
+
+                                                                                                                                    107
+

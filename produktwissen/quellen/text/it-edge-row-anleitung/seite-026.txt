@@ -1,0 +1,52 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems Edge Rack / Row
+
+        Installation und Inbetriebnahme
+Die Planung der Installation erfolgt durch SCHÄFER IT-Systems und den Betreiber. Hierbei werden die
+Anforderungen an den Aufstellort sowie die notwendigen Schritte zur Installation festgelegt.
+SCHÄFER IT-Systems stellt für die Anlieferungs- und Montagebedingungen vorab geeignete
+Informationen bereit und führt bei Bedarf Besichtigungen vor Ort durch. Vor der Installation bekommt
+der Kunde eine Bereitstellungsmeldung, diese muss vor der Installation ausgefüllt an SCHÄFER IT-
+Systems zurückgesendet werden.
+
+        Vorbereitung der Installation
+Die Vorbereitung der Installation wird durch den Betreiber durchgeführt und umfasst das Bereitstellen
+einer geeigneten Stromversorgung sowie die Vorbereitung und Installation der Kühlwasserversorgung.
+
+        Anschluss Stromversorgung
+Am Aufstellort ist eine den technischen Daten der jeweiligen Ausstattungsvariante
+entsprechende Stromversorgung zur Verfügung zu stellen (siehe auch Abschnitt 5.
+Schnittstellenbeschreibung).
+
+ Anforderungen Stromversorgung            Wert
+ Ausstattungsvariante Typ 0               230 V~ (1-phasig) Festanschluss
+ Ausstattungsvariante Typ 1               230 / 400 V~ (3-phasig) Festanschluss
+ Ausstattungsvariante Typ 2               230 / 400 V~ (3-phasig) Festanschluss
+ Ausstattungsvariante Typ 3               230 / 400 V~ (3-phasig) Festanschluss
+ Ausstattungsvariante Typ 4               230 / 400 V~ (3-phasig) Festanschluss
+
+
+
+        Anschluss Kühlwasser
+      Der Kühlwasseranschluss erfolgt über die Schnittstellen der Kühlung für die jeweilige
+                        Ausstattungsvarianten (siehe Abschnitt 0, „
+
+Schnittstellenbeschreibung).
+
+        Durchführen der Installation und Inbetriebnahme
+Das Durchführen der Installation und Inbetriebnahme wird ausschließlich durch Servicepersonal von
+SCHÄFER IT-Systems vorgenommen. Die Strom- und Kühlwasserversorgung muss durch den
+Betreiber zuvor sichergestellt sein.
+
+                 GEFAHR
+                 Unsachgemäße Installation und Inbetriebnahme des Produkts können zu schwersten
+                 Verletzungen und Produktschaden führen. Keine eigenständigen Arbeiten
+                 durchführen.
+
+
+
+
+                              SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                                +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+26 von 38                                                Stand: 21.12.2023 (technische Änderungen vorbehalten)
+

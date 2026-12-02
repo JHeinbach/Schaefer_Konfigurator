@@ -1,0 +1,57 @@
+iQdata Cooling
+
+
+Slot-InCooler von SCHÄFER –
+Das nachrüstbare und platzsparende System
+Zuverlassige Kühlung ohne Raumverlust
+Der Slot-InCooler wird direkt zwischen die 19"-Ebene und die IS-1
+Außenwand geschoben und kühlt zuverlässig und besonders
+energiesparend alle IT- Komponenten ohne Verlust von Höhen-
+einheiten bzw. Aufstellfläche im Serverraum. Dabei ermöglicht ein
+neu entwickelter Mikrowärmetauscher eine besonders effiziente
+Übertragung der Wärmeenergie in das Kühlmedium Wasser (bzw.
+Wasser-/Glykol-Gemisch).
+
+
+Durch die große Wärmeübertragerfläche können die Server mit
+sehr hohen Kaltwassertemperaturen gekühlt werden, so dass ein
+großer Anteil im Jahr mit energiesparender Freikühlung möglich
+ist. Drehzahlgeregelte Ventilatoren, welche im kalten Bereich des
+Slot-InCooler angeordnet sind, saugen die warme Abluft der Server
+an und blasen diese wieder gekühlt vor die 19"-Ebene im Server-
+schrank (Front to Back). Über ein Regelventil lässt sich die Server-
+zulufttemperatur auf den gewünschten Wert einstellen.
+
+
+Der Slot-InCooler besteht aus 2 Modulen, welche ineinander
+verschiebbar sind:
+n Modul 1: Ventilatormodul mit Elektrobox
+n Modul 2: Wärmeübertragermodul einschließlich Regelventil 		
+   und Wasseranschlüssen
+
+
+Die zueinander in der Tiefe verschiebbaren Module gewährleisten        IT-Monitoring
+immer eine optimale Anpassung der Luftansaugung (warme                 Bei Ventilator-Störung wird eine Sammelstörmeldung als potential-
+Serverabluft) der vorhandenen Einbauten im Serverrack (Kabel,          freier Kontakt ausgegeben. Die Störung wird zusätzlich am Display
+19"-Ebene, PDU usw.).                                                  über eine Leuchtdiode angezeigt. Am Display lässt sich die vor-
+                                                                       handene Temperatur der Zuluft ablesen.
+Kundennutzen
+n Betrieb ohne umweltschädliche Kältemittel möglich.                   Redundanz
+n Energiesparend durch hohe Kaltwassertemperaturen in                  Die Ventilatoren wurden so ausgelegt, dass bei einem Ventilator-
+   Verbindung mit einer Freikühlung.                                   Ausfall die verbleibenden Ventilatoren den zur Kühlung benötigten
+n Durch geringe Breite kann der Slot-InCooler auch in                  Luftvolumenstrom allein fördern. Fällt ein Ventilator aus wird dies
+   vorhandene Racks montiert werden und arbeitet unabhängig 		         von dem Regler erkannt und stellt die verbleibenden Ventilatoren
+   vom Schranktyp und -hersteller.                                     automatisch auf eine Drehzahl von 100 %.
+n Durch modulare Bauweise auf unterschiedliche Racktiefen
+   bzw. 19"-Serverebenen einstellbar.                                  Bei dem Einsatz von zwei Slot-InCoolern, die redundant ausgelegt
+n In Verbindung mit einer Wärmepumpe zur Energierück-                  sind, würde bei dem Ausfall eines Slot-lnCoolers der andere die
+   gewinnung besonders gut geeignet.                                   gesamte Wärmelast aufnehmen und abführen. Bei einer Störung
+n Geringe Servicekosten.                                               des Regelventils öffnet dieses automatisch auf 100 % Kühlwasser-
+n Symmetrische Anordnung der 19"-Ebene bei 800 mm breiten 		           durchfluss.
+   IT-Rack bzw. Micro Data Center möglich.
+
+
+
+
+                                                                                                                                             33
+

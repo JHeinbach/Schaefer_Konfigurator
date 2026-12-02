@@ -1,0 +1,56 @@
+iQdata Cooling
+
+
+Kaltwassersätze von SCHÄFER – Für jedes
+Produkt die entsprechende Rückkühlung
+Technische Daten
+Kaltwassersätze                                       7802840        7802800              7802810               7802820        7802830
+
+Nennkühlleistung 7/12° C                     kW          4,7             7,6                 13,5                  16,9           22,5
+Kühlleistung bei 19/24° C                    kW          8,01           13,5                 20,9                  27,3           35,3
+Kühlleistung bei 20/25° C                    kW          8,14           13,7                 21,8                  28,0           36,2
+SEER                                                     3,88           4,33                 5,01                  4,15           4,25
+Einstellbereich Rücklauftemperatur Kühlen    °C      +10 bis +25    +10 bis +25           +10 bis +25          +10 bis +25    +10 bis +25
+Arbeitsbereich Kühlen                        °C       -15 bis -45    -15 bis -45          -15 bis -45           -15 bis -45    -15 bis -45
+Kältekreise, Anzahl                                       1              1                    1                     1              1
+Kältemittel                                             R410A          R410A                R410A                 R410A          R410A
+GWP-Wert                                                2.088          2.088                2.088                 2.088          2.088
+Kältemittelfüllmenge                         kg          2,5            2,4                   3,2                  4,4            5,0
+CO₂-Äquivalent                                           5,22           5,01                 6,68                  9,19          10,44
+Kompressoranzahl/ Typ                                1/Rollkolben   1/Rollkolben         1/Rollkolben          1/Rollkolben   1/Rollkolben
+Luftvolumenstrom, max.                      m³/h        3.900          3.900                7.800                 8.600         15.000
+Anzahl Ventilator                                         1              1                    2                     2              2
+Leistungsaufnahme Ventilator                 kW          0,11           0,11                 0,22                  0,25           0,60
+Stromaufnahme Ventilator                      A          0,5            0,5                   1,0                  1,0             1,1
+Schalldruckpegel³                           dB(A)        37,3           37,3                 41,7                  46,2           48,0
+Schallleistungspegel                        dB(A)        68,5           68,5                 73,1                  77,6           79,0
+Spannungsversorgung                         V / Hz    230/1~/50      230/1~/50            230/1~/50            400/3~N/50     400/3~N/50
+Elektrische Leistungsaufnahme, max.          kW          2,9            3,4                   5,6                  9,0            13,0
+Elektrische Stromaufnahme, max                A          9,2            18,0                 27,0                  14,0           20,8
+Elektrische Nennleistungsaufnahme            kW          1,3            2,3                   4,5                  5,5            9,0
+Elektrische Nennstromaufnahme                 A          5,6            10,4                 20,7                  9,5            14,9
+Elektrische Anlaufstrom, max.                                             k.A, da KWS mit minimaler Frequenz startet
+Betriebsmedium                                                        Wasser, max. 35 % Ethylenglykol bzw. Propylenglykol
+Betriebsdruck, Medium max.                   kPa         600            600                  600                   600            600
+Nennvolumenstrom Medium                     m³/h         1,0            1,6                   2,8                  4,2            3,6
+Mindestvolumenstrom Medium                  m³/h         0,62           1,00                 1,75                  2,63           2,8
+Maximalvolumenstrom Medium                  m³/h         1,68           2,70                 4,70                  7,00            7,4
+Druckverlust, intern                         kPa         10,0           24,0                105,0                  71,0          195,0
+Nennpumpendruck, max.                        kPa         60,8          122,6                206,0                 220,7          320,0
+Anlagendruck, verfügbar                      kPa         50,8           98,6                 101,0                149,7          125,0
+Leistungsaufnahme Pumpe                      kW          0,05           0,18                 0,05                  0,65           0,65
+Stromaufnahme Pumpe                           A          0,4            0,7                   2,8                  4,2            1,7
+Mediumanschluss Eintritt                     Zoll         1              1                   1¼                    1¼             1¼
+Mediumanschluss Austritt                     Zoll         1              1                   1¼                    1¼             1¼
+Maße/Farbe
+Höhe                                        mm           790            910                  1.320                1.592          1.600
+Breite                                      mm          1.008           953                  996                  1.175          1.174
+Tiefe                                       mm           463            445                  395                   400            400
+Gewicht                                      kg           95            110                  148                   219            240
+Farbton                                     RAL         9010           9010                  9010                 9010           9010
+
+
+
+
+                                                                                                                                             69
+

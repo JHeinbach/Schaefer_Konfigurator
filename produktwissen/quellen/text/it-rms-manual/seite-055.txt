@@ -1,0 +1,28 @@
+ Benutzerhandbuch
+
+10.3. Benutzerzugriff und Berechtigungen
+Standardmäßig verfügt das Gerät über ein "Gast"-Konto mit den umfangreichsten Zugriffsrechten (alle Rechte zum
+Anzeigen/Schreiben):
+
+Benutzername: Gast
+
+Login:               Gast
+
+
+
+
+Um den Benutzer zu ändern, gehen Sie zu " Menü" >> "Benutzer".
+
+10.3.1.              Administratorkonto, Benutzername und Passwort
+
+  Um die Sicherheit zu verbessern, ist es notwendig, ein neues Benutzerkonto mit den höchsten
+  Zugriffsrechten zu erstellen ( alle Rechte für Ansicht/Schreiben), und die Zugriffsrechte des "Gast"-
+  Accounts zu reduzieren oder vollständig aus den Benutzerkonten zu entfernen!
+
+
+
+
+         Seite 55 von 86    SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                            Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                            Stand: 16.08.2019 (technische Änderungen vorbehalten)
+

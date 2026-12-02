@@ -1,0 +1,66 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems iFlex PDU
+
+
+        Wie kann man die Eingangs- und/oder Ausgangsmessungen überprüfen?
+
+
+
+
+                                      Mit den Scroll-Tasten kann der Benutzer durch die Seiten blättern. Die
+                                      Gesamtanzahl der Seiten variiert und hängt von der PDU-Konfiguration ab.
+                                      Im Beispiel "Eingangsseite" wird die Seite 4/16 angezeigt. In der unteren
+                                      linken Ecke des Beispiels "Eingangsseite" ist das Thema der angezeigten
+                                      Informationen auf dieser Seite als "INPUT L2" (Eingang L2)sichtbar
+                                      (Kurzfassung für Eingangsmessungen von L2). Wenn Sie also nach
+                                      Ausgängen suchen (sofern sie gemessen werden), blättern Sie durch die
+            Beispiel: Eingangsseite   Seiten, bis Sie zu den Abschnitten "Outlet" (Ausgang) gelangen. Ein Beispiel
+                                      ist in der Abbildung "Ausgangsseite" dargestellt.
+
+
+Hinweis: "InputTwo" (Eingang
+Zwei) zeigt den Namen des             Folgende Werte können angezeigt werden:
+Eingangs an. Diese
+                                       I = Stromstärke [A]
+Informationen können über die
+Weboberfläche, Registerkarte
+                                       P = Leistung [W]
+Eingänge oder über die anderen
+Schnittstellen konfiguriert            U = Spannung [V]
+werden.
+                                       Pf = Leistungsfaktor [%] (= Wirkleistung ÷ Scheinleistung)
+
+                                       Et = Leistung insgesamt [kWh]
+
+                                       Es = Zwischensumme der Leistung [kWh]
+
+
+
+
+        Beispiel: Ausgangsseite
+
+
+
+        Wie prüft man die Messungen von Gruppen?
+
+Im Anzeigemenü können bis zu sechs Gruppenregisterkarten angezeigt werden, wenn die PDU mit Gruppen
+ausgestattet ist. Die Registerkarten "Branches" (Gruppen) sind nicht vorhanden, wenn keine Gruppen auf der PDU
+installiert sind. Gruppen können mehrere Ausgänge haben, sodass die Werte auf der Registerkarte einer Gruppe
+die Messwerte aller Ausgänge sind, die mit dieser bestimmten Gruppe verbunden sind. Diese Funktion ist in der
+Firmware-Version 2.64 oder höher vorhanden, wenn die PDU sie unterstützt.
+
+Folgende Werte können angezeigt werden:
+
+ I = Stromstärke [A]
+ P = Leistung [W]
+ U = Spannung [V]
+ Pf = Leistungsfaktor [%] (= Wirkleistung ÷ Scheinleistung)
+ Et = Leistung insgesamt [kWh]
+
+
+
+
+19 von 70                                  SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                                             +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+                                                                      Stand: 12.06.2024 (technische Änderungen vorbehalten)
+

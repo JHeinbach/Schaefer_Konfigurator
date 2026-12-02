@@ -1,0 +1,36 @@
+Operating environment
+Environment air temperature        Min. -5 °C / Max. 60 °C
+Relative humidity                  Min. 5 % / Max. 95 %
+
+Packing Units
+Number of Units in Package         Maximum 2 PCE in 1 cardboard packaging, optional bulk packaging or packaging free delivery
+Package Dimensions                 12 cm x 32 cm x dependent on PDU length (H x W x L); packaging is always 20 cm longer than the PDU length
+Package Weight                     Configuration dependent
+
+Umwelt
+
+
+
+
+Lead free            Mercury      RoHS-                Ecovadis
+                      free      Exemption            Sustainability
+                               Information              rating
+
+
+
+Certifications & Standards
+EMC                                EN55032 / CISPR 32; EN55035 / CISPR 35; EN61000-3-2 / IEC 61000-3-2; EN61000-3-3 / IEC 61000-3-3
+CE mark                            2011/65/EU (RoHS Directive), 2014/35/EU (Low Voltage Directive), 2014/30/EU (EMC Directive)
+ISO                                ISO 9001 : 2015
+
+
+
+
+                                                                                                                                                            Print no. 0221/04.25 · Subject to technical changes
+                                                                                               SCHÄFER Ausstattungssysteme GmbH
+                                                                                               Pfannenbergstr. 1 · 57290 Neunkirchen · Germany
+                                                                                               Sales and Production:
+                                                                                               Industriestr. 41 · 57518 Betzdorf · Germany
+                                                                                               T +49 2741 283-770 · F +49 2741 283-798
+                                                                                               sales@schaefer-it-systems.de · www.schaefer-it-systems.com
+

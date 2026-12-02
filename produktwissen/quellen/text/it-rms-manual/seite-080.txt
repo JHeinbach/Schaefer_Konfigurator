@@ -1,0 +1,37 @@
+  Benutzerhandbuch
+
+Wählen Sie den Timermodus:
+
+         "Einmal" - einmaliges Ereignis
+         "Wöchentlich" - jede Woche
+         "Monatlich" - jeden Monat, Startzeit einstellen, Endzeit, Tag, an dem der Timer ausgelöst wird
+
+Drücken Sie "ОK", um einen Timer zu erstellen.
+
+Nach Erreichen der in der "Anfangszeit" angegebenen Zeit, wechselt der Timer in den Alarmmodus.
+Nach Erreichen der in der "Endzeit" angegebenen Zeit kehrt der Timer in den Normalmodus zurück.
+
+Wenn dies als einmaliges Ereignis installiert ist, wird der Timer zum angegebenen Startdatum und zur
+angegebenen Uhrzeit geschaltet. Wenn Sie die wöchentliche oder monatliche Betriebsart einstellen, wird der Timer
+in den angegebenen Zeiten aktiviert.
+
+
+
+11.10.              Erstellen von Triggern
+Ein Trigger ist so konzipiert, dass es ein Ereignis im System erzeugt, wenn es logisch oder manuell ausgelöst wird.
+
+Der Trigger hat zwei Modi: normal und invertiert. Im Normalmodus wechselt der Trigger den Zustand von Normal
+auf Alarm, und wenn er ausgeschaltet ist, kehren Sie umgekehrt zum Normalzustand zurück.
+
+
+
+Um einen Trigger zu erstellen, drücken Sie die Hinzufügen-Taste             im Menü "Systembaum". Wählen Sie dann
+"Trigger". Ein Modulares Fenster erscheint:
+
+
+
+
+        Seite 80 von 86    SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                           Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                           Stand: 16.08.2019 (technische Änderungen vorbehalten)
+

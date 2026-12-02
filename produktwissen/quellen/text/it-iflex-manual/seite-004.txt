@@ -1,0 +1,64 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems iFlex PDU
+
+
+
+
+     Teil III - Handbuch für Administratoren ............................................................................................... 50
+
+
+
+                   Wie verwendet man SNMP und die MIB-Datei bei Geräten von Schäfer IT-Systems? .......... 51
+
+                   Ändern der SNMPv3-Einstellungen ......................................................................................... 52
+
+                   Nutzen von Modbus mit Geräten von Schäfer IT-Systems ..................................................... 52
+
+                   Abschnitt "device list" (Geräteliste) in der Weboberfläche verwenden .................................... 53
+
+                   Hinzufügen neuer Geräte zu einem vorhandenen Ring Wie behandelt man doppelte Geräte?54
+
+                   Konfigurieren von Anmeldeprofilen, Benutzernamen und Passwörtern .................................. 55
+
+                   Ändern von werkseitig gesetzten Passwörtern ........................................................................ 55
+
+                   Ändern von Einstellungen der Ethernet-Verbindung ............................................................... 56
+
+
+
+                   Manuelles Konfigurieren von IP-Einstellungen ........................................................................ 57
+
+                   Einrichten von IPv6 .................................................................................................................. 57
+
+                   Konfigurieren von IPv6? .......................................................................................................... 59
+
+                   Einrichten der IPv6-Adressfilterung ......................................................................................... 60
+
+                   SSL-Zertifikate konfigurieren ................................................................................................... 61
+
+                   Senden von SNMP-Traps mit IPv6 .......................................................................................... 63
+
+                   Alarmanzeige beenden (automatische Alarmrücksetzung) ..................................................... 63
+
+
+
+                   Aktualisieren der Firmware mit Verwendung eines SPST ....................................................... 64
+
+                   Aktualisieren der Firmware unter Verwendung des USB-Anschlusses ................................... 64
+
+                   Vermeiden von Datenverlusten aufgrund von Kabelunterbrechungen Ringredundanz .......... 66
+
+                   Anschluss eines Datenbusses an das LAN unter Verwendung einer PDU ............................. 67
+
+     Teil IV – Problemlösung ........................................................................................................................ 68
+
+
+
+                   Durchführen eines "Factory Reset" (Werks-Reset) ................................................................. 68
+
+
+
+4 von 70                                                 SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                                                           +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+                                                                                    Stand: 12.06.2024 (technische Änderungen vorbehalten)
+

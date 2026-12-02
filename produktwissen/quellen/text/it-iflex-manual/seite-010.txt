@@ -1,0 +1,49 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems iFlex PDU
+
+
+Bitte beachten Sie, dass Sie das PDU-Benutzerhandbuch auch online unter http://schaefer-it-systems.de finden
+können.
+
+        Zusätzlich benötigte Werkzeuge für die Installation
+Für die Installation der PDUs werden folgende Werkzeuge benötigt:
+
+    ●   Käfigmuttern mit Schrauben und Unterlegscheiben,
+    ●   geeigneter Schraubendreher.
+
+        Montage der PDU in Schränken
+Das folgende Zubehör kann bei Schäfer IT-Systems erworben werden:
+
+    ●  C14/C20-Stecker, wenn C13/C19-Ausgänge verwendet werden (siehe Ausgänge
+       auf www.schaefer-it-systems.de)
+    ● Verschiedene Arten von Befestigungsklammern
+           o 19"-Rack-Montagehalterungen
+           o Tischhalterungen
+           o Montageplatten für versenkten Einbau
+           o Profilklammern
+           o Werkzeuglose Halterungen
+    ● Kundenspezifische Lösungen und Tools
+Der Abschnitt Installation enthält weitere Details bezüglich der Montagehalterungen.
+
+Unter www.schaefer-it-systems.de finden Sie weitere Details zum Zubehör.
+
+
+        Wie kann eine PDU horizontal montiert werden (19 Zoll)?
+
+Jede 19"-Rackhalterung einer PDU hat Löcher für die horizontale Montage in 19"-Racks. Die Löcher sind so
+angeordnet, dass für eine PDU mit einer Profilhöhe von 1,5 HE immer ein passendes Befestigungsloch vorhanden
+ist. Die Verwendung von einem oder zwei der vier Löcher ermöglicht eine Montage ohne Platzverschwendung.
+
+
+        Wie kann eine PDU vertikal montiert werden (= 0HE)?
+
+IBei einer PDU für vertikale Montage wird das Anschlusskabel durch ein Loch in der oberen, unteren oder vorderen
+Fläche geführt.
+
+
+
+
+10 von 70                               SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                                          +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+                                                                   Stand: 12.06.2024 (technische Änderungen vorbehalten)
+

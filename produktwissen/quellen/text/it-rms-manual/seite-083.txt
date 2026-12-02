@@ -1,0 +1,64 @@
+    Benutzerhandbuch
+
+
+Verfügbare Einstellungen
+1   Name                           Der Name des Elements im System
+2   SNMP Server                    SNMP-Agent Adresse
+3   SNMP Port                      SNMP-Agent-Port
+4   Gruppe                         Agenten-Lese-Community
+5   Abstimmungszeitraum(Sek.)      Sendezeitraum SNMP Get in Sekunden (mindestens 60 s)
+6   OID Kennzeichnung              Der „object identifier“ im System
+                                   Objekttyp:
+                                           analog - object gibt den numerischen Wert (Zeichenkette oder ganze
+                                            Zahl) an, der aus einem gegebenen
+                                            Ausdruck zu einer reellen Zahl. Der Zustand des Elements wird durch
+                                            den berechneten Wert und ein
+                                            vorgegebenes Level definiert.
+7   Variablentyp
+                                           discrete - object gibt einen beliebigen Wert (Zeichenkette oder ganze
+                                            Zahl) an. In diesem Fall muss der Ausdruck
+                                            den gewünschten Substring enthalten. Wenn der Substring gefunden
+                                            wird, wechselt der Zustand des
+                                            Elements auf "normal", sonst befindet sich das Element im Zustand
+                                            "Alarm"
+                                   Abhängig vom Objekttyp:
+                                           analog - Funktion der Form f (x). Der Standardwert für den Sensor ist
+                                            gleich dem Messwert:
+                                            "x", d.h. entspricht dem Ausdruck "x". Zur Berechnung des indirekten
+                                            Wertes des Sensors ist es möglich, mit Hilfe von
+                                            einen beliebigen Ausdruck, die zulässig sind "(", ")", sowie:
+                                            o Operatoren: "+", "-", "*", "/", "%" (Rest der Division), "^"
+                                                 (Potenzierung);
+8   Ausdruck                                o Funktionen: "abs", "sqrt", "exp", "ln", "log", "sin", "cos", "tan",
+                                                 "asin", "acos", "atan";
+                                            o Konstanten: "pi" (3.1415926...), "e" (2.718282818....)
+
+                                   Zum Beispiel: "0.1*x+0.5"
+
+                                           discrete - jede Teilzeichenkette, die in der Antwort im Normalzustand
+                                            des Objekts enthalten ist;
+
+
+
+Die Abfragefrequenz ist in den Eigenschaften des SNMP-Get-Elements konfiguriert, sie ist derzeit begrenzt und
+kann nicht weniger als 60 Sekunden betragen.
+
+
+11.12.             IP-Kamera hinzufügen
+
+11.12.1.           IP-Kameraeinstellungen
+
+    JPEG / MJPEG
+
+    Die iQdata-Webschnittstelle unterstützt nur IP-Kameras mit dem Komprimierungsformat JPEG / MJPEG-
+    Videostream.
+
+    Stellen Sie sicher, dass Ihre Kamera "MJPEG" oder "JPEG" unterstützt.
+
+
+
+
+       Seite 83 von 86    SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                          Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                          Stand: 16.08.2019 (technische Änderungen vorbehalten)
+

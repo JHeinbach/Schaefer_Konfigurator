@@ -1,0 +1,68 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems iFlex PDU
+
+
+        Firmware Downgrade / Upgrade
+Die Entwicklung der PDU-Firmware ist ein fortlaufender Prozess. Mit jeder neuen Version werden nicht nur
+Probleme behoben, sondern auch neue Funktionen hinzugefügt. Damit sind verschiedene kleinere
+Verbesserungen und Korrekturen sowie auch allgemeine Leistungs- und Stabilitätsverbesserungen verbunden.
+Stellen Sie sicher, dass die Firmware immer auf dem neuesten Stand ist, damit die PDUs mit der neuesten
+Technologie und den neuesten Funktionen ausgestattet sind.
+
+Wenn Geräte in einem Datenbusring verbunden sind, kann die Aufrüstung aller angeschlossenen Geräte aus der
+Ferne erfolgen! Während des Upgrades wird die Stromverteilung nicht unterbrochen. Unsere Firmware, Firmware-
+Tools und das Handbuch können von unserer Website heruntergeladen und kostenlos genutzt werden.
+
+Wenn eine überbrückte PDU im Datenbus vorhanden ist, muss zuerst die Firmware aktualisiert werden. Diese
+Firmware ist auf der Dokumentationsseite der Schäfer IT-Systems Website aufgeführt. Die neueste Firmware, das
+Handbuch und das Updater-Tool finden Sie auf der Support-Seite unserer Website www.schaefer-it-systems.de
+
+Ein Gerät mit einer Firmware vor Einführung von Gruppen (älter als 2.64) als Master unterstützt keine Gruppen-
+PDUs in einem Ring. Ältere Firmware kann keine Daten aus Gruppen verarbeiten (Warnungen, Registerkarte
+Gruppen, Weboberfläche).
+
+Im Falle des obigen Szenarios empfehlen wir, alle Geräte im Ring auf die höchste Firmware-Version im Ring zu
+aktualisieren, um maximale Kompatibilität und Stabilität zu gewährleisten.
+
+Auch die Umnummerierung von Geräten in einem Ring funktioniert mit der neuesten Firmware besser, da der
+Algorithmus für die Umnummerierung aktualisiert wurde.
+
+
+        Aktualisieren der Firmware mit Verwendung eines SPST
+
+                                                      SPST ist die Abkürzung für "Schäfer IT-Systems Service
+                                                      Tool". Dieses Programm soll Kunden bei der Analyse und
+                                                      Wartung ihres Netzwerks von PDUs von Schäfer IT-
+                                                      Systems und DPM-Energiezählern unterstützen. SPST
+                                                      bietet die folgenden Funktionen:
+
+                                                         Die Benutzer können den Status des Datenbusses
+                                                      "schnell abfragen".
+
+                                                         Benutzer können Firmware leicht und einfach up-
+                                                      /downgraden.
+
+                                                        Benutzer können Datenbusgeräte aus der Ferne
+                                                      konfigurieren (Massenkonfiguration).
+
+                                                         SPST wird die Vorlaufzeit für die Problemlösung
+                                                      verkürzen.
+
+
+
+SPST und das dazugehörige Handbuch können heruntergeladen werden unter www.schaefer-it-systems.de Wir
+empfehlen unseren Kunden, das Handbuch zu lesen, bevor sie SPST verwenden. Eines der Ziele des SPST-Tools
+ist es, die Aktualisierung der Firmware und die Massenkonfiguration zu erleichtern.
+
+
+        Aktualisieren der Firmware unter Verwendung des USB-Anschlusses
+
+Alle G3-Produkte sind mit einem USB-Anschluss in der Nähe des PDU-Displays ausgestattet. Die USB-
+Unterstützung ist standardmäßig aktiviert, wenn sie nicht ausdrücklich vom Benutzer deaktiviert wurde. Um den
+
+
+
+64 von 70                               SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                                          +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+                                                                   Stand: 12.06.2024 (technische Änderungen vorbehalten)
+

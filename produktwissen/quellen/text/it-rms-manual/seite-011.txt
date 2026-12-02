@@ -1,0 +1,43 @@
+Benutzerhandbuch
+
+
+
+                                               iQdata RMS dry output                        7808120
+
+
+
+
+                                             iQdata RMS vibration probe                     7808260
+
+
+
+
+                                                iQdata RMS IR probe                         7808270
+
+
+
+
+                                           iQdata RMS AC monitor probe                      7808280
+
+
+
+
+                                             iQdata RMS 4-20mA probe                        7808620
+
+
+
+
+                                            iQdata RMS 0-75VDC probe                        7808630
+
+
+
+
+                                              iQdata RMS smoke probe                        7808250
+
+
+
+
+ Seite 11 von 86   SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                   Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                   Stand: 16.08.2019 (technische Änderungen vorbehalten)
+

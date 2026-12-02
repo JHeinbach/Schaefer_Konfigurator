@@ -1,0 +1,54 @@
+1.2 iQdata Cooling
+
+
+Sidecooler CW von SCHÄFER –
+Wirtschaftlich und umweltfreundlich
+                                Sidecooler                                                                    Sidecooler
+
+
+
+
+                  Server                          Server                                        Server                          Server
+
+
+
+
+Geschlossene Lüftungsarchitektur                                              Offene Lüftungsarchitektur
+Bei der geschlossenen Lüftungsarchitektur erfolgt die Lüftung zwischen        Bei der offenen Lüftungsarchitektur fördern die Ventilatoren im Sidecooler
+Sidecooler und Rack völlig unabhängig von den Raumtemperaturen. Dabei         exakt den Luftvolumenstrom, der tatsächlich zur Abführung der Wärme-
+sind die Schallemissionen auf ein Minimum reduziert. Über einen optionalen    energie von den Servern benötigt wird. Damit werden hohe Leckageluft-
+Hochleistungswärmeübertrager mit vergrößerter Wärmeübertragerfläche,          mengen vermieden und somit Energie eingespart. Sidecooler von SCHÄFER
+sind Kaltwasservorlauftemperaturen bis 30 °C bei einer Serverzulufttempe-     IT-Systems können dabei als Master-Slave geschaltet werden. Das heißt:
+ratur von 35 °C möglich (deltaT Kaltwasservorlauf/Serverzuluft K5).           Alle Ventilatoren einer Einhausung arbeiten mit gleicher Ventilatordrehzahl.
+                                                                              Insgesamt können bis zu 64 Sidecooler im Master-Slave-Verbund arbeiten.
+
+
+
+                                Sidecooler                                                                    Sidecooler
+
+
+
+
+                  Server                          Server                                        Server                          Server
+
+
+
+
+Hybride Lüftungsarchitektur/Rückseite geschlossen                             Hybride Lüftungsarchitektur/Vorderseite geschlossen
+Bei der hybriden Lüftungsarchitektur bildet die Rückseite der Rack-Reihe      Bei der Lüftungsarchitektur mit geschlossener Vorderseite wird eine kom-
+einen Warmgang. Mit dieser Variante wird eine komplette Warmgangein-          plette Kaltgangeinhausung ersetzt. In Verbindung mit einer Warmgang-
+hausung ersetzt. Durch die offene Architektur auf der Vorderseite der Rack-   einhausung kann so der Einfluss von Kabeln auf den Kühlluftvolumenstrom
+Reihe wird mit einer redundanten Kühlung gearbeitet. Eine vorhandene          erheblich reduziert werden. Besonders geeignet ist diese Variante für
+Raumfeuerlöschanlage wirkt dabei ohne zusätzlichen Installationsaufwand       Racks mit einer Breite von 600 mm.
+auf die Rack-Reihe.
+
+
+  Ihre Vorteile
+  n In geschlossener und hybrider Variante bis zu 28 kW Kühlleistung ohne Ventilatoren
+  n Neues energieeffizientes und platzsparendes Rohr-in-Rohr-Konzept
+  n In unterschiedlichsten Lüftungsarchitekturen einsetzbar
+  n Ausgestattet mit SCHÄFER Logic Interface zur Integration in alle Monitorsysteme
+  n Bedarfsgerechte Klimatisierung durch Rotationskonzept
+
+                                                                                                                                                         77
+

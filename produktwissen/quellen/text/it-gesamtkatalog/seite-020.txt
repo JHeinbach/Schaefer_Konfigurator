@@ -1,0 +1,37 @@
+       Das intelligente Rechenzentrum
+
+
+
+
+     IP20 Schutzart
+
+
+
+SCHÄFER IS-1 Komplettschränke speziell für                                      Schließungen und Schließanlagen auf Anfrage erhältlich z. B.:
+Rechenzentrumsbetreiber                                                           - paarweise verschieden schließend
+Die Einteilung in bis zu drei Abteile erfolgt durch ganzflächig geschlossene      - Zahlenschlösser
+Trennböden. Die Kabeleinführung in die einzelnen Abteile erfolgt über             - elektromechanische Schließung
+voneinander getrennte Kabelkanäle. Jeder Kabelkanal verfügt zusätzlich
+über einen Trennsteg zur Aufteilung von Spannungsversorgung und Daten-         Material
+leitungen. Fremdzugriffe werden wirksam verhindert und ein Schrank kann         Grundgestell: Stahlblech 1,50 mm
+bedenkenlos an mehrere Anwender vermietet werden. Hierdurch können              Türen: Stahlblech 1,50 mm
+vorhandene Rechenzentrumsflächen optimal ausgenutzt werden.                     Seitenteile: Stahlblech 1,50 mm
+Die IS-1 Colocationracks sind im Standard mit seitlicher Luftschottung zur      482,6 mm (19")-Lochwinkel: Stahlblech 2,00 mm
+Verwendung in Einhausungen ausgestattet.
+                                                                               Oberfläche/Farbe
+Schutzart: IP20                                                                 Grundrahmen und Verkleidungsteile: pulverbeschichtet,
+Rahmenabstand vorne: 112 mm                                                       RAL 7035 Lichtgrau, RAL 9005 Tiefschwarz
+Statische Belastbarkeit: 25 kg pro HE                                           Innenausbau: verzinkt
+
+
+Hinweis:                                                                       Ausstattung
+ Bei Racks B600 erfolgt die Kabeleinführung im Standard ausschließlich 		      1 Grundrahmen, zerlegbar, mit integrierter umlaufender
+     von unten. Kabeleinführung von oben auf Anfrage                              25-mm-Rasterlochung
+ Bei Racks B800 kann die Kabeleinführung sowohl von unten als auch 		          Pro Abteil 4 galvanisch verzinkte 482,6 mm (19")-Lochwinkel für die Auf-
+     von oben erfolgen                                                            nahme von Käfigmuttern gemäß IEC 297 d EIA, inklusive HE Beschriftung
+
+
+
+
+20
+

@@ -1,0 +1,61 @@
+iQdata Cooling
+
+
+SideCooler DX von SCHÄFER –
+Die Kühllösung mit Kältemittel
+Technische Daten
+Allgemeine Daten                                           DX 4,5 kW          DX 8 kW             DX 10 kW              DX 15 kW         DX 20 kW           DX 25 kW
+Nennkühlleistung SideCooler, trocken,                        4,5 kW             8 kW                10 kW                  15 kW           20 kW              28 kW
+ohne latente Wärme
+Regelung Kühlleistung                                                                             Stufenlos von 40 % bis 100 %
+Kältemitteltyp                                                                                               R410A / R32
+
+SideCooler technische Daten
+Anzahl Ventilatoren bei Nennkühlleistung                     2 Stück           2 Stück             3 Stück                 4 Stück        5 Stück           5/6 Stück
+Max. mögliche Anzahl der Ventilatoren*                      5/6 Stück         5/6 Stück           5/6 Stück             5/6 Stück        5/6 Stück          5/6 Stück
+Luftdurchsatz bei Nennleistung                             1.400 m3/h        2.500 m3/h          3.500 m3/h             4.600 m3/h      6.200 m3/h         7.200 m3/h
+Luftdurchsatz bei max. Ventilatorbestückung*                                                            6.300/7.000 m3/h
+Max. Leistung je EC-Ventilator                                                                                 170 W
+Max. Strom je EC-Ventilator                                                                                     1,4 A
+Max. Strom bei vollständiger Ventilatorbestückung                                                             1.050 W
+Elektrische Einspeisung Innengerät                                                                      230 V/1 ph/50 Hz
+Leistungsaufnahme bei Nennkühlleistung                       300 W             300 W                470 W                  650 W           820 W             1.050 W
+Filterklasse (optional)                                                                                   EU 3 oder EU 4
+Wärmetauscher Oberfläche                                      8,4 m2           18,4 m2             18,4 m2                 37,2 m2        37,2 m2            59,4 m2
+Rohrinhalt                                                   0,8 dm3          1,6 dm3              1,6 dm3                 3,6 dm3        3,6 dm3            5,4 dm3
+Material                                                                                     Rohrleitung Kupfer/Lamellen Aluminium
+Maße Innengerät
+Breite                                                       300 mm           300 mm               300 mm                300 mm           300 mm             300 mm
+Höhe                                                     2.000/2.200 mm   2.000/2.200 mm       2.000/2.200 mm       2.000/2.200 mm    2.000/2.200 mm     2.000/2.200 mm
+Tiefe                                                    1.000/1.200 mm    1.000/1.200 mm      1.000/1.200 mm       1.000/1.200 mm    1.000/1.200 mm     1.000/1.200 mm
+Gewicht mit Ventilatoren*                                  150/160 kg        150/160 kg          154/168 kg             160/170 kg      160/170 kg         165/175 kg
+Geräuschpegel bei Nennkühlleistung, off. Ausführung          79 dB(A)         79 dB(A)             85 dB(A)              85 dB(A)         87 dB(A)           90 dB(A)
+Anschlüsse Innengerät
+Flüssigkeitsleitung Ø                                        10 mm             10 mm               10 mm                   10 mm          10 mm              12 mm
+Gasleitung Ø                                                 16 mm             16 mm               16 mm                   16 mm          22 mm              28 mm
+Kondensatleitung Ø                                             ½"                ½"                  ½"                      ½"             ½"                 ½"
+Außengerät technische Daten                                                  Zum Sidecooler immer das dazugehörige Außengerät bestellen
+Breite                                                       809 mm           950 mm              1.050 mm              1.050 mm         1.050 mm           1.050 mm
+Höhe                                                         630 mm           943 mm              1.338 mm              1.338 mm         1.338 mm           1.338 mm
+Tiefe                                                        300 mm           330 mm               370 mm                370 mm           370 mm             370 mm
+Gewicht (netto)                                               43 kg            71 kg               121 kg                  129 kg         129 kg             135 kg
+Inhalt Kältemittel                                            2,5 kg           3,5 kg               5,0 kg                 5,0 kg          7,7 kg             7,7 kg
+Max. Leistung (Abstand/Höhenunterschied)                                                                      50/30 m
+Leitungsanschlüsse
+Flüssigkeitsleitung Ø                                        10 mm             10 mm               10 mm                   10 mm          10 mm              12 mm
+Gasleitung Ø                                                 16 mm             16 mm               16 mm                   16 mm          22 mm              28 mm
+Vorfüllung m. Kältemittel ausreichend f. Leitungslänge                                                          30 m
+Geräuschpegel (Abstand 1 m, Höhe 1,5 m)                     44 dB(A)          47 dB(A)             49 dB(A)              50 dB(A)         58 dB(A)           58 dB(A)
+Leistungsaufnahmen                                           0,89 kW          1,89 kW              2,5 kW                  4,06 kW        6,21 kW            7,26 kW
+Stromverbrauch                                                4,01 A           8,04 A              12,53 A                 6,49 A          10,0 A             11,5 A
+Elektrische Einspeisung                                  230 V/1 ph/50 Hz 230 V/1 ph/50 Hz     230 V/1 ph/50 Hz    400 V/3 ph/50 Hz   400 V/3 ph/50 Hz   400 V/3 ph/50 Hz
+Außentemperaturbereich                                                                                    - 15 bis + 43° C
+Kühlleistung
+                                                             4,5 kW             8 kW                11 kW                  14 kW           22 kW              28 kW
+Außenluft 35° C/Rückluft 35° C/25 % Feuchte
+
+* Bauhöhe 2.000/2.200 mm
+
+
+                                                                                                                                                                        53
+

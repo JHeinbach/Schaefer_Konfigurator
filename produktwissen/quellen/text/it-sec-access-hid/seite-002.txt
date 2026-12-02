@@ -1,0 +1,33 @@
+PRODUKTDATENBLATT
+
+Allgemeine Information
+
+■ Die Access Units werden untereinander mit RJ45 Patch-Leitungen verbunden. Die Anschlüsse befinden sich
+vorne. CAN-Out wird mit CAN-In eines weiteren Gerätes verbunden. Auf nicht belegte CAN-Anschlüsse
+müssen Abschlusswiderstände aufgesteckt werden, diese liegen der iQdata Control Unit (7809130) bei.
+
+■ Direkter Anschluss von 2 Schwenkgriffen iQdata e-lock
+
+■ Ansteuerung der zentralen LED im Griff über Klemmenblock auf der Rückseite
+
+■ Max. 32 Access Units pro Control Unit
+
+■ Verwaltung von bis zu 64 Griffen unter einer IP-Adresse
+
+■ Spannungsversorgung mit einem Steckernetzteil für bis zu 3 Access oder Control Units über CAN-Bus
+
+
+
+Zubehör
+7809350                                    iQdata Steckernetzteil 12V
+
+
+Anschlussbeispiel
+
+
+
+
+                            SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+             Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                               Stand: 03.12.2018 (technische Änderungen vorbehalten)
+

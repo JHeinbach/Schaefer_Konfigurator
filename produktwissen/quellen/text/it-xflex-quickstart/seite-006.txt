@@ -1,0 +1,66 @@
+                                                                                               Daisy Chain Module
+
+
+
+
+                                                                                                        PDU Display App
+
+
+
+Schäfer xFlex PDU – Daisy Chain Module
+Quick Start Guide: Integration in Ring Topology
+
+1. Purpose of the Daisy Chain Module
+The Daisy Chain Module enables multiple Schäfers xFlex PDUs to be linked in a ring topology,
+ensuring redundancy and simplified management.
+⚠ Note: A Daisy Chain Module cannot operate standalone. It requires either:
+o 1 Gateway Module (for integration with the xFlex Insight DCEM platform)
+o 1 Controller Module (for local management via web interface).
+
+2. Ring Topology & Capacity
+o A ring can consist of one PDU with Gateway or Controller Module and up to 99 PDUs with
+    Daisy Chain Modules.
+o This allows up to 100 PDUs in one managed ring.
+
+3. Physical Installation
+o Insert the Daisy Chain Module into the designated slot of the PDU.
+o Connect the in and out ports of each Daisy Chain Module to form a ring between PDUs.
+o Ensure the communication loop is closed for redundancy.
+
+4. Network Communication & Security
+o The Daisy Chain Module is deliberately not equipped with an Ethernet port to provide
+    hardware-level security.
+o All data communication and control is routed exclusively through the master PDU
+    (Gateway or Controller).
+o The Daisy Chain Module itself has no IP address.
+
+5. Auto-Discovery
+o Once the ring is connected and powered, all Daisy Chain PDUs are automatically
+    discovered by the master PDU.
+o Verify discovered devices:
+o In Insight → Settings > Connections > Device Overview.
+o In Controller Web Interface → Device Overview.
+
+6. Monitoring and Control
+o Measurements (voltage, current, power, energy) and outlet switching (if supported) are
+    available through the Gateway or Controller.
+o Configure alerts, thresholds, and rules centrally on the master device.
+
+7. Support
+Manuals, apps, software updates & support: https://www.schaefer-it-
+systems.de/de/mediathek/
+
+⚠ Safety Instructions
+o   This PDU is for professional use only.
+o   Always use Daisy Chain Modules together with a Gateway or Controller.
+o   Installation only by qualified personnel.
+o   Do not open the PDU enclosure – risk of electric shock and voided warranty.
+
+
+
+
+                                                                                                 Made in the Netherlands
+
+
+           SCHÄFER Ausstattungssysteme GmbH • www.schaefer-it-systems.de • sales@schaefer-it-systems.de
+

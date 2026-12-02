@@ -1,0 +1,50 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems iFlex PDU
+
+
+Systems Präfix in Kombination mit einem Sysname oder der Standardwert. Diese Optionen sind im Abschnitt
+"Interfaces" (Schnittstellen) der Weboberfläche verfügbar.
+
+Benutzerdefinierter Hostname: Ändern Sie den Wert für den Hostnamen, speichern Sie ihn und starten Sie die
+PDU neu.
+
+Schäfer IT-Systems Präfix und sysname: Fügen Sie sysname einen benutzerdefinierten Namen hinzu, speichern
+Sie und starten Sie neu.
+
+Zurück zum Standardwert (Schäfer IT-Systems Präfix und Seriennummer): Löschen Sie den Wert für sysname,
+speichern Sie und starten Sie neu. Oder löschen Sie zuerst den Hostnamen und dann sysname.
+
+
+        Manuelles Konfigurieren von IP-Einstellungen
+
+Die IP-Einstellungen können manuell über die Weboberfläche konfiguriert werden:
+
+
+
+
+                ●   Gehen Sie zu <web interface> (Web-Schnittstelle), Registerkarte <Interface> (Schnittstelle),
+ Maßna              Block <Network Configuration> (Netzwerkkonfiguration).
+ hmen:          ●   Deaktivieren Sie DHCP.
+                ●   Füllen Sie "Static IP Settings" (Statische IP-Einstellungen) aus.
+                ●   Starten Sie die CPU neu: Gehen Sie auf die Registerkarte < System >, sperren Sie "Reset".
+
+            Bei der Verwendung von "DHCP fallback to static IP" (DHCP-Fallback auf statische IP) wird
+            empfohlen, für jede PDU eine eindeutige IP-Adresse einzugeben. Dieser Fallback stellt bei korrekter
+            Konfiguration sicher, dass alle PDUs im Falle eines fehlerhaften DHCP-Servers einzeln erreichbar
+            sind. Dadurch wird verhindert, dass PDUs der gleichen IP-Adresse zugewiesen werden.
+
+
+
+
+        Einrichten von IPv6
+
+Seit der Firmware-Version FW2.44 ist die IPv6-Unterstützung in der PDU von Schäfer IT-Systems eingeführt
+worden. Diese Funktion ist standardmäßig deaktiviert.
+
+
+
+
+57 von 70                                SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                                           +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+                                                                    Stand: 12.06.2024 (technische Änderungen vorbehalten)
+

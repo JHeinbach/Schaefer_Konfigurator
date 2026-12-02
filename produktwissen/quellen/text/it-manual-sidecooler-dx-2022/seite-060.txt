@@ -1,0 +1,42 @@
+Bedienungsanleitung
+iQdata Sidecooler DX
+ Allgemeine Grenzwerte einstellen
+ Im Bereich der Allgemeinen Grenzwerte können die folgenden Werte verändert werden.
+
+
+
+
+  Wert                                            Auswirkung
+
+                                                  Meldewert & Notöffnung, wenn vorhanden aller
+  Server Zuluft Maxtemp.
+                                                  Schränke
+
+                                                  Bei Unterschreitung dieser Temperatur wird das
+  Step 0 Min-Temp
+                                                  Außengerät von Stufe 1 auf 0 geschaltet.
+
+                                                  Meldewert & Notöffnung, wenn vorhanden eines
+  Server Abluft Maxtemp.
+                                                  einzelnen Schrankes
+
+                                                  Meldung, sobald der Wert unterschritten wird.
+  Min. Rel. Luftfeuchte                           Meldung per SNMP Trap und Visuell in
+                                                  Alarmliste
+
+                                                  Meldewert für Störmeldung per TRAP und
+  Strömungssensor Abw.
+                                                  Alarmliste
+
+                                                  Meldung, sobald der Wert überschritten wird.
+  Max. Rel. Luftfeuchte
+                                                  Meldung per SNMP Trap und Visuell in
+                                                  Alarmliste
+
+
+
+
+    60 von 100                                                   SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                                                  Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-
+                                                                    Stand: 12.07.2022 (technische Änderungen vorbehalten)
+

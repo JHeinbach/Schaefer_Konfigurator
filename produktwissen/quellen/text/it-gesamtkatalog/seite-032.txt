@@ -1,0 +1,62 @@
+       Das intelligente Rechenzentrum
+
+
+
+
+Kabelmanager vertikal
+                                    Vertikaler Kabelmanager zum fachgerechten Führen von           Kabelmanager vertikal
+                                    großen Kabelmengen bei sehr hohen Packungsdichten.             Schrankhöhe       Höhe        RAL 7035     RAL 9005
+                                    Optimal abgestimmt auf das Schäfer IS-1 Schranksystem.         (mm)
+                                    Abgerundete Kunststoff L-Finger bieten einen hohen             2.000             41 HE      506001000     506001050
+                                    Biege- und Knickschutz und verhindern auch bei                 2.200             45 HE      506002000     506002050
+                                    geöffnetem Kabelmanager das Herausfallen von Kabeln.
+                                    Überlängen können direkt im rückseitigen Kanal unterge-
+                                    bracht werden. Der Kabelkanal bietet seitlich und hinten
+                                    ausbrechbare Kabeldurchführungen über die gesamte
+                                    Höhe. Der Kabelmanager kann mit dem im Lieferumfang
+                                    enthaltenen, geteilten Deckel verschlossen werden.
+                                    Hinweise:
+                                    - nicht mit durchgängigen Systemstreben oder
+                                        C-Profilschienen verwendbar
+                                    - nur bei Racks mit B 700 (asymmetrisch) und B 800
+                                        verwendbar
+                                    - minimal erforderlicher Rangierraum 162 mm                    Farbe:
+                                                                                                   - Kanal: RAL 7035 Lichtgrau; RAL 9005 Tiefschwarz
+                                    Maße: Kanal: 90 x 112 mm (B x T),                              - Kabelfinger: RAL 9005 Tiefschwarz
+                                    Kabelfinger: 1 HE x 78 mm (innen)                              - Clip-Verschlüsse: RAL 5015 Himmelblau
+                                    Material: Kanal: Stahlblech 1,25 mm,
+                                    Finger und Clip-Verschlüsse: PC+ABS FR40                       Lieferumfang: 1 Kabelmanager vertikal,
+                                    (halogenfrei, UL94 V-0)                                        17 bzw. 18 Kabelfinger 5-fach (abhängig von Rackhöhe),
+                                    Oberfläche: pulverbeschichtet                                  2 Deckel, 8 Clip-Verschlüsse, Montagematerial
+
+
+
+
+Traverse
+                                    Traverse zur Kabelführung in der Racktiefe (tiefenvariabel)    Ausführung                    RAL 7035     RAL 9005
+                                    und zur Querverkabelung zwischen zwei Racks. Montage
+                                    durch Einhängen in die Durchführungsöffnungen des ver-         Tiefentraverse               506003000     506003050
+                                                                                                   Quertraverse                 506004000     506004050
+                                    tikalen Kabelmanagers oder über Montageadapter direkt
+                                    seitlich am 19"-Lochwinkel (nur Tiefentraverse). Zusätzliche
+                                    Fixierung mittels Schraube möglich.
+
+
+                                    Maße: Einschubtiefe Rack: 547 – 747 mm
+Tiefentraverse                      (nur Tiefentraverse);
+                                    Innenmaß Traverse: 60 x 67 mm (B x H)
+                                    Material: Stahlblech 1,00 mm
+                                    Oberfläche: pulverbeschichtet
+                                    Farbe Kanal: RAL 7035 Lichtgrau oder
+                                    RAL 9005 Tiefschwarz
+                                    Lieferumfang: 1 Traverse, 1 19"-Montageadapter
+                                    (nur Tiefentraverse), Montagematerial
+
+
+Quertraverse
+
+
+
+
+32
+

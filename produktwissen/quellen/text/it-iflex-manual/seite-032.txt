@@ -1,0 +1,56 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems iFlex PDU
+
+
+          Registerkarte Inputs (Eingänge)
+
+
+
+
+#                  Hier wird die Anzahl der Eingangsphasen angegeben. In diesem Beispiel gibt es drei
+                   Eingänge, da eine dreiphasige PDU gezeigt wird. Bei einer einphasigen PDU wird nur ein
+                   Eingang angezeigt.
+
+Name               Standardmäßig ist das Namensfeld auf 8 Zeichen begrenzt. Bei aktivierter Option
+                   "erweiterter Name" können Sie 18 Zeichen verwenden. Ob Benutzer Namen ändern dürfen,
+                   hängt von ihrer Benutzerrolle gemäß dem "Berechtigungsmodell" ab
+
+                      ➢ Siehe auch Abschnitt: "Webinterface > Berechtigungsmodell" und "Registerkarte
+                          System > Settings (Einstellungen)"
+kWh gesamt         Gesamtleistung pro Leitung. Wichtig: Diese Werte können während der Lebensdauer der
+                   Geräte nicht zurückgesetzt werden.
+
+Zwischensumme      Gesamtleistung pro Leitung seit dem letzten Zurücksetzen. Dieser Wert wird durch
+/ Zurücksetzen     "unlocking" (Entsperren) und Klicken auf die Schaltfläche "Reset" (Zurücksetzen)
+                   zurückgesetzt.
+
+Leistung [VA]      Scheinleistung pro Leitung
+
+Leistung [W]       Wirkleistung pro Leitung
+
+PF                 Leistungsfaktor pro Leitung [%] = Wirkleistung [W] / Scheinleistung [VA]
+
+aktuell            Tatsächlicher Strom [A] pro Leitung
+
+Spitzenstrom       Höchster Strom pro Leitung seit dem letzten "reset peaks and dips" (Spitzen und Tiefpunkte
+                   zurücksetzen)
+
+                       ➢ Siehe auch Abschnitt: Registerkarte System > Reset (Zurücksetzen)
+Spannung           Tatsächliche Spannung [V] pro Leitung
+
+Mindestspannun     Niedrigste gemessene Spannung (Tiefpunkt) [V] seit dem letzten "reset peaks and dips"
+g                  (Spitzen und Tiefpunkte zurücksetzen)
+
+                        ➢ Siehe auch Abschnitt: Registerkarte System > Reset (Zurücksetzen)
+Überstromalarm     dem Feld, in dem der maximale Strom [A] für diese Leitung konfiguriert ist. Es handelt sich
+bei                um den Wert, den der tatsächliche Strom erreichen darf. Das Überschreiten dieser Grenze
+                   löst einen Alarm aus.
+
+                       ➢ Siehe auch Abschnitt: Registerkarte System > Reset (Zurücksetzen) und Settings
+                         (Einstellungen)
+
+
+32 von 70                              SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                                         +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+                                                                  Stand: 12.06.2024 (technische Änderungen vorbehalten)
+

@@ -1,0 +1,27 @@
+iQdata Cooling
+
+
+In-RackCooler von SCHÄFER –
+Die Direktwasserkühlung mit Warmwasser
+
+
+
+
+In-RackCooler von SCHÄFER – Die platzsparende und                    Im Cooler sind 3 energiesparende drehzahlgeregelte Pumpen
+kompakte Kühlvariante                                                (eine davon für Redundanz) installiert. Bei Störung einer Pumpe
+Der In-RackCooler ermöglicht eine sichere und energiesparende        wird durch eine intelligente Steuerung dies erkannt und von den
+Kühlung direkt wassergekühlter IT-Komponenten. Zur Trennung          verbleibenden Pumpen wird der benötigte Volumenstrom
+des primären Objektkaltwassernetzes vom Kühlkreislauf, wird ein      automatisch ausgeglichen.
+besonders platzsparender Hochleistungs-Plattenwärmeüber-
+trager verwendet. Ein Regelventil, welches extern angeordnet ist,    Es erfolgt permanent eine Überwachung des sekundären Anlagen-
+regelt die Kaltwasservorlauftemperatur des sekundären Server-        druckes, so dass Leckagen rechtzeitig erkannt und gemeldet
+kreislaufes auf die jeweils gewünschten Sollwerte. Durch die Inte-   werden. Somit werden die wassergekühlten Server und Pumpen
+gration einer Sicherheitsgruppe und eines Ausdehnungsgefäßes         vor einem Trockenlauf und anderer Beschädigungen wirkungs-
+ist die Anlage besonders sicher. Ein integriertes Monitoring-        voll geschützt.
+System überwacht durchgehend alle relevanten Werte.
+
+
+
+
+                                                                                                                                       63
+

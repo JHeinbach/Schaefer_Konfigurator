@@ -1,0 +1,60 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems Edge Rack / Row
+        Wasserqualität
+Um einen sicheren und störungsarmen Betrieb zu gewährleisten muss das verwendete Kühlwasser die
+Vorgaben der VGB-Kühlwasserrichtlinie (VGB-R 455 P) einhalten.
+
+                  HINWEIS
+                  Das Produkt erfordert einen Wasserablaufanschluss. Vor Inbetriebnahme ist eine
+                  ausreichender Drucktest durchzuführen. Zum sicheren Betrieb der Kühllösung und
+                  Kühlwasserleitungen wird die Installation von Leckagewarnsystemen empfohlen.
+                  HINWEIS
+                  Zur Vermeidung von Korrosion sind sauerstoffdiffusionsdichte Flexschläuche und
+                  Rohrleitungen einzusetzen. In die gesamte Anlage darf kein Sauerstoff eintreten.
+
+                  HINWEIS
+                  Mit einem Berater vor Ort in Verbindung setzen und entsprechende
+                  Korrosionsschutzmaßnahmen abstimmen. Die Wasserqualität an den einzelnen
+                  Standorten kann verschieden sein. Hinweise des Beraters befolgen.
+                  HINWEIS
+                  Der Anteil von zugesetztem Frostschutzmittel darf maximal 35 % betragen.
+
+
+
+
+ Hydrologische Daten                     CuAl
+ pH-Wert                                 7 – 8,5
+ Karbonhärte                             3 – 8 °dH
+ Freie Kohlensäure                       8 – 15 mg/dm³
+ Zugehörige Kohlensäure                  8 – 15 mg/dm³
+ Aggressive Kohlensäure                  0 mg/dm³
+ Sulfide                                 frei
+ Sauerstoff                              < 10 mg/dm³
+ Chlorid-Ionen                           < 50 mg/dm³
+ Sulfat-Ionen                            < 250 mg/dm³
+ Nitrate und Nitrite                     < 10 mg/dm³
+ CSB (chemischer Sauerstoffbedarf)       < 7 mg/dm³
+ Ammoniak                                < 5 mg/dm³
+ Eisen                                   < 0,2 mg/dm³
+ Mangan                                  < 0,2 mg/dm³
+ Leitfähigkeit                           200 – 2200 µS/cm
+ Abdampfrückstand                        < 500 mg/dm³
+ Kaliumpermanganat Verbrauch             < 25 mg/dm³
+ Schwebstoffe                            < 3 mg/dm³
+                                         3 – 15 mg/dm³ (Teilstromreinigung empfohlen)
+                                         > 15 mg/dm³ (kontinuierliche Reinigung empfohlen)
+
+
+        Umgebungsbedingungen
+ Umgebungsbedingung                      Wert
+ Betriebstemperatur                      10 – 35 °C (empfohlen: 20 – 25 °C)
+ Lagertemperatur                         1 – 40 °C (empfohlen: 20 – 25 °C)
+ Relative Luftfeuchte                    10 – 80 % (nicht kondensierend)
+
+
+
+
+                            SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                              +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+15 von 38                                              Stand: 21.12.2023 (technische Änderungen vorbehalten)
+

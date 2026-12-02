@@ -1,0 +1,29 @@
+Bedienungsanleitung
+iQdata Sidecooler DX
+ 122            Lüfter 1 Aktuelle Lüfterdrehzahl in U/min
+ 123            Lüfter 1 Aktueller Lüfterstatus: 0=Nicht konfiguriert, 1=Off, 2=Drehzahl Ok, 3=Error
+ 124            Lüfter 1 Betriebsstunden
+ 125            Lüfter 2 Sollwert in Prozent
+ 126            Lüfter 2 Aktuelle Lüfterdrehzahl in Prozent
+ 127            Lüfter 2 Aktuelle Lüfterdrehzahl in U/min
+ 128            Lüfter 2 Aktueller Lüfterstatus: 0=Nicht konfiguriert, 1=Off, 2=Drehzahl Ok, 3=Error
+ 129            Lüfter 2 Betriebsstunden
+ 130...134      Lüfter 3…
+ 135...139      Lüfter 4…
+ 140...144      Lüfter 5…
+ 145...149      Lüfter 6…
+ 150            Aktueller Luftstrom bei Einhausung in m/s × 10
+ 151            Aktuelle Temperatur Serverschrank 1 Links in °C × 10 (1/10tel Grad)
+ 152            Aktuelle Temperatur Serverschrank 2 Links in °C × 10 (1/10tel Grad)
+ 153            Aktuelle Temperatur Serverschrank 1 Rechts in °C × 10 (1/10tel Grad)
+ 154            Aktuelle Temperatur Serverschrank 2 Rechts in °C × 10 (1/10tel Grad)
+ 160            Aktueller Wasser Durchfluss
+ 161            Aktuelle Wärmelast
+ 162            Netz Status A: 0=nicht aktiviert, 1=ok, 2=nicht ok
+ 163            Netz Status B: 0=nicht aktiviert, 1=ok, 2=nicht ok 3=ok und Aktiv
+
+
+   81 von 100                                                       SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                                                     Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                                                       Stand: 12.07.2022 (technische Änderungen vorbehalten)
+

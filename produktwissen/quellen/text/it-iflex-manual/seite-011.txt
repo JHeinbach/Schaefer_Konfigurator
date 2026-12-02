@@ -1,0 +1,59 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems iFlex PDU
+
+
+
+        Wie kann eine PDU auf einer ebenen Fläche
+        installiert werden? Tischmontage
+
+Das Profil ermöglicht die Montage auf einer ebenen Fläche
+(Tischplatte). Diese Anordnung wird verwendet für:
+
+●   Vertikale Montage an den Verstrebungen im 19"-Schrank
+●   Befestigung auf einer Montageplatte
+●   Montage zwischen den 19"-Ständern: das Profil wird an der
+    Vorderseite der Ständer befestigt
+Die Bohrungen an den Halterungen sind so weit wie möglich nach
+außen versetzt, sodass auch dann noch genügend Platz zum
+Anziehen der Schrauben vorhanden ist, wenn an der kurzen Seite
+eine Drehdurchführung angebracht wurde.
+
+
+
+
+        Wie können Hot Spots in einem Schrank
+        verhindert werden? Versenkter Einbau
+
+Wenn die Stromkabel den heißen Abluftstrom blockieren könnten,
+insbesondere bei einem 600 mm breiten Schrank, muss zusätzlicher
+Platz für den Luftstrom geschaffen werden. Dies kann durch die
+Verwendung von "versenkten Montagewinkeln" erreicht werden.
+Aufgrund der Form der Halterung ist es möglich, das Profil teilweise
+im Schrank zu versenken und so Platz zu sparen. Diese
+Montageplatten können für viele verschiedene Schränke verwendet
+werden.
+
+
+
+
+        Wie kann die PDU ohne Werkzeug montiert
+        werden?
+
+Die werkzeuglose Montage erfolgt durch Befestigungspunkte auf der
+Rückseite des PDU-Gehäuses. Es gibt eine große Auswahl an
+Schrankhalterungen, in die Sie die PDU ohne Werkzeug einhängen
+können.
+
+Die werkzeuglose Montage kann als Einzel-PDU oder Doppel-PDU
+erfolgen (siehe Abbildung).
+
+Halterungen können von Schäfer IT-Systems individuell angefertigt
+werden.
+
+
+
+
+11 von 70                                SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                                           +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+                                                                    Stand: 12.06.2024 (technische Änderungen vorbehalten)
+

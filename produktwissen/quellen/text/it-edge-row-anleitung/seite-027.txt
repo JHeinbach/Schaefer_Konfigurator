@@ -1,0 +1,50 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems Edge Rack / Row
+
+        Bedienung
+Die Beschreibung anwendungsspezifischer Bedientätigkeiten ist in den Dokumentationen der verbauten
+Einzelkomponenten beschrieben.
+
+Details zur Bedienung der Einzelkomponenten siehe beiliegende Zulieferer-Dokumentationen.
+
+        Einschalten und Abschalten des Produkts
+Durch den individuellen Aufbau der Lösung kann der Ein- und Abschaltvorgang je nach Konfiguration
+der Lösung abweichen. SCHÄFER IT Systems dokumentiert während der Inbetriebnahme und
+Einweisung des Systems den jeweiligen Ein- und Abschaltvorgang. Eine entsprechende Einweisung für
+den Betreiber der Anlage findet ebenfalls statt.
+
+        Tür öffnen
+Das Öffnen der Racktür erfolgt über die Sicherheits-Türschließung an der Vorderseite des Racks.
+
+
+
+
+    1. Taster am oberen Teil der Türschließung berühren.
+    ✓ Die linke LED-Leuchte blinkt.
+    2. Autorisierte RFID-Karte an den Kartenleser halten.
+    ✓ Die rechte LED-Leuchte blinkt grün, wenn eine gültige Karte erkannt wurde. Der Griff öffnet.
+    ✓ Die rechte LED-Leuchte blinkt rot, wenn die Karte nicht erkannt wurde.
+    3. Tür am Griff öffnen. Schwenkhebel muss bis Anschlag geöffnet werden.
+
+        Netzwerkkomponenten montieren
+Die Montage von Netzwerkkomponenten erfolgt anhand der Montageanleitung der jeweiligen
+Netzwerkkomponenten.
+
+
+                 WARNUNG
+                 Durch ungeeignete Gewichtsverteilung der montierten Netzwerkkomponenten im
+                 Produkt ist die Standsicherheit beeinträchtigt.
+                 Die Montage von Netzwerkkomponenten ist ausschließlich durch geschultes und
+                 qualifiziertes Personal zulässig. Bei der Installation von Netzwerkkomponenten im
+                 Produkt die Einzelgewichte der Komponenten beachten und diese unten beginnend
+                 im Produkt installieren. Dabei sind Komponenten mit hohem Eigengewicht in den
+                 unteren und Komponenten mit geringem Eigengewicht in den oberen Positionen zu
+                 installieren.
+
+
+
+
+                           SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                             +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+27 von 38                                             Stand: 21.12.2023 (technische Änderungen vorbehalten)
+

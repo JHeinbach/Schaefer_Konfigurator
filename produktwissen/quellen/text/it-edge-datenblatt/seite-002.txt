@@ -1,0 +1,97 @@
+Sicher,
+nachhaltig und
+hochverfügbar
+     Rack                           Stromverteilung (Rack PDUs)
+
+     Monitoring                     Stromverteilung (Powerbox)
+
+     Kühlung                        Stromversorgung (USV)
+
+     Security                       Brandfrüherkennung
+                                    mit Löschsystem
+
+
+
+Benefits                                                                            Features
+
+                                                                                    Stabiles IP54 Rack IS-1, max. Belastung 1.800 kg, Online VFI SS USV Stromver-
+Hohe Verfügbarkeit und Sicherheit durch die Bereitstellung einer kompakten
+                                                                                    sorgung, Powerbox mit integrierter Differenzstrommessung, Rack PDUs für die
+Edge IT-Infrastruktur mit ausschließlich qualitativ hochwertigen Produkten, die
+                                                                                    Stromverteilung im Rack, geregelte integrierte Kühlung, einfaches Monitoring der
+auch in Standardrechenzentren eingesetzt werden
+                                                                                    gesamten Lösung, Zugangskontrolle über RFID Schwenkhebel, Rack Löschsystem
+
+Niedrige Bereitstellungskosten und geringer Platzbedarf vor Ort, die Lösungen
+                                                                                    Komplette Zellenlösung mit definierten Schnittstellen für Kühlung,
+können in einem gewöhnlichen Raum aufgestellt werden, es wird kein spezieller
+                                                                                    Strom und Daten
+IT Raum mit Kühlung, Branderkennung oder Stromverteilung benötigt
+Spezielles Wissen oder Fachleute vor Ort sind nicht erforderlich, die einzelnen
+                                                                                    Vordefiniertes Mikro Rechenzentrumsrack mit 5 kW bis 30 kW Leistung
+Typen sind fertig geplant und einfach zu installieren
+
+Geringe Lieferzeit, da die standardisierten Lösungen in Deutschland geplant,
+                                                                                    Standardlösungen mit zertifizierten Produkten
+entwickelt und gefertigt werden
+
+Einhaltung gesetzlicher Vorgaben (F-Gase Verordnung) durch 100 %                    Zuverlässige Klimatisierung (WallCooler, Slot-InCooler oder SideCooler )
+Wasserkühlung, zertifiziert nach dem Blauen Engel für Rechenzentren                 mit natürlichem Kältemittel
+Reduzierte Wartungs- und Betriebskosten durch Verwendung von natürlichem
+Kältemittel. Außerdem vereinfacht eine Wasserkühlung die Abwärmenutzung und         100 % Wasserkühlung
+Einspeisung in ein Wärmenetz
+
+Höchste Verfügbarkeit für Ihre IT-Ressourcen, die integrierte USV versorgt die
+eingebauten Server sowie auch die IT Infrastrukturgeräte (z. B. Rack Kühlung) mit
+                                                                                    Kompakte 19" USV mit max. 15 Minuten Autonomiezeit bei 100 % Last
+Strom. Außerdem können bei Stromausfall die Server entsprechend kontrolliert
+runtergefahren werden
+
+Höchste Verfügbarkeit des Systems, auch im Fehlerfall einzelner Geräte wird         Selektive Einzelabsicherung der Infrastrukturgeräte im Rack
+die Stromversorgung der Server aufrechterhalten                                     (Löschanlage, Rack PDU, Kühlung und Monitoring)
+
+                                                                                    2 unabhängige PDUs (1 x USV gestützt, 1x Normalnetz) sind pro Nutzrack
+Redundante Versorgung der Server durch zwei unabhängige Rack-PDUs
+                                                                                    installiert mit jeweils gemischten Ausgängen (IEC60320 C13 oder C19)
+
+Integrierte Branderkennung und Löschanlage die auch bei Stromausfall funktioniert   2HE Löschanlage WAGNER Titanus Rack Sens mit integriertem Akku
+
+Das System muss im Rahmen der elektrischen Wiederholungsprüfung nach DGUV
+                                                                                    Powerbox mit integrierter Differenzstrommessung Typ B
+A3 nicht abgeschaltet werden, da der Differenzstrom ständig überwacht wird
+
+Der Zugriff zum Rack ist entsprechend geschützt, nur ausgewählte Personen können    Zutrittskontrolle über SCHÄFER e lock RFID stand alone System (Typ 1 +2) oder
+das Rack öffnen, die Vorgänge werden entsprechend protokolliert                     wireless System
+
+Keine Ausfallzeit des Systems bei Tausch der USV für Service- und Wartungszwecke    Manueller Bypass für Reparatur- und Wartungszwecke in Powerbox integriert
+
+                                                                                    Jeweils nur eine vordefinierte Schnittstelle nach Außen für Daten,
+Geringe Installationskosten durch schnelle und einfache Installation vor Ort
+                                                                                    Strom und Kühlung
+
+
+
+
+                                                                                                                                                                         Druck-Nr. 0090/03.24 · Technische Änderungen vorbehalten.
+Einfache Kontrolle des Systems und Einhaltung der Energieeffizienz durch
+                                                                                    Rack Monitoring System mit Überwachung aller wichtigen Parameter
+Monitoring und Überwachung der Anlage
+
+                                                                                    Racks, PDUs oder auch Kühlung können bei Bedarf flexibel erweitert werden,
+Längere Lebensdauer durch Flexibilität und Kühltechnik des Systems
+                                                                                    außerdem passt sich das Kühlsystem problemlos an die wachsenden IT Lasten an
+
+                                                                                    Projektunterstützung für die Planung vor Ort, Inbetriebnahme des Systems,
+Geringe Betriebskosten, fehlerfreier Betrieb sowie lange Lebensdauer durch
+                                                                                    Schulungsangebote für die Geräte, Gewährleistungsverlängerungen,
+umfangreiche Wartungs- und Serviceangebote
+                                                                                    Wartungsverträge
+
+
+                                                                                                     SCHÄFER Ausstattungssysteme GmbH
+                                                                                                     Pfannenbergstr 1 · 57290 Neunkirchen · Germany
+                                                                                                     Vertrieb und Produktion:
+                                                                                                     Industriestr 41 · 57518 Betzdorf · Germany
+                                                                                                     T +49 2741 283-770 · F +49 2741 283-798
+                                                                                                     E-Mail: sales@schaefer-it-systems.de · www.schaefer-it-systems.de
+

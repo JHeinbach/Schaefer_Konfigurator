@@ -1,0 +1,54 @@
+PRODUKTDATENBLATT
+
+iQdata RMS 842+ mit LTE-Modem
+
+
+
+
+                                                  Abbildung ähnlich
+
+
+
+Monitoring System mit integriertem LTE-Modem zur Überwachung von z.B. Temperaturen, Türöffnung, Rauch,
+Leckage und mehr…
+Kompatibel mit allen iQdata RMS Sensoren.
+
+Das iQdata RMS 842+ mit LTE-Modem wird zur Überwachung von kleinen Räumen, IT-Schränken oder Outdoor-
+Schränken genutzt. Die Alarmierung und die Alarmschwellwerte sind frei einstellbar.
+Die Alarmierung kann über verschiedene Wege wie SMS, SNMP, E-Mail, potentialfreies Relais, Sirene
+ausgegeben werden.
+
+
+ Artikelnummer
+ 7808021                                     iQdata RMS 842+ mit LTE-Modem
+
+
+ Abmessungen / Gewicht
+ Breite (B):                                 440,00 mm
+ Tiefe (T):                                  79,40 mm
+ Höhe (H)                                    44,45 mm
+ Gewicht:                                    1,2 kg
+
+
+ Umgebungsbedingungen & Schutzgrad
+ Maximale Höhe                               0 – 3,000m
+ Temperatur (Betrieb)                        0...60°C
+ Temperatur (Lagerung)                       -25...85°C
+ Relative Luftfeuchtigkeit (Betrieb)         5 – 80% RH. Nicht kondensierend
+ Relative Luftfeuchtigkeit (Lagerung)        5 – 80% RH. Nicht kondensierend
+
+
+ Spannungsversorgung
+
+ Spannungsversorgung:                        90-240V, IEC C14, Feinsicherung 2A
+                                             Spannungsanschluss über Kaltgerätestecker
+ Leistungsaufnahme:                          3-10 Watt
+ Stromaufnahme:                              120mA
+ Externer Erdungsanschluss:                  ja
+
+
+
+                              SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+               Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                 Stand: 28.11.2022 (technische Änderungen vorbehalten)
+

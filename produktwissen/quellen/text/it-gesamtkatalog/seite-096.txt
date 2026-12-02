@@ -1,0 +1,31 @@
+     Das intelligente Rechenzentrum
+
+
+
+
+        Bisher sind in einem Serverrack verbaute Komponenten für eine            Vorteile
+        mittlere Betriebstemperatur von 50 °C ausgelegt. Mit zunehmender         n Sicherheitskältemitte R 134 a
+        Temperatur verringert sich danach die Lebensdauer bzw. erhöht            n Kühlleistung zwischen 750 W und 2500 W
+        sich die Störanfälligkeit der IT- Komponenten. Als Idealtemperatur       n Kondensatverdampfung ab einer Kühlleistung von 600 W
+        zwischen Lebensdauer der Komponenten und Aufwand für die                 n Kompakte Ausführung
+        Schaltschrank-Klimatisierung wird in der Regel eine Temperatur von
+        35 °C im Inneren des Schaltschranks gewählt.                             Hinweise
+                                                                                 n Die Kühlgeräte sind für die Aufstellung in Innenräume vorgesehen
+        Wandanbaukühlgeräte mit Kältemittel R 134 a                              n Die Wärmeenergie muss in den Aufstellungsraum
+        Die Kühlgeräte verfügen über zwei völlig getrennte Luftkreisläufe. Im       abgegeben werden, die Abführung erfolgt kundenseitig
+        Innenkreis (Schrankseite) erfüllen die Kühlgeräte die Schutzart IP 54.
+        Die Kühlung im inneren des Serverschrankes erfolgt über eine Kom-
+        pressionskühlanlage. Als Kältemittel kommt das Sicherheitskältemittel
+                                                                                    Kühlleistung       Spannung           Leistungs     Bestell-Nr.
+        R 134 a zur Verwendung. Mit einem optionalen Luftleitblech wird die         L 35L35 (W)           (V)           aufnahme (W)
+        gekühlte Luft direkt vor die Server gelenkt.                                   1.500              400               880          7710010
+                                                                                       2.000              230              1.260         7710020
+                                                                                       1.000              400               700          7710030
+                                                                                        750               230               780          7710040
+                                                                                       2.500              400               990          7710050
+
+
+
+
+96
+

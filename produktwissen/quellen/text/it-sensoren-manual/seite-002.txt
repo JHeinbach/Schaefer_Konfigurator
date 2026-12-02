@@ -1,0 +1,29 @@
+Betriebsanleitung AdaptiveSensors
+
+Schaltbilder AdaptiveSensors 4 Input / 2 Output
+Genereller Aufbau:
+
+
+
+
+Anwendung für 2 x potentialfreie Ausgangskontakte:
+
+
+
+
+Anwendung für das Schalten von zwei Lasten mit 12 V mit jeweils zwei externen Netzteilen (2 isolierte
+Spannungsversorgungen):
+
+
+
+
+Anwendung für das Schalten von zwei Lasten mit 12 V mit einem externen Netzteil (eine Spannungs-
+versorgung):
+
+
+
+
+    2 von 3               SCHÄFER Ausstattungssysteme GmbH  Pfannenbergstr. 1  57290 Neunkirchen
+                      Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                       Stand: 20.05.2026 (technische Änderungen vorbehalten)
+

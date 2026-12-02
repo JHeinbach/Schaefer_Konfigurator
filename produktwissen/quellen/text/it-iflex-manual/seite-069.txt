@@ -1,0 +1,68 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems iFlex PDU
+
+
+Bitte beachten Sie, dass die kWh-Zahlen während dieses Prozesses NICHT zurückgesetzt werden.
+
+
+        Zurücksetzen des Spitzenstroms und anderer Tiefpunkte oder Spitzenwerte
+
+Beispiel: "overcurrent alert at" (Überstromalarm bei) ist in der Registerkarte < input > (Eingang) auf 5,00 A
+eingestellt. Zu einem bestimmten Zeitpunkt erscheint eine Alarmmeldung auf dem Dashboard der Weboberfläche.
+Überprüfen Sie die Registerkarte "Inputs" (Eingänge) und beachten Sie den Spitzenstrom von 8,30 A in dieser
+Beispielabbildung:
+
+
+
+
+Löschen Sie den Alarm lokal oder mit der Reset-Taste im Abschnitt <Reset> (Zurücksetzen) auf der Registerkarte
+System. Der Spitzenstrom wird nicht gelöscht. Dies geschieht manuell durch Anklicken der Schaltfläche <Reset
+Peaks and Dips> (Spitzenwerte und Tiefpunkte zurücksetzen) im Abschnitt <Reset> (Zurücksetzen)auf der
+Registerkarte "System":
+
+
+
+
+        Recycling
+
+Schäfer IT-Systems verhält sich umweltbewusst. Daher unternimmt das Unternehmen große Anstrengungen, um
+die Auswirkungen unserer Produkte auf die Umwelt sowohl während der Herstellung als auch während des
+Betriebs zu minimieren. Die Verpackungen bestehen aus wiederverwertbaren Materialien und Schäfer IT-Systems
+bittet seine Kunden, diese für eine spätere Verwendung aufzubewahren oder gemäß den geltenden Vorschriften zu
+entsorgen.
+
+        Produktspezifikationen
+
+                      Betrieb
+
+ Temperatur           0° bis 60° Celsius
+
+ Höhe                 -30 bis +2000 mm
+
+ Relative
+                      10 bis 90 % nicht kondensierend
+ Luftfeuchtigkeit
+
+ Stromverbrauch       Maximal 12 Watt
+
+ Verschmutzungs-
+                      2
+ grad
+
+ Umwelt               Innenbereich IP20
+
+ Ausrüstungsklasse    Klasse I
+
+ Schutzart            II
+
+ Bedingungen für
+                      Kontinuierlich
+ die Nutzung
+
+
+
+
+69 von 70                                  SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                                             +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+                                                                      Stand: 12.06.2024 (technische Änderungen vorbehalten)
+

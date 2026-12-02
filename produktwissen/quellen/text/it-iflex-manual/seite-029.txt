@@ -1,0 +1,55 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems iFlex PDU
+
+
+(Spannungsabfalla     Schwellenwert wird auf 80 % der bereitgestellten Eingangsspannung festgelegt. Dies
+larm am Ausgang)      gewährleistet ein reibungsloses Funktionieren in verschiedenen Ländern.
+
+                           0 = OK , "22" zeigt einen Stromabfall an Ausgang "22" an
+
+branch overcurrent    Der Alarm OVERCURRENT (Überstrom) wird für Gruppennummer ..n.. ausgelöst. .
+alert
+(Gruppenüberstro      Wenn sich mehrere Gruppen im Alarmzustand befinden, wird die Gruppe mit der höchsten
+malarm)               Nummer angezeigt.
+
+                           0 = OK , "Erkannt bei Gruppe 3" bedeutet, dass ein Überstrom bei Gruppe "3"
+                      aufgetreten ist.
+
+branch voltage        Dieser Alarm wird ausgelöst, wenn die Spannung an einer Gruppe unter den normalen
+alert                 Betriebsbereich abfällt, auch wenn der Abfall nur sehr kurz ist (30 ms). Wenn sich mehrere
+(Gruppenspannun       Gruppen im Alarmzustand befinden, wird nur der zuerst erschienene Alarm angezeigt.
+gsalarm)
+                           0 = OK , "3" bedeutet, dass ein Gruppenspannungsalarm an Gruppe 3 aufgetreten ist
+
+neutral current       Überschreitet der Neutralleiterstrom den Schwellenwert, wird ein Alarm ausgelöst. Diese
+alert                 Funktion ist nur sichtbar, wenn Ihre PDU sie unterstützt.
+(Neutralstromalar
+m)
+
+residual current      Überschreitet der gemessene Erdschluss den Schwellenwert, wird ein Alarm ausgelöst. Diese
+alert                 Funktion ist nur sichtbar, wenn Ihre PDU sie unterstützt.
+(Fehlerstromalarm
+)
+
+hardware alert        Ein Alarm wird ausgegeben, wenn der Slave-Print des Ausgangs nicht ordnungsgemäß
+(Hardwarealarm)       funktioniert.
+
+
+
+(1) Nur der erste Alarm wird gekennzeichnet.
+
+          Die Überstromschwellen der Eingänge können auf der Registerkarte < Inputs > (Eingänge) geändert
+werden.
+
+          Die Überstromschwellen für Ausgänge können auf der Registerkarte < Outlets > (Ausgänge) geändert
+werden.
+
+          Die allgemeinen Alarmeinstellungen können auf der Registerkarte < System > geändert werden.
+
+
+
+
+29 von 70                                SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                                           +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+                                                                    Stand: 12.06.2024 (technische Änderungen vorbehalten)
+

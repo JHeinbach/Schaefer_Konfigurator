@@ -1,0 +1,60 @@
+    Benutzerhandbuch
+
+5.4.1. Sicherheitshinweise
+
+              Bitte beachten Sie die geltenden Vorschriften für die Installation in dem Land, in dem der
++              Rauchmelder installiert und betrieben wird, und die nationalen Vorschriften zur
+               Unfallverhütung. Bitte beachten Sie auch unternehmensinterne Vorschriften, wie z.B.
+               Arbeits-, Betriebs- und Sicherheitsvorschriften.
+              Die angegebenen technischen Spezifikationen und Grenzwerte dürfen unter keinen
+               Umständen überschritten werden. Insbesondere gilt dies für den angegebenen
+               Umgebungstemperaturbereich und die IP-Schutzart.
+              Wird für eine spezielle Anwendung eine höhere IP-Schutzart gefordert, muss der Rauchmelder
+               in einem geeigneten Gehäuse mit der erforderlichen IP-Schutzart montiert werden.
+
+
+5.4.2. Anforderungen an den Standort
+    Um die einwandfreie Funktion des Gerätes zu gewährleisten, sind die im Abschnitt "Technische Daten"
+    genannten Bedingungen für den Aufstellungsort des Gerätes einzuhalten.
+
+
+
+5.4.3. Elektromagnetische Störungen
+
+    Störende elektrische Installationen (Hochfrequenz) sind zu vermeiden.
+
+
+
+Artikelnummer
+7808400                                        iQdata RMS smoke – hum. – temp. probe
+
+
+
+Abmessungen / Gewicht
+Ø Durchmesser:                                 100,00 mm
+Höhe (H)                                       45,00 mm
+Gewicht:                                       0,29 kg
+
+
+
+Spannungsversorgung
+Spannungsversorgung:                           Über Sensorkabel
+
+
+
+Anschlüsse
+Sensoranschluss:                               2x RJ12 Ports
+Max. Distanz:                                  150m von RMS System
+Kaskadierung:                                  Bis zu 10 in einer Reihe (maximal 150m Länge der Meldekette)
+
+
+Statusindikatoren
+LED Anzeige:                                   Error LED
+
+
+
+
+        Seite 40 von 86     SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                            Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                            Stand: 16.08.2019 (technische Änderungen vorbehalten)
+

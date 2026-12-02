@@ -1,0 +1,39 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems iFlex PDU
+
+
+            Beachten Sie, dass an einer PDU nur ein NO/NC-Kontakt angeschlossen werden kann. Der Status
+            des Kontakts wird angezeigt. Der Zustand kann nicht lokal geändert werden. Klassische PDUs (=
+            ohne Ethernet-Anschluss) unterstützen keinen NO/NC-Kontakt
+
+
+
+
+        Wie schließe ich den NO/NC-Kontakt an einer G3-PDU an?
+
+PDUs und DPMs der 3. Generation (mit USB-Anschluss) sind in der Lage, zwei potenzialfreie NO/NC-Kontakte am
+Sensoranschluss zu betreiben. Für den Sensoranschluss wird der RJ12 6P6C-Standard (= 6 Positionen, 6 Leiter)
+verwendet. Um zwei NO/NC-Kontakte am Sensoranschluss der PDU anzuschließen, müssen die Pins 1, 3 und 6
+verwendet werden, wie in der Abbildung unten dargestellt.
+
+
+
+
+        Wie schließe ich einen NO/NC-Kontakt und einen Sensor an einer G3-PDU an?
+
+PDUs und DPMs der 3. Generation (mit USB-Anschluss) sind in der Lage, zwei NO/NC-Kontakte und einen
+Temperatur-/Luftfeuchtigkeitssensor über den Sensoranschluss zu betreiben. Dies kann durch die Verwendung
+eines RJ12-Splitters erreicht werden.
+
+
+
+
+                                             (Beispiel für einen RJ12-Splitter)
+
+
+
+
+14 von 70                              SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                                         +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+                                                                  Stand: 12.06.2024 (technische Änderungen vorbehalten)
+

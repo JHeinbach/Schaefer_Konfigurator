@@ -1,0 +1,59 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems Edge Rack / Row
+
+           Sicherheit
+Die nachfolgenden Hinweise und Informationen ermöglichen den sicheren und bestimmungsgemäßen
+Umgang mit dem Produkt. Hierzu sind, neben den in dieser Bedienungsanleitung aufgeführten
+Informationen, sämtliche Informationen in den mitgeltenden Dokumenten zu beachten und zu befolgen.
+
+           Bestimmungsgemäße Verwendung
+Das SCHÄFER IT-Systems Edge Rack / Row ist eine flexible Mikro-Rechenzentrumslösung zum
+Aufbau einer von Infrastrukturumgebungen innerhalb der vom Hersteller vorgegebenen technischen
+Spezifikationen. Je nach Konfiguration verfügt die Lösung über eine integrierte Kühlung, eine
+unterbrechungsfreie Stromversorgung (USV), eine Stromverteilung, Türschließung, Monitoring und eine
+Brandfrüherkennung mit Löschung. Am Einsatzort werden Netzwerkkomponenten in das Produkt
+installiert und die Komponenten der Infrastruktur (USV, Kühlung…) sowie die Umgebungsbedingungen
+über ein integriertes Monitoringsystem überwacht. Das Produkt ist ausschließlich zur gewerblichen
+Verwendung in Innenräumen im industriellen Umfeld vorgesehen.
+
+Zur bestimmungsgemäßen Verwendung gehören auch:
+
+    •      Das Beachten und Befolgen der Informationen in dieser Bedienungsanleitung.
+    •      Das Einhalten der planmäßigen Inspektions- und Wartungsarbeiten aller enthaltenen
+           Komponenten.
+
+           Vorhersehbare Fehlanwendungen
+Das Produkt darf nicht zweckentfremdet verwendet werden. Ferner gelten insbesondere die folgenden
+Anwendungen als nicht bestimmungsgemäß:
+
+    •      Die Verwendung in explosionsgefährdeten Bereichen.
+    •      Das Vornehmen selbstständiger An- oder Umbaumaßnahmen an dem Produkt, die über die in
+           dieser Bedienungsanleitung beschriebenen Tätigkeiten hinausgehen.
+    •      Das Verwenden nicht geeigneter Medienversorgungen.
+    •      Das Verwenden von nicht durch den Hersteller zugelassen Ersatz-, Verschleiß- und
+           Verbrauchsteilen.
+    •      Das Anschließen von Haushalts- und Handwerksgeräten an die Stromversorgung des
+           Produkts.
+
+           Kennzeichnungen am Produkt und seinen Komponenten
+An dem Produkt sind Kennzeichnungen angebracht, die Informationen zum sicheren Umgang mit dem
+Produkt liefern und vor Gefährdungen warnen. Die Kennzeichnungen müssen über die gesamte
+Lebensdauer des Produkts in gut lesbarem Zustand gehalten und bei Beschädigungen umgehend
+ersetzt werden.
+
+Typenschild
+
+An dem Produkt ist an gut sichtbarer Stelle ein Typenschild angebracht. Das Typenschild enthält
+mindestens die folgenden Angaben:
+
+    •      Der Firmenname und die vollständige Anschrift des Herstellers
+    •      Die Bezeichnung, Seriennummer, Artikelnummer des Produkts
+    •      Die CE-Kennzeichnung
+    •      Die wichtigsten technischen Daten
+
+
+
+                              SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                                +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+6 von 38                                                 Stand: 21.12.2023 (technische Änderungen vorbehalten)
+

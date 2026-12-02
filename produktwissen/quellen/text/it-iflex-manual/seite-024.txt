@@ -1,0 +1,55 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems iFlex PDU
+
+
+Schwellenwerten einzustellen / zu empfangen. Darüber hinaus können auch verschiedene Verbindungsparameter
+über verschiedene Protokolle konfiguriert werden.
+
+Die Weboberfläche ist ein einfach zu bedienendes Tool zur Konfiguration der PDU. Dieses Kapitel gibt einen
+Überblick über die verschiedenen Möglichkeiten.
+
+
+        Anmeldung
+
+Standardmäßig ist die Weboberfläche aktiviert. Die IP-Adresse und die Portnummer für die Navigation zur
+Weboberfläche finden Sie auf dem Display der PDU.
+
+
+        Wie wählt man die englische oder deutsche Sprache?
+
+
+
+
+Auf dem Anmeldebildschirm kann der Benutzer zwischen deutscher und englischer Sprache wählen.
+
+Hinweis: In diesem Handbuch werden nur die englischen Bildschirme gezeigt.
+
+
+        Wie vergrößert man ein Fenster in einem Bildschirm der Größe L?
+
+Es gibt zwei Möglichkeiten:
+mit Hilfe der Fenstertrennung:
+
+
+
+
+    ●   mit den Zeichen < und >:
+
+
+
+        Benutzeroberfläche
+
+                                 Der linke Bereich der Abbildung unten zeigt eine Liste der angeschlossenen
+    Angeschlossene Geräte
+                                 Geräte am Datenbus. Auch die Funktionen zur Verwaltung des Datenbusses sind
+ (NUR IM BRIDGE-MODUS)           in diesem Abschnitt zu finden, wie beispielsweise:
+
+                                    ●   Datenbus scannen
+                                    ●   Initialisierung von Nulladressen entsprechend der Reihenfolge
+
+
+
+24 von 70                                SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                                           +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+                                                                    Stand: 12.06.2024 (technische Änderungen vorbehalten)
+

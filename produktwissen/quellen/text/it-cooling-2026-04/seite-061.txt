@@ -1,0 +1,66 @@
+iQdata Cooling
+
+
+BackCooler von SCHÄFER –
+Inside Ventilation-Unit
+Vorteile
+n Die IVU kann im laufenden Betrieb an einen passiven             n Der Aufbau der IVU erfolgt an der Innenseite des BackCoolers.
+   BackCooler nachgerüstet werden. Eine Abdichtung zum               Aufgrund dieser innenliegenden Montage wird das Außen-
+   BackCooler ist durch die Befestigung sichergestellt.              mass des Schrankes nicht verändert, so dass bestehende
+n Bei heterogener Bestückung der Serverschränke und im               Fluchtwege in Gängen eingehalten werden.
+   Schwachlastbereich unterstützt die IVU die Luftführung auf     n Die Konstruktion der IVU ist so ausgeführt, dass bei einem
+   der Warmseite und stellt den Wärmetransport in den                Einsatz ausreichend Platz für Kabelmanagement und
+   BackCooler sicher.                                                Steckdosenleisten vorhanden ist.
+n Beim Einsatz der IVU wird gezielt durch die Axialventilatoren   n Wirtschaftliche Lösung durch den Einsatz einer standardi-
+   die Luftführung im Warmbereich optimiert. Dadurch werden          sierten Industriesteuerung.
+   Wärmenester vermieden und ein Rückströmen in den
+   Kaltbereich verhindert.
+n Im Bereich der Schwachlast der verbauten Komponenten
+   wird durch die IVU die Wärmeübertragung in den BackCooler
+   gewährleistet.
+
+
+
+Technische Daten
+Gehäuse                                                           Stahlblech Pulverbeschichtet RAL9005
+
+Abmessungen entsprechend BackCooler-Größe                                 Nennmaß Rack (H x B)                      Maße IVU (H x B x T)
+Art. Nr. 506020600                                                          2.000 x 600 mm                          1.702 x 403 x 153 mm
+Art. Nr. 506020700                                                          2.000 x 700 mm                          1.702 x 503 x 153 mm
+Art. Nr. 506020800                                                          2.000 x 800 mm                          1.702 x 603 x 153 mm
+Art. Nr. 506022600                                                          2.200 x 600 mm                          1.902 x 403 x 153 mm
+Art. Nr. 506022700                                                          2.200 x 700 mm                          1.902 x 503 x 153 mm
+Art. Nr. 506022800                                                          2.200 x 800 mm                          1.902 x 603 x 153 mm
+Kühlung
+Ventilatoren                                                       4 Stück EC-Axialventilatoren, stufenlos regelbar, jew. 1.125 m³/h bei Δp = 100 Pa
+Luftvolumenstrom max.                                                                                 4.500 m³/h
+Elektronik
+Netzanschluss                                                       1 ph-230V / 50 Hz, IEC60320 C14 Einbaustecker inkl. Auszugsicherungsbügel
+Leistungsaufnahme max.                                                                                570 W
+Vorsicherung                                                                                           10 A
+Steuerspannung                                                                                         24 V
+Schutzgrad                                                                                             IP20
+Sensoren
+Bidirektionaler Luftstromsensor                                   Messung der Normalgeschwindigkeit (wN) von Luft
+                                                                  Messbereich: - 2,5…0…+ 2,5 m/s
+                                                                  Messgenauigkeit: ± 5 % v. Mw. (Messwert)
+                                                                  + (1 % v. MBE (Messbereichsendwert); min. 0,05 m/s)
+                                                                  Anschluss über Rundsteckverbinder
+
+Externe Schnittstellen
+Potentialfreier Ausgang                                           Sammelstörmeldung bei:
+                                                                  - Ventilatorstörung
+                                                                  - Kabelbruch am Luftstromsensor
+                                                                  - Ausfall der Regelung
+                                                                  Die Störung wird zusätzlich am Display in Rot angezeigt, dort lässt sich die
+                                                                  vorhandene Strömungsgeschwindigkeit ablesen und die Nummer des
+                                                                  defekten Ventilators wird eingeblendet
+Redundanz
+Ventilatoren                                                      Die Ventilatoren wurden so ausgelegt, dass bei Ausfall eines Ventilators die
+                                                                  verbleibenden Ventilatoren den zur Kühlung benötigten Luftvolumenstrom
+                                                                  allein fördern können. Fällt ein Ventilator aus, wird das von der Regelung er-
+                                                                  kannt und die übrigen Ventilatoren laufen dann mit einer Drehzahl von 100 %.
+
+
+                                                                                                                                                   61
+

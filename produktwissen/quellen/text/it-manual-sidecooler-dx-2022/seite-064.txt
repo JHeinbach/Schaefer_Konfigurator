@@ -1,0 +1,41 @@
+Bedienungsanleitung
+iQdata Sidecooler DX
+ LAN-Einstellungen
+ Einstellungen der IPv4 Adresse.
+
+ IP-Adresse vergeben
+ Damit der Sidecooler per IP-Adresse erreichbar ist und Protokolle wie SNMP, Modbus TCP oder
+ BACnet genutzt werden können, muss eine freie IP v4 Adresse eingegeben werden.
+
+ Rufen Sie dazu das Fenster „LAN“ auf in den Systemparametern und geben Sie eine gültige IP-Adresse
+ sowie Subnetzmaske und Gateway ein.
+
+
+
+
+ HINWEIS
+ Nach Einstellen der IP-Adresse muss der Sidecooler neu gestartet werden.
+ Somit ist sichergestellt, dass alle Dienste die neue IP-Adresse verwenden und Ihre Kommunikation
+ aufbauen.
+
+
+
+ Regler Einstellungen
+ Im Bereich der Regler Einstellung besteht die Möglichkeit auf die Regelung Einfluss zu nehmen.
+
+
+ Handbetrieb
+
+
+
+
+ Im Handbetrieb sind die jeweiligen Regler außer Funktion
+
+ Stellen Sie die gewünschte Einstellung für Drehzahl in % durch Eingabe des Zahlenwertes ein.
+ Nachdem der Weit eingegeben ist, aktivieren Sie den jeweiligen Handbetrieb durch Drücken des
+ Buttons zur Aktivierung.
+
+    64 von 100                                                      SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                                                     Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-
+                                                                       Stand: 12.07.2022 (technische Änderungen vorbehalten)
+

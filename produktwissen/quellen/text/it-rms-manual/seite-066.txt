@@ -1,0 +1,31 @@
+ Benutzerhandbuch
+
+
+Um eine Gruppe zu erstellen, drücken Sie die Taste              im Menüpunkt "Systembaum".
+
+Wählen Sie dann "Gruppe". Es erscheint ein modulares Fenster.
+
+Geben Sie im Dialogfenster den Namen der Gruppe an und geben Sie die Beschreibung ein.
+
+
+
+
+Fügen Sie der Gruppe die notwendigen Elemente und Module hinzu und speichern Sie die neue
+Gruppe mit "OK".
+
+
+
+
+Ab Version 2.5.0 besteht die Möglichkeit innerhalb der Gruppe Benachrichtigungen zu erhalten, wenn
+sich der Zustand von Elementen ändert.
+
+Fügen Sie in der Registerkarte „Antragssteller“ Benachrichtigungen hinzu und wählen Sie einen
+auslösenden Zustand, um eine Benachrichtigung zu erhalten.
+
+
+
+
+     Seite 66 von 86   SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                       Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                       Stand: 16.08.2019 (technische Änderungen vorbehalten)
+

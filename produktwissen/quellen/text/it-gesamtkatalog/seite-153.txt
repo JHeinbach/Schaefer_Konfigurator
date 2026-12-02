@@ -1,0 +1,63 @@
+1.5 iQdata Security
+
+
+SCHÄFER IT-Sicherheitskonzept –
+Komponenten
+iQdata Control Unit
+                           Leistungsmerkmale                                           Artikelname                                   Bestell-Nr.
+                           n Zentrale Steuereinheit für kabelgebundene und
+                              kabellose Systeme                                        iQdata Control Unit                            7809130
+
+                           n Konfiguration und Bedienung aller angeschlossenen         Spannungsanschluss
+                                                                                                                                      7809350
+                                                                                       iQdata Steckernetzteil 12 V
+                              Units erfolgt über die Netzwerkschnittstelle mit einem
+                              Standard Web-Browser oder über die iQdata e-lock
+ Vorderseite                  Software                                                 Energieversorgung: 12 bis 24 VDC, 325 mA
+                           n Ausfall- und manipulationssichere Protokollierung         Relaisausgänge: 2 (30 VDC / max. 1 A,
+                              aller Ereignisse im System mit Echtzeituhr und zusätz-   oder 48 VAC /max. 0,5 A)
+                              lichem Speicher                                          Schnittstellen: serielle RS 232C Schnittstelle (Frontseite)
+                           n Zeitsynchronisation über NTP Server                       Netzwerkschnittstellen: Ethernet 100Mbit, RJ45
+                           n 2 Anschlussbuchsen für unterschiedliche Alarm-            (Rückseite)
+                              zustände auf der Rückseite des Gehäuses                  Kommunikatprotokolle: SNMP 1.0 und V2.0
+                           n Einfache Einbindung des Systems in übergeordnete          CAN-Bus Anschlüsse: 2
+ Rückseite                    Managementsysteme durch das Übertragungs-                Betriebstemperatur: + 5 bis + 45 °C
+                              protokoll SNMP                                           Maße: 33 x 140 x 123 mm (H x B x T)
+                           n Redundante Stromversorgung möglich                        Farbe: Lichtgrau
+                           n Spannungsversorgung mit einem Steckernetzteil für         Lieferumfang: Montagewinkel, 2 Anschlusswider-
+                              bis zu 3 Access oder Control Units über CAN-Bus          stände
+
+
+
+iQdata Locking Unit 1150
+                           Leistungsmerkmale                                           Artikelname                                   Bestell-Nr.
+                           n Diese Unit kann bis zu 8 iQdata e-lock 1150 Griffe
+                              ansteuern und die 8 Griffkontakte zur Status-            iQdata Locking Unit 1150                       7809140
+
+                              information einlesen. Anstelle eines Griffes lässt       Spannungsanschluss
+                                                                                                                                      7809350
+                                                                                       iQdata Steckernetzteil 12 V
+                              sich auch ein iQdata Türkontakt 1150 anschließen.
+                              Der Öffnungsimpuls für den entsprechenden Griff
+ Vorderseite                  wird durch Managementsoftware, Tastatur oder auf
+                              Anfrage durch Kartenleser ausgelöst
+                           n Über die vorhandenen Eingänge können die Zustände
+                              (auf/zu) von Verschlusssystemen, Türen und Seiten-
+                              wänden ausgewertet werden
+
+
+                           Energieversorgung: 12 VDC, 50 mA, kurzfristig 300 mA
+                           nach einem Öffnungsvorgang
+ Rückseite                 Griffausgänge: 8, min 2,8Ω. Ein Impuls von 40 V,
+                           max. 15 A, für max. 30 ms Dauer öffnet den Griff
+                           CAN-Bus Anschlüsse: 2
+                           Betriebstemperatur: + 5 bis + 45 °C
+                           Maße: 33 x 135 x 235 mm (H x B x T)
+                           Farbe: Lichtgrau
+                           Lieferumfang: Montagewinkel
+
+
+
+
+                                                                                                                                              153
+

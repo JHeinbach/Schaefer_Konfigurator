@@ -1,0 +1,28 @@
+1.4 iQdata
+II.  iQdataMonitoring
+           Monitoring
+
+
+Erhöhte Verfügbarkeit für
+Reports
+Ihre IT-Infrastruktur
+
+
+
+
+Aussagefähiges Reporting und belastbare Kennzahlen                Ihre Vorteile
+Das iQdata DCIM Modul Report stellt Ihnen umfangreiche            n Wichtige Auswertungen vordefiniert
+vorgefertigte Reports für alle eher repetitiven Auswertungs-      n Integration von kundeneigenen Reports möglich
+szenarien zur Verfügung und liefert Ihnen die gewünschten Er-     n Auswertungen über Assets, Kabel etc.
+gebnisse. Mühsames Zusammensuchen von Zahlen wird ersetzt         n Übersicht über die Auslastung der Ressourcen
+durch zukunftsfähiges, extrem zeitsparendes Abrufen bestehender   n Ausgaben in Schnittstellen zeitgesteuert
+Auswertungen. Zusätzlich können Sie natürlich auch eigene         n Reports können Benutzern zugeordnet werden
+Ad-hoc-Reports im Handumdrehen ohne jegliche Programmier-         n Konfiguration von Charts möglich
+kenntnisse erstellen und gleichzeitig alle Informationen und
+deren Verknüpfungen zueinander darstellen.
+
+
+
+
+                                                                                                                    141
+

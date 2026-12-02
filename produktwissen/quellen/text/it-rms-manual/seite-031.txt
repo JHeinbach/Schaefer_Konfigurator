@@ -1,0 +1,34 @@
+ Benutzerhandbuch
+
+
+
+
+Dieses Verfahren gilt für die folgenden Sensoren, die vom Gerät unterstützt werden und an die CAN-
+Ports angeschlossen werden:
+
+      Analogsensor                                       Artikelnummer
+ 1    iQdata RMS extension unit                          7808100
+ 2    iQdata RMS 64DI unit                               7808110
+ 3    iQdata RMS smoke - hum. - temp. probe              7808400
+ 4    iQdata RMS pir – vibr. – temp. probe               7808410
+ 6    iQdata RMS humi. & tempe. probe                    7808420
+
+
+
+5.1. CAN-Verbindung
+
+5.1.1. Kabel und Leitungslänge
+Die maximale Länge der CAN-Leitung der Überwachungssysteme beträgt 305 m.
+
+Empfohlen wird zwei oder drei paarige UTP Cat3.5.6 Kabel mit 24AWG Kupferdraht zu verwenden.
+
+Möglich ist auch die Verwendung von 4- oder 6-adrigen TRONIC- oder UTP-CCA-Kabeln, jedoch wird
+die maximale Länge der CAN-Leitung reduziert.
+
+
+
+
+     Seite 31 von 86   SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                       Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                       Stand: 16.08.2019 (technische Änderungen vorbehalten)
+

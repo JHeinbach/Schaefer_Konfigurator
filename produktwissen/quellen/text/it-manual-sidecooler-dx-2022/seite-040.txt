@@ -1,0 +1,19 @@
+Bedienungsanleitung
+iQdata Sidecooler DX
+ Steuerung vorsichtig herausziehen (Die Steuerung ist gegen herausfallen gesichert)
+ Leitung einführen durch Dach in den Steuerungsbereich
+ Auf der linken Seite befindet sich neben den Trafos T1 und T2 insg. Zwei Relais (K3 & K4).
+ Schließen Sie die Leitung an den Kontakten nach Schaltplan an.
+ Schieben Sie die Steuerung wieder herein und prüfen alle Erdanschlüsse
+ Schrauben Sie das Abdeckblech wieder fest und nehmen den Sidecooler wieder in Betrieb
+
+                 Eing. 2       Eing. 1
+                 X29 – 5,6     X28 – 5,6
+
+
+
+
+    40 von 100                                                     SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                                                    Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-
+                                                                      Stand: 12.07.2022 (technische Änderungen vorbehalten)
+

@@ -1,0 +1,59 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems iFlex PDU
+
+
+        Ändern von Einstellungen der Ethernet-Verbindung
+
+Die Einstellung "ethernet link speed and duplex mode" (Ethernet-Verbindungsgeschwindigkeit und Duplex-Modus)
+ist standardmäßig auf auto negotiate (Autonegotiation) eingestellt. Die Verbindungsgeschwindigkeit und der
+Duplex-Modus werden automatisch mit dem Verbindungspartner (z. B. Netzwerk-Switch) konfiguriert.
+
+Sie können die Verbindungsgeschwindigkeit und den Duplexmodus auch auf eine feste Einstellung festlegen. Sie
+können zwischen den folgenden Optionen wählen:
+
+    ●   Autonegotiate
+    ●   10 Mbit/s Vollduplex
+    ●   10 Mbps Halbduplex
+    ●   100 Mbit/s Vollduplex
+    ●   100 Mbps Halbduplex
+
+
+
+
+            Wenn Sie diese Einstellung ändern, stellen Sie auch sicher, dass die Konfiguration des Linkpartners
+            entsprechend geändert wird! Abweichungen in den Geschwindigkeits-/Duplex-Modi verhindern, dass
+            sich Benutzer aus der Ferne mit der PDU verbinden können. Wenn diese Einstellung versehentlich
+            auf einen ungültigen Wert geändert wird und die Benutzer keine Verbindung herstellen können,
+            ändern Sie die Einstellung des Verbindungspartners auf dieselbe Einstellung wie in der PDU, damit
+            der Zugriff auf die PDU wieder möglich ist. Wenn dies das Problem nicht löst: Versuchen Sie einen
+            factory reset (Werksreset).
+
+
+
+        Netzwerk-Konfigurationen
+
+DHCP und Standardadresse
+
+Im Allgemeinen kann das DHCP-Protokoll (Dynamic Host Configuration Protocol) das Netzwerk dynamisch
+konfigurieren:
+
+                 IP-Adresse, Subnetzmaske, Gateway-Adresse, Domain Name System (DNS)-Server
+
+
+Standardmäßig ist die PDU so konfiguriert, dass sie die IP-Adresse automatisch von DHCP bezieht. Wenn die PDU
+innerhalb einer bestimmten Zeit keine IP-Adresse erhält, verwendet sie die Standardadresse (die manuell konfiguriert
+werden muss, da die Geräte nur funktionieren, wenn ihre IP-Adresse eindeutig ist):
+
+                                                 192.168.1.220
+                                         (Subnetzmaske: 255.255.255.0)
+
+Ändern des Hostnamens
+
+Benutzer könnnen den Hostnamen ihrer Geräte ändern. Ein Hostname besteht standardmäßig aus einem Schäfer
+IT-Systems Präfix und der Seriennummer. Es gibt drei Optionen: benutzerdefinierter Hostname, Schäfer IT-
+
+
+56 von 70                                SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                                           +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+                                                                    Stand: 12.06.2024 (technische Änderungen vorbehalten)
+

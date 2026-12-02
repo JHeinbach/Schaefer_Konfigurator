@@ -1,0 +1,40 @@
+Technische Daten
+Produktserie xFlex Rack PDU
+Allgemein
+Produkt- oder Komponententyp       Rack PDU
+PDU-Bereich
+Basic                              Keine Stromüberwachung
+Input Metered                      Messung pro Phase und optional pro Sicherung (Ausgangsgruppe)
+Output Metered                     Messung pro Phase, Messung pro Ausgang und optional Messung pro Sicherung (Ausgangsgruppe)
+Switched                           Messung pro Phase, Schalten pro Ausgang und optional Messung pro Sicherung (Ausgangsgruppe)
+Managed                            Messung pro Phase, Messung pro Ausgang, Schalten pro Ausgang und optional Messung pro Sicherung (Ausgangsgruppe)
+Inline Meter                       Stromüberwachung für vorhandene Basic-PDUs
+
+Technische Daten*
+Eingangsspannung                   230 VAC (1-phasig); 230 / 400 VAC (3-phasig)
+Eingangsstrom                      10 A / 16 A / 32 A / 63 A
+Zulässige Belastung                1-phasig 16 A 3,7 kVA / 1-phasig 32 A 7,4 kVA / 3-phasig 16 A 11,1 kVA / 3-phasig 32 A 22,2 kVA / 3-phasig 63 A 43,6 kVA
+Netzfrequenz                       50/60 Hz
+Kabellänge                         Von 0,5 Meter bis 25 Meter (Standard: 3 Meter)
+Kabelspezifikation                 1-phasig 16 A 3G2,5 / 1-phasig 32 A 3G6 / 3-phasig 16 A 5G2,5 / 3-phasig 32 A 5G6 / 3-phasig 63 A 5G10;
+                                   Halogenfrei mit geringer Rauchentwicklung
+
+Kabelstecker oder Chassiseingang    Eingangsposition anpassbar (oben, unten, vorne, hinten)
+                                    1-phasig 16 A; IEC 60309 1P+N+PE 6h , CEE 7/3, C14, C20, BS 1363, Wieland GST18I3, T13, T23, Klemmenanschluss, Phoenix QPD
+                                    1-phasig 32 A; IEC 60309 1P+N+PE 6h, Klemmenanschluss, Phoenix QPD
+                                    3-phasig 16 A; IEC 60309 3P+N+PE 6h, Wieland GST18I5, Klemmenanschluss, Phoenix QPD
+                                    3-phasig 32 A; IEC 60309 3P+N+PE 6h, Klemmenanschluss, Phoenix QPD
+                                    3-phasig 63 A; IEC60309 3P+N+PE 6hr
+Gehäuselänge                       Min. 209 mm bis max. 2.400 mm
+Gehäusebreite                      65 mm
+Gehäusetiefe                       52,5 mm / 105 mm
+Nettogewicht                       Konfigurationsabhängig
+                                   Eloxiertes Aluminiumgehäuse mit Lasergravur
+Gehäuse
+                                   Optional: Personalisierte Gravur, Speisungsanzeige, Logo, Artikelnummer und mehr
+
+
+
+
+www.schaefer-it-systems.de
+

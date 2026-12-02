@@ -1,0 +1,49 @@
+ Benutzerhandbuch
+
+10.4. Speichern, Zwischenspeichern und Importieren von
+      Einstellungen
+
+
+
+
+10.4.1.           Speichern der aktuellen Überwachungseinstellungen
+
+   Die Überwachungseinstellungen werden nach einem Neustart nicht gespeichert. Auch wenn Sie in jeder
+   Konfiguration auf "OK" oder "Anwenden" klicken.
+
+
+   Um nach dem Neustart zu speichern, müssen Sie            drücken, um die aktuellen Einstellungen im
+   Flash-Speicher zu speichern.
+
+
+
+
+10.4.2.           Zwischenspeichern der aktuellen Überwachungseinstellungen
+Um die aktuellen Einstellungen in einer externen Datei zu speichern, wählen Sie "System Menü" >> "Export" >>
+"Aktuelle Einstellungen exportieren" >> Wählen Sie welche "Parameter" zwischengespeichert werden sollen >>
+Drücken Sie "OK" >> Sie erhalten die Datei "settings.sit".
+
+
+  Um diesen Vorgang durchführen zu können, müssen Sie als Administrator angemeldet sein.
+
+
+
+
+10.4.3.           Importieren von gespeicherten Einstellungen
+Um die gespeicherten Einstellungen wiederherzustellen/zu installieren, gehen Sie zu: "System Menü"
+>> "Firmware" >> "Datei wählen" >> "Durchsuchen" >> Datei "settings.sit" auswählen >> Drücken Sie
+
+"laden" >> Drücken Sie         um die aktuellen Einstellungen im Flash-Speicher zu speichern.
+
+  Um diesen Vorgang durchführen zu können, müssen Sie als Administrator angemeldet sein.
+
+
+  Jedes "Parameter", das in das System hochgeladen wird, ersetzt die aktuellen "Parameter" im System.
+
+
+
+
+      Seite 58 von 86    SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                         Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                         Stand: 16.08.2019 (technische Änderungen vorbehalten)
+

@@ -1,0 +1,39 @@
+    Benutzerhandbuch
+
+11.7.2.          Benachrichtigung über SNMP-Trap
+Um eine Benachrichtigung über SNMP-Trap zu erstellen, müssen Sie die folgenden Parameter angeben:
+
+
+
+Verfügbare Einstellungen
+1    Name                          Der Name des Elements im System
+2    SNMP-Server                   Name oder IP-Adresse des SNMP-Servers (192.168.1.10)
+3    SNMP Port                     SNMP-Server Portnummer. (z.B. 162)
+4    Version                       Version (v1, v2c oder v3)
+5    Gruppe                        Gruppenname (public)
+6    USM-Benutzer                  Benutzername für Version v3
+                                   Sicherheitsniveau für Version v3, mobile Version.
+
+                                   "noauth" - keine Berechtigung, nur Benutzername erforderlich
+                                   "auth" - mit Autorisierung, muss "Algorithmus zur Autorisierung" und "Passwort
+7    Sicherheitsniveau
+                                   zur Autorisierung" ausfüllen
+                                   "priv" - mit Autorisierung und Datenverschlüsselung, muss " Algorithmus zur
+                                   Autorisierung ", " Passwort zur Autorisierung ", "Privater Algorithmus" und
+                                   "Privates Passwort" ausfüllen.
+     Algorithmus zur               Algorithmus der Autorisierung für Version v3 mit den Sicherheitsniveaus "priv"
+8
+     Autorisierung                 und "auth".
+     Passwort zur                  Passwort zur Autorisierung für Version v3 mit den Sicherheitsniveaus "priv" und
+9
+     Autorisierung                 "auth".
+10   Privater Algorithmus          Algorithmus der Autorisierung für Version v3 mit Sicherheitsniveau "priv".
+11   Privates Passwort             Passwort zur Autorisierung für Version v3 mit Sicherheitsniveau "priv".
+
+
+
+
+     Seite 70 von 86        SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                            Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                            Stand: 16.08.2019 (technische Änderungen vorbehalten)
+

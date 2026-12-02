@@ -1,0 +1,48 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems Edge Rack / Row
+           Sicherheitshinweise
+
+           Gefährdungen durch Elektrik
+    •      Beim Arbeiten an spannungsführenden Teilen besteht Lebensgefahr durch Erleiden eines
+           elektrischen Schocks. Die fünf Regeln der Elektrotechnik beachten.
+               o   Freischalten
+               o   Gegen Wiedereinschalten sichern
+               o   Spannungsfreiheit feststellen
+               o   Erden und Kurzschließen
+               o   Benachbarte, unter Spannung stehende Teile abdecken oder abschranken
+    •      Kontakt von Flüssigkeiten mit spannungsführenden Teilen des Produkts verhindern. Den
+           Kontakt des Produkts mit offenem Feuer verhindern.
+    •      Vor jeglichen Arbeiten an dem Produkt die elektrische Ausrüstung auf Beschädigungen, lose
+           Verbindungen oder Verschleiß prüfen und Mängel unverzüglich beseitigen.
+    •      Das Produkt darf nur an eine Stromversorgung angeschlossen werden, die über einen Schutz-
+           und Funktionserde verfügt.
+    •      Sicherstellen, dass die Anlage an ein geeignetes Versorgungsnetz gemäß EN 62040
+           angeschlossen wird. Hierzu zählt in der Regel das TN-S Netz. Der Neutralleiter und die
+           Schutzerde dürfen dabei innerhalb der Gesamtinstallation (bis zu den Verbrauchern) nicht
+           unterbrochen werden.
+    •      Jedes Rack muss bauseitig in die Gebäudeerdung eingebunden werden. Ein zentraler
+           Erdungspunkt wird nicht bereitgestellt.
+    •      Das Produkt ist ausschließlich in Verbindung mit einer durch den Betreiber zu installierenden
+           und für die Anwendung geeigneten Überspannungsschutzeinrichtung zu betreiben.
+    •      Das Produkt darf nur mit den in den technischen Daten definierten elektrischen
+           Anschlussspezifikationen betrieben werden.
+    •      Die Powerbox verwendet eine Differenzstrommessung Typ B.
+    •      Hinweise zur Absicherung der Installation dem beiliegendem Stromlaufplan entnehmen.
+    •      Die Dimensionierung von Leitungsschutzschaltern und Leitungsquerschnitten ist den örtlichen
+           Gegebenheiten anzupassen. Die örtlich geltenden Technischen Anschlussbedingungen (TAB)
+           sind zu beachten.
+    •      Zum Anschluss der Netzwerkkomponenten an das Produkt CE-gekennzeichnetes Zubehör
+           verwenden.
+    •      Auch nach Abschalten des Produkts können noch gefährliche Spannungen an einzelnen
+           Komponenten anliegen. Nach dem vollständigen Abschalten des Produkts mindestens
+           5 Minuten warten. Zusätzliche Dokumentation zum sicheren Ein- und Ausschalten beachten.
+    •      Auch nach Abschalten des Produkts und Wartezeit können noch gefährliche Spannungen durch
+           geräteintern geladene Kapazitäten an den Anschlussklemmen der USV anliegen.
+
+
+
+
+                               SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                                 +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+9 von 38                                                  Stand: 21.12.2023 (technische Änderungen vorbehalten)
+

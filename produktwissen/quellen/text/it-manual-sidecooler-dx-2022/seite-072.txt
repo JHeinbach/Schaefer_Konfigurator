@@ -1,0 +1,26 @@
+Bedienungsanleitung
+iQdata Sidecooler DX
+ Benutzer-Verwaltung
+ Im Bereich der Benutzerverwaltung haben Sie die Möglichkeit, bis zu vier Benutzer anzulegen.
+ Es gibt insgesamt drei verschiedene Benutzerlevels.
+
+
+
+
+  Index     User Level    User             Passwort            Berechtigung
+
+  0         kein          ---              ----                Nur sehen, keine Änderungen
+
+  1         user          user             2016                Sehen / Soll und Grenzwerte verändern
+
+                                                               Sehen / Soll, Grenzwerte und System-
+  2         admin         superuser        2017
+                                                               und Regelparameter ändern
+
+
+
+
+      72 von 100                                                   SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                                                    Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-
+                                                                      Stand: 12.07.2022 (technische Änderungen vorbehalten)
+

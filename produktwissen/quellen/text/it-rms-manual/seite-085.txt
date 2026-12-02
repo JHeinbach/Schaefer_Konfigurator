@@ -1,0 +1,37 @@
+  Benutzerhandbuch
+
+
+
+
+Stellen Sie die notwendigen Parameter ein und klicken Sie dann auf "Aktualisieren", in diesem Fall sollte das
+Kamerabild nach einer Weile (normalerweise einige Sekunden) erscheinen. Klicken Sie dann auf "OK".
+
+Wenn das Bild fehlt, vergewissern Sie sich bitte, dass die Hardwareeinstellungen korrekt sind (z.B. geben Sie die
+URL in die Adressleiste Ihres Browsers ein).
+
+Um die Bilder der Kameras anzuzeigen, gehen Sie zum Abschnitt Kameras im Menü.
+
+
+11.13.            Hinzufügen von Logikschemata
+Logikschemata werden verwendet, um automatische Aktionen für Ereignisse, die im System auftreten,
+festzulegen.
+
+  Achtung! Wenn Sie die Einrichtung benötigen, um über Änderungen in mehr als einem Element informiert
+  zu werden, ist es sinnvoller die Gruppen-Benachrichtigung zu nutzen.
+
+Logikschemata stellen eine Reihe von Bedingungen "IF" und eine Reihe von Aktionen dar, die "THEN" ausgeführt
+werden. Bedingungen können kombiniert werden
+
+mit "UND" und "ODER". Zur Durchführung der Aktionen ist es möglich, den Timeout für die Wiederholung der
+gewünschten Aktionen einzustellen. Wenn der Timeout gleich 0 ist, wird die Aktion einmalig ausgeführt.
+
+Das Logikschema funktioniert nur, wenn die Kombination der Bedingungen wahr ist. Andernfalls wird das
+Logikschema deaktiviert.
+
+
+
+
+      Seite 85 von 86     SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                          Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                          Stand: 16.08.2019 (technische Änderungen vorbehalten)
+

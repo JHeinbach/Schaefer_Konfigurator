@@ -1,0 +1,37 @@
+ Benutzerhandbuch
+
+
+
+
+   b) Für den letzten Sensor in der Kette die Jumper auf 3 und 4. TR ist AUS.
+
+5.6. humi. & tempe. Probe
+
+                                                    Kombisensor Temperatur und relative Luftfeuchte zur
+                                                    Überwachung vom kritischen Bereichen wie z.B. in Technik
+                                                    und Serverräumen oder Netzwerkracks.
+
+                                                    Der Anschluss erfolgt über einen freien CAN-Bus-Port und
+                                                    wird automatisch vom System erkannt.
+
+
+
+
+Artikelnummer
+7808420                                    iQdata RMS humi. & tempe. probe
+
+
+
+Abmessungen / Gewicht
+Breite (B):                                47 mm
+Tiefe (T):                                 68 mm
+Höhe (H):                                  26 mm
+Gewicht:                                   160g
+
+
+
+
+     Seite 46 von 86    SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                        Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                        Stand: 16.08.2019 (technische Änderungen vorbehalten)
+

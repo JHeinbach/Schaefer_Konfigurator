@@ -1,0 +1,11 @@
+Guten Tag,
+
+Mia Mitarbeiterin (mia@schaefer.example) hat die E-Mail-Adresse bestätigt und wartet auf die Freischaltung für den Mitarbeiterbereich.
+
+Rolle wählen und freischalten: konfig.hnbdev.de/intern → „Team & Freischaltung“
+
+Unbekannte Person? Dann die Registrierung ablehnen (sperren).
+
+-- 
+SCHÄFER Betriebseinrichtungen · Konfigurator
+Diese E-Mail wurde automatisch versendet.

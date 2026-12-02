@@ -1,0 +1,54 @@
+Connectivity and Communication
+
+ xFlex Insight                                                          xFlex insight is a completely new developed high performance software platform that can be
+ (required hardware: Gateway module)                                    used to monitor and manage PDUs, UPS and cooling. xFlex insight can also provide seamless
+                                                                        integration with any DCIM or power management software.
+                                                                        The xFlex insight Platform is available as desktop or server install
+                                                                        The embedded software of the controller module offers a user interface similar to that of
+                                                                        xFlex Insight with a customised range of functions.
+
+ Communication protocols                                                Web interface (HTTP/HTTPS), REST API, MODBUS/TCP, SNMP v1/v2c/v3, SNMP TRAPs, IPv4/IPv6, SMTP,
+                                                                        Syslog, Command Line Interface, Data export to MS SQL /MySQL / MariaDB
+
+ Security protocols                                                     Configurable strong passwords, user and user role permissions, Active Directory®,
+                                                                        LDAP/S integration, up to 256-bit AES encryption, secure boot, SSH, SSL/TLS 1.3 and HTTPS
+
+ Measurements                                                           Per Input, branches and outlets: Voltage (V), Voltage Dip & Peak (V), Current (A), Current Peak (A),
+                                                                        Neutral Current (A), Watts (W), Apparent Power (VA), Reactive Power (VAr), Energy (Wh),
+                                                                        Apparent Energy (VAh), Residual Current (mA), THD (%), Crest Factor, Frequency (Hz), Power Factor (%)
+ Residual current measurement                                           Optional residual current sensor, RCM type B – AC [mA] and DC [mA]
+ Accuracy*                                                              ± 0.5 % on input, branches and outlets
+ Outlet controls (Switched & Managed PDU only)                          Power-on sequencing with customizable delays. Last known state power-on. Remote switching
+                                                                        of individual outlets or groups. Bi-stable latching relays.
+                                                                        N-ZVS (Near Zero Voltage Switching)
+*See separate accuracy statement
+
+
+                                                                                                                              xFlex Insight                Embedded Software
+ Category                          Feature
+                                                                                                                            (Gateway module)               (Controller-module)
+
+ Performance                       Maximum number of PDUs in system                                                                10,000                            100
+                                   Maximum number of rings supported                                                                 100                              1
+                                   Maximum number of PDUs in 1 ring (single IP address)                                              100                             100
+                                   Measurements refresh rate                                                                     once / sec.                    once / 5 sec.
+ Device management                 Auto discovery of new added PDUs in system                                                                                        
+                                   Mass configuration                                                                                                                
+                                   Grouping of devices and aggregation of measurements                                                                               –
+                                   Supports Schleifenbauer generation 2 and 3 devices                                                                                –
+User management                    Customizable roles and permissions, group management, etc.                                                                        
+Control & alerts                   Group switching                                                                                                                   –
+                                   Configurable thresholds for all measurements (warnings/alerts)                                                                    
+Data                               Dashboarding                                                                                   advanced                          basic
+                                   Creation of reports                                                                            advanced                          basic
+                                   Scheduling of reports                                                                                                             –
+                                   Export of data to files or databases                                                                                              
+Security                           Logging and auditing                                                                           advanced                          basic
+                                   Back-up (configuration, log files)                                                                                                
+                                   Updating                                                                                                                          
+
+
+
+
+www.schaefer-it-systems.com
+

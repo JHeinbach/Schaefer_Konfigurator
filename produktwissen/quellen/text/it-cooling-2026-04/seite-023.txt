@@ -1,0 +1,64 @@
+iQdata Cooling
+
+
+Einhausungen von SCHÄFER –
+Regelung und Systemzubehör
+Dachinstallationsleiste
+                            Installationsleiste mit einer Breite von 200 mm zur      Gangbreite (mm)                 RAL 7035          RAL 9005
+                            Integration in Gangdächer. Universell verwendbar zur     1.000                          506349300      506349350
+                            Einführung von Kabeln oder Löschdüsen, Montage von       1.200                          506349400      506349450
+                            Zubehör (z. B. Leuchten, Rauchmelder), oder Verwen-      1.800                          506349600      506349650
+                            dung als Überströmöffnung zur Einhausungsregelung
+                            mit Strömungssensoren.
+
+                            Material: Dachinstallationsleiste Stahlblech 1,5 mm;
+                            Auflagewinkel Aluminium-T-Profil 50 x 50 x 2 mm
+                            Oberfläche: Dachinstallationsleiste pulverbeschichtet,
+                            Auflagewinkel eloxiert
+                            Farbe: RAL 7035 Lichtgrau, RAL 9005 Tiefschwarz
+                            Lieferumfang:
+                            - 1 Dachinstallationsleiste
+                            - 1 Aluminium-T-Profil 50 x 50 x 2 mm
+                            - 2 Vorreiber
+                            - Dichtmaterial
+                            - Montagematerial
+
+
+
+
+Strömungssensor
+                            Bidirektionaler Strömungssensor zur Regelung von         Bezeichnung                                   Bestell-Nr.
+                            Kalt- und Warmgang-Einhausungen. Passend zur             Strömungssensor                               506347100
+                            Reglereinheit AREA Controller und iQdata Sidecoolern.
+                    fehlt                                                            Technische Daten:
+           A b b.
+                            Lieferumfang: 1 Strömungssensor,                         - Messbereich: - 5 m/s (0 V) bis + 5 m/s (10 V)
+                            Befestigungsmaterial                                     - Betriebsspannung 12 – 26,4 V DC
+                                                                                     - Analogausgang 0 bis 10 V, kurzschlussgeschützt
+                                                                                     - Kabellänge: 5 m
+                                                                                     - Schutzart: IP65
+                                                                                     - Abmessungen: D = 9 mm, L = 110 mm
+
+
+
+
+Temperatursensor PT1000
+                            Sensor zur Überwachung von Temperaturen z. B. in         Kabellänge                                    Bestell-Nr.
+                            Racks oder Einhausungen. Passend zur Reglereinheit.      2m                                            506347200
+                            Durch PT1000 Standard herstellerunabhängige              3m                                            506347300
+                            Verwendung möglich.                                      5m                                            506347500
+
+
+                            Lieferumfang: 1 Temperatursensor PT1000,                 Technische Daten:
+                            Befestigungsmaterial                                     - Typ: PT1000
+                                                                                     - Genauigkeitsklasse: Typ B
+                                                                                     - Schaltungsart: 2-Leiter
+                                                                                     - Schutzhülse: D = 5 mm, L = 50 mm, V4A
+                                                                                     - Schutzart: IP65
+                                                                                     - Messbereich: - 35 °C bis + 105 °C
+
+
+
+
+                                                                                                                                              23
+

@@ -1,5 +1,5 @@
 /* =====================================================================
-   Tests Kleiderspind: Sonderausführung (betriebseinrichtung/gemeinsam/spind-innen.js) – Datenform; die KI ist ausgebaut (01.12.2026)
+   Tests Kleiderspind: Sonderausführung (betriebseinrichtung/gemeinsam/spind-innen.js) und Spind per KI (betriebseinrichtung/server/ki.js)
    Inhalt
      1. Standard, Bereinigen, Trennboden bei zwei Türen  2. Kurzform mit Extras (Trennwand, Türfarben, Schrägdach, Sonderfarben)
      3. Hinweise und Klartext  4. KI: Spind-Code und Änderungen anwenden (neu / ändern)  5. Server mit Nachbau der Gemini-Schnittstelle
@@ -71,3 +71,112 @@ test('Innenleben: Hinweise bei engen Abständen, Klartext für den Vertrieb', ()
 });
 
 /* 4. KI: Spind-Code und Änderungen (ohne Netz) */
+test('KI: Spind-Code ist knapp; Änderungen gelten nur für Genanntes, Farben außerhalb der Liste werden Sonderfarben', async () => {
+  const { spindCode, aenderungenAnwenden } = await import('../betriebseinrichtung/server/ki.js');
+  const werte = { abteilbreite: '300', 'anzahl-abteile': '3', unterbau: 'sockel', fachhoehe: 'durchgehend', gehaeusefarbe: '7035', tuerfarbe: '7035' };
+  const innen = innenBereinigen({ ...standardInnen(3, 'durchgehend'), abteile: [{ tuer: 'eine', teile: [{ art: 'stange', h: 1300 }, { art: 'boden', h: 1370 }], wand: { von: 0, bis: 1250 } }, standardInnen(1, 'halb').abteile[0], { tuer: 'eine', teile: [] }] }, 3);
+  const code = spindCode(werte, innen);
+  assert.equal(code, 'breite=300 anzahl=3 unterbau=sockel korpus=7035 tuer=7035 sockel=- dach=nein\nA1: T1 | S1300 B1370 | W0-1250\nA2: T2 | S745 B813* S1600\nA3: T1 | leer');
+  assert.ok(code.length < 160, 'wenige Tokens');
+  // Ändern: nur Abteil 2 und das Dach; Rest bleibt
+  const r = aenderungenAnwenden({ ok: true, dach: true, abteile: [{ nr: 2, farben: '3020,1023' }], info: '', offen: [] }, { werte, innen }, DEF);
+  assert.deepEqual(r.werte, werte);
+  assert.equal(r.innen.dach, true); assert.deepEqual(r.innen.abteile[1].farben, ['3020', '1023']);
+  assert.deepEqual(r.innen.abteile[0], innen.abteile[0]); assert.deepEqual(r.innen.abteile[2], innen.abteile[2]);
+  // Farben: Produktfarbe → Merkmal, andere RAL → Sonderfarbe, Unbekanntes → offen
+  const f = aenderungenAnwenden({ ok: true, korpus: '9005', tuer: 'RAL 5010', sockel: '1234', abteile: [{ nr: 7, tueren: 'zwei' }], offen: [] }, { werte, innen }, DEF);
+  assert.equal(f.werte.tuerfarbe, '5010'); assert.equal(f.innen.korpus, '9005'); assert.equal(f.innen.sockel, '');
+  assert.match(f.offen.join(' '), /Abteil 7 gibt es bei 3 Abteilen nicht/);
+  // Neu ab Grundmodell: einbau ersetzt, nr 0 = alle, gleiche Türen → Fachhöhe. 4 × 400 mm gibt es nur auf Anfrage:
+  // das Merkmal bleibt bei 3 (Regel), der Spind selbst behält 4 Abteile als Sonderausführung – kein Hinweis „geht nicht“
+  const basis = { werte: { ...werte, unterbau: 'bodenstehend' }, innen: innenBereinigen(standardInnen(3, 'durchgehend'), 3) };
+  const n = aenderungenAnwenden({ ok: true, breite: '400', anzahl: '4', abteile: [{ nr: 0, tueren: 'zwei', einbau: 'S1600 B325' }], offen: [] }, basis, DEF);
+  assert.equal(n.werte.abteilbreite, '400'); assert.equal(n.werte['anzahl-abteile'], '3'); assert.equal(n.werte.fachhoehe, 'halb');
+  assert.deepEqual(n.offen, []);
+  assert.equal(n.innen.abteile.length, 4); assert.deepEqual(n.innen.abteile[3].teile.map(t => t.h), [325, 813, 1600]);
+  assert.ok(n.innen.abteile.every(a => a.breite === 0), 'Breite wie Merkmal');
+  // Nichts Besonderes übrig → keine Sonderausführung
+  assert.equal(aenderungenAnwenden({ ok: true, unterbau: 'sitzbank', offen: [] }, basis, DEF).innen, null);
+});
+
+test('Auf Anfrage: mehr Abteile, Breite je Abteil, Schloss und freie Wünsche – in Kurzform, Klartext und per KI', async () => {
+  // Datenform: 5 Abteile, eines 400 mm, Pfandschloss, Wunsch mit Sonderzeichen; Kurzform hin und zurück ohne Anzahl
+  const i = innenBereinigen({ ...standardInnen(5, 'durchgehend'), schloss: 'pfand', wunsch: 'Schubladen unten! & Spiegel_innen-links' }, 5);
+  i.abteile[0].breite = 400;
+  const k = innenKurz(i);
+  assert.match(k, /^e-a400-/); assert.match(k, /!lp!nSchubladen%20unten%21/);
+  assert.deepEqual(innenAusKurz(k), i);
+  assert.equal(innenBereinigen(standardInnen(9, 'durchgehend')).abteile.length, INNEN.abteileMax, 'höchstens 6 Abteile');
+  assert.ok(istStandard(standardInnen(3, 'durchgehend'), 'durchgehend', 3));
+  assert.ok(!istStandard(standardInnen(5, 'durchgehend'), 'durchgehend', 4), 'andere Anzahl als das Merkmal = Sonderausführung');
+  const t = innenText(i, 300);
+  assert.match(t, /5 Abteile, Korpusbreite 1\.600 mm/); assert.match(t, /Abteil 1: Eine Tür, 400 mm breit/);
+  assert.match(t, /Münzpfandschloss/); assert.match(t, /Weitere Wünsche: Schubladen unten! & Spiegel_innen-links/);
+  // KI: ein Abteil mehr, rechts 400 mm, Schloss und Wunsch – nichts davon wird abgelehnt
+  const { aenderungenAnwenden, spindCode } = await import('../betriebseinrichtung/server/ki.js');
+  const werte = { abteilbreite: '300', 'anzahl-abteile': '4', unterbau: 'sitzbank', fachhoehe: 'durchgehend', gehaeusefarbe: '7035', tuerfarbe: '7035' };
+  const aus = { werte, innen: innenBereinigen(standardInnen(4, 'durchgehend'), 4) };
+  const r = aenderungenAnwenden({ ok: true, anzahl: 5, schloss: 'zylinder', wunsch: 'Schublade unten im rechten Abteil', abteile: [{ nr: 5, breite: '400' }], info: '', offen: [] }, aus, DEF);
+  assert.equal(r.werte['anzahl-abteile'], '4', 'Merkmal bleibt beim größten erlaubten Wert');
+  assert.equal(r.innen.abteile.length, 5); assert.equal(r.innen.abteile[4].breite, 400); assert.equal(r.innen.abteile[0].breite, 0);
+  assert.deepEqual(aenderungenAnwenden({ ok: true, abteile: [{ nr: 1, tueren: 'zwei' }], offen: [] }, aus, DEF).innen.abteile[0].teile.map(t => t.h), [745, 813, 1600], 'zwei Türen ohne Angabe: übliche Einteilung');
+  assert.equal(r.innen.schloss, 'zylinder'); assert.equal(r.innen.wunsch, 'Schublade unten im rechten Abteil'); assert.deepEqual(r.offen, []);
+  assert.match(spindCode(r.werte, r.innen), /anzahl=5 .*schloss=zylinder\nwunsch=Schublade.*\n.*A5: T1 N400/s);
+  // Mehr als 6: auf 6 begrenzt, mit Hinweis
+  assert.match(aenderungenAnwenden({ ok: true, anzahl: 9, offen: [] }, aus, DEF).offen.join(' '), /Mehr als 6 Abteile/);
+  // Zurück auf eine Anzahl, die das Merkmal kann: Merkmal folgt, ohne Weiteres keine Sonderausführung
+  const z = aenderungenAnwenden({ ok: true, anzahl: 2, offen: [] }, aus, DEF);
+  assert.equal(z.werte['anzahl-abteile'], '2'); assert.equal(z.innen, null);
+});
+
+test('Türzahl wechseln: übliche Einteilung folgt, eigene bleibt; Kürzel werden Klartext', async () => {
+  const { tuerenWechseln } = await import('../betriebseinrichtung/gemeinsam/spind-innen.js');
+  const ein = innenBereinigen(standardInnen(1, 'durchgehend'), 1).abteile[0];
+  assert.deepEqual(innenBereinigen({ abteile: [tuerenWechseln(structuredClone(ein), 'zwei')] }, 1).abteile[0].teile.map(t => t.h), [745, 813, 1600]);
+  const zwei = innenBereinigen(standardInnen(1, 'halb'), 1).abteile[0];
+  assert.deepEqual(innenBereinigen({ abteile: [tuerenWechseln(structuredClone(zwei), 'eine')] }, 1).abteile[0].teile.map(t => t.h), [1300, 1370]);
+  const eigen = innenBereinigen({ abteile: [{ tuer: 'eine', teile: [{ art: 'boden', h: 400 }, { art: 'stange', h: 1500 }] }] }, 1).abteile[0];
+  assert.deepEqual(innenBereinigen({ abteile: [tuerenWechseln(structuredClone(eigen), 'zwei')] }, 1).abteile[0].teile.map(t => t.h), [400, 813, 1500], 'eigene Einteilung bleibt');
+  const { klartext, aenderungenAnwenden } = await import('../betriebseinrichtung/server/ki.js');
+  assert.equal(klartext('Spiegel in A1 und A6, Papier DIN A4'), 'Spiegel in Abteil 1 und Abteil 6, Papier DIN A4');
+  const werte = { abteilbreite: '300', 'anzahl-abteile': '3', unterbau: 'sockel', fachhoehe: 'durchgehend', gehaeusefarbe: '7035', tuerfarbe: '7035' };
+  const r = aenderungenAnwenden({ ok: true, wunsch: 'Spiegel in A1', offen: ['A3 geschätzt'] }, { werte, innen: innenBereinigen(standardInnen(3, 'durchgehend'), 3) }, DEF);
+  assert.equal(r.innen.wunsch, 'Spiegel in Abteil 1'); assert.deepEqual(r.offen, ['Abteil 3 geschätzt']);
+});
+
+/* 5. Server */
+test('Server: Spind per KI – Ausgangsstand neu oder aktuell, Antwort nur Änderungen, Schlüssel nie in Meldungen', async () => {
+  const anfragen = []; let antwort;
+  const srv = http.createServer((req, res) => { let b = ''; req.on('data', c => { b += c; }); req.on('end', () => { anfragen.push({ url: req.url, key: req.headers['x-goog-api-key'], body: JSON.parse(b) }); const a = antwort(); res.writeHead(a.status, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(a.body)); }); });
+  await new Promise(r => srv.listen(PORT, '127.0.0.1', r));
+  const ki = a => ({ status: 200, body: { candidates: [{ content: { parts: [{ text: JSON.stringify(a) }] } }], usageMetadata: { promptTokenCount: 10, candidatesTokenCount: 5 } } });
+  try {
+    const { spindAuswerten, spindSchema } = await import('../betriebseinrichtung/server/ki.js');
+    const schema = spindSchema(DEF);
+    assert.deepEqual(schema.required, ['ok', 'info', 'offen'], 'alles andere optional');
+    assert.equal(schema.properties.anzahl.type, 'integer');
+    // Ändern: der aktuelle Stand geht als Spind-Code mit, die Antwort ändert nur das Dach
+    antwort = () => ki({ ok: true, dach: true, info: 'Schrägdach ergänzt', offen: [] });
+    const jetzt = { abteilbreite: '400', 'anzahl-abteile': '2', unterbau: 'sitzbank', fachhoehe: 'durchgehend', gehaeusefarbe: '7016', tuerfarbe: '5010' };
+    const r = await spindAuswerten({ modus: 'aendern', text: 'Schrägdach drauf', werte: jetzt, innen: 'e-s1300-b1370-w0.1250_e-s1300-b1370' }, DEF);
+    assert.deepEqual(r.werte, jetzt); assert.equal(r.innen.dach, true); assert.deepEqual(r.innen.abteile[0].wand, { von: 0, bis: 1250 });
+    assert.equal(r.zusammenfassung, 'Schrägdach ergänzt');
+    const a0 = anfragen[0], prompt = a0.body.contents[0].parts[0].text;
+    assert.match(prompt, /AUSGANGSSTAND \(aktueller Spind/); assert.match(prompt, /breite=400 anzahl=2 unterbau=sitzbank korpus=7016 tuer=5010/); assert.match(prompt, /A1: T1 \| S1300 B1370 \| W0-1250/);
+    assert.match(a0.url, /^\/models\/gemini-4-hydrogen:generateContent$/); assert.equal(a0.key, 'test-schluessel');
+    assert.equal(a0.body.generationConfig.thinkingConfig.thinkingLevel, 'LOW');
+    // Neu: Ausgangsstand ist das Grundmodell, der aktuelle Stand wird nicht mitgeschickt
+    antwort = () => ki({ ok: true, unterbau: 'sitzbank', info: '', offen: [] });
+    const n = await spindAuswerten({ modus: 'neu', bild: 'data:image/png;base64,iVBORw0KGgo=', werte: jetzt, innen: 'e-b500' }, DEF);
+    assert.equal(n.werte.abteilbreite, '300'); assert.equal(n.werte.unterbau, 'sitzbank'); assert.equal(n.innen, null);
+    assert.match(anfragen.at(-1).body.contents[0].parts[0].text, /AUSGANGSSTAND \(Grundmodell/);
+    assert.equal(anfragen.at(-1).body.contents[0].parts[1].inlineData.mimeType, 'image/png');
+    // Fehler: nichts erkannt, ungültige Eingaben, Zugang – ohne Schlüssel im Text
+    antwort = () => ki({ ok: false, info: '', offen: [] });
+    await assert.rejects(spindAuswerten({ text: 'Wetter morgen?' }, DEF), f => f.code === 'ki_kein_spind');
+    await assert.rejects(spindAuswerten({}, DEF), f => f.code === 'eingabe_fehlt');
+    await assert.rejects(spindAuswerten({ bild: 'data:text/html;base64,AAAA' }, DEF), f => f.code === 'bild_ungueltig');
+    antwort = () => ({ status: 403, body: { error: { message: 'API key not valid. key=test-schluessel' } } });
+    await assert.rejects(spindAuswerten({ text: 'Spind' }, DEF), f => f.code === 'ki_zugang' && !String(f.message + f.hinweis).includes('test-schluessel'));
+  } finally { srv.close(); }
+});

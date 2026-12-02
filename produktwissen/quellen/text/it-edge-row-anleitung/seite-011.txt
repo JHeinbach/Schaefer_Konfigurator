@@ -1,0 +1,56 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems Edge Rack / Row
+          Gefährdungen durch Betriebsstoffe
+Kältemittel, Kühlmedien, Löschmittel und andere Betriebsstoffe können die Gesundheit beeinträchtigen
+und schädlich für die Umwelt sein.
+
+Risiken
+
+    •     Gesundheitsschädliche Dämpfe oder Gemische
+    •     Hautirritationen oder allergische Reaktionen
+    •     Rutschgefahr
+
+Verhaltensregeln
+
+    •     Die nationalen und regionalen Vorschriften zum Umgang mit den eingesetzten Betriebsstoffen
+          einhalten.
+    •     Die Sicherheitsdatenblätter der eingesetzten Betriebsstoffe beachten.
+    •     Ausschließlich die empfohlenen Betriebsstoffe verwenden (siehe Technische Daten).
+    •     Verbrauchte Betriebsstoffe fachgerecht auffangen und entsorgen.
+
+          Gefährdung durch Akkumulatoren
+    •     Akkumulatoren dürfen niemals mit Wärmequellen oder offenem Feuer in Verbindung kommen.
+          Es besteht Explosionsgefahr.
+    •     Auch nach Abschalten des Produkts können noch gefährliche Spannungen durch geräteintern
+          geladene Kapazitäten an den Anschlussklemmen anliegen.
+    •     Akkumulatoren nicht öffnen oder zerstören. Die dabei freigesetzten Stoffe sind sehr gefährlich
+          für Mensch und Umwelt. Es besteht die Gefahr von Verätzungen und Vergiftung. Geeignete
+          persönliche Schutzausrüstung tragen.
+    •     Ungenutzte Akkumulatoren müssen mindestens alle 6 Monate geladen werden. Hierzu die USV
+          vorübergehend an eine geeignete Wechselstromquelle anschließen und für die Dauer des
+          Aufladens der Akkumulatoren aktivieren.
+    •     Die typischen Leistungsdaten der Akkumulatoren werden für eine Betriebstemperatur zwischen
+          20 °C und 25 °C angegeben. Ein Betrieb oberhalb dieses Bereichs verkürzt die Lebensdauer
+          der Batterie, während ein Betrieb unterhalb dieses Bereichs die Batteriekapazität verringert.
+
+          Lagerung und Entsorgung
+    •     Das Produkt in aufrechter Position in geschlossenen Räumen lagern und vor Nässe, Frost und
+          anderen Witterungseinflüssen schützen.
+    •     Sämtliche Betriebsstoffe sind vor Außerbetriebnahme, Demontage und Entsorgung fachgerecht
+          abzulassen und gemäß den nationalen und regionalen Bestimmungen zu entsorgen.
+    •     Wertstoffe fachgerecht der Wiederverwendung zuführen.
+
+          Verhalten im Notfall
+    •     Das Produkt nicht mit Wasser löschen. Zur Brandbekämpfung für das Löschen elektrischer
+          Anlagen geeignete Löschmittel verwenden.
+    •     Bei Fehlfunktion und ungewöhnlichem Betriebsverhalten SCHÄFER IT-Systems kontaktieren.
+    •     Nach einem Brandfall den Hersteller kontaktieren. Das Produkt nach einem Brand nicht ohne
+          Freigabe durch SCHÄFER IT-Systems starten.
+
+
+
+
+                              SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                                +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+11 von 38                                                Stand: 21.12.2023 (technische Änderungen vorbehalten)
+

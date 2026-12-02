@@ -1,0 +1,56 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems iFlex PDU
+
+
+        Hinzufügen neuer Geräte zu einem vorhandenen Ring Wie behandelt man doppelte
+        Geräte?
+
+                                                      Wenn neue Geräte zu einem Ring hinzugefügt
+                                                      werden, findet die Firmware möglicherweise
+                                                      mehrere Geräte mit der Geräteadresse 0.
+
+                                                      Alle angeschlossenen Geräte benötigen eine
+                                                      eindeutige Geräteadresse, um ordnungsgemäß
+                                                      zu funktionieren. Doppelte Adressen von Geräten
+                                                      führen zu einer Warnmeldung (siehe Abbildung).
+
+
+
+                                                      Es ist nicht möglich, alle Adressen auf einmal
+                                                      einzustellen.
+
+
+
+                                                      In diesem Beispiel werden vier Geräte gefunden.
+                                                      Gerät [1] ist das überbrückte Gerät, daher ist es
+                                                      am besten, diese Geräteadresse zuletzt
+                                                      einzustellen. Beginnen Sie also mit [4], dem
+                                                      Gerät, das in der Liste ganz oben steht und
+                                                      zuerst gefunden wurde.
+
+
+                                                           ●    Klicken Sie auf < set address > (Adresse
+                                                                einstellen)
+                                                          ● Es erscheint ein neuer Bildschirm.
+                                                                Überprüfen Sie, ob das richtige Gerät
+                                                                ausgewählt ist.
+                                                          ● Geben Sie die neue < unit address >
+                                                                (Geräteadresse) ein.
+                                                          ● Klicken Sie < ok >
+                                                      Es tritt ein "write error" (Schreibfehler) auf, der
+                                                      jedoch korrekt ist: Sie haben gerade die Adresse
+                                                      des Geräts geändert, sodass es nicht mehr unter
+                                                      seiner alten Adresse erreicht werden kann.
+                                                      Klicken Sie auf <ok>
+
+
+                                                      Wenn Sie einen < Rescan > durchführen, sehen
+                                                      Sie, dass alle Geräte korrekt adressiert sind.
+
+
+
+
+54 von 70                      SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                                 +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+                                                          Stand: 12.06.2024 (technische Änderungen vorbehalten)
+

@@ -1,0 +1,23 @@
+Bedienungsanleitung
+iQdata Sidecooler DX
+ Herstellen der Stromversorgung Außengerät
+ Der Anschluss der Stromversorgung des Außengerätes ist bauseitig vorzunehmen. Bitte entnehmen
+ Sie die Ausführung der Leitungen sowie die benötigte Absicherung dem Planungshandbuch Mr. Slim
+ oder der jeweiligen Bedienungsanleitung des Außengerät.
+
+ Die Unterlagen liegen jedem Außengerät bei.
+
+
+
+
+ Bitte beachten Sie die im Kapitel „Kommunikationsverbindung Außeneinheit und PAC IF“ angegebenen
+ Informationen über die Spannungsversorgung. Im Außengerät müssen die Dipschalter entsprechend
+ angepasst werden.
+
+
+
+
+    37 von 100                                                   SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                                                  Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-
+                                                                    Stand: 12.07.2022 (technische Änderungen vorbehalten)
+

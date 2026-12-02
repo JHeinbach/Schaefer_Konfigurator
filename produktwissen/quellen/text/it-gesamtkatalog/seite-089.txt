@@ -1,0 +1,52 @@
+1.2 iQdata Cooling
+
+
+Sidecooler von SCHÄFER –
+Intelligente Regelung spart Energie
+Sidecooler-Regelung                                                     Regelkreis 2
+Alle Sidecooler sind miteinander verbunden und kommunizieren            n Regelt die Inverter-Kompressoren in Abhängigkeit der
+miteinander. Die intelligente Steuerung überwacht dabei die                Wärmelast (9 Leistungsstufen)
+gesamte Anlage, erkennt Störungen und die vorhandene Kühl-              n Die benötigte Kühlleistung und erzeugte Kühlleistung in der 		
+auslastung der Sidecooler. Bei Störungen werden Fehler an das              gesamten Einhausung wird ständig berechnet und verglichen,
+Monitoring-Gebäudenetz weitergeleitet. Automatisch werden von              nicht benötigte Sidecooler DX werden in den Standby-Modus
+der Sidecooler-Steuerung die entsprechenden fail-safe-Funktionen           geschaltet
+eingeleitet.                                                            n Wird wieder eine größere Kühlleistung angefordert, werden
+                                                                           einzelne Sidecooler, in Abhängigkeit der notwendigen
+n Alle Sidecooler mit Netzwerkkabel verbinden                              Kühlleistung, zugeschaltet
+n Master festlegen                                                      n Die Obergrenzen, bei denen die Sidecooler DX in den Standby-
+n IP-Adresse vergeben                                                      Betrieb schalten, kann am Display vom Master eingestellt
+                                                                           werden
+Vorteile                                                                n Die Untergrenzen, bei denen die einzelnen Sidecooler DX wieder
+n Alle Ventilatoren der aktiven Sidecooler laufen mit der gleicher 		      zuschalten, kann am Display vom Master frei gewählt und
+   Drehzahl                                                                eingestellt werden
+n Regelgröße ist die Strömungsgeschwindigkeit, gemessen über 		         n Es erfolgt eine ständige Rotation von Sidecooler DX, d. h.
+   einen Ausschnitt in der Einhausung                                      Sidecooler im Standby-Modus werden zugeschaltet und in
+n Es sind nur die tatsächlich zur Abführung der Wärmeenergie 		            Kühlfunktion arbeitende Sidecooler werden abgeschaltet.
+   benötigten SC-DX in Betrieb, die zur Kühlung nicht benötigten 		        Sidecooler mit den dazugehörigen Außeneinheiten haben
+   SC-DX befinden sich im Standby-Betrieb                                  eine gleichlange Betriebszeit
+n Rotation der SC-DX, welche sich im Standby befinden
+n Im Standby-Betrieb sind die Ventilatoren abgeschaltet                 Variante 1: Sidecooler DX in einer Einhausung
+n Kombination von kaltwasser- und kältemittelbasierenden                Durch den Verbund der Sidecooler DX (Master-Slave) ist ein beson-
+   Sidecoolern möglich                                                  ders energiesparender Betrieb möglich. Befinden sich mehrere
+n Optimaler Ausgleich zwischen Betriebssicherheit und                   Sidecooler in einer Einhausung werden automatisch nicht zur Küh-
+   Energieeffizienz                                                     lung benötigte Sidecooler in einen Standby-Modus versetzt.
+
+
+Die Sidecooler in einer Einhausung arbeiten mit 2 Regelkreisen.         Variante 2: Sidecooler DX und Sidecooler CW
+                                                                        in einer Einhausung
+Regelkreis 1                                                            Bei der Aufstellung von Sidecooler CW und DX in einer Einhausung
+n Regelt die Drehzahl der Ventilatoren in Anhängigkeit der frei 		      gibt es folgende Vorteile:
+   einstellbaren Strömungsgeschwindigkeit im Bypass                     n Sidecooler CW können an einen Freikühler angeschlossen 		
+n Es wird ein ausgeglichenes Druckverhältnis in der Einhausung 		          werden. Steigt die Außentemperatur schalten automatisch die 		
+   erreicht, d. h. es wird nur soviel Luftvolumenstrom gefördert,          Sidecooler CW ab und die Sidecooler DX ein
+   wie tatsächlich zur Kühlung benötigt wird. Leckagen über             n Redundanz, d. h. fällt die Kühlwasserversorgung der
+   Öffnungen im Doppelboden, bzw. Durchführungen in den 		                 Sidecooler CW aus, schalten automatisch die Sidecooler DX zu
+   Racks werden auf ein Minimum reduziert                               n Schalten die Sidecooler CW ab, wird automatisch auch das
+n Zur Erfassung der Strömungsgeschwindigkeit sind ein oder                 wasserseitige Regelventil geschlossen. Dadurch ist eine
+   mehrere Strömungssensoren notwendig                                     erhebliche Einsparung von Energie möglich
+
+
+
+
+                                                                                                                                        89
+

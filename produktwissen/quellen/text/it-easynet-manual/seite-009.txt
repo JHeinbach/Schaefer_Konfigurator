@@ -1,0 +1,63 @@
+Bedienungsanleitung
+EasyNet Rack PDU Basic
+         Technische Daten
+Die nachfolgenden Informationen beschreiben die wichtigsten Spezifikationen des Produkts.
+
+Weitere technische Daten siehe mitgeltende Datenblätter gemäß Typenbezeichnung auf Typenschild.
+
+         Allgemeine Spezifikationen
+ Spezifikation                          Wert
+ Material
+ Gehäuse                                1,5 mm, eloxiertes Aluminium
+ Abdeckung                              Kunststoff, grau
+ Maße
+ Breite                                 44,0 mm
+ Einbautiefe                            47,0 mm
+ Länge                                  Je nach Typ (siehe zugehöriges Datenblatt gemäß Typenbezeichnung
+                                        auf Typenschild)
+ Anschlusskabel                         Je nach Typ (siehe zugehöriges Datenblatt gemäß Typenbezeichnung
+                                        auf Typenschild)
+ Zulassungen
+ CE-Kennzeichnung gemäß                 Niederspannungsrichtlinie 2014/35/EU
+ Weitere Zulassungen                    VDE-Kennzeichnung bei vielen Modellen
+ Lieferumfang
+ Steckdosenleiste (PDU)                 1 Stück
+ Befestigungswinkel                     2 Stück
+ Bedienungsanleitung                    1 Stück
+
+Tabelle 1: Technische Daten EasyNet Rack PDU (allgemein)
+
+         Optionen
+ Umgebungsbedingung                     Wert
+ Überspannungsschutz-Modul
+ Anwendungsklasse                       Typ 3 (DIN EN 61643-11; VDE 0675 part 6-11)
+ Gerät                                  Two-Port-SPD
+ Einsatz                                TN-, TT- und IT-Systeme
+                                        L-N
+                                        L-PE
+                                        N-PE
+                                        L-L
+ Nennspannung                           230 V AC ±10 %
+ Höchste Dauerspannung UC               255 V AC
+ Ableiter-Bemessungsspannung Ur         230 V AC
+ Nennstrom In                           16 A
+ Nennableitstrom isn (8/20) µs          3 kA
+ Kombinierter Stroßstrom UOC            6 kV
+                                        UP       L/N-PE<1500 V
+ Schutzpegel bei isn
+                                                 L/N<1800 V
+ Schutzleiterstrom                      < 2,5 mA
+ Externe Abtrennvorrichtung             Sicherung
+                                        16A gG, MCB M/C 16A
+ Ausfallanzeige                         Glimmlampe
+ Überwachungseinrichtung                Rote Glimmlampe leuchtet bei defektem Überspannungsschutz
+ Stromversorgung für die                Bleibt erhalten
+ angeschlossenen Verbraucher nach
+ angesprochenem
+ Überspannungsschutz
+
+
+ Seite 9 von      SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+     13                Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                       Stand: 28.06.2024 (technische Änderungen vorbehalten)
+

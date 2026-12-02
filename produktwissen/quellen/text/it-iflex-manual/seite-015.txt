@@ -1,0 +1,63 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems iFlex PDU
+
+
+        Teil II – Benutzerhandbuch
+
+        Wie kann man eine PDU warten?
+
+Eine intelligente PDU von Schäfer IT-Systems darf nicht von unbefugtem Personal geöffnet werden. Im Falle einer
+Fehlfunktion oder eines Defekts an der PDU beachten Sie bitte die Gewährleistungsbedingungen. Schäfer IT-
+Systems übernimmt keine Gewährleistung, wenn die PDU geöffnet oder verändert wurde.
+
+    ●   Bitte beachten Sie vor der Installation und dem Betrieb der PDU von Schäfer IT-Systems die
+        Betriebsbedingungen.
+    ●   Die PDU von Schäfer IT-Systems muss gemäß den gültigen Installationsrichtlinien geschützt werden.
+        Der Nennwert der in Reihe geschalteten Schutzgeräte darf den auf dem Produkt angegebenen Höchstwert
+        nicht überschreiten.
+    ●   Die PDU von Schäfer IT-Systems darf in feuchter Umgebung, stark verschmutzter Umgebung oder im
+        Freien nicht verwendet werden.
+    ●   Die Gewährleistung für die PDU von Schäfer IT-Systems erlischt, wenn der QC-Aufkleber an der Seite des
+        Profils beschädigt ist.
+    ●   Bevor Sie die PDU zum ersten Mal einschalten, müssen Sie sicherstellen, dass sie sich mindestens 24
+        Stunden lang an die Umgebungstemperatur akklimatisieren konnte. Starke Temperaturschwankungen
+        können zur Bildung von Kondenswasser in der PDU führen, wenn diese Vorschrift nicht beachtet wird.
+    ●   Bitte beachten Sie, dass die maximal zulässige Temperatur für ein Metallgehäuse 70 °C für die Installation
+        an einem normalen Ort und 90 °C für die Installation an einem Ort mit beschränktem Zugang beträgt.
+    ●   Sicherungen und Sicherungsautomaten in den PDUs sind als Kurzschluss- und Überlastungsschutz
+        gedacht und NICHT als Trennschalter, um die PDU oder Ausgänge stromlos zu machen.
+    ●   Wenn PDUs mit einem Überspannungsschutz ausgestattet sind, ist es erforderlich, den
+        Überspannungsschutz und den entsprechenden Überstromschutz (falls zutreffend) regelmäßig zu
+        überprüfen.
+
+
+        Wie kann ich sicherstellen, dass sich der Status von schaltbaren Ausgängen
+        während eines Firmware-Upgrades oder eines Neustarts des Controllers nicht
+        ändert?
+
+Die PDUs von Schäfer IT-Systems sind für den Dauerbetrieb mit der Energieverteilung und der Steuerung über
+getrenntes Messen und Schalten konzipiert. Dies bedeutet, dass die Stromverteilung während der Aktualisierung
+oder des Neustarts der PDUs (Controller) nicht unterbrochen wird.
+
+        Betrieb mit lebenserhaltenden Systemen
+Die PDU von Schäfer IT-Systems wurde für den Einsatz in Rechenzentren konzipiert, in denen besonders hohe
+Anforderungen an die Zuverlässigkeit der Geräte gestellt werden.
+
+Die intelligente PDU darf jedoch nicht in Umgebungen eingesetzt werden, in denen eine Fehlfunktion der PDU
+Auswirkungen auf lebenserhaltende Systeme haben kann.
+
+Zu den lebenserhaltenden Systemen gehören alle Geräte, die von der FDA in den USA als "kritisch" eingestuft
+werden. Derartige Systeme finden sich nicht nur in medizinischen Umgebungen wie Krankenhäusern, sondern
+auch auf Offshore-Plattformen, in petrochemischen Anlagen, in Flugsicherungszentren usw.
+
+        Teil IIA – Lokale Überwachung: Geräteanzeige
+Die intelligente PDU verfügt über ein Display mit Scroll-Tasten, LEDs und einige Anschlüsse für den Anschluss von
+Zubehör. Bitte bedenken Sie, dass die PDUs unterschiedlich konfiguriert sein können und gegebenenfalls über ein
+Display verfügen können.
+
+
+
+15 von 70                               SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                                          +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+                                                                   Stand: 12.06.2024 (technische Änderungen vorbehalten)
+

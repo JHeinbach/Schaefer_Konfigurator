@@ -1,0 +1,40 @@
+Benutzerhandbuch
+
+
+Anschlüsse RMS 442
+
+
+
+
+   1.   „CAN“                         Digitalkontakt RJ12 zum Anschluss von CAN-Sensoren und CAN-
+                                      Erweiterungen auf einem CAN-Bus mit Auto-Sensing
+   2.   „LAN 10/100“                  Ethernet 10/100 Base-T-Port
+   3.   „USB“                         zum Anschluss einer USB-Kamera oder zurücksetzten des Geräts
+   4.   „GSM STATUS“                  zeigt den GSM-SIM-Kartenstatus an. Blinken = Status ok (OPTIONAL)
+   5.   „GSM ANTENNA“                 Kontakt für GSM-Antenne bei integriertem GSM-Modem (OPTIONAL)
+   6.   „LEDs: „ACT“                  zeigt den Gerätestatus an, E1, E2 melden 12V Relaisstatus
+   7.   „RESTART“                     startet das Gerät neu
+   8.   LED: „CAN“                    zeigt CAN-Bus Status an
+        „CAN“ blinkt langsam          keine Verbindung
+        „CAN“ blinkt schnell          Konfiguration läuft
+        „CAN“ leuchtet dauerhaft      verbunden mit CAN-Gerät
+   9.   „A1..A4“                      8x RJ12 analog & digital Sensor-Eingänge mit Auto-Sensing
+   10.                                externer Erdungsanschluss M4 Innengewinde
+   11. „1-WIRE STATUS“                zur Aktivierung des 1-WIRE-Bus interner Schalter auf „ON“
+        LED leuchtet grün             1-WIRE-Modul ist eingeschaltet
+   12. „1-WIRE“                       serielles Kommunikationsprotokoll, zur Kommunikation über Datenleitung
+                                      plus Massebezug zwischen Master (RMS 442+) und 1-Wire Slave Gerät
+   13. „DC 12V POWER“                 Spannungsversorgung DC 12V 2A über Netzgerät
+   14. „DIP-SWITCH“                   „Normal“ ↑ Off = Normalzustand / „Recovery“ ↓ On = Werkseinstellung
+   15. „THERMOSENSOR“                 interner Temperatursensor ± 1,0°C
+   16. „SIM“                          SIM-Kartenstecker mit Auswerfer für GSM-Modem (OPTIONAL)
+   17. „DRY CONTACTS 1...4“           potentialfreie Eingänge
+   18. „OUTPUT 12V 0,25A“             2x 12VDC max 0,25A Alarmausgänge
+
+
+
+
+    Seite 7 von 86     SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                       Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                       Stand: 16.08.2019 (technische Änderungen vorbehalten)
+

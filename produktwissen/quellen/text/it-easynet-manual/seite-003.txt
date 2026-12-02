@@ -1,0 +1,44 @@
+Bedienungsanleitung
+EasyNet Rack PDU Basic
+        Über diese Bedienungsanleitung
+Diese Bedienungsanleitung enthält Informationen und Anweisungen, die für den sicheren Betrieb des
+Produkts erforderlich sind.
+
+    •   Lesen Sie diese Bedienungsanleitung vor der ersten Bedienung sorgfältig durch.
+    •   Bewahren Sie die Bedienungsanleitung über die gesamte Nutzungsdauer des Produkts an
+        einem leicht zugänglichen Ort auf, um sie jederzeit als Nachschlagewerk zur Verfügung zu
+        haben.
+    •   Befolgen Sie die Anweisungen in dieser Bedienungsanleitung und insbesondere das Kapitel
+        „Sicherheit“, wenn Sie das Produkt verwenden.
+    •   Die Abbildungen in dieser Bedienungsanleitung dienen lediglich demonstrativen Zwecken und
+        können vom tatsächlichen Erscheinungsbild bei Auslieferung abweichen.
+
+Bei Fragen oder Unsicherheiten im Umgang mit dem System, wenden Sie sich an
+SCHÄFER IT-Systems.
+
+        Aktualisierung der Bedienungsanleitung
+SCHÄFER IT-Systems behält sich das Recht vor, das Produkt und die dazugehörige
+Bedienungsanleitung zu aktualisieren, ohne Verpflichtung, frühere Produkte und
+Bedienungsanleitungen entsprechend zu ändern. Setzen Sie sich mit SCHÄFER IT-Systems in
+Verbindung, um aktuelle Versionen oder diesbezügliche Änderungen, die als Bestandteil der
+Bedienungsanleitung zu betrachten sind, anzufordern oder zu beschaffen.
+
+        Mitgeltende Dokumente
+Um das Produkt bestimmungemäß verwenden zu können, sind neben dieser Betriebsanleitung die
+folgenden mitgeltenden Dokumente zu beachten und zu befolgen. SCHÄFER IT-Systems stellt bei
+Auslieferung alle Zulieferer-Dokumentationen von Komponenten bereit, die lediglich weiterverarbeitet
+wurden. Die mitgeltenden Dokumente sind ein integraler Bestandteil dieser Betriebsanleitung.
+
+    •   Datenblätter zu EasyNet Rack PDU Basic
+
+        Urheberrecht
+Ohne die schriftliche Zustimmung von SCHÄFER IT-Systems darf kein Teil dieser Bedienungsanleitung,
+auch nicht auszugsweise, vervielfältigt werden.
+
+
+
+
+ Seite 3 von    SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+     13              Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                     Stand: 28.06.2024 (technische Änderungen vorbehalten)
+

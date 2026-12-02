@@ -1,0 +1,21 @@
+Schnellstartanleitung
+iQdata Sidecooler CW
+CWCWuickstart guide RMS
+222
+Herstellen der Netzeinspeisung mit A/B-Netz
+
+
+
+
+Anschluss Netz A                                         Anschluss Netz B
+X1:1 -> L1                                               X2:1 -> L1
+X1:2 -> N                                                X2:2 -> N
+X1:PE -> Schutzleiter                                    X2:PE -> Schutzleiter
+
+
+
+
+   7 von 7                         SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                    Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                      Stand: 03.05.2023 (technische Änderungen vorbehalten)
+

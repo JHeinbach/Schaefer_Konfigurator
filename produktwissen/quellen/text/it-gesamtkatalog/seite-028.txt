@@ -1,0 +1,34 @@
+     Das intelligente Rechenzentrum
+
+
+
+
+Kabelrinne
+                                  Zur geordneten vertikalen Kabelführung im IS-1 Rack.      Schrankhöhe         Breite          RAL 7035        RAL 9005
+                                  Vielseitige Möglichkeiten zur Kabelbefestigung. Kabel-    (mm)                (mm)
+
+                                  finger für Klett- oder Standardkabelbinder. Befestigung   2.000                 100          506102000        506102050
+                                                                                            2.000                 150          506152000        506152050
+                                  ohne Durchfädeln möglich. Durch den Abstand der Finger
+                                                                                            2.000                 200          506202000        506202050
+                                  von 9,5 mm können auch Käfigmuttern eingeschoben
+                                                                                            2.200                 100          506102200        506102250
+                                  werden ohne an die Rückseite der Kabelrinne greifen zu    2.200                 150          506152200        506152250
+                                  müssen. Rundlochungen 4,8 und 6,5 mm zur Montage          2.200                 200          506202200        506202250
+                                  von Standard Kabelführungszubehör. Quadratlochungen
+                                  9,5 x 9,5 mm und 12 x 12 mm zur Aufnahme von SnapIn       Kabelführungsbügel SnapIn für Kabelrinne
+                                  Kabelführungsbügeln oder Käfigmuttern.
+                                                                                            Breite        Tiefe         Ausführung      VE      Bestell-Nr.
+                                                                                            (mm)          (mm)                        (Stck.)
+                                  Material: Stahlblech 1,50 mm                              44             75             Chrom         10      507075350
+                                  Oberfläche: pulverbeschichtet                             44             110            Chrom         10      507110350
+                                  Farben: RAL 7035 Lichtgrau, RAL 9005 Tiefschwarz          44             56            Kunststoff     10      507056350
+
+                                  Lieferumfang: 1 Kabelrinne, 1 Erdungsset,
+                                  2 Montagewinkel, Montagematerial
+
+
+
+
+28
+

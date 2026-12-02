@@ -1,0 +1,41 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems Edge Rack / Row
+
+
+                 HINWEIS
+                 Alle ungenutzten Bereiche des Racks mit den optionalen Abdeckplatten abdecken.
+                 Dadurch wird ein möglichst effektiver Luftstrom gewährleistet und Kurzschlüsse im
+                 Kühlluftstrom vermieden.
+
+
+        Mit RMS verbinden
+Der Verbindungsaufbau zum RMS erfolgt über einen Webbrowser. Für den Verbindungsaufbau muss
+sich der zugreifende PC im selben Netzwerk befinden wie das RMS. Einer der folgenden Webbrowser
+wird zum Verbindungsaufbau benötigt:
+
+    •   Google Chrome
+    •   Mozilla Firefox
+    •   Safari
+
+
+Vorgehensweise
+
+    1. Sicherstellen, dass ein kompatibler Webbrowser in der aktuellsten Version verwendet wird.
+    2. Netzmaske des zugreifenden PCs auf 255.255.255.0 setzen.
+    3. IP-Adresse des zugreifenden PCs auf 192.168.0.xxx setzen.
+    4. Im Webbrowser die IP-Adresse 192.168.0.193 in der Adresszeile eingeben.
+    ✓ Die Benutzeroberfläche des RMS öffnet sich.
+
+
+
+
+Details zur Bedienung siehe Bedienungsanleitung zu Rack Monitoring System, Fa. SCHÄFER
+IT-Systems.
+
+
+
+
+                           SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                             +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+28 von 38                                             Stand: 21.12.2023 (technische Änderungen vorbehalten)
+

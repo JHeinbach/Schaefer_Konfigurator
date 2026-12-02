@@ -1,0 +1,68 @@
+1.2 iQdata Cooling
+
+
+Einhausungen von SCHÄFER –
+Systemzubehör
+Dachinstallationsleiste
+                                Installationsleiste mit einer Breite von 200 mm zur      Gangbreite (mm)                 RAL 7035          RAL 9005
+                                Integration in Gangdächer. Universell verwendbar zur     1.000                          506349300      506349350
+                                Einführung von Kabeln oder Löschdüsen, Montage von       1.200                          506349400      506349450
+                                Zubehör (z. B. Leuchten, Rauchmelder), oder Verwen-      1.800                          506349600      506349650
+                                dung als Überströmöffnung zur Einhausungsregelung
+                                mit Strömungssensoren.
+
+                                Material: Dachinstallationsleiste Stahlblech 1,5 mm;
+                                Auflagewinkel Aluminium-T-Profil 50 x 50 x 2 mm
+                                Oberfläche: Dachinstallationsleiste pulverbeschichtet,
+                                Auflagewinkel eloxiert
+                                Farbe: RAL 7035 Lichtgrau, RAL 9005 Tiefschwarz
+                                Lieferumfang:
+                                - 1 Dachinstallationsleiste
+                                - 1 Aluminium-T-Profil 50 x 50 x 2 mm
+                                - 2 Vorreiber
+                                - Dichtmaterial
+                                - Montagematerial
+
+
+
+Reglereinheit AREA Controller
+                                Kompakte Reglereinheit für die optimale Kaltluft-        Bezeichnung                                   Bestell.Nr.
+                                versorgung von bis zu vier Einhausungen.                 Reglereinheit                                 506345600
+
+
+                                Merkmale:                                                Technische Daten:
+                                - Einzel- oder Verbundregelung möglich                   - 2 potenzialfreie Kontakte
+                                - Einhausungsregelung durch Strömungsmessung             - 4 digitale Ausgänge, 24V DC
+                                - Herstellerunabhängige Drehzahlregelung von Umluft-     - 4 digitale Eingänge
+                                  kühlgeräten durch 0 – 10 V Ausgangssignal              - 4 analoge Ausgänge
+                                - Flexibel konfigurierbare, digitale sowie analoge       - 8 analoge Eingänge
+                                  Ein- und Ausgänge zum Einbinden von Sensoren           - Abmessungen in mm (B x H x T): 240 x 165 x 146
+                                  (Temperatur, Strömung, Leckage, Rauch etc.) und 		     - Protokolle: SNMP v2, SNMP v3, Modbus TCP, BACnet IP
+                                  Umsetzung von Störmeldungen, Alarmen, Drehzahl-          (optional)
+                                  regelungen usw.                                        - Anschlusswerte: 230 VAC, 50 Hz
+
+                                Material: Stahlblech 1,25 mm
+                                Oberfläche: pulverbeschichtet
+                                Farbe: RAL 7035 Lichtgrau
+                                Lieferumfang: 1 Reglereinheit,
+                                1 Anschlusskabel 2 m
+
+
+
+Strömungssensor
+                                Bidirektionaler Strömungssensor zur Regelung von         Bezeichnung                                   Bestell-Nr.
+                                Kalt- und Warmgang-Einhausungen. Passend zur             Strömungssensor                               506347100
+                                Reglereinheit AREA Controller und iQdata Sidecoolern.
+                    fehlt                                                                Technische Daten:
+           A b b.
+                                Lieferumfang: 1 Strömungssensor,                         - Messbereich: - 5 m/s (0 V) bis + 5 m/s (10 V)
+                                Befestigungsmaterial                                     - Betriebsspannung 12 – 26,4 V DC
+                                                                                         - Analogausgang 0 bis 10 V, kurzschlussgeschützt
+                                                                                         - Kabellänge: 5 m
+                                                                                         - Schutzart: IP65
+                                                                                         - Abmessungen: D = 9 mm, L = 110 mm
+
+
+
+                                                                                                                                                      69
+

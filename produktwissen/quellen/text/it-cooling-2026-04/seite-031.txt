@@ -1,0 +1,54 @@
+iQdata Cooling
+
+
+WallCooler von SCHÄFER
+
+
+Funktionsweise
+Der WallCooler saugt die warme Serverabluft aus dem hinteren
+Schrankbereich der Racks an und führt diese Luft über einen Hoch-
+leistungswärmeübertrager ab. Dort wird die Luft abgekühlt und
+über EC-Ventilatoren wieder von der Seite in den vorderen Bereich
+der Server geblasen.
+
+
+IT-Monitoring
+Bei Ventilator-Störung wird eine Sammelstörmeldung als potential-
+freier Kontakt ausgegeben. Die Störung wird zusätzlich am Display
+über eine Leuchtdiode angezeigt. Dort lässt sich ebenfalls die
+vorhandene Temperatur der Zuluft ablesen.
+
+
+Redundanz
+Die Ventilatoren wurden so ausgelegt, dass bei einem Ventilator-      Achtung: Bei der Kühlung eines einzelnen Racks ist eine
+Ausfall der verbleibende Ventilator den zur Kühlung benötigten        Kippschutzkonsole einzuplanen.
+Luftvolumenstrom allein fördert. Fällt ein Ventilator aus wird dies
+von dem Regler erkannt und stellt die verbleibenden Ventilatoren
+automatisch auf eine Drehzahl von 100 %.
+
+
+Bei dem Einsatz von zwei WallCoolern die redundant ausgelegt
+sind, würde bei dem Ausfall eines WallCoolers der andere die
+gesamte Wärmelast aufnehmen und abführen. Bei einer Störung
+des Regelventils öffnet dieses automatisch auf 100 % Kühlwasser-
+durchfluss.
+
+
+
+
+WallCooler
+Typ                                                                                                 Bestell-Nr.          Bestell-Nr.
+                                                                                                    RAL 7035             RAL 9005
+IS-1 SC WallCooler links, 4KW CL, 300 x 1.500 x 800 mm                                          B57315082710003      B57315082715003
+IS-1 SC WallCooler rechts, 4KW CL, 300 x 1.500 x 800 mm                                         B57315082710004      B57315082715004
+IS-1 SC WallCooler Seitenwand, 2.000 x 1.000 mm, links                                             526201010            526201015
+IS-1 SC WallCooler Seitenwand, 2.000 x 1.000 mm, rechts                                            526201020            526201025
+IS-1 SC WallCooler Seitenwand, 2.000 x 1.200 mm, links                                             526201210            526201215
+IS-1 SC WallCooler Seitenwand, 2.000 x 1.200 mm, rechts                                            526201220            526201225
+IS-1 SC WallCooler Seitenwand, 2.200 x 1.000 mm, links                                             526221010            526221015
+IS-1 SC WallCooler Seitenwand, 2.200 x 1.000 mm, rechts                                            526221020            526221025
+IS-1 SC WallCooler Seitenwand, 2.200 x 1.200 mm, links                                             526221210            526221215
+IS-1 SC WallCooler Seitenwand, 2.200 x 1.200 mm, rechts                                            526221220            526221225
+
+                                                                                                                                       31
+

@@ -1,0 +1,69 @@
+     Das intelligente Rechenzentrum
+
+
+
+     Regelung und Systemzubehör
+Schiebetür zweiflügelig, mechanisch
+                                  Zweiflügelige Schiebetür mit mechanischem Schließer für         Höhe    Gangbreite    RAL 7035    RAL 9005
+                                  iQdata Einhausungen. Türblätter mit beidseitigen Muschel-       (mm)      (mm)
+
+                                  griffen für komfortables Öffnen und Schließen                   2.000   1.000/1.200   506340000   506340050
+                                                                                                  2.000     1.800       506340700   506340750
+                                  der Tür sowie großflächigem Sichtfenster. Die Türblätter
+                                                                                                  2.200     1.000       506340600   506340650
+                                  können bei Bedarf in offenem Zustand kraftschlüssig             2.200     1.200       506340300   506340350
+                                  arretiert werden. Nach manuellem Überwinden der                 2.200     1.800       506340900   506340950
+                                  Arretierung erfolgt das automatische, voneinander unab-
+                                  hängige Schließen beider Türblätter. Mit SmartStop für
+                                  einen sanften Türzulauf. Passend für alle IS-1 Racks ab Tiefe
+                                  1.000 mm. Eine Nachrüstung auf elektrische Schließung
+                                  oder mechanische Synchronschließung ist auf Anfrage
+                                  möglich.
+
+
+                                  Lichte Maße (B x H): Breite ca. Gangbreite abzüglich
+                                  150 mm, Höhe ca. 2.000 mm
+                                  Material: Türblätter Stahlblechschale 1 mm mit
+                                  Styrodurfüllung 30 mm, Sichtfenster ESG-Glas 3 mm,
+                                  Blenden Stahlblech 1,50 mm
+                                  Oberfläche: pulverbeschichtet
+                                  Farbe: RAL 7035 Lichtgrau, RAL 9005 Tiefschwarz
+                                  Lieferumfang: 2 Türblätter mit Schienenträger,
+                                  2 mechanische Schließer, 2 SmartStop Dämpfer,
+                                  Abdeckungen, Montagematerial
+
+
+Schiebetür zweiflügelig, elektrisch
+                                  Zweiflügelige Schiebetür mit elektrischem Schließer             Höhe    Gangbreite    RAL 7035    RAL 9005
+                                  für iQdata Einhausungen. Türblätter mit beidseitigen            (mm)      (mm)
+
+                                  Muschelgriffen für komfortables Öffnen und Schließen            2.000   1.000/1.200   509122000   509122050
+                                                                                                  2.000     1.800       509182000   509182050
+                                  der Tür sowie großflächigem Sichtfenster. Vollautomati-
+                                                                                                  2.200     1.000       509102200   509102250
+                                  sches, synchrones Öffnen und Schließen beider Türblätter.       2.200     1.200       509122200   509122250
+                                  Öffnen durch „push to open“, Schließung durch „push to          2.200     1.800       509182200   509182250
+                                  close“. Automatischer Schließvorgang nach einstellbarer
+                                  Zeit (von 0 s bis 30 s). Externe Ansteuerung des Antriebes
+                                  möglich (z. B. BMA, Funksender, Taster, usw.). Passend für
+                                  alle IS-1 Racks ab Tiefe 1.000 mm.
+
+
+                                  Lichte Maße (B x H): Breite ca. Gangbreite abzüglich
+                                  150 mm, Höhe ca. 2.000 mm
+                                  Material: Türblätter Stahlblechschale 1 mm mit
+                                  Styrodurfüllung 30 mm, Sichtfenster ESG-Glas 3 mm,
+                                  Blenden Stahlblech 1,50 mm
+                                  Oberfläche: pulverbeschichtet
+                                  Farbe: RAL 7035 Lichtgrau, RAL 9005 Tiefschwarz
+                                  Technische Daten: Anschlusswerte 230 VAC, 50/60 Hz
+                                  (bauseitige Absicherung erforderlich), Öffnungs-
+                                  geschwindigkeit ca. 0,4 m/s, Schließgeschwindigkeit
+                                  ca. 0,2 m/s, Offenhaltezeit ca. 0 s bis 30 s, Zugkraft: 30 N
+                                  Lieferumfang: 2 Türblätter mit Schienenträger,
+                                  1 elektrischer Türschließer, Abdeckungen, Montage-
+                                  material
+
+
+18
+

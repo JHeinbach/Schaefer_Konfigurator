@@ -1,0 +1,38 @@
+1.2 iQdata Cooling
+
+
+InRackcooler von SCHÄFER –
+Die platzsparende und kompakte Kühlvariante
+Die direkte, energiesparende Kühlung der IT-Komponenten              Technische Daten
+Die Wärmeübertragerstation in platzsparender Kompaktbauweise,        InRackcooler
+eingebaut in einem Rack, wird zur Trennung der IT-Kühlung vom        Kühlleistung        27 kW
+
+Objektkühlwassernetz genutzt. Die anschlussfertige, mit einer        Höhe                4 HE Einfach-Pumpe/6 HE Doppelpumpe
+                                                                     Breite              19"
+energiesparenden Hocheffizienz-Doppelpumpe und einer Sicher-
+                                                                     Tiefe (mm)          1.000/1.200
+heitsgruppe ausgestattete Station, wird in einer Kondensatwanne      Netzanschluss       1-ph-230 V/50 Hz
+montiert und ist leicht ausziehbar. Die Regelung der Temperatur im   Leistungsaufnahme   0,3 kW
+                                                                     Schnittstellen      1 x Ethernet TCP/IP
+sekundären Kühlwasserkreis erfolgt über ein 2-Wegeventil, welches
+                                                                                         1 x RS 485
+im primären Kaltwassernetz eingebaut wird. Über einen integrier-                         4 x potenzialfreie freikonfigurierbare
+ten Taupunktsensor und die intelligente Steuerung wird permanent                         Ausgänge
+die Taupunkttemperatur ermittelt und die Kaltwassertemperatur        Protokolle          TCP/IP; HTTP(s); Modbus RTU;
+                                                                                         Modbus TCP; SNMP Trap;
+entsprechend angehoben, sodass im sekundären Kaltwassernetz
+                                                                                         SNMP GET v2c, v3; BACnet IP (optional);
+kein Kondensat entstehen kann.                                                           FTP
+
+
+
+
+  Ihre Vorteile
+  n Direkte, energiesparende Kühlung der IT-Komponenten
+  n Platzsparende und kompakte Bauweise
+  n Überwachung über integrierten Taupunktsensor und intelligente Steuerung
+  n Kein Entstehen von Kondensat im sekundären Kaltwassernetz
+  n Abgestimmt auf den jeweiligen Serverhersteller
+
+                                                                                                                                  95
+

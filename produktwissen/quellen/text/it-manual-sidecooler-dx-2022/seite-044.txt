@@ -1,0 +1,68 @@
+Bedienungsanleitung
+iQdata Sidecooler DX
+ Datenübersicht Sidecooler, geschlossene Ausführung,
+ beidseitig ein Rack
+
+
+
+                                                           Volumen       Elektrische
+ Kühlleis-                                                                                Absicherung
+                Ventilator-   Höhe    Breite   Tiefe       -strom        Anschlüsse
+ tung                                                                                     Leitungen
+                anzahl        [mm]    [mm]     [mm]        Luft          [W / VAC/
+ [kW]                                                                                     [A / mm²]
+                                                           [m³/h]        Hz]
+
+
+                                               1.200
+                              2.000                                      240 / 230        16 / 3 x 2,5
+ 4,5            2                     300      (1.000      900
+                              2.200                                      /50              Typ C
+                                               offen)
+
+                                               1.200                                      16 / 3 x 2,5
+                              2.000                                      250 /230
+ 8,1            2                     300      (1.000      1600
+                              2.200                                      /50
+                                               offen)                                     Typ C
+
+                                               1.200                                      16 / 3 x 2,5
+                              2.000                                      270 / 230
+ 11,4           3                     300      (1.000      2300
+                              2.200                                      /50
+                                               offen)                                     Typ C
+
+                                               1.200                                      16 / 3 x 2,5
+                              2.000                                      320 / 230
+ 15,3           4                     300      (1.000      3100
+                              2.200                                      /50
+                                               offen)                                     Typ C
+
+                                               1.200                                      16 / 3 x 2,5
+                              2.000                                      490 / 230
+ 22,4           5                     300      (1.000      4500
+                              2.200                                      /50
+                                               offen)                                     Typ C
+
+
+                                               1.200                                      16 / 3 x 2,5
+                                                                         735 /230/
+ 28             5             2.000   300      (1.000      5600
+                                                                         50
+                                               offen)                                     Typ C
+
+
+
+                                               1.200
+                                                                         720 /230/
+ 28             6             2200    300      (1.000      5600
+                                                                         50
+                                               offen)
+
+
+
+
+   44 von 100                                                         SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                                                       Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-
+                                                                         Stand: 12.07.2022 (technische Änderungen vorbehalten)
+

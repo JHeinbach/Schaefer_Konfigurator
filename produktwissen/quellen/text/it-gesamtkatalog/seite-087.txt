@@ -1,0 +1,61 @@
+1.2 iQdata Cooling
+
+
+Sidecooler DX von SCHÄFER –
+Einfach und individuell konfigurieren
+Jetzt konfigurieren
+                                      Mechanik                       Kühlmediumanschluss                          Steuerung/Monitoring
+           1            2       3     4          5   6   7   8   9       10     11         12     13       14       15       16      17      18   19
+ SC        O            1       H     2          1
+ SC        C            2
+ SC        H            3
+ SC        Y            4
+ SC        C            5
+ SC        H            6
+
+
+
+ 1.    Bauform                                                           9.     Kondensatpumpe
+       O       Offener Loop                                                     0    ohne Kondensatpumpe
+       C       Geschlossener Loop                                               1    mit Kondensatpumpe
+       H       Hybrid Loop, hinten geschlossen
+       Y       Hybrid Loop, vorne geschlossen
+ 2.    Kühleistung                                                       10.    Master-Slave-Verbindung
+       1       4,5 kW                                                           0    ohne
+       2       8,0 kW                                                           1    mit
+       3       10 kW                                                     12.    Automatische Türnotöffnung
+       4       15 kW                                                            0    ohne Türnotöffnung
+       5       20 kW                                                            1    mit bis zu einem Serverschrank (auf Anfrage)
+       6       28 kW                                                            2    mit bis zu zwei Serverschränken (auf Anfrage)
+ 3.    Höhe                                                                     3    mit bis zu drei Serverschränken (auf Anfrage)
+       N       2.000 mm                                                         4    mit bis zu vier Serverschränken (auf Anfrage)
+       H       2.200 mm                                                  13.    Raucherkennung
+ 4.    Tiefe                                                                    0    ohne Raucherkennung
+       1       1.000 mm                                                         1    mit Raucherkennung
+       2       1.200 mm                                                  14.    Kommunikationsschnittstelle
+       3       Sondertiefe                                                      S    Standard (HTTP, Modbus TCP, TRU, SNMP V2 und V3), FTP
+ 5.    Farbe                                                                    B    BACnet
+       1       RAL 7035 Lichtgrau                                        15.    Serverschranküberwachung
+       2       RAL 9005 Tiefschwarz                                             0    ohne Temperatursensoren
+ 6.    Rahmen                                                                   1 Temperatursensoren für einen Schrank
+       0       ohne Sockel                                                      2 Temperatursensoren für zwei Schränke
+       2       mit Sockel 100 mm                                                3 Temperatursensoren für drei Schränke
+ 7.    Filter                                                                   4 Temperatursensoren für vier Schränke
+       0       kein Filter                                               17.    Türüberwachung für Serverschränke
+       1       G 3 einseitig                                                    0    ohne Türüberwachung
+       3       G 3 beidseitig                                                   1 Türüberwachung für einen Schrank
+ 8.    Anzahl der Ventilatormodule                                              2 Türüberwachung für zwei Schränke
+       0       ohne                                                             3 Türüberwachung für drei Schränke
+       1       1 Stck. Modul                                                    4 Türüberwachung für vier Schränke
+       2       2 Stck. Modul                                             18.    Konfigurierbare Ein- und Ausgänge
+       3       3 Stck. Modul                                                    0    keine
+       4       4 Stck. Modul                                                    1 2 x potenzialfreie Kontakte und 2 x Digitaleingänge
+       5       5 Stck. Modul                                             19.    Netzversorgung
+       6       6 Stck. Modul (nur Höhe 2.200 mm)                                0 einfache Einspeisung
+                                                                                1    A/B-Einspeisung
+
+
+
+
+                                                                                                                                                       87
+

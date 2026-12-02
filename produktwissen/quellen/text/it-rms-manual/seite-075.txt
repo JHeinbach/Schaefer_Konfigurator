@@ -1,0 +1,34 @@
+ Benutzerhandbuch
+
+
+
+
+Die folgenden Makros können in der Befehlszeile verwendet werden:
+
+         $LOGIN$ - Benutzeranmeldung (Feld Login)
+         $PASSWORD$ - Benutzerpasswort im Klartext (Feld Passwort)
+         $PASSWORD_MD5$ - Benutzerpasswort im Hash MD5
+         $PASSWORD_SHA1$ - Benutzerpasswort im Hash SHA-1
+         $PHONES$ - Empfänger-Rufnummern (Feld Rufnummer)
+         $MESSAGE$ - Text der Nachricht (Feld Nachrichtentext)
+
+Beim Bilden des Befehls werden diese Makros durch die entsprechenden Werte der Formularfelder ersetzt und
+sind zum Senden korrekt kodiert zum Versand der http-Anfrage.
+
+Parameter, die direkt im Befehl angegeben werden, müssen in kodierter Form (Urlencode) dargestellt werden.
+
+Makros im Benachrichtigungstext
+
+Der Text der Nachricht kann Makros enthalten. Makros haben die folgende Form:
+
+%{Nummer des Makros}
+
+Bei der Erstellung der Benachrichtigung ersetzt das System die Makros-Variablen durch Istwerte.
+
+
+
+
+        Seite 75 von 86   SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                          Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                          Stand: 16.08.2019 (technische Änderungen vorbehalten)
+

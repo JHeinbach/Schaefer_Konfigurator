@@ -1,0 +1,19 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems Edge Rack / Row
+        Ausstattungsvariante Typ 2
+Die Ausstattungsvariante Typ 2 besteht aus 2 Einzelracks. Das Technikrack enthält alle
+Produktkomponenten und bietet eine analog zu Typ 1 verbleibende Nutzhöhen. Daneben ist ein
+weiteres Nutzrack angeordnet, das vollständig mit weiteren Netzwerkkomponenten bestückt werden
+kann. Die Kühlung wird in Form zweier Slot-InCooler umgesetzt mit einer Kühlleistung von 15 kW.
+
+
+
+
+                             Abbildung 5: Ausstattungsvariante Typ 2
+
+
+
+                           SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                             +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+21 von 38                                             Stand: 21.12.2023 (technische Änderungen vorbehalten)
+

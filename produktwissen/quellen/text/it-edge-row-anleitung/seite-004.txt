@@ -1,0 +1,51 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems Edge Rack / Row
+
+           Über diese Bedienungsanleitung
+Diese Bedienungsanleitung enthält Informationen und Anweisungen, die für den sicheren Betrieb des
+Systems erforderlich sind.
+
+    •      Lesen Sie diese Bedienungsanleitung vor der ersten Bedienung sorgfältig durch.
+    •      Bewahren Sie die Bedienungsanleitung über die gesamte Nutzungsdauer des Systems an
+           einem leicht zugänglichen Ort auf, um sie jederzeit als Nachschlagewerk zur Verfügung zu
+           haben.
+    •      Befolgen Sie die Anweisungen in dieser Bedienungsanleitung und insbesondere das Kapitel
+           „Sicherheit“, wenn Sie das System verwenden.
+    •      Die Abbildungen in dieser Bedienungsanleitung dienen lediglich demonstrativen Zwecken und
+           können vom tatsächlichen Erscheinungsbild bei Auslieferung abweichen.
+
+Bei Fragen oder Unsicherheiten im Umgang mit dem System, wenden Sie sich an
+SCHÄFER IT-Systems.
+
+           Aktualisierung der Bedienungsanleitung
+SCHÄFER IT-Systems behält sich das Recht vor, das Produkt und die dazugehörige
+Bedienungsanleitung zu aktualisieren, ohne Verpflichtung, frühere Produkte und
+Bedienungsanleitungen entsprechend zu ändern. Setzen Sie sich mit SCHÄFER IT-Systems in
+Verbindung, um aktuelle Versionen oder diesbezügliche Änderungen, die als Bestandteil der
+Bedienungsanleitung zu betrachten sind, anzufordern oder zu beschaffen.
+
+           Mitgeltende Dokumente
+Um das Produkt bestimmungemäß verwenden zu können, sind neben dieser Bedienungsanleitung die
+folgenden mitgeltenden Dokumente zu beachten und zu befolgen. SCHÄFER IT-Systems stellt bei
+Auslieferung alle Zulieferer-Dokumentationen von Komponenten bereit, die lediglich weiterverarbeitet
+wurden. Die mitgeltenden Dokumente sind ein integraler Bestandteil dieser Bedienungsanleitung.
+
+    •      Bedienungsanleitung zur Brandmeldeeinheit
+    •      Bedienungsanleitung zum Wallcooler
+    •      Bedienungsanleitung zum Slot-InCooler
+    •      Bedienungsanleitung zum Sidecooler CW,
+    •      Bedienungsanleitung zum Rack Monitoring Systemen
+    •      Bedienungsanleitung zur iQdata-Rack-PDU
+    •      Bedienungsanleitungen zum elektronischen Türschließsystem
+    •      Bedienungsanleitung zur Online USV-Anlage
+    •      Bedienungsanleitung zum Stromschienensystem
+    •      Bedienungsanleitung zum Kaltwassersatz
+    •      Bedienungsanleitung zum Freikühler
+
+
+
+
+                              SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                                +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+4 von 38                                                 Stand: 21.12.2023 (technische Änderungen vorbehalten)
+

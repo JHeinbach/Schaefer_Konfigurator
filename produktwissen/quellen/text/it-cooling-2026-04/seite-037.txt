@@ -1,0 +1,58 @@
+iQdata Cooling
+
+
+SideCooler Economy von SCHÄFER –
+die okönomisch optimierte Klimalösung
+SideCooler Economy
+Das Hochleistungskühlgerät, welches seitlich an Serverracks an-
+geordnet ist, dient zur effizienten Kühlung von IT- Komponenten.
+Die Bedienung und Wartung erfolgt von der Vorderseite aus, so
+dass auch eine Aufstellung des SideCooler Economy einschließlich
+Serverracks in Ecken, bzw. Nischen möglich ist. Zwei hydrophil
+beschichtete Wärmeübertrager gewährleisten einen geringen
+luftseitigen Differenzdruck und die Beschichtung beugt eine Ver-
+schmutzung vor. Der Wärmeübertrager wurde so ausgelegt, dass
+der SideCooler Economy auch mit hohen Kaltwassertemperaturen
+betrieben werden kann.
+Alle wasserführenden Komponenten sind in einer Kondensatwanne
+angeordnet. Durch die Verwendung von EC-Ventilatoren kann                 IT-Monitoring
+das Kühlgerät besonders energiesparend betrieben werden. Das              Bei Ventilator-Störung wird eine Sammelstörmeldung als potential-
+Kühlgerät ist mit Lüftermodulen n+1 Redundanz ausgelegt. Die              freier Kontakt ausgegeben. Die Störung wird zusätzlich am Display
+gewünschte Drehzahl der Ventilatoren wird am Regler von Hand              über eine Leuchtdiode angezeigt. Dort lässt sich ebenfalls die
+ausgewählt. Über das Regelventil kann die gewünschte Serverzu-            vorhandene Temperatur der Zuluft ablesen.
+lufttemperatur ohne Hilfsenergie eingestellt werden. Im Display,
+welches in der Tür integriert ist, lässt sich die vorhandene Server-      Redundanz
+zulufttemperatur ablesen.                                                 Die Ventilatoren wurden so ausgelegt, dass bei einem Ventilator-
+                                                                          Ausfall die verbleibenden Ventilatoren den zur Kühlung benötigten
+Funktionsweise                                                            Luftvolumenstrom allein fördern. Fällt ein Ventilator aus wird dies
+Der SideCooler saugt die warme Serverabluft aus dem hinteren              von dem Regler erkannt und stellt die verbleibenden Ventilatoren
+Schrankbereich der Racks an und führt diese Luft über einen Hoch-         automatisch auf eine Drehzahl von 100 %.
+leistungswärmeübertrager ab. Dort wird die Luft abgekühlt und
+über EC-Ventilatoren wieder von der Seite in den vorderen Bereich         Bei dem Einsatz von zwei SideCoolern Economy die redundant
+der Server geblasen.                                                      ausgelegt sind, würde bei dem Ausfall eines SideCoolers Economy
+                                                                          der andere die gesamte Wärmelast aufnehmen und abführen.
+                                                                          Bei einer Störung des Regelventils öffnet dieses automatisch auf
+                                                                          100 % Kühlwasserdurchfluss
+SideCooler Economy
+
+Typ                                                                                   10 kW                                 30 kW
+                                                                        Bestell-Nr.           Bestell-Nr.     Bestell-Nr.           Bestell-Nr.
+                                                                        RAL 7035              RAL 9005        RAL 7035              RAL 9005
+Ausführung ohne Seitenwände
+IS-1 SC Economy, 2.000 x 1.000 mm                                      B57320102200       B57320102205      B57320102200030     B57320102205030
+IS-1 SC Economy, 2.000 x 1.200 mm                                      B57322122240       B57322122245      B57320122200030     B57320122205030
+IS-1 SC Economy, 2.200 x 1.000 mm                                      B57322102210       B57322102215      B57322102200030     B57322102205030
+IS-1 SC Economy, 2.200 x 1.200 mm                                      B57322122200       B57322122205      B57322122200030     B57322122205030
+Ausführung Seitenwand rechts
+IS-1 SC Economy, 2.000 x 1.000 mm                                      B57320102240       B57320102245      B57320102240030     B57320102245030
+IS-1 SC Economy, 2.000 x 1.200 mm                                      B57320122240       B57320122245      B57320122240030     B57320122245030
+IS-1 SC Economy, 2.200 x 1.000 mm                                      B57322102240       B57322102245      B57322102240030     B57322102245030
+IS-1 SC Economy, 2.200 x 1.200 mm                                      B57322122240       B57322122245      B57322122240030     B57322122245030
+Ausführung Seitenwand links
+IS-1 SC Economy, 2.000 x 1.000 mm                                      B57320102230       B57320102235      B57320102230030     B57320102235030
+IS-1 SC Economy, 2.000 x 1.200 mm                                      B57320122230       B57320122235      B57320122230030     B57320122235030
+IS-1 SC Economy, 2.200 x 1.000 mm                                      B57322102230       B57322102235      B57322102230030     B57322102235030
+IS-1 SC Economy, 2.200 x 1.200 mm                                      B57322122230       B57322122235      B57322122230030     B57322122235030
+
+                                                                                                                                                  37
+

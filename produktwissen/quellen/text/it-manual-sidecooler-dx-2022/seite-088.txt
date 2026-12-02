@@ -1,0 +1,30 @@
+Bedienungsanleitung
+iQdata Sidecooler DX
+ 63   Netzstatus A                                                  Holding Register 162 (UINT32 F:1.0 O:0.0)                     →            Analog Input 162
+ 64   Netzstatus B                                                  Holding Register 163 (UINT32 F:1.0 O:0.0)                     →            Analog Input 163
+ 65   Differenzdruck                                                Holding Register 164 (UINT32 F:1.0 O:0.0)                     →            Analog Input 164
+ 66   PAC Register 4005                                             Holding Register 200 (UINT16 F:1.0 O:0.0)                     →            Analog Input 200
+ 67   PAC Status-Bit 0 aus 30009: Anlage in Betrieb                 Holding Register 201 (UINT16 F:1.0 O:0.0)                     →            Analog Input 201
+ 68   PAC Status-Bit 1 aus 30009: Stoerung                          Holding Register 201 (UINT16 F:1.0 O:0.0)                     →            Analog Input 202
+ 69   PAC Status-Bit 2 aus 30009: Verdichter in Betrieb             Holding Register 203 (UINT16 F:1.0 O:0.0)                     →            Analog Input 203
+ 70   PAC Status-Bit 3 aus 30009: Abtaubetrieb                      Holding Register 204 (UINT16 F:1.0 O:0.0)                     →            Analog Input 204
+ 71   PAC Status-Bit 4 aus 30009: Kuehlbetrieb                      Holding Register 205 (UINT16 F:1.0 O:0.0)                     →            Analog Input 205
+ 72   PAC Status-Bit 5 aus 30009: Heizbetrieb                       Holding Register 206 (UINT16 F:1.0 O:0.0)                     →            Analog Input 206
+ 73   PAC Status-Bit 6 aus 30009: Schutzfunktion                    Holding Register 207 (UINT16 F:1.0 O:0.0)                     →            Analog Input 207
+ 74   PAC Status-Bit 6 aus 30009: Vorbereitung Abtaubetrieb         Holding Register 208 (UINT16 F:1.0 O:0.0)                     →            Analog Input 208
+ 75   PAC Temp.: TH11 Ruecklauftemp. PAC                            Holding Register 210 (UINT16 F:10.0 O:0.0)                    →            Analog Input 210
+ 76   PAC Temp.: TH5 Verdampfertemp. PAC                            Holding Register 211 (UINT16 F:10.0 O:0.0)                    →            Analog Input 211
+ 77   PAC Temp.: TH2 Temp. Fluessigkeitsleitung                     Holding Register 212 (UINT16 F:10.0 O:0.0)                    →            Analog Input 212
+ 78   PAC Temp.: TH1 Temp. Zulufttemperatur PAC                     Holding Register 213 (UINT16 F:10.0 O:0.0)                    →            Analog Input 213
+ 79   PAC Temp.: TH7 Außentemp.                                     Holding Register 214 (UINT16 F:10.0 O:0.0)                    →            Analog Input 214
+ 80   Vorgabe: Temp. Soll. Abluft kalt                              Holding Register 420 (SINT16 F:10.0 O:0.0)                    ←            Analog Output 420
+ 81   Vorgabe: Temp. max. Wasser Zulauf                             Holding Register 421 (SINT16 F:10.0 O:0.0)                    ←            Analog Output 421
+ 82   Vorgabe: Temp. Grenze Soll. Tuernotoeffnung                   Holding Register 422 (SINT16 F:10.0 O:0.0)                    ←            Analog Output 422
+ 83   Vorgabe: Luftstrom akt. Einhausung                            Holding Register 423 (SINT16 F:10.0 O:0.0)                    ←            Analog Output 423
+ 84   Soll. Warmluft Temperatur                                     Holding Register 425 (SINT16 F:10.0 O:0.0)                    ←            Analog Output 425
+ 85   Soll Offset Temp. Kaltluft Bypass Regelung                    Holding Register 426 (SINT16 F:10.0 O:0.0)                    ←            Analog Output 426
+
+  88 von 100                                                      SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                                                   Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                                                     Stand: 12.07.2022 (technische Änderungen vorbehalten)
+

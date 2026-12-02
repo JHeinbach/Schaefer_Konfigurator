@@ -1,0 +1,41 @@
+Bedienungsanleitung
+iQdata Sidecooler DX
+ Mit einem Klick nach rechts können die Schwellwerte für die optionalen Temperatursensoren in den
+ Schränken eingestellt werden.
+
+ Diese Temperatur erfüllt mehrere Funktionen und greift auch für die Nottüröffnung.
+
+
+  Wert                                               Auswirkung
+
+                                                     Sendet bei Überschreitung eine Meldung per
+                                                     SNMP Trap und visuell über Alarmliste.
+  Server 1 links
+                                                     Bei installierter Türnotöffnung wird bei
+                                                     Überschreitung die Notöffnung aktiviert.
+
+                                                     Sendet bei Überschreitung eine Meldung per
+                                                     SNMP Trap und visuell über Alarmliste.
+  Server 2 links
+                                                     Bei installierter Türnotöffnung wird bei
+                                                     Überschreitung die Notöffnung aktiviert.
+
+                                                     Sendet bei Überschreitung eine Meldung per
+                                                     SNMP Trap und visuell über Alarmliste.
+  Server 1 rechts
+                                                     Bei installierter Türnotöffnung wird bei
+                                                     Überschreitung die Notöffnung aktiviert.
+
+                                                     Sendet bei Überschreitung eine Meldung per
+                                                     SNMP Trap und visuell über Alarmliste.
+  Server 2 rechts
+                                                     Bei installierter Türnotöffnung wird bei
+                                                     Überschreitung die Notöffnung aktiviert.
+
+
+
+
+    61 von 100                                                      SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                                                     Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-
+                                                                       Stand: 12.07.2022 (technische Änderungen vorbehalten)
+

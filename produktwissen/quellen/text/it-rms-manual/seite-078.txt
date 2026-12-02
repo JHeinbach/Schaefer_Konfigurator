@@ -1,0 +1,38 @@
+ Benutzerhandbuch
+
+Das bedeutet, dass wenn sich der Zustand des Elements geändert hat, die Gruppe, das Modul oder das System, in
+das dieses Element aufgenommen wird, auch den Zustand ändert, wenn der Zustand der Elementänderungen, und
+die Zustandsänderung der Gruppe zur Auslösung der Logik führt.
+
+Makro %8 wird in der Nachrichtenvorlage durch die Bezeichnung dieses Elements ersetzt.
+
+Beispiel:
+
+
+
+
+Die Makros %8 können als Parameter der Makros %5, %6 und %7 verwendet werden.
+
+Beispiel:
+
+
+
+
+11.8. Erstellen von Pings
+Ping ist ein Dienstprogramm, mit dem die Erreichbarkeit eines Hosts und eines Netzwerks getestet wird.
+
+In Abwesenheit der Verbindung werden Ping-Register aus einem Normalzustand in den Alarmzustand versetzt.
+Nachdem Sie die Verbindung wiederhergestellt haben, kehrt das Ping-Register in den Normalzustand zurück.
+
+
+
+Um ein "ping" Dienstprogramm zu erstellen, drücken Sie die Hinzufügen-Taste               im Menü "Systembaum".
+Wählen Sie dann "Ping". Ein Modulares Fenster erscheint:
+
+
+
+
+      Seite 78 von 86     SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                          Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                          Stand: 16.08.2019 (technische Änderungen vorbehalten)
+

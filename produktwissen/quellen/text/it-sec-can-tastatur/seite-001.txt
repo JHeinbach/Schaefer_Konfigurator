@@ -1,0 +1,46 @@
+PRODUKTDATENBLATT
+
+iQdata CAN Tastatur
+
+
+
+
+                     Abbildung ähnlich                                        Maße
+
+
+
+Die CAN Tastatur dient zum Öffnen von Verschlüssen mittels Code-Nummer. Es ist ebenfalls als Zwei-Punkt-
+Authentifizierung, in Kombination mit einem Schwenkgriff des Typs iQdata e-lock, verwendbar. Hierbei wird
+mittels Tastatur lediglich die Verschlussnummer ausgewählt, während die Karte die Code-Nummer enthält.
+
+
+ Artikelnummer
+ 7809340                                     iQdata CAN Tastatur
+
+
+ Abmessungen / Material
+ Breite (B):                                 64,00 mm
+ Tiefe (T):                                  12,00 mm
+ Höhe (H)                                    113,00 mm
+
+
+ Material / Farbe
+ Material:                                   Polyamid
+ Farbe:                                      Tastaturkorpus: schwarz / Tastenfeld: weiß
+
+
+ Spannungsversorgung
+ Spannungsversorgung:                        12 V DC, 50 mA
+ Anschlussleitung                            3 m, RJ45
+
+
+ Statusindikatoren
+ LED Anzeige:                                Rechts: Wenn CAN-Bus verbunden: grün / Keine Verbindung: rot
+                                             Links: Status LED, bei PIN-Eingabe: grün / Bestätigen mit „E“: gelb
+
+
+
+                              SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+               Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                 Stand: 03.12.2018 (technische Änderungen vorbehalten)
+

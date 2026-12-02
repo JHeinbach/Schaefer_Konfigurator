@@ -10,10 +10,6 @@
      Beispielbestückung (Jacke auf Bügel, Helm, Arbeitsschuhe, Handschuhe)  4. aufbauen(auswahl) → THREE.Group mit Türbewegungen (userData.anims),
      Maßen (userData.dims) und Kennzeichnung der Details (userData.detail – fehlen im abgespeckten 3D-Export)
    Frei eingeteiltes Innenleben (Sonderanfrage, betriebseinrichtung/gemeinsam/spind-innen.js): je Abteil eigene Türen, Fachböden und Kleiderstangen auf beliebiger Höhe.
-   Türlüftung (Merkmal „tuermuster“): die drei Türmotive von SCHÄFER (Lochfeld = S-Lochung, Kiemen, gelocht) als eigene Dateien
-   (tools/ba26-tuermuster.py, runde Löcher statt der Vielecke aus dem CAD); die S-Lochung lädt mit dem Bausatz, musterLaden() holt
-   die übrigen nach. Unterbau schwarz (RAL 9005, Werkstoff „unterbau“) wie auf den SCHÄFER-Fotos: Sitzbank aus ba26-unterbau.glb,
-   Füße konisch nur an den vier Ecken, Sockel als geschlossener Kasten bündig mit dem Korpus.
    ===================================================================== */
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -26,29 +22,19 @@ import { INNEN, innenAusKurz } from '/betriebseinrichtung/gemeinsam/spind-innen.
 /* ---------- 1. Bausatz laden ---------- */
 const URL_BAUSATZ = '/assets/modelle/ba26-bausatz.glb?v=4';
 const URL_INHALT = '/assets/modelle/ba26-inhalt.glb?v=5';   // Poly Haven (CC0) und eigene Modelle (tools/ba26-inhalt.mjs)
-const URL_UNTERBAU = '/assets/modelle/ba26-unterbau.glb?v=1';
-/** Türlüftungen: Wert des Merkmals „tuermuster“ → Datei (S-Lochung steckt im Bausatz) */
-export const TUERMUSTER = { 's-lochung': '/assets/modelle/ba26-tuer-s-lochung.glb?v=3', kiemen: '/assets/modelle/ba26-tuer-kiemen.glb?v=3', lochung: '/assets/modelle/ba26-tuer-lochung.glb?v=3' };
 let laden = null;
-/** Knoten einer Datei als Bausatzteile: Name → { liste: [{ geo, mat }], extras } */
-function teileAus(scene, ziel) {
-  for (const node of scene.children) {
-    const liste = [];
-    node.traverse(o => { if (o.isMesh) { o.geometry.userData.shared = true; liste.push({ geo: o.geometry, mat: o.material.name }); } });
-    ziel[node.name] = { liste, extras: node.userData || {} };
-  }
-}
 /** Bausatz einmal laden: Name → { teile: [{ geo, mat }], extras }; inhaltLaden() holt die Beispielbestückung nach */
 export function bausatzLaden(onProgress) {
   laden ||= (async () => {
     const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-    const [gltf, unterbau, lochung] = await Promise.all([loader.loadAsync(URL_BAUSATZ, e => { if (onProgress && e.total) onProgress(e.loaded / e.total); }), loader.loadAsync(URL_UNTERBAU), loader.loadAsync(TUERMUSTER['s-lochung'])])
+    const gltf = await loader.loadAsync(URL_BAUSATZ, e => { if (onProgress && e.total) onProgress(e.loaded / e.total); })
       .catch(() => { laden = null; throw new Error('Das 3D-Modell konnte nicht geladen werden.'); });
-    const out = { teile: {}, extras: gltf.scene.userData || {}, inhalt: null, muster: {} };
-    teileAus(gltf.scene, out.teile);
-    teileAus(unterbau.scene, out.teile);   // schwarze Sitzbank ersetzt die gleichnamige
-    teileAus(lochung.scene, out.teile);    // Standardtür mit runden Löchern
-    out.loader = loader; out.muster['s-lochung'] = Promise.resolve(true);
+    const out = { teile: {}, extras: gltf.scene.userData || {}, inhalt: null };
+    for (const node of gltf.scene.children) {
+      const liste = [];
+      node.traverse(o => { if (o.isMesh) { o.geometry.userData.shared = true; liste.push({ geo: o.geometry, mat: o.material.name }); } });
+      out.teile[node.name] = { liste, extras: node.userData || {} };
+    }
     // Bodenblende: feste Lochung herausschneiden, aufbauen() setzt je Abteil eine mittige ein
     for (const n of ['boden-links', 'boden-mitte', 'boden-rechts']) out.teile[n].liste[0] = { ...out.teile[n].liste[0], geo: fensterAusschneiden(out.teile[n].liste[0].geo) };
     // Beispielbestückung erst nach dem Spind laden – sie darf das erste Bild nicht aufhalten
@@ -65,18 +51,6 @@ export function bausatzLaden(onProgress) {
   return laden;
 }
 
-/** Türen eines Lüftungsmusters nachladen (einmal je Muster); danach baut aufbauen() sie ein. Fehler: es bleibt bei der S-Lochung.
-    @param {any} B geladener Bausatz @param {string} muster Wert des Merkmals „tuermuster“ @returns {Promise<boolean>} true, wenn bereit */
-export function musterLaden(B, muster) {
-  const url = TUERMUSTER[muster];
-  if (!url) return Promise.resolve(true);
-  B.muster[muster] ||= B.loader.loadAsync(url).then(g => { teileAus(g.scene, B.teile); return true; })
-    .catch(e => { delete B.muster[muster]; console.warn('Türmuster nicht geladen', muster, e); return false; });
-  return B.muster[muster];
-}
-/** Ist das Muster schon geladen? (Vorschau baut nur mit geladenen Türen) */
-export const musterBereit = (B, muster) => !TUERMUSTER[muster] || !!B.teile[`tuer-${muster}-300`];
-
 /* ---------- 2. Materialien ---------- */
 const holz = () => woodMaterial('buche');
 function material(name, farben) {
@@ -84,7 +58,6 @@ function material(name, farben) {
   switch (name) {
     case 'gehaeuse': return powder(farben.gehaeuse);
     case 'tuer': return powder(farben.tuer);
-    case 'unterbau': return powder(farben.unterbau || '9005');
     case 'zink': return M.zinc;
     case 'schwarz': return M.plasticBlack;
     case 'gummi': return M.rubber;
@@ -187,28 +160,14 @@ export const auswahlAus = (w = {}, inhalt = false) => {
   return {
     breite: w.abteilbreite === '400' ? 400 : 300, anzahl,
     unterbau: ['bodenstehend', 'fuesse', 'sockel', 'sitzbank'].includes(w.unterbau) ? w.unterbau : 'bodenstehend',
-    muster: w.tuermuster in TUERMUSTER ? w.tuermuster : 's-lochung',
     fach: w.fachhoehe === 'halb' ? 'halb' : 'durchgehend',
     gehaeuse: w.gehaeusefarbe || '7035', tuer: w.tuerfarbe || '7035', inhalt,
     innen,
   };
 };
-export const UNTERBAU_HOEHE = { bodenstehend: 0, sockel: 0.1, fuesse: 0.1 };
+export const UNTERBAU_HOEHE = { bodenstehend: 0, sockel: 0.1, fuesse: 0.15 };
 const TREFFER = new THREE.MeshBasicMaterial({ name: 'Trefferkörper', visible: false });
 const SOCKEL = 0.1, TUER_WINKEL = THREE.MathUtils.degToRad(100), DACH_HOEHE = 0.2;
-const KORPUS_VORN = 0.2478, KORPUS_HINTEN = -0.2522;   // Vorder- und Rückfläche des Korpus (CAD)
-/* Fuß: 100 mm hoch (Schäfer Shop „Pure Kleiderspind … Füße“ H 1850 mm bei 1750 mm Korpus), Form nach dem SCHÄFER-Foto
-   „Füße, 3 Abteile“: quadratisch, konisch, oben 55 × 55 mm, unten 33 × 33 mm – bis die Katalogmaße vorliegen */
-const FUSS = { hoehe: 0.1, oben: 0.055, unten: 0.033 };
-let fussGeo = null;
-function fuss(farben, x, z) {
-  if (!fussGeo) {
-    fussGeo = new THREE.CylinderGeometry(FUSS.oben / Math.SQRT2, FUSS.unten / Math.SQRT2, FUSS.hoehe, 4, 1).toNonIndexed();
-    fussGeo.rotateY(Math.PI / 4); fussGeo.translate(0, FUSS.hoehe / 2, 0); fussGeo.computeVertexNormals(); fussGeo.userData.shared = true;
-  }
-  const m = new THREE.Mesh(fussGeo, material('unterbau', farben)); m.name = 'fuss'; m.position.set(x, 0, z); m.castShadow = true; m.receiveShadow = true;
-  return m;
-}
 /**
  * @param {{ teile: Record<string, any>, extras: any }} B geladener Bausatz
  * @param {{ breite: number, anzahl: number, unterbau: string, fach: string, gehaeuse: string, tuer: string, inhalt?: boolean }} a Auswahl (Breite in mm; inhalt = Beispielbestückung)
@@ -217,8 +176,7 @@ export function aufbauen(B, a) {
   // Sonderausführung: Sonderfarben für Korpus, Türen und Unterbau
   const sx = a.innen || {};
   const farben = { gehaeuse: sx.korpus || a.gehaeuse, tuer: sx.tuerfarbe || a.tuer };
-  // Unterbau: Standard Schwarz (RAL 9005), in der Sonderausführung eigene Farbe
-  const farbenUnterbau = { ...farben, gehaeuse: sx.sockel || farben.gehaeuse, unterbau: sx.sockel || '9005' };
+  const farbenUnterbau = { ...farben, gehaeuse: sx.sockel || farben.gehaeuse };
   // Abteilbreiten: je Abteil eigene (Sonderausführung) oder alle wie gewählt
   const n = a.anzahl, breiten = Array.from({ length: n }, (_, i) => a.innen?.abteile?.[i]?.breite || a.breite);
   const ws = breiten.map(b => b / 1000), W = ws.reduce((s, x) => s + x, 0);
@@ -299,11 +257,9 @@ export function aufbauen(B, a) {
   const anims = {}, hotspots = [];
   const voll = B.teile[`tuer-${a.breite}`].extras;
   const unten = voll.unterkante, oben = voll.unterkante + voll.hoehe;
-  // Türlüftung: gewähltes Muster, solange es noch lädt die S-Lochung (gleiche Maße, Drehpunkt und Schloss)
-  const musterName = (b, h) => { const m = `tuer-${a.muster || 's-lochung'}-${b}${h ? '-halb' : ''}`, std = `tuer-s-lochung-${b}${h ? '-halb' : ''}`; return B.teile[m] ? m : B.teile[std] ? std : `tuer-${b}${h ? '-halb' : ''}`; };
   const tuerVon = i => {
     const h = halbIn(i), b = breiten[i], tv = B.teile[`tuer-${b}${h ? '-halb' : ''}`].extras;
-    return { variante: musterName(b, h), tv, halbI: h, lagen: h ? [{ y: unten + tv.hoehe / 2, n: 'unten' }, { y: oben - tv.hoehe / 2, n: 'oben' }] : [{ y: unten + voll.hoehe / 2, n: '' }] };
+    return { variante: `tuer-${b}${h ? '-halb' : ''}`, tv, halbI: h, lagen: h ? [{ y: unten + tv.hoehe / 2, n: 'unten' }, { y: oben - tv.hoehe / 2, n: 'oben' }] : [{ y: unten + voll.hoehe / 2, n: '' }] };
   };
   const tv = voll, richtung = voll.band === 'rechts' ? 1 : -1;
   // Öffnen in zwei Zügen wie von Hand: erst das Schloss eine Vierteldrehung, dann schwenkt die Tür auf
@@ -403,12 +359,15 @@ export function aufbauen(B, a) {
     if (Math.abs(um) * 1.02 > bank.spiel) throw new Error('Diese Breite passt nicht zur Sitzbank.');
     for (let k = 0; k < stuecke; k++) root.add(teil(B, 'sitzbank', farbenUnterbau, { x: -W / 2 + lang * (k + 0.5), y: y0, um, symmetrisch: true }));
   } else if (a.unterbau === 'fuesse') {
-    // Wie auf dem SCHÄFER-Foto „Füße, 3 Abteile“: schwarze, konisch zulaufende Vierkantfüße nur an den vier Ecken
-    for (const x of [-W / 2 + FUSS.oben / 2, W / 2 - FUSS.oben / 2]) for (const z of [KORPUS_VORN - FUSS.oben / 2, KORPUS_HINTEN + FUSS.oben / 2]) root.add(fuss(farbenUnterbau, x, z));
+    const fx = W / 2 - 0.0235, fz = 0.215, xs = [-fx, fx];
+    // Stützfüße an Mittelwänden: nahe der Mitte, bei langen Sonderausführungen etwa alle 80 cm
+    let zuletzt = -W / 2;
+    if (W > 1.0) for (let i = 1; i < n; i++) { const x = links(i); if (Math.abs(x) < 0.25 || (W > 1.6 && x - zuletzt > 0.75 && W / 2 - x > 0.4)) { xs.push(x); zuletzt = x; } }
+    for (const x of xs) for (const z of [-fz, fz]) root.add(teil(B, 'fuss', farbenUnterbau, { x, y: y0, z }));
   } else if (a.unterbau === 'sockel') {
-    // Wie auf den SCHÄFER-Fotos „Sockel“: geschlossener schwarzer Kasten, vorn und seitlich bündig mit dem Korpus
-    const tief = KORPUS_VORN - KORPUS_HINTEN, geo = new RoundedBoxGeometry(W, SOCKEL, tief, 2, 0.0015);
-    const s = new THREE.Mesh(geo, material('unterbau', farbenUnterbau)); s.position.set(0, SOCKEL / 2, (KORPUS_VORN + KORPUS_HINTEN) / 2);
+    // Sockel 100 mm, Blende vorn 25 mm zurückgesetzt, in Gehäusefarbe
+    const tief = 0.5 - 0.025 - 0.006, geo = new RoundedBoxGeometry(W - 0.01, SOCKEL, tief, 3, 0.002);
+    const s = new THREE.Mesh(geo, material('gehaeuse', farbenUnterbau)); s.position.set(0, SOCKEL / 2, -0.25 + 0.003 + tief / 2);
     s.castShadow = true; s.receiveShadow = true; s.userData.dispose = true; s.name = 'Sockel';
     root.add(s);
   }
@@ -425,7 +384,7 @@ export function aufbauen(B, a) {
     const d = new THREE.Mesh(geo, material('gehaeuse', farben)); d.name = 'Schrägdach'; d.position.y = y0 + B.extras.korpusHoehe; d.castShadow = true; d.receiveShadow = true; d.userData.dispose = true;
     root.add(d);
   }
-  root.traverse(o => { if (/^(seite-|sitzbank|fuss|sockel|Sockel|Schrägdach)/.test(o.name)) box.expandByObject(o); });
+  root.traverse(o => { if (/^(seite-|sitzbank|fuss|Sockel|Schrägdach)/.test(o.name)) box.expandByObject(o); });
   root.userData.dims = { w: Math.round(W * 1000), h: Math.round(box.max.y * 1000), d: Math.round((box.max.z - box.min.z) * 1000) };
   const fb = boxVorn => Math.round(boxVorn * 10000) / 10000;
   root.userData.mass = {

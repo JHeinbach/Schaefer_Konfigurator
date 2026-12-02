@@ -1,0 +1,70 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems iFlex PDU
+
+
+                             schalten. Bitte beachten Sie, dass diese Einstellung nicht für die Weboberfläche
+                             gilt. Um eine Änderung über die Weboberfläche vornehmen zu können, muss der
+                             entsprechende Teil zunächst freigeschaltet werden.
+
+                        Maximaler Strom in mA, der in die Erde fließen darf, bevor ein Alarm ausgelöst wird.
+maximum residual
+                        Werte des RCS-Sensors unter 13 mA werden als Rauschen betrachtet und ergeben 0.
+current (Maximaler
+                        Der Standardwert ist 300 mA. Diese Funktion ist nur sichtbar, wenn Ihre PDU sie
+Fehlerstrom)
+                        unterstützt.
+
+maximum                 Der Wert des oberen Grenzwerts stellt die zulässige Höchsttemperatur in Grad Celsius
+temperature [oC]        dar. Ein Alarm wird ausgelöst, wenn die Temperatur eines angeschlossenen
+(Höchsttemperatur)      Temperatursensors den eingestellten Wert überschreitet.
+
+                        Dies kann deaktiviert werden, indem die Temperatur auf '0' gesetzt wird.
+
+sensor change alert
+                        Informiert über sensorbezogene Änderungen in der PDU, beispielsweise über einen
+(Sensorwechselalar
+                        neuen Sensor, einen nicht angeschlossenen Sensor oder einen defekten Sensor.
+m)
+
+                        Diese Funktion ermöglicht die Verwendung längerer Namen für Eingänge, Ausgänge
+                        und Sensoren bei der Anzeige der Weboberfläche oder der Verwendung von SNMP,
+                        wenn diese Funktion aktiviert ist. Diese Einstellung wirkt sich auch auf die auf dem
+                        Display angezeigten Namen aus.
+
+extended name               ●   Begrenzt auf 18 Zeichen
+support (Erweiterte         ●   Die Einstellung gilt für SNMP, das Web-Interface und das LCD-Display.
+Namensunterstützun          ●   Für API und Modbus können sowohl die ursprünglichen als auch die erweiterten
+g)                              Namensregister gleichzeitig und unabhängig voneinander verwendet werden.
+                            ●   Wenn das Gerät im Bridge-Modus konfiguriert ist, müssen alle angeschlossenen
+                                Geräte die erweiterte Namensfunktion unterstützen, damit sie ordnungsgemäß
+                                funktioniert.
+
+
+
+                            Wenn sowohl klassische als auch Ethernet-PDUs in einem Datenbus verwendet
+                        werden, kann die erweiterte Namensunterstützung zu Konfliktsituationen führen.
+
+
+
+
+Locate (Suchen)                                                             PDU-Suche mit blinkendem Display.
+
+
+Blink Display         Mit dieser Funktion blinkt das Display der PDU in einem Herzschlagmuster. Mit dieser
+(Display blinkt)      Funktion können Benutzer auf einfache Weise eine bestimmte PDU finden, die in einem
+                      Raum mit mehreren PDUs platziert ist.
+
+Stop blinking         Beendet das Blinken der PDU-Anzeige. Das Blinken kann auch durch Drücken einer der
+(Blinken beenden)     Tasten auf der PDU beendet werden.
+
+
+
+Hinweis: Firmware 2.62 oder neuer erforderlich.
+
+
+
+
+43 von 70                                SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                                           +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+                                                                    Stand: 12.06.2024 (technische Änderungen vorbehalten)
+

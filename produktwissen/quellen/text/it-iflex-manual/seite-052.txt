@@ -1,0 +1,68 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems iFlex PDU
+
+
+        Ändern der SNMPv3-Einstellungen
+
+                                           Die SNMPv3-Benutzereinstellungen können in der Weboberfläche
+                                           konfiguriert werden: Registerkarte "Interfaces" (Schnittstellen), Block
+                                           "User management" (Benutzerverwaltung). Um die Einstellungen
+                                           eines bestimmten Benutzers zu ändern, klicken Sie auf die
+                                           Schaltfläche "edit" (bearbeiten)". Aktivieren Sie dann das
+                                           Kontrollkästchen "change snmpv3 settings" (snmpv3-Einstellungen
+                                           ändern), um die snmpv3-Einstellungen zu bearbeiten. Wenn Sie fertig
+                                           sind, klicken Sie auf die Schaltfläche "save user" (Benutzer
+                                           speichern).
+
+                                           1) Schalten Sie SNMP v1/2c in der Weboberfläche aus.
+
+                                           2) Setzen Sie die Felder "read community" (Community lesen) und
+                                           "write community" (Community schreiben) auf "disabled" (deaktiviert).
+
+                                           3) Geben Sie die Benutzerdaten und den Authentifizierungs-
+                                           /Verschlüsselungsalgorithmus für SNMP v3 in der
+                                           Benutzerverwaltung ein.
+
+                                           4) Aktivieren Sie SNMP v3.
+
+                                           5) Führen Sie einen CPU-Neustart durch.
+
+                                           Damit SNMP v3 funktioniert, müssen die Felder "read community"
+                                           (Community lesen) und "write community" (Community schreiben)
+                                           exakt denselben Wert haben.
+
+
+
+
+            Eine klassische PDU ohne Ethernet-Anschluss, die mit Firmware 1.xx läuft, hat kein Gerätetypregister.
+            Daher funktionieren einige Funktionen auf einer klassischen PDU nicht mit SNMP.
+
+            - Rückstellung der Zwischensumme der Eingänge pro Phase, Ausgangsneustart
+            - Leistung (W) und Leistung (VA), ungültiger Wert (0.0)
+
+
+
+
+        Nutzen von Modbus mit Geräten von Schäfer IT-Systems
+
+    1. Aktivieren Sie Modbus in der Weboberfläche der Bridge-Master-PDU (Register: Interfaces (Schnittstellen) -
+       > Modbus).
+    2. Da Modbus nicht verschlüsselt ist, sollten Sie sicherstellen, dass keine Sicherheitsrisiken entstehen, wenn
+       Sie diese Funktion aktivieren.
+    3. Stellen Sie sicher, dass alle Geräteadressen der angeschlossenen Geräte im Bereich von 1-247 liegen.
+    4. Starten Sie die CPU neu, nachdem Sie Modbus aktiviert haben.
+
+
+Bei der Verwendung von Modbus kann der Benutzer das Datenmodell von Schäfer IT-Systems prüfen (kann von
+der Schäfer IT-Systems Website heruntergeladen werden). Dieses Dokument beschreibt die Register, den
+Datentyp, die Bytes und die Größe jedes Registereintrags. Prüfen Sie auch, ob der Registereintrag für Modbus
+lesbar und/oder schreibbar ist. Bei der Umwandlung von Ints, Strings und Floats in nutzbare Werte bei der
+Verwendung von Modbus gibt es einen anderen Ansatz.
+
+
+
+
+52 von 70                                SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                                           +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+                                                                    Stand: 12.06.2024 (technische Änderungen vorbehalten)
+

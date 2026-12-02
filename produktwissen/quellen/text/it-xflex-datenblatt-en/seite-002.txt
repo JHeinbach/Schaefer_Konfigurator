@@ -1,0 +1,63 @@
+Specifications*
+ Mounting position                                   Vertical 0 U / Horizontal 1.5 U
+ Mounting options                                    Rack manufacturer independent, custom mounting solutions possible
+ Colour configurable                                 Black / Red / Blue / Green / Yellow / Orange / Silver
+
+                                                      IEC Lock; C13, C19, Kombi (C13 / C15 / C19 / C21)
+ Outlet type                                          IEC 320 C13, IEC 320 C19, CEE 7/3 (Schuko), CEE 7/5 (UTE), BS 1363, GST 18I3, T13, T23,
+                                                      IEC60309 16 A 250 V 1P+N+PE, exit lead wth IEC 60309 1P/3P+N+PE 6h
+
+                                                      Basic- & metered PDU: up to 108 outlets
+ Outlet quantity
+                                                      Monitored, switched, managed PDU: up to 60 outlets
+ Circuit breaker options                             Thermal, hydraulic magnetic, MCB or melt fuse
+ Surge protection option                             Dehn type 3 hot-swappable surge protection device
+ Dimensions communication module                     25 mm x 55 mm x 135 mm
+*Disclaimer: Features, physical specifications and connectivity are configuration dependent.
+
+Communication Hardware
+
+ Module / Display
+                                                     Communication modules are ESD safe and toolless hot-swappable without disruption to outlets (available in 3 types).
+                                                     Remote display using a smartphone with the Rack PDU Display app. Connection via NFC (Near Field Communication).
+                                                     LED ring light for visual status indication including alerts and warnings. Supports 32 sensors.
+
+ Gateway Module                                      The Gateway module is equipped with 1 Gbps Ethernet RJ45 port with status lights, 2 databus RJ45 ports with status lights
+ (xFlex insight)                                     and 2 USB-A ports. A second 1 Gbps Ethernet port is supported via USB.
+                                                     All interfaces are zero-touch provisioning (plug and play).
+
+ Controller Module                                   The Controller module is equipped with 1 Gbps Ethernet RJ45 port with status lights,
+ (Embedded system)                                   2 databus RJ45 ports with status lights and 2 USB-A ports. A second 1 Gbps Ethernet port is supported via USB.
+                                                     All interfaces are zero-touch provisioning (plug and play).
+
+ Daisy Chain Modul                                   The Daisy Chain module relays PDU data to a single LAN-connected Gateway or Controller module in a ring.
+                                                     It is equipped with 2 databus RJ45 ports with status lights and 2 USB-A ports.
+                                                     All interfaces are zero-touch provisioning (plug and play).
+
+Intelligent accessories
+
+                                                      Temperature monitoring
+                                                      Temperature and humidity monitoring
+ AdaptiveSensors
+                                                      Two digital input contacts
+                                                      Four digital input contacts and two output contacts (potential-free or with DC voltage)
+
+                                                     First sensor: via USB to the communication module, all other sensors: via RJ45 in a daisy chain
+ Port
+                                                     Maximum of 16 sensors in series per USB port (32 in total)
+
+                                                     Status LED, green and red, flashes when an alarm is triggered, USB cable with screw lock on the sensor
+ Additional features
+                                                     (available separately)
+
+                                                      Forwarding of alarms
+                                                      Activation of devices (door handles, signal lamps) when using an external DC power supply
+ Application
+                                                      Querying door or status contacts, for example
+                                                      Monitoring of temperature and humidity
+
+
+
+
+www.schaefer-it-systems.com
+

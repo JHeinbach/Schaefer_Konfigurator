@@ -1,0 +1,66 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems Edge Rack / Row
+           Darstellung von Warnhinweisen in dieser Bedienungsanleitung
+Warnhinweise sind mit dem allgemeinen Warnzeichen, einem Signalwort, wo erforderlich einer
+Gefährdungsbeschreibung sowie Maßnahmen zur Vermeidung der Gefährdung versehen.
+
+                 GEFAHR
+                 Dieses Symbol kennzeichnet eine unmittelbar drohende Gefahr für das Leben und die
+                 Gesundheit von Personen.
+                 Das Nichtbeachten dieser Hinweise hat schwere Gesundheitsschädigungen bis hin
+                 zu lebensgefährlichen Verletzungen zur Folge.
+                 WARNUNG
+                 Dieses Symbol kennzeichnet eine möglicherweise drohende Gefahr für das Leben
+                 und die Gesundheit von Personen.
+                 Das Nichtbeachten dieser Hinweise kann schwere Gesundheitsschädigungen bis hin
+                 zu lebensgefährlichen Verletzungen zur Folge haben.
+                 VORSICHT
+                 Dieses Symbol kennzeichnet eine möglicherweise gefährliche Situation.
+                 Das Nichtbeachten dieser Hinweise kann Verletzungen zur Folge haben oder zu
+                 Sachbeschädigungen führen.
+
+                 HINWEIS
+                 Dieses Symbol gibt wichtige Hinweise für den sachgerechten Umgang mit dem
+                 Produkt.
+                 Das Nichtbeachten dieser Hinweise kann Sachschäden zur Folge haben.
+
+
+An geeigneten Stellen dieser Bedienungsanleitung kann das allgemeine Warnzeichen durch ein
+spezifischeres Warnzeichen ersetzt oder weiterführende Gefährdungs- und Gebotszeichen verwendet
+werden.
+
+
+                  Allgemeines Warnzeichen
+
+
+
+                  Gefahr durch elektrische Spannung
+
+
+
+                  Heiße Oberflächen
+
+
+
+                  Warnung vor automatischem Anlauf
+
+
+
+                  Gewässergefährdend
+
+
+
+
+                  Vor Wartung oder Reparatur freischalten
+
+
+
+                  Wichtige Informationen zum Umgang mit dem Produkt
+
+
+
+
+                           SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                             +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+7 von 38                                              Stand: 21.12.2023 (technische Änderungen vorbehalten)
+

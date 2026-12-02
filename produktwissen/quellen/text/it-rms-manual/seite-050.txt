@@ -1,0 +1,49 @@
+    Benutzerhandbuch
+
+
+
+8.1. Installation
+
+    Zur Installation von Erweiterungen schalten Sie das Gerät aus, trennen Sie die Verbindung zur Steckdose
+    oder am Spannungseingang.
+
+
+Verbinden Sie die Adern der Kontakte mit den entsprechenden Klemmen des Steckverbinders, jeweils zwei
+Kontakte haben einen gemeinsamen Masseanschluss. (GND)
+
+Stecken Sie die Klemme in die Kontaktbuchse. Konfigurieren Sie nach dem Anschließen die Triggerlogik in der
+Systemschnittstelle.
+
+
+
+
+    Um Schäden zu vermeiden, schließen Sie die Last nicht an, wenn die Überwachungseinheit eingeschaltet
+    ist.
+
+
+
+
+     9. AC / DC-Messung
+
+Verbinden Sie den AC-, DC-Transceiver mit einem mitgelieferten RJ-11 (6P4C) oder RJ-12 (6P6C) Kabel mit
+einem beliebigen analogen Port "A1 .. A8" bzw. "Sensor" Port.
+
+Die Bestimmung des Sensortyps und der Verbindung erfolgt automatisch. Verbinden Sie die Transceiver mit AC-
+und DC-Zählern über ein beliebiges 2/4-System.
+
+Dieses Verfahren gilt für die folgenden Wechselstrom- und Gleichstromgeräte, die vom Gerät unterstützt werden
+und an die entsprechenden Analogports angeschlossen sind:
+
+
+
+      Analogsensor              Artikelnummer                Messbereich                 Isolation
+
+1     RMS 4-20mA probe          7808620                      4-20 mA                     1 kV
+2     RMS 0-75VDC probe         7808630                      0-75 VDC                        1     kV
+
+
+
+       Seite 50 von 86     SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                           Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                           Stand: 16.08.2019 (technische Änderungen vorbehalten)
+

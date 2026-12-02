@@ -1,0 +1,61 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems Edge Rack / Row
+Tabelle 1: Technische Daten SCHÄFER IT-Systems Edge Rack (1/2)
+
+
+
+
+                             Typ 3                                   Typ 4
+ Basisdaten
+ Breite (B)                  2 400 mm                                3 500 mm
+ Tiefe (T)                   1 200 mm                                1 200 mm
+ Höhe (H)                    2 000 mm / 2 200 mm (zzgl. optionaler   2 000 mm / 2 200 mm (zzgl. optionaler
+                             Sockel 100 mm / 200 mm)                 Sockel 100 mm / 200 mm)
+ Gewicht                     1053                                    1374
+ Nutzhöhe                    H 2.000 = 104HE /                       H 2.000 = 139HE /
+                             H 2.200 = 116HE                         H 2.200 = 155HE
+ Geräuschemission            ≤ 82 dB(A)                              ≤ 70 dB(A)
+ Zutrittskontrolle
+ System                      SCHÄFER e-lock wireless system          SCHÄFER e-lock wireless system
+ Frequenzband                868                                     868
+ Maximale Sendeleistung      18,47 mW                                20,71 mW
+ Schutzklasse                IP54                                    IP54
+ Rackkühlung
+ Kühlleistung                20 kW                                   30 kW
+ Bauart                      2 x Slot-InCooler, max. je 4 000 m³/h   SideCooler, max. 6 000 m³/h
+ USV
+ Technologie                 Online USV VFI-SS gem. IEC 62040-3      Online USV VFI-SS gem. IEC 62040-3
+ Leistung                    20 kVA / 20 kW (Powerfaktor 1)          30 kVA /30 kW (Powerfaktor 1)
+ Überbrückungszeit (bei
+                             22 min.                                 22 min.
+ 100 % Last | cos phi 0,7)
+ Eingang                     400 V~ (3-phasig)                       400 V~ (3-phasig)
+ Ausgang                     400 V~ (3-phasig)                       400 V~ (3-phasig)
+ Powerbox
+ Einspeisung                 230/400 V~ (3-phasig) Festanschluss     230/400 V~ (3-phasig) Festanschluss
+ Differenzstrommessung       Typ B                                   Typ B
+ Empf. Vorsicherung          MCB C63A                                MCB C80A
+ Rack PDUs
+ 2 x Basic Rack PDU je
+                             230/400 V~ (3-phasig) | 16 A,           230/400 V~ (3-phasig) | 16 A,
+ Nutzrack (1 x USV-Netz,
+                             je PDU 36 x C13 & 6 x C19, 6 PDUs       je PDU 36 x C13 & 6 x C19, 6 PDUs
+ 1 x Normalnetz)
+ Racklöschung
+ Löschmittel                 NOVEC 1230                              NOVEC 1230
+ Monitoring
+                             24 Analogsensoren,                       32 Analogsensoren,
+ Eingang / Ausgang           76 x Digitalsensoren /                   76 x Digitalsensoren /
+                             2 x Relais                               2 x Relais
+ Protokolle                  DHCP, HTTP, HTTPs, SNMP v1, SNMP v2c, SNMP v3, SNMP TRAP, SNMP GET,
+                                                    SMTP, SSL, FTP, Syslog, TLS, RADIUS
+
+Tabelle 2: Technische Daten SCHÄFER IT-Systems Edge Rack (2/2)
+
+
+
+
+                              SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                                +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+14 von 38                                                Stand: 21.12.2023 (technische Änderungen vorbehalten)
+

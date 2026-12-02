@@ -1,0 +1,22 @@
+Bedienungsanleitung
+iQdata Sidecooler DX
+ Die digitalen Signale können nur gelesen werden:
+
+  Bitadresse       Function-Code 1/ 2
+  0                Rauchmelder
+  1                Türkontakt am SideCooler Vorne
+  2                Türkontakt am SideCooler Hinten
+  3...7            (n. v.)
+  8                Türkontakt Serverschrank 1 Links
+  9                Türkontakt Serverschrank 2 Links
+  10               Türkontakt Serverschrank 1 Rechts
+  11               Türkontakt Serverschrank 2 Rechts
+  12...15          (n. v.)
+
+
+
+
+      84 von 100                                                      SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                                                       Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                                                         Stand: 12.07.2022 (technische Änderungen vorbehalten)
+

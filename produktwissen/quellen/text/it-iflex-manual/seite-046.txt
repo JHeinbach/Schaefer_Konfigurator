@@ -1,0 +1,65 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems iFlex PDU
+
+
+Verhalten
+
+
+
+
+Gerätemodus:      Eine PDU im Brückenmodus hat die Möglichkeit, andere PDUs (im Hybrid-Modus) an ihren
+                  Datenbus anzuschließen und so als Gateway zu fungieren. Ein Vorteil ist, dass mehrere
+Bridge (Brücke)   PDUs unter einer einzigen IP-Adresse erreicht werden können.
+
+                  Standardmäßig ist eine PDU im Hybrid-Modus konfiguriert. Im Hybrid-Modus kann eine
+Gerätemodus:      PDU an den Datenbus einer anderen Bridge-PDU angeschlossen werden. Auch im Hybrid-
+                  Modus ist es möglich, die PDU über Ethernet eigenständig zu nutzen. Eine PDU im Hybrid-
+Hybrid            Modus kann auch über Ethernet angeschlossen werden und gleichzeitig Teil eines
+                  Datenbusses einer anderen überbrückten PDU sein.
+
+Gerätemodus:      Wenn der Gerätemodus auf Data bus (Datenbus) eingestellt ist, kann die PDU an den
+                  Datenbus einer Bridge-PDU angeschlossen werden. Die PDU ist dann auch über die
+Data bus          Weboberfläche zu erreichen. Die API-, Modbus/TCP- und SNMP-Funktionen werden
+(Datenbus)        deaktiviert.
+
+Colocation-       In einem Colocation-Center kann jedes Rack an einen anderen Nutzer (den so genannten
+Modus:            Endnutzer) vermietet werden. In einem Colocation-Center mit hPDUs von Schäfer IT-
+Zusammenfassun    Systems wird davon ausgegangen, dass jede hPDU an das Ethernet angeschlossen wird
+g                 und dass der Ethernet-Anschluss nur diesem Endbenutzer zur Verfügung steht (nachdem
+                  die Konfiguration durch den Floor-Manager erfolgt ist). Außerdem werden die hPDUs in
+                  einem Datenbus verkettet, dieser Datenbus wird für den Floor-Manager verfügbar sein.
+
+                  Physisch unterscheidet sich dieser Aufbau nicht vom Anwendungsfall des Hybrid-Modus,
+                  abgesehen von der LAN-Trennung. Diese neuen Modi funktionieren wie der Hybrid-Modus
+                  mit zusätzlichen Einschränkungen für den klassischen Datenbus und nicht authentifizierte
+                  Ethernet-Schnittstellen. Die Zugriffsrechte der verschiedenen Benutzerkonten, zusammen
+                  mit Datenbus und nicht authentifiziertem Ethernet, werden im Kapitel "Konfigurieren von
+                  Login-Profilen, Benutzernamen und Passwörtern" erläutert.
+
+                  Der Hauptzweck des Colocation-Modus besteht darin, den Zugriff auf das Gerät über den
+                  klassischen Datenbus zu beschränken. Auf diese Weise kann der Floor-Manager dem
+                  Endkunden zusichern, dass er über den Datenbus keine unbeabsichtigten Änderungen am
+                  Gerät vornehmen kann, wie beispielsweise das Schalten von Ausgängen. Es wurde
+                  beschlossen, zwei Varianten des Colocation-Modus zu entwickeln, die sich in den
+                  Zugangsrechten geringfügig unterscheiden.
+
+                  Die Rechte der authentifizierten Benutzerkonten werden im Colocation-Modus nicht
+                  geändert. Wenn der Floor-Manager noch das Kennwort für "super", "power" und/oder
+                  "admin" besitzt und über einen Netzwerkzugriff auf das Gerät verfügt, kann er sich
+                  anmelden, um den hPDU-Modus zu ändern, um die Datenbusbeschränkungen aufzuheben,
+                  oder um Ausgänge zu wechseln. Der für die Installation Verantwortliche und/oder der Floor-
+                  Manager, kann entscheiden, welche Passwörter dem Endbenutzer gewährt werden, und ob
+                  der Floor-Manager den Netzzugang zum Gerät behält.
+
+                  Der Floor-Manager könnte sich beispielsweise dafür entscheiden, alle Passwörter an den
+                  Endbenutzer zu übertragen. Wenn dieser daraufhin alle Passwörter ändert, kann er sicher
+                  sein, dass er der Einzige ist, der vollen Zugriff auf das Gerät hat. Wenn der Endbenutzer
+                  das Administrator- oder Superpasswort erhält, kann er auch den Floor-Manager sperren,
+                  indem er die IP-Filterung aktiviert.
+
+
+
+46 von 70                             SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                                        +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+                                                                 Stand: 12.06.2024 (technische Änderungen vorbehalten)
+

@@ -1,0 +1,41 @@
+ Benutzerhandbuch
+
+
+
+
+Wenden Sie sich an Ihren Mail-Administrator, um Hilfe bei der Konfiguration von SMTP-Parametern zu erhalten,
+oder an den Hilfe-Bereich Ihres E-Mail-Anbieters.
+
+Der Nachrichtenbetreff wird automatisch generiert und enthält den Gerätetyp (z.B. RMS 842+), den Namen des
+Gerätes und die Bezeichnung des Gerätes (bestimmt durch das Feld im Menü Systemeinstellungen->Netz-
+>Hostname), den Namen der Mail (definiert durch das Feld Name beim Schreiben der Nachricht) und die
+Benachrichtigungsart (Videobenachrichtigung).
+
+
+
+Beispielkonfiguration
+SMTP-Server                smtp.gmail.com
+SMTP Port                  587
+TLS aktivieren             Ja
+STARTTLS aktivieren        Ja
+Login                      Ihr Login mit der Domain @gmail.com
+Passwort                   Ihr Passwort
+Nachricht von              Ihre E-Mail-Adresse
+                           Empfänger-Mail-Adresse, wenn mehrere Adressen (bis zu 10) verwendet werden,
+Nachricht an
+                           können diese durch Leerzeichen, Komma oder Semikolon getrennt werden.
+
+
+ Bitte stellen Sie sicher, dass die Einstellung "Weniger sichere Anwendungen zulassen" in den
+ Einstellungen Ihres Gmail-Kontos aktiviert ist:
+
+ Mein Konto -> Anmeldung & Sicherheit -> Anwendungen mit Kontozugriff -> Weniger sichere
+ Anwendungen zulassen: EIN.
+
+
+
+
+      Seite 69 von 86    SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                         Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                         Stand: 16.08.2019 (technische Änderungen vorbehalten)
+

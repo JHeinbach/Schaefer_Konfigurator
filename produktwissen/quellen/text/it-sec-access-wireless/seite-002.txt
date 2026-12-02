@@ -1,0 +1,42 @@
+PRODUKTDATENBLATT
+
+Allgemeine Information
+
+■ Im iQdata e-lock Funksystem ist die erste Access Unit über CAN-Bus mit der Control Unit verbunden, ist
+somit „Master Unit“ und der ID switch wird eingestellt auf „0“
+
+■ Die Access Unit „Master Unit“ und Control Unit werden mit RJ45 Patch-Leitungen verbunden. Die
+Anschlüsse befinden sich vorne. CAN-Out wird mit CAN-In einer weiteren Unit verbunden. Auf nicht belegte
+CAN-Anschlüsse müssen Abschlusswiderstände aufgesteckt werden, diese liegen der iQdata Control Unit
+(7809130) bei.
+
+■ Verwenden Sie Twisted-Pair-Kabel in 4-adriger Ausführung, 2 x 2 x 0,5mm² zur Verbindung der Access Units
+untereinander. RS485-Out wird mit RS485-In einer weitern Unit verbunden. Verbinden Sie niemals den Ring
+von letzter zu erster Unit. Auf nicht belegte RS485-Anschlüsse müssen 120Ohm Widerstände aufgeschaltet
+werden.
+
+■ In Verbindung mit einer Control Unit Wireless können mit einer Access Unit Wireless bis zu 1.200 iQdata e-
+lock Wireless Griffe unter einer IP-Adresse verwaltet werden.
+
+■ Zur Verbesserung der Reichweite des Funksignals können an der Access Unit Wireless max. 15 weitere
+Access Units Wireless angeschlossen werden
+
+■ Funkfrequenz 868 MHz (Europa) oder 922 MHz (USA, Singapur)
+
+■ Spannungsversorgung mit einem Steckernetzteil für bis zu 3 Access oder Control Units über CAN-Bus
+
+
+
+Zubehör
+7809350                                     iQdata Steckernetzteil 12 V
+
+
+Anschlussbeispiel
+
+
+
+
+                             SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+              Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                Stand: 03.12.2018 (technische Änderungen vorbehalten)
+

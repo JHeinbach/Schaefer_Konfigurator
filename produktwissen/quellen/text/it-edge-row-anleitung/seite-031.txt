@@ -1,0 +1,61 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems Edge Rack / Row
+
+          Fehlerbehebung
+In der nachfolgenden Tabelle sind mögliche Fehler und Störungen aufgelistet, die bei der Verwendung
+des SCHÄFER IT-Systems Edge Racks auftreten können.
+
+Bei Unklarheiten oder Fehlerzuständen, die hier nicht aufgeführt sind oder deren Ursache nicht
+identifizierbar ist, SCHÄFER IT-Systems kontaktieren.
+
+Zur Fehlerbehebung zusätzlich die Hinweise in den mitgeltenden Dokumenten beachten.
+
+
+ Fehler                   Mögliche Ursache                        Empfohlene Maßnahme
+
+ Zu hohe Temperaturen     Spannungsausfall                        Fehlermeldungen USV beachten
+ im Rack
+                          Ausfall Klimatisierung                  Fehlermeldungen auf Weboberfläche
+                                                                  der RMS prüfen
+                          Schlechte interne Luftführung           Sicherstellen, dass in allen
+                                                                  ungenutzten Racks freie
+                                                                  Höheneinheiten abgedeckt sind, um
+                                                                  Kurzschlüsse zu verhindern
+                                                                  Sicherstellen, dass keine
+                                                                  Hindernisse wie Kabelbündel die
+                                                                  internen Zu- und Abluftströme
+                                                                  blockieren.
+                          Thermische Überlastung                  Sicherstellen, dass die Nennlast des
+                                                                  Systems nicht überschritten ist
+                                                                  Hinweise zur Fehlerbehebung in
+                                                                  Bedienungsanleitung des
+                                                                  Kühlgerätes prüfen
+                          Alarmschwellwert Temperaturfühler       Überprüfen Sie die Einstellungen des
+                          falsch eingestellt                      Rack-Monitoring Gerätes
+                          Wassertemperatur                        Überprüfen Sie die Spezifikation des
+                          Kühlwasserzulauf zu hoch                externen Kühlkreislaufs
+ Zu niedrige              Alarmschwellwert Temperaturfühler       Überprüfen Sie die Einstellungen des
+ Temperaturen im Rack     falsch eingestellt                      Rack-Monitoring Gerätes
+                                                                  Prüfen Sie das Kapitel
+                                                                  "Fehlerbehebung" in der
+                                                                  Bedienungsanleitung des jeweiligen
+                                                                  Kühlgerätes
+ Wasseraustritt im        Kondensatablauf                         Kondensatablauf prüfen
+ Rack
+                          Wärmeübertrager undicht                 Sichtkontrolle Wärmeübertrager
+ Tür mit elektronischem   Batterie im Griff ist leer/defekt       Batterie wechseln (siehe
+ Schließsystem lässt                                              Bedienungsanleitung zum
+ sich nicht öffnen                                                Schließsystem)
+                                                                  Notstromversorgung anschließen
+                                                                  (siehe Bedienungsanleitung zum
+                                                                  Schließsystem)
+                          Karte hat keine Berechtigung            Berechtigung prüfen
+ Rack Monitoring          Falsche IP-Konfiguration                IP konfigurieren (siehe Quickstart
+ System ist im                                                    Guide des RMS-Systems)
+
+
+
+                            SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                              +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+31 von 38                                              Stand: 21.12.2023 (technische Änderungen vorbehalten)
+

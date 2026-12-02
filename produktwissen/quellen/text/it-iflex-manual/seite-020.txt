@@ -1,0 +1,63 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems iFlex PDU
+
+
+ Es = Zwischensumme der Leistung [kWh]
+ CT = Stromwandlerfaktor
+
+
+
+
+        Wie überprüft man die Gesamtmessungen?
+
+Die Gesamtmessungen sind Messungen der gesamten PDU, unabhängig von der Anzahl der Eingänge (Phasen),
+der Gruppen oder Ausgänge. Diese Funktion ist in der Firmware-Version 2.64 oder höher vorhanden.
+
+Folgende Werte können angezeigt werden:
+
+ I = Stromstärke [A]
+
+ P = Leistung [W]
+
+ U = Spannung [V]
+
+ Pf = Leistungsfaktor [%] (= Wirkleistung ÷ Scheinleistung)
+
+ Et = Leistung insgesamt [kWh]
+
+ Es = Zwischensumme der Leistung [kWh]
+
+
+        Wie werden die Messwerte der optionalen Sensoren abgelesen und welche
+        Optionen sind möglich?
+
+Option 1: Seite laden
+
+Sensoren werden immer dann auf dem Bildschirm "Load" (Laden) angezeigt, wenn weniger als drei Sensoren in
+Gebrauch sind. Wenn Sie weitere Sensoren hinzufügen, wird das Display um eine oder mehrere Seiten erweitert,
+auf denen die Sensorwerte angezeigt werden (siehe Abbildung):
+
+                                    DS = Zustand des NO/NC-Kontakts [ O = offen, C = geschlossen ]
+
+                                    Te = Temperatur [Grad C]
+
+                                    RH = relative Luftfeuchtigkeit [%]
+
+
+
+
+Option 2: Sensorseiten
+
+Die Sensormessungen werden in folgendem Format angezeigt:
+
+               < channel number > (Kanalnummer) < sensor type > (Sensortyp) = < value > (Wert)
+
+Der Sensortyp ist mit einem Buchstaben gekennzeichnet. Die Buchstaben sind Abkürzungen für den Sensortyp:
+
+
+
+
+20 von 70                               SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                                          +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+                                                                   Stand: 12.06.2024 (technische Änderungen vorbehalten)
+

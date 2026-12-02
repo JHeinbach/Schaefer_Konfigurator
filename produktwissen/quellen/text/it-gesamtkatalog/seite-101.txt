@@ -1,0 +1,37 @@
+1.2 iQdata Cooling
+
+
+Heat Exchanger von SCHÄFER –
+Direktkühlung durch integrierten Wärmeübertrager
+Energiesparende Kühlung im Rechenzentrum                               Direkte Kühlung
+Die Einsparung von Elektroenergie gewinnt immer mehr an Bedeu-         Durch einen direkten Anschluss vom Freikühler und Latentspeicher
+tung. Dazu ist es notwendig, die Kühlanlage in einer freien Kühlung,   ist ein hoher Anteil der freien Kühlung möglich.
+d. h. ohne Kaltwassersätze, über einen langen Zeitraum des Jahres      Im Sommer, während der Mittagszeit, erfolgt die Kühlung aus dem
+zu betreiben.                                                          Latentspeicher, welcher in den Nachtstunden wieder aufgeladen
+Zusammen mit hohen Kaltwassertemperaturen und der Einbin-              wird. Die restliche Zeit des Jahres übernimmt der Freikühler die
+dung einer externen Kühlquelle, die nur in der Zeit genutzt wird,      gesamte Kühlung.
+in der sehr hohe Außentemperaturen vorhanden sind, kann                Die Kältemaschine, welche für eine geringe Kühlleistung ausgelegt
+dies erreicht werden. Der Heat Exchanger bindet zusätzliche Kühl-      werden kann, arbeitet nur wenige Stunden im Jahr.
+quellen sicher in das Kaltwassernetz der IT-Kühlung ein.
+
+
+n Keine Vermischung von primärem und sekundärem
+   Kaltwasserkreislauf möglich
+n Leckageüberwachung im Sekundärnetz
+n Durch taupunktgesteuerte Regelung keine Isolierung
+   der sekundären Kaltwasserleitung notwendig
+n Energiesparend durch leistungsabhängige,
+   drehzahlgeregelte redundante Pumpen
+n Sichere Einbindung einer externen Energiequelle möglich
+
+
+
+
+  Ihre Vorteile
+  n Direkte Kühlung durch integrierten Wärmeübertrager
+  n Bei Temperaturspitzen einfache Integration von Wasserspeicher oder Kaltwassersatz
+  n Integrierter Latentspeicher
+  n Taupunktgesteuerte Regelung
+
+                                                                                                                                          101
+

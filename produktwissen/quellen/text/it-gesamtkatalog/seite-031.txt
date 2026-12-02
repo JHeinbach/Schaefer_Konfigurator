@@ -1,0 +1,46 @@
+1.1   iQdata Rack
+
+
+SCHÄFER IS-1 Systemzubehör –
+Inrack-Kabelmanagement
+
+IS-1 Inrack-Kabelmanagementsystem                               Das System
+Als Ergänzung zu den herstellerunabhängigen Standard            n Kabelführung im Rack speziell für LWL Kabel
+Kabelmanagement Komponenten die in Server- und Netz-            n Biegeradiusbegrenzung
+werkracks eingebaut werden, wie z. B. Kabelführungsbügel        n Überlängenablage
+und Rangierpanel, ist jetzt im iQdata Rack Produktportfolio     n Halogenfrei
+ein durchgängiges System mit aufeinander abgestimmten           n Flammhemmend und selbstverlöschend
+Komponenten speziell zur Inrack Verkabelung in den              n UL zertifiziert (UL94 V-0)
+SCHÄFER IS-1 Schränken verfügbar. Mit dem durchdachten          n Flexibilität
+System ist eine strukturierte Verkabelung in allen horizon-     n Speziell abgestimmt auf das SCHÄFER IS-1 Racksystem
+talen und vertikalen Ebenen, sowie in der 19"-Ebene reali-
+sierbar.                                                        Komponenten
+                                                                n Kabelmanager vertikal
+Besonderes Augenmerk wurde dabei auf die gehobenen              n 19"-Kabelmanager horizontal
+Anforderungen für die LWL-Verkabelung sowie die Inte-           n Querverkabelung zwischen Racks
+gration in die üblichen Kühlkonzepte im Rechenzentrum           n Front-to-Back Verkabelung
+(Kalt-/Warmtrennung) gelegt. Durch die Konstruktion und         n Kalt-/Warmtrennung
+die verwendeten Materialen können Überlängen abgelegt           n Kabelrangiersprossen
+und die Kabel durch Biegeradiusbegrenzung, große Auf-           n Für Schrankhöhen 2.000 und 2.200 mm
+lageflächen und abgerundete Kabelfinger vor mechanischen        n Weitere Dimensionen auf Anfrage
+Belastungen geschützt werden.
+
+
+Selbstverständlich ist das System auch für die konventionelle
+Kupferverkabelung bestens geeignet. Um auch allen Anfor-
+derungen im Rechenzentrum gerecht zu werden, erfüllt das
+System die relevanten Standards und Normen (halogenfrei,
+UL94 V-0, EN 50600, EN 50173).
+
+
+
+
+  Ihre Vorteile
+  n Logisch, aufeinander abgestimmte Komponenten zur Inrack-Verkabelung
+  n Für alle gängigen Normen und Standards ausgelegt
+  n Erfüllt die Anforderungen für die LWL-Verkabelung
+  n Deutlich verringerte mechanische Kabelbelastung
+  n Auch für Kupferverkabelung geeignet
+
+                                                                                                                        31
+

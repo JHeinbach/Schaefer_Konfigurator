@@ -1,0 +1,26 @@
+Bedienungsanleitung
+iQdata Sidecooler DX
+ Bedienung der Steuerung
+ Einstiegspunkt für die Konfiguration der Kühleinheit. Hier werden alle für den Betrieb wichtigen
+ Parameter gesetzt.
+
+
+
+
+ Je nach Anmeldung kann die Anzeige abweichen.
+
+ Systemübersicht
+
+ Durch Auswahl des Buttons         gelangt man in die Übersicht des Systems. Hier werden alle aktuellen
+ Messwerte ausgegeben.
+
+ Durch Drücken der Pfeiltasten (rechts / links) kann durch die Ebenen geblättert werden.
+ Je nach Anmeldung kann die Anzeige abweichen.
+
+
+
+
+    55 von 100                                                        SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                                                       Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-
+                                                                         Stand: 12.07.2022 (technische Änderungen vorbehalten)
+

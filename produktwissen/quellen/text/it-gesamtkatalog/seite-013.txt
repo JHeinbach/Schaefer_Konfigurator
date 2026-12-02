@@ -1,0 +1,59 @@
+1.1     iQdata Rack
+
+
+SCHÄFER IS-1 – „Sprechende Artikelnummer“
+für einfaches Bestellen der Komplettschränke
+
+
+Nomenklatur mit „sprechenden Artikelnummern“            Beispiel
+ Pos.     Ziffer Bedeutung               Merkmal          1        2   3    4       5+ 6   7+8   9   10   11   12
+ 1        B     festes Präfix                             B        5   0    8       22     12    3   3    0    5
+ 2        5     IS-1                     Schrankserie
+ 3        0     Serverschrank            Schrankart     Bedeutung
+          1     Schutzschrank IP54                      n IS-1 Serverschrank B800
+          2     Colo 2-fach
+                                                        n Höhe 2.200 mm
+          3     Colo 3-fach
+                                                        n Tiefe 1.200 mm
+          5     Netzwerk
+                                                        n Perforierte Türen vorne und hinten
+          6     Netzwerk belüftet
+ 4        6     600                      Breite (mm)    n Ohne Seitenwände
+          7     700                                     n RAL 9005
+          8     800
+ 5+6      12    1.200                    Höhe (mm)
+          18    1.800
+          20    2.000
+          22    2.200
+ 7+8      06    600                      Tiefe (mm)
+          08    800
+          09    900
+          10    1.000
+          12    1.200
+ 9        0     ohne
+          1     Sichttür                 Fronttür
+          2     geschlossen
+          3     passiv belüftet
+          4     Sichttür 2tlg.*
+          5     geschlossen 2tlg.
+          6     passiv belüftet 2tlg.*
+          7     Rückwand
+ 10       0     ohne
+          1     Sichttür                 Rücktür
+          2     geschlossen
+          3     passiv belüftet
+          4     Sichttür 2tlg.*
+          5     geschlossen 2tlg.
+          6     passiv belüftet 2tlg.*
+          7     Rückwand
+ 11       0     ohne                     Seitenwände
+          2     beidseitig
+ 12       0     Lichtgrau RAL 7035       Farbe
+          5     Schwarz RAL 9005
+* ab Rackhöhe 2.000 mm
+
+
+
+
+                                                                                                                    13
+

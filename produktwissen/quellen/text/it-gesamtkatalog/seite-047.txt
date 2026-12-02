@@ -1,0 +1,62 @@
+1.1   iQdata Rack
+
+
+SCHÄFER IS-1 Systemzubehör –
+Belüftung und KIimatisierung
+19"-Drehzahl- und Temperaturregler 1 HE
+                              Kompakte 1 HE Reglereinheit zur temperaturabhängigen,        1HE Drehzahl- und Temperaturregler         Bestell-Nr.
+                              stufenlosen Drehzahlregelung von Lüftermodulen. Der
+                              Anschluss der Lüfter, sowie der Netzanschluss erfolgt über                                              6670500
+
+                              rückseitige Kaltgerätekontakte. Die Parametrierung erfolgt
+                              über das frontseitige Bedienterminal mit LC Display, über    Technische Daten:
+                              das auch die aktuelle sowie gespeicherte Min.- und Max.-     - Betriebsspannung: 110 – 240 VAC, 50/60 Hz
+                              Temperaturen abgelesen werden können. Steigt die vom         - Leistungsaufnahme: max. 250 W
+                              Temperatursensor erfasste Temperatur über den ein-           - Schaltleistung: max. 10 A
+                              gestellten Sollwert, wechselt die grüne Hintergrund-         - Leistungsaufnahme im Leerlauf: ~ 1 W
+                              beleuchtung des Displays auf Rot. Beim Überschreiten         - Alarmausgang: 1 Wechsler, 24 VUC/5 A
+                              der eingestellten Alarmtemperatur blinkt die Anzeige rot     - Sicherung: M 1,6 A – 250 V (5 x 20 mm)
+                              und der Alarmkontakt (Wechsler) wird geschaltet.             - Einsatztemperatur: + 5 °C bis + 60 °C
+                                                                                           - Schaltbereich: + 5 °C bis + 50 °C
+                              Material: Gehäuse, Stahlblech verzinkt;                      - Hysterese: 1 °C bis 5 °C
+                              Frontblende Stahlblech, pulverbeschichtet, RAL 9005          - Temperatureinheit: °C/°F
+                              Maße:                                                        - Temperatursensor: PTC- Fühler mit Steckkontakt
+                              -   Einbautiefe: 210 mm                                          (KTY81-2), 1,5 m
+                              -   Breite Frontplatte: 482,6 mm (19")                       - Anzeige-/Schaltgenauigkeit: ± 2 K
+                              -   Breite Gehäuse: 437 mm
+                              -   Höhe: 1 HE
+                              Lieferumfang: 1 Drehzahlregler, 1 Netzanschlussleitung,
+                              1 Temperaturfühler 1,5 m
+
+
+
+
+19"-Lüftereinschub 1 HE
+                              19"-Lüftereinschub mit temperaturabhängiger, stufen-         Anzahl Lüfter                              Bestell-Nr.
+                              loser Drehzahlregelung. Der Anschluss erfolgt über Kalt-
+                              gerätekontakte. Die Parametrierung erfolgt über das          6                                          6670520
+
+                              frontseitige Bedienterminal mit LC Display, über das auch
+                              die aktuelle, sowie gespeicherte Min.- und Max.-Tempe-
+                              raturen abgelesen werden können. Steigt die vom Tem-         Technische Daten:
+                              peratursensor erfasste Temperatur über den eingestellten - Betriebsspannung: 230 VAC, 50 Hz
+                              Sollwert, wechselt die grüne Hintergrundbeleuchtung      - Axiallüfter kugelgelagert, Lebensdauer: 50.000 h bei 25 °C
+                              des Displays auf Rot. Beim Überschreiten der eingestellten   - Max. Luftleistung: 900 m³/h
+                              Alarmtemperatur blinkt die Anzeige rot und der Alarm-        - Max. Leistungsaufnahme: 124 W
+                              kontakt (Wechsler) wird geschaltet.                          - Alarmausgang: 1 Wechsler, 24 VUC/5 A
+                                                                                           - Sicherung: M 1,6 A – 250 V (5 x 20 mm)
+                              Material: Gehäuse, Stahlblech verzinkt;                      - Einsatztemperatur: + 5 °C bis + 60 °C
+                              Frontblende Stahlblech, pulverbeschichtet, RAL 9005          - Hysterese: 1 °C bis 5 °C
+                              Maße:                                                        - Temperatureinheit: °C/°F
+                              -   Einbautiefe: 375 mm                                      - Temperatursensor: PTC- Fühler mit Steckkontakt
+                              -   Breite Frontplatte: 482,6 mm (19")                           (KTY81-2), 1,5 m
+                              -   Breite Gehäuse: 437 mm                                   - Anzeige-/Schaltgenauigkeit: ± 2 K
+                              -   Höhe: 1 HE
+                              Lieferumfang: 1 Drehzahlregler, 1 Netzanschlussleitung,
+                              1 Temperaturfühler 1,5 m
+
+
+
+
+                                                                                                                                                47
+

@@ -1,0 +1,44 @@
+1.4 iQdata Monitoring
+
+
+Optimale Leistungsfähigkeit
+für Ihr Rechenzentrum
+
+                                                                                                   Monitoring
+
+                                                                     Erhöhte Verfügbarkeit für Ihre IT-Infrastruktur   124
+
+
+                                                                     Rack und Room Monitoring System                   126
+                                                                     iQdata RMS 222                                    126
+                                                                     iQdata RMS 442                                    126
+                                                                     iQdata RMS 842+                                   127
+                                                                     iQdata RMS extension unit                         127
+                                                                     iQdata RMS 64DI unit                              128
+                                                                     iQdata RMS dry output                             128
+                                                                     iQdata RMS temp. probe                            129
+    Das Monitoring nimmt auf Grund der permanenten An-               iQdata RMS humidity probe                         129
+    passungen in IT- und RZ-Räumen stetig an Bedeutung zu.           iQdata RMS door probe                             130
+    Vom Monitoren auf Schrankebene mit dem Rack Moni-                iQdata leak probe                                 130
+    toring System (RMS) bis hin zur Darstellung der kompletten       iQdata RMS leak cable probe                       131
+    Rechenzentrumsfläche (DCIM) durch eine modulare und              iQdata RMS leak cable 50, 25, 10                  131
+    skalierbare Plattform bietet das iQdata Monitoring vielfältige   iQdata RMS smoke probe                            132
+    Einsatzmöglichkeiten.                                            iQdata RMS vibration probe                        132
+                                                                     iQdata RMS IR probe                               133
+    Immer informiert – was müssen Sie wissen?                        iQdata RMS mounting bracket                       133
+
+
+                                                                     iQdata DCIM – Data Center Infrastructure          134
+                                                                     Management
+                                                                     Asset Management                                  136
+                                                                     Kabelmanagement                                   137
+                                                                     Energiedatenmanagement                            138
+                                                                     Work Order                                        139
+                                                                     Future Ressource Management                       140
+                                                                     Reports                                           141
+
+
+
+
+                                                                                                                       123
+

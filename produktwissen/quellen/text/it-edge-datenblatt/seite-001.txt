@@ -1,0 +1,52 @@
+iQdata Edge Computing – Flexible
+Lösungen für komplexe Daten
+Die Edge Data Centre Systeme von SCHÄFER IT-Systems sind flexible                                            vor Ort vollständig montiert und in Betrieb genommen. Somit entsteht in
+Mikro-Rechenzentrumslösungen für den schnellen und einfachen Aufbau                                          kürzester Zeit ohne großen Planungsaufwand eine fertige IT-Infrastruktur-
+einer robusten Infrastrukturumgebung direkt vor Ort wo die Daten ent-                                        lösung in verschiedenen Ausbaustufen. Im Standard können Sie wählen
+stehen. Aufeinander abgestimmte Komponenten wie Rack, Kühlung,                                               zwischen einer 1-, 2-, 3- oder 4-Schranklösung, von 5 kW bis maximal 30 kW.
+USV Stromversorgung, Rack-Stromverteilung, Powerbox, Security Tür-                                           Umfangreiche Serviceangebote in verschiedenen Optionen stehen eben-
+schließung, Monitoring und Brandfrüherkennung werden im Werk und                                             falls zur Verfügung.
+
+
+Technische Daten
+ Edge Rack Typ                  5 kW                                  10 kW                                15 kW                                20 kW                                30 kW
+
+
+ Rack
+Anzahl der Racks                                  1                                     1                                   2                                    3                                      4
+                               1.100 x 2.000 / 2.200 x 1.200         800 x 2.000 / 2.200 x 1.200          1.600 x 2.000 / 2.200 x 1.200        2.400 x 2.000 / 2.200 x 1.200         3.500 x 2.000 / 2.200 x 1.200
+Maße B x H x T (mm)
+                               optional Sockel 100 / 200             optional Sockel 100 / 200            optional Sockel 100/200              optional Sockel 100 / 200             optional Sockel 100 / 200
+                               H 2.000 = 27HE / H 2.200 = 31HE       H 2.000 = 26HE / H 2.200 = 30HE      H 2.000 = 63HE / H 2.200 = 71HE      H 2.000 = 104HE / H 2.200 = 116HE     H 2.000 = 139HE / H 2.200 = 155HE
+Nutzhöhe
+                               + 4HE vertikal                        + 4HE vertikal                       + 8HE vertikal                       + 16HE vertikal                       + 32HE vertikal
+ Zutrittskontrolle
+System                         SCHÄFER e-lock stand-alone system SCHÄFER e-lock stand-alone system SCHÄFER e-lock stand-alone system SCHÄFER e-lock wireless system                  SCHÄFER e-lock wireless system
+ Rackkühlung
+Kühlleistung                   5 kW                                  10 kW                                15 kW                                20 kW                                 30 kW
+Bauart                         WallCooler, max. 1.850 m³/h           Slot-InCooler, max. 4.000 m³/h       2 x Slot-InCooler, max. je 4.000 m³/h 2 x Slot-InCooler, max. je 4.000 m³/h SideCooler, max. 6.000 m³/h
+ USV
+Technologie                    Online USV VFI-SS gem. IEC 62040-3    Online USV VFI-SS gem. IEC 62040-3   Online USV VFI-SS gem. IEC 62040-3 Online USV VFI-SS gem. IEC 62040-3 Online USV VFI-SS gem. IEC 62040-3
+Leistung / Überbrückungszeit   6 kVA / 6 kW                          10 kVA /10 kW                        20 kVA / 20 kW                       20 kVA / 20 kW                        30 kVA / 30 kW
+(bei 100 % Last)               (Powerfaktor 1) / 12 min.             (Powerfaktor 1) / 15 min.            (Powerfaktor 1) / 15 min.            (Powerfaktor 1) / 15 min.             (Powerfaktor 1) / 15 min.
+Eingang / Ausgang              1ph 230 Vac / 1ph 230 Vac             3ph 400 Vac / 1ph 230 Vac            3ph 400 Vac / 3ph 400 Vac            3ph 400 Vac / 3ph 400 Vac             3ph 400 Vac / 3ph 400 Vac
+ Powerbox
+Einspeisung                    230 Vac 1ph Festanschluss             230/400 Vac 3ph Festanschluss        230/400 Vac 3ph Festanschluss        230/400 Vac 3ph Festanschluss         230/400 Vac 3ph Festanschluss
+Differenzstrommessung          Typ B                                 Typ B                                Typ B                                Typ B                                 Typ B
+Empfohlene Vorsicherung        MCB 40A                               MCB C63A                             MCB C63A                             MCB C63A                              MCB C80A
+ Rack PDUs
+2 x Basic Rack PDU je Nutzrack 230 Vac 32 A 1ph,                     230 Vac 32 A 1ph,                    230/400 Vac 16 A 3ph,                230/400 Vac 16 A 3ph,                 230/400 Vac 16 A 3ph,
+(1 x USV-Netz, 1 x Normalnetz) je PDU 24 x C13 & 4 x C19, 2 PDUs     je PDU 24 x C13 & 4 x C19, 2 PDUs    je PDU 30 x C13 & 6 x C19, 4 PDUs    je PDU 30 x C13 & 6 x C19, 6 PDUs     je PDU 30 x C13 & 6 x C19, 6 PDUs
+ Racklöschung
+Löschmittel                    NOVEC 1230                            NOVEC 1230                           NOVEC 1230                           NOVEC 1230                            NOVEC 1230
+ Monitoring
+                                                                                                          16 Analogsensoren,                   24 Analogsensoren,                    32 Analogsensoren,
+Eingang / Ausgang                           8 Analogsensoren, 76 x Digitalsensoren / 2 x Relais
+                                                                                                          76 x Digitalsensoren / 2 x Relais    76 x Digitalsensoren / 2 x Relais     76 x Digitalsensoren / 2 x Relais
+Protokolle                                                              DHCP, HTTP, HTTPs, SNMP v1, SNMP v2c, SNMP v3, SNMP TRAP, SNMP GET, SMTP, SSL, FTP, Syslog, TLS, RADIUS
+
+
+
+
+www.schaefer-it-systems.de
+

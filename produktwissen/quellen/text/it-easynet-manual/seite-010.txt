@@ -1,0 +1,65 @@
+Bedienungsanleitung
+EasyNet Rack PDU Basic
+ Interne Abtrennvorrichtung            Ja (für den Varistor/Überspannungsschutzfunktion)
+                                       Nein (für die Netzspannung)
+ Austausch der Steckdosenleiste
+ nach Ansprechen der                   Nicht zwingend, die Überspannungsschutzfunktion ist aber nicht mehr
+                                       vorhanden
+ Überspannungsschutzfunktion
+ Anschlussleitung                      Min. 1,4 m H05VV-F 3G 1,5mm²
+ Prüfzeichen                           VDE
+ Entstörfilter-Modul
+ Bemessungsspannung                    250 V ~ (50/60 Hz)
+ Nennstrom In / Rated current In       16 A
+ Nennkapazität                         0,47 μF + 2 X 0,027 μF X1Y2
+ Nenninduktivität                      2 x 1 mH + 680 K Ohm
+ Symmetrische Dämpfung                 - 53 dB (1 KHz)
+ Asymmetrische Dämpfung                - 56 dB (1 KHz)
+ Fehlerstromschutzschalter
+ Bemessungsstrom                       16 A
+ Typ                                   A
+ Stromart                              A
+ Bemessungsspannung                    240 V
+ Tiefe (mm)                            68 mm
+ Anzahl der Pole                       1+N
+ IP-Schutzart                          IP20
+ Montage                               DIN-Schiene
+ Bemessungsfrequenz                    50/60 Hz
+ Standard                              IEC/EN 61008
+ Klemmen                               1-25 mm²
+ Bemessungsfehlerstrom IDn             0,03
+ Auslösezeit                           unverzögert
+ Bemessungsbedingter
+                                       10 kA
+ Kurzschlussstrom Inc
+ Leitungsschutzschalter
+ Kurzschlusskapazität                  10
+ Auslösecharakteristik                 B
+ Bemessungsstrom                       16 A
+ Bemessungsspannung                    400 V
+ Anzahl der Pole                       2
+ Bemessungsfrequenz                    50/60 Hz
+ Standard                              IEC/EN 60898-1, IEC 60947-2
+ Spannungsart                          AC
+ Widerstehende
+                                       6 kV
+ Bemessungsimpulsspannung Uimp
+ Klemmen                               1-25 mm²
+
+Tabelle 2: Technische Daten Optionen
+
+         Umgebungsbedingungen
+ Umgebungsbedingung                    Wert
+ Betriebstemperatur                    10 – 40 °C
+ Lagertemperatur                       1 – 40 °C
+ Relative Luftfeuchte                  10 – 80 % (nicht kondensierend)
+
+Tabelle 3: Umgebungsbedingungen EasyNet Rack PDU
+
+
+
+
+ Seite 10 von    SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+      13              Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                      Stand: 28.06.2024 (technische Änderungen vorbehalten)
+

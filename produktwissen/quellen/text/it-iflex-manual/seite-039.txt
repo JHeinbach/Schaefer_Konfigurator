@@ -1,0 +1,62 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems iFlex PDU
+
+
+Konfiguration
+                                                                           Konfigurationsinformationen der PDU
+
+
+
+                                                                           Diese Einstellungen sollten immer
+                                                                           auf ihren Standardwerten bleiben.
+
+
+
+
+number of phases
+(Anzahl der           Number of input phases/lines (Anzahl der Eingangsphasen/Leitungen)
+Phasen)
+
+number of outlets
+(Anzahl der           Total number of outlets (Gesamtzahl der Ausgänge)
+Ausgänge)
+
+number of
+switchable outlets
+(Anzahl der           Total number of switchable outlets (Gesamtzahl der schaltbaren Ausgänge)
+schaltbaren
+Ausgänge)
+
+number of metered
+outlets (Anzahl der
+                      Total number of metered outlets (Gesamtzahl der gemessenen Ausgänge)
+gemessenen
+Ausgänge)
+
+Number of
+branches (Anzahl      Total number of branches (Gesamtzahl der Gruppen)
+der Gruppen)
+
+maximum load [A]
+                      Maximum current of the loads (per phase or line) (Maximaler Strom der Verbraucher (pro
+(maximale
+                      Phase oder Leitung))
+Belastung)
+
+number of sensors     Zeigt die Gesamtzahl der erkannten Sensoren an.
+(Anzahl der
+                         Hinweis: Das System erkennt automatisch das Vorhandensein oder Entfernen von
+Sensoren)
+                         Sensoren.
+
+Configuration type
+                      Konfigurationstyp für das Gerät von Schäfer IT-Systems.
+(Konfigurationstyp)
+
+
+
+
+39 von 70                               SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                                          +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+                                                                   Stand: 12.06.2024 (technische Änderungen vorbehalten)
+

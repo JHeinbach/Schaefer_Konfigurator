@@ -1,0 +1,70 @@
+    Benutzerhandbuch
+
+Wählen Sie dann das hinzuzufügende Element aus. Es ist möglich, folgendes hinzuzufügen:
+
+           Benachrichtigung per E-Mail
+           Benachrichtigung über SNMP-Trap
+           Benachrichtigung per SMS
+
+
+    Achtung! Mehrere Empfänger werden durch Leerzeichen, Komma oder Semikolon getrennt, bis zu 10
+    Empfänger sind in einem Feld verfügbar.
+
+
+
+11.7.1.               Benachrichtigung per E-Mail
+Um eine Benachrichtigung per E-Mail zu erstellen, müssen Sie die folgenden Parameter angeben:
+
+
+
+Verfügbare Einstellungen
+1     Name                          Der Name des Elements im System
+2     SMTP-Server                   Name oder IP-Adresse des SMTP-Servers (smtp.gmail.com)
+3     SMTP Port                     SMTP-Server an der richtigen Portnummer. (z.B. 25, 465, 587 oder andere)
+                                    Wenn TLS SMTP aktiviert ist, wird die Sitzung innerhalb der verschlüsselten
+4     TLS aktivieren
+                                    Verbindung geöffnet (typischer Port 465).
+                                    Wenn STARTTLS aktiviert ist, wird die verschlüsselte Verbindung innerhalb der
+5     STARTTLS aktivieren           SMTP-Sitzung geöffnet (typischer Port 587, kann aber 25 sein,
+                                    2525 oder eine andere)
+6     Login, Passwort               SMTP-Server Benutzername und Passwort
+7     Nachricht von                 E-Mail-Adresse des Absenders (schaefertest@gmail.com)
+                                    E-Mail-Adresse des Empfängers (schaefertest@gmail.com)
+                                    Bis zu 10 Adressen.
+                                    Verwenden Sie für mehrere E-Mail-Adressen "Leerzeichen", ";" oder ",".
+8     Nachricht an
+                                    Beispiel 1: test@gmail.com, test2@gmail.com, test2@gmail.com
+                                    Beispiel 2: test@gmail.com test2@gmail.com test2@gmail.com
+                                    Beispiel 3: test@gmail.com; test2@gmail.com
+                                    Text der Nachricht
+                                    Enthält Informationen über das Ereignis im System.
+                                    Der Standard-Codeblock ist:
+
+
+
+
+                                    Logic name:\n
+                                    %4\n
+                                    --\n
+9     Inhalt der Nachricht          Logic triggered at:\n
+                                    %3\n
+                                    --\n
+                                    Logic triggered by:\n
+                                    %5, %8\n
+                                    State: %6\n
+                                    Value: %7\n
+                                    --\n
+                                    Logic scheme description:\n
+                                    %1\n
+                                    --\n
+                                    All sensor states on the moment when logic was triggered:\n
+                                    %2\n
+                                    --\n
+
+
+
+
+          Seite 68 von 86    SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                             Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                             Stand: 16.08.2019 (technische Änderungen vorbehalten)
+

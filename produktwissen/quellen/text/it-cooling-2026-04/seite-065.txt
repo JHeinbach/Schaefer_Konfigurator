@@ -1,0 +1,57 @@
+iQdata Cooling
+
+
+In-RackCooler von SCHÄFER –
+Die Direktwasserkühlung mit Warmwasser
+
+In-RackCooler
+Technische Daten
+Gehäuse                                             Stahlblech beschichtet
+Maße, H x B x T (mm)                                268 (6 HE) x 442 (19") x 1.002
+Kühlleistung bei Temperaturdifferenz                In Abhängigkeit der Temperaturdifferenz
+5K                                                  26 kW
+6K                                                  30 kW
+10 K                                                50 kW
+Primärer Kaltwasserkreislauf (Gebäudeseite):
+Kaltwassertemperatur Vorlauf / Rücklauf:            39 °C / 44 °C
+Kaltwasservolumenstrom:                             4,5 m³/h
+Max. Betriebsdruck:                                 10 bar
+Anschluss an Kaltwasser:                            1 1/4“ (DN 32)
+Sekundärer Kaltwasserkreislauf (IT – Seite)
+Kaltwassertemperatur Vorlauf / Rücklauf:            50 °C / 55 °C
+Kaltwasservolumenstrom:                             4,5 m³/h
+Max. Betriebsdruck:                                 2,5 bar
+Kennzahlen
+Temperaturdifferenz KW-Vorlauf Sekundär / Primär:   11 K
+Reservefläche vom Wärmeübertrager:                  365 %
+Netzanschluss A + B Netz                            1 ph-230V / 50 Hz
+Leistungsaufnahme                                   Max. 0,7 kW
+Max. Sicherung                                      16 A
+Steuerspannung                                      24 V
+Sensoren
+Leckage                                             Innerhalb der Pumpenbox
+Drucksensoren                                       Primär Vorlauf und Rücklauf
+                                                    Sekundär Vorlauf und Rücklauf
+Temperatursensoren                                  Primär Vorlauf und Rücklauf
+                                                    Sekundär Vorlauf und Rücklauf
+                                                    Bedarfskühler
+Volumenstrom                                        Wärmemengenzähler
+Externe Schnittstellen
+Schnittstellen                                      Modbus TCP, RTU, http, BACnet IP (optional), SNMP V2 und V3
+Potentialfreie Ausgänge                             • Sammelstörmeldung: schaltet ein sobald ein Störereignis vorliegt
+                                                    • Pumpenstörung:
+                                                      - schaltet wenn softwaremäßig abgeschaltet wird
+                                                      - wenn SSM Kontakt 1 oder 2 aktiv ist
+                                                      - Differenzdruckabweichung vom Grenzwert im System
+                                                    • Leckage sekundär:
+                                                      - Aktueller Systemdruck unter
+                                                      - Grenzwert Mindestdruck
+                                                    • Taupunktalarm:
+                                                      - Temperaturdifferenz Taupunkt zu Vorlauf nur 0,5 K
+
+Bedarfskühler                                       PT 1000 und Steuersignal Ventil Bedarfskühler
+Steuersignal Regelventil im primären Netz           2 – 10 V
+Netzanschluss                                       2 x 230 V
+
+                                                                                                                         65
+

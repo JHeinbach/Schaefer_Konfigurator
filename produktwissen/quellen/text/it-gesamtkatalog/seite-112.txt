@@ -1,0 +1,63 @@
+      Das intelligente Rechenzentrum
+
+
+
+      Typ MI                               Monitoring Inlet
+
+
+                 Erfassen aller Messwerte wie Strom, Spannung,                              Erfassen zusätzlicher Messwerte zu Temperatur und/
+                 Frequenz, Wirkleistung, Wirkarbeit, Scheinleistung,                        oder Luftfeuchte in einem Rack durch bis zu 2 optional
+                 Powerfaktor pro Eingangsphase                                              anschließbare Sensoren pro PDU
+
+
+                 Sicheres Erkennen aller Fehlerströme in einem                              Schnelle Anbindung über die integrierte 10/100 MBit
+                 Rechenzentrum mit einem RCM-Modul des Types B                              Ethernet-Schnittstelle
+                 bei allen PDU-Varianten des Types (RCM)
+
+
+
+
+ Master PDU                                     Eingang            Eingangs-Stecker     Länge (mm)         LS             C13             C19        Bestell-Nr.
+ iQdata Power MI1-16/24-3 (M)                  230 V / 16 A     IEC 60309 16A 1P+N+PE       1.532                         24               3         7804000
+ iQdata Power MI1-16/24-3 (M)(RCM)             230 V / 16 A     IEC 60309 16A 1P+N+PE       1.532                         24               3         7804010
+ iQdata Power MI3-16/36-0 (M)                  400 V / 16 A     IEC 60309 16A 3P+N+PE       1.762                         36                         7804020
+ iQdata Power MI3-16/36-0 (M)(RCM)             400 V / 16 A     IEC 60309 16A 3P+N+PE       1.762                         36                         7804030
+ iQdata Power MI3-16/24-3 (M)                  400 V / 16 A     IEC 60309 16A 3P+N+PE       1.532                         24               3         7804040
+ iQdata Power MI3-16/24-3 (M)(RCM)             400 V / 16 A     IEC 60309 16A 3P+N+PE       1.532                         24               3         7804050
+ iQdata Power MI3-16/42-0 (M)                  400 V / 16 A     IEC 60309 16A 3P+N+PE     1.817,5                         42                         7804060
+ iQdata Power MI3-16/42-0 (M)(RCM)             400 V / 16 A     IEC 60309 16A 3P+N+PE     1.817,5                         42                         7804070
+ iQdata Power MI1-32/24-6 (M)                  230 V / 32 A     IEC 60309 32A 1P+N+PE       1.532                         24               6         7804080
+ iQdata Power MI1-32/24-6 (M)(RCM)             230 V / 32 A     IEC 60309 32A 1P+N+PE       1.532          2              24               6         7804090
+ iQdata Power MI3-32/36-0 (M)*                 400 V / 32 A     IEC 60309 32A 3P+N+PE       1.945          6              36                         7804100
+ iQdata Power MI3-32/36-0 (M)(RCM)*            400 V / 32 A     IEC 60309 32A 3P+N+PE       1.945          6              36                         7804110
+ iQdata Power MI3-32/24-6 (M)                  400 V / 32 A     IEC 60309 32A 3P+N+PE     1.817,5          6              24               6         7804120
+ iQdata Power MI3-32/24-6 (M)(RCM)             400 V / 32 A     IEC 60309 32A 3P+N+PE     1.817,5          6              24               6         7804130
+ iQdata Power MI3-32/42-0 (M)*                 400 V / 32 A     IEC 60309 32A 3P+N+PE       2.170          6              42                         7804140
+ iQdata Power MI3-32/42-0 (M)(RCM)*            400 V / 32 A     IEC 60309 32A 3P+N+PE       2.170          6              42                         7804150
+
+
+
+
+ Slave PDU                                      Eingang            Eingangs-Stecker     Länge (mm)         LS             C13             C19        Bestell-Nr.
+ iQdata Power MI1-16/24-3 (S)                  230 V / 16 A     IEC 60309 16A 1P+N+PE       1.532                         24               3         7804500
+ iQdata Power MI1-16/24-3 (S)(RCM)             230 V / 16 A     IEC 60309 16A 1P+N+PE       1.532                         24               3         7804510
+ iQdata Power MI3-16/36-0 (S)                  400 V / 16 A     IEC 60309 16A 3P+N+PE       1.762                         36                         7804520
+ iQdata Power MI3-16/36-0 (S)(RCM)             400 V / 16 A     IEC 60309 16A 3P+N+PE       1.762                         36                         7804530
+ iQdata Power MI3-16/24-3 (S)                  400 V / 16 A     IEC 60309 16A 3P+N+PE       1.532                         24               3         7804540
+ iQdata Power MI3-16/24-3 (S)(RCM)             400 V / 16 A     IEC 60309 16A 3P+N+PE       1.532                         24               3         7804550
+ iQdata Power MI3-16/42-0 (S)                  400 V / 16 A     IEC 60309 16A 3P+N+PE     1.817,5                         42                         7804560
+ iQdata Power MI3-16/42-0 (S)(RCM)             400 V / 16 A     IEC 60309 16A 3P+N+PE     1.817,5                         42                         7804570
+ iQdata Power MI1-32/24-6 (S)                  230 V / 32 A     IEC 60309 32A 1P+N+PE       1.532                         24               6         7804580
+ iQdata Power MI1-32/24-6 (S)(RCM)             230 V / 32 A     IEC 60309 32A 1P+N+PE       1.532          2              24               6         7804590
+ iQdata Power MI3-32/36-0 (S)*                 400 V / 32 A     IEC 60309 32A 3P+N+PE       1.945          6              36                         7804600
+ iQdata Power MI3-32/36-0 (S)(RCM)*            400 V / 32 A     IEC 60309 32A 3P+N+PE       1.945          6              36                         7804610
+ iQdata Power MI3-32/24-6 (S)                  400 V / 32 A     IEC 60309 32A 3P+N+PE     1.817,5          6              24               6         7804620
+ iQdata Power MI3-32/24-6 (S)(RCM)             400 V / 32 A     IEC 60309 32A 3P+N+PE     1.817,5          6              24               6         7804630
+ iQdata Power MI3-32/42-0 (S)*                 400 V / 32 A     IEC 60309 32A 3P+N+PE       2.170          6              42                         7804640
+ iQdata Power MI3-32/42-0 (S)(RCM)*            400 V / 32 A     IEC 60309 32A 3P+N+PE       2.170          6              42                         7804650
+
+
+
+
+112                                                                                                                  * Nur in Schränke mit Höhe 2.200 mm einbaubar
+

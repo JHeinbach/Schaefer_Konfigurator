@@ -1,0 +1,46 @@
+ Benutzerhandbuch
+
+ 1)
+                                      Die Installation des Rauchmelders erfolgt über die mitgelieferte
+                                      Montageplatte.
+
+                                               Stecken Sie den Rauchmelderkopf von dem Sockel.
+
+                                               Befestigen Sie den Rauchsensorsockel mit den mitgelieferten
+                                                Schrauben M4 x 10 an der Montageplatte.
+
+                                               Setzen Sie den Sensorkopf wieder auf den Sockel und sichern
+                                                Sie ihn durch Drehen, bis er einrastet.
+
+                                               Befestigen Sie die Montageplatte mit den Schrauben 4,8 x 19
+                                                am Gehäuserahmen.
+
+                                               Die rote Schutzkappe entfernen!
+
+
+
+
+4.3.5. Anschlussbild
+
+
+
+
+4.3.6. Rauchmelder anschließen
+Verbinden Sie ein Ende des RJ11 / RJ12-Kabels mit der Überwachungseinheit und das andere Ende
+mit einem der beiden Eingänge des Rauchsensors.
+
+Es ist möglich, bis zu 10 Sensoren an einen analogen Port anzuschließen. Schließen Sie dazu das
+zweite RJ11-Kabel an einen freien Eingang eines bereits angeschlossenen Gerätes an.
+
+Rauchsensor und das andere Ende zu einem nächsten Rauchsensor in einer Kette.
+
+Nachdem das System gestartet ist und der Rauchmelder erfasst wurde, blinkt die LED am Rauchmelder
+einmal pro Sekunde schwach.
+
+
+
+
+      Seite 25 von 86   SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                        Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                        Stand: 16.08.2019 (technische Änderungen vorbehalten)
+

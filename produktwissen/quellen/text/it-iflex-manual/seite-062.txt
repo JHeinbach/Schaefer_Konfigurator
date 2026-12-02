@@ -1,0 +1,58 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems iFlex PDU
+
+
+Ephemeral Elliptic-curve Diffie-Hellman mit elliptischer Kurve:
+
+    ●    MBEDTLS_TLS_ECDHE_ECDSA_MIT_AES_128_CBC_SHA
+    ●    MBEDTLS_TLS_ECDHE_ECDSA_MIT_AES_256_CBC_SHA
+    ●    MBEDTLS_TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256
+    ●    MBEDTLS_TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256
+
+
+Elliptische Kurve Diffie-Hellman mit elliptischer Kurve:
+
+    ●    MBEDTLS_TLS_ECDH_ECDSA_MIT_AES_128_CBC_SHA
+    ●    MBEDTLS_TLS_ECDH_ECDSA_MIT_AES_256_CBC_SHA
+    ●    MBEDTLS_TLS_ECDH_ECDSA_WITH_AES_128_CBC_SHA256
+    ●    MBEDTLS_TLS_ECDH_ECDSA_WITH_AES_128_GCM_SHA256
+
+Hinweis zu selbstsignierten Zertifikaten
+
+Zurzeit werden nur selbstsignierte Zertifikate unterstützt.
+
+Zertifikaterstellung
+
+OpenSSL kann verwendet werden, um die privaten Schlüssel und Zertifikate zu erzeugen.
+
+Zu diesem Zweck können wir auf Wunsch Skripte zur Verfügung stellen.
+
+Hinzufügen der Zertifikate
+
+    1.   Block "Webserver" freischalten
+    2.   Wählen Sie HTTPS aus oder fügen Sie es zum Webserver-Abschnitt "HTTP/HTTPS" hinzu.
+    3.   Wählen Sie den Port (Standard: 443), den Sie für die Kommunikation mit HTTPS verwenden möchten.
+    4.   Klicken Sie auf "Save Changes" (Änderungen speichern).
+
+
+
+
+Verfahren (Fortsetzung):
+
+    5. Block "Certificates" (Zertifikate) entsperren
+    6. Setzen Sie "Use custom certificates" (Benutzerdefinierte Zertifikate verwenden) auf aktiviert.
+    7. Laden Sie Ihr Zertifikat in einen Editor, markieren Sie den Text und fügen Sie ihn in das entsprechende
+        Feld ein.
+    8. Laden Sie Ihren privaten Schlüssel in einen Editor, markieren Sie den Text und fügen Sie ihn in das
+        entsprechende Feld ein.
+    9. Klicken Sie auf "Save Changes" (Änderungen speichern).
+    10. Gehen Sie zur Registerkarte "System" und starten Sie die PDU neu, um die neue Konfiguration zu
+        übernehmen.
+
+
+
+
+62 von 70                                  SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                                             +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+                                                                      Stand: 12.06.2024 (technische Änderungen vorbehalten)
+

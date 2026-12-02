@@ -1,0 +1,55 @@
+    Benutzerhandbuch
+
+11. Funktionskonfiguration (Weboberfläche)
+Schalten Sie das Gerät ein, richten Sie die Netzwerkeinstellungen ein, fahren Sie mit der Konfiguration anderer
+Einstellungen und Aktionen fort.
+
+Dieser Abschnitt enthält die folgenden Punkte:
+
+         Einrichten der Weboberfläche
+         Netzwerkeinstellungen
+         Systemzeit
+         Erstellen eines Grundrisses
+         Sensor-Konfiguration
+         Erstellen von Gruppen von Elementen
+         Benachrichtigungen erstellen
+         Ping erstellen
+         Timer erstellen
+         Trigger erstellen
+         Erstellen von Get SNMP-Elementen
+         IP-Kamera hinzufügen
+         Hinzufügen von Logikschemata
+         GSM / USB Modem einrichten
+         Einrichten von CAN
+         Relaisschaltung
+         Einstellungen für potentialfreie Kontakte
+         Sicherung, Wiederherstellung und Zurücksetzen.
+         Installation des SSL-Zertifikats
+
+
+
+11.1. Einrichten der Weboberfläche
+
+
+
+
+Gehen Sie zur Registerkarte "Systemeinstellungen" >> Interface.
+
+Ändern Sie die Parameter der Webschnittstelle auf die erforderlichen Werte und klicken Sie auf die Schaltfläche
+"Speichern".
+
+
+
+Verfügbare Einstellungen
+1    Interface Sprache            Sprache der Weboberfläche auswählen
+2    Daten-Intervalle             Intervall der Datenaktualisierungen bestimmen
+3    Temperaturmesseinheiten      Temperatureinheit die angezeigt werden soll auswählen
+4    Alarmsignal einschalten      Alarmsignale für Gruppen festlegen
+
+
+
+
+        Seite 59 von 86   SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                          Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                          Stand: 16.08.2019 (technische Änderungen vorbehalten)
+

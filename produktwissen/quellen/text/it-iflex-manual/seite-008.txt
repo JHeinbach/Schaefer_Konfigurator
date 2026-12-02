@@ -1,0 +1,68 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems iFlex PDU
+
+
+Echte Leistung                           (W)
+
+Temperatur                               (°C)          optionaler Sensor
+
+Relative Luftfeuchtigkeit                (%)           optionaler Sensor
+
+NO/NC-Kontakt                            0-2           G3-Geräte (mit einem USB-Anschluss) können zwei NO/NC-
+                                                       Kontakte am Sensoranschluss betreiben ("Anschließen eines
+                                                       NO/NC-Kontakts")
+
+
+
+Schaltvorgänge
+
+Zusätzlich zur Messung können die PDUs mit schaltbaren Ausgängen konfiguriert werden, die es dem Benutzer
+ermöglichen, die Ausgänge aus der Ferne ein- und auszuschalten. Die verwendeten Relais sind bi-stabil, sodass
+die Stromversorgung keinen Einfluss auf den Zustand des Relais hat.
+
+           Schnittstellen
+In der PDU sind mehrere Schnittstellen integriert:
+
+    ●      (integrierte) Weboberfläche
+
+    ●      Modbus/TCP
+
+    ●      SNMP                            (Simple Network Management Protocol)
+
+    ●      (SP) API                        (Schäfer IT-Systems Products Application Programming Interface)
+
+
+
+Im Admin-Teil dieses Handbuchs finden Sie Informationen zu den "Schnittstellen", die die Technik zur
+Kommunikation über Ihr LAN (Local Area Network) mit dem Datenbus von Schäfer IT-Systems beschreiben.
+
+           Teil I - Installation der Hardware
+
+Verwenden Sie die Informationen in diesem Kapitel, um die intelligente PDU von Schäfer IT-Systems und alle
+optionalen Zubehörteile zu prüfen, zu installieren und anzuschließen.
+
+              Die PDU muss an einem Ort mit beschränktem Zugang installiert werden
+
+              Die Ausgangsleiste muss in der Nähe des Geräts installiert werden.
+
+              Die Ausgangsleiste muss leicht zugänglich sein
+
+              Installation nur durch Fachpersonal
+
+              Nach der Installation: Die Standard-Passwörter / RC4-Schlüssel MÜSSEN geändert werden (siehe:
+              Teil III - Administratorhandbuch)
+
+
+
+           Sicherheitshinweise
+Dieses Handbuch enthält wichtige Sicherheitshinweise, die bei der Installation und dem Betrieb der PDU beachtet
+werden müssen. Bitte lesen Sie dieses Handbuch sorgfältig durch, da es zu schweren oder tödlichen Verletzungen
+und Schäden am Gerät kommen kann, wenn die Sicherheitshinweise, Warnhinweise und Anweisungen nicht
+beachtet werden. Bitte speichern Sie dieses Dokument zur späteren Verwendung.
+
+
+
+8 von 70                                        SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                                                  +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+                                                                           Stand: 12.06.2024 (technische Änderungen vorbehalten)
+

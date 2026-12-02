@@ -1,0 +1,39 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems iFlex PDU
+
+
+        Anschluss eines Datenbusses an das LAN unter Verwendung einer PDU
+
+
+
+
+Die obige Abbildung zeigt einen kleinen Datenbusring mit nur vier Geräten, die an ein LAN angeschlossen sind:
+eine klassische PDU und eine PDU mit Ethernet-Anschluss. Das mit dem LAN verbundene Gerät muss über einen
+Ethernet-Anschluss verfügen und sich im "Bridged"-Modus befinden. Alle anderen Geräte müssen sich im Modus
+"Hybrid" befinden. Das überbrückte Gerät wird zu einem Gateway für alle Geräte am Datenbus.
+
+
+
+Es ist möglich, zahlreiche Geräte von Schäfer IT-Systems an das Gerät anzuschließen, das sich im Bridge-Modus
+befindet: PDUs und DPM3s (= Dreikanal-Energiezähler) sowie klassische PDUs und DPM27 (= 27-Kanal-
+Energiezähler). Die Reihenfolge der Geräte hat keinen Einfluss auf die Leistung des Datenbus-Rings. Je mehr
+Geräte Sie in den Datenbus-Ring einbinden, desto langsamer wird die Datenübertragung. Das Bild zeigt, dass
+verschiedene Geräte von Schäfer IT-Systems in einem Ring verbunden werden können, wodurch das System
+leicht an die Bedürfnisse des Kunden angepasst werden kann. Es wird empfohlen, den Datenbusring zu schließen.
+Verbinden Sie das letzte Gerät im Datenbus mit dem Gerät im Bridge-Modus. In einem geschlossenen
+Datenbusring sind alle angeschlossenen Geräte über die Datenbusanschlüsse IN und OUT (im und gegen den
+Uhrzeigersinn) erreichbar.
+
+
+
+Vorteile(1) Wenn nur Geräte mit Ethernet-Anschluss verwendet werden: nur das Gerät im Bridge-Modus verwendet
+eine IP-Adresse. (2) Es ist möglich, jedes an das lokale Netzwerk angeschlossene Gerät auszuwählen, solange es
+sich im Bridge-Modus befindet. (3) Das System ist leicht skalierbar.
+
+
+
+
+67 von 70                              SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                                         +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+                                                                  Stand: 12.06.2024 (technische Änderungen vorbehalten)
+

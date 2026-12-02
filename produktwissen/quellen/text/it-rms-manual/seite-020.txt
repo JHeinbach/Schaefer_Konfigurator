@@ -1,0 +1,65 @@
+Benutzerhandbuch
+
+3)
+                                                  Schließen Sie das Antennenkabel an die Modemplatine an.
+                                                  Schließen Sie das U-Fl-Antennenkabel vorsichtig an den U-
+                                                  FL-Eingang an und drücken Sie es vorsichtig auf den Kontakt.
+
+                                                  Schrauben Sie Mutter und Unterlegscheibe vom
+                                                  Antennenkabel ab.
+
+
+
+
+                                                  Die Hauptplatine sollte bereits mit zwei Metallabstandshaltern
+                                                  bestückt sein. Sollte dies nicht der Fall sein, fordern Sie diese
+                                                  bitte beim Hersteller an.
+
+                                                  Platzieren Sie das GSM-Modem über den
+4                                                 Metallabstandshaltern und Stiftleisten auf der Hauptplatine.
+                                                  Drücken Sie die GSM-Karte vorsichtig nach unten, so dass:
+
+                                                  Stiftleiste auf der Hauptplatine (3polig) in die Buchsenleiste
+                                                  auf der GSM-Platine gesteckt ist(3polig).
+                                                  Stiftleiste auf der Hauptplatine (7-polig) in die Buchsenleiste
+                                                  auf der GSM-Platine gesteckt ist(7-polig).
+                                                  Zwei Löcher auf der GSM-Platine sich direkt über den
+                                                  Metallabstandshaltern befinden und die GSM-Platine die
+                                                  Metallabstandshalter berührt.
+
+                                                  Schrauben Sie zwei mit dem Modem mitgelieferte M3-
+                                                  Schrauben durch die Löcher in die Metallabstandshalter, wie
+                                                  auf dem Bild gezeigt.
+
+                                                  Antennendraht in die Sechskantmontagebohrung vorne oder
+                                                  hinten am Gerät einführen (z.B. RMS 442 hat nur ein
+                                                  Frontloch SMA).
+
+
+
+
+5)
+                                                  Der Antennendraht sollte nun nach vorne oder hinten
+                                                  herausstehen (z.B. RMS 442 hat ein vorderes Loch), wie auf
+                                                  dem Bild gezeigt.
+
+                                                  Setzen Sie die Unterlegscheibe auf das Ende des
+                                                  Antennendrahtgewindes.
+
+                                                  Schrauben Sie die Mutter mit den Händen bis zum Anschlag
+                                                  auf das Antennendrahtgewinde.
+
+                                                  Ziehen Sie nun die Mutter mit einem Schraubenschlüssel fest.
+
+                                                    Ziehen Sie die Mutter am Gewinde nicht zu fest an!
+
+                                                  Schrauben Sie die Antenne an das Ende des
+                                                  Antennendrahtgewindes.
+
+
+
+
+     Seite 20 von 86   SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                       Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                       Stand: 16.08.2019 (technische Änderungen vorbehalten)
+

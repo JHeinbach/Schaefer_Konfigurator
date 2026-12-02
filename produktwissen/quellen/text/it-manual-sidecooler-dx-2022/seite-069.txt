@@ -1,0 +1,41 @@
+Bedienungsanleitung
+iQdata Sidecooler DX
+ Ein und Ausgänge einrichten
+
+
+ Der Sidecooler stellt optional zwei digitale Eingänge und zwei potentialfreie Kontakte bereit. Wenn diese
+ im Lieferumfang enthalten sind, können Sie die Einstellungsebene im Menü der Maschinenkonfiguration
+
+ über den Button      aufrufen.
+
+
+ Konfiguration Digitaler Eingang
+
+
+
+
+ Eingänge max. 24VDC +-10% / 10mA
+ Ausgänge max. 24VDC +-10% / 250mA
+
+ Bei Beschaltung der Ausgänge mit Induktivität bitte externe Schutzbeschaltung herstellen
+
+
+
+
+ Um einen Digitalen Eingang zu programmieren, wird wie folg vorgegangen:
+ Verkabelung des Eingangs in Steuerungseinschub (siehe Kapitel Kommunikationsschnittstellen)
+ Auswahl des Eingangstype im Menü (siehe Liste untenstehend)
+ Auswahl, ob Eingang low oder high Reaktion hat
+ Eintragen der Textanzeige*
+ Einstellen der Merker Nummer (siehe Kapitel Verknüpfen von Ein- zu Ausgang)
+ Auswahl der Eingangsnummer (Nr1=EWB1:X28:DE07, Nr2=EWB1:X29:DE10)
+ *Der Text im Feld Textanzeige wird verwendet für die Meldung die in der Alarmliste sowie über SNMP
+ Trap versendet wird.
+
+
+
+
+    69 von 100                                                       SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                                                      Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-
+                                                                        Stand: 12.07.2022 (technische Änderungen vorbehalten)
+

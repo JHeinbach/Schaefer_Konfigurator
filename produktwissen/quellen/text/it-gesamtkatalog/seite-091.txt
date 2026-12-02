@@ -1,0 +1,63 @@
+1.2 iQdata Cooling
+
+
+BackCooler von SCHÄFER –
+Das platzsparende Kühlungssystem
+BackCooler
+Der BackCooler wird direkt an der Rückseite des IS-1 Schrankes
+montiert und vermeidet damit einen Eintritt von warmer Server-
+abluft in den Aufstellungsraum. Die Wärmeenergie der IT-Kom-                                                                 Luftauslass
+                                                                                                                             Wärmeüberträger
+ponenten wird ohne zusätzliche Ventilatoren vom BackCooler
+                                                                                  Gehäuse                                    Spritzschutz/
+aufgenommen und kann durch das darin enthaltene Kaltwasser zur                                                               Gleichrichter/Filter
+Rückkühlanlage gefördert werden. Durch den Wegfall der Venti-
+                                                                              Warmbereich                                    Rückseite
+latoren und einen besonders niedrigen luftseitigen hydraulischen                                                             IT-Komponente
+                                                                              Verschiebbare
+Druckverlust arbeitet der BackCooler besonders energieeffizient.               Lufttrennung
+                                                                          zwischen Kalt- und
+                                                                               Warmbereich
+Der BackCooler ersetzt die Rücktür des Serverschrankes und kann                                                              IT-Komponente
+                                                                                Kaltbereich
+bis 180 Grad geöffnet werden. Ein Verdrehen der Anschlussleitungen
+wird durch spezielle wasserführende Scharniere vermieden.                                             Frontseite
+Der wasserseitige Durchflusswiderstand vom Kaltwasser ist äußerst                                  IT Komponente
+
+gering.
+
+
+Ein Gleichrichter gewährleistet eine gleichmäßige Durchströmung
+                                                                                                              Lufteinlässe
+des Wärmeübertragers. Zusätzlich verfügt der Gleichrichter über
+eine Luftfilterfunktion nach DIN EN 779 der Filterklasse G3.
+
+
+Die Lufttrennung zwischen dem warmen und kalten IS-1 Schrank-           Der Kaltwasseranschluss erfolgt über eine spezielle Rohrbaugruppe,
+bereich erfolgt im hinteren Bereich der IT-Komponenten. Damit           in die wasserführende Drehgelenke integriert sind.
+befinden sich die IT-Komponenten im kalten Rackbereich und es           n Keine Kreuzung zwischen Kaltwasservor- und Kaltwasserrücklauf
+gelangt keine Wärmeenergie durch Transmission in die Server oder        n Sehr geringe Bautiefe (90 mm)
+Blades zurück. Switches können ohne einen zusätzlichen Aufwand          n Die verschiebbaren Lufttrennschotts lassen sich an die jeweiligen
+(AirTube) im Schrank installiert werden. Durch den nur sehr kleinen        IT-Komponenten anpassen
+Raumbereich, in dem sich warme Luft befindet, wird eine Abstrah-        n Die Abdichtung erfolgt über spezielle Bürstenleisten
+lung von Wärmeenergie in den Aufstellungsraum vermieden.
+
+
+Beim BackCooler befindet sich die Lufttrennung, zwischen warmem
+und kaltem Schrankbereich, hinten. Dies bietet den Vorteil, dass der
+größte Teil der IT-Komponenten (z. B. Server) sich im kalten Schrank-
+bereich befinden. Die Lufttrennung ist verschiebbar und wird immer
+auf den kürzesten Server eingestellt.
+
+
+
+
+  Ihre Vorteile
+  n Keine zusätzliche Wärmelast im Raum
+  n Kaltraumkonzept, d. h. die Raumtemperatur bleibt gekühlt
+  n Hot Spots von einzelnen Schränken können zielgerichtet gekühlt werden
+  n Keine warmen Bereiche im Serverraum
+  n Geringer Platzbedarf
+
+                                                                                                                                                    91
+

@@ -1,0 +1,36 @@
+  Benutzerhandbuch
+
+
+
+
+Geben Sie einen Namen für den erstellten Trigger ein. Wählen Sie bei Bedarf die Invertierung aus.
+
+Klicken Sie auf "OK", um einen Trigger zu erstellen.
+
+
+
+
+Beim Bearbeiten eines Triggers stehen neben den Standard-Steuerungsfunktionen auch virtuelle Elemente und
+Funktionen zur Verfügung:
+
+"Ein" - Übergang in einen aktiven Zustand (Alarm - für Normal und Norm - für Inversmodus)
+
+"Aus" - Übergang in einen inaktiven Zustand (Norm - für Normal und Alarm - für Inversmodus)
+
+
+11.11.            Erstellen von Get SNMP-Elementen
+Der virtuelle Sensor "SNMPGet" wird verwendet, um Daten von externen Geräten über SNMP PDU GET (v2c) zu
+lesen.
+
+
+
+Um einen "SNMPGet" zu erstellen, drücken Sie die Hinzufügen-Taste                im Menü "Systembaum". Wählen Sie
+dann "SNMPGet". Ein Modulares Fenster erscheint:
+
+
+
+
+      Seite 81 von 86     SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                          Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                          Stand: 16.08.2019 (technische Änderungen vorbehalten)
+

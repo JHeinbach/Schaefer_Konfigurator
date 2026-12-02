@@ -1,0 +1,25 @@
+ Benutzerhandbuch
+
+11.2.1.           Bestimmung der IP-Adresse
+
+
+
+
+Um die IP-Adresse des Geräts zu bestimmen, stecken Sie den USB-Datenspeicher wie im obigen Bild gezeigt in
+das Gerät ein. Das Gerät erstellt automatisch eine "system_report.info" Datei mit den aktuellen Einstellungen
+(einschließlich IP-Adresse) im Stammverzeichnis des USB-Datenspeichers.
+
+Öffnen Sie die Datei "system_report.info" mit einem Texteditor. Diese sieht folgendermaßen aus:
+
+
+
+
+11.3. Systemzeit
+
+
+
+
+      Seite 61 von 86     SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                          Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                          Stand: 16.08.2019 (technische Änderungen vorbehalten)
+

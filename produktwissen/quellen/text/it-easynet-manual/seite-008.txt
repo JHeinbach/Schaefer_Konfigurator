@@ -1,0 +1,31 @@
+Bedienungsanleitung
+EasyNet Rack PDU Basic
+        Verhalten im Notfall
+   •    Sofern gefahrlos möglich, das Produkt spannungsfrei setzen.
+   •    Das Produkt nicht mit Wasser löschen. Zur Brandbekämpfung für das Löschen elektrischer
+        Anlagen geeignete Löschmittel verwenden.
+   •    Bei Fehlfunktion und ungewöhnlichem Betriebsverhalten SCHÄFER IT-Systems kontaktieren.
+   •    Nach einem Brandfall den Hersteller kontaktieren. Das Produkt nach einem Brand nicht ohne
+        Freigabe durch SCHÄFER IT-Systems verwenden.
+
+        Sicherheits- und Schutzeinrichtungen
+Je nach Produkttyp sind standardmäßig Sicherheits- und Schutzeinrichtungen verbaut, welche die
+Gefährdungen beim Betrieb mit den eingesetzten Netzwerkkomponenten und dem Umgang mit dem
+Produkt verringern. Zu den typabhängigen Sicherheits- und Schutzeinrichtungen zählen:
+
+   •    Überspannungsschutz
+   •    Entstörfilter
+   •    Fehlerstromschutzschalter
+   •    Leitungsschutzschalter
+   •    Schmelzsicherung
+
+Weitere Informationen zu den typabhängigen Sicherheits- und Schutzeinrichtungen siehe Datenblätter
+gemäß Typenbezeichnung auf Typenschild.
+
+
+
+
+ Seite 8 von   SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+     13             Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                    Stand: 28.06.2024 (technische Änderungen vorbehalten)
+

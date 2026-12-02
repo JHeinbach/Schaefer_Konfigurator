@@ -1,0 +1,53 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems iFlex PDU
+
+
+
+        Wie wird ein Datenbus angeschlossen?
+
+Es gibt drei schwarze Kommunikationsanschlüsse. Einer ist als
+Sensorport, die beiden anderen als Datenbusports (in und out)
+gekennzeichnet. Der linke Datenbusanschluss ist der "eingehende"
+Datenbusanschluss. Der rechte Datenbusanschluss ist "ausgehend".
+Dies ist ein MUSS für Geräte im Bridge-Modus. Für Geräte im Hybrid-
+Modus ist es ein NICE TO HAVE. Der serielle Datenbus in der PDU
+von Schäfer IT-Systems verwendet CAT5-Patchkabel.
+
+
+    Die Daten werden über beide Ports gesendet und empfangen. Um
+den Datenbusring zu schließen, wird jedoch empfohlen, den
+Anschlussplan zu befolgen, um eine maximale Leistung zu
+gewährleisten.
+
+
+
+
+        Wie schließt man Sensoren an eine PDU an?
+
+Die PDU verfügt über einen RJ12-Sensoranschluss, an den eines der
+folgenden Geräte angeschlossen werden kann:
+
+    ●   Ein digitaler Temperatursensor
+    ●   Ein kombinierter Sensor für Temperatur/Luftfeuchtigkeit
+    ●   Ein oder mehrere potenzialfreie Schalterkontakte
+
+Plug and Play: Die Sensoren werden automatisch erkannt, die
+Anzeige und das Menü werden entsprechend aktualisiert.
+Verwenden Sie nur Sensoren von Schäfer IT-Systems.
+
+
+
+        Wie schließe ich einen NO/NC-Kontakt an einer PDU mit Ethernet an?
+
+PDUs der 2. Generation können beispielsweise einen potenzialfreien NO/NC-Schaltkontakt am Sensoranschluss
+bedienen. Für den Sensoranschluss wird der RJ12 6P6C-Standard (= 6 Positionen, 6 Leiter) verwendet. Für den
+Anschluss eines NO/NC-Kontakts am Sensoranschluss der PDU müssen Pin 1 und Pin 6 verwendet werden, wie
+in der folgenden Abbildung dargestellt.
+
+
+
+
+13 von 70                               SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                                          +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+                                                                   Stand: 12.06.2024 (technische Änderungen vorbehalten)
+

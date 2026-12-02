@@ -1,0 +1,56 @@
+1.3 iQdata Power
+
+
+Sicherheit und Wirtschaftlichkeit
+unter Kontrolle
+
+Verbrauchs- und Umgebungsdaten immer im Blick                Permanente und allstromsensitive Differenzstrom-
+Echtzeitdaten über z. B. Spannung, Strom- oder Leistungs-    messung nach Typ B (RCM)* mit Power Distribution
+aufnahme in einem Schrank oder Rechenzentrum sind            Units
+entscheidende Größen, um permanent Informationen über        Das Thema Hochverfügbarkeit spielt auch im Fehlerfall eine
+den aktuellen Zustand sowie die Auslastung der Kapazitäten   sehr große Rolle. Eine Unterbrechung der Spannungsver-
+zu erhalten.                                                 sorgung ist in der heutigen IT-Landschaft unvorstellbar und
+Jede Smart PDU verfügt über je zwei Sensorports,             führt sehr schnell zu hohen Ausfallkosten und im schlimms-
+                                                             ten Fall zu Personenschäden. Durch den Einsatz der Diffe-
+n die jeweils einen Temperatur- oder Temperatur-/		          renzstromüberwachung können frühzeitig Veränderungen
+   Feuchte-Kombisensor aufnehmen können                      des Isolationsniveaus einer Stromversorgung erkannt werden,
+n die neben Verbrauchsdaten auch Umgebungs-                  bevor ein Personen gefährdender bzw. brandgefährlicher
+   parameter erfassen                                        Fehlerstrom das Auslösen von Schutzorganen zur Folge hat.
+n die aufgenommene Messwerte via Netzwerk an ein 		
+   zentrales Monitoringsystem weiterleiten                   n Permanente Überwachung der Stromkreise
+n die bei Bedarf auch bequem vom PC ausgelesen 		            n Schnellere Durchführung der gesetzlich
+   werden oder vor Ort am Display angezeigt werden               vorgeschriebenen Wiederholungsprüfungen
+   können                                                    n Dadurch Kostenreduzierung
+
+
+Fehler erkennen                                              Mehr Flexibilität und Effizienz durch Kaskadierung
+Um Ausfälle und Personenschäden zu vermeiden, müssen         Durch eine intelligente Vernetzung erhöht man nicht
+mögliche Fehler erkannt werden, bevor diese einen kriti-     nur die Effizienz, sondern auch die Sicherheit und senkt
+schen Wert erreichen. Durch eine Verschlechterung der Iso-   zugleich die Kosten.
+lationswerte spannungsführender Teile kann es zu hohen
+Kriech- und/oder Ableitströmen kommen, die für Menschen      n Einfacher Anschluss von bis zu 11 Smart PDUs der 		
+gefährlich sind oder Brände auslösen können.                     Slave Variante an eine Master PDU
+                                                             n Daten aller angeschlossenen Slave PDUs werden über
+                                                                 nur eine IP-Adresse der Master PDU abgerufen
+                                                             n Maximale Transparenz aller Daten wie Last,
+                                                                 Schaltzustände und weiterer Informationen
+                                                             n Spezielle Konfigurationen auf verteilten
+                                                                 Netzwerkswitchen nicht mehr notwendig
+                                                             n Kosten sparen durch intelligente Stromverteilung
+                                                                 und Kaskadierung
+
+
+                                                             * Internationale Bezeichnung für Residual Current Monitoring
+
+
+
+
+  Ihre Vorteile
+  n Hochverfügbarkeit
+  n Frühzeitige Fehlererkennung
+  n Vermeidung von Gefahr und Bränden
+  n Kostenoptimierung durch weniger Prüfungen
+  n Integrierbarkeit in übergeordneten Monitoringsystemen
+
+                                                                                                                            109
+

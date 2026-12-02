@@ -1,0 +1,31 @@
+Bedienungsanleitung
+iQdata Sidecooler DX
+ In diesem Bereich kann das aktuelle Datum und die Uhrzeit eingestellt werden.
+
+ Wahlweise über manuelle Eingabe oder unter Verwendung eines NTP Servers.
+
+
+
+
+ Datum / Uhrzeit manuell setzen
+ Um das Datum und die Uhrzeit manuell zu setzen, muss der Button „Datum/Uhrzeit setzen“ aufgerufen
+ werden. Nun kann die Uhrzeit und das Datum gesetzt werden.
+
+
+
+
+ Datum / Zeit mit SNTP Server
+ Um das Datum und die Uhrzeit mit einem SNTP Server zu setzen, muss der Button „SNTP Uhrzeit
+ setzen“ aufgerufen werden. Nun kann der SNTP Server eingetragen werden und die aktuelle Zeit geholt
+ werden.
+ Ein erreichbarer SNTP Server muss aus dem Sidecooler Netz erreichbar sein.
+
+ Sobald der Zeitserver erfolgreich gefunden worden ist, wechselt die Farbe von Rot auf Grün.
+
+
+
+
+    63 von 100                                                      SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                                                     Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-
+                                                                       Stand: 12.07.2022 (technische Änderungen vorbehalten)
+

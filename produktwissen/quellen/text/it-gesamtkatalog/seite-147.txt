@@ -1,0 +1,44 @@
+1.5 iQdata Security
+
+
+SCHÄFER IT-Sicherheitskonzept –
+Vier intelligente Türschließsysteme
+
+1. iQdata e-lock Wireless                                      3. iQdata e-lock Stand-Alone
+Wireless ist der bisher einzige elektromechanische Schwenk-    Der Stand-Alone setzt sich zusammen aus einem batterie-
+griff mit funknetzbasierter Kommunikation. Aufgrund            betriebenen elektromechanischen Schwenkgriff mit
+seiner kabellosen und damit kostensparenden Montage ist        integriertem Kartenleser für 125 kHz oder 13,56 MHz Trans-
+er bestens zum Nachrüsten in Rechenzentren geeignet.           ponderkarten.
+Hocheffizientes Energiemanagement garantiert eine lange         n Einfacher, elektromechanischer Verschluss von
+Batterielebensdauer.                                               Racktüren über Keycard
+n Zentrale und lückenlose Protokollierung von Ereignissen       n Lückenlose Überwachung von bis zu 500 Ereignissen
+n Fernöffnung                                                      an Einzelschränken
+n Einfache Installation                                         n Einfachste Installation ohne Verkabelung
+n Keine Verdrahtung                                             n Gratis Software zum Download
+n Keine Störung des laufenden Betriebs
+n Ideal zur Nachrüstung geeignet                               4. iQdata e-lock 1150 Basic
+                                                               Der Basic Griff ist ein einfacher Griff zum Verschließen sowie
+2. iQdata e-lock Wired                                         elektrischem Öffnen von Racktüren. Die Freigabe erfolgt
+Wired ist die kabelgebundene Version des elektromechani-       durch Anlegen eines Spannungssignals.
+schen Schwenkgriff Programms.                                   n Integrierte LED zur Signalisierung eines freigeschalteten
+n Fernöffnung                                                      Griffes
+n Zentrale und lückenlose Protokollierung von Ereignissen       n Potentialfreier Reed-Kontakt zur Fernüberwachung
+n Zutritt erfolgt sicher und komfortabel über RFID-Karten          des Griffstatus
+                                                                n Notöffnung mit Schlüssel bei Stromausfall möglich
+
+
+
+
+   Leistungsmatrix
+
+
+
+                          Performance
+
+
+
+
+                                         Basic                Stand alone                   Wired                   Wireless
+
+                                                                                                                                147
+

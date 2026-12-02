@@ -1,0 +1,43 @@
+                                                                                        Installation Scenario
+
+
+                                          Controller Module
+                                     Power Distribution Unit – xFlex PDU
+xFlex Rack PDU
+  Insight Lite
+
+                                             Controller Module
+                                             (Connected to IP)
+
+
+
+
+                                        No                       Yes                                        Insight Lite
+                                                   DHCP                                                  Embedded Software
+                                                   used?
+
+       Default fallback IP
+
+   Pdu5-<serialnumber>.local
+       Example serial number:
+                                                                 No                                         Yes
+     SN00810985 last 6 digits only                                                   IP-address
+                                                                                       known?
+
+
+
+
+     Set IP address in WEB                      Use NFC scan via                           Set IP address in WEB
+     UI => Settings => ETH0                     PDU display-app                            UI => Settings => ETH0
+
+
+
+
+                                               Connection Set
+
+
+
+
+                                                                   xFlex PDU Video     PDU Display App    PDU Display App   Manuals & Software
+                                                                                           Apple             Android
+

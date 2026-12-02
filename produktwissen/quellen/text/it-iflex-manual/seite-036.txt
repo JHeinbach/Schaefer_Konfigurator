@@ -1,0 +1,48 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems iFlex PDU
+
+
+                Geräte, die bis einschließlich Januar 2018 hergestellt wurden: Der angezeigte Status des
+                Ausgangs entspricht dem erwarteten, vom Benutzer konfigurierten Status.
+
+ Freischalten   Nach dem Anklicken des "Unlock"-Zeichens (Entsperren) ist eine Bestätigung erforderlich,
+                um den Status des Ausgangs zu ändern. Um einen Ausgang zu schalten, sind zwei
+                Benutzeraktionen erforderlich, sodass ein Ausgang nicht versehentlich geschaltet werden
+                kann.
+
+                Es gibt zwei Möglichkeiten:
+
+
+
+
+                    ●   Ausschalten
+                    ●   Stromversorgungszyklus (Siehe "power cycle time" (Dauer des
+                        Stromversorgungszyklus) in dieser Tabelle)
+
+
+                Nachdem Sie eine Auswahl getroffen haben, ändert sich der Status des Ausgangs (siehe
+                "Status" in dieser Tabelle)
+
+                Während der Bearbeitung des gegebenen Befehls zeigt ein Statusbalken den Verlauf der
+                Aktion an.
+
+
+
+
+ Schnelles
+ Umschalten
+
+
+
+
+                Die Schnellumschaltfunktion vereinfacht den Umschaltvorgang, indem sie das
+                Bestätigungsfeld "are you sure" (Sind Sie sicher?) umgeht. Dies ist eine bequeme und
+                schnellere Art, mehrere Ausgänge zu schalten.
+
+
+
+
+36 von 70                           SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                                      +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+                                                               Stand: 12.06.2024 (technische Änderungen vorbehalten)
+

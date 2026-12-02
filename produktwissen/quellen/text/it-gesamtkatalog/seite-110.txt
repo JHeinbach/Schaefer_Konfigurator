@@ -1,0 +1,60 @@
+      Das intelligente Rechenzentrum
+
+
+
+
+            Sprechende Produktbezeichnung
+            Finden Sie schneller die richtige PDU
+            Um im gesamten Portfolio stets einen schnellen Überblick            Gut, was eine schnelle Identifizierung verlangt. In kritischen
+            zu erhalten, verfügen alle iQdata Power Distribution Units          Fällen ist ein schnelles Handeln angesagt. Um auch in solch
+            der Reihe Basic und Smart über eine „sprechende“ Produkt-           einem Fall schnell die richtige Power Distribution Unit
+            bezeichnung gemäß der Redewendung „nomen est omen“.                 zu ermitteln, besitzt jede PDU-Variante eine sprechende
+            Zeit ist heute neben der Hochverfügbarkeit ein kostbares            Bezeichnung.
+
+
+
+
+            Nomenklatur (Beispiel)
+
+
+               Basic                                                               Smart
+               Produktbezeichnung                                                  Produktbezeichnung
+
+               NI1-16SKS/0-0-9/ÜSSEF                                               MI1-16/24-3 (M)
+                                                                                                MI = Monitoring Inlet
+                                                                                                MIL = Monitoring Inlet Light
+                   Art       NI = Non Intelligent                                   Art         MII = Monitoring Inlet Inline
+                                                                                                MIS = Monitoring Inlet Switched
+                                                                                                MIO = Monitoring Inlet Outlet
+                                                                                                MIOS = Monitoring Inlet Outlet Switched
+
+
+                                                            1 – 16 = 1 x 16 A   CEE 3pol blau
+                   Inlet                                    3 – 16 = 3 x 16 A   CEE 5pol rot
+                                                            1 – 32 = 1 x 32 A   CEE 3pol blau
+                                                            3 – 32 = 3 x 32 A   CEE 5pol rot
+
+                   Inlet
+                             SKS = Schutzkontaktstecker
+
+
+                   Inlet
+                             CH = Schweiz
+
+
+                  Outlet                                                           Outlet
+                             0-0-9 = n* C13 – n* C19 – n* SKS                                   0-36 = n* C13 – n* C19
+
+
+                             ÜSSEF = Überspannungsschutz und
+                 Weitere                                                          Weitere       (M) = Master
+                             Entstörfilter
+                Merkmale                                                         Merkmale       (S)   = Slave
+                                                                                                (RMC) = Differenzstromüberwachung
+                             S = Schalter
+
+
+
+
+110
+

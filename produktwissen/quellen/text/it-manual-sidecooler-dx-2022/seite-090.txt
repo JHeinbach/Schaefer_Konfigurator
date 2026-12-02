@@ -1,0 +1,15 @@
+Bedienungsanleitung
+iQdata Sidecooler DX
+ Anhang
+ Menüstruktur Benutzerebenen
+ Userebene 0 (keine Anmeldung)
+
+ In dieser Ebene kann der User lediglich die Übersicht aufrufen. Ohne Anmeldung ist es nicht gestattet Änderungen am System vorzunehmen.
+
+
+
+
+    90 von 100                                                    SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                                                   Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                                                     Stand: 12.07.2022 (technische Änderungen vorbehalten)
+

@@ -1,0 +1,61 @@
+Bedienungsanleitung
+iQdata Sidecooler DX
+                                                                              Mögliche Lösungen
+                                                                              -   Prüfen, ob alle Sicherungen O.K. F4 & FS1
+                                                                              -   Ventil manuell bewegen
+                                                                              -   Max. Ventilabweichung korrigieren unter Grenzwerte
+                                                                              Mögliche Ursache
+                                                                              -   Türkontaktschalter defekt
+                                                                              -   Türe offen
+ Tür offen (Server 1 links)    Door open (Server 1 left)
+                                                                              Mögliche Lösung
+                                                                              -   Neuen Türkontakt verbauen
+                                                                              -   Türe schließen
+                                                                              Mögliche Ursache
+                                                                              -   Türkontaktschalter defekt
+                                                                              -   Türe offen
+ Tür offen (Server 2 links)    Door open (Server 2 left)
+                                                                              Mögliche Lösung
+                                                                              -   Neuen Türkontakt verbauen
+                                                                              -   Türe schließen
+                                                                              Mögliche Ursache
+                                                                              -   Türkontaktschalter defekt
+                                                                              -   Türe offen
+ Tür offen (Server 1 rechts)   Door open (Server 1 right)
+                                                                              Mögliche Lösung
+                                                                              -   Neuen Türkontakt verbauen
+                                                                              -   Türe schließen
+                                                                              Mögliche Ursache
+                                                                              -   Türkontaktschalter defekt
+                                                                              -   Türe offen
+ Tür offen (Server 2 rechts)   Door open (Server 2 right)
+                                                                              Mögliche Lösung
+                                                                              -   Neuen Türkontakt verbauen
+                                                                              -   Türe schließen
+                                                                              Mögliche Ursache
+                                                                              -   Temperatur im Schrank zu hoch
+                                                                              -   Fühler direkt vor Hitzequelle
+                                                                              -   Grenzwert zu niedrig eingestellt
+ Übertemp. (Server 1 links)    Overtemp. (Server 1 left)
+                                                                              Mögliche Lösungen
+                                                                              -   Ursache der Hitzeentwicklung beheben
+                                                                              -   Temperaturfühlerposition verändern
+                                                                              -   Grenzwerte erhöhen
+                                                                              Mögliche Ursache
+                                                                              -   Temperatur im Schrank zu hoch
+                                                                              -   Fühler direkt vor Hitzequelle
+                                                                              -   Grenzwert zu niedrig eingestellt
+ Übertemp. (Server 2 links)    Overtemp. (Server 2 left)
+                                                                              Mögliche Lösungen
+                                                                              -   Ursache der Hitzeentwicklung beheben
+                                                                              -   Temperaturfühlerposition verändern
+                                                                              -   Grenzwerte erhöhen
+                                                                              Mögliche Ursache
+                                                                              -   Temperatur im Schrank zu hoch
+ Übertemp. (Server 1 rechts)   Overtemp. (Server 1 right)                     -   Fühler direkt vor Hitzequelle
+                                                                              -   Grenzwert zu niedrig eingestellt
+                                                                              Mögliche Lösungen
+   95 von 100                                          SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                                        Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                                          Stand: 12.07.2022 (technische Änderungen vorbehalten)
+

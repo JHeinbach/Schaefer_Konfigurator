@@ -1,0 +1,58 @@
+     Das intelligente Rechenzentrum
+
+
+
+
+BackCooler
+
+ Technische Daten
+ Gehäuse                                                                    Stahlblech beschichtet
+ Maße, H x B x T (mm)                                                       2.000 (2.200) x 800 x 90 (Scharnierbereich 120 mm)
+ Temperaturbereich, luftseitig                                              12 °C bis 30 °C
+ Max. Raumluftfeuchte                                                       8 g/kg tr. Luft (Betrieb oberhalb Taupunkt notwendig)
+ Austrittstemperatur aus WÜ                                                 18 °C bis 25 °C
+ Lufttemperaturdifferenz                                                    5 K bis 20 K
+ Kühlleistung                                                               30 kW (in Abhängigkeit der luftseitigen Temperaturdifferenz)
+ Kühlwasser
+ Kühlwassereintritt                                                         15 °C bis 25 °C
+ Kühlwasseraustritt                                                         21 °C bis 31 °C
+ Maximaler Betriebsdruck                                                    10 bar
+ Anschluss an Gebäudenetz                                                   1"-flachdichtendes Außengewinde
+
+
+
+
+BackCooler
+            Abmessung H x B x T                           Rohranschluss                                    Farbe                    Bestell-Nr.
+                  (mm)                                                                                      RAL
+                2.000 x 800 x 90                            links / oben                                   7035                     506789500
+                2.000 x 800 x 90                           links / unten                                   7035                     506789300
+                2.000 x 800 x 90                           rechts / oben                                   7035                     506789400
+                2.000 x 800 x 90                           rechts unten                                    7035                     506789200
+                2.000 x 800 x 90                            links / oben                                   9005                     506789550
+                2.000 x 800 x 90                           links / unten                                   9005                     506789350
+                2.000 x 800 x 90                           rechts / oben                                   9005                     506789450
+                2.000 x 800 x 90                           rechts / unten                                  9005                     506789250
+                2.200 x 800 x 90                            links / oben                                   7035                     506789900
+                2.200 x 800 x 90                           links / unten                                   7035                     506789700
+                2.200 x 800 x 90                           rechts / oben                                   7035                     506789800
+                2.200 x 800 x 90                           rechts / unten                                  7035                     506789600
+                2.200 x 800 x 90                            links / oben                                   9005                     506789950
+                2.200 x 800 x 90                           links / unten                                   9005                     506789750
+                2.200 x 800 x 90                           rechts / oben                                   9005                     506789850
+                2.200 x 800 x 90                           rechts / unten                                  9005                     506789650
+
+
+
+BackCooler Schottblende
+                                   Die Schottblenden werden an die verschiebbare              Abmessung                Farbe        Bestell-Nr.
+                                   Lufttrennung, zwischen warmen und kalten Server-           (mm)                      RAL
+                                   bereich, montiert. Die Lufttrennung befindet sich          1                        7035         506783950
+                                   im hinteren Serverbereich, womit der größte Teil der       1                        9005         506783960
+                                   Server im kalten Bereich liegt.
+
+
+
+
+92
+

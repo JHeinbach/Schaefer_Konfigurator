@@ -1,0 +1,84 @@
+1.4 iQdata Monitoring
+
+
+Rack und Room Monitoring System
+
+
+iQdata RMS 842+
+                                                                                                          Artikelname                            Bestell-Nr.
+
+                                                                                                          iQdata RMS 842+                         7808020
+
+
+                                                                                                          Eigenschaften
+                                                                                                          n Ein- / Ausgänge
+                                                                                                             n Analogsensoreingänge: 8 x RJ12 Ports
+
+                                                                                                             n Digitaleingänge: 12 x potentialfreie Eingänge
+
+                                                                                                             n Alarmausgänge: 2 x 12 V DC max. 0,25 A
+
+                                                                                                             n Relaisausgänge: 2 x Relaisport NO/NC
+
+                                                                                                             n CAN Ports: 2 x CAN open Port
+
+Monitoring System zur Überwachung von z. B.        Maße: 44,45 x 440,00 x 79,40 mm (H x B x T)            		 (für Can Sensoren oder Erweiterungs-
+Temperaturen, Türöffnung, Rauch, Leckage und       Gewicht: 1,2 kg                                        		einheiten)
+mehr. Kompatibel mit allen iQdata RMS Sensoren.    Material: Gehäuse 1mm Stahlblech                       n Spannungsversorgung
+Das iQdata RMS 842+ ist mit 8 Sensoreingängen      Farbe: RAL 9005                                           n Spannungsversorgung: 90-240 V, IEC C14,
+
+und 4+8 potentialfreien Eingängen sowie 2          Montage: Standgerät oder 19"                           		 Feinsicherung 2 A, Spannungsanschluss über
+Alarmkontakten das größte Monitoring System        Lieferumfang: 1 x 842+, 1 x Patchkabel RJ45 (1 m),     		Kaltgerätestecker
+zur Überwachung von größeren Räumen und            1 x Netzteil 12 V DC 1 A, 1 x Schnellstartanleitung,      n Leistungsaufnahme: 3-10 Watt
+
+Infrastrukturen, IT-Schränken oder Outdoor-        1 x Anschlussstecker 3,5 mm 3-polig,                      n Stromaufnahme: 120 mA
+
+Schränken. Es verfügt darüber hinaus über CAN      1 x Anschlussstecker 3,81 mm 3-polig, 1 x Mini USB        n Externer Erdungsanschluss: ja
+
+Bus und ist dadurch auf bis zu 128 Sensoren        zu USB Kabel, 4 x selbstklebende Gummipuffer           n Umgebungsbedingungen & Schutzgrad
+erweiterbar. Die Alarmierung kann über verschie-                                                             n Maximale Höhe: 0 – 3,000 m
+
+dene Wege wie SNMP, E-Mail, potentialfreies                                                                  n Relative Luftfeuchtigkeit (Betrieb):
+
+Relais oder Sirene ausgegeben werden und ist                                                              		 5 – 80 % RH, nicht kondensierend
+wie die Alarmschwellwerte frei einstellbar.                                                                  n Relative Luftfeuchtigkeit (Lagerung):
+                                                                                                          		 5 – 80 % RH, nicht kondensierend
+
+
+
+iQdata RMS extension unit
+                                                                                                          Artikelname                            Bestell-Nr.
+
+                                                                                                          iQdata RMS extension unit               7808100
+
+                                                                                                          Eigenschaften
+                                                                                                          n Ein- / Ausgänge
+                                                                                                             n Analogsensoreingänge: 8 x RJ12 Ports
+
+                                                                                                             n CAN Ports: 2 x CAN open Port
+                                                                                                          		 (für Can Sensoren oder Erweiterungs-
+                                                                                                          		einheiten)
+                                                                                                          n Spannungsversorgung
+                                                                                                             n Spannungsversorgung: 12 V DC, 1 A
+
+Dieses Modul ermöglicht es, die Anzahl der Ana-    Maße: 40,00 x 110,00 x 68,00 mm (H x B x T)               n Leistungsaufnahme: 3-10 Watt
+
+logen Sensoren pro RMS um 8 Ports zu erhöhen.      Gewicht: 0,5 kg                                           n Stromaufnahme: 120 mA
+
+Das Modul wird an den einen freien CAN Port        Material: Gehäuse 1 mm Stahlblech                         n Externer Erdungsanschluss: ja
+
+des RMS oder eines CAN Sensors angeschlossen       Farbe: RAL 9005                                        n Umgebungsbedingungen & Schutzgrad
+und automatisch vom RMS System erkannt. Die        Montage: Standgerät oder Wandbefestigung                  n Maximale Höhe: 0 – 3,000 m
+
+maximale Entfernung am CAN Bus darf 225 Meter      Lieferumfang: 1x extension unit,                          n Temperatur (Betrieb): 0 – 60 °C
+
+nicht überschreiten. Angeschlossene Sensoren       1x Netzteil 12 V DC 1A, 1x CAN Verbindungskabel,          n Temperatur (Lagerung): -25 – 85 °C
+
+können je nach Sensortyp von 50 – 100 m abge-      4 x selbstklebende Gummipuffer                            n Relative Luftfeuchtigkeit (Betrieb):
+
+setzt werden.                                                                                             		 5 – 80 % RH, nicht kondensierend
+                                                                                                             n Relative Luftfeuchtigkeit (Lagerung):
+                                                                                                          		 5 – 80 % RH, nicht kondensierend
+
+                                                                                                                                                          127
+

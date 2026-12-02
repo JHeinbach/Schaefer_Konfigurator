@@ -1,0 +1,21 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems iFlex PDU
+
+
+Aktualisierungsprozess zu starten, stellen Sie sicher, dass die USB-Unterstützung in der Weboberfläche aktiviert
+ist. Dies kann im Abschnitt <system> -> settings (Einstellungen) auf der Weboberfläche vorgenommen werden.
+Alternativ ist es möglich, die USB-Schnittstelle mit der Modbus- oder SNMP-Schnittstelle zu aktivieren oder zu
+deaktivieren.
+Laden Sie die neueste Firmware von https://docs.schleifenbauer.eu/?dir=Firmware herunter.
+
+Die Firmware wird in einem einzigen ZIP-Archiv bereitgestellt. Entpacken Sie den gesamten Inhalt dieses Archivs
+auf einen leeren, FAT32-formatierten USB-Stick. Entfernen Sie diesen USB-Stick sicher vom PC und stecken Sie
+ihn in eine PDU. Die Aktualisierung beginnt automatisch.
+
+
+
+
+65 von 70                                SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                                           +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+                                                                    Stand: 12.06.2024 (technische Änderungen vorbehalten)
+

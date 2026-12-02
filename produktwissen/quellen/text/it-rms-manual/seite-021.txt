@@ -1,0 +1,55 @@
+ Benutzerhandbuch
+
+6)
+                                                  Setzen Sie die obere Abdeckung vorsichtig so ein, dass alle
+                                                  Seiten der Abdeckung hineinpassen und alle Anschlüsse mit
+                                                  den Paneelausschnitten übereinstimmen.
+
+
+
+
+4.2. Vibration probe
+                                                                      Vibrationssensor zur Erkennung von
+                                                                      Erschütterungen in einem kritischen
+                                                                      Bereich. Mit diesem Sensor können
+                                                                      beispielsweise Netzwerkschränke auf
+                                                                      Vibrationen hin überwacht werden, die für
+                                                                      Festplatten schädlich sein können oder
+                                                                      zur Überwachung auf Manipulation an
+                                                                      einem Netzwerkschrank.
+
+                                                                      Der Sensor wird an einen freien
+                                                                      Sensorport des RMS angeschlossen und
+                                                                      danach automatisch vom RMS System
+                                                                      erkannt.
+
+
+
+
+Artikelnummer
+7808260                                   iQdata RMS vibration probe
+
+
+
+Abmessungen / Gewicht
+Breite (B):                               18 mm
+Tiefe (T):                                60 mm
+Höhe (H):                                 18 mm
+Gewicht:                                  50g
+
+
+
+Anschluss:
+RJ11 Port                                1x zur Verbindung mit dem RMS
+Autoerkennung:                           Ja
+Kaskadierbar:                            Ja, bis zu 10 Stück (werden als ein Sensor im System angezeigt)
+Verlängerbar:                            bis zu 100m
+Leistungsaufnahme:                       60mW
+
+
+
+
+     Seite 21 von 86   SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                       Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                       Stand: 16.08.2019 (technische Änderungen vorbehalten)
+

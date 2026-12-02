@@ -1,0 +1,53 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems iFlex PDU
+
+
+            Wenn die PDU über Gruppen verfügt, können Kunden die Zweitregister zur Berechnung des
+            Stromverbrauchs für ihren Kunden verwenden. Wenn die PDU keine Gruppen hat, können die Kunden
+            die Eingangsregister zur Berechnung des Stromverbrauchs für ihre Kunden verwenden.
+
+            Wenn ein Kunde eine am Ausgang gemessene PDU ohne Gruppen hat, können die Messungen auf
+            Ausgangsebene in den Ausgangsregistern gefunden werden. Wenn ein Kunde auf die Messungen
+            einer nicht am Ausgang gemessenen PDU mit Gruppen zugreifen möchte, verwenden Sie die
+            Gruppenregister, um die Messungen für alle Ausgänge in dieser Gruppe zu erhalten.
+
+
+
+
+        Abschnitt "device list" (Geräteliste) in der Weboberfläche verwenden
+
+Nur wenn die PDU im Bridge-Modus konfiguriert ist, wird auf der Weboberfläche im linken Bereich (bzw. bei
+schmaleren Bildschirmen unter der blauen Kopfzeile) eine Liste aller mit der Brücken-PDU verbundenen Geräte
+angezeigt. Diese Liste ist zunächst leer, wird aber gefüllt, während die Weboberfläche Daten von der Brücken-PDU
+lädt. Der Benutzer muss auf das Konfigurationssymbol auf der rechten Seite der Geräteliste klicken und "scan data
+bus" (Datenbus scannen) wählen. Ein ausgewähltes Gerät wird in der Geräteliste (linker Bereich) mit markiert
+(gelbe Linie). Die Benutzer können zwischen den Geräten wechseln, indem sie auf die entsprechende Zeile in der
+Geräteliste klicken. Informationen und Einstellungen zum aktuell ausgewählten Gerät werden im rechten Bereich
+der Weboberfläche angezeigt. Neben dem Konfigurationssymbol befindet sich das Ringsymbol. Dieses Symbol
+zeigt an, ob Ihr Ring korrekt geschlossen ist oder ob er offen ist. Das folgende Beispiel zeigt einen offenen Ring.
+Das Beispiel unten auf dieser Seite zeigt einen korrekt geschlossenen Ring. Der Ring wird geschlossen, indem
+"Out" des letzten Geräts im Ring mit dem "In" des ersten Geräts verbunden wird. Ein geschlossener Ring garantiert
+die Redundanz aller Daten zwischen dem Master-"Bridge"-Gerät und dem adressierten "Hybrid"-Gerät.
+
+                                                                                           Die Geräteliste
+                                                                                           erscheint nur, wenn sich
+                                                                                           das angeschlossene
+                                                                                           Gerät im "Bridge"-
+                                                                                           Modus befindet.
+
+
+
+
+Hinweis: Wenn Sie mehrere Geräte in einem Ring verwenden, stellen Sie sicher, dass das mit dem lokalen
+Netzwerk verbundene Gerät im Bridge-Modus ist und alle anderen im Hybrid-Modus sind. Wenn eine PDU im
+"Bridge"-Modus konfiguriert ist und in den "Hybrid"-Modus gewechselt wird, muss die intern gespeicherte Liste mit
+den zugehörigen PDUs durch den Befehl "scan data bus" (Datenbus scannen) ohne angeschlossene PDUs
+bereinigt werden.
+
+
+
+
+53 von 70                                SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                                           +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+                                                                    Stand: 12.06.2024 (technische Änderungen vorbehalten)
+

@@ -1,0 +1,23 @@
+Benutzerhandbuch
+
+
+
+
+Achtung! Der Benutzer auf dem Gerät mit GSM-Modem muss über die entsprechenden Lese- und
+Schreibrechte verfügen: GSM-Modem und E-Mail, SNMP, SMS.
+
+
+
+Achtung! Es kann sinnvoll sein, einen Benutzer auf einem Gerät mit GSM-Modem anzulegen, der nur
+Zugriff auf "GSM-Modem" hat und "E-Mail, SNMP, SMS".
+
+Auf diese Weise werden andere Informationen nicht weitergegeben, wenn Benachrichtigungen über
+andere Überwachungssysteme ohne GSM-Modem erstellt werden.
+
+
+
+
+   Seite 73 von 86    SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                      Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                      Stand: 16.08.2019 (technische Änderungen vorbehalten)
+

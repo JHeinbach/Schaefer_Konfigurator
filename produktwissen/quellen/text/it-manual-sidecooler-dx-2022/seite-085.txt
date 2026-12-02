@@ -1,0 +1,34 @@
+Bedienungsanleitung
+iQdata Sidecooler DX
+ BACnet
+ Datenpunkte für BACnet IP. Sofern die Option BACnet mit bestellt worden ist, sind die folgenden Datenpunkte auslesbar, bzw. beschreibbar.
+ Der BACnet Server stellt auf dem Port 502 die folgenden Datenpunkte bereit.
+
+ Die Datenpunkte mit „PAC“ beginnend sind nur für den Sidecooler DX (Kältemittel)
+
+
+
+  Datapoint                                                            Modbus                                                        Direction    BACnet
+
+  1       Software Version                                             Holding Register 10 (UINT32 F:1.0 O:0.0)                      →            Analog Input 10
+  2       Betriebsstatus                                               Holding Register 12 (SINT16)                                  →            Analog Input 12
+  3       Temp. Soll. abg. Kaltluft                                    Holding Register 20 (SINT16 F:10.0 O:0.0)                     →            Analog Input 20
+  4       Temp. max. H2O Zulauf                                        Holding Register 21 (SINT16 F:10.0 O:0.0)                     →            Analog Input 21
+  5       Temp. Grenze Soll. Tuernotoeffnung                           Holding Register 22 (SINT16 F:10.0 O:0.0)                     →            Analog Input 22
+  6       Luftstrom Soll. Einhausungsbetrieb                           Holding Register 23 (SINT16 F:10.0 O:0.0)                     →            Analog Input 23
+  7       Ventil soll Position                                         Holding Register 24 (UINT16 F:10.0 O:0.0)                     →            Analog Input 24
+  8       Soll. Warmluft Temperatur                                    Holding Register 25 (SINT16 F:10.0 O:0.0)                     →            Analog Input 25
+  9       Offset Temp. Kaltluft Bypass Regelung                        Holding Register 26 (SINT16 F:10.0 O:0.0)                     →            Analog Input 26
+  10      Soll Grenztemp. Tuer Notoe. Srv Erw. 1 li                    Holding Register 27 (SINT16 F:10.0 O:0.0)                     →            Analog Input 27
+  11      Soll Grenztemp. Tuer Notoe. Srv Erw. 2 li                    Holding Register 28 (SINT16 F:10.0 O:0.0)                     →            Analog Input 28
+  12      Soll Grenztemp. Tuer Notoe. Srv Erw. 1 re                    Holding Register 29 (SINT16 F:10.0 O:0.0)                     →            Analog Input 29
+  13      Soll Grenztemp. Tuer Notoe. Srv Erw. 2 re                    Holding Register 30 (SINT16 F:10.0 O:0.0)                     →            Analog Input 30
+  14      Temp. Mittelw, Zuluft warm                                   Holding Register 100 (SINT16 F:10.0 O:0.0)                    →            Analog Input 100
+  15      Tempfuehler oben, Zuluft warm                                Holding Register 101 (SINT16 F:10.0 O:0.0)                    →            Analog Input 101
+  16      Tempfuehler Mitte, Zuluft warm                               Holding Register 102 (SINT16 F:10.0 O:0.0)                    →            Analog Input 102
+
+
+      85 von 100                                                     SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                                                      Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                                                        Stand: 12.07.2022 (technische Änderungen vorbehalten)
+

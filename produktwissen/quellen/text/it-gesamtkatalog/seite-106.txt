@@ -1,0 +1,56 @@
+      Das intelligente Rechenzentrum
+
+
+
+
+      Die neue Rechenzentrumnorm EN 50600                                                        Pflicht zur Durchführung von Energieaudits
+      Mit Erscheinen der Norm EN 50600 werden das erste Mal länderübergreifend alle              Deutschland und die EU haben sich ehrgeizige Ziele zur Steigerung der Energie-
+      Aspekte bei dem Bau und der Zertifizierung eines Rechenzentrums geregelt.                  effizienz gesetzt.
+      5 % der jährlich erzeugten Energie werden von Rechenzentren genutzt, wovon bis             Seit dem 5. Dezember 2015 sind alle Unternehmen, die kein kleines und mittleres
+      zu 50 % nicht für die IT-Infrastruktur genutzt wird, sondern beispielsweise für deren      Unternehmen (KMU) im Sinne 2003/361/EG sind, verpflichtet, ein Energieaudit durch-
+      Kühlung etc.                                                                               zuführen.
+                                                                                                 Wird ein solches Audit nicht oder nicht richtig, nicht vollständig oder nicht recht-
+      Es gibt insgesamt sieben Teile in der EN 50600:
+                                                                                                 zeitig durchgeführt, können Bußgelder bis zu einer Höhe von 50.000 € verhängt
+      n DIN EN 50600-1:2013-05
+                                                                                                 werden. Hierbei führt das BAFA (Bundesamt für Wirtschaft und Ausfuhrkontrolle)
+         Allgemeine Aspekte für die Konstruktion und Spezifikation
+                                                                                                 Stichprobenkontrollen durch.
+      n DIN EN 50600-2-1:2014-09
+                                                                                                 Eine Freistellung von der Pflicht zur Durchführung eines Energieaudits kann nur
+         Gebäudekonstruktion
+                                                                                                 geschehen, wenn das Unternehmen ein Energiemanagementsystem nach DIN EN
+      n DIN EN 50600-2-2:2014-09
+                                                                                                 ISO 50001 oder ein Umweltmanagementsystem im Sinne der Verordnung (EG) Nr.
+         Stromversorgung
+                                                                                                 1221/2009 eingerichtet hat. Es ist auch zulässig, ein Mischsystem aus Energieaudits,
+      n DIN EN 50600-2-3:2015-03
+                                                                                                 Energie- und Umweltmanagementsystem zu betreiben.
+         Regelung der Umgebungsbedingungen
+                                                                                                 Um die Pflicht zur Durchführung eines Audits zu erfüllen, müssen mindestens 90 %
+      n DIN EN 50600-2-4:2015-07
+                                                                                                 des gesamten Energieverbrauches erfasst werden, um bei der Durchführung des
+         Infrastruktur der Telekommunikationsverkabelung
+                                                                                                 Energieaudits eine Konzentration auf die wesentlichen Verbraucher zu legen.
+      n DIN EN 50600-2-5:2014-08
+                                                                                                 Ziel eines Audits ist es, Energieflüsse und Potenziale zur Verbesserung der Energie-
+         Sicherungssysteme (Entwurf)
+                                                                                                 effizienz zu identifizieren und in einem weiteren Schritt geeignete Maßnahmen zu
+      n DIN EN 50600-2-6:2014-08 bzw. 3-1
+                                                                                                 erarbeiten.
+         Informationen für das Management und den Betrieb (Entwurf)
+
+      In der DIN EN 50600-2-2 werden detaillierte Anforderungen und Empfehlungen für             Nicht KMU im Sinne 2003/361/EG
+      die Stromversorgung gegeben z. B. in Hinsicht auf die Verfügbarkeit. Auch die Be-          Unternehmen mit 250 oder mehr beschäftigten Personen oder Unternehmen mit
+      fähigung zur Energieeffizienz wird in drei Granularitätsniveaus (1-3) unterteilt, welche   weniger als 250 beschäftigten Personen, aber mehr als 50 Mio. € Jahresumsatz und
+      Messpunkte erhalten, an denen die Kennwerte der Spannungsqualität von elektri-             mehr als 43 Mio. € Jahresbilanzsumme.
+      schen Einrichtungen / Infrastrukturen erfasst werden muss. So müssen im Niveau
+      3 die Kennwerte der IT-Last aufgenommen werden. Die Messeinrichtung muss                   Merkblatt
+      Ausgangsspannung, -strom, -Leistungsfaktor auf allen anliegenden Phasen                    http://www.bafa.de/bafa/de/energie/energie_audit/
+      und dem Neutralleiter erfassen. Zusätzlich sind kVA und kWh zu überwachen.                 publikationen/merkblatt_energieaudits.pdf
+
+
+
+
+106
+

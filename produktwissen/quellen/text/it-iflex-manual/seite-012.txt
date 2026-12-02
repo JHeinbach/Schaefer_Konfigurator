@@ -1,0 +1,46 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems iFlex PDU
+
+
+
+        Wie kann max. Flexibilität bei der Montage
+        erreicht werden? Profilklemmen
+
+Die Klemmen aus Federstahl können in der von Ihnen gewünschten
+Position angebracht werden. Die Klemme passt um das PDU-Profil
+und wird mit einer Befestigungsschraube gesichert. Wir empfehlen,
+für jeweils 50 cm Profillänge eine Klemme zu verwenden.
+
+
+
+
+        Verkabelung der PDU:
+        Ethernet, Datenbus und Sensoren
+
+
+        Wir wird eine PDU an das LAN angeschlossen?
+
+10/100-Mbps-LAN-Ethernet-Anschluss
+
+Der Anschluss der PDU an ein lokales Netzwerk (LAN) ermöglicht die
+Kommunikation über ein Ethernet-Netzwerk. Mehrere PDUs können
+sich dieselbe Ethernet-Verbindung teilen, indem sie den Datenbus
+verwenden (Bridge- oder Hybrid-Modus). Mehr über die
+verschiedenen Betriebsarten im Abschnitt
+
+"Datenbus von Schäfer IT-Systems, was ist das?" Der RJ45-Stecker
+für das Netzwerkkabel muss in den silbernen Ethernet-Anschluss
+eingesteckt werden:
+
+Schließen Sie das RJ45-Ethernet-Kabel an den Ethernet-Anschluss
+der PDU und an den Ethernet-Anschluss des LAN-Geräts an. Wenn
+die Verbindung hergestellt ist, blinkt die orangefarbene LED mit der
+Bezeichnung "lnk".
+
+
+
+
+12 von 70                                SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                                           +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+                                                                    Stand: 12.06.2024 (technische Änderungen vorbehalten)
+

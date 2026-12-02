@@ -1,0 +1,42 @@
+1.2 iQdata Cooling
+
+
+Sidecooler CW von SCHÄFER –
+Breites Spektrum mit hohem Wirkungsgrad
+Technische Daten
+
+ Beschreibung                                                  Sidecooler                                  Sidecooler
+ Sidecooler, geschlossene Ausführung                           CW-N                                        CW-H
+ Sidecooler, Hybridausführung                                  HW-N                                        HW-H
+ Sidecooler, offene Ausführung                                 OW-N                                        OW-H
+ Bauhöhe (mm)                                                  2.000                                       2.200
+ Bautiefe (mm)                                                 1.000, 1.200 (weitere Tiefen auf Anfrage)   1.000, 1.200 (weitere Tiefen auf Anfrage)
+ Breite (mm)                                                   300                                         300
+ Nennkühlleistung ohne Ventilatoren*                           20 kW                                       25 kW
+ Nennkühlleistung mit Ventilatoren*                            32 kW (mit 5 Ventilatoren)                  38 kW (mit 6 Ventilatoren)
+ Volumenstrom mit Ventilatoren                                 6.300 m³/h (mit 5 Ventilatoren)             7.100 m³/h (mit 6 Ventilatoren)
+ Luftseitiger Differenzdruck                                   10 Pa (ohne Ventilatoren)                   17 Pa (ohne Ventilatoren)
+ (Luftförderung durch Server)
+ Max. Leistungsaufnahme                                        5 x 170 W                                   6 x 170 W
+ Zulufttemperatur Server                                       18 °C bis 35 °C                             18 °C bis 35 °C
+ Volumenstrom Wasser                                           Je nach Kühlleistung bis 4,8 m/h            Je nach Kühlleistung bis 4,8 m³/h
+ Differenzdruck Wasser bei Nennkühlleistung* 80 KPa                                                        80 KPa
+ Max. Betriebsdruck                                            10 bar                                      10 bar
+ Kaltwassereintrittstemperatur                                 12 °C bis 30 °C                             12 °C bis 30 °C
+ Kaltwasseraustrittstemperatur                                 18 °C bis 36 °C                             12 °C bis 36 °C
+ Gleitende Kaltwassertemperaturen                              Im Modus Freikühlung je nach Kühl-          Im Modus Freikühlung je nach Kühl-
+                                                               anforderung möglich                         anforderung möglich
+ Kaltwasseranschluss                                           1 ¼" AG                                     1 ¼" AG
+* In Abhängigkeit der IT-Komponenten, Kaltwassertemperaturen und Baugrößen
+
+
+
+
+  Ihre Vorteile
+  n Sollwertverschiebung der Kaltwassertemperatur verlängert die Freikühlung
+  n Sehr große Wärmeübertragungsfläche zur Kühlung
+  n Geringe Schallemission
+  n Sehr hohe Kaltwassertemperatur bis 30 °C möglich
+
+                                                                                                                                                       79
+

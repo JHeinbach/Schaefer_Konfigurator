@@ -1,0 +1,47 @@
+PRODUKTDATENBLATT
+
+iQdata Access Unit HID
+
+
+
+
+                                                  Abbildung ähnlich
+
+
+
+
+Unit zum Öffnen von zwei Griffen der Baureihe iQdata e-lock Wired 13,56MHz und zum Ansteuern der im Griff
+eingebauten Alarm-LED.
+
+
+ Artikelnummer
+ 7809100                                     iQdata Access Unit HID
+
+
+ Abmessungen / Farbe
+ Breite (B):                                 40,00 mm
+ Tiefe (T):                                  26,00 mm
+ Höhe (H)                                    240,00 mm
+ Farbe                                       lichtgrau
+
+
+ Anschluss / Umgebungsbedingungen
+ Spannungsversorgung:                        12…24 V DC, 200 mA + Ausgänge
+ Griffausgänge:                              2 (RJ45), max 12 V / 1 A, oder max 24 V / 0,5 A pro Ausgang
+ Relaisausgänge:                             2 (max. 10 V DC, 1A)
+ CAN-Bus Anschlüsse:                         2
+ Betriebstemperatur:                         +5 … +45 °C
+
+
+ Statusindikatoren
+
+ LED Anzeige:                                CAN: normal AN, blinkt wenn aktiv
+                                             STC: normal AUS, blinkt wenn Modulstatus sich ändert.
+
+
+
+
+                              SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+               Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                 Stand: 03.12.2018 (technische Änderungen vorbehalten)
+

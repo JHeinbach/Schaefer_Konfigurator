@@ -1,0 +1,41 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems iFlex PDU
+
+
+        Wie kommt man zurück auf die erste Seite?
+
+                                 Wenn es Alarme gibt, löschen Sie diese zunächst durch Drücken beider Scroll-
+                                 Tasten (siehe: "Wie kann ich das Blinken der Anzeige beenden? Zurücksetzen
+                                 des lokalen Alarms" ).
+
+                                 Wenn die Alarme behoben sind oder keine Alarme vorliegen (keine blinkende
+                                 Anzeige), drücken Sie beide Scroll-Tasten (siehe Pfeile in der Abbildung), um
+                                 schnell zur ersten Seite zu springen.
+
+
+
+
+        Wie kann man den Status eines Ausgangs lokal überprüfen?
+
+                                  Wenn die PDU mit schaltbaren Ausgängen ausgestattet ist, können Kunden
+                                  sehen, wie viele Ausgänge die PDU hat und welchen Status sie haben.
+
+                                  Überblick über die möglichen Zustände:
+
+                                   0 = ausgeschaltet
+                                   1 = eingeschaltet
+                                   s = geplantes Ausschalten
+Hinweis: Jede Zeile auf dem        S = geplantes Einschalten
+Display zeigt den Zustand von      p = Leistungszyklus
+neun Ausgängen an. Die erste
+Reihe endet also mit Ausgang
+neun, die zweite Reihe beginnt
+mit Ausgang zehn.
+
+
+
+
+18 von 70                               SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                                          +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+                                                                   Stand: 12.06.2024 (technische Änderungen vorbehalten)
+

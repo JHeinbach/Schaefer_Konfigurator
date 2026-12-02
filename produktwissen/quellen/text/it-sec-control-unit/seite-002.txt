@@ -1,0 +1,38 @@
+PRODUKTDATENBLATT
+IP:                                        192.168.3.45
+Subnet:                                    255.255.255.0
+Gateway:                                   none
+Login PW:                                  admin
+
+
+Allgemeine Information
+
+■ Im iQdata e-lock Funksystem ist die erste Access Unit über CAN-Bus mit der Control Unit verbunden, ist
+somit „Master Unit“ und der ID switch wird eingestellt auf „0“
+
+■ Die Control Units werden mit RJ45 Patch-Leitungen verbunden. Die Anschlüsse befinden sich vorne. CAN-
+Out wird mit CAN-In einer weiteren Unit verbunden. Auf nicht belegte CAN-Anschlüsse müssen
+Abschlusswiderstände aufgesteckt werden, diese liegen der iQdata Control Unit (7809130) bei.
+
+■ Verwenden Sie Twisted-Pair-Kabel in 4-adriger Ausführung, 2 x 2 x 0,5 mm² zur Verbindung der Access
+Units untereinander. RS485-Out wird mit RS485-In einer weitern Unit verbunden. Verbinden Sie niemals den
+Ring von letzter zu erster Unit. Auf nicht belegte RS485-Anschlüsse müssen 120Ohm Widerstände
+aufgeschaltet werden.
+
+■ Spannungsversorgung mit einem Steckernetzteil für bis zu 3 oder Control Units über CAN-Bus
+
+
+
+Zubehör
+7809350                                    iQdata Steckernetzteil 12 V
+
+
+Anschlussbeispiel
+
+
+
+
+                            SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+             Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                               Stand: 03.12.2018 (technische Änderungen vorbehalten)
+

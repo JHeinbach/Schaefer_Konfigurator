@@ -1,0 +1,40 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems Edge Rack / Row
+
+         Schnittstellenbeschreibung
+
+         Powerbox
+                Klemmanschluss               Vorgeschalteter                Empfohlener
+ Ausführung
+                Powerbox                     Leitungsschutzschalter         Kabelquerschnitt
+ Typ 0          X1: L1, N, PE                C-Kurve - 40 A                 max. 10 mm²
+ Typ 1          X1: L1, L2, L3, N, PE        C-Kurve - 63 A                 max. 25 mm²
+ Typ 2          X1: L1, L2, L3, N, PE        C-Kurve - 63 A                 max. 25 mm²
+ Typ 3          X1: L1, L2, L3, N, PE        C-Kurve - 63 A                 max. 25 mm²
+ Typ 4          X1: L1, L2, L3, N, PE        C-Kurve - 80 A                 max. 25 mm²
+
+         Rack Monitoring System (RMS)
+Nähere Informationen siehe Quickstartguide RMS, Fa. SCHÄFER IT-Systems.
+
+         Kühlung
+Die Schnittstellen der Kühlung sind ausführlich in der separaten Dokumentation beschrieben.
+
+Typ 0
+
+Nähere Informationen siehe Bedienungsanleitung zu WallCooler, Fa. SCHÄFER IT-Systems.
+
+Typ 1, 2, 3
+
+Nähere Informationen siehe Bedienungsanleitung zu Slot-InCooler, Fa. SCHÄFER IT-Systems.
+
+Typ 4
+
+Nähere Informationen siehe Bedienungsanleitung zu SideCooler cw, Fa. SCHÄFER IT-Systems.
+
+
+
+
+                           SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                             +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+24 von 38                                             Stand: 21.12.2023 (technische Änderungen vorbehalten)
+

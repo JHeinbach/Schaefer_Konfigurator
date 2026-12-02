@@ -1,0 +1,36 @@
+Bedienungsanleitung
+EasyNet Rack PDU Basic
+          Installation
+Mithilfe der Befestigungswinkel kann das Produkt sowohl vertikal als auch horizontal in einem Rack
+installiert werden.
+
+
+
+
+        Abbildung 1: Montage horizontal (Beispiel)              Abbildung 2: Montage vertikal (Beispiel)
+
+
+
+Voraussetzungen
+
+    •     Das Produkt ist frei von Beschädigungen.
+    •     Die an das Produkt anzuschließenden Verbraucher sind ausgeschaltet.
+
+
+Vorgehensweise
+
+    1. Das Produkt mithilfe der Befestigungswinkel und geeigneten Schrauben herunterfallsicher und
+       stoßsicher an einer Montageschiene befestigen (siehe Abbildung 1 und Abbildung 2).
+    2. Produkt an eine geeignete Stromversorgung (siehe Technische Daten) anschließen.
+    3. Bei Produkten mit Netzschalter: Netzschalter in Position EIN ( I ) schalten.
+    4. Verbraucher an das Produkt anschließen.
+    5. Um Spannungsspitzen zu vermeiden, Verbraucher nach und nach einschalten.
+    ✓ Das Produkt ist installiert.
+
+
+
+
+ Seite 11 von    SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+      13              Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                      Stand: 28.06.2024 (technische Änderungen vorbehalten)
+

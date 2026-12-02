@@ -1,0 +1,29 @@
+Bedienungsanleitung
+iQdata Sidecooler DX
+ Stand-By-Betrieb
+
+
+
+
+ Im Standby-Betrieb sind die Ventilatoren deaktiviert und die Leistungsstufe auf 0.
+
+ Der Standby-Betrieb wird in der Rotationsregelung bei Unterschreiten der festgelegten
+ Abschaltschwelle und nach Ablauf der Wechselzeit aktiviert.
+
+ Das Gerät mit der höchsten Betriebszeit wird zuerst deaktiviert. Ist die Leistungsanforderung der noch
+ aktiven Sidecooler nicht über der Abschaltschwelle, wird nach verstreichen der Wartezeit der nächste
+ Sidecooler mit der höchsten Betriebszeit deaktiviert.
+
+ Wenn die Leistungsanforderung der aktiven Sidecooler die Zuschaltschwelle überschreitet, wird
+ nach verstreichen der Wartezeit ein Gerät aus dem Standby wieder zugeschaltet.
+
+
+ Somit wird eine bedarfsangepasste Kühlung und eine gleichmäßige Auslastung der Geräte realisiert.
+
+
+
+
+    53 von 100                                                       SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                                                      Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-
+                                                                        Stand: 12.07.2022 (technische Änderungen vorbehalten)
+

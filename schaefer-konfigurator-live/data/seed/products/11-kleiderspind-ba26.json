@@ -199,31 +199,6 @@
       "display": "buttons"
     },
     {
-      "id": "tuermuster",
-      "name": "Türlüftung",
-      "type": "choice",
-      "group": "ausstattung",
-      "sapName": "KLEID_TUERLUEFTUNG",
-      "values": [
-        {
-          "id": "s-lochung",
-          "code": "SLOCH",
-          "name": "S-Lochung"
-        },
-        {
-          "id": "kiemen",
-          "code": "KIEMEN",
-          "name": "Lüftungskiemen"
-        },
-        {
-          "id": "lochung",
-          "code": "GELOCH",
-          "name": "Gelocht"
-        }
-      ],
-      "display": "buttons"
-    },
-    {
       "id": "fachhoehe",
       "name": "Fachhöhe",
       "type": "choice",

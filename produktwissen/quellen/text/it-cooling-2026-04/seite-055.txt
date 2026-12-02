@@ -1,0 +1,50 @@
+iQdata Cooling
+
+
+SideCooler DX –
+Das Regelungskonzept
+Die SideCooler in einer Einhausung arbeiten mit 2 Regelkreisen.      Variante 1: SideCooler DX in einer Einhausung
+                                                                     Durch den Verbund der SideCooler DX (Master-Slave) ist ein beson-
+Regelkreis 1                                                         ders energiesparender Betrieb möglich. Befinden sich mehrere
+n Regelt die Drehzahl der Ventilatoren in Anhängigkeit der frei 		   SideCooler in einer Einhausung werden automatisch nicht zur
+   einstellbaren Strömungsgeschwindigkeit im Bypass                  Kühlung benötigte SideCooler in einen Standby-Modus versetzt.
+n Es wird ein ausgeglichenes Druckverhältnis in der Einhausung 		
+   erreicht, d. h. es wird nur soviel Luftvolumenstrom gefördert,    Variante 2: SideCooler DX und SideCooler Enterprise
+   wie tatsächlich zur Kühlung benötigt wird. Leckagen über          in einer Einhausung
+   Öffnungen im Doppelboden, bzw. Durchführungen in den 		           Bei der Aufstellung von SideCooler Enterprise und DX in einer
+   Racks werden auf ein Minimum reduziert                            Einhausung gibt es folgende Vorteile:
+n Zur Erfassung der Strömungsgeschwindigkeit sind ein oder           n SideCooler Enterprise können an einen Freikühler angeschlossen
+   mehrere Strömungssensoren notwendig                                  werden. Steigt die Außentemperatur schalten automatisch die 		
+                                                                        SideCooler Enterprise ab und die SideCooler DX ein
+Regelkreis 2                                                         n Redundanz, d. h. fällt die Kühlwasserversorgung der SideCooler
+n Regelt die Inverter-Kompressoren in Abhängigkeit der                  Enterprise aus, schalten automatisch die SideCooler DX zu
+   Wärmelast (9 Leistungsstufen)                                     n Schalten die SideCooler Enterprise ab, wird automatisch auch 		
+n Die benötigte Kühlleistung und erzeugte Kühlleistung in der 		        das wasserseitige Regelventil geschlossen. Dadurch ist eine
+   gesamten Einhausung wird ständig berechnet und verglichen,           erhebliche Einsparung von Energie möglich
+   nicht benötigte SideCooler DX werden in den Standby-Modus
+   geschaltet                                                        Rotationsregelung im Verbund
+n Wird wieder eine größere Kühlleistung angefordert, werden          Im Verbund von mehr als 2 SideCoolern besteht die Möglichkeit
+   einzelne SideCooler, in Abhängigkeit der notwendigen              einer Rotationsregelung zur bedarfsgerechten Kühlung in Kalt- bzw.
+   Kühlleistung, zugeschaltet                                        Warmgang. Die Konfiguration der Regelung erlaubt die Festlegung
+n Die Obergrenzen, bei denen die SideCooler DX in den Standby-       folgender Parameter
+   Betrieb schalten, kann am Display vom Master eingestellt          n Zuschaltschwelle: Prozentuale Angabe zum Zuschalten eines 		
+   werden                                                               weiteren Gerätes aus dem Stand-By.
+n Die Untergrenzen, bei denen die einzelnen SideCooler DX wieder     n Abschaltschwelle: Prozentuale Angabe zum Abschalten eines 		
+   zuschalten, kann am Display vom Master frei gewählt und              Geräts in den Stand-By.
+   eingestellt werden                                                n Wartezeit Ein/Stand-By: Eine Wartezeit bis ein weiteres Gerät in 		
+n Es erfolgt eine ständige Rotation von SideCooler DX, d. h.            den Stand-By-Betrieb gesetzt werden darf.
+   SideCooler im Standby-Modus werden zugeschaltet und in            n Wechselzeit: Die eingestellte Zeit zur Rotation der Betriebszeit 		
+   Kühlfunktion arbeitende SideCooler werden abgeschaltet.              der Geräte.
+   SideCooler mit den dazugehörigen Außeneinheiten haben             n Temperaturlimit für Verbund: Eine Temperaturgrenze welche
+   eine gleichlange Betriebszeit                                        bei Überschreitung das jeweilige Gerät aus dem Verbund trennt
+                                                                        und eigenständig auf den benötigten Sollwert regeln lässt, bis
+                                                                        zum Zuschalten in den Verbund.
+                                                                     n Rückschaltverzögerung in Verbund: Eine Wartezeit zum wieder
+                                                                        zuschalten eines aus dem Verbund getrennten Geräts durch z. B. 		
+                                                                        Störung um ein Überschwingen der Regelung zu vermeiden.
+
+
+
+
+                                                                                                                                         55
+

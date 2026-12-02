@@ -1,0 +1,54 @@
+PRODUKTDATENBLATT
+
+Integrierter Webserver:
+Mit dem integrierten Webserver können ohne zus. Installation von Software Sensordaten angezeigt werden
+und alle Einstellungen an dem System vorgenommen werden.
+
+Meldung über Mobilfunk:
+Das RMS 842+ besitzt ein integriertes LTE-Modem über das Alarme als SMS übersendet werden können.
+
+
+
+
+Material & Montage
+Gehäuse:                                   1mm Stahlblech
+Farbe:                                     RAL 9005
+Montage:                                   Standgerät oder 19“ (optionales Kit muss separat bestellt werden)
+
+
+Normen und Richlinien
+2014/35/EU                      Niederspannungsrichtlinie
+                                EMV-Richtlinie 2014/30/EU des Europäischen Parlaments und des Rates vom
+2014/30/EU                      26. Februar 2014 zur Harmonisierung der Rechtsvorschriften der
+                                Mitgliedstaaten über die elektromagnetische Verträglichkeit (Neufassung)
+                                Die Richtlinie zur Beschränkung der Verwendung bestimmter gefährlicher
+ROHs 2011/65/EU
+                                Stoffe in Elektro- und Elektronikgeräten
+                                Einrichtungen der Informationstechnik - Funkstöreigenschaften - Grenzwerte
+EN 55022:2010
+                                und Messverfahren (CISPR 22:2008, modifiziert)
+                                Einrichtungen für Audio/Video-, Informations- und Kommunikationstechnik –
+EN 62368-1:2014
+                                Teil 1: Sicherheitsanforderungen (IEC 62368-1:2014, modifiziert)
+                                Technische Dokumentation zur Beurteilung von Elektro- und Elektronikgeräten
+EN 50581:2012
+                                hinsichtlich der Beschränkung gefährlicher Stoffe.
+                                Einrichtungen der Informationstechnik - Störfestigkeitseigenschaften –
+EN 55024:2010 + A1:2015
+                                Grenzwerte und Prüfverfahren (CISPR 24:2010 + Cor.:2011 + A1:2015)
+
+
+Lieferumfang
+1x RMS 442 mit LTE-Modem                                  1x Anschlussstecker 3,5mm 3pol.
+1x Patchkabel RJ45 (1m)                                   1x Anschlussstecker 3,81mm 3pol.
+1x Netzteil 12VDC 1A                                      1x MiniUSB zu USB Kabel
+1x Schnellstart Anleitung                                 4x selbstklebende Gummipuffer
+1x LTE-Antenne
+
+
+
+
+                            SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+             Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                               Stand: 28.11.2022 (technische Änderungen vorbehalten)
+

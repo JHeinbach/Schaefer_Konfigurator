@@ -1,0 +1,54 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems iFlex PDU
+
+
+        Konfigurieren von Anmeldeprofilen, Benutzernamen und Passwörtern
+
+Das PDU-Benutzerauthentifizierungsmodell verfügt über fünf verschiedene Konten, die für den Zugriff auf die
+Weboberfläche und SNMPv3 verwendet werden können. In der Weboberfläche sind die Benutzerkonten in
+absteigender Reihenfolge der Zugriffsrechte aufgeführt: super, admin, power, user und viewer. Es ist zu beachten,
+dass "super" nur für die Nutzung durch Schäfer IT-Systems Mitarbeiter bestimmt ist. Die Zugriffsrechte der
+verschiedenen Benutzerkonten sowie der Datenbus und das nicht authentifizierte Ethernet sind in der
+nachstehenden Tabelle aufgeführt.
+
+
+
+
+Das Standardpasswort für jedes Profil entspricht zunächst dem Benutzernamen des Profils. Das Standardpasswort
+für das Benutzerprofil "admin" lautet beispielsweise "admin". Jeder Benutzer kann zusätzlich zu seinem eigenen
+Passwort auch die Passwörter aller anderen eingeschränkten Benutzer ändern. Füllen Sie die Felder "Username"
+(Benutzername) und "Password" (Passwort) entsprechend aus und klicken Sie dann auf Login oder drücken Sie
+die Eingabetaste.
+
+
+        Ändern von werkseitig gesetzten Passwörtern
+
+            Wir raten unseren Kunden, alle Standardpasswörter während der Einrichtung des Systems zu ändern,
+            um unbefugten Zugriff zu verhindern.
+
+
+
+
+                               Auf der Registerkarte "Interfaces" (Schnittstellen), Abschnitt "User management"
+                               (Benutzerverwaltung) können Passwörter geändert werden.
+
+
+
+                               Es gibt fünf Anmeldeprofile:
+
+                                   1. Viewer = Zugriff nur zur Ansicht
+                                   2. User = Viewer + Zurücksetzen von Alarmen und Schalten von
+                                      Ausgängen
+                                   3. Power = User + Zurücksetzen der Zwischensummen
+                                   4. Admin = alle Administratorrechte
+
+
+                               Und das "Werksprofil": Super
+
+
+
+
+55 von 70                               SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                                          +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+                                                                   Stand: 12.06.2024 (technische Änderungen vorbehalten)
+

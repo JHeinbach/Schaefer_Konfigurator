@@ -1,0 +1,44 @@
+Betriebsanleitung AdaptiveSensors
+
+Technische Daten
+                           Adaptive              Adaptive              Adaptive             Adaptive
+                           Sensors Temp          Sensors Temp          Sensors 2 In-        Sensors 4 In-
+                                                 / Hum                 put                  put / 2 Output
+Modellnummer                  B7869996               B7869994             B7869992             B7869990
+Anwendung                    Überwachung           Überwachung          Anschluss von        Anschluss po-
+                            von Temperatur        von Temperatur           Tür o.a.         tentialfreier Aus-
+                                                  und Luftfeuchte                            gang / Tür o.a.
+Maße (L x B x H)             75 x 35 x 24,5        75 x 35 x 24,5       75 x 35 x 24,5       75 x 35 x 24,5
+                                  mm                     mm                  mm                    mm
+Messbereich                  0 °C … 70 °C          0 °C … 70 °C               -                      -
+                                                     20 … 85%
+                                                   (nicht konden-
+                                                       sierend)
+Zulässige Umgebungs-                                          0 °C ... 70 °C
+bedingungen
+Zulässige Luftfeuchtig-                           20 … 85 % (nicht kondensierend)
+keit
+Einsatzort                                                  Rechenzentrum
+Maximale Betriebsdauer                                      Keine Grenzen
+Anzahl Eingänge / Aus-              -                     -         2/- (Push-in-Fe-        4/2 (Push-in-Fe-
+gänge                                                                deranschluss,           deranschluss,
+                                                                     Leitungsquer-           Leitungsquer-
+                                                                    schnitt 0,5 mm²)        schnitt 0,5 mm²)
+Max. Anzahl der Sensor-            16                    16                 16                      5
+messpunkte pro PDU-
+USB-Anschluss
+Maximale Länge der                                                15 m
+Sensorkette
+Gewicht                                                        30 g
+Spannungsversorgung                              Über den Sensorbus der Rack-PDU
+Input                                                        USB-C
+Input/Ouput für Sensor-                                       RJ45
+kette
+
+
+
+
+   3 von 3             SCHÄFER Ausstattungssysteme GmbH  Pfannenbergstr. 1  57290 Neunkirchen
+                   Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                    Stand: 20.05.2026 (technische Änderungen vorbehalten)
+

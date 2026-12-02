@@ -1,0 +1,52 @@
+Bedienungsanleitung
+SCHÄFER IT-Systems iFlex PDU
+
+
+Inhaltsverzeichnis
+
+     Übersicht .................................................................................................................................................. 5
+
+     Neuigkeiten............................................................................................................................................... 6
+
+     Einführung ................................................................................................................................................ 7
+
+
+
+
+     Teil I - Installation der Hardware ............................................................................................................ 8
+
+
+
+
+                    Wie kann eine PDU horizontal montiert werden (19 Zoll)? ...................................................... 10
+
+                    Wie kann eine PDU vertikal montiert werden (= 0HE)? .......................................................... 10
+
+                    Wie kann eine PDU auf einer ebenen Fläche installiert werden? Tischmontage ................... 11
+
+                    Wie können Hot Spots in einem Schrank verhindert werden? Versenkter Einbau ................. 11
+
+                    Wie kann die PDU ohne Werkzeug montiert werden? ............................................................ 11
+
+                    Wie kann max. Flexibilität bei der Montage erreicht werden? Profilklemmen ......................... 12
+
+
+
+                    Wir wird eine PDU an das LAN angeschlossen? .................................................................... 12
+
+                    Wie wird ein Datenbus angeschlossen? .................................................................................. 13
+
+                    Wie schließt man Sensoren an eine PDU an? ........................................................................ 13
+
+                    Wie schließe ich einen NO/NC-Kontakt an einer PDU mit Ethernet an? ................................ 13
+
+                    Wie schließe ich den NO/NC-Kontakt an einer G3-PDU an? .................................................. 14
+
+                    Wie schließe ich einen NO/NC-Kontakt und einen Sensor an einer G3-PDU an?.................. 14
+
+
+
+2 von 70                                                    SCHÄFER Ausstattungssysteme GmbH • Industriestr. 41 • 57518 Betzdorf • Germany
+                                                              +49 2741 283 - 770 • sales@schaefer-it-systems.de • www.schaefer-it-systems.de
+                                                                                       Stand: 12.06.2024 (technische Änderungen vorbehalten)
+

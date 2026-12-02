@@ -1,0 +1,51 @@
+Bedienungsanleitung
+iQdata Sidecooler DX
+ Potentialfreier Kontakt
+
+  Wert                                  Auswirkung
+
+  kein                                  Eingang keine Funktion
+
+  DA Ausgang                            Schaltet, wenn DE Eingang verknüpft
+
+  DA Sammelstörung                      Schaltet, wenn Störmeldungen im System anliegen
+
+  DA Betriebsstatus                     Schaltet, wenn Sidecooler in Betrieb
+
+                                        Schaltet, wenn Rauchalarm erkannt durch optionalen
+  DA Rauchmeldung
+                                        Rauchmelder
+
+
+
+ Die Kommunikationsschnittstellen befinden sich auf der Vorderseite des Sidecooler.
+ Mit Ethernet (RJ45) kann SNMP, Modbus TCP und BACnet (Option) gesprochen werden.
+
+
+
+ Zum Anschluss von Modbus RTU befinden sich auf der Front zwei DSUB9 Anschlüsse (In/Out).
+
+  Pin                                   Funktion
+
+  3                                     RS485A
+
+  5                                     Ground
+
+  8                                     RS485B
+
+
+
+                                                              Zum Verlegen der Leitungen befindet
+                                                              sich unmittelbar eine Durchführungstülle.
+                                                              Hinter dieser befindet sich ein
+                                                              Kabelführungskanal, sodass die Kabel
+                                                              ohne Abschaltung nach hinten geführt
+                                                              werden können.
+
+
+
+
+      46 von 100                                                  SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                                                   Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-
+                                                                     Stand: 12.07.2022 (technische Änderungen vorbehalten)
+

@@ -1,0 +1,35 @@
+Bedienungsanleitung
+iQdata Sidecooler DX
+ Lüftergrenzwerte einstellen
+ Im Bereich der Lüfter können die folgenden Werte verändert im Fenster verändert werden.
+
+ Es werden immer nur die Lüfter angezeigt, die im System aktiviert worden sind durch den Service.
+
+
+
+
+ Da jeder Lüfter einen minimalen Unterschied zur aktuellen Sollwertvorgabe der Regelung haben kann,
+ kann jeder Lüfter individuell angepasst werden.
+
+ Werden die Schwellwerte überschritten, meldet die Steuerung einen Alarm per SNMP Trap und
+ Alarmliste im Terminal. Hiermit kann frühzeitig ein Problem an einem Lüfter erkannt werden, bevor
+ dieser komplett ausfällt.
+
+
+
+
+ Systemeinstellungen
+ Im Bereich der Systemeinstellungen werden alle Werte eingestellt wie Uhrzeit und LAN-Einstellungen.
+
+
+ In diesen Bereich gelangt man über Druck auf         im Bereich Maschinenkonfiguration.
+ Dieser Bereich unterteilt sich in verschiedene Unterbereiche die folgt beschrieben werden.
+
+
+
+
+ Datum / Uhrzeit setzen
+    62 von 100                                                       SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                                                      Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-
+                                                                        Stand: 12.07.2022 (technische Änderungen vorbehalten)
+

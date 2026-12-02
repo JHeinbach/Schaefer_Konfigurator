@@ -1,0 +1,57 @@
+Bedienungsanleitung
+EasyNet Rack PDU Basic
+        Sicherheit
+Die nachfolgenden Hinweise und Informationen ermöglichen den sicheren und bestimmungsgemäßen
+Umgang mit dem Produkt. Hierzu sind, neben den in dieser Bedienungsanleitung aufgeführten
+Informationen, sämtliche Informationen in den Nutzungsinformationen der angeschlossen Geräte und
+der verwendeten Zubehöreinrichtungen zu befolgen.
+
+        Bestimmungsgemäße Verwendung
+Die SCHÄFER IT-Systems EasyNet Rack PDU ist eine Stromverteilerlösung zur Stromversorgung
+elektrischer und elektronischer Geräte innerhalb der vom Hersteller vorgegebenen technischen
+Spezifikationen. Das Produkt ist ausschließlich zur gewerblichen Verwendung in Innenräumen im
+industriellen Umfeld vorgesehen.
+
+Zur bestimmungsgemäßen Verwendung gehören auch:
+
+    •   Das Beachten und Befolgen der Informationen in dieser Bedienungsanleitung.
+    •   Das Einhalten der planmäßigen Inspektions- und Wartungsarbeiten.
+
+        Vorhersehbare Fehlanwendungen
+Das Produkt darf nicht zweckentfremdet verwendet werden. Ferner gelten insbesondere die folgenden
+Anwendungen als nicht bestimmungsgemäß:
+
+    •   Das Verwenden in klinischen Bereichen des Krankenhausumfelds oder in
+        explosionsgefährdeten Bereichen.
+    •   Das Vornehmen selbstständiger Reparaturen sowie An- oder Umbaumaßnahmen an dem
+        Produkt, die über die in dieser Bedienungsanleitung beschriebenen Tätigkeiten hinausgehen.
+    •   Das Verwenden nicht geeigneter Medienversorgungen.
+    •   Das Verwenden von nicht durch den Hersteller zugelassen Ersatz-, Verschleiß- und
+        Verbrauchsteilen.
+    •   Das Anschließen von Haushalts- und Handwerksgeräten an das Produkt.
+    •   Das Überbrücken, Außerbetriebsetzen oder Umgehen von Sicherheits- und
+        Schutzeinrichtungen.
+
+        Kennzeichnungen am Produkt und seinen Komponenten
+An dem Produkt sind Kennzeichnungen angebracht, die Informationen zum sicheren Umgang mit dem
+Produkt liefern und vor Gefährdungen warnen. Die Kennzeichnungen müssen über die gesamte
+Lebensdauer des Produkts in gut lesbarem Zustand gehalten und bei Beschädigungen umgehend
+ersetzt werden.
+
+Typenschild
+
+An dem Produkt ist an gut sichtbarer Stelle ein Typenschild angebracht. Das Typenschild enthält
+mindestens die folgenden Angaben:
+
+    •   Der Firmenname und die vollständige Anschrift des Herstellers
+    •   Die Bezeichnung, Seriennummer, Artikelnummer des Produkts
+    •   Die CE-Kennzeichnung
+    •   Die wichtigsten technischen Daten
+
+
+
+
+ Seite 5 von    SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+     13              Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                     Stand: 28.06.2024 (technische Änderungen vorbehalten)
+

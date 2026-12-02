@@ -1,0 +1,44 @@
+  Benutzerhandbuch
+
+
+
+
+10.3.3.           Wiederherstellung der Einstellungen
+Das Gerät hat die Möglichkeit, Einstellungen in einer Sicherungsdatei zu speichern und später wiederherzustellen.
+Um eine Datei mit den Systemeinstellungen zu speichern, gehen Sie wie folgt vor
+
+Gehen Sie in der Geräteoberfläche zu "Menü" >> "System Menü" >> "Export" >> "Aktuelle Einstellungen
+exportieren".
+
+Die Datei wird unter dem Namen "settings.sit" gespeichert.
+
+Um die Einstellungen wiederherzustellen, zu ändern oder zu kopieren, kopieren Sie die Datei "settings.sit" in das
+Stammverzeichnis eines USB-Laufwerks, ohne die Datei zu ändern.
+
+Stecken Sie den USB-Stick in die USB-Schnittstelle und warten Sie. Der Aktualisierungsvorgang wird auf der
+Vorderseite mit blinkender "ERR" - LED angezeigt. Bei Erfolg erlischt die LED "ERR" und die LED "ACT" blinkt für
+eine Weile mit erhöhter Frequenz.
+
+Bei erfolglosem Versuch leuchtet die LED "ERR" weiter. Entfernen Sie das USB-Flash-Laufwerk und starten Sie
+das System neu. Testen Sie das Gerät.
+
+10.3.4.           Passwort-Wiederherstellung
+Manchmal, im Falle des Verlusts aller Daten auf dem Gerät oder wenn Sie Geräte mit unbekannten Einstellungen
+haben, kann es sein, dass es notwendig ist die Passwort-Kennung wiederherzustellen. Verwenden Sie die Datei
+"resetusers.sit", kopieren Sie diese Datei in das Stammverzeichnis eines USB-Laufwerks, ohne den Dateinamen zu
+ändern.
+
+Stecken Sie den USB-Stick in die USB-Schnittstelle und warten Sie. Der Aktualisierungsvorgang wird auf der
+Vorderseite mit blinkender "ERR" - LED angezeigt. Bei Erfolg erlischt die LED "ERR" und die LED "ACT" blinkt für
+eine Weile mit erhöhter Frequenz.
+
+Bei erfolglosem Versuch leuchtet die LED "ERR" weiter. Entfernen Sie das USB-Flash-Laufwerk und starten Sie
+das System neu. Testen Sie das Gerät.
+
+
+
+
+      Seite 57 von 86     SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                          Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                          Stand: 16.08.2019 (technische Änderungen vorbehalten)
+
