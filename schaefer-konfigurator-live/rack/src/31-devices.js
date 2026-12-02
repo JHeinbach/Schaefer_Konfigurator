@@ -4,6 +4,12 @@
    y = Unterkante der untersten HE, +z = Front (zum Betrachter).
    Kundengeräte (Server, Switches …) sind herstellerneutrale Stellvertreter
    mit realen Normmaßen; SCHÄFER-Zubehör ist nach Datenblatt modelliert.
+   ---------------------------------------------------------------------
+   Inhalt (alles im Modul Devices)
+     1. bake(): Teilmeshes nach Material zusammenführen (weniger Zeichenaufrufe)
+     2. Bauteil-Bausteine mit Vertex-Farben (RJ45, SFP, Netzteil, LEDs …)
+     3. Gerätetypen: Server, Switches, Patchfelder, PDUs, Fachböden, Blindplatten …
+     4. Öffentliche Fabrik create(type) mit Vorlagen-Zwischenspeicher
    ===================================================================== */
 const Devices = (() => {
   const { M, box, rbox, cyl, mesh, mat4, mergeColored, holedPlate, rectPath, circlePath, slotPath, ledMat, plane, memo, textTex } = GFX;

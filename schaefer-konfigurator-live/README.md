@@ -105,6 +105,7 @@ Zugangsschutz lokal ausprobieren: `.env.example` nach `.env.local` kopieren und 
 
 | Dokument | Inhalt |
 |---|---|
+| [../CODE-UEBERSICHT.md](../CODE-UEBERSICHT.md) | Führung durch den Code: großes Bild, Abläufe Schritt für Schritt, jede Datei in einer Zeile |
 | [AGENTS.md](AGENTS.md) / [CLAUDE.md](CLAUDE.md) | Architektur-Regeln für KI-Agenten und Entwickler |
 | [docs/DATABASE_AND_SAP_ARCHITECTURE.md](docs/DATABASE_AND_SAP_ARCHITECTURE.md) | Schema, JSONB, Regel-Engine, Preise, SAP, Supabase-Einrichtung, Umzug |
 | [docs/INFRASTRUKTUR.md](docs/INFRASTRUKTUR.md) | Systeme, Datenflüsse, Software, Ordner, Umgebungen, Kosten |

@@ -6,6 +6,11 @@
    • USDZ: AR-Ansicht auf iPhone/iPad
    • DXF (R12): Aufstellplan mit Schrankumrissen und Türschwenkbereichen
    • SVG: technische Zeichnung · CSV: Stückliste (Excel/ERP) · JSON · PNG
+   ---------------------------------------------------------------------
+   Inhalt (alles im Modul Exporter)
+     1. download(), Dateiname (base)
+     2. Exportszene aufbauen (exportScene) mit Lochblech-Materialien und Tür-Animation (doorClip)
+     3. glb(), usdz(), dxf(), svg(), csv(), json(), png()
    ===================================================================== */
 const Exporter = (() => {
   function download(blob, name) {

@@ -7,6 +7,13 @@
      Änderungen nötig sind (gesucht über das Regelwerk), Preiswirkung,
      Regel mit Katalogquelle – übernehmen oder abbrechen.
    • (i) öffnet ein Info-Panel mit Bild, Beschreibung, Daten und Preis.
+   ---------------------------------------------------------------------
+   Inhalt
+     1. Felder für Änderungslisten (was sich durch eine Auswahl mitändert)
+     2. Machbarkeit: welche Änderungen eine nicht passende Option nötig macht
+     3. Auswahl anwenden (mit Machbarkeitsdialog)
+     4. Bausteine: Kacheln, Zeilen, Gruppen
+     5. Info-Panel
    ===================================================================== */
 const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const ROOF_NAMES = { entry: 'Dach zweiteilig mit Kabeleinführung', closed: 'Dach geschlossen', closedRaised: 'Dach geschlossen, erhöht' };

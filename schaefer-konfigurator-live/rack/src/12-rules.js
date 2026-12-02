@@ -3,6 +3,14 @@
    Jede Regel hat eine Begründung und eine Quelle. normalize() wendet die
    Regeln an und merkt sich, welche gegriffen haben (s._fixed); die Oberfläche
    nennt daraus exakt den Grund, warum eine Option nicht wählbar ist.
+   ---------------------------------------------------------------------
+   Inhalt
+     1. 19"-Ebenen: Rangierraum vorne, Ebenenabstand, Rangierraum hinten (Raster und Mindestmaße)
+     2. Zustandsregeln (RULES): je Regel Bedingung, Korrektur, Begründung, Quelle
+     3. Geräte-Regeln (NT-Fachboden-Matrix) – deviceStatus()
+     4. Zubehör-Regeln – accessoryStatus()
+     5. Anwendung in normalize(): applyRules(), applyFrontSpace(), optionReason() (Grund für ausgegraute Optionen)
+     6. Produktdaten um Kombinationsregeln ergänzen
    ===================================================================== */
 
 /* ---------- 19"-Ebenen: Rangierraum vorne, Ebenenabstand, Rangierraum hinten ----------

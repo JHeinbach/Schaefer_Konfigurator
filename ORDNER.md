@@ -12,6 +12,7 @@ Stand 27.10.2026. Kurz: **Live ist nur `schaefer-konfigurator-live/`.** Alles an
 | `tools/geraete-sync/` | Richtet auf jedem Gerät den automatischen Git-Abgleich für Claude ein. | Nein |
 | `.github/workflows/konfig-live.yml` | Prüft jeden Push (Tests, Typen, Format, Build); veröffentlicht nur bei manuellem Start. | Prüfung |
 | `CLAUDE.md`, `STATUS.md`, `ORDNER.md` | Arbeitsregeln, Verlauf, diese Übersicht | – |
+| `CODE-UEBERSICHT.md` | Führung durch den Code: wie alles zusammenspielt, Abläufe, jede Datei in einer Zeile | – |
 
 ## Wie etwas live geht
 

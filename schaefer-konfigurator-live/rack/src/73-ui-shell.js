@@ -2,6 +2,18 @@
    UI – Hülle: Ansichten (vorberechnete Standbilder mit Überblendung), Hotspots,
    Ausstattungssuche, Empfehlungen, Vergleich, Konfigurationscode, Szene,
    Modellwechsel, technische Daten und Zusammenfassung
+   ---------------------------------------------------------------------
+   Inhalt (Hilfen placeMenu, dataUrlOf; danach das Modul Shell)
+     1. Galerie: Ansichten als Standbilder mit Überblendung
+     2. Hotspots in der 3D-Ansicht
+     3. Ausstattungssuche
+     4. Empfehlungen (Vorlagen je Grundmodell), Grundmodell wechseln
+     5. Technische Daten und Serienausstattung, Vergleich
+     6. Konfigurationscode
+     7. Szene anpassen (Umgebung, Innenansicht, Maße, Darstellungsqualität)
+     8. Zusammenfassung (Vollbild-Blatt)
+     9. Scroll-Spy, Fortschrittslinie, haftende Konfigurationsleiste
+     10. Produktwelt, Aktionen (werden beim Start registriert)
    ===================================================================== */
 function placeMenu(m, r) {
   // Menü auf der Seite öffnen, auf der es Platz hat; die Höhe nie über den sichtbaren Bereich hinaus (sonst wären Einträge unerreichbar)

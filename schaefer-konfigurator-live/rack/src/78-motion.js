@@ -2,6 +2,11 @@
    BEWEGUNG – Auftakt, Scroll-Einblendungen, weiche Textwechsel (Apple-Prinzip)
    Alles läuft über CSS-Übergänge bzw. die Web Animations API auf der GPU;
    bei „Bewegung reduzieren“ im Betriebssystem bleibt die Oberfläche ruhig.
+   ---------------------------------------------------------------------
+   Inhalt (Modul Motion)
+     1. Auftakt einmalig ausblenden (Klasse „intro“)
+     2. reveal(): Ausstattungskarten beim Hineinscrollen gestaffelt einblenden
+     3. softText(): Modellname weich wechseln
    ===================================================================== */
 const Motion = (() => {
   const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;

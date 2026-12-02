@@ -1,6 +1,15 @@
 /* =====================================================================
    GFX – Materialien, Texturen, Geometrie-Bibliothek
    Einheiten: Meter. Alle Maße im Code in mm über mm() umgerechnet.
+   ---------------------------------------------------------------------
+   Inhalt (alles im Modul GFX)
+     1. Zwischenspeicher (memo) und Qualitätsstufe, init(renderer)
+     2. Shader-Erweiterungen (feines Rauschen für Pulverbeschichtung)
+     3. Materialien (defineMaterials, M): Lack, Metall, Glas, Kunststoff …
+     4. Texturen (prozedural, z. B. Lochbleche, Beschriftungen)
+     5. Geometrie-Helfer: box, rbox, cyl, mesh, mergeColored, Pfade
+     6. Echte Sechskant-Lochung als Geometrie, 19"-Profil mit Vierkantlochung
+     7. Kleinteile und Befestigungselemente (Schrauben mit echtem Antrieb)
    ===================================================================== */
 const mm = v => v / 1000;
 

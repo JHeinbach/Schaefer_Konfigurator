@@ -5,6 +5,18 @@
    IS-1: Außenmaß = Nennmaß − 3 mm (C/F), Rahmenprofil 43,5 mm je Seite,
    Tür 6 mm vor dem Rahmen, 19"-Ebene 112 mm hinter der Türaußenseite,
    Ebenenabstand 347 / 547 / 647 / 747 mm (Tiefe 600 / 800 / 900 / ≥1000).
+   ---------------------------------------------------------------------
+   Inhalt (alles im Modul RackModel)
+     1. Griffe und Schließsysteme (handleFor)
+     2. Schrankkörper IS-1 / IS-1 IP54 / PX (cabinet): Rahmen, Türen (doorLeaf), Dach, Seitenwände
+     3. Aufstellung: Sockel, Füße, Rollen
+     4. Filterlüfter, iFlex/EasyNet-PDU vertikal (pduVertical), DLC-Manifold
+     5. Kühlung im Schrank: Slot-InCooler, BackCooler mit Inside Ventilation-Unit, SideCooler (sideCoolerUnit)
+     6. Sensorik (RMS-Fühler) und sichtbares Zubehör aus der Zubehörliste
+     7. Verkabelung (Patchkabel, LWL, Netzkabel, DLC-Schläuche)
+     8. NT Box (ntBox): vormontiert, Flat-Pack, 3-teilig, Mini Rack
+     9. Gangeinhausung Kalt-/Warmgang (containment)
+     10. Gesamtszene (build): Reihe aus Schränken mit allem Zubehör
    ===================================================================== */
 const RackModel = (() => {
   const { M, box, rbox, cyl, mesh, mat4, mergeColored, holedPlate, rectPath, circlePath, slotPath, plane, memo, powder } = GFX;

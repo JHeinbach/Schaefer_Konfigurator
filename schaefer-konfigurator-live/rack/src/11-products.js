@@ -4,6 +4,15 @@
    IT-Power (0106/04.24), iFlex-Datenblatt, IT-Monitoring und IT-Security (12.21),
    Produktseiten schaefer-it-systems.de (abgerufen 01.10.2026). Jede Bestellnummer
    ist in diesen Unterlagen belegt; Platzhalter ohne Bestellnummer gibt es nicht.
+   ---------------------------------------------------------------------
+   Inhalt
+     1. Bestellnummern: selbstsprechende IS-1-/PX-Nummer aus dem Zustand (articleNumber)
+     2. SAP-Typenbezeichnung für den Dialog „Konfigurationscode“ (rackSapParts)
+     3. Katalogseite und Lieferstatus je Modell (articleStatus)
+     4. Produktkatalog (Zubehör und Systeme, Liste P): Dächer, Türen, Seiten- und Trennwände,
+        Sockel/Rollen, 19"-Innenausbau, Kabelmanagement, Blindplatten/Fachböden, PX- und NT-Zubehör,
+        Cooling, Einhausung, IT-Power (iFlex), Monitoring, Security
+     5. Nachschlagen: productById(), registerExternalProducts() (z. B. Zubehör aus ANTEROS), productsFor()
    ===================================================================== */
 
 /* ---------- Bestellnummern (selbstsprechend, Katalog IT-Rack S. 15 und Bestelltabellen) ----------

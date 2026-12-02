@@ -9,7 +9,8 @@
         • Datei endet mit genau einem Zeilenumbruch
         • JSON-Dateien sind gültig, JavaScript-Dateien sind syntaktisch korrekt (node --check)
         • Konfigurator-Bausteine enthalten kein wörtliches </script>
-        • jede Quelldatei beginnt mit einem Kopfkommentar samt Inhaltsverzeichnis („Inhalt“)
+        • jede Quelldatei beginnt mit einem Kopfkommentar samt Inhaltsverzeichnis („Inhalt“),
+          auch die Bausteine des Rack-Konfigurators (rack/src/)
      3. Ausgabe: Liste der Befunde mit Datei:Zeile – leer = alles in Ordnung
    ===================================================================== */
 import fs from 'node:fs';
@@ -25,7 +26,7 @@ const SKIP_ROOT = new Set(['data/pglite', 'data/uploads']);
 const GENERATED = new Set(['public/konfigurator.html', 'public/version.json']);
 const EXT = new Set(['.js', '.mjs', '.ts', '.html', '.css', '.json', '.md', '.yml', '.sql']);
 // Dateien, die einen Kopfkommentar mit Inhaltsverzeichnis haben müssen
-const NEEDS_TOC = f => /^(server|shared|tools|api|tests|public\/assets\/js|konfigurator|betriebseinrichtung)\/.*\.(m?js)$/.test(f) || f === 'middleware.js';
+const NEEDS_TOC = f => /^(server|shared|tools|api|tests|public\/assets\/js|konfigurator|rack\/src|betriebseinrichtung)\/.*\.(m?js)$/.test(f) || f === 'middleware.js';
 
 /* 1. Dateien sammeln */
 function files(dir = ROOT, rel = '') {

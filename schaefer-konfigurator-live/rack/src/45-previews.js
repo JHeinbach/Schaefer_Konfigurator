@@ -4,6 +4,12 @@
    betreffende Bauteil wird aus einem passend dimensionierten Schrank
    herausgelöst (Dach, Seitenwände, Sockel, Tür …) oder direkt gebaut.
    Eigener kleiner Renderer, Warteschlange, Zwischenspeicher.
+   ---------------------------------------------------------------------
+   Inhalt (alles im Modul Previews)
+     1. Eigener kleiner Renderer: init(), release() nach kurzer Ruhe
+     2. Bauteile aus einem Referenzschrank herauslösen (refState, extract) oder direkt bauen (build)
+     3. Bild ausrichten und rendern (frameAndRender)
+     4. Warteschlange (pump) und Anfrage (request), sichtbare Bilder nachladen (observe), vergiss()
    ===================================================================== */
 const Previews = (() => {
   const W = 500, H = 300;

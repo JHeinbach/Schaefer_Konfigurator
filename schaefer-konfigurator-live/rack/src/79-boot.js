@@ -1,5 +1,14 @@
 /* =====================================================================
    START – Ereignisse, Tastatur, 3D-Interaktion, Ansichten, Initialisierung
+   ---------------------------------------------------------------------
+   Inhalt
+     1. Telefon: schwebende 3D-Ansicht und Großansicht
+     2. Titelbild für die Produktübersicht (nur Mitarbeiter-Vorschau)
+     3. Ansichten, Kamera, Auswahl hervorheben, Qualitätsstufe
+     4. Klick-Aktionen (ein zentraler Verteiler über data-act)
+     5. Tastatur
+     6. 3D: Hover und Auswahl
+     7. Start: Daten laden, Zustand wiederherstellen, erste Darstellung
    ===================================================================== */
 /* ---------- Telefon: schwebende 3D-Ansicht und Großansicht ----------
    Unter 920 px Breite löst sich die Bühne beim Scrollen in die Ausstattung als kleines Fenster.

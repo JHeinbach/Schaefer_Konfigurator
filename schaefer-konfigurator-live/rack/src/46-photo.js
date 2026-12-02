@@ -6,6 +6,13 @@
    Detailaufnahmen, kantenerhaltende Entrauschung. Eigener WebGL-Kontext,
    Rechnung in Kacheln und Häppchen – die Oberfläche bleibt flüssig.
    Aufnahmeort: Fotostudio mit Hohlkehle, Softbox oben, Streiflichtern seitlich.
+   ---------------------------------------------------------------------
+   Inhalt (alles im Modul Photo)
+     1. Fähigkeitsprüfung und Nachladen der Pathtracing-Bibliotheken (load)
+     2. Materialien für den Pathtracer
+     3. Fotostudio (Hohlkehle, Softbox, Streiflichter)
+     4. Szene je Konfiguration einmal aufbauen
+     5. Aufnahme (render): in Kacheln rechnen, entrauschen, Bild zurückgeben
    ===================================================================== */
 // Kontrolle an die Ereignisschleife abgeben – ohne Zeitgeber-Drosselung in Hintergrund-Tabs
 const yieldTask = () => new Promise(r => { const ch = new MessageChannel(); ch.port1.onmessage = () => r(); ch.port2.postMessage(0); });

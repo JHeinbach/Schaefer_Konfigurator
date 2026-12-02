@@ -4,6 +4,13 @@
    Seitenwand-Gruppe, Gerät, Kühlgerät …) werden je Material zu einem Mesh
    zusammengefasst. Die benannte Originalstruktur bleibt erhalten und wird für
    CAD-/glTF-Exporte kurzzeitig wiederhergestellt (suspend).
+   ---------------------------------------------------------------------
+   Inhalt (alles im Modul Batch)
+     1. collect(): unbewegliche Meshes je Container finden
+     2. batchContainer(): je Material zu einem Mesh zusammenfassen
+     3. addProxies(): unsichtbare Trefferkörper für Auswahl und Hover
+     4. instanceClones(): gleiche Teile als Instanzen
+     5. apply(root) / suspend(root): Batching einschalten bzw. für Exporte aufheben
    ===================================================================== */
 const Batch = (() => {
   const needsUv = m => !!(m.map || m.alphaMap || m.normalMap || m.roughnessMap || m.metalnessMap || m.bumpMap || m.aoMap || m.emissiveMap);

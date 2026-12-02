@@ -5,6 +5,11 @@
    aufgerufenen Adresse an (z. B. „/“). Dort gilt die strenge CSP der Spind-Seite, die
    Inline-Skripte nur per Prüfsumme der Importmap erlaubt – ein Inline-Skript würde
    blockiert und das Passwort nie abgeschickt. 'self' erlauben beide Richtlinien.
+   ---------------------------------------------------------------------
+   Inhalt
+     1. Hilfen und Umschalten zwischen Entwicklerpasswort und Einmal-Code (setMode)
+     2. Abgelaufenen oder beendeten Einmal-Zugang erklären
+     3. Anmeldung: Bei Erfolg wird die ursprünglich aufgerufene Adresse neu geladen (ohne ?code=)
    ===================================================================== */
 // 3. Anmeldung: Bei Erfolg wird die ursprünglich aufgerufene Adresse neu geladen (ohne ?code=)
 const $ = id => document.getElementById(id);

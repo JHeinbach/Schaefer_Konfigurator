@@ -1,6 +1,12 @@
 /* =====================================================================
    UI – Schritte 8–10: Bestückung (HE-Planer), Zubehör, Übersicht
    sowie Optimierungsdialog
+   ---------------------------------------------------------------------
+   Inhalt
+     1. Schritt 8: Bestückung (HE-Planer: Geräte in Höheneinheiten setzen und verschieben)
+     2. Schritt 9: Zubehör
+     3. Schritt 10: Übersicht
+     4. Optimierungsdialog (vorher/nachher aus optimizePlan)
    ===================================================================== */
 const ROW_PX = 22;
 

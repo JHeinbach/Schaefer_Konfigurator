@@ -1,5 +1,17 @@
 /* =====================================================================
    UI – Kern: Zustand, Verlauf, 3D-Abgleich, Panel, Schritte 1–7
+   ---------------------------------------------------------------------
+   Inhalt
+     1. Symbole (Icons im 24er Raster)
+     2. Anwendungszustand (App): Konfiguration, Auswahl, Ansicht
+     3. Zustandsänderung mit Verlauf: set() normalisiert, merkt den alten Stand (Rückgängig),
+        applyState() rechnet Regeln, Prüfbericht und Stückliste neu
+     4. 3D-Abgleich: Szene nur neu bauen, wenn sich das Modell wirklich ändert
+     5. Zustandsschlüssel
+     6. Konfigurationsspalte: Kopf, Akkordeons, Preis
+     7. Zusammenfassung am Ende der Spalte
+     8. Bausteine für Auswahlfelder
+     9. Schritte 1–7: Grundmodell, Maße, Türen & Dach, Aufstellung, Klima, Energie, Sicherheit
    ===================================================================== */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];

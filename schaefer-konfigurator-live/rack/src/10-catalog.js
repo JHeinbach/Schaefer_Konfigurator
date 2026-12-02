@@ -4,6 +4,21 @@
    Katalog IT-Rack (Dr.-Nr. 0109/05.24), IT-Cooling (0112/03.24), IT-Power (0106/04.24),
    IT-Monitoring/-Security (12.21), Produktseiten der Website. Öffentliche Preise:
    SCHÄFER Shop (schaefer-shop.de, Marke „Schäfer ITS“), netto zzgl. USt. Maße in mm.
+   ---------------------------------------------------------------------
+   Grundlage für alle anderen Rack-Bausteine: WAS es gibt (Baureihen, Maße, Optionen) und wie ein
+   Zustand „s“ (die aktuelle Konfiguration) in sich stimmig gemacht wird.
+   Inhalt
+     1. CONFIG: Einsatz-Einstellungen (eingebettet, intern, Anfrage-Ziel, Rechtstexte), BRAND, HE_MM
+     2. Hilfsfunktionen: Zahlen-, Preis- und Leistungsformat, esc(), uid()
+     3. Farben, Türen, Baureihen (SERIES) samt Höhe und Außenmaßen
+     4. Grundmodelle (MODELS) und Komplettschrank-Portfolio (welche Maße es fertig gibt)
+     5. Aufstellung, Kühlung, Schließsysteme, Stromverteilung, Monitoring
+     6. Einbaugeräte (Kunden-IT als Stellvertreter, SCHÄFER-Zubehör mit Artikelnummer)
+     7. Vorlagen: je Grundmodell 3–5 geprüfte Konfigurationen (PX, NT Box mit Shop-Preisen)
+     8. PDU-Auswahl
+     9. Normalisierung: Zustand vervollständigen und auf gültige Werte bringen
+     10. Kennzahlen (metrics): Belegung, Gewicht, Leistung, Wärme
+     11. Preise: nur öffentlich genannte
    ===================================================================== */
 /* ---------- Einsatz-Einstellungen (Veröffentlichung) ----------
    Vor dem App-Skript überschreibbar, z. B. in der Seite von schaefer-it-systems.de:

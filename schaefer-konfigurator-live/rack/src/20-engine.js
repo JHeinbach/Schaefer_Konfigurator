@@ -1,5 +1,12 @@
 /* =====================================================================
    ENGINE – Prüfbericht, Optimierer, technische Zeichnungen
+   ---------------------------------------------------------------------
+   Inhalt
+     1. Prüfbericht (checkReport): Statik, Einbau, Strom, Klima, Zutritt, Empfehlungen –
+        jede Meldung mit Schwere, Messwert/Grenzwert und Maßnahme
+     2. Optimierer (optimizePlan): Geräte sinnvoll anordnen (Schwerpunkt, Patchwege, Wärme)
+     3. Technische Zeichnung als SVG (drawingSVG): Vorder-, Seiten-, Draufsicht mit Maßen
+     4. Stückliste mit SCHÄFER-Bestellnummern und Preisquellen (bom)
    ===================================================================== */
 // Anzahl mit passender Einzahl/Mehrzahl („1 Gerät“, „3 Geräte“) statt „Gerät(e)“
 const plN = (n, one, many) => `${fmtNum(n)} ${n === 1 ? one : many}`;

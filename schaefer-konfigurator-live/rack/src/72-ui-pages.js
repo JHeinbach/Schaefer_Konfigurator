@@ -1,5 +1,14 @@
 /* =====================================================================
    UI – Überlagerungen, Prüfbericht, Produktübersicht, Projekte, Export, Anfrage
+   ---------------------------------------------------------------------
+   Inhalt
+     1. Meldungen (toast), Seitenblätter und Dialoge öffnen/schließen
+     2. Prüfbericht als Überlagerung
+     3. Produktübersicht (Kacheln mit Bild, Name, Preis ab, „Konfigurieren“)
+     4. Projekte (öffnen, umbenennen, löschen, Ordner)
+     5. Export-Dialog
+     6. Angebotsunterlage (Druck/PDF)
+     (Anfrage an SCHÄFER: 75-konto.js)
    ===================================================================== */
 
 /* ---------- Meldungen ---------- */

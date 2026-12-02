@@ -2,6 +2,13 @@
    PROJEKTE – automatische Speicherung (IndexedDB) + verknüpfter Ordner
    (File System Access API: Chrome/Edge). Jedes Projekt = eigene Datei
    „<Name>.rack.json“ im gewählten Projektverzeichnis.
+   ---------------------------------------------------------------------
+   Inhalt (alles im Modul Projects)
+     1. IndexedDB öffnen (open)
+     2. Projekt anlegen, Namen vergeben, Zustand bereinigen (newProject, nextName, stripState)
+     3. Automatisch speichern (autosave)
+     4. Verknüpfter Ordner (File System Access API)
+     5. Datei-Format: exportable() / parseFile()
    ===================================================================== */
 const Projects = (() => {
   const DB = 'schaefer-rack-konfigurator', VER = 1;
