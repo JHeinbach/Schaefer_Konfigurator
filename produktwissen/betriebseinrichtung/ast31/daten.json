@@ -1,0 +1,3869 @@
+{
+  "familie": "ast31",
+  "bereich": "betriebseinrichtung",
+  "stand": "2026-12-02",
+  "hersteller": "SCHÄFER Ausstattungssysteme GmbH (SAS), Marke SCHÄFER Betriebseinrichtungen",
+  "quellen": [
+    {
+      "id": "Q1",
+      "titel": "Typenkatalog Arbeitstische AST31 (Produktdatenblätter, Status 07./08.07.2025), 14 S.",
+      "pfad": "produktwissen/quellen/text/be-typen-ast31/ (Archivtext: archiv/SCHAEFER Rack-Konfigurator/research/betriebseinrichtungen-2026-10/Typen_AST-31.txt)",
+      "url": "https://www.schaefer-betriebseinrichtungen.com/fileadmin/Redakteur/LBE/Broschueren/SCHAEFER_Betriebseinrichtungen_Typen_AST-31_DE.pdf",
+      "hinweis": "SHA-256 b873fc56… identisch Archiv/Mediathek (Abruf 02.12.2026). Seiten sind Bildseiten; Text = nur Artikelzeilen. Jedes Datenblatt trägt 'Seite 1 / 2' – Seite 2 fehlt im PDF."
+    },
+    {
+      "id": "Q2",
+      "titel": "Produktinformation Arbeitstische AST31 (Stand 08.07.2025), 12 S.",
+      "pfad": "produktwissen/quellen/text/be-info-ast31/ (Archivtext: archiv/SCHAEFER Rack-Konfigurator/research/betriebseinrichtungen-2026-10/Info_AST-31.txt)",
+      "url": "https://www.schaefer-betriebseinrichtungen.com/fileadmin/Redakteur/LBE/Broschueren/SCHAEFER_Betriebseinrichtungen_Info_AST-31_DE.pdf"
+    },
+    {
+      "id": "Q3",
+      "titel": "Beispielkonfigurationen Arbeitstische AST31 (Stand 08.07.2025), 9 S.",
+      "pfad": "produktwissen/quellen/text/be-bsp-ast31/ (Archivtext: archiv/SCHAEFER Rack-Konfigurator/research/betriebseinrichtungen-2026-10/Bsp-Konfig_AST-31.txt)",
+      "url": "https://www.schaefer-betriebseinrichtungen.com/fileadmin/Redakteur/LBE/Broschueren/SCHAEFER_Betriebseinrichtungen_Bsp-Konfig_AST-31_DE.pdf"
+    },
+    {
+      "id": "Q4",
+      "titel": "Archivauswertung BE-Kataloge, Abschnitt AST31 inkl. AST31-Web-Konfigurator (config.xml, article-list.xml, js/logic.js), abgelesen 06.10.2026",
+      "pfad": "archiv/SCHAEFER Rack-Konfigurator/research/betriebseinrichtungen-2026-10/NOTIZEN-ROHDATEN.md",
+      "url": "https://www.schaefer-betriebseinrichtungen.com/konfigurator/ast",
+      "hinweis": "Web-Konfigurator = Herstellerdaten (Klasse A), hier aber nur als Notiz vorhanden; Rohdateien (config.xml, article-list.xml, logic.js) liegen nicht lokal."
+    },
+    {
+      "id": "Q5",
+      "titel": "Register be-web: Bildbeschreibungen der drei AST31-Website-Fotos (678x480 px)",
+      "pfad": "produktwissen/quellen/register/be-web.jsonl",
+      "url": "https://www.schaefer-betriebseinrichtungen.com/fileadmin/Redakteur/LBE/Bilder/Betrieb/",
+      "hinweis": "Fotos selbst nur auf dem Mac (quellen/roh/be-web/bilder/original/); Beschreibung stammt vom Phase-1-Agenten, auf der VM nicht nachprüfbar."
+    },
+    {
+      "id": "Q6",
+      "titel": "Live-Konfigurator: AST31-Modellvertrag (Höhenbereiche, Breiten, GLB-Pfad, Revision 20261010d)",
+      "pfad": "schaefer-konfigurator-live/shared/ast31-model.js",
+      "url": "",
+      "hinweis": "Projekteigene Festlegung (kein Herstellerdokument) → höchstens Klasse C."
+    },
+    {
+      "id": "Q7",
+      "titel": "Live-Konfigurator: Baukasten 'workbench' (Parameterliste Arbeitstisch)",
+      "pfad": "schaefer-konfigurator-live/shared/builders-meta.js",
+      "url": "",
+      "hinweis": "Projekteigene Parameter, kein Herstellerbeleg."
+    },
+    {
+      "id": "Q8",
+      "titel": "Produktübersicht MS – FS – AST31 (Stand 09.07.2025)",
+      "pfad": "produktwissen/quellen/text/be-produktuebersicht/",
+      "url": "https://www.schaefer-betriebseinrichtungen.com/de/mediathek/"
+    },
+    {
+      "id": "Q9",
+      "titel": "Archivauswertung FS-Zubehör (Türregalböden MS-M 2512, 155557, 10 St.)",
+      "pfad": "archiv/SCHAEFER Rack-Konfigurator/research/betriebseinrichtungen-2026-10/NOTIZEN-ROHDATEN.md (Abschnitt FS-Serie, Zubehör)",
+      "url": ""
+    }
+  ],
+  "farben": [
+    {
+      "schluessel": "G7035",
+      "bedeutung": "Gestell RAL 7035 lichtgrau (Web-Konfigurator: 'lichtgrau')",
+      "gilt_fuer": "AST31 manuell, Lochwand, Verstellboden",
+      "beleg": "Q1 S. 2/7/8, Q4, A"
+    },
+    {
+      "schluessel": "G9006",
+      "bedeutung": "Gestell RAL 9006 weißaluminium (Web-Konfigurator: 'weißaluminium')",
+      "gilt_fuer": "AST31 manuell, AST31-EL (nur diese), Lochwand, Verstellboden",
+      "beleg": "Q1 S. 2/4/7/8, Q4, A"
+    },
+    {
+      "schluessel": "G7016",
+      "bedeutung": "RAL 7016 anthrazitgrau",
+      "gilt_fuer": "Portalsäulen (immer), Laufschienenset, Seitenblende",
+      "beleg": "Q1 S. 3/5/6/10, A"
+    },
+    {
+      "schluessel": "G5010",
+      "bedeutung": "RAL 5010 enzianblau (Web-Konfigurator: 'blau')",
+      "gilt_fuer": "Seitenblende",
+      "beleg": "Q1 S. 3, Q4, A"
+    },
+    {
+      "schluessel": "F7035 / F9006",
+      "bedeutung": "Farbe der Portal-Füllung (Lochfüllung) RAL 7035 bzw. 9006",
+      "gilt_fuer": "Aufbauportal H1000/H1600",
+      "beleg": "Q1 S. 5/6 (Kürzel), Deutung 'Lochfüllung' nach Q4 → C"
+    },
+    {
+      "schluessel": "D11",
+      "bedeutung": "Melaminharzplatte 25 mm, 2 mm ABS-Kante; Dekor laut Web-Konfigurator 'weiß' (siehe Konflikt Plattenfarbe)",
+      "gilt_fuer": "Arbeitsplatte, Ablageboden (Farbcode 000)",
+      "beleg": "Q1, Q2 S. 3/4, Q4, A"
+    },
+    {
+      "schluessel": "MP",
+      "bedeutung": "Multiplex Buche 30 mm, wasserfest verleimt, gerundete Kanten (Farbcode 100)",
+      "gilt_fuer": "Arbeitsplatte, Ablageboden",
+      "beleg": "Q1, Q2 S. 3/4, A"
+    },
+    {
+      "schluessel": "024",
+      "bedeutung": "schwarz",
+      "gilt_fuer": "Halter (Handy, Tablet, Monitor, Becher)",
+      "beleg": "Q1 S. 11 (Endziffern), Farbschlüssel nach Q4, A"
+    },
+    {
+      "schluessel": "050",
+      "bedeutung": "weiß",
+      "gilt_fuer": "Energieleiste",
+      "beleg": "Q1 S. 12, A"
+    },
+    {
+      "schluessel": "000",
+      "bedeutung": "ohne Farbe",
+      "gilt_fuer": "Ablageboden D11, Zubehörset Laufschiene, Spreizmutterset, Sortimentskästen",
+      "beleg": "Q1, Q4, A"
+    },
+    {
+      "schluessel": "020/023/111/120/210/211",
+      "korpus_ral": "7035 bzw. 9006",
+      "front_ral": "7035/9006/5010/7016",
+      "bedeutung": "Schubladenblock Gestell/Blende: 020 = 7035/7035, 023 = 9006/9006, 111 = 7035/5010, 120 = 7035/7016, 210 = 9006/7016, 211 = 9006/5010",
+      "gilt_fuer": "Schubladenblock 18x27E 2S-H100",
+      "beleg": "Q1 S. 13, Q4, A"
+    },
+    {
+      "schluessel": "210 (Rollwagen)",
+      "korpus_ral": "9006",
+      "front_ral": "7016",
+      "bedeutung": "Rollwagen RAL 9006/7016",
+      "gilt_fuer": "AST31 Rollwagen",
+      "beleg": "Q1 S. 14, A"
+    }
+  ],
+  "produkte": [
+    {
+      "id": "ast31-manuell-b750-g7035-d11",
+      "name": "AST 31 7,5x8 G7035 D11",
+      "typ": "Arbeitstisch, manuell höhenverstellbar (Rohr-in-Rohr)",
+      "masse_mm": {
+        "b": 750,
+        "t": 800
+      },
+      "beleg_masse": "Q1 S. 2 (Typbezeichnung 'B x T in dm'), Q4 (Breiten 750/1500/2000, Tiefe 800), A",
+      "hoehenbereich_mm": [
+        800,
+        1030
+      ],
+      "beleg_hoehe": "Q2 S. 7, A (Bezugspunkt – Plattenoberkante? – nicht angegeben, siehe offen)",
+      "last_kg": 500,
+      "beleg_last": "Q2 S. 2, A",
+      "platte": {
+        "material": "Melaminharz (Spanplatte beidseitig kunststoffbeschichtet), 2 mm ABS-Kante",
+        "dicke_mm": 25,
+        "kuerzel": "D11",
+        "beleg": "Q2 S. 2/3/4, A"
+      },
+      "gestell": {
+        "art": "Stahlrohrgestell, Rohr-in-Rohr-Höhenverstellung, Bodenausgleichfüße",
+        "farbe": "G7035",
+        "beleg": "Q2 S. 2/6/7, Q1 S. 2, A"
+      },
+      "artikel": [
+        {
+          "system": "SAS/Typenkatalog (6-stellig)",
+          "nummer": "403871"
+        }
+      ],
+      "preis_web_eur": 399.0,
+      "beleg_preis": "Q4 (article-list Web-Konfigurator; Zuordnung buche/weiß nach Reihenfolge der Notiz, gleiche Preise für G7035 und G9006) – C",
+      "farben": [
+        "G7035"
+      ],
+      "ausstattung": [
+        {
+          "teil": "Rückseitige Multifunktionsblende",
+          "anzahl": 1,
+          "beleg": "Q2 S. 5 (Bauteil), 'serienmäßig' nach Q4 – C"
+        },
+        {
+          "teil": "Bodenausgleichfuß",
+          "anzahl": "4 (D – Anzahl nicht belegt, übliches 4-Bein-Gestell)",
+          "beleg": "Q2 S. 2/6, A (Bauteil); Anzahl D"
+        }
+      ],
+      "varianten": {
+        "seitenblende": [
+          "ohne",
+          "links",
+          "rechts",
+          "beidseitig"
+        ],
+        "portal": [
+          "ohne",
+          "H1000",
+          "H1600"
+        ],
+        "ablageboden": [
+          "ohne",
+          "MP",
+          "D11"
+        ],
+        "schubladenblock": [
+          "ohne",
+          "links",
+          "rechts"
+        ]
+      },
+      "hinweise": [
+        "Typbezeichnung: 'AST 31 <B dm>x<T dm> G<Gestell-RAL> <Platte>'"
+      ]
+    },
+    {
+      "id": "ast31-manuell-b750-g7035-mp",
+      "name": "AST 31 7,5x8 G7035 MP",
+      "typ": "Arbeitstisch, manuell höhenverstellbar (Rohr-in-Rohr)",
+      "masse_mm": {
+        "b": 750,
+        "t": 800
+      },
+      "beleg_masse": "Q1 S. 2 (Typbezeichnung 'B x T in dm'), Q4 (Breiten 750/1500/2000, Tiefe 800), A",
+      "hoehenbereich_mm": [
+        800,
+        1030
+      ],
+      "beleg_hoehe": "Q2 S. 7, A (Bezugspunkt – Plattenoberkante? – nicht angegeben, siehe offen)",
+      "last_kg": 500,
+      "beleg_last": "Q2 S. 2, A",
+      "platte": {
+        "material": "Multiplex Buche, querverleimt, wasserfest verleimt, abgerundete Kanten",
+        "dicke_mm": 30,
+        "kuerzel": "MP",
+        "beleg": "Q2 S. 2/3/4, A"
+      },
+      "gestell": {
+        "art": "Stahlrohrgestell, Rohr-in-Rohr-Höhenverstellung, Bodenausgleichfüße",
+        "farbe": "G7035",
+        "beleg": "Q2 S. 2/6/7, Q1 S. 2, A"
+      },
+      "artikel": [
+        {
+          "system": "SAS/Typenkatalog (6-stellig)",
+          "nummer": "403872"
+        }
+      ],
+      "preis_web_eur": 419.0,
+      "beleg_preis": "Q4 (article-list Web-Konfigurator; Zuordnung buche/weiß nach Reihenfolge der Notiz, gleiche Preise für G7035 und G9006) – C",
+      "farben": [
+        "G7035"
+      ],
+      "ausstattung": [
+        {
+          "teil": "Rückseitige Multifunktionsblende",
+          "anzahl": 1,
+          "beleg": "Q2 S. 5 (Bauteil), 'serienmäßig' nach Q4 – C"
+        },
+        {
+          "teil": "Bodenausgleichfuß",
+          "anzahl": "4 (D – Anzahl nicht belegt, übliches 4-Bein-Gestell)",
+          "beleg": "Q2 S. 2/6, A (Bauteil); Anzahl D"
+        }
+      ],
+      "varianten": {
+        "seitenblende": [
+          "ohne",
+          "links",
+          "rechts",
+          "beidseitig"
+        ],
+        "portal": [
+          "ohne",
+          "H1000",
+          "H1600"
+        ],
+        "ablageboden": [
+          "ohne",
+          "MP",
+          "D11"
+        ],
+        "schubladenblock": [
+          "ohne",
+          "links",
+          "rechts"
+        ]
+      },
+      "hinweise": [
+        "Typbezeichnung: 'AST 31 <B dm>x<T dm> G<Gestell-RAL> <Platte>'"
+      ]
+    },
+    {
+      "id": "ast31-manuell-b750-g9006-d11",
+      "name": "AST 31 7,5x8 G9006 D11",
+      "typ": "Arbeitstisch, manuell höhenverstellbar (Rohr-in-Rohr)",
+      "masse_mm": {
+        "b": 750,
+        "t": 800
+      },
+      "beleg_masse": "Q1 S. 2 (Typbezeichnung 'B x T in dm'), Q4 (Breiten 750/1500/2000, Tiefe 800), A",
+      "hoehenbereich_mm": [
+        800,
+        1030
+      ],
+      "beleg_hoehe": "Q2 S. 7, A (Bezugspunkt – Plattenoberkante? – nicht angegeben, siehe offen)",
+      "last_kg": 500,
+      "beleg_last": "Q2 S. 2, A",
+      "platte": {
+        "material": "Melaminharz (Spanplatte beidseitig kunststoffbeschichtet), 2 mm ABS-Kante",
+        "dicke_mm": 25,
+        "kuerzel": "D11",
+        "beleg": "Q2 S. 2/3/4, A"
+      },
+      "gestell": {
+        "art": "Stahlrohrgestell, Rohr-in-Rohr-Höhenverstellung, Bodenausgleichfüße",
+        "farbe": "G9006",
+        "beleg": "Q2 S. 2/6/7, Q1 S. 2, A"
+      },
+      "artikel": [
+        {
+          "system": "SAS/Typenkatalog (6-stellig)",
+          "nummer": "403873"
+        }
+      ],
+      "preis_web_eur": 399.0,
+      "beleg_preis": "Q4 (article-list Web-Konfigurator; Zuordnung buche/weiß nach Reihenfolge der Notiz, gleiche Preise für G7035 und G9006) – C",
+      "farben": [
+        "G9006"
+      ],
+      "ausstattung": [
+        {
+          "teil": "Rückseitige Multifunktionsblende",
+          "anzahl": 1,
+          "beleg": "Q2 S. 5 (Bauteil), 'serienmäßig' nach Q4 – C"
+        },
+        {
+          "teil": "Bodenausgleichfuß",
+          "anzahl": "4 (D – Anzahl nicht belegt, übliches 4-Bein-Gestell)",
+          "beleg": "Q2 S. 2/6, A (Bauteil); Anzahl D"
+        }
+      ],
+      "varianten": {
+        "seitenblende": [
+          "ohne",
+          "links",
+          "rechts",
+          "beidseitig"
+        ],
+        "portal": [
+          "ohne",
+          "H1000",
+          "H1600"
+        ],
+        "ablageboden": [
+          "ohne",
+          "MP",
+          "D11"
+        ],
+        "schubladenblock": [
+          "ohne",
+          "links",
+          "rechts"
+        ]
+      },
+      "hinweise": [
+        "Typbezeichnung: 'AST 31 <B dm>x<T dm> G<Gestell-RAL> <Platte>'"
+      ]
+    },
+    {
+      "id": "ast31-manuell-b750-g9006-mp",
+      "name": "AST 31 7,5x8 G9006 MP",
+      "typ": "Arbeitstisch, manuell höhenverstellbar (Rohr-in-Rohr)",
+      "masse_mm": {
+        "b": 750,
+        "t": 800
+      },
+      "beleg_masse": "Q1 S. 2 (Typbezeichnung 'B x T in dm'), Q4 (Breiten 750/1500/2000, Tiefe 800), A",
+      "hoehenbereich_mm": [
+        800,
+        1030
+      ],
+      "beleg_hoehe": "Q2 S. 7, A (Bezugspunkt – Plattenoberkante? – nicht angegeben, siehe offen)",
+      "last_kg": 500,
+      "beleg_last": "Q2 S. 2, A",
+      "platte": {
+        "material": "Multiplex Buche, querverleimt, wasserfest verleimt, abgerundete Kanten",
+        "dicke_mm": 30,
+        "kuerzel": "MP",
+        "beleg": "Q2 S. 2/3/4, A"
+      },
+      "gestell": {
+        "art": "Stahlrohrgestell, Rohr-in-Rohr-Höhenverstellung, Bodenausgleichfüße",
+        "farbe": "G9006",
+        "beleg": "Q2 S. 2/6/7, Q1 S. 2, A"
+      },
+      "artikel": [
+        {
+          "system": "SAS/Typenkatalog (6-stellig)",
+          "nummer": "403874"
+        }
+      ],
+      "preis_web_eur": 419.0,
+      "beleg_preis": "Q4 (article-list Web-Konfigurator; Zuordnung buche/weiß nach Reihenfolge der Notiz, gleiche Preise für G7035 und G9006) – C",
+      "farben": [
+        "G9006"
+      ],
+      "ausstattung": [
+        {
+          "teil": "Rückseitige Multifunktionsblende",
+          "anzahl": 1,
+          "beleg": "Q2 S. 5 (Bauteil), 'serienmäßig' nach Q4 – C"
+        },
+        {
+          "teil": "Bodenausgleichfuß",
+          "anzahl": "4 (D – Anzahl nicht belegt, übliches 4-Bein-Gestell)",
+          "beleg": "Q2 S. 2/6, A (Bauteil); Anzahl D"
+        }
+      ],
+      "varianten": {
+        "seitenblende": [
+          "ohne",
+          "links",
+          "rechts",
+          "beidseitig"
+        ],
+        "portal": [
+          "ohne",
+          "H1000",
+          "H1600"
+        ],
+        "ablageboden": [
+          "ohne",
+          "MP",
+          "D11"
+        ],
+        "schubladenblock": [
+          "ohne",
+          "links",
+          "rechts"
+        ]
+      },
+      "hinweise": [
+        "Typbezeichnung: 'AST 31 <B dm>x<T dm> G<Gestell-RAL> <Platte>'"
+      ]
+    },
+    {
+      "id": "ast31-manuell-b1500-g7035-d11",
+      "name": "AST 31 15x8 G7035 D11",
+      "typ": "Arbeitstisch, manuell höhenverstellbar (Rohr-in-Rohr)",
+      "masse_mm": {
+        "b": 1500,
+        "t": 800
+      },
+      "beleg_masse": "Q1 S. 2 (Typbezeichnung 'B x T in dm'), Q4 (Breiten 750/1500/2000, Tiefe 800), A",
+      "hoehenbereich_mm": [
+        800,
+        1030
+      ],
+      "beleg_hoehe": "Q2 S. 7, A (Bezugspunkt – Plattenoberkante? – nicht angegeben, siehe offen)",
+      "last_kg": 500,
+      "beleg_last": "Q2 S. 2, A",
+      "platte": {
+        "material": "Melaminharz (Spanplatte beidseitig kunststoffbeschichtet), 2 mm ABS-Kante",
+        "dicke_mm": 25,
+        "kuerzel": "D11",
+        "beleg": "Q2 S. 2/3/4, A"
+      },
+      "gestell": {
+        "art": "Stahlrohrgestell, Rohr-in-Rohr-Höhenverstellung, Bodenausgleichfüße",
+        "farbe": "G7035",
+        "beleg": "Q2 S. 2/6/7, Q1 S. 2, A"
+      },
+      "artikel": [
+        {
+          "system": "SAS/Typenkatalog (6-stellig)",
+          "nummer": "403879"
+        }
+      ],
+      "preis_web_eur": 419.0,
+      "beleg_preis": "Q4 (article-list Web-Konfigurator; Zuordnung buche/weiß nach Reihenfolge der Notiz, gleiche Preise für G7035 und G9006) – C",
+      "farben": [
+        "G7035"
+      ],
+      "ausstattung": [
+        {
+          "teil": "Rückseitige Multifunktionsblende",
+          "anzahl": 1,
+          "beleg": "Q2 S. 5 (Bauteil), 'serienmäßig' nach Q4 – C"
+        },
+        {
+          "teil": "Bodenausgleichfuß",
+          "anzahl": "4 (D – Anzahl nicht belegt, übliches 4-Bein-Gestell)",
+          "beleg": "Q2 S. 2/6, A (Bauteil); Anzahl D"
+        }
+      ],
+      "varianten": {
+        "seitenblende": [
+          "ohne",
+          "links",
+          "rechts",
+          "beidseitig"
+        ],
+        "portal": [
+          "ohne",
+          "H1000",
+          "H1600"
+        ],
+        "ablageboden": [
+          "ohne",
+          "MP",
+          "D11"
+        ],
+        "schubladenblock": [
+          "ohne",
+          "links",
+          "rechts",
+          "beidseitig"
+        ]
+      },
+      "hinweise": [
+        "Typbezeichnung: 'AST 31 <B dm>x<T dm> G<Gestell-RAL> <Platte>'"
+      ]
+    },
+    {
+      "id": "ast31-manuell-b1500-g7035-mp",
+      "name": "AST 31 15x8 G7035 MP",
+      "typ": "Arbeitstisch, manuell höhenverstellbar (Rohr-in-Rohr)",
+      "masse_mm": {
+        "b": 1500,
+        "t": 800
+      },
+      "beleg_masse": "Q1 S. 2 (Typbezeichnung 'B x T in dm'), Q4 (Breiten 750/1500/2000, Tiefe 800), A",
+      "hoehenbereich_mm": [
+        800,
+        1030
+      ],
+      "beleg_hoehe": "Q2 S. 7, A (Bezugspunkt – Plattenoberkante? – nicht angegeben, siehe offen)",
+      "last_kg": 500,
+      "beleg_last": "Q2 S. 2, A",
+      "platte": {
+        "material": "Multiplex Buche, querverleimt, wasserfest verleimt, abgerundete Kanten",
+        "dicke_mm": 30,
+        "kuerzel": "MP",
+        "beleg": "Q2 S. 2/3/4, A"
+      },
+      "gestell": {
+        "art": "Stahlrohrgestell, Rohr-in-Rohr-Höhenverstellung, Bodenausgleichfüße",
+        "farbe": "G7035",
+        "beleg": "Q2 S. 2/6/7, Q1 S. 2, A"
+      },
+      "artikel": [
+        {
+          "system": "SAS/Typenkatalog (6-stellig)",
+          "nummer": "403880"
+        }
+      ],
+      "preis_web_eur": 499.0,
+      "beleg_preis": "Q4 (article-list Web-Konfigurator; Zuordnung buche/weiß nach Reihenfolge der Notiz, gleiche Preise für G7035 und G9006) – C",
+      "farben": [
+        "G7035"
+      ],
+      "ausstattung": [
+        {
+          "teil": "Rückseitige Multifunktionsblende",
+          "anzahl": 1,
+          "beleg": "Q2 S. 5 (Bauteil), 'serienmäßig' nach Q4 – C"
+        },
+        {
+          "teil": "Bodenausgleichfuß",
+          "anzahl": "4 (D – Anzahl nicht belegt, übliches 4-Bein-Gestell)",
+          "beleg": "Q2 S. 2/6, A (Bauteil); Anzahl D"
+        }
+      ],
+      "varianten": {
+        "seitenblende": [
+          "ohne",
+          "links",
+          "rechts",
+          "beidseitig"
+        ],
+        "portal": [
+          "ohne",
+          "H1000",
+          "H1600"
+        ],
+        "ablageboden": [
+          "ohne",
+          "MP",
+          "D11"
+        ],
+        "schubladenblock": [
+          "ohne",
+          "links",
+          "rechts",
+          "beidseitig"
+        ]
+      },
+      "hinweise": [
+        "Typbezeichnung: 'AST 31 <B dm>x<T dm> G<Gestell-RAL> <Platte>'"
+      ]
+    },
+    {
+      "id": "ast31-manuell-b1500-g9006-d11",
+      "name": "AST 31 15x8 G9006 D11",
+      "typ": "Arbeitstisch, manuell höhenverstellbar (Rohr-in-Rohr)",
+      "masse_mm": {
+        "b": 1500,
+        "t": 800
+      },
+      "beleg_masse": "Q1 S. 2 (Typbezeichnung 'B x T in dm'), Q4 (Breiten 750/1500/2000, Tiefe 800), A",
+      "hoehenbereich_mm": [
+        800,
+        1030
+      ],
+      "beleg_hoehe": "Q2 S. 7, A (Bezugspunkt – Plattenoberkante? – nicht angegeben, siehe offen)",
+      "last_kg": 500,
+      "beleg_last": "Q2 S. 2, A",
+      "platte": {
+        "material": "Melaminharz (Spanplatte beidseitig kunststoffbeschichtet), 2 mm ABS-Kante",
+        "dicke_mm": 25,
+        "kuerzel": "D11",
+        "beleg": "Q2 S. 2/3/4, A"
+      },
+      "gestell": {
+        "art": "Stahlrohrgestell, Rohr-in-Rohr-Höhenverstellung, Bodenausgleichfüße",
+        "farbe": "G9006",
+        "beleg": "Q2 S. 2/6/7, Q1 S. 2, A"
+      },
+      "artikel": [
+        {
+          "system": "SAS/Typenkatalog (6-stellig)",
+          "nummer": "403881"
+        }
+      ],
+      "preis_web_eur": 419.0,
+      "beleg_preis": "Q4 (article-list Web-Konfigurator; Zuordnung buche/weiß nach Reihenfolge der Notiz, gleiche Preise für G7035 und G9006) – C",
+      "farben": [
+        "G9006"
+      ],
+      "ausstattung": [
+        {
+          "teil": "Rückseitige Multifunktionsblende",
+          "anzahl": 1,
+          "beleg": "Q2 S. 5 (Bauteil), 'serienmäßig' nach Q4 – C"
+        },
+        {
+          "teil": "Bodenausgleichfuß",
+          "anzahl": "4 (D – Anzahl nicht belegt, übliches 4-Bein-Gestell)",
+          "beleg": "Q2 S. 2/6, A (Bauteil); Anzahl D"
+        }
+      ],
+      "varianten": {
+        "seitenblende": [
+          "ohne",
+          "links",
+          "rechts",
+          "beidseitig"
+        ],
+        "portal": [
+          "ohne",
+          "H1000",
+          "H1600"
+        ],
+        "ablageboden": [
+          "ohne",
+          "MP",
+          "D11"
+        ],
+        "schubladenblock": [
+          "ohne",
+          "links",
+          "rechts",
+          "beidseitig"
+        ]
+      },
+      "hinweise": [
+        "Typbezeichnung: 'AST 31 <B dm>x<T dm> G<Gestell-RAL> <Platte>'"
+      ]
+    },
+    {
+      "id": "ast31-manuell-b1500-g9006-mp",
+      "name": "AST 31 15x8 G9006 MP",
+      "typ": "Arbeitstisch, manuell höhenverstellbar (Rohr-in-Rohr)",
+      "masse_mm": {
+        "b": 1500,
+        "t": 800
+      },
+      "beleg_masse": "Q1 S. 2 (Typbezeichnung 'B x T in dm'), Q4 (Breiten 750/1500/2000, Tiefe 800), A",
+      "hoehenbereich_mm": [
+        800,
+        1030
+      ],
+      "beleg_hoehe": "Q2 S. 7, A (Bezugspunkt – Plattenoberkante? – nicht angegeben, siehe offen)",
+      "last_kg": 500,
+      "beleg_last": "Q2 S. 2, A",
+      "platte": {
+        "material": "Multiplex Buche, querverleimt, wasserfest verleimt, abgerundete Kanten",
+        "dicke_mm": 30,
+        "kuerzel": "MP",
+        "beleg": "Q2 S. 2/3/4, A"
+      },
+      "gestell": {
+        "art": "Stahlrohrgestell, Rohr-in-Rohr-Höhenverstellung, Bodenausgleichfüße",
+        "farbe": "G9006",
+        "beleg": "Q2 S. 2/6/7, Q1 S. 2, A"
+      },
+      "artikel": [
+        {
+          "system": "SAS/Typenkatalog (6-stellig)",
+          "nummer": "403882"
+        }
+      ],
+      "preis_web_eur": 499.0,
+      "beleg_preis": "Q4 (article-list Web-Konfigurator; Zuordnung buche/weiß nach Reihenfolge der Notiz, gleiche Preise für G7035 und G9006) – C",
+      "farben": [
+        "G9006"
+      ],
+      "ausstattung": [
+        {
+          "teil": "Rückseitige Multifunktionsblende",
+          "anzahl": 1,
+          "beleg": "Q2 S. 5 (Bauteil), 'serienmäßig' nach Q4 – C"
+        },
+        {
+          "teil": "Bodenausgleichfuß",
+          "anzahl": "4 (D – Anzahl nicht belegt, übliches 4-Bein-Gestell)",
+          "beleg": "Q2 S. 2/6, A (Bauteil); Anzahl D"
+        }
+      ],
+      "varianten": {
+        "seitenblende": [
+          "ohne",
+          "links",
+          "rechts",
+          "beidseitig"
+        ],
+        "portal": [
+          "ohne",
+          "H1000",
+          "H1600"
+        ],
+        "ablageboden": [
+          "ohne",
+          "MP",
+          "D11"
+        ],
+        "schubladenblock": [
+          "ohne",
+          "links",
+          "rechts",
+          "beidseitig"
+        ]
+      },
+      "hinweise": [
+        "Typbezeichnung: 'AST 31 <B dm>x<T dm> G<Gestell-RAL> <Platte>'"
+      ]
+    },
+    {
+      "id": "ast31-manuell-b2000-g7035-d11",
+      "name": "AST 31 20x8 G7035 D11",
+      "typ": "Arbeitstisch, manuell höhenverstellbar (Rohr-in-Rohr)",
+      "masse_mm": {
+        "b": 2000,
+        "t": 800
+      },
+      "beleg_masse": "Q1 S. 2 (Typbezeichnung 'B x T in dm'), Q4 (Breiten 750/1500/2000, Tiefe 800), A",
+      "hoehenbereich_mm": [
+        800,
+        1030
+      ],
+      "beleg_hoehe": "Q2 S. 7, A (Bezugspunkt – Plattenoberkante? – nicht angegeben, siehe offen)",
+      "last_kg": 500,
+      "beleg_last": "Q2 S. 2, A",
+      "platte": {
+        "material": "Melaminharz (Spanplatte beidseitig kunststoffbeschichtet), 2 mm ABS-Kante",
+        "dicke_mm": 25,
+        "kuerzel": "D11",
+        "beleg": "Q2 S. 2/3/4, A"
+      },
+      "gestell": {
+        "art": "Stahlrohrgestell, Rohr-in-Rohr-Höhenverstellung, Bodenausgleichfüße",
+        "farbe": "G7035",
+        "beleg": "Q2 S. 2/6/7, Q1 S. 2, A"
+      },
+      "artikel": [
+        {
+          "system": "SAS/Typenkatalog (6-stellig)",
+          "nummer": "403883"
+        }
+      ],
+      "preis_web_eur": 499.0,
+      "beleg_preis": "Q4 (article-list Web-Konfigurator; Zuordnung buche/weiß nach Reihenfolge der Notiz, gleiche Preise für G7035 und G9006) – C",
+      "farben": [
+        "G7035"
+      ],
+      "ausstattung": [
+        {
+          "teil": "Rückseitige Multifunktionsblende",
+          "anzahl": 1,
+          "beleg": "Q2 S. 5 (Bauteil), 'serienmäßig' nach Q4 – C"
+        },
+        {
+          "teil": "Bodenausgleichfuß",
+          "anzahl": "4 (D – Anzahl nicht belegt, übliches 4-Bein-Gestell)",
+          "beleg": "Q2 S. 2/6, A (Bauteil); Anzahl D"
+        }
+      ],
+      "varianten": {
+        "seitenblende": [
+          "ohne",
+          "links",
+          "rechts",
+          "beidseitig"
+        ],
+        "portal": [
+          "ohne",
+          "H1000",
+          "H1600"
+        ],
+        "ablageboden": [
+          "ohne",
+          "MP",
+          "D11"
+        ],
+        "schubladenblock": [
+          "ohne",
+          "links",
+          "rechts",
+          "beidseitig"
+        ]
+      },
+      "hinweise": [
+        "Typbezeichnung: 'AST 31 <B dm>x<T dm> G<Gestell-RAL> <Platte>'"
+      ]
+    },
+    {
+      "id": "ast31-manuell-b2000-g7035-mp",
+      "name": "AST 31 20x8 G7035 MP",
+      "typ": "Arbeitstisch, manuell höhenverstellbar (Rohr-in-Rohr)",
+      "masse_mm": {
+        "b": 2000,
+        "t": 800
+      },
+      "beleg_masse": "Q1 S. 2 (Typbezeichnung 'B x T in dm'), Q4 (Breiten 750/1500/2000, Tiefe 800), A",
+      "hoehenbereich_mm": [
+        800,
+        1030
+      ],
+      "beleg_hoehe": "Q2 S. 7, A (Bezugspunkt – Plattenoberkante? – nicht angegeben, siehe offen)",
+      "last_kg": 500,
+      "beleg_last": "Q2 S. 2, A",
+      "platte": {
+        "material": "Multiplex Buche, querverleimt, wasserfest verleimt, abgerundete Kanten",
+        "dicke_mm": 30,
+        "kuerzel": "MP",
+        "beleg": "Q2 S. 2/3/4, A"
+      },
+      "gestell": {
+        "art": "Stahlrohrgestell, Rohr-in-Rohr-Höhenverstellung, Bodenausgleichfüße",
+        "farbe": "G7035",
+        "beleg": "Q2 S. 2/6/7, Q1 S. 2, A"
+      },
+      "artikel": [
+        {
+          "system": "SAS/Typenkatalog (6-stellig)",
+          "nummer": "403884"
+        }
+      ],
+      "preis_web_eur": 529.0,
+      "beleg_preis": "Q4 (article-list Web-Konfigurator; Zuordnung buche/weiß nach Reihenfolge der Notiz, gleiche Preise für G7035 und G9006) – C",
+      "farben": [
+        "G7035"
+      ],
+      "ausstattung": [
+        {
+          "teil": "Rückseitige Multifunktionsblende",
+          "anzahl": 1,
+          "beleg": "Q2 S. 5 (Bauteil), 'serienmäßig' nach Q4 – C"
+        },
+        {
+          "teil": "Bodenausgleichfuß",
+          "anzahl": "4 (D – Anzahl nicht belegt, übliches 4-Bein-Gestell)",
+          "beleg": "Q2 S. 2/6, A (Bauteil); Anzahl D"
+        }
+      ],
+      "varianten": {
+        "seitenblende": [
+          "ohne",
+          "links",
+          "rechts",
+          "beidseitig"
+        ],
+        "portal": [
+          "ohne",
+          "H1000",
+          "H1600"
+        ],
+        "ablageboden": [
+          "ohne",
+          "MP",
+          "D11"
+        ],
+        "schubladenblock": [
+          "ohne",
+          "links",
+          "rechts",
+          "beidseitig"
+        ]
+      },
+      "hinweise": [
+        "Typbezeichnung: 'AST 31 <B dm>x<T dm> G<Gestell-RAL> <Platte>'"
+      ]
+    },
+    {
+      "id": "ast31-manuell-b2000-g9006-d11",
+      "name": "AST 31 20x8 G9006 D11",
+      "typ": "Arbeitstisch, manuell höhenverstellbar (Rohr-in-Rohr)",
+      "masse_mm": {
+        "b": 2000,
+        "t": 800
+      },
+      "beleg_masse": "Q1 S. 2 (Typbezeichnung 'B x T in dm'), Q4 (Breiten 750/1500/2000, Tiefe 800), A",
+      "hoehenbereich_mm": [
+        800,
+        1030
+      ],
+      "beleg_hoehe": "Q2 S. 7, A (Bezugspunkt – Plattenoberkante? – nicht angegeben, siehe offen)",
+      "last_kg": 500,
+      "beleg_last": "Q2 S. 2, A",
+      "platte": {
+        "material": "Melaminharz (Spanplatte beidseitig kunststoffbeschichtet), 2 mm ABS-Kante",
+        "dicke_mm": 25,
+        "kuerzel": "D11",
+        "beleg": "Q2 S. 2/3/4, A"
+      },
+      "gestell": {
+        "art": "Stahlrohrgestell, Rohr-in-Rohr-Höhenverstellung, Bodenausgleichfüße",
+        "farbe": "G9006",
+        "beleg": "Q2 S. 2/6/7, Q1 S. 2, A"
+      },
+      "artikel": [
+        {
+          "system": "SAS/Typenkatalog (6-stellig)",
+          "nummer": "403885"
+        }
+      ],
+      "preis_web_eur": 499.0,
+      "beleg_preis": "Q4 (article-list Web-Konfigurator; Zuordnung buche/weiß nach Reihenfolge der Notiz, gleiche Preise für G7035 und G9006) – C",
+      "farben": [
+        "G9006"
+      ],
+      "ausstattung": [
+        {
+          "teil": "Rückseitige Multifunktionsblende",
+          "anzahl": 1,
+          "beleg": "Q2 S. 5 (Bauteil), 'serienmäßig' nach Q4 – C"
+        },
+        {
+          "teil": "Bodenausgleichfuß",
+          "anzahl": "4 (D – Anzahl nicht belegt, übliches 4-Bein-Gestell)",
+          "beleg": "Q2 S. 2/6, A (Bauteil); Anzahl D"
+        }
+      ],
+      "varianten": {
+        "seitenblende": [
+          "ohne",
+          "links",
+          "rechts",
+          "beidseitig"
+        ],
+        "portal": [
+          "ohne",
+          "H1000",
+          "H1600"
+        ],
+        "ablageboden": [
+          "ohne",
+          "MP",
+          "D11"
+        ],
+        "schubladenblock": [
+          "ohne",
+          "links",
+          "rechts",
+          "beidseitig"
+        ]
+      },
+      "hinweise": [
+        "Typbezeichnung: 'AST 31 <B dm>x<T dm> G<Gestell-RAL> <Platte>'"
+      ]
+    },
+    {
+      "id": "ast31-manuell-b2000-g9006-mp",
+      "name": "AST 31 20x8 G9006 MP",
+      "typ": "Arbeitstisch, manuell höhenverstellbar (Rohr-in-Rohr)",
+      "masse_mm": {
+        "b": 2000,
+        "t": 800
+      },
+      "beleg_masse": "Q1 S. 2 (Typbezeichnung 'B x T in dm'), Q4 (Breiten 750/1500/2000, Tiefe 800), A",
+      "hoehenbereich_mm": [
+        800,
+        1030
+      ],
+      "beleg_hoehe": "Q2 S. 7, A (Bezugspunkt – Plattenoberkante? – nicht angegeben, siehe offen)",
+      "last_kg": 500,
+      "beleg_last": "Q2 S. 2, A",
+      "platte": {
+        "material": "Multiplex Buche, querverleimt, wasserfest verleimt, abgerundete Kanten",
+        "dicke_mm": 30,
+        "kuerzel": "MP",
+        "beleg": "Q2 S. 2/3/4, A"
+      },
+      "gestell": {
+        "art": "Stahlrohrgestell, Rohr-in-Rohr-Höhenverstellung, Bodenausgleichfüße",
+        "farbe": "G9006",
+        "beleg": "Q2 S. 2/6/7, Q1 S. 2, A"
+      },
+      "artikel": [
+        {
+          "system": "SAS/Typenkatalog (6-stellig)",
+          "nummer": "403886"
+        }
+      ],
+      "preis_web_eur": 529.0,
+      "beleg_preis": "Q4 (article-list Web-Konfigurator; Zuordnung buche/weiß nach Reihenfolge der Notiz, gleiche Preise für G7035 und G9006) – C",
+      "farben": [
+        "G9006"
+      ],
+      "ausstattung": [
+        {
+          "teil": "Rückseitige Multifunktionsblende",
+          "anzahl": 1,
+          "beleg": "Q2 S. 5 (Bauteil), 'serienmäßig' nach Q4 – C"
+        },
+        {
+          "teil": "Bodenausgleichfuß",
+          "anzahl": "4 (D – Anzahl nicht belegt, übliches 4-Bein-Gestell)",
+          "beleg": "Q2 S. 2/6, A (Bauteil); Anzahl D"
+        }
+      ],
+      "varianten": {
+        "seitenblende": [
+          "ohne",
+          "links",
+          "rechts",
+          "beidseitig"
+        ],
+        "portal": [
+          "ohne",
+          "H1000",
+          "H1600"
+        ],
+        "ablageboden": [
+          "ohne",
+          "MP",
+          "D11"
+        ],
+        "schubladenblock": [
+          "ohne",
+          "links",
+          "rechts",
+          "beidseitig"
+        ]
+      },
+      "hinweise": [
+        "Typbezeichnung: 'AST 31 <B dm>x<T dm> G<Gestell-RAL> <Platte>'"
+      ]
+    },
+    {
+      "id": "ast31-el-b750-g9006-d11",
+      "name": "AST 31-EL 7,5x8 G9006 D11",
+      "typ": "Arbeitstisch, elektrisch höhenverstellbar (T-Fuß-Gestell, Spindelhubantrieb)",
+      "masse_mm": {
+        "b": 750,
+        "t": 800
+      },
+      "beleg_masse": "Q1 S. 4 (Typbezeichnung), Q4, A",
+      "hoehenbereich_mm": [
+        725,
+        1150
+      ],
+      "beleg_hoehe": "Q2 S. 7, A; Live-Vertrag Q6 setzt für MP 730–1155 (C, siehe konflikte)",
+      "hub_mm": 425,
+      "beleg_hub": "1150 − 725, C",
+      "last_kg": 400,
+      "beleg_last": "Q2 S. 3, A",
+      "platte": {
+        "material": "Melaminharz (Spanplatte beidseitig kunststoffbeschichtet), 2 mm ABS-Kante",
+        "dicke_mm": 25,
+        "kuerzel": "D11",
+        "beleg": "Q2 S. 3/4, A"
+      },
+      "gestell": {
+        "art": "T-Fuß-Gestell Aluminium, Spindelhubantrieb mit Synchronsteuerung, Kunststoffgleiter mit integriertem Bodenausgleich",
+        "farbe": "G9006 (einzige Gestellfarbe)",
+        "beleg": "Q1 S. 4, Q2 S. 3/7, A"
+      },
+      "artikel": [
+        {
+          "system": "SAS/Typenkatalog (6-stellig)",
+          "nummer": "403887"
+        }
+      ],
+      "preis_web_eur": 2799.0,
+      "beleg_preis": "Q4 (article-list; 'buche = weiss'), A über Notiz",
+      "farben": [
+        "G9006"
+      ],
+      "ausstattung": [
+        {
+          "teil": "Rückseitige Multifunktionsblende",
+          "anzahl": 1,
+          "beleg": "Q2 S. 5 (Bauteil), 'serienmäßig' nach Q4 – C; Foto EL 'Kniebereichsblende gelocht' Q5 – B"
+        },
+        {
+          "teil": "Hubsäule mit Spindelhubantrieb",
+          "anzahl": "2 (B – nach Bildbeschreibung Q5 '2 Hubsäulen')",
+          "beleg": "Q2 S. 7 (Antriebsart), A; Anzahl Q5, B"
+        },
+        {
+          "teil": "Bedienteil/Handschalter",
+          "anzahl": 1,
+          "beleg": "Q2 S. 7 'per Knopfdruck' A; Lage 'vorne links unter Platte' Q5 – B; Aussehen/Display unbelegt"
+        }
+      ],
+      "varianten": {
+        "seitenblende": [
+          "ohne (Web-Konfigurator: bei EL keine Seitenblenden)"
+        ],
+        "portal": [
+          "ohne",
+          "H1000",
+          "H1600"
+        ],
+        "ablageboden": [
+          "ohne (nur manuelles Gestell)"
+        ],
+        "schubladenblock": [
+          "ohne",
+          "links",
+          "rechts"
+        ]
+      },
+      "hinweise": [
+        "Hubgeschwindigkeit, Display, Memory-Tasten, Kollisionsschutz: in keiner lokalen Quelle – siehe offen"
+      ]
+    },
+    {
+      "id": "ast31-el-b750-g9006-mp",
+      "name": "AST 31-EL 7,5x8 G9006 MP",
+      "typ": "Arbeitstisch, elektrisch höhenverstellbar (T-Fuß-Gestell, Spindelhubantrieb)",
+      "masse_mm": {
+        "b": 750,
+        "t": 800
+      },
+      "beleg_masse": "Q1 S. 4 (Typbezeichnung), Q4, A",
+      "hoehenbereich_mm": [
+        725,
+        1150
+      ],
+      "beleg_hoehe": "Q2 S. 7, A; Live-Vertrag Q6 setzt für MP 730–1155 (C, siehe konflikte)",
+      "hub_mm": 425,
+      "beleg_hub": "1150 − 725, C",
+      "last_kg": 400,
+      "beleg_last": "Q2 S. 3, A",
+      "platte": {
+        "material": "Multiplex Buche, querverleimt, wasserfest verleimt, abgerundete Kanten",
+        "dicke_mm": 30,
+        "kuerzel": "MP",
+        "beleg": "Q2 S. 3/4, A"
+      },
+      "gestell": {
+        "art": "T-Fuß-Gestell Aluminium, Spindelhubantrieb mit Synchronsteuerung, Kunststoffgleiter mit integriertem Bodenausgleich",
+        "farbe": "G9006 (einzige Gestellfarbe)",
+        "beleg": "Q1 S. 4, Q2 S. 3/7, A"
+      },
+      "artikel": [
+        {
+          "system": "SAS/Typenkatalog (6-stellig)",
+          "nummer": "403888"
+        }
+      ],
+      "preis_web_eur": 2799.0,
+      "beleg_preis": "Q4 (article-list; 'buche = weiss'), A über Notiz",
+      "farben": [
+        "G9006"
+      ],
+      "ausstattung": [
+        {
+          "teil": "Rückseitige Multifunktionsblende",
+          "anzahl": 1,
+          "beleg": "Q2 S. 5 (Bauteil), 'serienmäßig' nach Q4 – C; Foto EL 'Kniebereichsblende gelocht' Q5 – B"
+        },
+        {
+          "teil": "Hubsäule mit Spindelhubantrieb",
+          "anzahl": "2 (B – nach Bildbeschreibung Q5 '2 Hubsäulen')",
+          "beleg": "Q2 S. 7 (Antriebsart), A; Anzahl Q5, B"
+        },
+        {
+          "teil": "Bedienteil/Handschalter",
+          "anzahl": 1,
+          "beleg": "Q2 S. 7 'per Knopfdruck' A; Lage 'vorne links unter Platte' Q5 – B; Aussehen/Display unbelegt"
+        }
+      ],
+      "varianten": {
+        "seitenblende": [
+          "ohne (Web-Konfigurator: bei EL keine Seitenblenden)"
+        ],
+        "portal": [
+          "ohne",
+          "H1000",
+          "H1600"
+        ],
+        "ablageboden": [
+          "ohne (nur manuelles Gestell)"
+        ],
+        "schubladenblock": [
+          "ohne",
+          "links",
+          "rechts"
+        ]
+      },
+      "hinweise": [
+        "Hubgeschwindigkeit, Display, Memory-Tasten, Kollisionsschutz: in keiner lokalen Quelle – siehe offen"
+      ]
+    },
+    {
+      "id": "ast31-el-b1500-g9006-d11",
+      "name": "AST 31-EL 15x8 G9006 D11",
+      "typ": "Arbeitstisch, elektrisch höhenverstellbar (T-Fuß-Gestell, Spindelhubantrieb)",
+      "masse_mm": {
+        "b": 1500,
+        "t": 800
+      },
+      "beleg_masse": "Q1 S. 4 (Typbezeichnung), Q4, A",
+      "hoehenbereich_mm": [
+        725,
+        1150
+      ],
+      "beleg_hoehe": "Q2 S. 7, A; Live-Vertrag Q6 setzt für MP 730–1155 (C, siehe konflikte)",
+      "hub_mm": 425,
+      "beleg_hub": "1150 − 725, C",
+      "last_kg": 400,
+      "beleg_last": "Q2 S. 3, A",
+      "platte": {
+        "material": "Melaminharz (Spanplatte beidseitig kunststoffbeschichtet), 2 mm ABS-Kante",
+        "dicke_mm": 25,
+        "kuerzel": "D11",
+        "beleg": "Q2 S. 3/4, A"
+      },
+      "gestell": {
+        "art": "T-Fuß-Gestell Aluminium, Spindelhubantrieb mit Synchronsteuerung, Kunststoffgleiter mit integriertem Bodenausgleich",
+        "farbe": "G9006 (einzige Gestellfarbe)",
+        "beleg": "Q1 S. 4, Q2 S. 3/7, A"
+      },
+      "artikel": [
+        {
+          "system": "SAS/Typenkatalog (6-stellig)",
+          "nummer": "403891"
+        }
+      ],
+      "preis_web_eur": 2899.0,
+      "beleg_preis": "Q4 (article-list; 'buche = weiss'), A über Notiz",
+      "farben": [
+        "G9006"
+      ],
+      "ausstattung": [
+        {
+          "teil": "Rückseitige Multifunktionsblende",
+          "anzahl": 1,
+          "beleg": "Q2 S. 5 (Bauteil), 'serienmäßig' nach Q4 – C; Foto EL 'Kniebereichsblende gelocht' Q5 – B"
+        },
+        {
+          "teil": "Hubsäule mit Spindelhubantrieb",
+          "anzahl": "2 (B – nach Bildbeschreibung Q5 '2 Hubsäulen')",
+          "beleg": "Q2 S. 7 (Antriebsart), A; Anzahl Q5, B"
+        },
+        {
+          "teil": "Bedienteil/Handschalter",
+          "anzahl": 1,
+          "beleg": "Q2 S. 7 'per Knopfdruck' A; Lage 'vorne links unter Platte' Q5 – B; Aussehen/Display unbelegt"
+        }
+      ],
+      "varianten": {
+        "seitenblende": [
+          "ohne (Web-Konfigurator: bei EL keine Seitenblenden)"
+        ],
+        "portal": [
+          "ohne",
+          "H1000",
+          "H1600"
+        ],
+        "ablageboden": [
+          "ohne (nur manuelles Gestell)"
+        ],
+        "schubladenblock": [
+          "ohne",
+          "links",
+          "rechts",
+          "beidseitig"
+        ]
+      },
+      "hinweise": [
+        "Hubgeschwindigkeit, Display, Memory-Tasten, Kollisionsschutz: in keiner lokalen Quelle – siehe offen"
+      ]
+    },
+    {
+      "id": "ast31-el-b1500-g9006-mp",
+      "name": "AST 31-EL 15x8 G9006 MP",
+      "typ": "Arbeitstisch, elektrisch höhenverstellbar (T-Fuß-Gestell, Spindelhubantrieb)",
+      "masse_mm": {
+        "b": 1500,
+        "t": 800
+      },
+      "beleg_masse": "Q1 S. 4 (Typbezeichnung), Q4, A",
+      "hoehenbereich_mm": [
+        725,
+        1150
+      ],
+      "beleg_hoehe": "Q2 S. 7, A; Live-Vertrag Q6 setzt für MP 730–1155 (C, siehe konflikte)",
+      "hub_mm": 425,
+      "beleg_hub": "1150 − 725, C",
+      "last_kg": 400,
+      "beleg_last": "Q2 S. 3, A",
+      "platte": {
+        "material": "Multiplex Buche, querverleimt, wasserfest verleimt, abgerundete Kanten",
+        "dicke_mm": 30,
+        "kuerzel": "MP",
+        "beleg": "Q2 S. 3/4, A"
+      },
+      "gestell": {
+        "art": "T-Fuß-Gestell Aluminium, Spindelhubantrieb mit Synchronsteuerung, Kunststoffgleiter mit integriertem Bodenausgleich",
+        "farbe": "G9006 (einzige Gestellfarbe)",
+        "beleg": "Q1 S. 4, Q2 S. 3/7, A"
+      },
+      "artikel": [
+        {
+          "system": "SAS/Typenkatalog (6-stellig)",
+          "nummer": "403892"
+        }
+      ],
+      "preis_web_eur": 2899.0,
+      "beleg_preis": "Q4 (article-list; 'buche = weiss'), A über Notiz",
+      "farben": [
+        "G9006"
+      ],
+      "ausstattung": [
+        {
+          "teil": "Rückseitige Multifunktionsblende",
+          "anzahl": 1,
+          "beleg": "Q2 S. 5 (Bauteil), 'serienmäßig' nach Q4 – C; Foto EL 'Kniebereichsblende gelocht' Q5 – B"
+        },
+        {
+          "teil": "Hubsäule mit Spindelhubantrieb",
+          "anzahl": "2 (B – nach Bildbeschreibung Q5 '2 Hubsäulen')",
+          "beleg": "Q2 S. 7 (Antriebsart), A; Anzahl Q5, B"
+        },
+        {
+          "teil": "Bedienteil/Handschalter",
+          "anzahl": 1,
+          "beleg": "Q2 S. 7 'per Knopfdruck' A; Lage 'vorne links unter Platte' Q5 – B; Aussehen/Display unbelegt"
+        }
+      ],
+      "varianten": {
+        "seitenblende": [
+          "ohne (Web-Konfigurator: bei EL keine Seitenblenden)"
+        ],
+        "portal": [
+          "ohne",
+          "H1000",
+          "H1600"
+        ],
+        "ablageboden": [
+          "ohne (nur manuelles Gestell)"
+        ],
+        "schubladenblock": [
+          "ohne",
+          "links",
+          "rechts",
+          "beidseitig"
+        ]
+      },
+      "hinweise": [
+        "Hubgeschwindigkeit, Display, Memory-Tasten, Kollisionsschutz: in keiner lokalen Quelle – siehe offen"
+      ]
+    },
+    {
+      "id": "ast31-el-b2000-g9006-d11",
+      "name": "AST 31-EL 20x8 G9006 D11",
+      "typ": "Arbeitstisch, elektrisch höhenverstellbar (T-Fuß-Gestell, Spindelhubantrieb)",
+      "masse_mm": {
+        "b": 2000,
+        "t": 800
+      },
+      "beleg_masse": "Q1 S. 4 (Typbezeichnung), Q4, A",
+      "hoehenbereich_mm": [
+        725,
+        1150
+      ],
+      "beleg_hoehe": "Q2 S. 7, A; Live-Vertrag Q6 setzt für MP 730–1155 (C, siehe konflikte)",
+      "hub_mm": 425,
+      "beleg_hub": "1150 − 725, C",
+      "last_kg": 400,
+      "beleg_last": "Q2 S. 3, A",
+      "platte": {
+        "material": "Melaminharz (Spanplatte beidseitig kunststoffbeschichtet), 2 mm ABS-Kante",
+        "dicke_mm": 25,
+        "kuerzel": "D11",
+        "beleg": "Q2 S. 3/4, A"
+      },
+      "gestell": {
+        "art": "T-Fuß-Gestell Aluminium, Spindelhubantrieb mit Synchronsteuerung, Kunststoffgleiter mit integriertem Bodenausgleich",
+        "farbe": "G9006 (einzige Gestellfarbe)",
+        "beleg": "Q1 S. 4, Q2 S. 3/7, A"
+      },
+      "artikel": [
+        {
+          "system": "SAS/Typenkatalog (6-stellig)",
+          "nummer": "403893"
+        }
+      ],
+      "preis_web_eur": 2949.0,
+      "beleg_preis": "Q4 (article-list; 'buche = weiss'), A über Notiz",
+      "farben": [
+        "G9006"
+      ],
+      "ausstattung": [
+        {
+          "teil": "Rückseitige Multifunktionsblende",
+          "anzahl": 1,
+          "beleg": "Q2 S. 5 (Bauteil), 'serienmäßig' nach Q4 – C; Foto EL 'Kniebereichsblende gelocht' Q5 – B"
+        },
+        {
+          "teil": "Hubsäule mit Spindelhubantrieb",
+          "anzahl": "2 (B – nach Bildbeschreibung Q5 '2 Hubsäulen')",
+          "beleg": "Q2 S. 7 (Antriebsart), A; Anzahl Q5, B"
+        },
+        {
+          "teil": "Bedienteil/Handschalter",
+          "anzahl": 1,
+          "beleg": "Q2 S. 7 'per Knopfdruck' A; Lage 'vorne links unter Platte' Q5 – B; Aussehen/Display unbelegt"
+        }
+      ],
+      "varianten": {
+        "seitenblende": [
+          "ohne (Web-Konfigurator: bei EL keine Seitenblenden)"
+        ],
+        "portal": [
+          "ohne",
+          "H1000",
+          "H1600"
+        ],
+        "ablageboden": [
+          "ohne (nur manuelles Gestell)"
+        ],
+        "schubladenblock": [
+          "ohne",
+          "links",
+          "rechts",
+          "beidseitig"
+        ]
+      },
+      "hinweise": [
+        "Hubgeschwindigkeit, Display, Memory-Tasten, Kollisionsschutz: in keiner lokalen Quelle – siehe offen"
+      ]
+    },
+    {
+      "id": "ast31-el-b2000-g9006-mp",
+      "name": "AST 31-EL 20x8 G9006 MP",
+      "typ": "Arbeitstisch, elektrisch höhenverstellbar (T-Fuß-Gestell, Spindelhubantrieb)",
+      "masse_mm": {
+        "b": 2000,
+        "t": 800
+      },
+      "beleg_masse": "Q1 S. 4 (Typbezeichnung), Q4, A",
+      "hoehenbereich_mm": [
+        725,
+        1150
+      ],
+      "beleg_hoehe": "Q2 S. 7, A; Live-Vertrag Q6 setzt für MP 730–1155 (C, siehe konflikte)",
+      "hub_mm": 425,
+      "beleg_hub": "1150 − 725, C",
+      "last_kg": 400,
+      "beleg_last": "Q2 S. 3, A",
+      "platte": {
+        "material": "Multiplex Buche, querverleimt, wasserfest verleimt, abgerundete Kanten",
+        "dicke_mm": 30,
+        "kuerzel": "MP",
+        "beleg": "Q2 S. 3/4, A"
+      },
+      "gestell": {
+        "art": "T-Fuß-Gestell Aluminium, Spindelhubantrieb mit Synchronsteuerung, Kunststoffgleiter mit integriertem Bodenausgleich",
+        "farbe": "G9006 (einzige Gestellfarbe)",
+        "beleg": "Q1 S. 4, Q2 S. 3/7, A"
+      },
+      "artikel": [
+        {
+          "system": "SAS/Typenkatalog (6-stellig)",
+          "nummer": "403894"
+        }
+      ],
+      "preis_web_eur": 2949.0,
+      "beleg_preis": "Q4 (article-list; 'buche = weiss'), A über Notiz",
+      "farben": [
+        "G9006"
+      ],
+      "ausstattung": [
+        {
+          "teil": "Rückseitige Multifunktionsblende",
+          "anzahl": 1,
+          "beleg": "Q2 S. 5 (Bauteil), 'serienmäßig' nach Q4 – C; Foto EL 'Kniebereichsblende gelocht' Q5 – B"
+        },
+        {
+          "teil": "Hubsäule mit Spindelhubantrieb",
+          "anzahl": "2 (B – nach Bildbeschreibung Q5 '2 Hubsäulen')",
+          "beleg": "Q2 S. 7 (Antriebsart), A; Anzahl Q5, B"
+        },
+        {
+          "teil": "Bedienteil/Handschalter",
+          "anzahl": 1,
+          "beleg": "Q2 S. 7 'per Knopfdruck' A; Lage 'vorne links unter Platte' Q5 – B; Aussehen/Display unbelegt"
+        }
+      ],
+      "varianten": {
+        "seitenblende": [
+          "ohne (Web-Konfigurator: bei EL keine Seitenblenden)"
+        ],
+        "portal": [
+          "ohne",
+          "H1000",
+          "H1600"
+        ],
+        "ablageboden": [
+          "ohne (nur manuelles Gestell)"
+        ],
+        "schubladenblock": [
+          "ohne",
+          "links",
+          "rechts",
+          "beidseitig"
+        ]
+      },
+      "hinweise": [
+        "Hubgeschwindigkeit, Display, Memory-Tasten, Kollisionsschutz: in keiner lokalen Quelle – siehe offen"
+      ]
+    }
+  ],
+  "zubehoer": [
+    {
+      "id": "seitenblende-g5010",
+      "name": "PST AST31 SV G5010 (Seitenblende / seitliche Multifunktionsblende)",
+      "kategorie": "Seitenblende",
+      "artikel": [
+        {
+          "system": "SAS",
+          "nummer": "B845220014011"
+        },
+        {
+          "system": "Web-Konfigurator/Beispielkonfig (6-stellig)",
+          "nummer": "403822",
+          "beleg": "Q4 (Farbe 'blau'), Zuordnung über Farbe C"
+        }
+      ],
+      "passt_zu": [
+        "ast31-manuell",
+        "ast31-el (laut Typenkatalog ohne Einschränkung; Web-Konfigurator sperrt bei EL – siehe Regel)"
+      ],
+      "masse_mm": {},
+      "beleg": "Q1 S. 3, Q2 S. 5, A",
+      "farbe": "RAL 5010",
+      "preis_web_eur": 49.99,
+      "beleg_preis": "Q4 (je 49,99 €)",
+      "hinweis": "Gelocht laut Fotos (Q5, B). Je Tischseite 1 Stück; Beispielkonfigurationen nutzen 2 Stück (Q3 S. 3/5). Tiefenmaß/Höhe unbelegt."
+    },
+    {
+      "id": "seitenblende-g7035",
+      "name": "PST AST31 SV G7035 (Seitenblende / seitliche Multifunktionsblende)",
+      "kategorie": "Seitenblende",
+      "artikel": [
+        {
+          "system": "SAS",
+          "nummer": "B845220014020"
+        },
+        {
+          "system": "Web-Konfigurator/Beispielkonfig (6-stellig)",
+          "nummer": "403818",
+          "beleg": "Q4 (Farbe 'lichtgrau'), Zuordnung über Farbe C"
+        }
+      ],
+      "passt_zu": [
+        "ast31-manuell",
+        "ast31-el (laut Typenkatalog ohne Einschränkung; Web-Konfigurator sperrt bei EL – siehe Regel)"
+      ],
+      "masse_mm": {},
+      "beleg": "Q1 S. 3, Q2 S. 5, A",
+      "farbe": "RAL 7035",
+      "preis_web_eur": 49.99,
+      "beleg_preis": "Q4 (je 49,99 €)",
+      "hinweis": "Gelocht laut Fotos (Q5, B). Je Tischseite 1 Stück; Beispielkonfigurationen nutzen 2 Stück (Q3 S. 3/5). Tiefenmaß/Höhe unbelegt."
+    },
+    {
+      "id": "seitenblende-g7016",
+      "name": "PST AST31 SV G7016 (Seitenblende / seitliche Multifunktionsblende)",
+      "kategorie": "Seitenblende",
+      "artikel": [
+        {
+          "system": "SAS",
+          "nummer": "B845220014021"
+        },
+        {
+          "system": "Web-Konfigurator/Beispielkonfig (6-stellig)",
+          "nummer": "403824",
+          "beleg": "Q4 (Farbe 'anthrazit'), Zuordnung über Farbe C"
+        }
+      ],
+      "passt_zu": [
+        "ast31-manuell",
+        "ast31-el (laut Typenkatalog ohne Einschränkung; Web-Konfigurator sperrt bei EL – siehe Regel)"
+      ],
+      "masse_mm": {},
+      "beleg": "Q1 S. 3, Q2 S. 5, A",
+      "farbe": "RAL 7016",
+      "preis_web_eur": 49.99,
+      "beleg_preis": "Q4 (je 49,99 €)",
+      "hinweis": "Gelocht laut Fotos (Q5, B). Je Tischseite 1 Stück; Beispielkonfigurationen nutzen 2 Stück (Q3 S. 3/5). Tiefenmaß/Höhe unbelegt."
+    },
+    {
+      "id": "seitenblende-g9006",
+      "name": "PST AST31 SV G9006 (Seitenblende / seitliche Multifunktionsblende)",
+      "kategorie": "Seitenblende",
+      "artikel": [
+        {
+          "system": "SAS",
+          "nummer": "B845220014023"
+        },
+        {
+          "system": "Web-Konfigurator/Beispielkonfig (6-stellig)",
+          "nummer": "403820",
+          "beleg": "Q4 (Farbe 'weißaluminium'), Zuordnung über Farbe C"
+        }
+      ],
+      "passt_zu": [
+        "ast31-manuell",
+        "ast31-el (laut Typenkatalog ohne Einschränkung; Web-Konfigurator sperrt bei EL – siehe Regel)"
+      ],
+      "masse_mm": {},
+      "beleg": "Q1 S. 3, Q2 S. 5, A",
+      "farbe": "RAL 9006",
+      "preis_web_eur": 49.99,
+      "beleg_preis": "Q4 (je 49,99 €)",
+      "hinweis": "Gelocht laut Fotos (Q5, B). Je Tischseite 1 Stück; Beispielkonfigurationen nutzen 2 Stück (Q3 S. 3/5). Tiefenmaß/Höhe unbelegt."
+    },
+    {
+      "id": "portal-h1000-b750-f7035",
+      "name": "AST 31 Portal H 1000 B 750 G7016 F7035",
+      "kategorie": "Aufbauportal niedrig",
+      "artikel": [
+        {
+          "system": "SAS/Typenkatalog (6-stellig)",
+          "nummer": "403895"
+        }
+      ],
+      "passt_zu": [
+        "ast31-manuell",
+        "ast31-el"
+      ],
+      "masse_mm": {
+        "b_nenn": 750,
+        "h_nenn": 1000
+      },
+      "beleg": "Q1 S. 5, Q2 S. 6/8, A",
+      "farbe": "Säulen RAL 7016, Füllung RAL 7035",
+      "preis_web_eur": 89.0,
+      "beleg_preis": "Q4: Web-Konfigurator führt nur EINE Nummer je Höhe (niedrig 403808 = 89,00 €, hoch 403809 = 159,00 €) – Zuordnung unsicher, siehe konflikte",
+      "hinweis": "Direkt mit dem Gestell verbunden (Q2 S. 6). Bezugspunkt der Höhe (über Boden / über Platte) unbelegt."
+    },
+    {
+      "id": "portal-h1000-b750-f9006",
+      "name": "AST 31 Portal H 1000 B 750 G7016 F9006",
+      "kategorie": "Aufbauportal niedrig",
+      "artikel": [
+        {
+          "system": "SAS/Typenkatalog (6-stellig)",
+          "nummer": "403896"
+        }
+      ],
+      "passt_zu": [
+        "ast31-manuell",
+        "ast31-el"
+      ],
+      "masse_mm": {
+        "b_nenn": 750,
+        "h_nenn": 1000
+      },
+      "beleg": "Q1 S. 5, Q2 S. 6/8, A",
+      "farbe": "Säulen RAL 7016, Füllung RAL 9006",
+      "preis_web_eur": 89.0,
+      "beleg_preis": "Q4: Web-Konfigurator führt nur EINE Nummer je Höhe (niedrig 403808 = 89,00 €, hoch 403809 = 159,00 €) – Zuordnung unsicher, siehe konflikte",
+      "hinweis": "Direkt mit dem Gestell verbunden (Q2 S. 6). Bezugspunkt der Höhe (über Boden / über Platte) unbelegt."
+    },
+    {
+      "id": "portal-h1000-b1500-f7035",
+      "name": "AST 31 Portal H 1000 B 1500 G7016 F7035",
+      "kategorie": "Aufbauportal niedrig",
+      "artikel": [
+        {
+          "system": "SAS/Typenkatalog (6-stellig)",
+          "nummer": "403899"
+        }
+      ],
+      "passt_zu": [
+        "ast31-manuell",
+        "ast31-el"
+      ],
+      "masse_mm": {
+        "b_nenn": 1500,
+        "h_nenn": 1000
+      },
+      "beleg": "Q1 S. 5, Q2 S. 6/8, A",
+      "farbe": "Säulen RAL 7016, Füllung RAL 7035",
+      "preis_web_eur": 89.0,
+      "beleg_preis": "Q4: Web-Konfigurator führt nur EINE Nummer je Höhe (niedrig 403808 = 89,00 €, hoch 403809 = 159,00 €) – Zuordnung unsicher, siehe konflikte",
+      "hinweis": "Direkt mit dem Gestell verbunden (Q2 S. 6). Bezugspunkt der Höhe (über Boden / über Platte) unbelegt."
+    },
+    {
+      "id": "portal-h1000-b1500-f9006",
+      "name": "AST 31 Portal H 1000 B 1500 G7016 F9006",
+      "kategorie": "Aufbauportal niedrig",
+      "artikel": [
+        {
+          "system": "SAS/Typenkatalog (6-stellig)",
+          "nummer": "403900"
+        }
+      ],
+      "passt_zu": [
+        "ast31-manuell",
+        "ast31-el"
+      ],
+      "masse_mm": {
+        "b_nenn": 1500,
+        "h_nenn": 1000
+      },
+      "beleg": "Q1 S. 5, Q2 S. 6/8, A",
+      "farbe": "Säulen RAL 7016, Füllung RAL 9006",
+      "preis_web_eur": 89.0,
+      "beleg_preis": "Q4: Web-Konfigurator führt nur EINE Nummer je Höhe (niedrig 403808 = 89,00 €, hoch 403809 = 159,00 €) – Zuordnung unsicher, siehe konflikte",
+      "hinweis": "Direkt mit dem Gestell verbunden (Q2 S. 6). Bezugspunkt der Höhe (über Boden / über Platte) unbelegt."
+    },
+    {
+      "id": "portal-h1000-b2000-f7035",
+      "name": "AST 31 Portal H 1000 B 2000 G7016 F7035",
+      "kategorie": "Aufbauportal niedrig",
+      "artikel": [
+        {
+          "system": "SAS/Typenkatalog (6-stellig)",
+          "nummer": "403901"
+        }
+      ],
+      "passt_zu": [
+        "ast31-manuell",
+        "ast31-el"
+      ],
+      "masse_mm": {
+        "b_nenn": 2000,
+        "h_nenn": 1000
+      },
+      "beleg": "Q1 S. 5, Q2 S. 6/8, A",
+      "farbe": "Säulen RAL 7016, Füllung RAL 7035",
+      "preis_web_eur": 89.0,
+      "beleg_preis": "Q4: Web-Konfigurator führt nur EINE Nummer je Höhe (niedrig 403808 = 89,00 €, hoch 403809 = 159,00 €) – Zuordnung unsicher, siehe konflikte",
+      "hinweis": "Direkt mit dem Gestell verbunden (Q2 S. 6). Bezugspunkt der Höhe (über Boden / über Platte) unbelegt."
+    },
+    {
+      "id": "portal-h1000-b2000-f9006",
+      "name": "AST 31 Portal H 1000 B 2000 G7016 F9006",
+      "kategorie": "Aufbauportal niedrig",
+      "artikel": [
+        {
+          "system": "SAS/Typenkatalog (6-stellig)",
+          "nummer": "403902"
+        }
+      ],
+      "passt_zu": [
+        "ast31-manuell",
+        "ast31-el"
+      ],
+      "masse_mm": {
+        "b_nenn": 2000,
+        "h_nenn": 1000
+      },
+      "beleg": "Q1 S. 5, Q2 S. 6/8, A",
+      "farbe": "Säulen RAL 7016, Füllung RAL 9006",
+      "preis_web_eur": 89.0,
+      "beleg_preis": "Q4: Web-Konfigurator führt nur EINE Nummer je Höhe (niedrig 403808 = 89,00 €, hoch 403809 = 159,00 €) – Zuordnung unsicher, siehe konflikte",
+      "hinweis": "Direkt mit dem Gestell verbunden (Q2 S. 6). Bezugspunkt der Höhe (über Boden / über Platte) unbelegt."
+    },
+    {
+      "id": "portal-h1600-b750-f7035",
+      "name": "AST 31 Portal H 1600 B 750 G7016 F7035",
+      "kategorie": "Aufbauportal hoch",
+      "artikel": [
+        {
+          "system": "SAS/Typenkatalog (6-stellig)",
+          "nummer": "403903"
+        }
+      ],
+      "passt_zu": [
+        "ast31-manuell",
+        "ast31-el"
+      ],
+      "masse_mm": {
+        "b_nenn": 750,
+        "h_nenn": 1600,
+        "h_laut_produktinfo": 1615
+      },
+      "beleg": "Q1 S. 6, Q2 S. 6/8, A",
+      "farbe": "Säulen RAL 7016, Füllung RAL 7035",
+      "preis_web_eur": 159.0,
+      "beleg_preis": "Q4: Web-Konfigurator führt nur EINE Nummer je Höhe (niedrig 403808 = 89,00 €, hoch 403809 = 159,00 €) – Zuordnung unsicher, siehe konflikte",
+      "hinweis": "Direkt mit dem Gestell verbunden (Q2 S. 6). Bezugspunkt der Höhe (über Boden / über Platte) unbelegt."
+    },
+    {
+      "id": "portal-h1600-b750-f9006",
+      "name": "AST 31 Portal H 1600 B 750 G7016 F9006",
+      "kategorie": "Aufbauportal hoch",
+      "artikel": [
+        {
+          "system": "SAS/Typenkatalog (6-stellig)",
+          "nummer": "403904"
+        }
+      ],
+      "passt_zu": [
+        "ast31-manuell",
+        "ast31-el"
+      ],
+      "masse_mm": {
+        "b_nenn": 750,
+        "h_nenn": 1600,
+        "h_laut_produktinfo": 1615
+      },
+      "beleg": "Q1 S. 6, Q2 S. 6/8, A",
+      "farbe": "Säulen RAL 7016, Füllung RAL 9006",
+      "preis_web_eur": 159.0,
+      "beleg_preis": "Q4: Web-Konfigurator führt nur EINE Nummer je Höhe (niedrig 403808 = 89,00 €, hoch 403809 = 159,00 €) – Zuordnung unsicher, siehe konflikte",
+      "hinweis": "Direkt mit dem Gestell verbunden (Q2 S. 6). Bezugspunkt der Höhe (über Boden / über Platte) unbelegt."
+    },
+    {
+      "id": "portal-h1600-b1500-f7035",
+      "name": "AST 31 Portal H 1600 B 1500 G7016 F7035",
+      "kategorie": "Aufbauportal hoch",
+      "artikel": [
+        {
+          "system": "SAS/Typenkatalog (6-stellig)",
+          "nummer": "403907"
+        }
+      ],
+      "passt_zu": [
+        "ast31-manuell",
+        "ast31-el"
+      ],
+      "masse_mm": {
+        "b_nenn": 1500,
+        "h_nenn": 1600,
+        "h_laut_produktinfo": 1615
+      },
+      "beleg": "Q1 S. 6, Q2 S. 6/8, A",
+      "farbe": "Säulen RAL 7016, Füllung RAL 7035",
+      "preis_web_eur": 159.0,
+      "beleg_preis": "Q4: Web-Konfigurator führt nur EINE Nummer je Höhe (niedrig 403808 = 89,00 €, hoch 403809 = 159,00 €) – Zuordnung unsicher, siehe konflikte",
+      "hinweis": "Direkt mit dem Gestell verbunden (Q2 S. 6). Bezugspunkt der Höhe (über Boden / über Platte) unbelegt."
+    },
+    {
+      "id": "portal-h1600-b1500-f9006",
+      "name": "AST 31 Portal H 1600 B 1500 G7016 F9006",
+      "kategorie": "Aufbauportal hoch",
+      "artikel": [
+        {
+          "system": "SAS/Typenkatalog (6-stellig)",
+          "nummer": "403908"
+        }
+      ],
+      "passt_zu": [
+        "ast31-manuell",
+        "ast31-el"
+      ],
+      "masse_mm": {
+        "b_nenn": 1500,
+        "h_nenn": 1600,
+        "h_laut_produktinfo": 1615
+      },
+      "beleg": "Q1 S. 6, Q2 S. 6/8, A",
+      "farbe": "Säulen RAL 7016, Füllung RAL 9006",
+      "preis_web_eur": 159.0,
+      "beleg_preis": "Q4: Web-Konfigurator führt nur EINE Nummer je Höhe (niedrig 403808 = 89,00 €, hoch 403809 = 159,00 €) – Zuordnung unsicher, siehe konflikte",
+      "hinweis": "Direkt mit dem Gestell verbunden (Q2 S. 6). Bezugspunkt der Höhe (über Boden / über Platte) unbelegt."
+    },
+    {
+      "id": "portal-h1600-b2000-f7035",
+      "name": "AST 31 Portal H 1600 B 2000 G7016 F7035",
+      "kategorie": "Aufbauportal hoch",
+      "artikel": [
+        {
+          "system": "SAS/Typenkatalog (6-stellig)",
+          "nummer": "403909"
+        }
+      ],
+      "passt_zu": [
+        "ast31-manuell",
+        "ast31-el"
+      ],
+      "masse_mm": {
+        "b_nenn": 2000,
+        "h_nenn": 1600,
+        "h_laut_produktinfo": 1615
+      },
+      "beleg": "Q1 S. 6, Q2 S. 6/8, A",
+      "farbe": "Säulen RAL 7016, Füllung RAL 7035",
+      "preis_web_eur": 159.0,
+      "beleg_preis": "Q4: Web-Konfigurator führt nur EINE Nummer je Höhe (niedrig 403808 = 89,00 €, hoch 403809 = 159,00 €) – Zuordnung unsicher, siehe konflikte",
+      "hinweis": "Direkt mit dem Gestell verbunden (Q2 S. 6). Bezugspunkt der Höhe (über Boden / über Platte) unbelegt."
+    },
+    {
+      "id": "portal-h1600-b2000-f9006",
+      "name": "AST 31 Portal H 1600 B 2000 G7016 F9006",
+      "kategorie": "Aufbauportal hoch",
+      "artikel": [
+        {
+          "system": "SAS/Typenkatalog (6-stellig)",
+          "nummer": "403910"
+        }
+      ],
+      "passt_zu": [
+        "ast31-manuell",
+        "ast31-el"
+      ],
+      "masse_mm": {
+        "b_nenn": 2000,
+        "h_nenn": 1600,
+        "h_laut_produktinfo": 1615
+      },
+      "beleg": "Q1 S. 6, Q2 S. 6/8, A",
+      "farbe": "Säulen RAL 7016, Füllung RAL 9006",
+      "preis_web_eur": 159.0,
+      "beleg_preis": "Q4: Web-Konfigurator führt nur EINE Nummer je Höhe (niedrig 403808 = 89,00 €, hoch 403809 = 159,00 €) – Zuordnung unsicher, siehe konflikte",
+      "hinweis": "Direkt mit dem Gestell verbunden (Q2 S. 6). Bezugspunkt der Höhe (über Boden / über Platte) unbelegt."
+    },
+    {
+      "id": "lochwand-pl3-380x750-g7035",
+      "name": "PST AST-PL3 Lochwand 380x750 G7035",
+      "kategorie": "Lochwand (Werkzeuglochplatte)",
+      "artikel": [
+        {
+          "system": "SAS",
+          "nummer": "B845220028020"
+        },
+        {
+          "system": "Web-Konfigurator 'Lochrasterplatte' (6-stellig)",
+          "nummer": "403810",
+          "beleg": "Q4; 403812 und 403816 zusätzlich in Q3 S. 5/9 – A"
+        }
+      ],
+      "passt_zu": [
+        "portal-h1000",
+        "portal-h1600"
+      ],
+      "masse_mm": {
+        "h": 380,
+        "b_nenn": 750
+      },
+      "beleg": "Q1 S. 7, Q2 S. 8, A",
+      "farbe": "RAL 7035",
+      "preis_web_eur": 49.99,
+      "beleg_preis": "Q4",
+      "hinweis": "Höhenverstellbar am Portal (Q2 S. 8 'höhenverstellbare Werkzeuglochplatte'). Lochform/Teilung unbelegt."
+    },
+    {
+      "id": "lochwand-pl3-380x750-g9006",
+      "name": "PST AST-PL3 Lochwand 380x750 G9006",
+      "kategorie": "Lochwand (Werkzeuglochplatte)",
+      "artikel": [
+        {
+          "system": "SAS",
+          "nummer": "B845220028023"
+        },
+        {
+          "system": "Web-Konfigurator 'Lochrasterplatte' (6-stellig)",
+          "nummer": "403814",
+          "beleg": "Q4; 403812 und 403816 zusätzlich in Q3 S. 5/9 – A"
+        }
+      ],
+      "passt_zu": [
+        "portal-h1000",
+        "portal-h1600"
+      ],
+      "masse_mm": {
+        "h": 380,
+        "b_nenn": 750
+      },
+      "beleg": "Q1 S. 7, Q2 S. 8, A",
+      "farbe": "RAL 9006",
+      "preis_web_eur": 49.99,
+      "beleg_preis": "Q4",
+      "hinweis": "Höhenverstellbar am Portal (Q2 S. 8 'höhenverstellbare Werkzeuglochplatte'). Lochform/Teilung unbelegt."
+    },
+    {
+      "id": "lochwand-pl3-380x1500-g7035",
+      "name": "PST AST-PL3 Lochwand 380x1500 G7035",
+      "kategorie": "Lochwand (Werkzeuglochplatte)",
+      "artikel": [
+        {
+          "system": "SAS",
+          "nummer": "B845220029020"
+        },
+        {
+          "system": "Web-Konfigurator 'Lochrasterplatte' (6-stellig)",
+          "nummer": "403812",
+          "beleg": "Q4; 403812 und 403816 zusätzlich in Q3 S. 5/9 – A"
+        }
+      ],
+      "passt_zu": [
+        "portal-h1000",
+        "portal-h1600"
+      ],
+      "masse_mm": {
+        "h": 380,
+        "b_nenn": 1500
+      },
+      "beleg": "Q1 S. 7, Q2 S. 8, A",
+      "farbe": "RAL 7035",
+      "preis_web_eur": 59.0,
+      "beleg_preis": "Q4",
+      "hinweis": "Höhenverstellbar am Portal (Q2 S. 8 'höhenverstellbare Werkzeuglochplatte'). Lochform/Teilung unbelegt."
+    },
+    {
+      "id": "lochwand-pl3-380x1500-g9006",
+      "name": "PST AST-PL3 Lochwand 380x1500 G9006",
+      "kategorie": "Lochwand (Werkzeuglochplatte)",
+      "artikel": [
+        {
+          "system": "SAS",
+          "nummer": "B845220029023"
+        },
+        {
+          "system": "Web-Konfigurator 'Lochrasterplatte' (6-stellig)",
+          "nummer": "403816",
+          "beleg": "Q4; 403812 und 403816 zusätzlich in Q3 S. 5/9 – A"
+        }
+      ],
+      "passt_zu": [
+        "portal-h1000",
+        "portal-h1600"
+      ],
+      "masse_mm": {
+        "h": 380,
+        "b_nenn": 1500
+      },
+      "beleg": "Q1 S. 7, Q2 S. 8, A",
+      "farbe": "RAL 9006",
+      "preis_web_eur": 59.0,
+      "beleg_preis": "Q4",
+      "hinweis": "Höhenverstellbar am Portal (Q2 S. 8 'höhenverstellbare Werkzeuglochplatte'). Lochform/Teilung unbelegt."
+    },
+    {
+      "id": "lochwand-pl3-380x2000-g7035",
+      "name": "PST AST-PL3 Lochwand 380x2000 G7035",
+      "kategorie": "Lochwand (Werkzeuglochplatte)",
+      "artikel": [
+        {
+          "system": "SAS",
+          "nummer": "B845220030020"
+        },
+        {
+          "system": "Web-Konfigurator 'Lochrasterplatte' (6-stellig)",
+          "nummer": "403813",
+          "beleg": "Q4; 403812 und 403816 zusätzlich in Q3 S. 5/9 – A"
+        }
+      ],
+      "passt_zu": [
+        "portal-h1000",
+        "portal-h1600"
+      ],
+      "masse_mm": {
+        "h": 380,
+        "b_nenn": 2000
+      },
+      "beleg": "Q1 S. 7, Q2 S. 8, A",
+      "farbe": "RAL 7035",
+      "preis_web_eur": 65.0,
+      "beleg_preis": "Q4",
+      "hinweis": "Höhenverstellbar am Portal (Q2 S. 8 'höhenverstellbare Werkzeuglochplatte'). Lochform/Teilung unbelegt."
+    },
+    {
+      "id": "lochwand-pl3-380x2000-g9006",
+      "name": "PST AST-PL3 Lochwand 380x2000 G9006",
+      "kategorie": "Lochwand (Werkzeuglochplatte)",
+      "artikel": [
+        {
+          "system": "SAS",
+          "nummer": "B845220030023"
+        },
+        {
+          "system": "Web-Konfigurator 'Lochrasterplatte' (6-stellig)",
+          "nummer": "403817",
+          "beleg": "Q4; 403812 und 403816 zusätzlich in Q3 S. 5/9 – A"
+        }
+      ],
+      "passt_zu": [
+        "portal-h1000",
+        "portal-h1600"
+      ],
+      "masse_mm": {
+        "h": 380,
+        "b_nenn": 2000
+      },
+      "beleg": "Q1 S. 7, Q2 S. 8, A",
+      "farbe": "RAL 9006",
+      "preis_web_eur": 65.0,
+      "beleg_preis": "Q4",
+      "hinweis": "Höhenverstellbar am Portal (Q2 S. 8 'höhenverstellbare Werkzeuglochplatte'). Lochform/Teilung unbelegt."
+    },
+    {
+      "id": "verstellboden-750-g7035",
+      "name": "PST AST31 Verstellboden 750 G7035",
+      "kategorie": "Verstellboden",
+      "artikel": [
+        {
+          "system": "SAS",
+          "nummer": "B845220045020"
+        },
+        {
+          "system": "Web-Konfigurator 'Boden' (6-stellig)",
+          "nummer": "402975",
+          "beleg": "Q4; 402978 auch Q3 S. 3"
+        }
+      ],
+      "passt_zu": [
+        "portal-h1000",
+        "portal-h1600"
+      ],
+      "masse_mm": {
+        "b_nenn": 750
+      },
+      "beleg": "Q1 S. 8, Q2 S. 9, A",
+      "farbe": "RAL 7035",
+      "preis_web_eur": 99.0,
+      "beleg_preis": "Q4",
+      "hinweis": "Oberhalb der Platte am Portal montiert, Tiefe und Neigung stufenlos einstellbar (Q2 S. 9). Mechanik unbelegt."
+    },
+    {
+      "id": "verstellboden-750-g9006",
+      "name": "PST AST31 Verstellboden 750 G9006",
+      "kategorie": "Verstellboden",
+      "artikel": [
+        {
+          "system": "SAS",
+          "nummer": "B845220045023"
+        },
+        {
+          "system": "Web-Konfigurator 'Boden' (6-stellig)",
+          "nummer": "402976",
+          "beleg": "Q4; 402978 auch Q3 S. 3"
+        }
+      ],
+      "passt_zu": [
+        "portal-h1000",
+        "portal-h1600"
+      ],
+      "masse_mm": {
+        "b_nenn": 750
+      },
+      "beleg": "Q1 S. 8, Q2 S. 9, A",
+      "farbe": "RAL 9006",
+      "preis_web_eur": 99.0,
+      "beleg_preis": "Q4",
+      "hinweis": "Oberhalb der Platte am Portal montiert, Tiefe und Neigung stufenlos einstellbar (Q2 S. 9). Mechanik unbelegt."
+    },
+    {
+      "id": "verstellboden-1500-g7035",
+      "name": "PST AST31 Verstellboden 1500 G7035",
+      "kategorie": "Verstellboden",
+      "artikel": [
+        {
+          "system": "SAS",
+          "nummer": "B845220046020"
+        },
+        {
+          "system": "Web-Konfigurator 'Boden' (6-stellig)",
+          "nummer": "402977",
+          "beleg": "Q4; 402978 auch Q3 S. 3"
+        }
+      ],
+      "passt_zu": [
+        "portal-h1000",
+        "portal-h1600"
+      ],
+      "masse_mm": {
+        "b_nenn": 1500
+      },
+      "beleg": "Q1 S. 8, Q2 S. 9, A",
+      "farbe": "RAL 7035",
+      "preis_web_eur": 109.0,
+      "beleg_preis": "Q4",
+      "hinweis": "Oberhalb der Platte am Portal montiert, Tiefe und Neigung stufenlos einstellbar (Q2 S. 9). Mechanik unbelegt."
+    },
+    {
+      "id": "verstellboden-1500-g9006",
+      "name": "PST AST31 Verstellboden 1500 G9006",
+      "kategorie": "Verstellboden",
+      "artikel": [
+        {
+          "system": "SAS",
+          "nummer": "B845220046023"
+        },
+        {
+          "system": "Web-Konfigurator 'Boden' (6-stellig)",
+          "nummer": "402978",
+          "beleg": "Q4; 402978 auch Q3 S. 3"
+        }
+      ],
+      "passt_zu": [
+        "portal-h1000",
+        "portal-h1600"
+      ],
+      "masse_mm": {
+        "b_nenn": 1500
+      },
+      "beleg": "Q1 S. 8, Q2 S. 9, A",
+      "farbe": "RAL 9006",
+      "preis_web_eur": 109.0,
+      "beleg_preis": "Q4",
+      "hinweis": "Oberhalb der Platte am Portal montiert, Tiefe und Neigung stufenlos einstellbar (Q2 S. 9). Mechanik unbelegt."
+    },
+    {
+      "id": "verstellboden-2000-g7035",
+      "name": "PST AST31 Verstellboden 2000 G7035",
+      "kategorie": "Verstellboden",
+      "artikel": [
+        {
+          "system": "SAS",
+          "nummer": "B845220047020"
+        },
+        {
+          "system": "Web-Konfigurator 'Boden' (6-stellig)",
+          "nummer": "402979",
+          "beleg": "Q4; 402978 auch Q3 S. 3"
+        }
+      ],
+      "passt_zu": [
+        "portal-h1000",
+        "portal-h1600"
+      ],
+      "masse_mm": {
+        "b_nenn": 2000
+      },
+      "beleg": "Q1 S. 8, Q2 S. 9, A",
+      "farbe": "RAL 7035",
+      "preis_web_eur": 119.0,
+      "beleg_preis": "Q4",
+      "hinweis": "Oberhalb der Platte am Portal montiert, Tiefe und Neigung stufenlos einstellbar (Q2 S. 9). Mechanik unbelegt."
+    },
+    {
+      "id": "verstellboden-2000-g9006",
+      "name": "PST AST31 Verstellboden 2000 G9006",
+      "kategorie": "Verstellboden",
+      "artikel": [
+        {
+          "system": "SAS",
+          "nummer": "B845220047023"
+        },
+        {
+          "system": "Web-Konfigurator 'Boden' (6-stellig)",
+          "nummer": "402980",
+          "beleg": "Q4; 402978 auch Q3 S. 3"
+        }
+      ],
+      "passt_zu": [
+        "portal-h1000",
+        "portal-h1600"
+      ],
+      "masse_mm": {
+        "b_nenn": 2000
+      },
+      "beleg": "Q1 S. 8, Q2 S. 9, A",
+      "farbe": "RAL 9006",
+      "preis_web_eur": 119.0,
+      "beleg_preis": "Q4",
+      "hinweis": "Oberhalb der Platte am Portal montiert, Tiefe und Neigung stufenlos einstellbar (Q2 S. 9). Mechanik unbelegt."
+    },
+    {
+      "id": "ablageboden-750-mp",
+      "name": "PST AST-PL3 Ablageboden 750 MP",
+      "kategorie": "Ablageboden (unten)",
+      "artikel": [
+        {
+          "system": "SAS",
+          "nummer": "B845220020100"
+        },
+        {
+          "system": "Web-Konfigurator 'Ablagebord Buche' (6-stellig)",
+          "nummer": "403834",
+          "beleg": "Q4"
+        }
+      ],
+      "passt_zu": [
+        "ast31-manuell"
+      ],
+      "masse_mm": {
+        "b_nenn": 750
+      },
+      "beleg": "Q1 S. 9, Q2 S. 9, A",
+      "farbe": "Multiplex Buche (100)",
+      "preis_web_eur": 109.0,
+      "beleg_preis": "Q4"
+    },
+    {
+      "id": "ablageboden-750-d11",
+      "name": "PST AST-31 Ablageboden 750 D11",
+      "kategorie": "Ablageboden (unten)",
+      "artikel": [
+        {
+          "system": "SAS",
+          "nummer": "B845220051000"
+        },
+        {
+          "system": "Web-Konfigurator 'Ablagebord weiß' (6-stellig)",
+          "nummer": "400039",
+          "beleg": "Q4"
+        }
+      ],
+      "passt_zu": [
+        "ast31-manuell"
+      ],
+      "masse_mm": {
+        "b_nenn": 750
+      },
+      "beleg": "Q1 S. 9, Q2 S. 9, A",
+      "farbe": "Melamin D11 (000; Web: 'weiß')",
+      "preis_web_eur": 109.0,
+      "beleg_preis": "Q4",
+      "hinweis": "Preise Q4 nur je Breite genannt (109/159/179 €), nicht je Material getrennt."
+    },
+    {
+      "id": "ablageboden-1500-mp",
+      "name": "PST AST-PL3 Ablageboden 1500 MP",
+      "kategorie": "Ablageboden (unten)",
+      "artikel": [
+        {
+          "system": "SAS",
+          "nummer": "B845220022100"
+        },
+        {
+          "system": "Web-Konfigurator 'Ablagebord Buche' (6-stellig)",
+          "nummer": "403836",
+          "beleg": "Q4"
+        }
+      ],
+      "passt_zu": [
+        "ast31-manuell"
+      ],
+      "masse_mm": {
+        "b_nenn": 1500
+      },
+      "beleg": "Q1 S. 9, Q2 S. 9, A",
+      "farbe": "Multiplex Buche (100)",
+      "preis_web_eur": 159.0,
+      "beleg_preis": "Q4"
+    },
+    {
+      "id": "ablageboden-1500-d11",
+      "name": "PST AST-31 Ablageboden 1500 D11",
+      "kategorie": "Ablageboden (unten)",
+      "artikel": [
+        {
+          "system": "SAS",
+          "nummer": "B845220052000"
+        },
+        {
+          "system": "Web-Konfigurator 'Ablagebord weiß' (6-stellig)",
+          "nummer": "400049",
+          "beleg": "Q4"
+        }
+      ],
+      "passt_zu": [
+        "ast31-manuell"
+      ],
+      "masse_mm": {
+        "b_nenn": 1500
+      },
+      "beleg": "Q1 S. 9, Q2 S. 9, A",
+      "farbe": "Melamin D11 (000; Web: 'weiß')",
+      "preis_web_eur": 159.0,
+      "beleg_preis": "Q4",
+      "hinweis": "Preise Q4 nur je Breite genannt (109/159/179 €), nicht je Material getrennt."
+    },
+    {
+      "id": "ablageboden-2000-mp",
+      "name": "PST AST-PL3 Ablageboden 2000 MP",
+      "kategorie": "Ablageboden (unten)",
+      "artikel": [
+        {
+          "system": "SAS",
+          "nummer": "B845220023100"
+        },
+        {
+          "system": "Web-Konfigurator 'Ablagebord Buche' (6-stellig)",
+          "nummer": "403837",
+          "beleg": "Q4"
+        }
+      ],
+      "passt_zu": [
+        "ast31-manuell"
+      ],
+      "masse_mm": {
+        "b_nenn": 2000
+      },
+      "beleg": "Q1 S. 9, Q2 S. 9, A",
+      "farbe": "Multiplex Buche (100)",
+      "preis_web_eur": 179.0,
+      "beleg_preis": "Q4"
+    },
+    {
+      "id": "ablageboden-2000-d11",
+      "name": "PST AST-31 Ablageboden 2000 D11",
+      "kategorie": "Ablageboden (unten)",
+      "artikel": [
+        {
+          "system": "SAS",
+          "nummer": "B845220053000"
+        },
+        {
+          "system": "Web-Konfigurator 'Ablagebord weiß' (6-stellig)",
+          "nummer": "400059",
+          "beleg": "Q4"
+        }
+      ],
+      "passt_zu": [
+        "ast31-manuell"
+      ],
+      "masse_mm": {
+        "b_nenn": 2000
+      },
+      "beleg": "Q1 S. 9, Q2 S. 9, A",
+      "farbe": "Melamin D11 (000; Web: 'weiß')",
+      "preis_web_eur": 179.0,
+      "beleg_preis": "Q4",
+      "hinweis": "Preise Q4 nur je Breite genannt (109/159/179 €), nicht je Material getrennt."
+    },
+    {
+      "id": "laufschienenset-750-g7016",
+      "name": "PST AST31 Laufschienenset 750 G7016",
+      "kategorie": "Laufschiene",
+      "artikel": [
+        {
+          "system": "SAS",
+          "nummer": "B845220034021"
+        },
+        {
+          "system": "Web-Konfigurator (6-stellig)",
+          "nummer": "402964",
+          "beleg": "Q4; 402965 auch Q3 S. 3/7/9"
+        }
+      ],
+      "passt_zu": [
+        "portal-h1600"
+      ],
+      "masse_mm": {
+        "b_nenn": 750
+      },
+      "beleg": "Q1 S. 10, Q2 S. 10, A",
+      "farbe": "RAL 7016",
+      "preis_web_eur": 99.0,
+      "beleg_preis": "Q4",
+      "hinweis": "Nur bei Portal hoch, max. 2 (Q4 logic.js). Profil/Querschnitt unbelegt."
+    },
+    {
+      "id": "laufschienenset-1500-g7016",
+      "name": "PST AST31 Laufschienenset 1500 G7016",
+      "kategorie": "Laufschiene",
+      "artikel": [
+        {
+          "system": "SAS",
+          "nummer": "B845220035021"
+        },
+        {
+          "system": "Web-Konfigurator (6-stellig)",
+          "nummer": "402965",
+          "beleg": "Q4; 402965 auch Q3 S. 3/7/9"
+        }
+      ],
+      "passt_zu": [
+        "portal-h1600"
+      ],
+      "masse_mm": {
+        "b_nenn": 1500
+      },
+      "beleg": "Q1 S. 10, Q2 S. 10, A",
+      "farbe": "RAL 7016",
+      "preis_web_eur": 129.0,
+      "beleg_preis": "Q4",
+      "hinweis": "Nur bei Portal hoch, max. 2 (Q4 logic.js). Profil/Querschnitt unbelegt."
+    },
+    {
+      "id": "laufschienenset-2000-g7016",
+      "name": "PST AST31 Laufschienenset 2000 G7016",
+      "kategorie": "Laufschiene",
+      "artikel": [
+        {
+          "system": "SAS",
+          "nummer": "B845220036021"
+        },
+        {
+          "system": "Web-Konfigurator (6-stellig)",
+          "nummer": "402966",
+          "beleg": "Q4; 402965 auch Q3 S. 3/7/9"
+        }
+      ],
+      "passt_zu": [
+        "portal-h1600"
+      ],
+      "masse_mm": {
+        "b_nenn": 2000
+      },
+      "beleg": "Q1 S. 10, Q2 S. 10, A",
+      "farbe": "RAL 7016",
+      "preis_web_eur": 129.0,
+      "beleg_preis": "Q4",
+      "hinweis": "Nur bei Portal hoch, max. 2 (Q4 logic.js). Profil/Querschnitt unbelegt."
+    },
+    {
+      "id": "zubehoerset-laufschiene",
+      "name": "PST AST31 Zubehörset Laufschiene",
+      "kategorie": "Laufschiene",
+      "artikel": [
+        {
+          "system": "SAS",
+          "nummer": "B845220037000"
+        }
+      ],
+      "passt_zu": [
+        "laufschienenset"
+      ],
+      "masse_mm": {},
+      "beleg": "Q1 S. 10, Q2 S. 10 ('Laufschiene mit Zubehörset zur werkzeugnahen Führung und Aufhängung'), A",
+      "hinweis": "Inhalt (Laufwagen/Haken?) unbelegt."
+    },
+    {
+      "id": "energieleiste-750-weiss",
+      "name": "PST AST31 Energieleiste 750 weiß",
+      "kategorie": "Energieleiste",
+      "artikel": [
+        {
+          "system": "SAS",
+          "nummer": "B845220031050"
+        }
+      ],
+      "passt_zu": [
+        "portal-h1000",
+        "portal-h1600"
+      ],
+      "masse_mm": {
+        "b_nenn": 750
+      },
+      "beleg": "Q1 S. 12, Q2 S. 10, A",
+      "farbe": "weiß (050)",
+      "hinweis": "Anzahl/Typ der Steckdosen, Schalter, Kabellänge unbelegt. Montageort laut Q3 auch mit Portal niedrig (S. 5)."
+    },
+    {
+      "id": "energieleiste-1500-weiss",
+      "name": "PST AST31 Energieleiste 1500 weiß",
+      "kategorie": "Energieleiste",
+      "artikel": [
+        {
+          "system": "SAS",
+          "nummer": "B845220032050"
+        },
+        {
+          "system": "Beispielkonfig (6-stellig)",
+          "nummer": "402962",
+          "beleg": "Q3 S. 5/9, A"
+        }
+      ],
+      "passt_zu": [
+        "portal-h1000",
+        "portal-h1600"
+      ],
+      "masse_mm": {
+        "b_nenn": 1500
+      },
+      "beleg": "Q1 S. 12, Q2 S. 10, A",
+      "farbe": "weiß (050)",
+      "hinweis": "Anzahl/Typ der Steckdosen, Schalter, Kabellänge unbelegt. Montageort laut Q3 auch mit Portal niedrig (S. 5)."
+    },
+    {
+      "id": "energieleiste-2000-weiss",
+      "name": "PST AST31 Energieleiste 2000 weiß",
+      "kategorie": "Energieleiste",
+      "artikel": [
+        {
+          "system": "SAS",
+          "nummer": "B845220033050"
+        }
+      ],
+      "passt_zu": [
+        "portal-h1000",
+        "portal-h1600"
+      ],
+      "masse_mm": {
+        "b_nenn": 2000
+      },
+      "beleg": "Q1 S. 12, Q2 S. 10, A",
+      "farbe": "weiß (050)",
+      "hinweis": "Anzahl/Typ der Steckdosen, Schalter, Kabellänge unbelegt. Montageort laut Q3 auch mit Portal niedrig (S. 5)."
+    },
+    {
+      "id": "handyhalter",
+      "name": "PST AST31 Handyhalter",
+      "kategorie": "Halter",
+      "artikel": [
+        {
+          "system": "SAS",
+          "nummer": "B845220038024"
+        },
+        {
+          "system": "Beispielkonfig (6-stellig)",
+          "nummer": "402968",
+          "beleg": "Q3 S. 9, A"
+        }
+      ],
+      "passt_zu": [
+        "portal-h1000",
+        "portal-h1600",
+        "multifunktionsblende"
+      ],
+      "masse_mm": {},
+      "beleg": "Q1 S. 11, Q2 S. 11, A",
+      "farbe": "schwarz (024)",
+      "hinweis": "Universalhalter offen/geschlossen aus Kunststoff (Q2 S. 11). Befestigungspunkt unbelegt."
+    },
+    {
+      "id": "tablethalter",
+      "name": "PST AST31 Tablethalter",
+      "kategorie": "Halter",
+      "artikel": [
+        {
+          "system": "SAS",
+          "nummer": "B845220039024"
+        }
+      ],
+      "passt_zu": [
+        "portal-h1000",
+        "portal-h1600",
+        "multifunktionsblende"
+      ],
+      "masse_mm": {},
+      "beleg": "Q1 S. 11, Q2 S. 11, A",
+      "farbe": "schwarz (024)",
+      "hinweis": "Universalhalter offen/geschlossen aus Kunststoff (Q2 S. 11). Befestigungspunkt unbelegt."
+    },
+    {
+      "id": "monitorhalter",
+      "name": "PST AST31 Monitorhalter",
+      "kategorie": "Halter",
+      "artikel": [
+        {
+          "system": "SAS",
+          "nummer": "B845220040024"
+        },
+        {
+          "system": "Beispielkonfig (6-stellig)",
+          "nummer": "402970",
+          "beleg": "Q3 S. 7, A"
+        }
+      ],
+      "passt_zu": [
+        "portal-h1000",
+        "portal-h1600",
+        "multifunktionsblende"
+      ],
+      "masse_mm": {},
+      "beleg": "Q1 S. 11, Q2 S. 11, A",
+      "farbe": "schwarz (024)",
+      "hinweis": "Universalhalter offen/geschlossen aus Kunststoff (Q2 S. 11). Befestigungspunkt unbelegt."
+    },
+    {
+      "id": "monitorhalter-tastatur",
+      "name": "PST AST31 Monitorhalter m. Tastatur",
+      "kategorie": "Halter",
+      "artikel": [
+        {
+          "system": "SAS",
+          "nummer": "B845220041024"
+        },
+        {
+          "system": "Beispielkonfig (6-stellig)",
+          "nummer": "402971",
+          "beleg": "Q3 S. 9, A"
+        }
+      ],
+      "passt_zu": [
+        "portal-h1000",
+        "portal-h1600",
+        "multifunktionsblende"
+      ],
+      "masse_mm": {},
+      "beleg": "Q1 S. 11, Q2 S. 11, A",
+      "farbe": "schwarz (024)",
+      "hinweis": "Universalhalter offen/geschlossen aus Kunststoff (Q2 S. 11). Befestigungspunkt unbelegt."
+    },
+    {
+      "id": "becherhalter-offen",
+      "name": "PST AST31 Becherhalter offen",
+      "kategorie": "Halter",
+      "artikel": [
+        {
+          "system": "SAS",
+          "nummer": "B845220042024"
+        },
+        {
+          "system": "Beispielkonfig (6-stellig)",
+          "nummer": "402972",
+          "beleg": "Q3 S. 5, A"
+        }
+      ],
+      "passt_zu": [
+        "portal-h1000",
+        "portal-h1600",
+        "multifunktionsblende"
+      ],
+      "masse_mm": {},
+      "beleg": "Q1 S. 11, Q2 S. 11, A",
+      "farbe": "schwarz (024)",
+      "hinweis": "Katalog schreibt 'Bechherhalter offen' (Tippfehler). Universalhalter offen/geschlossen aus Kunststoff (Q2 S. 11). Befestigungspunkt unbelegt."
+    },
+    {
+      "id": "becherhalter-geschlossen",
+      "name": "PST AST31 Becherhalter geschlossen",
+      "kategorie": "Halter",
+      "artikel": [
+        {
+          "system": "SAS",
+          "nummer": "B845220043024"
+        },
+        {
+          "system": "Beispielkonfig (6-stellig)",
+          "nummer": "402973",
+          "beleg": "Q3 S. 3/7, A"
+        }
+      ],
+      "passt_zu": [
+        "portal-h1000",
+        "portal-h1600",
+        "multifunktionsblende"
+      ],
+      "masse_mm": {},
+      "beleg": "Q1 S. 11, Q2 S. 11, A",
+      "farbe": "schwarz (024)",
+      "hinweis": "Universalhalter offen/geschlossen aus Kunststoff (Q2 S. 11). Befestigungspunkt unbelegt."
+    },
+    {
+      "id": "spreizmutterset-16",
+      "name": "PST AST31 Spreizmutterset 16 St.",
+      "kategorie": "Befestigung",
+      "artikel": [
+        {
+          "system": "SAS",
+          "nummer": "B845220054000"
+        }
+      ],
+      "passt_zu": [
+        "ast31-manuell",
+        "ast31-el"
+      ],
+      "masse_mm": {
+        "anzahl_stueck": 16
+      },
+      "beleg": "Q1 S. 11, A",
+      "hinweis": "Gewinde/Lochmaß und Einsatzort unbelegt (vermutlich für Lochung von Portal/Blenden – D)."
+    },
+    {
+      "id": "schubladenblock-18x27e-2s-h100-020",
+      "name": "Schubladenblock 18x27E 2S-H100 G7035 B7035",
+      "kategorie": "Schubladenblock (hängend)",
+      "artikel": [
+        {
+          "system": "SAS",
+          "nummer": "B845220048020"
+        },
+        {
+          "system": "Web-Konfigurator 'Container' (6-stellig)",
+          "nummer": "404791",
+          "beleg": "Q4 (Gestell-/Frontfarbe)"
+        }
+      ],
+      "passt_zu": [
+        "ast31-manuell",
+        "ast31-el"
+      ],
+      "masse_mm": {
+        "schubladen": 2,
+        "schubladen_hoehe_nenn": 100
+      },
+      "beleg": "Q1 S. 13, Q2 S. 10, Q4, A",
+      "farbe": "Gestell RAL 7035, Blende RAL 7035",
+      "preis_web_eur": 369.0,
+      "beleg_preis": "Q4 (je 369,00 €)",
+      "hinweis": "Unter der Platte hängend, 2 Schubladen H100 mit kugelgelagertem Vollauszug (Q2 S. 10, Q4). Außenmaße unbelegt."
+    },
+    {
+      "id": "schubladenblock-18x27e-2s-h100-023",
+      "name": "Schubladenblock 18x27E 2S-H100 G9006 B9006",
+      "kategorie": "Schubladenblock (hängend)",
+      "artikel": [
+        {
+          "system": "SAS",
+          "nummer": "B845220048023"
+        },
+        {
+          "system": "Web-Konfigurator 'Container' (6-stellig)",
+          "nummer": "404799",
+          "beleg": "Q4 (Gestell-/Frontfarbe)"
+        }
+      ],
+      "passt_zu": [
+        "ast31-manuell",
+        "ast31-el"
+      ],
+      "masse_mm": {
+        "schubladen": 2,
+        "schubladen_hoehe_nenn": 100
+      },
+      "beleg": "Q1 S. 13, Q2 S. 10, Q4, A",
+      "farbe": "Gestell RAL 9006, Blende RAL 9006",
+      "preis_web_eur": 369.0,
+      "beleg_preis": "Q4 (je 369,00 €)",
+      "hinweis": "Unter der Platte hängend, 2 Schubladen H100 mit kugelgelagertem Vollauszug (Q2 S. 10, Q4). Außenmaße unbelegt."
+    },
+    {
+      "id": "schubladenblock-18x27e-2s-h100-111",
+      "name": "Schubladenblock 18x27E 2S-H100 G7035 B5010",
+      "kategorie": "Schubladenblock (hängend)",
+      "artikel": [
+        {
+          "system": "SAS",
+          "nummer": "B845220048111"
+        },
+        {
+          "system": "Web-Konfigurator 'Container' (6-stellig)",
+          "nummer": "404792",
+          "beleg": "Q4 (Gestell-/Frontfarbe)"
+        }
+      ],
+      "passt_zu": [
+        "ast31-manuell",
+        "ast31-el"
+      ],
+      "masse_mm": {
+        "schubladen": 2,
+        "schubladen_hoehe_nenn": 100
+      },
+      "beleg": "Q1 S. 13, Q2 S. 10, Q4, A",
+      "farbe": "Gestell RAL 7035, Blende RAL 5010",
+      "preis_web_eur": 369.0,
+      "beleg_preis": "Q4 (je 369,00 €)",
+      "hinweis": "Unter der Platte hängend, 2 Schubladen H100 mit kugelgelagertem Vollauszug (Q2 S. 10, Q4). Außenmaße unbelegt."
+    },
+    {
+      "id": "schubladenblock-18x27e-2s-h100-120",
+      "name": "Schubladenblock 18x27E 2S-H100 G7035 B7016",
+      "kategorie": "Schubladenblock (hängend)",
+      "artikel": [
+        {
+          "system": "SAS",
+          "nummer": "B845220048120"
+        },
+        {
+          "system": "Web-Konfigurator 'Container' (6-stellig)",
+          "nummer": "404795",
+          "beleg": "Q4 (Gestell-/Frontfarbe); Q3 S. 5/9"
+        }
+      ],
+      "passt_zu": [
+        "ast31-manuell",
+        "ast31-el"
+      ],
+      "masse_mm": {
+        "schubladen": 2,
+        "schubladen_hoehe_nenn": 100
+      },
+      "beleg": "Q1 S. 13, Q2 S. 10, Q4, A",
+      "farbe": "Gestell RAL 7035, Blende RAL 7016",
+      "preis_web_eur": 369.0,
+      "beleg_preis": "Q4 (je 369,00 €)",
+      "hinweis": "Unter der Platte hängend, 2 Schubladen H100 mit kugelgelagertem Vollauszug (Q2 S. 10, Q4). Außenmaße unbelegt."
+    },
+    {
+      "id": "schubladenblock-18x27e-2s-h100-210",
+      "name": "Schubladenblock 18x27E 2S-H100 G9006 B7016",
+      "kategorie": "Schubladenblock (hängend)",
+      "artikel": [
+        {
+          "system": "SAS",
+          "nummer": "B845220048210"
+        },
+        {
+          "system": "Web-Konfigurator 'Container' (6-stellig)",
+          "nummer": "404796",
+          "beleg": "Q4 (Gestell-/Frontfarbe)"
+        }
+      ],
+      "passt_zu": [
+        "ast31-manuell",
+        "ast31-el"
+      ],
+      "masse_mm": {
+        "schubladen": 2,
+        "schubladen_hoehe_nenn": 100
+      },
+      "beleg": "Q1 S. 13, Q2 S. 10, Q4, A",
+      "farbe": "Gestell RAL 9006, Blende RAL 7016",
+      "preis_web_eur": 369.0,
+      "beleg_preis": "Q4 (je 369,00 €)",
+      "hinweis": "Unter der Platte hängend, 2 Schubladen H100 mit kugelgelagertem Vollauszug (Q2 S. 10, Q4). Außenmaße unbelegt."
+    },
+    {
+      "id": "schubladenblock-18x27e-2s-h100-211",
+      "name": "Schubladenblock 18x27E 2S-H100 G9006 B5010",
+      "kategorie": "Schubladenblock (hängend)",
+      "artikel": [
+        {
+          "system": "SAS",
+          "nummer": "B845220048211"
+        },
+        {
+          "system": "Web-Konfigurator 'Container' (6-stellig)",
+          "nummer": "404797",
+          "beleg": "Q4 (Gestell-/Frontfarbe)"
+        }
+      ],
+      "passt_zu": [
+        "ast31-manuell",
+        "ast31-el"
+      ],
+      "masse_mm": {
+        "schubladen": 2,
+        "schubladen_hoehe_nenn": 100
+      },
+      "beleg": "Q1 S. 13, Q2 S. 10, Q4, A",
+      "farbe": "Gestell RAL 9006, Blende RAL 5010",
+      "preis_web_eur": 369.0,
+      "beleg_preis": "Q4 (je 369,00 €)",
+      "hinweis": "Unter der Platte hängend, 2 Schubladen H100 mit kugelgelagertem Vollauszug (Q2 S. 10, Q4). Außenmaße unbelegt."
+    },
+    {
+      "id": "einrichtung-sortimentskaesten-18x27e-h75",
+      "name": "Einrichtung Sortimentskästen 18x27E H75",
+      "kategorie": "Schubladeneinteilung",
+      "artikel": [
+        {
+          "system": "SAS",
+          "nummer": "B845220050000"
+        }
+      ],
+      "passt_zu": [
+        "schubladenblock-18x27e-2s-h100"
+      ],
+      "masse_mm": {
+        "h_nenn": 75
+      },
+      "beleg": "Q1 S. 13, Q2 S. 10 ('Einsatzkastenset aus robustem ABS'), A",
+      "hinweis": "Kastenanzahl/-raster unbelegt."
+    },
+    {
+      "id": "rollwagen-9006-7016",
+      "name": "AST31 Rollwagen RAL 9006/7016",
+      "kategorie": "Rollwagen",
+      "artikel": [
+        {
+          "system": "SAS",
+          "nummer": "B845220049210"
+        }
+      ],
+      "passt_zu": [
+        "ast31-manuell",
+        "ast31-el"
+      ],
+      "masse_mm": {},
+      "beleg": "Q1 S. 14, A",
+      "farbe": "RAL 9006 / RAL 7016",
+      "hinweis": "Einzige Angabe: Name und Farbe. Maße, Rollen, Ausstattung unbelegt (Bild nur auf Datenblatt-Seite, Mac)."
+    },
+    {
+      "id": "led-lightbar-matrix",
+      "name": "Lampe LED LightBar Matrix",
+      "kategorie": "Leuchte",
+      "artikel": [
+        {
+          "system": "Beispielkonfig (6-stellig)",
+          "nummer": "157090"
+        }
+      ],
+      "passt_zu": [
+        "portal-h1600"
+      ],
+      "masse_mm": {},
+      "beleg": "Q3 S. 3/7/9, Q2 S. 8/10, A",
+      "hinweis": "In allen drei Beispielen mit Portal H1600 und mit 'Befestigung LightBar'. Leistung/Länge unbelegt; kein SAS-Datenblatt im Typenkatalog."
+    },
+    {
+      "id": "befestigung-lightbar",
+      "name": "Befestigung LightBar",
+      "kategorie": "Leuchte",
+      "artikel": [
+        {
+          "system": "Beispielkonfig (6-stellig)",
+          "nummer": "157094"
+        }
+      ],
+      "passt_zu": [
+        "led-lightbar-matrix"
+      ],
+      "masse_mm": {},
+      "beleg": "Q3 S. 3/7/9, A"
+    },
+    {
+      "id": "tuerregalboeden-ms-m-2512",
+      "name": "Türregalböden (MS-M 2512, 10 St.)",
+      "kategorie": "Ablage",
+      "artikel": [
+        {
+          "system": "Beispielkonfig/Shop (6-stellig)",
+          "nummer": "155557"
+        }
+      ],
+      "passt_zu": [
+        "ast31-manuell (Bsp. 2)"
+      ],
+      "masse_mm": {},
+      "beleg": "Q3 S. 5 (Nummer im AST31-Beispiel), Q9 (Bezeichnung, 10 St.), A",
+      "hinweis": "Eigentlich MS-/FS-Zubehör; Einbauort am AST31 unbelegt."
+    }
+  ],
+  "regeln": [
+    {
+      "wenn": "Gestell = elektrisch (AST31-EL)",
+      "dann": "Gestellfarbe nur G9006 (weißaluminium)",
+      "beleg": "Q1 S. 4 (nur G9006-Typen), Q4 logic.js, A"
+    },
+    {
+      "wenn": "Gestell = elektrisch",
+      "dann": "keine Seitenblenden wählbar",
+      "beleg": "Q4 logic.js (Web-Konfigurator), A; Typenkatalog Q1 S. 3 nennt keine Einschränkung"
+    },
+    {
+      "wenn": "Gestell = elektrisch",
+      "dann": "kein Ablageboden/Ablagebord",
+      "beleg": "Q4 logic.js, Q2 S. 9 ('erweitert manuell höheneinstellbare Arbeitstische'), A"
+    },
+    {
+      "wenn": "Gestell = manuell",
+      "dann": "Arbeitshöhe 800–1030 mm einstellbar",
+      "beleg": "Q2 S. 7, A"
+    },
+    {
+      "wenn": "Gestell = elektrisch",
+      "dann": "Arbeitshöhe 725–1150 mm per Knopfdruck",
+      "beleg": "Q2 S. 7, A"
+    },
+    {
+      "wenn": "Aufbau = ohne",
+      "dann": "keine Verstellböden, keine Lochwände, keine Laufschienen",
+      "beleg": "Q4 logic.js, A"
+    },
+    {
+      "wenn": "Aufbau = niedrig (H1000)",
+      "dann": "max. 2 Lochwände",
+      "beleg": "Q4 logic.js, A"
+    },
+    {
+      "wenn": "Aufbau = niedrig und 0 Lochwände",
+      "dann": "max. 2 Verstellböden",
+      "beleg": "Q4 logic.js, A"
+    },
+    {
+      "wenn": "Aufbau = niedrig und 1 Lochwand",
+      "dann": "max. 2 Verstellböden",
+      "beleg": "Q4 logic.js, A"
+    },
+    {
+      "wenn": "Aufbau = niedrig und 2 Lochwände",
+      "dann": "keine Verstellböden",
+      "beleg": "Q4 logic.js, A"
+    },
+    {
+      "wenn": "Aufbau = hoch (H1600)",
+      "dann": "max. 3 Lochwände",
+      "beleg": "Q4 logic.js (Fall '3 Platten' genannt) – Obergrenze 3 abgeleitet, C"
+    },
+    {
+      "wenn": "Aufbau = hoch und 0 oder 1 Lochwand",
+      "dann": "max. 4 Verstellböden",
+      "beleg": "Q4 logic.js, A"
+    },
+    {
+      "wenn": "Aufbau = hoch und 2 Lochwände",
+      "dann": "max. 2 Verstellböden",
+      "beleg": "Q4 logic.js, A"
+    },
+    {
+      "wenn": "Aufbau = hoch und 3 Lochwände",
+      "dann": "keine Verstellböden",
+      "beleg": "Q4 logic.js, A"
+    },
+    {
+      "wenn": "Laufschienen gewählt",
+      "dann": "nur bei Aufbau hoch, max. 2",
+      "beleg": "Q4 logic.js, A"
+    },
+    {
+      "wenn": "Tischbreite = 750",
+      "dann": "Schubladenblock nur links ODER rechts (max. 1)",
+      "beleg": "Q4 logic.js, A"
+    },
+    {
+      "wenn": "Tischbreite = 1500 oder 2000",
+      "dann": "Schubladenblock links, rechts oder beidseitig (max. 2)",
+      "beleg": "Q4 logic.js, A"
+    },
+    {
+      "wenn": "Konfiguration bestellt",
+      "dann": "Menge 1–99",
+      "beleg": "Q4 (Web-Konfigurator), A"
+    },
+    {
+      "wenn": "Zubehör mit Breitenangabe (Portal, Lochwand, Verstellboden, Ablageboden, Laufschiene, Energieleiste)",
+      "dann": "Breite = Tischbreite (750/1500/2000)",
+      "beleg": "Q1 Typbezeichnungen, Q3 (alle Beispiele 1500 zu 1500) – C"
+    },
+    {
+      "wenn": "Aufbauportal",
+      "dann": "Säulen immer RAL 7016; Füllung F7035 oder F9006 (in Beispielen passend zur Gestellfarbe)",
+      "beleg": "Q1 S. 5/6 A; Zuordnung Füllung↔Gestell aus Q3 S. 3/5 – C"
+    },
+    {
+      "wenn": "Lochwand/Verstellboden",
+      "dann": "Farbe G7035 oder G9006 (in Beispielen passend zur Gestellfarbe)",
+      "beleg": "Q1 S. 7/8 A; Zuordnung aus Q3 – C"
+    },
+    {
+      "wenn": "LED LightBar Matrix",
+      "dann": "zusammen mit 'Befestigung LightBar' (157094); in allen Beispielen mit Portal hoch",
+      "beleg": "Q3 S. 3/7/9, Q2 S. 8 – C"
+    },
+    {
+      "wenn": "Schubladenblock-Farbe",
+      "dann": "frei wählbar (6 Gestell/Blende-Kombinationen), auch abweichend vom Tischgestell (Bsp. 4: G9006-Tisch mit Block 7035/7016)",
+      "beleg": "Q1 S. 13, Q3 S. 9, A"
+    }
+  ],
+  "konstruktion": [
+    {
+      "bauteil": "Grundtisch Abmessungen",
+      "beschreibung": "Breite 750/1500/2000 mm, Tiefe 800 mm (Plattenmaß; Gestellmaße unbelegt)",
+      "masse_mm": {
+        "b": [
+          750,
+          1500,
+          2000
+        ],
+        "t": 800
+      },
+      "anzahl": 1,
+      "belegklasse": "A",
+      "quelle": "Q1 S. 2/4, Q4",
+      "fuer_3d": "Platte = B x 800; Gestell-Außenmaß und Überstand der Platte offen (D bis Datenblatt S. 2/Foto-Vermessung)"
+    },
+    {
+      "bauteil": "Arbeitsplatte D11",
+      "beschreibung": "Melaminharzplatte, beidseitig kunststoffbeschichtet, 2 mm ABS-Kante, kratz-/stoß-/abriebfest",
+      "masse_mm": {
+        "dicke": 25,
+        "kante": 2
+      },
+      "anzahl": 1,
+      "belegklasse": "A",
+      "quelle": "Q2 S. 3/4",
+      "fuer_3d": "Quader B x 800 x 25, Kanten mit 2 mm ABS (Kantenradius unbelegt, D: 2 mm)"
+    },
+    {
+      "bauteil": "Arbeitsplatte MP",
+      "beschreibung": "Multiplex Buche, querverleimt, wasserfest verleimt, abgerundete Kanten, gut verschraubbar",
+      "masse_mm": {
+        "dicke": 30
+      },
+      "anzahl": 1,
+      "belegklasse": "A",
+      "quelle": "Q2 S. 3/4",
+      "fuer_3d": "Quader B x 800 x 30; Kantenrundung vorhanden (A), Radius unbelegt (D); Schichtbild Buche an Stirnseiten"
+    },
+    {
+      "bauteil": "Gestell manuell",
+      "beschreibung": "Stahlrohrgestell, Höhenverstellung Rohr-in-Rohr (Innenrohr gleitet im Außenrohr), Last 500 kg",
+      "masse_mm": {
+        "arbeitshoehe": [
+          800,
+          1030
+        ],
+        "verstellweg": 230
+      },
+      "anzahl": 1,
+      "belegklasse": "A",
+      "quelle": "Q2 S. 2/7 (Verstellweg = 1030 − 800, C)",
+      "fuer_3d": "Bewegung: Innenrohr-Knoten translatorisch in Y, 0–230 mm. Rohrquerschnitt, Raster/Stufen, Klemmung (Schraube/Bolzen) UNBELEGT → offen. Foto-Beschreibung 'Teleskopbein' (Q5, B)."
+    },
+    {
+      "bauteil": "Bodenausgleichfuß (manuell)",
+      "beschreibung": "Integrierter Höhenversteller zum Niveauausgleich, feinjustierbar, belastbar, vibrationsdämpfend",
+      "masse_mm": {},
+      "anzahl": "je Bein 1 (Anzahl Beine unbelegt)",
+      "belegklasse": "A",
+      "quelle": "Q2 S. 2/6",
+      "fuer_3d": "Stellfuß mit Gewinde; Verstellweg, Tellerdurchmesser unbelegt; Farbe laut Foto-Beschreibung 7016 (Q5, B)"
+    },
+    {
+      "bauteil": "Gestell elektrisch (AST31-EL)",
+      "beschreibung": "T-Fuß-Gestell aus Aluminium (G9006), Spindelhubantrieb mit Synchronsteuerung, Last 400 kg",
+      "masse_mm": {
+        "arbeitshoehe": [
+          725,
+          1150
+        ],
+        "hub": 425
+      },
+      "anzahl": 1,
+      "belegklasse": "A",
+      "quelle": "Q1 S. 4, Q2 S. 3/7 (Hub = 1150 − 725, C)",
+      "fuer_3d": "2 Hubsäulen (Q5, B) mit je einem Fußausleger (T-Fuß) und Traverse; Bewegung: oberer Säulenteil + Platte + Portal gemeinsam in Y, 0–425 mm. Säulenquerschnitt, Stufenzahl (2-/3-teilig), Fußlänge unbelegt."
+    },
+    {
+      "bauteil": "Gleiter EL",
+      "beschreibung": "Kunststoffgleiter mit integriertem Bodenausgleich",
+      "masse_mm": {},
+      "anzahl": "4 (C: 2 je T-Fuß)",
+      "belegklasse": "A",
+      "quelle": "Q2 S. 3; Anzahl C",
+      "fuer_3d": "Gleiter an den Fußenden; Verstellweg unbelegt"
+    },
+    {
+      "bauteil": "Antrieb und Steuerung EL",
+      "beschreibung": "Spindelhubantrieb (Motor treibt Gewindespindel in der Hubsäule), Synchronsteuerung (hält beide Säulen auf gleicher Höhe), Bedienung per Knopfdruck",
+      "masse_mm": {},
+      "anzahl": "Steuerbox 1, Motoren vermutlich 1 je Säule (C)",
+      "belegklasse": "A",
+      "quelle": "Q2 S. 7",
+      "fuer_3d": "Hubgeschwindigkeit UNBELEGT (Platzhalter nur als D kennzeichnen). Lage Steuerbox unbelegt."
+    },
+    {
+      "bauteil": "Bedienteil / Handschalter EL",
+      "beschreibung": "Bedienteil vorne links unter der Platte (laut Bildbeschreibung, klein sichtbar). Tasten, Display (Höhenanzeige cm/mm, Nachkommastelle), Memory-Positionen: in KEINER lokalen Quelle beschrieben.",
+      "masse_mm": {},
+      "anzahl": 1,
+      "belegklasse": "B (Lage) / unbelegt (Funktion)",
+      "quelle": "Q5 (Bildbeschreibung EL-Foto); Q2 S. 7 'per Knopfdruck' (A)",
+      "fuer_3d": "Display-Inhalt NICHT belegt → für den Betrachter nur als D-Annahme kennzeichnen (z. B. Anzeige der Arbeitshöhe); Klasse A nur über Handbuch des Steuerungs-/Antriebsherstellers (siehe offen)"
+    },
+    {
+      "bauteil": "Rückseitige Multifunktionsblende",
+      "beschreibung": "Stabile Blende hinten unter der Platte: Aussteifung des Gestells, Aufnahme von Werkzeughalterungen, Kabeldurchführung/-organisation, Montage von Zubehör unter der Platte; gelocht (Foto EL: 'Kniebereichsblende gelocht')",
+      "masse_mm": {},
+      "anzahl": 1,
+      "belegklasse": "A (Funktion) / B (Lochung)",
+      "quelle": "Q2 S. 5; Q5",
+      "fuer_3d": "Blech hinten zwischen den Beinen; Höhe, Lochbild, Kabeldurchlass unbelegt"
+    },
+    {
+      "bauteil": "Seitliche Multifunktionsblende (Seitenblende PST AST31 SV)",
+      "beschreibung": "Seitenblende zur Aussteifung und als Sichtschutz; gelocht (Fotos)",
+      "masse_mm": {},
+      "anzahl": "0–2",
+      "belegklasse": "A (Funktion) / B (Lochung, Farbe 7016 im Foto)",
+      "quelle": "Q1 S. 3, Q2 S. 5, Q5",
+      "fuer_3d": "Blech zwischen Vorder- und Hinterbein je Seite; an manuelles Gestell (EL laut Web-Konfigurator ohne). Lochbild unbelegt."
+    },
+    {
+      "bauteil": "Aufbauportal",
+      "beschreibung": "2 Säulen RAL 7016 mit Lochfüllung (F7035/F9006), direkt mit dem Tischgestell verbunden (nicht nur mit der Platte); niedrig H1000, hoch H1600 (Produktinfo: 1615 mm)",
+      "masse_mm": {
+        "h_nenn": [
+          1000,
+          1600
+        ],
+        "h_hoch_produktinfo": 1615,
+        "b_nenn": [
+          750,
+          1500,
+          2000
+        ]
+      },
+      "anzahl": 1,
+      "belegklasse": "A",
+      "quelle": "Q1 S. 5/6, Q2 S. 6/8",
+      "fuer_3d": "Portal hängt am beweglichen Gestellteil (fährt beim EL mit, C aus 'direkt mit dem Gestell verbunden'). Säulenprofil, Lochbild (Teilung, Lochform), Querriegel oben, Bezugspunkt der Höhe UNBELEGT."
+    },
+    {
+      "bauteil": "Lochwand PST AST-PL3",
+      "beschreibung": "Werkzeuglochplatte 380 mm hoch, Breite nach Tisch, am Portal höhenverstellbar",
+      "masse_mm": {
+        "h": 380,
+        "b_nenn": [
+          750,
+          1500,
+          2000
+        ]
+      },
+      "anzahl": "0–2 (niedrig) / 0–3 (hoch)",
+      "belegklasse": "A",
+      "quelle": "Q1 S. 7, Q2 S. 8, Q4",
+      "fuer_3d": "Platte 380 x (Portal-Lichtmaß?) – tatsächliche Länge zwischen den Säulen unbelegt; Lochform (Quadrat-/Rund-/Langloch) und Teilung unbelegt; Kantung unbelegt"
+    },
+    {
+      "bauteil": "Verstellboden",
+      "beschreibung": "Oberhalb der Platte am Portal montierter Boden, Tiefe und Neigung stufenlos einstellbar; z. B. für Sichtlagerkästen",
+      "masse_mm": {
+        "b_nenn": [
+          750,
+          1500,
+          2000
+        ]
+      },
+      "anzahl": "0–4",
+      "belegklasse": "A",
+      "quelle": "Q1 S. 8, Q2 S. 9, Q5",
+      "fuer_3d": "Zwei Freiheitsgrade: Verschiebung in Tiefe (Z) und Drehung um X (Neigung); Weg/Winkelbereich und Klemmmechanik UNBELEGT. Bodentiefe unbelegt."
+    },
+    {
+      "bauteil": "Ablageboden",
+      "beschreibung": "Ablagefläche im Fußbereich, nur manuelles Gestell, MP oder D11",
+      "masse_mm": {
+        "b_nenn": [
+          750,
+          1500,
+          2000
+        ]
+      },
+      "anzahl": "0–1",
+      "belegklasse": "A",
+      "quelle": "Q1 S. 9, Q2 S. 9",
+      "fuer_3d": "Platte zwischen den Beinen; Höhe über Boden, Dicke, Auflage (Traversen?) unbelegt"
+    },
+    {
+      "bauteil": "Laufschienenset",
+      "beschreibung": "Laufschiene RAL 7016 am hohen Portal zur werkzeugnahen Führung und Aufhängung (z. B. Federzüge), mit separatem Zubehörset",
+      "masse_mm": {
+        "b_nenn": [
+          750,
+          1500,
+          2000
+        ]
+      },
+      "anzahl": "0–2",
+      "belegklasse": "A",
+      "quelle": "Q1 S. 10, Q2 S. 10, Q4",
+      "fuer_3d": "Profil, Lage (oben am Portal, in Tiefe?) und Laufwagen unbelegt"
+    },
+    {
+      "bauteil": "Energieleiste",
+      "beschreibung": "Steckdosenleiste weiß am Portal, versorgt Geräte direkt am Tisch",
+      "masse_mm": {
+        "b_nenn": [
+          750,
+          1500,
+          2000
+        ]
+      },
+      "anzahl": "0–1",
+      "belegklasse": "A",
+      "quelle": "Q1 S. 12, Q2 S. 10",
+      "fuer_3d": "Anzahl/Art der Steckdosen (Schutzkontakt?), Schalter, Querschnitt UNBELEGT; Foto EL: 'Lochwand mit Steckdosenleiste' (Q5, B)"
+    },
+    {
+      "bauteil": "Schubladenblock 18x27E 2S-H100",
+      "beschreibung": "Unter der Platte hängender Block mit 2 Schubladen (Nennhöhe 100), kugelgelagerte Vollauszüge; Einsatzkastenset ABS (Sortimentskästen H75)",
+      "masse_mm": {
+        "schubladen_hoehe_nenn": 100,
+        "sortimentskasten_h_nenn": 75
+      },
+      "anzahl": "0–1 (B750) / 0–2 (B1500/2000)",
+      "belegklasse": "A",
+      "quelle": "Q1 S. 13, Q2 S. 10, Q4",
+      "fuer_3d": "Vollauszug = Schublade fährt (nahezu) ganz heraus (Auszugsweg ≈ Schubladentiefe, C). '18x27E' = Rastermaß in Einheiten (Bedeutung/Einheitsgröße unbelegt). Außenmaße, Aufhängung, Griff/Etikett, Schloss UNBELEGT."
+    },
+    {
+      "bauteil": "Halter (Handy, Tablet, Monitor, Monitor m. Tastatur, Becher offen/geschlossen)",
+      "beschreibung": "Schwarze Halter, individuell einstellbar; Universalhalter aus Kunststoff",
+      "masse_mm": {},
+      "anzahl": "je 0–n",
+      "belegklasse": "A",
+      "quelle": "Q1 S. 11, Q2 S. 11",
+      "fuer_3d": "Geometrie unbelegt; Befestigung vermutlich über Lochung + Spreizmuttern (D)"
+    },
+    {
+      "bauteil": "Rollwagen",
+      "beschreibung": "AST31 Rollwagen RAL 9006/7016",
+      "masse_mm": {},
+      "anzahl": "0–n",
+      "belegklasse": "A (nur Name/Farbe)",
+      "quelle": "Q1 S. 14",
+      "fuer_3d": "keine Geometrie belegt – nur nach Datenblattbild (Mac: quellen/seiten/be-typen-ast31/seite-014.png) bauen"
+    }
+  ],
+  "konflikte": [
+    {
+      "thema": "Gestellform/Farbe AST31-EL",
+      "angaben": [
+        {
+          "wert": "T-Fuß-Gestell aus Aluminium, nur G9006",
+          "quelle": "Q2 S. 3, Q1 S. 4 (A)"
+        },
+        {
+          "wert": "'C-Fuß-Gestell 7035 (2 Hubsäulen)'",
+          "quelle": "Q5 Bildbeschreibung Foto AST31 elektrisch (B, nicht nachgeprüft)"
+        }
+      ],
+      "bewertung": "Herstellertext gilt; Foto am Mac prüfen (evtl. Vorserie oder Fehlbeschreibung)."
+    },
+    {
+      "thema": "Dekor der Melaminplatte D11",
+      "angaben": [
+        {
+          "wert": "'weiß' (Artikel lichtgrau-weiss-750 = 403871)",
+          "quelle": "Q4 Web-Konfigurator article-list (A)"
+        },
+        {
+          "wert": "'lichtgrau/weiß'",
+          "quelle": "Q4 Notiz Typenkatalog-Abschnitt"
+        },
+        {
+          "wert": "'Platte grau (Kunststoff/Linoleum?)'",
+          "quelle": "Q5 Foto AST31_1 (B)"
+        },
+        {
+          "wert": "Auswahl 'Melaminharz lichtgrau' und 'Melaminharz weiß'",
+          "quelle": "Q7 Live-Parameter (kein Beleg)"
+        }
+      ]
+    },
+    {
+      "thema": "Farbe der Portalsäulen",
+      "angaben": [
+        {
+          "wert": "Säulen G7016 bei allen Portalen",
+          "quelle": "Q1 S. 5/6 (A)"
+        },
+        {
+          "wert": "Foto AST31_2: 'Aufbau 2 Säulen 7035 (Lochraster)'",
+          "quelle": "Q5 (B)"
+        }
+      ],
+      "bewertung": "Möglich: sichtbare Lochfüllung F7035 wurde als Säule beschrieben – am Foto prüfen."
+    },
+    {
+      "thema": "Höhe Portal hoch",
+      "angaben": [
+        {
+          "wert": "H 1600 (Typbezeichnung)",
+          "quelle": "Q1 S. 6 (A)"
+        },
+        {
+          "wert": "1615 mm",
+          "quelle": "Q2 S. 8 (A)"
+        }
+      ],
+      "bewertung": "Nennmaß 1600 vs. Istmaß 1615; Bezugspunkt unbekannt."
+    },
+    {
+      "thema": "Artikelnummer Portal H1600 B1500 in Beispielkonfiguration 3 und 4",
+      "angaben": [
+        {
+          "wert": "403907 = 'Portal H 1600 B 1500 G7016 F9006'",
+          "quelle": "Q3 S. 7/9"
+        },
+        {
+          "wert": "403907 = F7035, 403908 = F9006",
+          "quelle": "Q1 S. 6 (A)"
+        }
+      ]
+    },
+    {
+      "thema": "Artikelnummer Verstellboden 1500 G9006 in Beispielkonfiguration 3 und 4",
+      "angaben": [
+        {
+          "wert": "403978",
+          "quelle": "Q3 S. 7/9"
+        },
+        {
+          "wert": "402978",
+          "quelle": "Q3 S. 3, Q4 Web-Konfigurator"
+        }
+      ],
+      "bewertung": "Vermutlich Tippfehler in Q3 (403978)."
+    },
+    {
+      "thema": "Artikelnummern Aufbauportal",
+      "angaben": [
+        {
+          "wert": "12 Nummern je Höhe/Breite/Füllfarbe (403895–403910)",
+          "quelle": "Q1 S. 5/6 (A)"
+        },
+        {
+          "wert": "nur 'Aufbau niedrig 403808 89,00 €' und 'hoch 403809 159,00 €'",
+          "quelle": "Q4 Web-Konfigurator"
+        }
+      ],
+      "bewertung": "Web-Nummern evtl. Aufpreis-/Set-Artikel – Klärung über article-list.xml."
+    },
+    {
+      "thema": "Höhenbereich AST31-EL mit Multiplexplatte",
+      "angaben": [
+        {
+          "wert": "725–1150 mm (für beide Platten genannt)",
+          "quelle": "Q2 S. 3/7 (A)"
+        },
+        {
+          "wert": "730–1155 mm bei Multiplex (+5 mm Plattenmehrdicke)",
+          "quelle": "Q6 Live-Vertrag (C)"
+        }
+      ],
+      "bewertung": "Live-Vertrag behandelt die Angabe als Höhe mit 25-mm-Platte; Bezugspunkt im Herstellertext nicht genannt. Für manuell setzt Q6 keinen Plattenzuschlag (800–1030 für beide)."
+    },
+    {
+      "thema": "Gestellfarbe manueller Tisch im Foto",
+      "angaben": [
+        {
+          "wert": "G7035 oder G9006",
+          "quelle": "Q1 S. 2 (A)"
+        },
+        {
+          "wert": "'Gestell 7035/7016', 'Säulenfüße 7016', 'Füße 7016'",
+          "quelle": "Q5 Fotos AST31_1/_2 (B)"
+        }
+      ],
+      "bewertung": "Füße/Fußteile in 7016 sind evtl. Kunststoff- oder Fußplatten – Farbe am Foto klären."
+    },
+    {
+      "thema": "Seitenblenden bei AST31-EL",
+      "angaben": [
+        {
+          "wert": "Seitenblende ohne Gestelleinschränkung, seitliche Multifunktionsblende als Systembestandteil",
+          "quelle": "Q1 S. 3, Q2 S. 5"
+        },
+        {
+          "wert": "bei EL keine Seitenblenden",
+          "quelle": "Q4 logic.js"
+        }
+      ]
+    }
+  ],
+  "offen": [
+    {
+      "frage": "Seite 2 jedes Produktdatenblatts (Typenkatalog: 'Seite 1 / 2', PDF enthält nur Seite 1)",
+      "warum": "vermutlich technische Daten und Maßzeichnung (Gestellmaße, Rohrquerschnitte, Portalmaße) – Hauptquelle für Klasse A in 3D",
+      "moegliche_quelle": "Anfrage SAS; https://www.schaefer-betriebseinrichtungen.com/fileadmin/Redakteur/LBE/Broschueren/SCHAEFER_Betriebseinrichtungen_Typen_AST-31_DE.pdf (nur S. 1 je Blatt)"
+    },
+    {
+      "frage": "Datenblatt-Bildseiten und eingebettete PDF-Bilder ansehen (Typen 16 Bilder, Info 48, Bsp 13)",
+      "warum": "Produktbilder je Datenblatt (Gestell, Portal, Lochwand, Rollwagen, Schubladenblock) für Bildvermessung Klasse B",
+      "moegliche_quelle": "Mac: produktwissen/quellen/seiten/be-typen-ast31/, be-info-ast31/, be-bsp-ast31/ und quellen/pdfbilder/…"
+    },
+    {
+      "frage": "Rohrquerschnitt Außen-/Innenrohr manuelles Gestell, Wandstärke, Fußform",
+      "warum": "Gestellgeometrie für 3D",
+      "moegliche_quelle": "Datenblatt S. 2 / SAS-CAD; Fotos https://www.schaefer-betriebseinrichtungen.com/fileadmin/Redakteur/LBE/Bilder/Betrieb/SCHAEFER_Betriebseinrichtungen_Betrieb_Arbeitstich_AST31_1.png"
+    },
+    {
+      "frage": "Rohr-in-Rohr-Verstellung: stufenlos oder gerastert (Lochraster, Schrittweite)? Klemmung (Klemmschraube, Steckbolzen, Sterngriff)?",
+      "warum": "Bewegungsmodell manuell (Rasterhöhen im Betrachter)",
+      "moegliche_quelle": "Montageanleitung AST31 (nicht lokal); Shop-Produktbilder über https://www.schaefer-shop.de/product/sitemap/sitemap-image.xml"
+    },
+    {
+      "frage": "Bezugspunkt der Arbeitshöhe (Plattenoberkante mit D11 25 mm oder MP 30 mm?)",
+      "warum": "Live-Vertrag addiert 5 mm bei MP-EL, bei manuell nicht",
+      "moegliche_quelle": "Datenblatt S. 2 / Anfrage SAS"
+    },
+    {
+      "frage": "AST31-EL Handschalter/Bedienteil: Modell, Tastenbelegung (auf/ab, Memory 1–n, Speichertaste), Display (zeigt es Höhe in cm oder mm? mit Nachkommastelle? Fehlercodes?), Lage",
+      "warum": "Plan fordert 'Höhenverstellung mit sich änderndem Display'; ohne Beleg nur D",
+      "moegliche_quelle": "Bedienungsanleitung des Antriebs-/Steuerungsherstellers der Hubsäulen (Hersteller in keiner lokalen Quelle genannt; Typenschild auf Steuerbox/Hubsäule bzw. Montageanleitung AST31-EL bei SAS anfragen). Foto EL (Mac): quellen/roh/be-web/bilder/original/ast31-el_…png, URL https://www.schaefer-betriebseinrichtungen.com/fileadmin/Redakteur/LBE/Bilder/Betrieb/SCHAEFER_Betriebseinrichtungen_Betrieb_Arbeitstich_AST31_elektrisch_Hoehenverstellbar.png"
+    },
+    {
+      "frage": "AST31-EL: Hubgeschwindigkeit (mm/s), Anzahl Säulenstufen, Säulenquerschnitt, Motorzahl, Steuerbox-Lage, Kollisionsschutz, Einschaltdauer, Anschlussspannung, Stromaufnahme",
+      "warum": "Animation und technische Daten",
+      "moegliche_quelle": "Datenblatt S. 2; Handbuch Hubsäulen/Steuerung (Zulieferer unbekannt); Bericht be-extern ('Hubsäulen AST31-EL' noch in Arbeit)"
+    },
+    {
+      "frage": "Aufbauportal: Säulenprofil (Querschnitt), Lochbild der Säulen/Lochfüllung (Lochform, Teilung), Querträger, Befestigung am Gestell, Bezugspunkt der Höhe 1000/1600(1615)",
+      "warum": "Portal ist Träger aller Aufbauten; Lochraster bestimmt Positionen von Lochwand/Verstellboden",
+      "moegliche_quelle": "Datenblatt S. 2; Foto AST31_2 (Mac) für Bildvermessung; SAS-CAD"
+    },
+    {
+      "frage": "Lochwand PL3: Lochform (Quadratloch? Rundloch?), Lochteilung, Randabstand, Blechdicke, Kantung, tatsächliche Länge",
+      "warum": "Lochbild exakt für 3D",
+      "moegliche_quelle": "Datenblatt S. 2 Lochwände; Foto AST31_1 (Mac)"
+    },
+    {
+      "frage": "Verstellboden: Bodentiefe, Verstellweg in Tiefe, Neigungswinkelbereich, Klemmmechanik, Traglast",
+      "warum": "Bewegungsmodell Verstellboden",
+      "moegliche_quelle": "Datenblatt S. 2 Verstellböden; Info-Bild S. 9 (Mac)"
+    },
+    {
+      "frage": "Laufschienenset/Zubehörset: Profil, Länge, Inhalt Zubehörset, Lage am Portal",
+      "warum": "3D und Stückliste",
+      "moegliche_quelle": "Datenblatt S. 2 Laufschienen"
+    },
+    {
+      "frage": "Energieleiste: Anzahl/Typ Steckdosen, Schalter, Überspannungsschutz, Länge je Breite, Befestigung",
+      "warum": "Steckdosenbelegung im Modell",
+      "moegliche_quelle": "Datenblatt S. 2 Energieleisten"
+    },
+    {
+      "frage": "Schubladenblock 18x27E 2S-H100: Außenmaße, Bedeutung '18x27E' (Einheitenraster), Auszugsweg, Traglast je Schublade, Griff/Etikettenhalter, Schloss, Aufhängung unter der Platte; Sortimentskästen: Anzahl/Größen",
+      "warum": "Schubladenmodell mit Vollauszug",
+      "moegliche_quelle": "Datenblatt S. 2 Schubladenblöcke; Info-Bild S. 10 (Mac)"
+    },
+    {
+      "frage": "Rollwagen: Maße, Rollen (Anzahl, Ø, Bremse), Ausstattung",
+      "warum": "bisher nur Name/Farbe",
+      "moegliche_quelle": "Datenblatt S. 14 Bild (Mac), Datenblatt S. 2"
+    },
+    {
+      "frage": "Halter (Handy, Tablet, Monitor, Becher): Geometrie, VESA-Maß Monitorhalter, Befestigung; Spreizmutterset: Gewinde und Lochmaß",
+      "warum": "3D-Zubehör",
+      "moegliche_quelle": "Datenblatt S. 2 Zubehör"
+    },
+    {
+      "frage": "Web-Konfigurator-Rohdaten (config.xml, article-list.xml, js/logic.js) lokal sichern",
+      "warum": "Regeln und Nummernzuordnung (Web-6-stellig ↔ SAS) direkt belegen; Tablethalter-/Energieleisten-750/2000-Webnummern fehlen",
+      "moegliche_quelle": "https://www.schaefer-betriebseinrichtungen.com/konfigurator/ast (index.html in be-web registriert, Datendateien nicht)"
+    },
+    {
+      "frage": "LED LightBar Matrix (157090) und Befestigung (157094): Hersteller, Länge, Leistung, Lichtstrom, Montageposition",
+      "warum": "Leuchte im Modell",
+      "moegliche_quelle": "SCHÄFER Shop Artikel 157090/157094 (Sitemap https://www.schaefer-shop.de/product/sitemap/sitemap.xml)"
+    },
+    {
+      "frage": "AST31-Digital-Twin und Live-GLB (AST31_750/1500/2000_Multiplex.glb, Revision 20261010d) auswerten",
+      "warum": "vorhandene Vorarbeit; Maße dort sind ggf. vermessen (Klasse prüfen)",
+      "moegliche_quelle": "Mac: ~/Documents/Documents/3D Modelle/AST31 Höhenverstellbar; schaefer-konfigurator-live/public/assets/models/ast31/ (nicht in diesem Checkout)"
+    },
+    {
+      "frage": "Plattenüberstand über Gestell, Kantenradien, Kabeldurchlass in der Platte",
+      "warum": "3D-Platte",
+      "moegliche_quelle": "Datenblatt S. 2; Fotos (Mac)"
+    },
+    {
+      "frage": "Garantie, Normen (z. B. DIN EN 527/ISO-Prüfung), Prüfzeichen",
+      "warum": "Vollständigkeit Wissensseite",
+      "moegliche_quelle": "Datenblatt S. 2 / SAS"
+    }
+  ],
+  "beispielkonfigurationen": [
+    {
+      "nr": 1,
+      "quelle": "Q3 S. 3",
+      "teile": [
+        [
+          "403881",
+          1,
+          "AST 31 15x8 G9006 D11"
+        ],
+        [
+          "403824",
+          2,
+          "Seitenblende (anthrazit)"
+        ],
+        [
+          "403908",
+          1,
+          "Portal H1600 B1500 G7016 F9006"
+        ],
+        [
+          "402978",
+          2,
+          "Verstellboden 1500 G9006"
+        ],
+        [
+          "402965",
+          2,
+          "Laufschienenset 1500 G7016"
+        ],
+        [
+          "402973",
+          1,
+          "Becherhalter geschlossen"
+        ],
+        [
+          "157090",
+          1,
+          "LED LightBar Matrix"
+        ],
+        [
+          "157094",
+          1,
+          "Befestigung LightBar"
+        ]
+      ]
+    },
+    {
+      "nr": 2,
+      "quelle": "Q3 S. 5",
+      "teile": [
+        [
+          "403880",
+          1,
+          "AST 31 15x8 G7035 MP"
+        ],
+        [
+          "403824",
+          2,
+          "Seitenblende (anthrazit)"
+        ],
+        [
+          "403899",
+          1,
+          "Portal H1000 B1500 G7016 F7035"
+        ],
+        [
+          "403812",
+          1,
+          "Lochwand 380x1500 G7035"
+        ],
+        [
+          "404795",
+          1,
+          "Schubladenblock 7035/7016"
+        ],
+        [
+          "402972",
+          1,
+          "Becherhalter offen"
+        ],
+        [
+          "402962",
+          1,
+          "Energieleiste 1500 weiß"
+        ],
+        [
+          "155557",
+          1,
+          "Türregalböden"
+        ]
+      ]
+    },
+    {
+      "nr": 3,
+      "quelle": "Q3 S. 7",
+      "teile": [
+        [
+          "403891",
+          1,
+          "AST 31-EL 15x8 G9006 D11"
+        ],
+        [
+          "403907",
+          1,
+          "Portal H1600 B1500 G7016 F9006 (lt. Q1 ist 403907 = F7035)"
+        ],
+        [
+          "403978",
+          1,
+          "Verstellboden 1500 G9006 (vermutl. 402978)"
+        ],
+        [
+          "402965",
+          2,
+          "Laufschienenset 1500 G7016"
+        ],
+        [
+          "402973",
+          1,
+          "Becherhalter geschlossen"
+        ],
+        [
+          "157090",
+          1,
+          "LED LightBar Matrix"
+        ],
+        [
+          "157094",
+          1,
+          "Befestigung LightBar"
+        ],
+        [
+          "402970",
+          1,
+          "Monitorhalter"
+        ]
+      ]
+    },
+    {
+      "nr": 4,
+      "quelle": "Q3 S. 9",
+      "teile": [
+        [
+          "403892",
+          1,
+          "AST 31-EL 15x8 G9006 MP"
+        ],
+        [
+          "403907",
+          1,
+          "Portal H1600 B1500 G7016 F9006 (s. o.)"
+        ],
+        [
+          "403816",
+          1,
+          "Lochwand 380x1500 G9006"
+        ],
+        [
+          "403978",
+          1,
+          "Verstellboden 1500 G9006 (vermutl. 402978)"
+        ],
+        [
+          "402965",
+          2,
+          "Laufschienenset 1500 G7016"
+        ],
+        [
+          "404795",
+          1,
+          "Schubladenblock 7035/7016"
+        ],
+        [
+          "402962",
+          1,
+          "Energieleiste 1500 weiß"
+        ],
+        [
+          "157090",
+          1,
+          "LED LightBar Matrix"
+        ],
+        [
+          "157094",
+          1,
+          "Befestigung LightBar"
+        ],
+        [
+          "402971",
+          1,
+          "Monitorhalter m. Tastatur"
+        ],
+        [
+          "402968",
+          1,
+          "Handyhalter"
+        ]
+      ]
+    }
+  ]
+}

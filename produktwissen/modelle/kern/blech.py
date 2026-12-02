@@ -58,41 +58,38 @@ def schale(bm, b, l, t, kanten=None, r=1.0, felder=(), ausschnitte=(), matrix=No
     u1 = b - e if "u+" in kanten else b
     v0 = e if "v-" in kanten else 0.0
     v1 = l - e if "v+" in kanten else l
-    vorher = len(bm.verts)
-    info = lochung.lochblech(bm, geo.rechteck_ecken(u0, v0, u1, v1), felder, t, "XY", 0.0, ausschnitte=ausschnitte)
+    lok = bmesh.new()
+    info = lochung.lochblech(lok, geo.rechteck_ecken(u0, v0, u1, v1), felder, t, "XY", 0.0, ausschnitte=ausschnitte)
     for seite, (h, rk) in kanten.items():
         q = kantenquerschnitt(t, r, h, rk)
         laengs_u = seite in ("v-", "v+")
         s0 = (u0 if laengs_u else v0)
         s1 = (u1 if laengs_u else v1)
-        n0 = len(bm.verts)
-        geo.prisma(bm, q, s1 - s0, "XY", s0)
-        bm.verts.ensure_lookup_table()
-        neu = bm.verts[n0:]
-        # (x = n, y = w, z = s) -> (u, v, w)
-        if seite == "v-":
-            m = Matrix(((0, 0, 1, 0), (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
-        elif seite == "v+":
-            m = Matrix(((0, 0, 1, 0), (-1, 0, 0, l * S), (0, 1, 0, 0), (0, 0, 0, 1)))
-        elif seite == "u-":
-            m = Matrix(((1, 0, 0, 0), (0, 0, 1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
-        else:
-            m = Matrix(((-1, 0, 0, b * S), (0, 0, 1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
-        bmesh.ops.transform(bm, matrix=m, verts=list(neu))
+        tmp = bmesh.new()
+        geo.prisma(tmp, q, s1 - s0, "XY", s0)
+        geo.einfuegen(lok, tmp, _seitenmatrix(seite, b, l))
     if ecken == "gefuellt":
         for su, sv in (("u-", "v-"), ("u+", "v-"), ("u-", "v+"), ("u+", "v+")):
             if su in kanten and sv in kanten:
                 h = min(kanten[su][0], kanten[sv][0])
                 x0 = 0.0 if su == "u-" else b - e
                 y0 = 0.0 if sv == "v-" else l - e
-                geo.quader_ecken(bm, x0, y0, 0.0, x0 + e, y0 + e, h)
-    bm.verts.ensure_lookup_table()
-    alle = list(bm.verts[vorher:])
-    if matrix is not None:
-        bmesh.ops.transform(bm, matrix=matrix, verts=alle)
-    flaechen = list({f for v in alle for f in v.link_faces})
-    bmesh.ops.recalc_face_normals(bm, faces=flaechen)
+                tmp = bmesh.new()
+                geo.quader_ecken(tmp, x0, y0, 0.0, x0 + e, y0 + e, h)
+                geo.einfuegen(lok, tmp)
+    geo.einfuegen(bm, lok, matrix)
     return info
+
+
+def _seitenmatrix(seite, b, l):
+    """(x = n, y = w, z = s) einer Kantung -> (u, v, w) des Grundblechs (Meter)."""
+    if seite == "v-":
+        return Matrix(((0, 0, 1, 0), (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
+    if seite == "v+":
+        return Matrix(((0, 0, 1, 0), (-1, 0, 0, l * S), (0, 1, 0, 0), (0, 0, 0, 1)))
+    if seite == "u-":
+        return Matrix(((1, 0, 0, 0), (0, 0, 1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
+    return Matrix(((-1, 0, 0, b * S), (0, 0, 1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
 
 
 def winkel(bm, laenge, schenkel_a, schenkel_b, t, r=1.0, matrix=None):
@@ -115,41 +112,23 @@ def u_profil(bm, laenge, breite, schenkel, t, r=1.0, matrix=None, rueck=0.0):
 
 
 def _profil_stab(bm, q, laenge, matrix):
-    n0 = len(bm.verts)
-    geo.prisma(bm, q, laenge, "XY", 0.0)
-    bm.verts.ensure_lookup_table()
-    neu = list(bm.verts[n0:])
-    if matrix is not None:
-        bmesh.ops.transform(bm, matrix=matrix, verts=neu)
-    bmesh.ops.recalc_face_normals(bm, faces=list({f for v in neu for f in v.link_faces}))
-    return neu
+    tmp = bmesh.new()
+    geo.prisma(tmp, q, laenge, "XY", 0.0)
+    geo.einfuegen(bm, tmp, matrix)
 
 
 def wanne(bm, b, l, h, t, r=2.0, bord=0.0, matrix=None):
     """Auffang-/Bodenwanne: Boden + 4 Wände mit geschlossenen Ecken; optional nach außen gekanteter Rand `bord`."""
-    kanten = {s: (h, 0.0) for s in ("u-", "u+", "v-", "v+")}
-    info = schale(bm, b, l, t, kanten, r, ecken="gefuellt", matrix=None)
+    kanten = {s_: (h, 0.0) for s_ in ("u-", "u+", "v-", "v+")}
+    lok = bmesh.new()
+    info = schale(lok, b, l, t, kanten, r, ecken="gefuellt")
     if bord > 0:
         for seite in ("u-", "u+", "v-", "v+"):
-            laengs_u = seite in ("v-", "v+")
-            lang = (b if laengs_u else l) + 2 * bord
-            q = geo.rechteck_ecken(-bord, h - t, 0.0, h)  # (n, w): Rand liegt außen (n < 0)
-            n0 = len(bm.verts)
-            geo.prisma(bm, q, lang, "XY", -bord)
-            bm.verts.ensure_lookup_table()
-            neu = bm.verts[n0:]
-            if seite == "v-":
-                m = Matrix(((0, 0, 1, 0), (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
-            elif seite == "v+":
-                m = Matrix(((0, 0, 1, 0), (-1, 0, 0, l * S), (0, 1, 0, 0), (0, 0, 0, 1)))
-            elif seite == "u-":
-                m = Matrix(((1, 0, 0, 0), (0, 0, 1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
-            else:
-                m = Matrix(((-1, 0, 0, b * S), (0, 0, 1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
-            bmesh.ops.transform(bm, matrix=m, verts=list(neu))
-    if matrix is not None:
-        bm.verts.ensure_lookup_table()
-        bmesh.ops.transform(bm, matrix=matrix, verts=list(bm.verts))
+            lang = (b if seite in ("v-", "v+") else l) + 2 * bord
+            tmp = bmesh.new()
+            geo.prisma(tmp, geo.rechteck_ecken(-bord, h - t, 0.0, h), lang, "XY", -bord)  # (n, w): Rand außen
+            geo.einfuegen(lok, tmp, _seitenmatrix(seite, b, l))
+    geo.einfuegen(bm, lok, matrix)
     return info
 
 

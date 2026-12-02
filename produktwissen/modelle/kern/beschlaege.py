@@ -221,7 +221,7 @@ def drehmuschelschloss(name, tuer_knoten, mitte_mm, front_y, blech_t, riegel_bis
                              anschlag="90° (Riegel frei)", hinweis="nur drehbar, wenn Schließkern offen")
     bm = bmesh.new()
     geo.platte(bm, geo.abgerundetes_rechteck(m["griff_b"], m["griff_h"], m["griff_b"] / 2 - 1, 6), [], m["griff_t"],
-               "XZ", front_y - 1.6 - m["griff_t"] + 4, (x, 0, z + 6))
+               "XZ", front_y - 1.6 - m["griff_t"], (x, 0, z + 6))   # liegt vor der Gehäuseblende
     teile["griff"] = geo.objekt(f"{name}_GRIFF", bm, material.werkstoff("MAT_BLACK_PLASTIC"), eltern=griff_b.knoten,
                                 extras=extras("DREHMUSCHEL-GRIFF", "Drehgriff (Muschel)", "schloss", klasse, quelle,
                                               "Kunststoff schwarz"), glatt_winkel=35)
@@ -417,7 +417,7 @@ def handschalter(name, eltern, mitte_mm, front_y, hub_bewegung, hoehe_aus_hub, t
     for i, _ in enumerate(tasten):
         bm = bmesh.new()
         tx = x - m["b"] / 2 + 54 + i * 15.5
-        geo.quader(bm, 11, 2.0, 11, (tx, front_y - 1.0, z), fase=1.5, seg=2)
+        geo.quader(bm, 11, 2.0, 11, (tx, front_y - 1.0, z), fase=0.6, seg=2)
         geo.objekt(f"{name}_TASTE{i + 1}", bm, material.werkstoff("MAT_GREY_PLASTIC"), eltern=geh,
                    extras=extras("HANDSCHALTER-TASTE", f"Taste {tasten[i]}", "steuerung", klasse, quelle, "Kunststoff"),
                    glatt_winkel=40)

@@ -27,14 +27,14 @@ def einrichten(aufloesung=(900, 1200), proben=48, hintergrund=0.92):
     welt.use_nodes = True
     bg = welt.node_tree.nodes.get("Background")
     bg.inputs[0].default_value = (hintergrund, hintergrund, hintergrund, 1)
-    bg.inputs[1].default_value = 0.6
+    bg.inputs[1].default_value = 0.8
     sc.world = welt
     lo, hi = export.huelle_mm()
     groesse = max(hi[i] - lo[i] for i in range(3)) * S
     mitte = Vector([(lo[i] + hi[i]) / 2 * S for i in range(3)])
-    _licht("PRUEF_KEY", mitte + Vector((-1.2, -2.0, 1.6)) * groesse, 900 * groesse ** 2, groesse * 1.2)
-    _licht("PRUEF_FILL", mitte + Vector((1.8, -1.2, 0.6)) * groesse, 350 * groesse ** 2, groesse * 1.5)
-    _licht("PRUEF_RIM", mitte + Vector((0.6, 2.0, 1.8)) * groesse, 450 * groesse ** 2, groesse)
+    _licht("PRUEF_KEY", mitte + Vector((-1.2, -2.0, 1.6)) * groesse, 260 * groesse ** 2, groesse * 1.6)
+    _licht("PRUEF_FILL", mitte + Vector((1.8, -1.2, 0.6)) * groesse, 110 * groesse ** 2, groesse * 2.0)
+    _licht("PRUEF_RIM", mitte + Vector((0.6, 2.0, 1.8)) * groesse, 160 * groesse ** 2, groesse * 1.2)
     if not bpy.data.objects.get("PRUEF_BODEN"):
         bpy.ops.mesh.primitive_plane_add(size=groesse * 20, location=(mitte.x, mitte.y, lo[2] * S - 0.0005))
         boden = bpy.context.active_object

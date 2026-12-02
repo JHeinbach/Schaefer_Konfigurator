@@ -1,0 +1,7129 @@
+{
+ "familie": "ms-serie",
+ "bereich": "betriebseinrichtung",
+ "stand": "2026-12-02",
+ "hinweis": "Erstellt offline aus lokalen Quellen (Phase 2). Katalogwerte stammen aus der Archivablesung der Bildtabellen (Q1/Q2) – Lesefehler sind unter 'konflikte' markiert. Shop-Ausführungen der Umweltschränke (Q8) sind Klasse C.",
+ "quellen": [
+  {
+   "id": "Q1",
+   "titel": "Typenkatalog MS Betriebseinrichtungen, 19 S., Stand 01.02.2025 – Tabellen sind Bildseiten; Werte aus der Archivablesung (NOTIZEN-ROHDATEN.md, Abschnitte 'MS-Serie Betrieb' und 'MS Betrieb (Fortsetzung, S. 11–18)', abgelesen 06.10.2026)",
+   "pfad": "archiv/SCHAEFER Rack-Konfigurator/research/betriebseinrichtungen-2026-10/NOTIZEN-ROHDATEN.md",
+   "pfad_text": "produktwissen/quellen/text/be-typen-ms-betrieb/",
+   "url": "https://www.schaefer-betriebseinrichtungen.com/fileadmin/Redakteur/LBE/Broschueren/SCHAEFER_Betriebseinrichtungen_Typen_Betrieb_MS-Serie_DE.pdf",
+   "belegklasse": "A (Herstellerkatalog, Ablesung aus Bild – Lesefehler möglich, siehe konflikte)"
+  },
+  {
+   "id": "Q2",
+   "titel": "Typenkatalog MS Büroeinrichtungen, 13 S., Stand 01.02.2025 – Werte aus der Archivablesung (NOTIZEN-ROHDATEN.md, Abschnitt 'MS-Serie Büro')",
+   "pfad": "archiv/SCHAEFER Rack-Konfigurator/research/betriebseinrichtungen-2026-10/NOTIZEN-ROHDATEN.md",
+   "pfad_text": "produktwissen/quellen/text/be-typen-ms-buero/",
+   "url": "https://www.schaefer-betriebseinrichtungen.com/fileadmin/Redakteur/LBE/Broschueren/SCHAEFER_Betriebseinrichtungen_Typen_Buero_MS-Serie_DE.pdf",
+   "belegklasse": "A (wie Q1)"
+  },
+  {
+   "id": "Q3",
+   "titel": "Produktinformation MS-Serie, 8 S., Stand 09.07.2025 (Text je Seite)",
+   "pfad": "produktwissen/quellen/text/be-info-ms/",
+   "url": "https://www.schaefer-betriebseinrichtungen.com/fileadmin/Redakteur/LBE/Broschueren/SCHAEFER_Betriebseinrichtungen_Info_MS-Serie_DE.pdf",
+   "belegklasse": "A"
+  },
+  {
+   "id": "Q4",
+   "titel": "Produktübersicht MS – FS – AST31, Stand 09.07.2025",
+   "pfad": "produktwissen/quellen/text/be-produktuebersicht/",
+   "url": "https://www.schaefer-betriebseinrichtungen.com/fileadmin/Redakteur/LBE/Broschueren/SCHAEFER_Betriebseinrichtungen_Produktuebersicht_DE.pdf",
+   "belegklasse": "A"
+  },
+  {
+   "id": "Q5",
+   "titel": "Nummernsysteme und Farbschlüssel SAS/Shop (NOTIZEN-ROHDATEN.md, Abschnitt 'Nummernsysteme'), dazu ARBEITSWEISE.md §1",
+   "pfad": "archiv/SCHAEFER Rack-Konfigurator/research/betriebseinrichtungen-2026-10/NOTIZEN-ROHDATEN.md",
+   "url": "https://www.schaefer-betriebseinrichtungen.com/de/mediathek/",
+   "belegklasse": "A/C"
+  },
+  {
+   "id": "Q6",
+   "titel": "Live-Seed MS Betrieb (aus Q1 + SCHÄFER-Shop-Preisen 06.10.2026 abgeleitet, Shop-Nummern teils zusammengesetzt)",
+   "pfad": "schaefer-konfigurator-live/data/seed/products/04-ms-betrieb.json",
+   "url": "https://www.schaefer-shop.de",
+   "belegklasse": "C"
+  },
+  {
+   "id": "Q7",
+   "titel": "Live-Seed MS Büro (aus Q2 + Shop-Preisen 06.10.2026)",
+   "pfad": "schaefer-konfigurator-live/data/seed/products/07-ms-buero.json",
+   "url": "https://www.schaefer-shop.de",
+   "belegklasse": "C"
+  },
+  {
+   "id": "Q8",
+   "titel": "Live-Seed Umwelt-/Gefahrstoffschränke (dataStatus 'shop': SCHÄFER-Shop-Produkttitel, -nummern und Preise vom 06.10.2026; Rohseiten nicht im Register)",
+   "pfad": "schaefer-konfigurator-live/data/seed/products/05-umwelt.json",
+   "url": "https://www.schaefer-shop.de",
+   "belegklasse": "C (Händlerangabe, indirekt)"
+  },
+  {
+   "id": "Q9",
+   "titel": "Live-Baukasten-Parameter 'cabinet' (Schätzwerte der Live-Entwicklung: MS-Sockel 55 mm, Rahmen seitlich ca. 40 mm, oben ca. 22 mm)",
+   "pfad": "schaefer-konfigurator-live/shared/builders-meta.js",
+   "url": "",
+   "belegklasse": "D"
+  },
+  {
+   "id": "Q10",
+   "titel": "BURG Bedienungsanleitung Qleo.Code 04-24 Rev. 01 (Zulieferer Elektronikschloss)",
+   "pfad": "produktwissen/quellen/text/be-ext-burg-qleo-code/",
+   "url": "https://bigboxx.de/media/pdf/48/cf/00/BURG_BAL_QleoCode_DE_04-24_Rev-01-komprimiert.pdf",
+   "belegklasse": "A (Zulieferer)"
+  },
+  {
+   "id": "Q11",
+   "titel": "BURG Bedienungsanleitung Qleo.RFID 04-24 Rev. 01",
+   "pfad": "produktwissen/quellen/text/be-ext-burg-qleo-rfid/",
+   "url": "https://bigboxx.de/media/pdf/db/42/f7/BURG_BAL_QleoRFID_DE_04-24_Rev-01-komprimiert.pdf",
+   "belegklasse": "A (Zulieferer)"
+  },
+  {
+   "id": "Q12",
+   "titel": "Herstellerfotos Website (verkleinerte Freisteller im Live-Projekt): MS blau geschlossen/offen, Umweltschrank gelb, Umweltschrank T30 rot, Header Betrieb",
+   "pfad": "schaefer-konfigurator-live/public/assets/img/fotos/",
+   "url": "https://www.schaefer-betriebseinrichtungen.com/fileadmin/Redakteur/LBE/Bilder/Betrieb/",
+   "belegklasse": "B"
+  },
+  {
+   "id": "Q13",
+   "titel": "Register be-web: Bildbemerkungen zu den Originalfotos (678 x 480 px, nur auf dem Mac)",
+   "pfad": "produktwissen/quellen/register/be-web.jsonl",
+   "url": "https://www.schaefer-betriebseinrichtungen.com/de/betrieb/",
+   "belegklasse": "B"
+  },
+  {
+   "id": "Q14",
+   "titel": "Produktinformation FS-Serie (Vergleich: gleiche Tür-/Schlosstexte, Rasterleiste 26,5 mm, Bodenausgleich 25 mm)",
+   "pfad": "produktwissen/quellen/text/be-info-fs/",
+   "url": "https://www.schaefer-betriebseinrichtungen.com/fileadmin/Redakteur/LBE/Broschueren/SCHAEFER_Betriebseinrichtungen_Info_FS-Serie_DE.pdf",
+   "belegklasse": "C für MS"
+  }
+ ],
+ "farben": [
+  {
+   "schluessel": "020",
+   "korpus_ral": "7035",
+   "front_ral": "7035",
+   "name": "Lichtgrau / Lichtgrau",
+   "shop_ziffer": "1",
+   "beleg": "Q5, A"
+  },
+  {
+   "schluessel": "111",
+   "korpus_ral": "7035",
+   "front_ral": "5010",
+   "name": "Lichtgrau / Enzianblau",
+   "shop_ziffer": "2",
+   "beleg": "Q5, A"
+  },
+  {
+   "schluessel": "120",
+   "korpus_ral": "7035",
+   "front_ral": "7016",
+   "name": "Lichtgrau / Anthrazitgrau",
+   "shop_ziffer": "5",
+   "beleg": "Q5, A"
+  },
+  {
+   "schluessel": "023",
+   "korpus_ral": "9006",
+   "front_ral": "9006",
+   "name": "Weißaluminium / Weißaluminium",
+   "shop_ziffer": "9",
+   "beleg": "Q5, A"
+  },
+  {
+   "schluessel": "211",
+   "korpus_ral": "9006",
+   "front_ral": "5010",
+   "name": "Weißaluminium / Enzianblau",
+   "shop_ziffer": "7",
+   "beleg": "Q5, A"
+  },
+  {
+   "schluessel": "210",
+   "korpus_ral": "9006",
+   "front_ral": "7016",
+   "name": "Weißaluminium / Anthrazitgrau",
+   "shop_ziffer": "6",
+   "beleg": "Q5, A"
+  },
+  {
+   "schluessel": "117",
+   "korpus_ral": "7035 (lt. Shop-Titel 'lichtgrau/rubinrot')",
+   "front_ral": "3003 (lt. Q8, C)",
+   "name": "Lichtgrau / Rot (T30-Gefahrstoffschrank)",
+   "shop_ziffer": "",
+   "beleg": "C: Endung 117 nur bei roten Schränken (842632112117, 842632113117; FS-Ölschrank 845600500117) – Bedeutung nicht im Katalog erklärt"
+  },
+  {
+   "schluessel": "Türfarbe 1004",
+   "korpus_ral": "7035",
+   "front_ral": "1004",
+   "name": "Lichtgrau / Goldgelb (Umweltschrank)",
+   "shop_ziffer": "",
+   "beleg": "Q8, C; Foto Q12 gelb (B)"
+  },
+  {
+   "schluessel": "Türfarbe 3003",
+   "korpus_ral": "7035",
+   "front_ral": "3003",
+   "name": "Lichtgrau / Rubinrot (Umweltschrank, T30)",
+   "shop_ziffer": "",
+   "beleg": "Q8, C; Foto Q12 rot (B)"
+  },
+  {
+   "schluessel": "Türfarbe 5010",
+   "korpus_ral": "7035",
+   "front_ral": "5010",
+   "name": "Lichtgrau / Enzianblau (Umweltschrank)",
+   "shop_ziffer": "",
+   "beleg": "Q8, C"
+  },
+  {
+   "schluessel": "Türfarbe 6016",
+   "korpus_ral": "7035",
+   "front_ral": "6016",
+   "name": "Lichtgrau / Türkisgrün (Umweltschrank)",
+   "shop_ziffer": "",
+   "beleg": "Q8, C"
+  },
+  {
+   "schluessel": "Türfarbe 7035",
+   "korpus_ral": "7035",
+   "front_ral": "7035",
+   "name": "Lichtgrau (Umweltschrank)",
+   "shop_ziffer": "",
+   "beleg": "Q8, C"
+  }
+ ],
+ "produkte": [
+  {
+   "id": "ms-aktion-fluegeltuer-t400-h1935-b800",
+   "name": "MS Flügeltürschrank (lagerhaltiger Aktionsartikel) 800 x 400 x 1935",
+   "typ": "Flügeltürschrank",
+   "bereich": "betrieb",
+   "masse_mm": {
+    "b": 800,
+    "t": 400,
+    "h": 1935
+   },
+   "beleg_masse": "Q1 S. 3, A (Außenmaße laut Typenbezeichnung)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "842131092",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q1 S. 3, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "46543",
+     "farbe": "+Shop-Farbziffer",
+     "beleg": "Q1 S. 3, A"
+    }
+   ],
+   "farben": [
+    "020",
+    "111"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Fachboden verzinkt",
+     "anzahl": 4,
+     "beleg": "Q1 S. 3, A",
+     "last_kg": 50
+    }
+   ],
+   "varianten": {
+    "front": [
+     "Flügeltüren Vollblech"
+    ],
+    "schloss": [
+     "Drehmuschelschloss mit Zylinder (Serie, 2 Schlüssel)",
+     "QLEO.Code (Option)",
+     "QLEO.RFID (Option)"
+    ]
+   },
+   "hinweise": [
+    "Farbangabe 'nur 020/111' steht in der Ablesung hinter dem B950-Artikel; ob sie auch für B800 gilt, ist offen."
+   ]
+  },
+  {
+   "id": "ms-aktion-fluegeltuer-t400-h1935-b950",
+   "name": "MS Flügeltürschrank (lagerhaltiger Aktionsartikel) 950 x 400 x 1935",
+   "typ": "Flügeltürschrank",
+   "bereich": "betrieb",
+   "masse_mm": {
+    "b": 950,
+    "t": 400,
+    "h": 1935
+   },
+   "beleg_masse": "Q1 S. 3, A (Außenmaße laut Typenbezeichnung)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "842132092",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q1 S. 3, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "46544",
+     "farbe": "+Shop-Farbziffer",
+     "beleg": "Q1 S. 3, A"
+    }
+   ],
+   "farben": [
+    "020",
+    "111"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Fachboden verzinkt",
+     "anzahl": 4,
+     "beleg": "Q1 S. 3, A",
+     "last_kg": 35
+    }
+   ],
+   "varianten": {
+    "front": [
+     "Flügeltüren Vollblech"
+    ],
+    "schloss": [
+     "Drehmuschelschloss mit Zylinder (Serie, 2 Schlüssel)",
+     "QLEO.Code (Option)",
+     "QLEO.RFID (Option)"
+    ]
+   },
+   "hinweise": [
+    "Fachbodenlast 35 kg laut Ablesung (Standard-Flügeltürschrank: 50 kg) – am Katalogbild prüfen."
+   ]
+  },
+  {
+   "id": "ms-regal-t400-h1215-b800",
+   "name": "MS Regalschrank offen 800 x 400 x 1215",
+   "typ": "Regalschrank (offen)",
+   "bereich": "betrieb",
+   "masse_mm": {
+    "b": 800,
+    "t": 400,
+    "h": 1215
+   },
+   "beleg_masse": "Q1 S. 4–7, A (Außenmaße laut Typenbezeichnung)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "842221001",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q1 S. 4–7, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "40640",
+     "farbe": "+Shop-Farbziffer",
+     "beleg": "Q1 S. 4–7, A"
+    },
+    {
+     "system": "Shop-Preis netto (EUR, 06.10.2026)",
+     "nummer": "",
+     "preis_netto_eur": 239,
+     "beleg": "Q6/Q7, C",
+     "farbe": "alle"
+    }
+   ],
+   "farben": [
+    "020",
+    "023"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Fachboden verzinkt",
+     "anzahl": 2,
+     "beleg": "Q1 S. 4–7, A",
+     "last_kg": 50
+    }
+   ],
+   "varianten": {
+    "front": [
+     "offen (ohne Türen)"
+    ]
+   },
+   "hinweise": [
+    "Fachbodenlast 50 kg: Q3 S. 2 (Regal B1200 x T400 x H1935, 4 verzinkte Fachböden à 50 kg) und Q6; für alle Regale angenommen (C)."
+   ]
+  },
+  {
+   "id": "ms-regal-t400-h1215-b950",
+   "name": "MS Regalschrank offen 950 x 400 x 1215",
+   "typ": "Regalschrank (offen)",
+   "bereich": "betrieb",
+   "masse_mm": {
+    "b": 950,
+    "t": 400,
+    "h": 1215
+   },
+   "beleg_masse": "Q1 S. 4–7, A (Außenmaße laut Typenbezeichnung)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "842222001",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q1 S. 4–7, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "40718",
+     "farbe": "+Shop-Farbziffer",
+     "beleg": "Q1 S. 4–7, A"
+    },
+    {
+     "system": "Shop-Preis netto (EUR, 06.10.2026)",
+     "nummer": "",
+     "preis_netto_eur": 259,
+     "beleg": "Q6/Q7, C",
+     "farbe": "alle"
+    }
+   ],
+   "farben": [
+    "020",
+    "023"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Fachboden verzinkt",
+     "anzahl": 2,
+     "beleg": "Q1 S. 4–7, A",
+     "last_kg": 50
+    }
+   ],
+   "varianten": {
+    "front": [
+     "offen (ohne Türen)"
+    ]
+   },
+   "hinweise": [
+    "Fachbodenlast 50 kg: Q3 S. 2 (Regal B1200 x T400 x H1935, 4 verzinkte Fachböden à 50 kg) und Q6; für alle Regale angenommen (C)."
+   ]
+  },
+  {
+   "id": "ms-regal-t400-h1215-b1200",
+   "name": "MS Regalschrank offen 1200 x 400 x 1215",
+   "typ": "Regalschrank (offen)",
+   "bereich": "betrieb",
+   "masse_mm": {
+    "b": 1200,
+    "t": 400,
+    "h": 1215
+   },
+   "beleg_masse": "Q1 S. 4–7, A (Außenmaße laut Typenbezeichnung)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "842223001",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q1 S. 4–7, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "40719",
+     "farbe": "+Shop-Farbziffer",
+     "beleg": "Q1 S. 4–7, A"
+    },
+    {
+     "system": "Shop-Preis netto (EUR, 06.10.2026)",
+     "nummer": "",
+     "preis_netto_eur": 299,
+     "beleg": "Q6/Q7, C",
+     "farbe": "alle"
+    }
+   ],
+   "farben": [
+    "020",
+    "023"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Fachboden verzinkt",
+     "anzahl": 2,
+     "beleg": "Q1 S. 4–7, A",
+     "last_kg": 50
+    }
+   ],
+   "varianten": {
+    "front": [
+     "offen (ohne Türen)"
+    ]
+   },
+   "hinweise": [
+    "Fachbodenlast 50 kg: Q3 S. 2 (Regal B1200 x T400 x H1935, 4 verzinkte Fachböden à 50 kg) und Q6; für alle Regale angenommen (C)."
+   ]
+  },
+  {
+   "id": "ms-regal-t400-h1585-b800",
+   "name": "MS Regalschrank offen 800 x 400 x 1585",
+   "typ": "Regalschrank (offen)",
+   "bereich": "betrieb",
+   "masse_mm": {
+    "b": 800,
+    "t": 400,
+    "h": 1585
+   },
+   "beleg_masse": "Q1 S. 4–7, A (Außenmaße laut Typenbezeichnung)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "842241001",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q1 S. 4–7, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "40720",
+     "farbe": "+Shop-Farbziffer",
+     "beleg": "Q1 S. 4–7, A"
+    }
+   ],
+   "farben": [
+    "020",
+    "023"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Fachboden verzinkt",
+     "anzahl": 3,
+     "beleg": "Q1 S. 4–7, A",
+     "last_kg": 50
+    }
+   ],
+   "varianten": {
+    "front": [
+     "offen (ohne Türen)"
+    ]
+   },
+   "hinweise": [
+    "Fachbodenlast 50 kg: Q3 S. 2 (Regal B1200 x T400 x H1935, 4 verzinkte Fachböden à 50 kg) und Q6; für alle Regale angenommen (C)."
+   ]
+  },
+  {
+   "id": "ms-regal-t400-h1585-b950",
+   "name": "MS Regalschrank offen 950 x 400 x 1585",
+   "typ": "Regalschrank (offen)",
+   "bereich": "betrieb",
+   "masse_mm": {
+    "b": 950,
+    "t": 400,
+    "h": 1585
+   },
+   "beleg_masse": "Q1 S. 4–7, A (Außenmaße laut Typenbezeichnung)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "842242001",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q1 S. 4–7, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "40721",
+     "farbe": "+Shop-Farbziffer",
+     "beleg": "Q1 S. 4–7, A"
+    }
+   ],
+   "farben": [
+    "020",
+    "023"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Fachboden verzinkt",
+     "anzahl": 3,
+     "beleg": "Q1 S. 4–7, A",
+     "last_kg": 50
+    }
+   ],
+   "varianten": {
+    "front": [
+     "offen (ohne Türen)"
+    ]
+   },
+   "hinweise": [
+    "Fachbodenlast 50 kg: Q3 S. 2 (Regal B1200 x T400 x H1935, 4 verzinkte Fachböden à 50 kg) und Q6; für alle Regale angenommen (C)."
+   ]
+  },
+  {
+   "id": "ms-regal-t400-h1585-b1200",
+   "name": "MS Regalschrank offen 1200 x 400 x 1585",
+   "typ": "Regalschrank (offen)",
+   "bereich": "betrieb",
+   "masse_mm": {
+    "b": 1200,
+    "t": 400,
+    "h": 1585
+   },
+   "beleg_masse": "Q1 S. 4–7, A (Außenmaße laut Typenbezeichnung)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "842243001",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q1 S. 4–7, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "40722",
+     "farbe": "+Shop-Farbziffer",
+     "beleg": "Q1 S. 4–7, A"
+    }
+   ],
+   "farben": [
+    "020",
+    "023"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Fachboden verzinkt",
+     "anzahl": 3,
+     "beleg": "Q1 S. 4–7, A",
+     "last_kg": 50
+    }
+   ],
+   "varianten": {
+    "front": [
+     "offen (ohne Türen)"
+    ]
+   },
+   "hinweise": [
+    "Fachbodenlast 50 kg: Q3 S. 2 (Regal B1200 x T400 x H1935, 4 verzinkte Fachböden à 50 kg) und Q6; für alle Regale angenommen (C)."
+   ]
+  },
+  {
+   "id": "ms-regal-t400-h1935-b800",
+   "name": "MS Regalschrank offen 800 x 400 x 1935",
+   "typ": "Regalschrank (offen)",
+   "bereich": "betrieb",
+   "masse_mm": {
+    "b": 800,
+    "t": 400,
+    "h": 1935
+   },
+   "beleg_masse": "Q1 S. 4–7, A (Außenmaße laut Typenbezeichnung)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "842231001",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q1 S. 4–7, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "40300",
+     "farbe": "+Shop-Farbziffer",
+     "beleg": "Q1 S. 4–7, A"
+    }
+   ],
+   "farben": [
+    "020",
+    "023"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Fachboden verzinkt",
+     "anzahl": 4,
+     "beleg": "Q1 S. 4–7, A",
+     "last_kg": 50
+    }
+   ],
+   "varianten": {
+    "front": [
+     "offen (ohne Türen)"
+    ]
+   },
+   "hinweise": [
+    "Fachbodenlast 50 kg: Q3 S. 2 (Regal B1200 x T400 x H1935, 4 verzinkte Fachböden à 50 kg) und Q6; für alle Regale angenommen (C)."
+   ]
+  },
+  {
+   "id": "ms-regal-t400-h1935-b950",
+   "name": "MS Regalschrank offen 950 x 400 x 1935",
+   "typ": "Regalschrank (offen)",
+   "bereich": "betrieb",
+   "masse_mm": {
+    "b": 950,
+    "t": 400,
+    "h": 1935
+   },
+   "beleg_masse": "Q1 S. 4–7, A (Außenmaße laut Typenbezeichnung)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "842232001",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q1 S. 4–7, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "40301",
+     "farbe": "+Shop-Farbziffer",
+     "beleg": "Q1 S. 4–7, A"
+    }
+   ],
+   "farben": [
+    "020",
+    "023"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Fachboden verzinkt",
+     "anzahl": 4,
+     "beleg": "Q1 S. 4–7, A",
+     "last_kg": 50
+    }
+   ],
+   "varianten": {
+    "front": [
+     "offen (ohne Türen)"
+    ]
+   },
+   "hinweise": [
+    "Fachbodenlast 50 kg: Q3 S. 2 (Regal B1200 x T400 x H1935, 4 verzinkte Fachböden à 50 kg) und Q6; für alle Regale angenommen (C)."
+   ]
+  },
+  {
+   "id": "ms-regal-t400-h1935-b1200",
+   "name": "MS Regalschrank offen 1200 x 400 x 1935",
+   "typ": "Regalschrank (offen)",
+   "bereich": "betrieb",
+   "masse_mm": {
+    "b": 1200,
+    "t": 400,
+    "h": 1935
+   },
+   "beleg_masse": "Q1 S. 4–7, A (Außenmaße laut Typenbezeichnung)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "842233001",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q1 S. 4–7, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "40302",
+     "farbe": "+Shop-Farbziffer",
+     "beleg": "Q1 S. 4–7, A"
+    }
+   ],
+   "farben": [
+    "020",
+    "023"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Fachboden verzinkt",
+     "anzahl": 4,
+     "beleg": "Q1 S. 4–7, A",
+     "last_kg": 50
+    }
+   ],
+   "varianten": {
+    "front": [
+     "offen (ohne Türen)"
+    ]
+   },
+   "hinweise": [
+    "Fachbodenlast 50 kg: Q3 S. 2 (Regal B1200 x T400 x H1935, 4 verzinkte Fachböden à 50 kg) und Q6; für alle Regale angenommen (C)."
+   ]
+  },
+  {
+   "id": "ms-aufsatzregal-t400-h800-b800",
+   "name": "MS Aufsatzregal 800 x 400 x 800",
+   "typ": "Aufsatzregal",
+   "bereich": "betrieb",
+   "masse_mm": {
+    "b": 800,
+    "t": 400,
+    "h": 800
+   },
+   "beleg_masse": "Q1 S. 4–7, A (Außenmaße laut Typenbezeichnung)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "842251001",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q1 S. 4–7, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "40637",
+     "farbe": "+Shop-Farbziffer",
+     "beleg": "Q1 S. 4–7, A"
+    }
+   ],
+   "farben": [
+    "020",
+    "023"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Fachboden verzinkt",
+     "anzahl": 1,
+     "beleg": "Q1 S. 4–7, A"
+    }
+   ],
+   "varianten": {
+    "front": [
+     "offen (ohne Türen)"
+    ]
+   },
+   "hinweise": [
+    "Zum Aufsetzen auf Schränke H 1215 gleicher Breite (Q6, C). Farben 020/023 wie offene Regale (Q6, C)."
+   ]
+  },
+  {
+   "id": "ms-aufsatzregal-t400-h800-b950",
+   "name": "MS Aufsatzregal 950 x 400 x 800",
+   "typ": "Aufsatzregal",
+   "bereich": "betrieb",
+   "masse_mm": {
+    "b": 950,
+    "t": 400,
+    "h": 800
+   },
+   "beleg_masse": "Q1 S. 4–7, A (Außenmaße laut Typenbezeichnung)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "842252001",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q1 S. 4–7, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "40638",
+     "farbe": "+Shop-Farbziffer",
+     "beleg": "Q1 S. 4–7, A"
+    }
+   ],
+   "farben": [
+    "020",
+    "023"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Fachboden verzinkt",
+     "anzahl": 1,
+     "beleg": "Q1 S. 4–7, A"
+    }
+   ],
+   "varianten": {
+    "front": [
+     "offen (ohne Türen)"
+    ]
+   },
+   "hinweise": [
+    "Zum Aufsetzen auf Schränke H 1215 gleicher Breite (Q6, C). Farben 020/023 wie offene Regale (Q6, C)."
+   ]
+  },
+  {
+   "id": "ms-aufsatzregal-t400-h800-b1200",
+   "name": "MS Aufsatzregal 1200 x 400 x 800",
+   "typ": "Aufsatzregal",
+   "bereich": "betrieb",
+   "masse_mm": {
+    "b": 1200,
+    "t": 400,
+    "h": 800
+   },
+   "beleg_masse": "Q1 S. 4–7, A (Außenmaße laut Typenbezeichnung)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "842253001",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q1 S. 4–7, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "40639",
+     "farbe": "+Shop-Farbziffer",
+     "beleg": "Q1 S. 4–7, A"
+    }
+   ],
+   "farben": [
+    "020",
+    "023"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Fachboden verzinkt",
+     "anzahl": 1,
+     "beleg": "Q1 S. 4–7, A"
+    }
+   ],
+   "varianten": {
+    "front": [
+     "offen (ohne Türen)"
+    ]
+   },
+   "hinweise": [
+    "Zum Aufsetzen auf Schränke H 1215 gleicher Breite (Q6, C). Farben 020/023 wie offene Regale (Q6, C)."
+   ]
+  },
+  {
+   "id": "ms-fluegeltuer-t400-h1215-b800",
+   "name": "MS Flügeltürschrank 800 x 400 x 1215",
+   "typ": "Flügeltürschrank",
+   "bereich": "betrieb",
+   "masse_mm": {
+    "b": 800,
+    "t": 400,
+    "h": 1215
+   },
+   "beleg_masse": "Q1 S. 4–7, A (Außenmaße laut Typenbezeichnung)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "842121001",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q1 S. 4–7, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "44030",
+     "farbe": "+Shop-Farbziffer",
+     "beleg": "Q1 S. 4–7, A"
+    },
+    {
+     "system": "Shop-Preis netto (EUR, 06.10.2026)",
+     "nummer": "",
+     "preis_netto_eur": 239,
+     "beleg": "Q6/Q7, C",
+     "farbe": "alle"
+    }
+   ],
+   "farben": [
+    "020",
+    "111",
+    "120",
+    "023",
+    "211",
+    "210"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Fachboden verzinkt",
+     "anzahl": 2,
+     "beleg": "Q1 S. 4–7, A",
+     "last_kg": 50
+    }
+   ],
+   "varianten": {
+    "front": [
+     "Flügeltüren Vollblech"
+    ],
+    "schloss": [
+     "Drehmuschelschloss mit Zylinder (Serie, 2 Schlüssel)",
+     "QLEO.Code (Option)",
+     "QLEO.RFID (Option)"
+    ]
+   },
+   "hinweise": [
+    "Fachbodenlast 50 kg: Q6 (C) und NOTIZEN-Kopfzeile Aktionsartikel; Katalogwert je Größe am Bild prüfen."
+   ]
+  },
+  {
+   "id": "ms-fluegeltuer-t400-h1215-b950",
+   "name": "MS Flügeltürschrank 950 x 400 x 1215",
+   "typ": "Flügeltürschrank",
+   "bereich": "betrieb",
+   "masse_mm": {
+    "b": 950,
+    "t": 400,
+    "h": 1215
+   },
+   "beleg_masse": "Q1 S. 4–7, A (Außenmaße laut Typenbezeichnung)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "842122001",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q1 S. 4–7, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "44031",
+     "farbe": "+Shop-Farbziffer",
+     "beleg": "Q1 S. 4–7, A"
+    },
+    {
+     "system": "Shop-Preis netto (EUR, 06.10.2026)",
+     "nummer": "",
+     "preis_netto_eur": 259,
+     "beleg": "Q6/Q7, C",
+     "farbe": "alle"
+    }
+   ],
+   "farben": [
+    "020",
+    "111",
+    "120",
+    "023",
+    "211",
+    "210"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Fachboden verzinkt",
+     "anzahl": 2,
+     "beleg": "Q1 S. 4–7, A",
+     "last_kg": 50
+    }
+   ],
+   "varianten": {
+    "front": [
+     "Flügeltüren Vollblech"
+    ],
+    "schloss": [
+     "Drehmuschelschloss mit Zylinder (Serie, 2 Schlüssel)",
+     "QLEO.Code (Option)",
+     "QLEO.RFID (Option)"
+    ]
+   },
+   "hinweise": [
+    "Fachbodenlast 50 kg: Q6 (C) und NOTIZEN-Kopfzeile Aktionsartikel; Katalogwert je Größe am Bild prüfen."
+   ]
+  },
+  {
+   "id": "ms-fluegeltuer-t400-h1215-b1200",
+   "name": "MS Flügeltürschrank 1200 x 400 x 1215",
+   "typ": "Flügeltürschrank",
+   "bereich": "betrieb",
+   "masse_mm": {
+    "b": 1200,
+    "t": 400,
+    "h": 1215
+   },
+   "beleg_masse": "Q1 S. 4–7, A (Außenmaße laut Typenbezeichnung)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "842123001",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q1 S. 4–7, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "44032",
+     "farbe": "+Shop-Farbziffer",
+     "beleg": "Q1 S. 4–7, A"
+    },
+    {
+     "system": "Shop-Preis netto (EUR, 06.10.2026)",
+     "nummer": "",
+     "preis_netto_eur": 299,
+     "beleg": "Q6/Q7, C",
+     "farbe": "alle"
+    }
+   ],
+   "farben": [
+    "020",
+    "111",
+    "120",
+    "023",
+    "211",
+    "210"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Fachboden verzinkt",
+     "anzahl": 2,
+     "beleg": "Q1 S. 4–7, A",
+     "last_kg": 50
+    }
+   ],
+   "varianten": {
+    "front": [
+     "Flügeltüren Vollblech"
+    ],
+    "schloss": [
+     "Drehmuschelschloss mit Zylinder (Serie, 2 Schlüssel)",
+     "QLEO.Code (Option)",
+     "QLEO.RFID (Option)"
+    ]
+   },
+   "hinweise": [
+    "Fachbodenlast 50 kg: Q6 (C) und NOTIZEN-Kopfzeile Aktionsartikel; Katalogwert je Größe am Bild prüfen."
+   ]
+  },
+  {
+   "id": "ms-fluegeltuer-t400-h1585-b800",
+   "name": "MS Flügeltürschrank 800 x 400 x 1585",
+   "typ": "Flügeltürschrank",
+   "bereich": "betrieb",
+   "masse_mm": {
+    "b": 800,
+    "t": 400,
+    "h": 1585
+   },
+   "beleg_masse": "Q1 S. 4–7, A (Außenmaße laut Typenbezeichnung)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "842141001",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q1 S. 4–7, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "40309",
+     "farbe": "+Shop-Farbziffer",
+     "beleg": "Q1 S. 4–7, A"
+    }
+   ],
+   "farben": [
+    "020",
+    "111",
+    "120",
+    "023",
+    "211",
+    "210"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Fachboden verzinkt",
+     "anzahl": 3,
+     "beleg": "Q1 S. 4–7, A",
+     "last_kg": 50
+    }
+   ],
+   "varianten": {
+    "front": [
+     "Flügeltüren Vollblech"
+    ],
+    "schloss": [
+     "Drehmuschelschloss mit Zylinder (Serie, 2 Schlüssel)",
+     "QLEO.Code (Option)",
+     "QLEO.RFID (Option)"
+    ]
+   },
+   "hinweise": [
+    "Fachbodenlast 50 kg: Q6 (C) und NOTIZEN-Kopfzeile Aktionsartikel; Katalogwert je Größe am Bild prüfen."
+   ]
+  },
+  {
+   "id": "ms-fluegeltuer-t400-h1585-b950",
+   "name": "MS Flügeltürschrank 950 x 400 x 1585",
+   "typ": "Flügeltürschrank",
+   "bereich": "betrieb",
+   "masse_mm": {
+    "b": 950,
+    "t": 400,
+    "h": 1585
+   },
+   "beleg_masse": "Q1 S. 4–7, A (Außenmaße laut Typenbezeichnung)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "842142001",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q1 S. 4–7, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "40310",
+     "farbe": "+Shop-Farbziffer",
+     "beleg": "Q1 S. 4–7, A"
+    }
+   ],
+   "farben": [
+    "020",
+    "111",
+    "120",
+    "023",
+    "211",
+    "210"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Fachboden verzinkt",
+     "anzahl": 3,
+     "beleg": "Q1 S. 4–7, A",
+     "last_kg": 50
+    }
+   ],
+   "varianten": {
+    "front": [
+     "Flügeltüren Vollblech"
+    ],
+    "schloss": [
+     "Drehmuschelschloss mit Zylinder (Serie, 2 Schlüssel)",
+     "QLEO.Code (Option)",
+     "QLEO.RFID (Option)"
+    ]
+   },
+   "hinweise": [
+    "Fachbodenlast 50 kg: Q6 (C) und NOTIZEN-Kopfzeile Aktionsartikel; Katalogwert je Größe am Bild prüfen."
+   ]
+  },
+  {
+   "id": "ms-fluegeltuer-t400-h1585-b1200",
+   "name": "MS Flügeltürschrank 1200 x 400 x 1585",
+   "typ": "Flügeltürschrank",
+   "bereich": "betrieb",
+   "masse_mm": {
+    "b": 1200,
+    "t": 400,
+    "h": 1585
+   },
+   "beleg_masse": "Q1 S. 4–7, A (Außenmaße laut Typenbezeichnung)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "842143001",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q1 S. 4–7, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "40311",
+     "farbe": "+Shop-Farbziffer",
+     "beleg": "Q1 S. 4–7, A"
+    }
+   ],
+   "farben": [
+    "020",
+    "111",
+    "120",
+    "023",
+    "211",
+    "210"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Fachboden verzinkt",
+     "anzahl": 3,
+     "beleg": "Q1 S. 4–7, A",
+     "last_kg": 50
+    }
+   ],
+   "varianten": {
+    "front": [
+     "Flügeltüren Vollblech"
+    ],
+    "schloss": [
+     "Drehmuschelschloss mit Zylinder (Serie, 2 Schlüssel)",
+     "QLEO.Code (Option)",
+     "QLEO.RFID (Option)"
+    ]
+   },
+   "hinweise": [
+    "Fachbodenlast 50 kg: Q6 (C) und NOTIZEN-Kopfzeile Aktionsartikel; Katalogwert je Größe am Bild prüfen."
+   ]
+  },
+  {
+   "id": "ms-fluegeltuer-t400-h1935-b800",
+   "name": "MS Flügeltürschrank 800 x 400 x 1935",
+   "typ": "Flügeltürschrank",
+   "bereich": "betrieb",
+   "masse_mm": {
+    "b": 800,
+    "t": 400,
+    "h": 1935
+   },
+   "beleg_masse": "Q1 S. 4–7, A (Außenmaße laut Typenbezeichnung)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "842131001",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q1 S. 4–7, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "440141",
+     "farbe": "020",
+     "beleg": "Q1 S. 4–7, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "194067",
+     "farbe": "023",
+     "beleg": "Q1 S. 4–7, A"
+    }
+   ],
+   "farben": [
+    "020",
+    "111",
+    "120",
+    "023",
+    "211",
+    "210"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Fachboden verzinkt",
+     "anzahl": 4,
+     "beleg": "Q1 S. 4–7, A",
+     "last_kg": 50
+    }
+   ],
+   "varianten": {
+    "front": [
+     "Flügeltüren Vollblech"
+    ],
+    "schloss": [
+     "Drehmuschelschloss mit Zylinder (Serie, 2 Schlüssel)",
+     "QLEO.Code (Option)",
+     "QLEO.RFID (Option)"
+    ]
+   },
+   "hinweise": [
+    "Shop-Nummern nur für Lichtgrau (…1 bzw. 6-stellig) und Weißaluminium angegeben; übrige Farben offen. Ablesung: '440141(1)/194067(9)' – 440141 = 44014 + Farbziffer 1.",
+    "Fachbodenlast 50 kg: Q6 (C) und NOTIZEN-Kopfzeile Aktionsartikel; Katalogwert je Größe am Bild prüfen."
+   ]
+  },
+  {
+   "id": "ms-fluegeltuer-t400-h1935-b950",
+   "name": "MS Flügeltürschrank 950 x 400 x 1935",
+   "typ": "Flügeltürschrank",
+   "bereich": "betrieb",
+   "masse_mm": {
+    "b": 950,
+    "t": 400,
+    "h": 1935
+   },
+   "beleg_masse": "Q1 S. 4–7, A (Außenmaße laut Typenbezeichnung)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "842132001",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q1 S. 4–7, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "194068",
+     "farbe": "020",
+     "beleg": "Q1 S. 4–7, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "194069",
+     "farbe": "023",
+     "beleg": "Q1 S. 4–7, A"
+    }
+   ],
+   "farben": [
+    "020",
+    "111",
+    "120",
+    "023",
+    "211",
+    "210"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Fachboden verzinkt",
+     "anzahl": 4,
+     "beleg": "Q1 S. 4–7, A",
+     "last_kg": 50
+    }
+   ],
+   "varianten": {
+    "front": [
+     "Flügeltüren Vollblech"
+    ],
+    "schloss": [
+     "Drehmuschelschloss mit Zylinder (Serie, 2 Schlüssel)",
+     "QLEO.Code (Option)",
+     "QLEO.RFID (Option)"
+    ]
+   },
+   "hinweise": [
+    "Shop-Nummern nur für Lichtgrau (…1 bzw. 6-stellig) und Weißaluminium angegeben; übrige Farben offen. Ablesung: '440141(1)/194067(9)' – 440141 = 44014 + Farbziffer 1.",
+    "Fachbodenlast 50 kg: Q6 (C) und NOTIZEN-Kopfzeile Aktionsartikel; Katalogwert je Größe am Bild prüfen."
+   ]
+  },
+  {
+   "id": "ms-fluegeltuer-t400-h1935-b1200",
+   "name": "MS Flügeltürschrank 1200 x 400 x 1935",
+   "typ": "Flügeltürschrank",
+   "bereich": "betrieb",
+   "masse_mm": {
+    "b": 1200,
+    "t": 400,
+    "h": 1935
+   },
+   "beleg_masse": "Q1 S. 4–7, A (Außenmaße laut Typenbezeichnung)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "842153001",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q1 S. 4–7, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "194070",
+     "farbe": "020",
+     "beleg": "Q1 S. 4–7, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "194071",
+     "farbe": "023",
+     "beleg": "Q1 S. 4–7, A"
+    }
+   ],
+   "farben": [
+    "020",
+    "111",
+    "120",
+    "023",
+    "211",
+    "210"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Fachboden verzinkt",
+     "anzahl": 4,
+     "beleg": "Q1 S. 4–7, A",
+     "last_kg": 50
+    }
+   ],
+   "varianten": {
+    "front": [
+     "Flügeltüren Vollblech"
+    ],
+    "schloss": [
+     "Drehmuschelschloss mit Zylinder (Serie, 2 Schlüssel)",
+     "QLEO.Code (Option)",
+     "QLEO.RFID (Option)"
+    ]
+   },
+   "hinweise": [
+    "SAS-Nummer 842153001 ist laut Ablesung identisch mit dem Aufsatzschrank B1200 – vermutlich Lesefehler (Muster ließe 842133001 erwarten, C). Siehe konflikte.",
+    "Shop-Nummern nur für Lichtgrau (…1 bzw. 6-stellig) und Weißaluminium angegeben; übrige Farben offen. Ablesung: '440141(1)/194067(9)' – 440141 = 44014 + Farbziffer 1.",
+    "Fachbodenlast 50 kg: Q6 (C) und NOTIZEN-Kopfzeile Aktionsartikel; Katalogwert je Größe am Bild prüfen."
+   ]
+  },
+  {
+   "id": "ms-aufsatzschrank-t400-h800-b800",
+   "name": "MS Aufsatzschrank Flügeltür 800 x 400 x 800",
+   "typ": "Aufsatzschrank",
+   "bereich": "betrieb",
+   "masse_mm": {
+    "b": 800,
+    "t": 400,
+    "h": 800
+   },
+   "beleg_masse": "Q1 S. 4–7, A (Außenmaße laut Typenbezeichnung)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "842151001",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q1 S. 4–7, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "40306",
+     "farbe": "+Shop-Farbziffer",
+     "beleg": "Q1 S. 4–7, A"
+    }
+   ],
+   "farben": [
+    "020",
+    "111",
+    "120",
+    "023",
+    "211",
+    "210"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Fachboden verzinkt",
+     "anzahl": 1,
+     "beleg": "Q1 S. 4–7, A"
+    }
+   ],
+   "varianten": {
+    "front": [
+     "Flügeltüren Vollblech"
+    ],
+    "schloss": [
+     "Drehmuschelschloss mit Zylinder (Serie, 2 Schlüssel)",
+     "QLEO.Code (Option)",
+     "QLEO.RFID (Option)"
+    ]
+   },
+   "hinweise": [
+    "Zum Aufsetzen auf Schränke H 1215 gleicher Breite (Q6, C); Gesamthöhe dann 2015 mm (C, Summe)."
+   ]
+  },
+  {
+   "id": "ms-aufsatzschrank-t400-h800-b950",
+   "name": "MS Aufsatzschrank Flügeltür 950 x 400 x 800",
+   "typ": "Aufsatzschrank",
+   "bereich": "betrieb",
+   "masse_mm": {
+    "b": 950,
+    "t": 400,
+    "h": 800
+   },
+   "beleg_masse": "Q1 S. 4–7, A (Außenmaße laut Typenbezeichnung)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "842152001",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q1 S. 4–7, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "40307",
+     "farbe": "+Shop-Farbziffer",
+     "beleg": "Q1 S. 4–7, A"
+    }
+   ],
+   "farben": [
+    "020",
+    "111",
+    "120",
+    "023",
+    "211",
+    "210"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Fachboden verzinkt",
+     "anzahl": 1,
+     "beleg": "Q1 S. 4–7, A"
+    }
+   ],
+   "varianten": {
+    "front": [
+     "Flügeltüren Vollblech"
+    ],
+    "schloss": [
+     "Drehmuschelschloss mit Zylinder (Serie, 2 Schlüssel)",
+     "QLEO.Code (Option)",
+     "QLEO.RFID (Option)"
+    ]
+   },
+   "hinweise": [
+    "Zum Aufsetzen auf Schränke H 1215 gleicher Breite (Q6, C); Gesamthöhe dann 2015 mm (C, Summe)."
+   ]
+  },
+  {
+   "id": "ms-aufsatzschrank-t400-h800-b1200",
+   "name": "MS Aufsatzschrank Flügeltür 1200 x 400 x 800",
+   "typ": "Aufsatzschrank",
+   "bereich": "betrieb",
+   "masse_mm": {
+    "b": 1200,
+    "t": 400,
+    "h": 800
+   },
+   "beleg_masse": "Q1 S. 4–7, A (Außenmaße laut Typenbezeichnung)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "842153001",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q1 S. 4–7, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "40308",
+     "farbe": "+Shop-Farbziffer",
+     "beleg": "Q1 S. 4–7, A"
+    }
+   ],
+   "farben": [
+    "020",
+    "111",
+    "120",
+    "023",
+    "211",
+    "210"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Fachboden verzinkt",
+     "anzahl": 1,
+     "beleg": "Q1 S. 4–7, A"
+    }
+   ],
+   "varianten": {
+    "front": [
+     "Flügeltüren Vollblech"
+    ],
+    "schloss": [
+     "Drehmuschelschloss mit Zylinder (Serie, 2 Schlüssel)",
+     "QLEO.Code (Option)",
+     "QLEO.RFID (Option)"
+    ]
+   },
+   "hinweise": [
+    "Zum Aufsetzen auf Schränke H 1215 gleicher Breite (Q6, C); Gesamthöhe dann 2015 mm (C, Summe)."
+   ]
+  },
+  {
+   "id": "ms-schwerlast-t500-h1935-b950",
+   "name": "MS Schwerlastschrank 950 x 500 x 1935",
+   "typ": "Schwerlastschrank",
+   "bereich": "betrieb",
+   "masse_mm": {
+    "b": 950,
+    "t": 500,
+    "h": 1935
+   },
+   "beleg_masse": "Q1 S. 8–11, A (Außenmaße laut Typenbezeichnung)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "842132102",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q1 S. 8–11, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "44022",
+     "farbe": "+Shop-Farbziffer",
+     "beleg": "Q1 S. 8–11, A"
+    }
+   ],
+   "farben": [
+    "020",
+    "111",
+    "120",
+    "023",
+    "211",
+    "210"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Fachboden Schwerlast",
+     "anzahl": 4,
+     "beleg": "Q1 S. 8–11, A",
+     "last_kg": 100
+    }
+   ],
+   "varianten": {
+    "front": [
+     "Flügeltüren Vollblech"
+    ],
+    "schloss": [
+     "Drehmuschelschloss mit Zylinder (Serie, 2 Schlüssel)",
+     "QLEO.Code (Option)",
+     "QLEO.RFID (Option)"
+    ]
+   },
+   "hinweise": [
+    "Farbangebot 6 Farben nur aus Q6 (C)."
+   ]
+  },
+  {
+   "id": "ms-schwerlast-t500-h1935-b1200",
+   "name": "MS Schwerlastschrank 1200 x 500 x 1935",
+   "typ": "Schwerlastschrank",
+   "bereich": "betrieb",
+   "masse_mm": {
+    "b": 1200,
+    "t": 500,
+    "h": 1935
+   },
+   "beleg_masse": "Q1 S. 8–11, A (Außenmaße laut Typenbezeichnung)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "842133102",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q1 S. 8–11, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "44024",
+     "farbe": "+Shop-Farbziffer",
+     "beleg": "Q1 S. 8–11, A"
+    }
+   ],
+   "farben": [
+    "020",
+    "111",
+    "120",
+    "023",
+    "211",
+    "210"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Fachboden Schwerlast",
+     "anzahl": 4,
+     "beleg": "Q1 S. 8–11, A",
+     "last_kg": 100
+    }
+   ],
+   "varianten": {
+    "front": [
+     "Flügeltüren Vollblech"
+    ],
+    "schloss": [
+     "Drehmuschelschloss mit Zylinder (Serie, 2 Schlüssel)",
+     "QLEO.Code (Option)",
+     "QLEO.RFID (Option)"
+    ]
+   },
+   "hinweise": [
+    "Farbangebot 6 Farben nur aus Q6 (C)."
+   ]
+  },
+  {
+   "id": "ms-schwerlast-t600-h1935-b950",
+   "name": "MS Schwerlastschrank 950 x 600 x 1935",
+   "typ": "Schwerlastschrank",
+   "bereich": "betrieb",
+   "masse_mm": {
+    "b": 950,
+    "t": 600,
+    "h": 1935
+   },
+   "beleg_masse": "Q1 S. 8–11, A (Außenmaße laut Typenbezeichnung)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "842132202",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q1 S. 8–11, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "44023",
+     "farbe": "+Shop-Farbziffer",
+     "beleg": "Q1 S. 8–11, A"
+    }
+   ],
+   "farben": [
+    "020",
+    "111",
+    "120",
+    "023",
+    "211",
+    "210"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Fachboden Schwerlast",
+     "anzahl": 4,
+     "beleg": "Q1 S. 8–11, A",
+     "last_kg": 50
+    }
+   ],
+   "varianten": {
+    "front": [
+     "Flügeltüren Vollblech"
+    ],
+    "schloss": [
+     "Drehmuschelschloss mit Zylinder (Serie, 2 Schlüssel)",
+     "QLEO.Code (Option)",
+     "QLEO.RFID (Option)"
+    ]
+   },
+   "hinweise": [
+    "Laut Ablesung 4 Fachböden à 50 kg (nicht 100 kg), obwohl ein Schwerlast-Fachboden 100 kg T600 B950 (22567) als Zubehör existiert.",
+    "Shop 44023 ist in der Ablesung auch beim Großraumschrank T600 Vollblech genannt – siehe konflikte."
+   ]
+  },
+  {
+   "id": "ms-grossraum-regal-t500-h1935-b950",
+   "name": "MS Großraumschrank offen 950 x 500 x 1935",
+   "typ": "Großraumschrank (offen)",
+   "bereich": "betrieb",
+   "masse_mm": {
+    "b": 950,
+    "t": 500,
+    "h": 1935
+   },
+   "beleg_masse": "Q1 S. 8–11, A (Außenmaße laut Typenbezeichnung)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "84223101 (8-stellig, unvollständig abgelesen)",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q1 S. 8–11, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "40723",
+     "farbe": "+Shop-Farbziffer",
+     "beleg": "Q1 S. 8–11, A"
+    }
+   ],
+   "farben": [
+    "020",
+    "023"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Fachboden verzinkt",
+     "anzahl": 4,
+     "beleg": "Q1 S. 8–11, A",
+     "last_kg": 50
+    }
+   ],
+   "varianten": {
+    "front": [
+     "offen (ohne Türen)"
+    ]
+   },
+   "hinweise": [
+    "SAS-Nummer unvollständig; Muster der Nachbarn (842233101, 842232201) lässt 842232101 erwarten (C). Live-Seed nutzt 842231010 (C)."
+   ]
+  },
+  {
+   "id": "ms-grossraum-regal-t500-h1935-b1200",
+   "name": "MS Großraumschrank offen 1200 x 500 x 1935",
+   "typ": "Großraumschrank (offen)",
+   "bereich": "betrieb",
+   "masse_mm": {
+    "b": 1200,
+    "t": 500,
+    "h": 1935
+   },
+   "beleg_masse": "Q1 S. 8–11, A (Außenmaße laut Typenbezeichnung)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "842233101",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q1 S. 8–11, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "40254",
+     "farbe": "+Shop-Farbziffer",
+     "beleg": "Q1 S. 8–11, A"
+    }
+   ],
+   "farben": [
+    "020",
+    "023"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Fachboden verzinkt",
+     "anzahl": 4,
+     "beleg": "Q1 S. 8–11, A",
+     "last_kg": 50
+    }
+   ],
+   "varianten": {
+    "front": [
+     "offen (ohne Türen)"
+    ]
+   },
+   "hinweise": []
+  },
+  {
+   "id": "ms-grossraum-regal-t600-h1935-b950",
+   "name": "MS Großraumschrank offen 950 x 600 x 1935",
+   "typ": "Großraumschrank (offen)",
+   "bereich": "betrieb",
+   "masse_mm": {
+    "b": 950,
+    "t": 600,
+    "h": 1935
+   },
+   "beleg_masse": "Q1 S. 11, A (Außenmaße laut Typenbezeichnung)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "842232201",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q1 S. 11, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "40263",
+     "farbe": "+Shop-Farbziffer",
+     "beleg": "Q1 S. 11, A"
+    }
+   ],
+   "farben": [
+    "020",
+    "023"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Fachboden verzinkt",
+     "anzahl": 4,
+     "beleg": "Q1 S. 11, A",
+     "last_kg": 50
+    }
+   ],
+   "varianten": {
+    "front": [
+     "offen (ohne Türen)"
+    ]
+   },
+   "hinweise": []
+  },
+  {
+   "id": "ms-grossraum-t500-h1935-b950",
+   "name": "MS Großraumschrank Vollblech 950 x 500 x 1935",
+   "typ": "Großraumschrank",
+   "bereich": "betrieb",
+   "masse_mm": {
+    "b": 950,
+    "t": 500,
+    "h": 1935
+   },
+   "beleg_masse": "Q1 S. 8–11, A (Außenmaße laut Typenbezeichnung)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "842132101",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q1 S. 8–11, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "40313",
+     "farbe": "+Shop-Farbziffer",
+     "beleg": "Q1 S. 8–11, A"
+    }
+   ],
+   "farben": [
+    "020",
+    "111",
+    "120",
+    "023",
+    "211",
+    "210"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Fachboden verzinkt",
+     "anzahl": 4,
+     "beleg": "Q1 S. 8–11, A",
+     "last_kg": 50
+    }
+   ],
+   "varianten": {
+    "front": [
+     "Flügeltüren Vollblech"
+    ],
+    "schloss": [
+     "Drehmuschelschloss mit Zylinder (Serie, 2 Schlüssel)",
+     "QLEO.Code (Option)",
+     "QLEO.RFID (Option)"
+    ]
+   },
+   "hinweise": [
+    "Farben (6) und Fachbodenzahl/-last aus Q6 (C)."
+   ]
+  },
+  {
+   "id": "ms-grossraum-t500-h1935-b1200",
+   "name": "MS Großraumschrank Vollblech 1200 x 500 x 1935",
+   "typ": "Großraumschrank",
+   "bereich": "betrieb",
+   "masse_mm": {
+    "b": 1200,
+    "t": 500,
+    "h": 1935
+   },
+   "beleg_masse": "Q1 S. 8–11, A (Außenmaße laut Typenbezeichnung)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "842133101",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q1 S. 8–11, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "40314",
+     "farbe": "+Shop-Farbziffer",
+     "beleg": "Q1 S. 8–11, A"
+    }
+   ],
+   "farben": [
+    "020",
+    "111",
+    "120",
+    "023",
+    "211",
+    "210"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Fachboden verzinkt",
+     "anzahl": 4,
+     "beleg": "Q1 S. 8–11, A",
+     "last_kg": 50
+    }
+   ],
+   "varianten": {
+    "front": [
+     "Flügeltüren Vollblech"
+    ],
+    "schloss": [
+     "Drehmuschelschloss mit Zylinder (Serie, 2 Schlüssel)",
+     "QLEO.Code (Option)",
+     "QLEO.RFID (Option)"
+    ]
+   },
+   "hinweise": [
+    "Farben (6) und Fachbodenzahl/-last aus Q6 (C)."
+   ]
+  },
+  {
+   "id": "ms-grossraum-t600-h1935-b950",
+   "name": "MS Großraumschrank Vollblech 950 x 600 x 1935",
+   "typ": "Großraumschrank",
+   "bereich": "betrieb",
+   "masse_mm": {
+    "b": 950,
+    "t": 600,
+    "h": 1935
+   },
+   "beleg_masse": "Q1 S. 11, A (Außenmaße laut Typenbezeichnung)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "842132101 (lt. Katalogablesung, doppelt)",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q1 S. 11, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "44023 (lt. Katalogablesung, doppelt)",
+     "farbe": "+Shop-Farbziffer",
+     "beleg": "Q1 S. 11, A"
+    }
+   ],
+   "farben": [
+    "020",
+    "111",
+    "120",
+    "023",
+    "211",
+    "210"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Fachboden verzinkt",
+     "anzahl": 4,
+     "beleg": "Q1 S. 11, A",
+     "last_kg": 50
+    }
+   ],
+   "varianten": {
+    "front": [
+     "Flügeltüren Vollblech"
+    ],
+    "schloss": [
+     "Drehmuschelschloss mit Zylinder (Serie, 2 Schlüssel)",
+     "QLEO.Code (Option)",
+     "QLEO.RFID (Option)"
+    ]
+   },
+   "hinweise": [
+    "SAS 842132101 = Großraum T500 B950, Shop 44023 = Schwerlast T600 B950 – Nummern doppelt vergeben, Lesefehler oder Katalogfehler (siehe konflikte)."
+   ]
+  },
+  {
+   "id": "ms-lagerschrank-t400-h1935-b950",
+   "name": "MS Lagerschrank 6 Fachböden 950 x 400 x 1935 (optional mit Sichtlagerkästen)",
+   "typ": "Lagerschrank",
+   "bereich": "betrieb",
+   "masse_mm": {
+    "b": 950,
+    "t": 400,
+    "h": 1935
+   },
+   "beleg_masse": "Q1 S. 12, A (Außenmaße laut Typenbezeichnung)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "842152001",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q1 S. 12, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "40315",
+     "farbe": "+Shop-Farbziffer",
+     "beleg": "Q1 S. 12, A"
+    }
+   ],
+   "farben": [
+    "020",
+    "111",
+    "120",
+    "023",
+    "211",
+    "210"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Fachboden verzinkt",
+     "anzahl": 6,
+     "beleg": "Q1 S. 12, A",
+     "last_kg": 50
+    }
+   ],
+   "varianten": {
+    "front": [
+     "Flügeltüren Vollblech"
+    ],
+    "schloss": [
+     "Drehmuschelschloss mit Zylinder (Serie, 2 Schlüssel)",
+     "QLEO.Code (Option)",
+     "QLEO.RFID (Option)"
+    ],
+    "sichtlagerkaesten": [
+     "ohne",
+     "12 Kästen (Shop 44078)",
+     "20 Kästen (Shop 44079)",
+     "24 Kästen (Shop 44080)"
+    ]
+   },
+   "hinweise": [
+    "Mit Kästen: 'keine Artikelanlage SAS' – nur Shop-Stücklistenartikel 44078/44079/44080 (Q1 S. 12).",
+    "SAS 842152001 laut Ablesung identisch mit Aufsatzschrank B950 – siehe konflikte.",
+    "Kastengröße/-farbe der Sets offen; Q3 S. 5 beschreibt Sichtlagerkästen allgemein (PP, stapelbar, Zwischenwände)."
+   ]
+  },
+  {
+   "id": "ms-gefahrstoff-msi-us-t500-h1585-b600",
+   "name": "MS Gefahrstoffschrank MSI-US (gelb) 600 x 500 x 1585",
+   "typ": "Gefahrstoffschrank",
+   "bereich": "betrieb",
+   "masse_mm": {
+    "b": 600,
+    "t": 500,
+    "h": 1585
+   },
+   "beleg_masse": "Q1 S. 13–17, A (Außenmaße laut Typenbezeichnung)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "842640110900",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q1 S. 13–17, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "132497",
+     "farbe": "eine Ausführung",
+     "beleg": "Q1 S. 13–17, A"
+    }
+   ],
+   "farben": [
+    "Türfarbe 1004"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Auffangwanne",
+     "anzahl": 3,
+     "beleg": "Q1 S. 13–17, A"
+    }
+   ],
+   "varianten": {
+    "front": [
+     "Flügeltüren Vollblech"
+    ],
+    "schloss": [
+     "Drehmuschelschloss mit Zylinder (Serie, 2 Schlüssel)",
+     "QLEO.Code (Option)",
+     "QLEO.RFID (Option)"
+    ]
+   },
+   "hinweise": [
+    "Normangabe im Katalog: Art. R5 162 / R5 170, NF X08.003, ISO 3864, Richtlinie 92/58/EWG (Q1).",
+    "Türen gelb; Live-Seed/Shop (Q8, C): Türfarbe Goldgelb RAL 1004, Korpus Lichtgrau.",
+    "SAS-Nummer laut Ablesung zweifelhaft (doppelt bzw. Nummer eines anderen Schranks) – siehe konflikte."
+   ]
+  },
+  {
+   "id": "ms-gefahrstoff-msi-us-t500-h1585-b950",
+   "name": "MS Gefahrstoffschrank MSI-US (gelb) 950 x 500 x 1585",
+   "typ": "Gefahrstoffschrank",
+   "bereich": "betrieb",
+   "masse_mm": {
+    "b": 950,
+    "t": 500,
+    "h": 1585
+   },
+   "beleg_masse": "Q1 S. 13–17, A (Außenmaße laut Typenbezeichnung)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "842132001",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q1 S. 13–17, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "132498",
+     "farbe": "eine Ausführung",
+     "beleg": "Q1 S. 13–17, A"
+    }
+   ],
+   "farben": [
+    "Türfarbe 1004"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Auffangwanne",
+     "anzahl": 3,
+     "beleg": "Q1 S. 13–17, A"
+    }
+   ],
+   "varianten": {
+    "front": [
+     "Flügeltüren Vollblech"
+    ],
+    "schloss": [
+     "Drehmuschelschloss mit Zylinder (Serie, 2 Schlüssel)",
+     "QLEO.Code (Option)",
+     "QLEO.RFID (Option)"
+    ]
+   },
+   "hinweise": [
+    "Normangabe im Katalog: Art. R5 162 / R5 170, NF X08.003, ISO 3864, Richtlinie 92/58/EWG (Q1).",
+    "Türen gelb; Live-Seed/Shop (Q8, C): Türfarbe Goldgelb RAL 1004, Korpus Lichtgrau.",
+    "SAS-Nummer laut Ablesung zweifelhaft (doppelt bzw. Nummer eines anderen Schranks) – siehe konflikte."
+   ]
+  },
+  {
+   "id": "ms-gefahrstoff-msi-us-t500-h1585-b1200",
+   "name": "MS Gefahrstoffschrank MSI-US (gelb) 1200 x 500 x 1585",
+   "typ": "Gefahrstoffschrank",
+   "bereich": "betrieb",
+   "masse_mm": {
+    "b": 1200,
+    "t": 500,
+    "h": 1585
+   },
+   "beleg_masse": "Q1 S. 13–17, A (Außenmaße laut Typenbezeichnung)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "842153001",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q1 S. 13–17, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "132499",
+     "farbe": "eine Ausführung",
+     "beleg": "Q1 S. 13–17, A"
+    }
+   ],
+   "farben": [
+    "Türfarbe 1004"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Fachboden (Ablesung)",
+     "anzahl": 1,
+     "beleg": "Q1 S. 13–17, A"
+    }
+   ],
+   "varianten": {
+    "front": [
+     "Flügeltüren Vollblech"
+    ],
+    "schloss": [
+     "Drehmuschelschloss mit Zylinder (Serie, 2 Schlüssel)",
+     "QLEO.Code (Option)",
+     "QLEO.RFID (Option)"
+    ]
+   },
+   "hinweise": [
+    "Normangabe im Katalog: Art. R5 162 / R5 170, NF X08.003, ISO 3864, Richtlinie 92/58/EWG (Q1).",
+    "Türen gelb; Live-Seed/Shop (Q8, C): Türfarbe Goldgelb RAL 1004, Korpus Lichtgrau.",
+    "SAS-Nummer laut Ablesung zweifelhaft (doppelt bzw. Nummer eines anderen Schranks) – siehe konflikte."
+   ]
+  },
+  {
+   "id": "ms-gefahrstoff-msi-us-t500-h1935-b600",
+   "name": "MS Gefahrstoffschrank MSI-US (gelb) 600 x 500 x 1935",
+   "typ": "Gefahrstoffschrank",
+   "bereich": "betrieb",
+   "masse_mm": {
+    "b": 600,
+    "t": 500,
+    "h": 1935
+   },
+   "beleg_masse": "Q1 S. 13–17, A (Außenmaße laut Typenbezeichnung)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "842640110900",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q1 S. 13–17, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "132500",
+     "farbe": "eine Ausführung",
+     "beleg": "Q1 S. 13–17, A"
+    }
+   ],
+   "farben": [
+    "Türfarbe 1004"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Auffangwanne",
+     "anzahl": 3,
+     "beleg": "Q1 S. 13–17, A"
+    }
+   ],
+   "varianten": {
+    "front": [
+     "Flügeltüren Vollblech"
+    ],
+    "schloss": [
+     "Drehmuschelschloss mit Zylinder (Serie, 2 Schlüssel)",
+     "QLEO.Code (Option)",
+     "QLEO.RFID (Option)"
+    ]
+   },
+   "hinweise": [
+    "Normangabe im Katalog: Art. R5 162 / R5 170, NF X08.003, ISO 3864, Richtlinie 92/58/EWG (Q1).",
+    "Türen gelb; Live-Seed/Shop (Q8, C): Türfarbe Goldgelb RAL 1004, Korpus Lichtgrau.",
+    "SAS-Nummer laut Ablesung zweifelhaft (doppelt bzw. Nummer eines anderen Schranks) – siehe konflikte.",
+    "Shop-Titel (Q8, C) zu 132500: 'Umweltschrank, B 600 x T 500 x H 1935 mm, 4 Wannen à 11 l, lichtgrau/goldgelb' – Abweichung zur Katalogablesung (3 Auffangwannen)."
+   ]
+  },
+  {
+   "id": "ms-gefahrstoff-msi-us-t500-h1935-b950",
+   "name": "MS Gefahrstoffschrank MSI-US (gelb) 950 x 500 x 1935",
+   "typ": "Gefahrstoffschrank",
+   "bereich": "betrieb",
+   "masse_mm": {
+    "b": 950,
+    "t": 500,
+    "h": 1935
+   },
+   "beleg_masse": "Q1 S. 13–17, A (Außenmaße laut Typenbezeichnung)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "842642111901",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q1 S. 13–17, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "132501",
+     "farbe": "eine Ausführung",
+     "beleg": "Q1 S. 13–17, A"
+    }
+   ],
+   "farben": [
+    "Türfarbe 1004"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Auffangwanne",
+     "anzahl": 3,
+     "beleg": "Q1 S. 13–17, A"
+    }
+   ],
+   "varianten": {
+    "front": [
+     "Flügeltüren Vollblech"
+    ],
+    "schloss": [
+     "Drehmuschelschloss mit Zylinder (Serie, 2 Schlüssel)",
+     "QLEO.Code (Option)",
+     "QLEO.RFID (Option)"
+    ]
+   },
+   "hinweise": [
+    "Normangabe im Katalog: Art. R5 162 / R5 170, NF X08.003, ISO 3864, Richtlinie 92/58/EWG (Q1).",
+    "Türen gelb; Live-Seed/Shop (Q8, C): Türfarbe Goldgelb RAL 1004, Korpus Lichtgrau.",
+    "SAS-Nummer laut Ablesung zweifelhaft (doppelt bzw. Nummer eines anderen Schranks) – siehe konflikte.",
+    "Shop-Titel (Q8, C) zu 132501: 'Umweltschrank, B 950 x T 500 x H 1935 mm, 4 Wannen à 18 l, lichtgrau/goldgelb' – Abweichung zur Katalogablesung (3 Auffangwannen)."
+   ]
+  },
+  {
+   "id": "ms-gefahrstoff-msi-us-t500-h1935-b1200",
+   "name": "MS Gefahrstoffschrank MSI-US (gelb) 1200 x 500 x 1935",
+   "typ": "Gefahrstoffschrank",
+   "bereich": "betrieb",
+   "masse_mm": {
+    "b": 1200,
+    "t": 500,
+    "h": 1935
+   },
+   "beleg_masse": "Q1 S. 13–17, A (Außenmaße laut Typenbezeichnung)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "842633110900",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q1 S. 13–17, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "132502",
+     "farbe": "eine Ausführung",
+     "beleg": "Q1 S. 13–17, A"
+    }
+   ],
+   "farben": [
+    "Türfarbe 1004"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Fachboden (Ablesung)",
+     "anzahl": 1,
+     "beleg": "Q1 S. 13–17, A"
+    }
+   ],
+   "varianten": {
+    "front": [
+     "Flügeltüren Vollblech"
+    ],
+    "schloss": [
+     "Drehmuschelschloss mit Zylinder (Serie, 2 Schlüssel)",
+     "QLEO.Code (Option)",
+     "QLEO.RFID (Option)"
+    ]
+   },
+   "hinweise": [
+    "Normangabe im Katalog: Art. R5 162 / R5 170, NF X08.003, ISO 3864, Richtlinie 92/58/EWG (Q1).",
+    "Türen gelb; Live-Seed/Shop (Q8, C): Türfarbe Goldgelb RAL 1004, Korpus Lichtgrau.",
+    "Shop-Titel (Q8, C) zu 132502: 'Umweltschrank, B 1200 x T 500 x H 1935 mm, 4 Wannen à 23 l, lichtgrau/goldgelb' – Abweichung zur Katalogablesung (1 Fachboden)."
+   ]
+  },
+  {
+   "id": "ms-umwelt-blau-t500-h1585-b950",
+   "name": "MS Umweltschrank (blau) 950 x 500 x 1585, 3 Auffangwannen verzinkt 20 l",
+   "typ": "Umweltschrank",
+   "bereich": "betrieb",
+   "masse_mm": {
+    "b": 950,
+    "t": 500,
+    "h": 1585
+   },
+   "beleg_masse": "Q1 S. 13–17, A (Außenmaße laut Typenbezeichnung)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "842642111901",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q1 S. 13–17, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "131315",
+     "farbe": "eine Nummer",
+     "beleg": "Q1 S. 13–17, A"
+    }
+   ],
+   "farben": [
+    "020",
+    "023"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Auffangwanne verzinkt",
+     "anzahl": 3,
+     "volumen_l": 20,
+     "beleg": "Q1, A"
+    }
+   ],
+   "varianten": {
+    "front": [
+     "Flügeltüren Vollblech"
+    ],
+    "schloss": [
+     "Drehmuschelschloss mit Zylinder (Serie, 2 Schlüssel)",
+     "QLEO.Code (Option)",
+     "QLEO.RFID (Option)"
+    ]
+   },
+   "hinweise": [
+    "Katalogablesung: 'blau, nur 020/023' – widersprüchlich (020/023 = lichtgrau/weißalu); Live-Seed: Korpus 5010, 'belüftet (MSI-US)', Belüftung oben und unten (C). Siehe konflikte."
+   ]
+  },
+  {
+   "id": "ms-umwelt-blau-t500-h1935-b950",
+   "name": "MS Umweltschrank (blau) 950 x 500 x 1935, 4 Auffangwannen 20 l",
+   "typ": "Umweltschrank",
+   "bereich": "betrieb",
+   "masse_mm": {
+    "b": 950,
+    "t": 500,
+    "h": 1935
+   },
+   "beleg_masse": "Q1 S. 13–17, A (Außenmaße laut Typenbezeichnung)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "842632110900",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q1 S. 13–17, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "22079",
+     "farbe": "eine Nummer",
+     "beleg": "Q1 S. 13–17, A"
+    }
+   ],
+   "farben": [
+    "020",
+    "023"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Auffangwanne",
+     "anzahl": 4,
+     "volumen_l": 20,
+     "beleg": "Q1, A"
+    }
+   ],
+   "varianten": {
+    "front": [
+     "Flügeltüren Vollblech"
+    ],
+    "schloss": [
+     "Drehmuschelschloss mit Zylinder (Serie, 2 Schlüssel)",
+     "QLEO.Code (Option)",
+     "QLEO.RFID (Option)"
+    ]
+   },
+   "hinweise": [
+    "Live-Seed (C): '4 Böden, 4 Wannen 20 l', belüftet, Korpus 5010. Farbfrage siehe konflikte."
+   ]
+  },
+  {
+   "id": "ms-umwelt-gruen-t500-h1935-b950",
+   "name": "MS Umweltschrank grün (Pflanzenschutzmittel/Chemikalien) 950 x 500 x 1935, 4 Auffangwannen 20 l",
+   "typ": "Umweltschrank",
+   "bereich": "betrieb",
+   "masse_mm": {
+    "b": 950,
+    "t": 500,
+    "h": 1935
+   },
+   "beleg_masse": "Q1 S. 13–17, A (Außenmaße laut Typenbezeichnung)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "842632110902",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q1 S. 13–17, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "22066",
+     "farbe": "eine Nummer",
+     "beleg": "Q1 S. 13–17, A"
+    }
+   ],
+   "farben": [
+    "grün (Live-Seed: 6016)"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Auffangwanne",
+     "anzahl": 4,
+     "volumen_l": 20,
+     "beleg": "Q1, A"
+    }
+   ],
+   "varianten": {
+    "front": [
+     "Flügeltüren Vollblech"
+    ],
+    "schloss": [
+     "Drehmuschelschloss mit Zylinder (Serie, 2 Schlüssel)",
+     "QLEO.Code (Option)",
+     "QLEO.RFID (Option)"
+    ]
+   },
+   "hinweise": [
+    "Name 'Pflanzenschutzmittel- und Chemikalienschrank', Farbe Türkisgrün RAL 6016 und Belüftung oben/unten nur aus Q8 (C)."
+   ]
+  },
+  {
+   "id": "ms-umwelt-gruen-whg-t500-h1935-b950",
+   "name": "MS Umweltschrank grün 950 x 500 x 1935, 4 WHG-Auffangwannen 20 l",
+   "typ": "Umweltschrank",
+   "bereich": "betrieb",
+   "masse_mm": {
+    "b": 950,
+    "t": 500,
+    "h": 1935
+   },
+   "beleg_masse": "Q1 S. 13–17, A (Außenmaße laut Typenbezeichnung)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "842632116901",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q1 S. 13–17, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "22067",
+     "farbe": "eine Nummer",
+     "beleg": "Q1 S. 13–17, A"
+    }
+   ],
+   "farben": [
+    "grün (Live-Seed: 6016)"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Auffangwanne WHG",
+     "anzahl": 4,
+     "volumen_l": 20,
+     "beleg": "Q1, A"
+    }
+   ],
+   "varianten": {
+    "front": [
+     "Flügeltüren Vollblech"
+    ],
+    "schloss": [
+     "Drehmuschelschloss mit Zylinder (Serie, 2 Schlüssel)",
+     "QLEO.Code (Option)",
+     "QLEO.RFID (Option)"
+    ]
+   },
+   "hinweise": []
+  },
+  {
+   "id": "ms-gefahrstoff-t30-t500-h1935-b950-2fb-1aw",
+   "name": "MS Gefahrstoffschrank mit Sicherheitsfach Typ 30 (rot) 950 x 500 x 1935, 2 Fachböden + 1 WHG-Wanne 18 l",
+   "typ": "Gefahrstoffschrank mit Typ-30-Fach",
+   "bereich": "betrieb",
+   "masse_mm": {
+    "b": 950,
+    "t": 500,
+    "h": 1935
+   },
+   "beleg_masse": "Q1 S. 13–17, A (Außenmaße laut Typenbezeichnung)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "842632112117 (vollständig inkl. Farbe 117)",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q1 S. 13–17, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "133370",
+     "farbe": "eine Nummer",
+     "beleg": "Q1 S. 13–17, A"
+    }
+   ],
+   "farben": [
+    "117"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Fachboden verzinkt",
+     "anzahl": 2,
+     "beleg": "Q1 S. 13–17, A"
+    },
+    {
+     "teil": "Auffangwanne WHG",
+     "anzahl": 1,
+     "volumen_l": 18,
+     "beleg": "Q1, A"
+    },
+    {
+     "teil": "Sicherheitsfach Typ 30 (feuerresistent 30 min)",
+     "anzahl": 1,
+     "beleg": "Q1, A"
+    }
+   ],
+   "varianten": {
+    "front": [
+     "Flügeltüren Vollblech"
+    ],
+    "schloss": [
+     "Drehmuschelschloss mit Zylinder (Serie, 2 Schlüssel)",
+     "QLEO.Code (Option)",
+     "QLEO.RFID (Option)"
+    ]
+   },
+   "hinweise": [
+    "Shop-Preis 1499 EUR netto (Q8, C)."
+   ]
+  },
+  {
+   "id": "ms-gefahrstoff-t30-t500-h1935-b950-3aw",
+   "name": "MS Gefahrstoffschrank mit Sicherheitsfach Typ 30 (rot) 950 x 500 x 1935, Auffangwannen 18 l (+ WHG)",
+   "typ": "Gefahrstoffschrank mit Typ-30-Fach",
+   "bereich": "betrieb",
+   "masse_mm": {
+    "b": 950,
+    "t": 500,
+    "h": 1935
+   },
+   "beleg_masse": "Q1 S. 13–17, A (Außenmaße laut Typenbezeichnung)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "842632113117 (vollständig inkl. Farbe 117)",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q1 S. 13–17, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "22080",
+     "farbe": "eine Nummer",
+     "beleg": "Q1 S. 13–17, A"
+    }
+   ],
+   "farben": [
+    "117"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Auffangwannen (Ablesung unklar: '2 AW + 3 AW 18 l + 1 WHG')",
+     "anzahl": null,
+     "volumen_l": 18,
+     "beleg": "Q1, A (unklar)"
+    },
+    {
+     "teil": "Sicherheitsfach Typ 30",
+     "anzahl": 1,
+     "beleg": "Q1, A"
+    }
+   ],
+   "varianten": {
+    "front": [
+     "Flügeltüren Vollblech"
+    ],
+    "schloss": [
+     "Drehmuschelschloss mit Zylinder (Serie, 2 Schlüssel)",
+     "QLEO.Code (Option)",
+     "QLEO.RFID (Option)"
+    ]
+   },
+   "hinweise": [
+    "Ausstattung in der Ablesung unklar; Shop-Titel (Q8, C): '3 Wannen, Sicherheitsfach Typ 30, lichtgrau/rubinrot', 1599 EUR netto. Foto Q12 (B): 3 Wannenebenen + Bodenwanne."
+   ]
+  },
+  {
+   "id": "ms-t30-shop-t500-h1585-b950-t30-2w",
+   "name": "MS Gefahrstoffschrank mit Sicherheitsfach Typ 30 950 x 500 x 1585 – Shop-Ausführung 't30-2w'",
+   "typ": "Gefahrstoffschrank mit Typ-30-Fach",
+   "bereich": "betrieb",
+   "masse_mm": {
+    "b": 950,
+    "t": 500,
+    "h": 1585
+   },
+   "beleg_masse": "Q8 (Shop-Titel), C",
+   "artikel": [
+    {
+     "system": "Shop",
+     "nummer": "404832",
+     "farbe": "Türfarbe 1004",
+     "preis_netto_eur": 1499,
+     "beleg": "Q8, C"
+    },
+    {
+     "system": "Shop",
+     "nummer": "404833",
+     "farbe": "Türfarbe 3003",
+     "preis_netto_eur": 1499,
+     "beleg": "Q8, C"
+    },
+    {
+     "system": "Shop",
+     "nummer": "404834",
+     "farbe": "Türfarbe 5010",
+     "preis_netto_eur": 1499,
+     "beleg": "Q8, C"
+    },
+    {
+     "system": "Shop",
+     "nummer": "404835",
+     "farbe": "Türfarbe 6016",
+     "preis_netto_eur": 1499,
+     "beleg": "Q8, C"
+    },
+    {
+     "system": "Shop",
+     "nummer": "404831",
+     "farbe": "Türfarbe 7035",
+     "preis_netto_eur": 1499,
+     "beleg": "Q8, C"
+    }
+   ],
+   "farben": [
+    "Türfarbe 1004",
+    "Türfarbe 3003",
+    "Türfarbe 5010",
+    "Türfarbe 6016",
+    "Türfarbe 7035"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Auffangwanne (inkl. 1 WHG-Wanne 11 l)",
+     "anzahl": 2,
+     "volumen_l": null,
+     "beleg": "Q8 (Shop-Titel), C"
+    },
+    {
+     "teil": "Sicherheitsfach Typ 30",
+     "anzahl": 1,
+     "beleg": "Q8 (Shop-Titel), C"
+    }
+   ],
+   "varianten": {
+    "front": [
+     "Flügeltüren Vollblech mit Lüftungs-Lochfeld unten (Foto Q12, B)"
+    ],
+    "schloss": [
+     "Drehmuschelschloss mit Zylinder (Foto Q12, B)"
+    ]
+   },
+   "hinweise": [
+    "Nur aus dem Shop (Live-Seed Q8); Zuordnung zu SAS-Katalognummern offen. Shop-Titel: Gefahrstoffschrank, B 950 x T 500 x H 1585 mm, 2 Wannen inkl. WHG‑Wanne 11 Liter, Sicherheitsfach Typ 30, lichtgrau",
+    "Korpus lichtgrau RAL 7035 laut Shop-Titel (C)."
+   ]
+  },
+  {
+   "id": "ms-umwelt-shop-t500-h1585-b600-3whg",
+   "name": "MS Umweltschrank 600 x 500 x 1585 – Shop-Ausführung '3whg'",
+   "typ": "Umweltschrank",
+   "bereich": "betrieb",
+   "masse_mm": {
+    "b": 600,
+    "t": 500,
+    "h": 1585
+   },
+   "beleg_masse": "Q8 (Shop-Titel), C",
+   "artikel": [
+    {
+     "system": "Shop",
+     "nummer": "440741",
+     "farbe": "Türfarbe 1004",
+     "preis_netto_eur": 595,
+     "beleg": "Q8, C"
+    },
+    {
+     "system": "Shop",
+     "nummer": "440742",
+     "farbe": "Türfarbe 3003",
+     "preis_netto_eur": 595,
+     "beleg": "Q8, C"
+    },
+    {
+     "system": "Shop",
+     "nummer": "440743",
+     "farbe": "Türfarbe 5010",
+     "preis_netto_eur": 595,
+     "beleg": "Q8, C"
+    },
+    {
+     "system": "Shop",
+     "nummer": "440744",
+     "farbe": "Türfarbe 6016",
+     "preis_netto_eur": 595,
+     "beleg": "Q8, C"
+    },
+    {
+     "system": "Shop",
+     "nummer": "440740",
+     "farbe": "Türfarbe 7035",
+     "preis_netto_eur": 595,
+     "beleg": "Q8, C"
+    }
+   ],
+   "farben": [
+    "Türfarbe 1004",
+    "Türfarbe 3003",
+    "Türfarbe 5010",
+    "Türfarbe 6016",
+    "Türfarbe 7035"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Auffangwanne WHG",
+     "anzahl": 3,
+     "volumen_l": 7,
+     "beleg": "Q8 (Shop-Titel), C"
+    }
+   ],
+   "varianten": {
+    "front": [
+     "Flügeltüren Vollblech mit Lüftungs-Lochfeld unten (Foto Q12, B)"
+    ],
+    "schloss": [
+     "Drehmuschelschloss mit Zylinder (Foto Q12, B)"
+    ]
+   },
+   "hinweise": [
+    "Nur aus dem Shop (Live-Seed Q8); Zuordnung zu SAS-Katalognummern offen. Shop-Titel: Umweltschrank, B 600 x T 500 x H 1585 mm, 3 WHG-Wannen à 7 Liter, lichtgrau",
+    "Korpus lichtgrau RAL 7035 laut Shop-Titel (C)."
+   ]
+  },
+  {
+   "id": "ms-umwelt-shop-t500-h1935-b600-3plus1",
+   "name": "MS Umweltschrank 600 x 500 x 1935 – Shop-Ausführung '3plus1'",
+   "typ": "Umweltschrank",
+   "bereich": "betrieb",
+   "masse_mm": {
+    "b": 600,
+    "t": 500,
+    "h": 1935
+   },
+   "beleg_masse": "Q8 (Shop-Titel), C",
+   "artikel": [
+    {
+     "system": "Shop",
+     "nummer": "404852",
+     "farbe": "Türfarbe 1004",
+     "preis_netto_eur": 549,
+     "beleg": "Q8, C"
+    },
+    {
+     "system": "Shop",
+     "nummer": "404853",
+     "farbe": "Türfarbe 3003",
+     "preis_netto_eur": 549,
+     "beleg": "Q8, C"
+    },
+    {
+     "system": "Shop",
+     "nummer": "440783",
+     "farbe": "Türfarbe 5010",
+     "preis_netto_eur": 549,
+     "beleg": "Q8, C"
+    },
+    {
+     "system": "Shop",
+     "nummer": "440784",
+     "farbe": "Türfarbe 6016",
+     "preis_netto_eur": 549,
+     "beleg": "Q8, C"
+    },
+    {
+     "system": "Shop",
+     "nummer": "440780",
+     "farbe": "Türfarbe 7035",
+     "preis_netto_eur": 549,
+     "beleg": "Q8, C"
+    }
+   ],
+   "farben": [
+    "Türfarbe 1004",
+    "Türfarbe 3003",
+    "Türfarbe 5010",
+    "Türfarbe 6016",
+    "Türfarbe 7035"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Auffangwanne (Standard)",
+     "anzahl": 3,
+     "volumen_l": 11,
+     "beleg": "Q8 (Shop-Titel), C"
+    },
+    {
+     "teil": "Auffangwanne WHG",
+     "anzahl": 1,
+     "volumen_l": 7,
+     "beleg": "Q8 (Shop-Titel), C"
+    }
+   ],
+   "varianten": {
+    "front": [
+     "Flügeltüren Vollblech mit Lüftungs-Lochfeld unten (Foto Q12, B)"
+    ],
+    "schloss": [
+     "Drehmuschelschloss mit Zylinder (Foto Q12, B)"
+    ]
+   },
+   "hinweise": [
+    "Nur aus dem Shop (Live-Seed Q8); Zuordnung zu SAS-Katalognummern offen. Shop-Titel: Umweltschrank, B 600 x T 500 x H 1935 mm, 3 Wannen à 11 Liter + WHG-Wanne 7 Liter, lichtgrau/goldgelb",
+    "Korpus lichtgrau RAL 7035 laut Shop-Titel (C)."
+   ]
+  },
+  {
+   "id": "ms-umwelt-shop-t500-h1935-b600-4std",
+   "name": "MS Umweltschrank 600 x 500 x 1935 – Shop-Ausführung '4std'",
+   "typ": "Umweltschrank",
+   "bereich": "betrieb",
+   "masse_mm": {
+    "b": 600,
+    "t": 500,
+    "h": 1935
+   },
+   "beleg_masse": "Q8 (Shop-Titel), C",
+   "artikel": [
+    {
+     "system": "Shop",
+     "nummer": "132500",
+     "farbe": "Türfarbe 1004",
+     "preis_netto_eur": 499,
+     "beleg": "Q8, C"
+    },
+    {
+     "system": "Shop",
+     "nummer": "404850",
+     "farbe": "Türfarbe 3003",
+     "preis_netto_eur": 499,
+     "beleg": "Q8, C"
+    },
+    {
+     "system": "Shop",
+     "nummer": "440778",
+     "farbe": "Türfarbe 5010",
+     "preis_netto_eur": 499,
+     "beleg": "Q8, C"
+    },
+    {
+     "system": "Shop",
+     "nummer": "404851",
+     "farbe": "Türfarbe 6016",
+     "preis_netto_eur": 499,
+     "beleg": "Q8, C"
+    },
+    {
+     "system": "Shop",
+     "nummer": "404849",
+     "farbe": "Türfarbe 7035",
+     "preis_netto_eur": 499,
+     "beleg": "Q8, C"
+    }
+   ],
+   "farben": [
+    "Türfarbe 1004",
+    "Türfarbe 3003",
+    "Türfarbe 5010",
+    "Türfarbe 6016",
+    "Türfarbe 7035"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Auffangwanne (Standard)",
+     "anzahl": 4,
+     "volumen_l": 11,
+     "beleg": "Q8 (Shop-Titel), C"
+    }
+   ],
+   "varianten": {
+    "front": [
+     "Flügeltüren Vollblech mit Lüftungs-Lochfeld unten (Foto Q12, B)"
+    ],
+    "schloss": [
+     "Drehmuschelschloss mit Zylinder (Foto Q12, B)"
+    ]
+   },
+   "hinweise": [
+    "Nur aus dem Shop (Live-Seed Q8); Zuordnung zu SAS-Katalognummern offen. Shop-Titel: Umweltschrank, B 600 x T 500 x H 1935 mm, 4 Wannen à 11 l, lichtgrau/goldgelb",
+    "Korpus lichtgrau RAL 7035 laut Shop-Titel (C)."
+   ]
+  },
+  {
+   "id": "ms-umwelt-shop-t500-h1935-b600-4whg",
+   "name": "MS Umweltschrank 600 x 500 x 1935 – Shop-Ausführung '4whg'",
+   "typ": "Umweltschrank",
+   "bereich": "betrieb",
+   "masse_mm": {
+    "b": 600,
+    "t": 500,
+    "h": 1935
+   },
+   "beleg_masse": "Q8 (Shop-Titel), C",
+   "artikel": [
+    {
+     "system": "Shop",
+     "nummer": "404855",
+     "farbe": "Türfarbe 1004",
+     "preis_netto_eur": 699,
+     "beleg": "Q8, C"
+    },
+    {
+     "system": "Shop",
+     "nummer": "404856",
+     "farbe": "Türfarbe 3003",
+     "preis_netto_eur": 699,
+     "beleg": "Q8, C"
+    },
+    {
+     "system": "Shop",
+     "nummer": "440788",
+     "farbe": "Türfarbe 5010",
+     "preis_netto_eur": 699,
+     "beleg": "Q8, C"
+    },
+    {
+     "system": "Shop",
+     "nummer": "404857",
+     "farbe": "Türfarbe 6016",
+     "preis_netto_eur": 699,
+     "beleg": "Q8, C"
+    },
+    {
+     "system": "Shop",
+     "nummer": "404854",
+     "farbe": "Türfarbe 7035",
+     "preis_netto_eur": 699,
+     "beleg": "Q8, C"
+    }
+   ],
+   "farben": [
+    "Türfarbe 1004",
+    "Türfarbe 3003",
+    "Türfarbe 5010",
+    "Türfarbe 6016",
+    "Türfarbe 7035"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Auffangwanne WHG",
+     "anzahl": 4,
+     "volumen_l": 7,
+     "beleg": "Q8 (Shop-Titel), C"
+    }
+   ],
+   "varianten": {
+    "front": [
+     "Flügeltüren Vollblech mit Lüftungs-Lochfeld unten (Foto Q12, B)"
+    ],
+    "schloss": [
+     "Drehmuschelschloss mit Zylinder (Foto Q12, B)"
+    ]
+   },
+   "hinweise": [
+    "Nur aus dem Shop (Live-Seed Q8); Zuordnung zu SAS-Katalognummern offen. Shop-Titel: Umweltschrank, B 600 x T 500 x H 1935 mm, 4 WHG-Wannen à 7 Liter, lichtgrau",
+    "Korpus lichtgrau RAL 7035 laut Shop-Titel (C)."
+   ]
+  },
+  {
+   "id": "ms-umwelt-shop-t500-h1585-b950-3whg",
+   "name": "MS Umweltschrank 950 x 500 x 1585 – Shop-Ausführung '3whg'",
+   "typ": "Umweltschrank",
+   "bereich": "betrieb",
+   "masse_mm": {
+    "b": 950,
+    "t": 500,
+    "h": 1585
+   },
+   "beleg_masse": "Q8 (Shop-Titel), C",
+   "artikel": [
+    {
+     "system": "Shop",
+     "nummer": "440756",
+     "farbe": "Türfarbe 1004",
+     "preis_netto_eur": 679,
+     "beleg": "Q8, C"
+    },
+    {
+     "system": "Shop",
+     "nummer": "440757",
+     "farbe": "Türfarbe 3003",
+     "preis_netto_eur": 679,
+     "beleg": "Q8, C"
+    },
+    {
+     "system": "Shop",
+     "nummer": "440758",
+     "farbe": "Türfarbe 5010",
+     "preis_netto_eur": 679,
+     "beleg": "Q8, C"
+    },
+    {
+     "system": "Shop",
+     "nummer": "440759",
+     "farbe": "Türfarbe 6016",
+     "preis_netto_eur": 679,
+     "beleg": "Q8, C"
+    },
+    {
+     "system": "Shop",
+     "nummer": "440755",
+     "farbe": "Türfarbe 7035",
+     "preis_netto_eur": 679,
+     "beleg": "Q8, C"
+    }
+   ],
+   "farben": [
+    "Türfarbe 1004",
+    "Türfarbe 3003",
+    "Türfarbe 5010",
+    "Türfarbe 6016",
+    "Türfarbe 7035"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Auffangwanne WHG",
+     "anzahl": 3,
+     "volumen_l": 11,
+     "beleg": "Q8 (Shop-Titel), C"
+    }
+   ],
+   "varianten": {
+    "front": [
+     "Flügeltüren Vollblech mit Lüftungs-Lochfeld unten (Foto Q12, B)"
+    ],
+    "schloss": [
+     "Drehmuschelschloss mit Zylinder (Foto Q12, B)"
+    ]
+   },
+   "hinweise": [
+    "Nur aus dem Shop (Live-Seed Q8); Zuordnung zu SAS-Katalognummern offen. Shop-Titel: Umweltschrank, B 950 x T 500 x H 1585 mm, 3 WHG-Wannen à 11 Liter, lichtgrau",
+    "Korpus lichtgrau RAL 7035 laut Shop-Titel (C)."
+   ]
+  },
+  {
+   "id": "ms-umwelt-shop-t500-h1935-b950-3plus1",
+   "name": "MS Umweltschrank 950 x 500 x 1935 – Shop-Ausführung '3plus1'",
+   "typ": "Umweltschrank",
+   "bereich": "betrieb",
+   "masse_mm": {
+    "b": 950,
+    "t": 500,
+    "h": 1935
+   },
+   "beleg_masse": "Q8 (Shop-Titel), C",
+   "artikel": [
+    {
+     "system": "Shop",
+     "nummer": "404802",
+     "farbe": "Türfarbe 1004",
+     "preis_netto_eur": 629,
+     "beleg": "Q8, C"
+    },
+    {
+     "system": "Shop",
+     "nummer": "404803",
+     "farbe": "Türfarbe 3003",
+     "preis_netto_eur": 629,
+     "beleg": "Q8, C"
+    },
+    {
+     "system": "Shop",
+     "nummer": "404804",
+     "farbe": "Türfarbe 5010",
+     "preis_netto_eur": 629,
+     "beleg": "Q8, C"
+    },
+    {
+     "system": "Shop",
+     "nummer": "404805",
+     "farbe": "Türfarbe 6016",
+     "preis_netto_eur": 629,
+     "beleg": "Q8, C"
+    },
+    {
+     "system": "Shop",
+     "nummer": "404801",
+     "farbe": "Türfarbe 7035",
+     "preis_netto_eur": 629,
+     "beleg": "Q8, C"
+    }
+   ],
+   "farben": [
+    "Türfarbe 1004",
+    "Türfarbe 3003",
+    "Türfarbe 5010",
+    "Türfarbe 6016",
+    "Türfarbe 7035"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Auffangwanne (Standard)",
+     "anzahl": 3,
+     "volumen_l": 18,
+     "beleg": "Q8 (Shop-Titel), C"
+    },
+    {
+     "teil": "Auffangwanne WHG",
+     "anzahl": 1,
+     "volumen_l": 11,
+     "beleg": "Q8 (Shop-Titel), C"
+    }
+   ],
+   "varianten": {
+    "front": [
+     "Flügeltüren Vollblech mit Lüftungs-Lochfeld unten (Foto Q12, B)"
+    ],
+    "schloss": [
+     "Drehmuschelschloss mit Zylinder (Foto Q12, B)"
+    ]
+   },
+   "hinweise": [
+    "Nur aus dem Shop (Live-Seed Q8); Zuordnung zu SAS-Katalognummern offen. Shop-Titel: Umweltschrank, B 950 x T 500 x H 1935 mm, 3 Wannen à 18 Liter + WHG-Wanne 11 Liter, lichtgrau",
+    "Korpus lichtgrau RAL 7035 laut Shop-Titel (C)."
+   ]
+  },
+  {
+   "id": "ms-umwelt-shop-t500-h1935-b950-4std",
+   "name": "MS Umweltschrank 950 x 500 x 1935 – Shop-Ausführung '4std'",
+   "typ": "Umweltschrank",
+   "bereich": "betrieb",
+   "masse_mm": {
+    "b": 950,
+    "t": 500,
+    "h": 1935
+   },
+   "beleg_masse": "Q8 (Shop-Titel), C",
+   "artikel": [
+    {
+     "system": "Shop",
+     "nummer": "132501",
+     "farbe": "Türfarbe 1004",
+     "preis_netto_eur": 595,
+     "beleg": "Q8, C"
+    },
+    {
+     "system": "Shop",
+     "nummer": "404794",
+     "farbe": "Türfarbe 3003",
+     "preis_netto_eur": 595,
+     "beleg": "Q8, C"
+    },
+    {
+     "system": "Shop",
+     "nummer": "404798",
+     "farbe": "Türfarbe 5010",
+     "preis_netto_eur": 595,
+     "beleg": "Q8, C"
+    },
+    {
+     "system": "Shop",
+     "nummer": "404800",
+     "farbe": "Türfarbe 6016",
+     "preis_netto_eur": 595,
+     "beleg": "Q8, C"
+    },
+    {
+     "system": "Shop",
+     "nummer": "440790",
+     "farbe": "Türfarbe 7035",
+     "preis_netto_eur": 595,
+     "beleg": "Q8, C"
+    }
+   ],
+   "farben": [
+    "Türfarbe 1004",
+    "Türfarbe 3003",
+    "Türfarbe 5010",
+    "Türfarbe 6016",
+    "Türfarbe 7035"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Auffangwanne (Standard)",
+     "anzahl": 4,
+     "volumen_l": 18,
+     "beleg": "Q8 (Shop-Titel), C"
+    }
+   ],
+   "varianten": {
+    "front": [
+     "Flügeltüren Vollblech mit Lüftungs-Lochfeld unten (Foto Q12, B)"
+    ],
+    "schloss": [
+     "Drehmuschelschloss mit Zylinder (Foto Q12, B)"
+    ]
+   },
+   "hinweise": [
+    "Nur aus dem Shop (Live-Seed Q8); Zuordnung zu SAS-Katalognummern offen. Shop-Titel: Umweltschrank, B 950 x T 500 x H 1935 mm, 4 Wannen à 18 Liter, lichtgrau/goldgelb",
+    "Korpus lichtgrau RAL 7035 laut Shop-Titel (C)."
+   ]
+  },
+  {
+   "id": "ms-umwelt-shop-t500-h1935-b950-4whg",
+   "name": "MS Umweltschrank 950 x 500 x 1935 – Shop-Ausführung '4whg'",
+   "typ": "Umweltschrank",
+   "bereich": "betrieb",
+   "masse_mm": {
+    "b": 950,
+    "t": 500,
+    "h": 1935
+   },
+   "beleg_masse": "Q8 (Shop-Titel), C",
+   "artikel": [
+    {
+     "system": "Shop",
+     "nummer": "404807",
+     "farbe": "Türfarbe 1004",
+     "preis_netto_eur": 799,
+     "beleg": "Q8, C"
+    },
+    {
+     "system": "Shop",
+     "nummer": "404808",
+     "farbe": "Türfarbe 3003",
+     "preis_netto_eur": 799,
+     "beleg": "Q8, C"
+    },
+    {
+     "system": "Shop",
+     "nummer": "404809",
+     "farbe": "Türfarbe 5010",
+     "preis_netto_eur": 799,
+     "beleg": "Q8, C"
+    },
+    {
+     "system": "Shop",
+     "nummer": "404810",
+     "farbe": "Türfarbe 6016",
+     "preis_netto_eur": 799,
+     "beleg": "Q8, C"
+    },
+    {
+     "system": "Shop",
+     "nummer": "404806",
+     "farbe": "Türfarbe 7035",
+     "preis_netto_eur": 799,
+     "beleg": "Q8, C"
+    }
+   ],
+   "farben": [
+    "Türfarbe 1004",
+    "Türfarbe 3003",
+    "Türfarbe 5010",
+    "Türfarbe 6016",
+    "Türfarbe 7035"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Auffangwanne WHG",
+     "anzahl": 4,
+     "volumen_l": 11,
+     "beleg": "Q8 (Shop-Titel), C"
+    }
+   ],
+   "varianten": {
+    "front": [
+     "Flügeltüren Vollblech mit Lüftungs-Lochfeld unten (Foto Q12, B)"
+    ],
+    "schloss": [
+     "Drehmuschelschloss mit Zylinder (Foto Q12, B)"
+    ]
+   },
+   "hinweise": [
+    "Nur aus dem Shop (Live-Seed Q8); Zuordnung zu SAS-Katalognummern offen. Shop-Titel: Umweltschrank, B 950 x T 500 x H 1935 mm, 4 WHG-Wannen à 11 Liter, lichtgrau",
+    "Korpus lichtgrau RAL 7035 laut Shop-Titel (C)."
+   ]
+  },
+  {
+   "id": "ms-umwelt-shop-t500-h1585-b1200-3whg",
+   "name": "MS Umweltschrank 1200 x 500 x 1585 – Shop-Ausführung '3whg'",
+   "typ": "Umweltschrank",
+   "bereich": "betrieb",
+   "masse_mm": {
+    "b": 1200,
+    "t": 500,
+    "h": 1585
+   },
+   "beleg_masse": "Q8 (Shop-Titel), C",
+   "artikel": [
+    {
+     "system": "Shop",
+     "nummer": "404847",
+     "farbe": "Türfarbe 1004",
+     "preis_netto_eur": 799,
+     "beleg": "Q8, C"
+    },
+    {
+     "system": "Shop",
+     "nummer": "404848",
+     "farbe": "Türfarbe 3003",
+     "preis_netto_eur": 799,
+     "beleg": "Q8, C"
+    },
+    {
+     "system": "Shop",
+     "nummer": "440773",
+     "farbe": "Türfarbe 5010",
+     "preis_netto_eur": 799,
+     "beleg": "Q8, C"
+    },
+    {
+     "system": "Shop",
+     "nummer": "440774",
+     "farbe": "Türfarbe 6016",
+     "preis_netto_eur": 799,
+     "beleg": "Q8, C"
+    },
+    {
+     "system": "Shop",
+     "nummer": "404846",
+     "farbe": "Türfarbe 7035",
+     "preis_netto_eur": 799,
+     "beleg": "Q8, C"
+    }
+   ],
+   "farben": [
+    "Türfarbe 1004",
+    "Türfarbe 3003",
+    "Türfarbe 5010",
+    "Türfarbe 6016",
+    "Türfarbe 7035"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Auffangwanne WHG",
+     "anzahl": 3,
+     "volumen_l": 14,
+     "beleg": "Q8 (Shop-Titel), C"
+    }
+   ],
+   "varianten": {
+    "front": [
+     "Flügeltüren Vollblech mit Lüftungs-Lochfeld unten (Foto Q12, B)"
+    ],
+    "schloss": [
+     "Drehmuschelschloss mit Zylinder (Foto Q12, B)"
+    ]
+   },
+   "hinweise": [
+    "Nur aus dem Shop (Live-Seed Q8); Zuordnung zu SAS-Katalognummern offen. Shop-Titel: Umweltschrank, B 1200 x T 500 x H 1585 mm, 3 WHG-Wannen à 14 Liter, lichtgrau",
+    "Korpus lichtgrau RAL 7035 laut Shop-Titel (C)."
+   ]
+  },
+  {
+   "id": "ms-umwelt-shop-t500-h1935-b1200-3plus1",
+   "name": "MS Umweltschrank 1200 x 500 x 1935 – Shop-Ausführung '3plus1'",
+   "typ": "Umweltschrank",
+   "bereich": "betrieb",
+   "masse_mm": {
+    "b": 1200,
+    "t": 500,
+    "h": 1935
+   },
+   "beleg_masse": "Q8 (Shop-Titel), C",
+   "artikel": [
+    {
+     "system": "Shop",
+     "nummer": "404817",
+     "farbe": "Türfarbe 1004",
+     "preis_netto_eur": 699,
+     "beleg": "Q8, C"
+    },
+    {
+     "system": "Shop",
+     "nummer": "404818",
+     "farbe": "Türfarbe 3003",
+     "preis_netto_eur": 699,
+     "beleg": "Q8, C"
+    },
+    {
+     "system": "Shop",
+     "nummer": "404819",
+     "farbe": "Türfarbe 5010",
+     "preis_netto_eur": 699,
+     "beleg": "Q8, C"
+    },
+    {
+     "system": "Shop",
+     "nummer": "404820",
+     "farbe": "Türfarbe 6016",
+     "preis_netto_eur": 699,
+     "beleg": "Q8, C"
+    },
+    {
+     "system": "Shop",
+     "nummer": "404816",
+     "farbe": "Türfarbe 7035",
+     "preis_netto_eur": 699,
+     "beleg": "Q8, C"
+    }
+   ],
+   "farben": [
+    "Türfarbe 1004",
+    "Türfarbe 3003",
+    "Türfarbe 5010",
+    "Türfarbe 6016",
+    "Türfarbe 7035"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Auffangwanne (Standard)",
+     "anzahl": 3,
+     "volumen_l": 23,
+     "beleg": "Q8 (Shop-Titel), C"
+    },
+    {
+     "teil": "Auffangwanne WHG",
+     "anzahl": 1,
+     "volumen_l": 14,
+     "beleg": "Q8 (Shop-Titel), C"
+    }
+   ],
+   "varianten": {
+    "front": [
+     "Flügeltüren Vollblech mit Lüftungs-Lochfeld unten (Foto Q12, B)"
+    ],
+    "schloss": [
+     "Drehmuschelschloss mit Zylinder (Foto Q12, B)"
+    ]
+   },
+   "hinweise": [
+    "Nur aus dem Shop (Live-Seed Q8); Zuordnung zu SAS-Katalognummern offen. Shop-Titel: Umweltschrank, B 1200 x T 500 x H 1935 mm, 3 Wannen à 23 Liter + WHG-Wanne 14 Liter, lichtgrau",
+    "Korpus lichtgrau RAL 7035 laut Shop-Titel (C)."
+   ]
+  },
+  {
+   "id": "ms-umwelt-shop-t500-h1935-b1200-4std",
+   "name": "MS Umweltschrank 1200 x 500 x 1935 – Shop-Ausführung '4std'",
+   "typ": "Umweltschrank",
+   "bereich": "betrieb",
+   "masse_mm": {
+    "b": 1200,
+    "t": 500,
+    "h": 1935
+   },
+   "beleg_masse": "Q8 (Shop-Titel), C",
+   "artikel": [
+    {
+     "system": "Shop",
+     "nummer": "132502",
+     "farbe": "Türfarbe 1004",
+     "preis_netto_eur": 649,
+     "beleg": "Q8, C"
+    },
+    {
+     "system": "Shop",
+     "nummer": "404813",
+     "farbe": "Türfarbe 3003",
+     "preis_netto_eur": 649,
+     "beleg": "Q8, C"
+    },
+    {
+     "system": "Shop",
+     "nummer": "404814",
+     "farbe": "Türfarbe 5010",
+     "preis_netto_eur": 649,
+     "beleg": "Q8, C"
+    },
+    {
+     "system": "Shop",
+     "nummer": "404815",
+     "farbe": "Türfarbe 6016",
+     "preis_netto_eur": 649,
+     "beleg": "Q8, C"
+    },
+    {
+     "system": "Shop",
+     "nummer": "404811",
+     "farbe": "Türfarbe 7035",
+     "preis_netto_eur": 649,
+     "beleg": "Q8, C"
+    }
+   ],
+   "farben": [
+    "Türfarbe 1004",
+    "Türfarbe 3003",
+    "Türfarbe 5010",
+    "Türfarbe 6016",
+    "Türfarbe 7035"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Auffangwanne (Standard)",
+     "anzahl": 4,
+     "volumen_l": 23,
+     "beleg": "Q8 (Shop-Titel), C"
+    }
+   ],
+   "varianten": {
+    "front": [
+     "Flügeltüren Vollblech mit Lüftungs-Lochfeld unten (Foto Q12, B)"
+    ],
+    "schloss": [
+     "Drehmuschelschloss mit Zylinder (Foto Q12, B)"
+    ]
+   },
+   "hinweise": [
+    "Nur aus dem Shop (Live-Seed Q8); Zuordnung zu SAS-Katalognummern offen. Shop-Titel: Umweltschrank, B 1200 x T 500 x H 1935 mm, 4 Wannen à 23 Liter, lichtgrau/goldgelb",
+    "Korpus lichtgrau RAL 7035 laut Shop-Titel (C)."
+   ]
+  },
+  {
+   "id": "ms-umwelt-shop-t500-h1935-b1200-4whg",
+   "name": "MS Umweltschrank 1200 x 500 x 1935 – Shop-Ausführung '4whg'",
+   "typ": "Umweltschrank",
+   "bereich": "betrieb",
+   "masse_mm": {
+    "b": 1200,
+    "t": 500,
+    "h": 1935
+   },
+   "beleg_masse": "Q8 (Shop-Titel), C",
+   "artikel": [
+    {
+     "system": "Shop",
+     "nummer": "404822",
+     "farbe": "Türfarbe 1004",
+     "preis_netto_eur": 949,
+     "beleg": "Q8, C"
+    },
+    {
+     "system": "Shop",
+     "nummer": "404823",
+     "farbe": "Türfarbe 3003",
+     "preis_netto_eur": 949,
+     "beleg": "Q8, C"
+    },
+    {
+     "system": "Shop",
+     "nummer": "404824",
+     "farbe": "Türfarbe 5010",
+     "preis_netto_eur": 949,
+     "beleg": "Q8, C"
+    },
+    {
+     "system": "Shop",
+     "nummer": "404825",
+     "farbe": "Türfarbe 6016",
+     "preis_netto_eur": 949,
+     "beleg": "Q8, C"
+    },
+    {
+     "system": "Shop",
+     "nummer": "404821",
+     "farbe": "Türfarbe 7035",
+     "preis_netto_eur": 949,
+     "beleg": "Q8, C"
+    }
+   ],
+   "farben": [
+    "Türfarbe 1004",
+    "Türfarbe 3003",
+    "Türfarbe 5010",
+    "Türfarbe 6016",
+    "Türfarbe 7035"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Auffangwanne WHG",
+     "anzahl": 4,
+     "volumen_l": 14,
+     "beleg": "Q8 (Shop-Titel), C"
+    }
+   ],
+   "varianten": {
+    "front": [
+     "Flügeltüren Vollblech mit Lüftungs-Lochfeld unten (Foto Q12, B)"
+    ],
+    "schloss": [
+     "Drehmuschelschloss mit Zylinder (Foto Q12, B)"
+    ]
+   },
+   "hinweise": [
+    "Nur aus dem Shop (Live-Seed Q8); Zuordnung zu SAS-Katalognummern offen. Shop-Titel: Umweltschrank, B 1200 x T 500 x H 1935 mm, 4 WHG-Wannen à 14 Liter, lichtgrau",
+    "Korpus lichtgrau RAL 7035 laut Shop-Titel (C)."
+   ]
+  },
+  {
+   "id": "ms-buero-regal-t400-h1225-b800",
+   "name": "MS Büroregal 800 x 400 x 1225",
+   "typ": "Büroregal (offen)",
+   "bereich": "buero",
+   "masse_mm": {
+    "b": 800,
+    "t": 400,
+    "h": 1225
+   },
+   "beleg_masse": "Q2 S. 3–4, A (Außenmaße laut Typenbezeichnung)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "843221001",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q2 S. 3–4, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "194006",
+     "farbe": "020",
+     "beleg": "Q2 S. 3–4, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "194007",
+     "farbe": "023",
+     "beleg": "Q2 S. 3–4, A"
+    },
+    {
+     "system": "Shop-Preis netto (EUR, 06.10.2026)",
+     "nummer": "",
+     "preis_netto_eur": 199,
+     "beleg": "Q6/Q7, C",
+     "farbe": "alle"
+    }
+   ],
+   "farben": [
+    "020",
+    "023"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Fachboden verzinkt",
+     "anzahl": 2,
+     "beleg": "Q2 S. 3–4, A",
+     "last_kg": 50
+    }
+   ],
+   "varianten": {
+    "front": [
+     "offen (ohne Türen)"
+    ]
+   },
+   "hinweise": [
+    "Fachbodenlast 50 kg nur aus Q7 (C)."
+   ]
+  },
+  {
+   "id": "ms-buero-regal-t400-h1225-b950",
+   "name": "MS Büroregal 950 x 400 x 1225",
+   "typ": "Büroregal (offen)",
+   "bereich": "buero",
+   "masse_mm": {
+    "b": 950,
+    "t": 400,
+    "h": 1225
+   },
+   "beleg_masse": "Q2 S. 3–4, A (Außenmaße laut Typenbezeichnung)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "843222001",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q2 S. 3–4, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "194008",
+     "farbe": "020",
+     "beleg": "Q2 S. 3–4, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "194009",
+     "farbe": "023",
+     "beleg": "Q2 S. 3–4, A"
+    },
+    {
+     "system": "Shop-Preis netto (EUR, 06.10.2026)",
+     "nummer": "",
+     "preis_netto_eur": 209,
+     "beleg": "Q6/Q7, C",
+     "farbe": "alle"
+    }
+   ],
+   "farben": [
+    "020",
+    "023"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Fachboden verzinkt",
+     "anzahl": 2,
+     "beleg": "Q2 S. 3–4, A",
+     "last_kg": 50
+    }
+   ],
+   "varianten": {
+    "front": [
+     "offen (ohne Türen)"
+    ]
+   },
+   "hinweise": [
+    "Fachbodenlast 50 kg nur aus Q7 (C)."
+   ]
+  },
+  {
+   "id": "ms-buero-regal-t400-h1225-b1200",
+   "name": "MS Büroregal 1200 x 400 x 1225",
+   "typ": "Büroregal (offen)",
+   "bereich": "buero",
+   "masse_mm": {
+    "b": 1200,
+    "t": 400,
+    "h": 1225
+   },
+   "beleg_masse": "Q2 S. 3–4, A (Außenmaße laut Typenbezeichnung)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "843223001",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q2 S. 3–4, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "194010",
+     "farbe": "020",
+     "beleg": "Q2 S. 3–4, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "194011",
+     "farbe": "023",
+     "beleg": "Q2 S. 3–4, A"
+    },
+    {
+     "system": "Shop-Preis netto (EUR, 06.10.2026)",
+     "nummer": "",
+     "preis_netto_eur": 229,
+     "beleg": "Q6/Q7, C",
+     "farbe": "alle"
+    }
+   ],
+   "farben": [
+    "020",
+    "023"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Fachboden verzinkt",
+     "anzahl": 2,
+     "beleg": "Q2 S. 3–4, A",
+     "last_kg": 50
+    }
+   ],
+   "varianten": {
+    "front": [
+     "offen (ohne Türen)"
+    ]
+   },
+   "hinweise": [
+    "Fachbodenlast 50 kg nur aus Q7 (C)."
+   ]
+  },
+  {
+   "id": "ms-buero-regal-t400-h1585-b800",
+   "name": "MS Büroregal 800 x 400 x 1585",
+   "typ": "Büroregal (offen)",
+   "bereich": "buero",
+   "masse_mm": {
+    "b": 800,
+    "t": 400,
+    "h": 1585
+   },
+   "beleg_masse": "Q2 S. 3–4, A (Außenmaße laut Typenbezeichnung)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "843241001",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q2 S. 3–4, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "202762",
+     "farbe": "020",
+     "beleg": "Q2 S. 3–4, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "402479",
+     "farbe": "023",
+     "beleg": "Q2 S. 3–4, A"
+    },
+    {
+     "system": "Shop-Preis netto (EUR, 06.10.2026)",
+     "nummer": "",
+     "preis_netto_eur": [
+      209,
+      239
+     ],
+     "beleg": "Q6/Q7, C",
+     "farbe": "alle"
+    }
+   ],
+   "farben": [
+    "020",
+    "023"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Fachboden verzinkt",
+     "anzahl": 3,
+     "beleg": "Q2 S. 3–4, A",
+     "last_kg": 50
+    }
+   ],
+   "varianten": {
+    "front": [
+     "offen (ohne Türen)"
+    ]
+   },
+   "hinweise": [
+    "Shop-Nummer Lichtgrau laut Ablesung 202762, Live-Seed nennt 402951 – siehe konflikte.",
+    "Fachbodenlast 50 kg nur aus Q7 (C)."
+   ]
+  },
+  {
+   "id": "ms-buero-regal-t400-h1585-b950",
+   "name": "MS Büroregal 950 x 400 x 1585",
+   "typ": "Büroregal (offen)",
+   "bereich": "buero",
+   "masse_mm": {
+    "b": 950,
+    "t": 400,
+    "h": 1585
+   },
+   "beleg_masse": "Q2 S. 3–4, A (Außenmaße laut Typenbezeichnung)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "843242001",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q2 S. 3–4, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "202772",
+     "farbe": "020",
+     "beleg": "Q2 S. 3–4, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "403339",
+     "farbe": "023",
+     "beleg": "Q2 S. 3–4, A"
+    },
+    {
+     "system": "Shop-Preis netto (EUR, 06.10.2026)",
+     "nummer": "",
+     "preis_netto_eur": [
+      249,
+      279
+     ],
+     "beleg": "Q6/Q7, C",
+     "farbe": "alle"
+    }
+   ],
+   "farben": [
+    "020",
+    "023"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Fachboden verzinkt",
+     "anzahl": 3,
+     "beleg": "Q2 S. 3–4, A",
+     "last_kg": 50
+    }
+   ],
+   "varianten": {
+    "front": [
+     "offen (ohne Türen)"
+    ]
+   },
+   "hinweise": [
+    "Shop-Nummer Lichtgrau laut Ablesung 202772, Live-Seed nennt 403331 – siehe konflikte.",
+    "Fachbodenlast 50 kg nur aus Q7 (C)."
+   ]
+  },
+  {
+   "id": "ms-buero-regal-t400-h1585-b1200",
+   "name": "MS Büroregal 1200 x 400 x 1585",
+   "typ": "Büroregal (offen)",
+   "bereich": "buero",
+   "masse_mm": {
+    "b": 1200,
+    "t": 400,
+    "h": 1585
+   },
+   "beleg_masse": "Q2 S. 3–4, A (Außenmaße laut Typenbezeichnung)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "843243001",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q2 S. 3–4, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "202782",
+     "farbe": "020",
+     "beleg": "Q2 S. 3–4, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "403789",
+     "farbe": "023",
+     "beleg": "Q2 S. 3–4, A"
+    },
+    {
+     "system": "Shop-Preis netto (EUR, 06.10.2026)",
+     "nummer": "",
+     "preis_netto_eur": [
+      299,
+      329
+     ],
+     "beleg": "Q6/Q7, C",
+     "farbe": "alle"
+    }
+   ],
+   "farben": [
+    "020",
+    "023"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Fachboden verzinkt",
+     "anzahl": 3,
+     "beleg": "Q2 S. 3–4, A",
+     "last_kg": 50
+    }
+   ],
+   "varianten": {
+    "front": [
+     "offen (ohne Türen)"
+    ]
+   },
+   "hinweise": [
+    "Shop-Nummer Lichtgrau laut Ablesung 202782, Live-Seed nennt 403781 – siehe konflikte.",
+    "Fachbodenlast 50 kg nur aus Q7 (C)."
+   ]
+  },
+  {
+   "id": "ms-buero-regal-t400-h1935-b800",
+   "name": "MS Büroregal 800 x 400 x 1935",
+   "typ": "Büroregal (offen)",
+   "bereich": "buero",
+   "masse_mm": {
+    "b": 800,
+    "t": 400,
+    "h": 1935
+   },
+   "beleg_masse": "Q2 S. 3–4, A (Außenmaße laut Typenbezeichnung)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "843231001",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q2 S. 3–4, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "194012",
+     "farbe": "020",
+     "beleg": "Q2 S. 3–4, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "194013",
+     "farbe": "023",
+     "beleg": "Q2 S. 3–4, A"
+    },
+    {
+     "system": "Shop-Preis netto (EUR, 06.10.2026)",
+     "nummer": "",
+     "preis_netto_eur": 249,
+     "beleg": "Q6/Q7, C",
+     "farbe": "alle"
+    }
+   ],
+   "farben": [
+    "020",
+    "023"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Fachboden verzinkt",
+     "anzahl": 4,
+     "beleg": "Q2 S. 3–4, A",
+     "last_kg": 50
+    }
+   ],
+   "varianten": {
+    "front": [
+     "offen (ohne Türen)"
+    ]
+   },
+   "hinweise": [
+    "Fachbodenlast 50 kg nur aus Q7 (C)."
+   ]
+  },
+  {
+   "id": "ms-buero-regal-t400-h1935-b950",
+   "name": "MS Büroregal 950 x 400 x 1935",
+   "typ": "Büroregal (offen)",
+   "bereich": "buero",
+   "masse_mm": {
+    "b": 950,
+    "t": 400,
+    "h": 1935
+   },
+   "beleg_masse": "Q2 S. 3–4, A (Außenmaße laut Typenbezeichnung)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "843232001",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q2 S. 3–4, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "194014",
+     "farbe": "020",
+     "beleg": "Q2 S. 3–4, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "194015",
+     "farbe": "023",
+     "beleg": "Q2 S. 3–4, A"
+    },
+    {
+     "system": "Shop-Preis netto (EUR, 06.10.2026)",
+     "nummer": "",
+     "preis_netto_eur": 259,
+     "beleg": "Q6/Q7, C",
+     "farbe": "alle"
+    }
+   ],
+   "farben": [
+    "020",
+    "023"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Fachboden verzinkt",
+     "anzahl": 4,
+     "beleg": "Q2 S. 3–4, A",
+     "last_kg": 50
+    }
+   ],
+   "varianten": {
+    "front": [
+     "offen (ohne Türen)"
+    ]
+   },
+   "hinweise": [
+    "Fachbodenlast 50 kg nur aus Q7 (C)."
+   ]
+  },
+  {
+   "id": "ms-buero-regal-t400-h1935-b1200",
+   "name": "MS Büroregal 1200 x 400 x 1935",
+   "typ": "Büroregal (offen)",
+   "bereich": "buero",
+   "masse_mm": {
+    "b": 1200,
+    "t": 400,
+    "h": 1935
+   },
+   "beleg_masse": "Q2 S. 3–4, A (Außenmaße laut Typenbezeichnung)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "843233001",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q2 S. 3–4, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "194016",
+     "farbe": "020",
+     "beleg": "Q2 S. 3–4, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "194017",
+     "farbe": "023",
+     "beleg": "Q2 S. 3–4, A"
+    },
+    {
+     "system": "Shop-Preis netto (EUR, 06.10.2026)",
+     "nummer": "",
+     "preis_netto_eur": 299,
+     "beleg": "Q6/Q7, C",
+     "farbe": "alle"
+    }
+   ],
+   "farben": [
+    "020",
+    "023"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Fachboden verzinkt",
+     "anzahl": 4,
+     "beleg": "Q2 S. 3–4, A",
+     "last_kg": 50
+    }
+   ],
+   "varianten": {
+    "front": [
+     "offen (ohne Türen)"
+    ]
+   },
+   "hinweise": [
+    "Fachbodenlast 50 kg nur aus Q7 (C)."
+   ]
+  },
+  {
+   "id": "ms-buero-aufsatzregal-t400-h800-b800",
+   "name": "MS Büro-Aufsatzregal 800 x 400 x 800",
+   "typ": "Aufsatzregal",
+   "bereich": "buero",
+   "masse_mm": {
+    "b": 800,
+    "t": 400,
+    "h": 800
+   },
+   "beleg_masse": "Q2 S. 3–4, A (Außenmaße laut Typenbezeichnung)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "843251001",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q2 S. 3–4, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "206361",
+     "farbe": "020",
+     "beleg": "Q2 S. 3–4, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "400239",
+     "farbe": "023",
+     "beleg": "Q2 S. 3–4, A"
+    },
+    {
+     "system": "Shop-Preis netto (EUR, 06.10.2026)",
+     "nummer": "",
+     "preis_netto_eur": 169,
+     "beleg": "Q6/Q7, C",
+     "farbe": "alle"
+    }
+   ],
+   "farben": [
+    "020",
+    "023"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Fachboden verzinkt",
+     "anzahl": 1,
+     "beleg": "Q2 S. 3–4, A"
+    }
+   ],
+   "varianten": {
+    "front": [
+     "offen (ohne Türen)"
+    ]
+   },
+   "hinweise": [
+    "Im Katalog als Aufsatz auf Flügeltürschrank H1225 abgebildet (Q2). Live-Seed nennt für Lichtgrau 402581/402851/402891 (C) – siehe konflikte."
+   ]
+  },
+  {
+   "id": "ms-buero-aufsatzregal-t400-h800-b950",
+   "name": "MS Büro-Aufsatzregal 950 x 400 x 800",
+   "typ": "Aufsatzregal",
+   "bereich": "buero",
+   "masse_mm": {
+    "b": 950,
+    "t": 400,
+    "h": 800
+   },
+   "beleg_masse": "Q2 S. 3–4, A (Außenmaße laut Typenbezeichnung)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "843252001",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q2 S. 3–4, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "206362",
+     "farbe": "020",
+     "beleg": "Q2 S. 3–4, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "400249",
+     "farbe": "023",
+     "beleg": "Q2 S. 3–4, A"
+    },
+    {
+     "system": "Shop-Preis netto (EUR, 06.10.2026)",
+     "nummer": "",
+     "preis_netto_eur": 189,
+     "beleg": "Q6/Q7, C",
+     "farbe": "alle"
+    }
+   ],
+   "farben": [
+    "020",
+    "023"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Fachboden verzinkt",
+     "anzahl": 1,
+     "beleg": "Q2 S. 3–4, A"
+    }
+   ],
+   "varianten": {
+    "front": [
+     "offen (ohne Türen)"
+    ]
+   },
+   "hinweise": [
+    "Im Katalog als Aufsatz auf Flügeltürschrank H1225 abgebildet (Q2). Live-Seed nennt für Lichtgrau 402581/402851/402891 (C) – siehe konflikte."
+   ]
+  },
+  {
+   "id": "ms-buero-aufsatzregal-t400-h800-b1200",
+   "name": "MS Büro-Aufsatzregal 1200 x 400 x 800",
+   "typ": "Aufsatzregal",
+   "bereich": "buero",
+   "masse_mm": {
+    "b": 1200,
+    "t": 400,
+    "h": 800
+   },
+   "beleg_masse": "Q2 S. 3–4, A (Außenmaße laut Typenbezeichnung)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "843253001",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q2 S. 3–4, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "202363",
+     "farbe": "020",
+     "beleg": "Q2 S. 3–4, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "400259",
+     "farbe": "023",
+     "beleg": "Q2 S. 3–4, A"
+    },
+    {
+     "system": "Shop-Preis netto (EUR, 06.10.2026)",
+     "nummer": "",
+     "preis_netto_eur": 199,
+     "beleg": "Q6/Q7, C",
+     "farbe": "alle"
+    }
+   ],
+   "farben": [
+    "020",
+    "023"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Fachboden verzinkt",
+     "anzahl": 1,
+     "beleg": "Q2 S. 3–4, A"
+    }
+   ],
+   "varianten": {
+    "front": [
+     "offen (ohne Türen)"
+    ]
+   },
+   "hinweise": [
+    "Im Katalog als Aufsatz auf Flügeltürschrank H1225 abgebildet (Q2). Live-Seed nennt für Lichtgrau 402581/402851/402891 (C) – siehe konflikte."
+   ]
+  },
+  {
+   "id": "ms-buero-tuer-innen-t400-h1225-b800",
+   "name": "MS Büroschrank Türen innenliegend 800 x 400 x 1225",
+   "typ": "Büroschrank (Türen innenliegend)",
+   "bereich": "buero",
+   "masse_mm": {
+    "b": 800,
+    "t": 400,
+    "h": 1225
+   },
+   "beleg_masse": "Q2 S. 5–9, A (Außenmaße laut Typenbezeichnung)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "843121001",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q2 S. 5–9, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "194024",
+     "farbe": "020",
+     "beleg": "Q2 S. 5–9, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "194025",
+     "farbe": "023",
+     "beleg": "Q2 S. 5–9, A"
+    },
+    {
+     "system": "Shop-Preis netto (EUR, 06.10.2026)",
+     "nummer": "",
+     "preis_netto_eur": 259,
+     "beleg": "Q6/Q7, C",
+     "farbe": "alle"
+    }
+   ],
+   "farben": [
+    "020",
+    "023"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Fachboden verzinkt",
+     "anzahl": 2,
+     "beleg": "Q2 S. 5–9, A",
+     "last_kg": 50
+    }
+   ],
+   "varianten": {
+    "front": [
+     "Flügeltüren Vollblech, innenliegend"
+    ],
+    "schloss": [
+     "Drehmuschelschloss mit Zylinder (Serie, 2 Schlüssel)",
+     "QLEO.Code (Option)",
+     "QLEO.RFID (Option)"
+    ]
+   },
+   "hinweise": [
+    "Griff/Schloss: Drehmuschel mit Zylinder laut Q7 (C)."
+   ]
+  },
+  {
+   "id": "ms-buero-tuer-innen-t400-h1225-b950",
+   "name": "MS Büroschrank Türen innenliegend 950 x 400 x 1225",
+   "typ": "Büroschrank (Türen innenliegend)",
+   "bereich": "buero",
+   "masse_mm": {
+    "b": 950,
+    "t": 400,
+    "h": 1225
+   },
+   "beleg_masse": "Q2 S. 5–9, A (Außenmaße laut Typenbezeichnung)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "843122001",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q2 S. 5–9, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "194026",
+     "farbe": "020",
+     "beleg": "Q2 S. 5–9, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "194027",
+     "farbe": "023",
+     "beleg": "Q2 S. 5–9, A"
+    },
+    {
+     "system": "Shop-Preis netto (EUR, 06.10.2026)",
+     "nummer": "",
+     "preis_netto_eur": 279,
+     "beleg": "Q6/Q7, C",
+     "farbe": "alle"
+    }
+   ],
+   "farben": [
+    "020",
+    "023"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Fachboden verzinkt",
+     "anzahl": 2,
+     "beleg": "Q2 S. 5–9, A",
+     "last_kg": 50
+    }
+   ],
+   "varianten": {
+    "front": [
+     "Flügeltüren Vollblech, innenliegend"
+    ],
+    "schloss": [
+     "Drehmuschelschloss mit Zylinder (Serie, 2 Schlüssel)",
+     "QLEO.Code (Option)",
+     "QLEO.RFID (Option)"
+    ]
+   },
+   "hinweise": [
+    "Griff/Schloss: Drehmuschel mit Zylinder laut Q7 (C)."
+   ]
+  },
+  {
+   "id": "ms-buero-tuer-innen-t400-h1225-b1200",
+   "name": "MS Büroschrank Türen innenliegend 1200 x 400 x 1225",
+   "typ": "Büroschrank (Türen innenliegend)",
+   "bereich": "buero",
+   "masse_mm": {
+    "b": 1200,
+    "t": 400,
+    "h": 1225
+   },
+   "beleg_masse": "Q2 S. 5–9, A (Außenmaße laut Typenbezeichnung)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "843123001",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q2 S. 5–9, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "194028",
+     "farbe": "020",
+     "beleg": "Q2 S. 5–9, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "194029",
+     "farbe": "023",
+     "beleg": "Q2 S. 5–9, A"
+    },
+    {
+     "system": "Shop-Preis netto (EUR, 06.10.2026)",
+     "nummer": "",
+     "preis_netto_eur": 319,
+     "beleg": "Q6/Q7, C",
+     "farbe": "alle"
+    }
+   ],
+   "farben": [
+    "020",
+    "023"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Fachboden verzinkt",
+     "anzahl": 2,
+     "beleg": "Q2 S. 5–9, A",
+     "last_kg": 50
+    }
+   ],
+   "varianten": {
+    "front": [
+     "Flügeltüren Vollblech, innenliegend"
+    ],
+    "schloss": [
+     "Drehmuschelschloss mit Zylinder (Serie, 2 Schlüssel)",
+     "QLEO.Code (Option)",
+     "QLEO.RFID (Option)"
+    ]
+   },
+   "hinweise": [
+    "Griff/Schloss: Drehmuschel mit Zylinder laut Q7 (C)."
+   ]
+  },
+  {
+   "id": "ms-buero-tuer-innen-t400-h1585-b800",
+   "name": "MS Büroschrank Türen innenliegend 800 x 400 x 1585",
+   "typ": "Büroschrank (Türen innenliegend)",
+   "bereich": "buero",
+   "masse_mm": {
+    "b": 800,
+    "t": 400,
+    "h": 1585
+   },
+   "beleg_masse": "Q2 S. 5–9, A (Außenmaße laut Typenbezeichnung)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "843141001",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q2 S. 5–9, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "193993",
+     "farbe": "020",
+     "beleg": "Q2 S. 5–9, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "193994",
+     "farbe": "023",
+     "beleg": "Q2 S. 5–9, A"
+    }
+   ],
+   "farben": [
+    "020",
+    "023"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Fachboden verzinkt",
+     "anzahl": 3,
+     "beleg": "Q2 S. 5–9, A",
+     "last_kg": 50
+    }
+   ],
+   "varianten": {
+    "front": [
+     "Flügeltüren Vollblech, innenliegend"
+    ],
+    "schloss": [
+     "Drehmuschelschloss mit Zylinder (Serie, 2 Schlüssel)",
+     "QLEO.Code (Option)",
+     "QLEO.RFID (Option)"
+    ]
+   },
+   "hinweise": [
+    "Griff/Schloss: Drehmuschel mit Zylinder laut Q7 (C)."
+   ]
+  },
+  {
+   "id": "ms-buero-tuer-innen-t400-h1585-b950",
+   "name": "MS Büroschrank Türen innenliegend 950 x 400 x 1585",
+   "typ": "Büroschrank (Türen innenliegend)",
+   "bereich": "buero",
+   "masse_mm": {
+    "b": 950,
+    "t": 400,
+    "h": 1585
+   },
+   "beleg_masse": "Q2 S. 5–9, A (Außenmaße laut Typenbezeichnung)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "843142001",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q2 S. 5–9, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "193995",
+     "farbe": "020",
+     "beleg": "Q2 S. 5–9, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "193996",
+     "farbe": "023",
+     "beleg": "Q2 S. 5–9, A"
+    }
+   ],
+   "farben": [
+    "020",
+    "023"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Fachboden verzinkt",
+     "anzahl": 3,
+     "beleg": "Q2 S. 5–9, A",
+     "last_kg": 50
+    }
+   ],
+   "varianten": {
+    "front": [
+     "Flügeltüren Vollblech, innenliegend"
+    ],
+    "schloss": [
+     "Drehmuschelschloss mit Zylinder (Serie, 2 Schlüssel)",
+     "QLEO.Code (Option)",
+     "QLEO.RFID (Option)"
+    ]
+   },
+   "hinweise": [
+    "Griff/Schloss: Drehmuschel mit Zylinder laut Q7 (C)."
+   ]
+  },
+  {
+   "id": "ms-buero-tuer-innen-t400-h1585-b1200",
+   "name": "MS Büroschrank Türen innenliegend 1200 x 400 x 1585",
+   "typ": "Büroschrank (Türen innenliegend)",
+   "bereich": "buero",
+   "masse_mm": {
+    "b": 1200,
+    "t": 400,
+    "h": 1585
+   },
+   "beleg_masse": "Q2 S. 5–9, A (Außenmaße laut Typenbezeichnung)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "843143001",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q2 S. 5–9, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "193997",
+     "farbe": "020",
+     "beleg": "Q2 S. 5–9, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "193998",
+     "farbe": "023",
+     "beleg": "Q2 S. 5–9, A"
+    }
+   ],
+   "farben": [
+    "020",
+    "023"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Fachboden verzinkt",
+     "anzahl": 3,
+     "beleg": "Q2 S. 5–9, A",
+     "last_kg": 50
+    }
+   ],
+   "varianten": {
+    "front": [
+     "Flügeltüren Vollblech, innenliegend"
+    ],
+    "schloss": [
+     "Drehmuschelschloss mit Zylinder (Serie, 2 Schlüssel)",
+     "QLEO.Code (Option)",
+     "QLEO.RFID (Option)"
+    ]
+   },
+   "hinweise": [
+    "Griff/Schloss: Drehmuschel mit Zylinder laut Q7 (C)."
+   ]
+  },
+  {
+   "id": "ms-buero-tuer-innen-t400-h1935-b800",
+   "name": "MS Büroschrank Türen innenliegend 800 x 400 x 1935",
+   "typ": "Büroschrank (Türen innenliegend)",
+   "bereich": "buero",
+   "masse_mm": {
+    "b": 800,
+    "t": 400,
+    "h": 1935
+   },
+   "beleg_masse": "Q2 S. 5–9, A (Außenmaße laut Typenbezeichnung)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "843131001",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q2 S. 5–9, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "194030",
+     "farbe": "020",
+     "beleg": "Q2 S. 5–9, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "194031",
+     "farbe": "023",
+     "beleg": "Q2 S. 5–9, A"
+    },
+    {
+     "system": "Shop-Preis netto (EUR, 06.10.2026)",
+     "nummer": "",
+     "preis_netto_eur": 309,
+     "beleg": "Q6/Q7, C",
+     "farbe": "alle"
+    }
+   ],
+   "farben": [
+    "020",
+    "023"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Fachboden verzinkt",
+     "anzahl": 4,
+     "beleg": "Q2 S. 5–9, A",
+     "last_kg": 50
+    }
+   ],
+   "varianten": {
+    "front": [
+     "Flügeltüren Vollblech, innenliegend"
+    ],
+    "schloss": [
+     "Drehmuschelschloss mit Zylinder (Serie, 2 Schlüssel)",
+     "QLEO.Code (Option)",
+     "QLEO.RFID (Option)"
+    ]
+   },
+   "hinweise": [
+    "Griff/Schloss: Drehmuschel mit Zylinder laut Q7 (C)."
+   ]
+  },
+  {
+   "id": "ms-buero-tuer-innen-t400-h1935-b950",
+   "name": "MS Büroschrank Türen innenliegend 950 x 400 x 1935",
+   "typ": "Büroschrank (Türen innenliegend)",
+   "bereich": "buero",
+   "masse_mm": {
+    "b": 950,
+    "t": 400,
+    "h": 1935
+   },
+   "beleg_masse": "Q2 S. 5–9, A (Außenmaße laut Typenbezeichnung)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "843132001",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q2 S. 5–9, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "194032",
+     "farbe": "020",
+     "beleg": "Q2 S. 5–9, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "194033",
+     "farbe": "023",
+     "beleg": "Q2 S. 5–9, A"
+    }
+   ],
+   "farben": [
+    "020",
+    "023"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Fachboden verzinkt",
+     "anzahl": 4,
+     "beleg": "Q2 S. 5–9, A",
+     "last_kg": 50
+    }
+   ],
+   "varianten": {
+    "front": [
+     "Flügeltüren Vollblech, innenliegend"
+    ],
+    "schloss": [
+     "Drehmuschelschloss mit Zylinder (Serie, 2 Schlüssel)",
+     "QLEO.Code (Option)",
+     "QLEO.RFID (Option)"
+    ]
+   },
+   "hinweise": [
+    "Griff/Schloss: Drehmuschel mit Zylinder laut Q7 (C)."
+   ]
+  },
+  {
+   "id": "ms-buero-tuer-innen-t400-h1935-b1200",
+   "name": "MS Büroschrank Türen innenliegend 1200 x 400 x 1935",
+   "typ": "Büroschrank (Türen innenliegend)",
+   "bereich": "buero",
+   "masse_mm": {
+    "b": 1200,
+    "t": 400,
+    "h": 1935
+   },
+   "beleg_masse": "Q2 S. 5–9, A (Außenmaße laut Typenbezeichnung)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "843133001",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q2 S. 5–9, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "194034",
+     "farbe": "020",
+     "beleg": "Q2 S. 5–9, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "194035",
+     "farbe": "023",
+     "beleg": "Q2 S. 5–9, A"
+    }
+   ],
+   "farben": [
+    "020",
+    "023"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Fachboden verzinkt",
+     "anzahl": 4,
+     "beleg": "Q2 S. 5–9, A",
+     "last_kg": 50
+    }
+   ],
+   "varianten": {
+    "front": [
+     "Flügeltüren Vollblech, innenliegend"
+    ],
+    "schloss": [
+     "Drehmuschelschloss mit Zylinder (Serie, 2 Schlüssel)",
+     "QLEO.Code (Option)",
+     "QLEO.RFID (Option)"
+    ]
+   },
+   "hinweise": [
+    "Griff/Schloss: Drehmuschel mit Zylinder laut Q7 (C)."
+   ]
+  },
+  {
+   "id": "ms-buero-aufsatzschrank-t400-h800-b800",
+   "name": "MS Büro-Aufsatzschrank Türen einliegend 800 x 400 x 800",
+   "typ": "Aufsatzschrank",
+   "bereich": "buero",
+   "masse_mm": {
+    "b": 800,
+    "t": 400,
+    "h": 800
+   },
+   "beleg_masse": "Q2 S. 5–9, A (Außenmaße laut Typenbezeichnung)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "843151001",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q2 S. 5–9, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "193987",
+     "farbe": "020",
+     "beleg": "Q2 S. 5–9, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "193988",
+     "farbe": "023",
+     "beleg": "Q2 S. 5–9, A"
+    }
+   ],
+   "farben": [
+    "020",
+    "023"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Fachboden verzinkt",
+     "anzahl": 1,
+     "beleg": "Q2 S. 5–9, A"
+    }
+   ],
+   "varianten": {
+    "front": [
+     "Flügeltüren Vollblech, einliegend"
+    ],
+    "schloss": [
+     "Drehmuschelschloss mit Zylinder (Serie, 2 Schlüssel)",
+     "QLEO.Code (Option)",
+     "QLEO.RFID (Option)"
+    ]
+   },
+   "hinweise": []
+  },
+  {
+   "id": "ms-buero-aufsatzschrank-t400-h800-b950",
+   "name": "MS Büro-Aufsatzschrank Türen einliegend 950 x 400 x 800",
+   "typ": "Aufsatzschrank",
+   "bereich": "buero",
+   "masse_mm": {
+    "b": 950,
+    "t": 400,
+    "h": 800
+   },
+   "beleg_masse": "Q2 S. 5–9, A (Außenmaße laut Typenbezeichnung)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "8431520010 (10-stellig abgelesen)",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q2 S. 5–9, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "193989",
+     "farbe": "020",
+     "beleg": "Q2 S. 5–9, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "193990",
+     "farbe": "023",
+     "beleg": "Q2 S. 5–9, A"
+    }
+   ],
+   "farben": [
+    "020",
+    "023"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Fachboden verzinkt",
+     "anzahl": 1,
+     "beleg": "Q2 S. 5–9, A"
+    }
+   ],
+   "varianten": {
+    "front": [
+     "Flügeltüren Vollblech, einliegend"
+    ],
+    "schloss": [
+     "Drehmuschelschloss mit Zylinder (Serie, 2 Schlüssel)",
+     "QLEO.Code (Option)",
+     "QLEO.RFID (Option)"
+    ]
+   },
+   "hinweise": [
+    "SAS-Nummer mit 10 Stellen abgelesen, erwartet 9 (843152001, C)."
+   ]
+  },
+  {
+   "id": "ms-buero-aufsatzschrank-t400-h800-b1200",
+   "name": "MS Büro-Aufsatzschrank Türen einliegend 1200 x 400 x 800",
+   "typ": "Aufsatzschrank",
+   "bereich": "buero",
+   "masse_mm": {
+    "b": 1200,
+    "t": 400,
+    "h": 800
+   },
+   "beleg_masse": "Q2 S. 5–9, A (Außenmaße laut Typenbezeichnung)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "843153001",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q2 S. 5–9, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "193991",
+     "farbe": "020",
+     "beleg": "Q2 S. 5–9, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "193992",
+     "farbe": "023",
+     "beleg": "Q2 S. 5–9, A"
+    }
+   ],
+   "farben": [
+    "020",
+    "023"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Fachboden verzinkt",
+     "anzahl": 1,
+     "beleg": "Q2 S. 5–9, A"
+    }
+   ],
+   "varianten": {
+    "front": [
+     "Flügeltüren Vollblech, einliegend"
+    ],
+    "schloss": [
+     "Drehmuschelschloss mit Zylinder (Serie, 2 Schlüssel)",
+     "QLEO.Code (Option)",
+     "QLEO.RFID (Option)"
+    ]
+   },
+   "hinweise": []
+  },
+  {
+   "id": "ms-buero-tuer-auf-t400-h1225-b800",
+   "name": "MS Büroschrank Türen aufliegend 800 x 400 x 1225",
+   "typ": "Büroschrank (Türen aufliegend)",
+   "bereich": "buero",
+   "masse_mm": {
+    "b": 800,
+    "t": 400,
+    "h": 1225
+   },
+   "beleg_masse": "Q2 S. 5–9, A (Außenmaße laut Typenbezeichnung)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "843121000",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q2 S. 5–9, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "40248",
+     "farbe": "+Shop-Farbziffer",
+     "beleg": "Q2 S. 5–9, A"
+    }
+   ],
+   "farben": [
+    "020",
+    "023"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Fachboden verzinkt",
+     "anzahl": 2,
+     "beleg": "Q2 S. 5–9, A"
+    }
+   ],
+   "varianten": {
+    "front": [
+     "Flügeltüren Vollblech, aufliegend, Bügelgriffe, Sockelblende"
+    ],
+    "schloss": [
+     "Zylinderschloss (Bauart offen)"
+    ],
+    "griff": [
+     "Bügelgriffe (Q2, A)"
+    ]
+   },
+   "hinweise": [
+    "Keine H1585 in der Ablesung. Shop H1225 5-stellig (+Farbziffer), H1935 6-stellig mit Endziffer 1 (= Lichtgrau, C)."
+   ]
+  },
+  {
+   "id": "ms-buero-tuer-auf-t400-h1225-b950",
+   "name": "MS Büroschrank Türen aufliegend 950 x 400 x 1225",
+   "typ": "Büroschrank (Türen aufliegend)",
+   "bereich": "buero",
+   "masse_mm": {
+    "b": 950,
+    "t": 400,
+    "h": 1225
+   },
+   "beleg_masse": "Q2 S. 5–9, A (Außenmaße laut Typenbezeichnung)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "843122000",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q2 S. 5–9, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "40249",
+     "farbe": "+Shop-Farbziffer",
+     "beleg": "Q2 S. 5–9, A"
+    }
+   ],
+   "farben": [
+    "020",
+    "023"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Fachboden verzinkt",
+     "anzahl": 2,
+     "beleg": "Q2 S. 5–9, A"
+    }
+   ],
+   "varianten": {
+    "front": [
+     "Flügeltüren Vollblech, aufliegend, Bügelgriffe, Sockelblende"
+    ],
+    "schloss": [
+     "Zylinderschloss (Bauart offen)"
+    ],
+    "griff": [
+     "Bügelgriffe (Q2, A)"
+    ]
+   },
+   "hinweise": [
+    "Keine H1585 in der Ablesung. Shop H1225 5-stellig (+Farbziffer), H1935 6-stellig mit Endziffer 1 (= Lichtgrau, C)."
+   ]
+  },
+  {
+   "id": "ms-buero-tuer-auf-t400-h1225-b1200",
+   "name": "MS Büroschrank Türen aufliegend 1200 x 400 x 1225",
+   "typ": "Büroschrank (Türen aufliegend)",
+   "bereich": "buero",
+   "masse_mm": {
+    "b": 1200,
+    "t": 400,
+    "h": 1225
+   },
+   "beleg_masse": "Q2 S. 5–9, A (Außenmaße laut Typenbezeichnung)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "843123000",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q2 S. 5–9, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "40250",
+     "farbe": "+Shop-Farbziffer",
+     "beleg": "Q2 S. 5–9, A"
+    }
+   ],
+   "farben": [
+    "020",
+    "023"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Fachboden verzinkt",
+     "anzahl": 2,
+     "beleg": "Q2 S. 5–9, A"
+    }
+   ],
+   "varianten": {
+    "front": [
+     "Flügeltüren Vollblech, aufliegend, Bügelgriffe, Sockelblende"
+    ],
+    "schloss": [
+     "Zylinderschloss (Bauart offen)"
+    ],
+    "griff": [
+     "Bügelgriffe (Q2, A)"
+    ]
+   },
+   "hinweise": [
+    "Keine H1585 in der Ablesung. Shop H1225 5-stellig (+Farbziffer), H1935 6-stellig mit Endziffer 1 (= Lichtgrau, C)."
+   ]
+  },
+  {
+   "id": "ms-buero-tuer-auf-t400-h1935-b800",
+   "name": "MS Büroschrank Türen aufliegend 800 x 400 x 1935",
+   "typ": "Büroschrank (Türen aufliegend)",
+   "bereich": "buero",
+   "masse_mm": {
+    "b": 800,
+    "t": 400,
+    "h": 1935
+   },
+   "beleg_masse": "Q2 S. 5–9, A (Außenmaße laut Typenbezeichnung)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "843131000",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q2 S. 5–9, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "402511",
+     "farbe": "020",
+     "beleg": "Q2 S. 5–9, A"
+    }
+   ],
+   "farben": [
+    "020",
+    "023"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Fachboden verzinkt",
+     "anzahl": 4,
+     "beleg": "Q2 S. 5–9, A"
+    }
+   ],
+   "varianten": {
+    "front": [
+     "Flügeltüren Vollblech, aufliegend, Bügelgriffe, Sockelblende"
+    ],
+    "schloss": [
+     "Zylinderschloss (Bauart offen)"
+    ],
+    "griff": [
+     "Bügelgriffe (Q2, A)"
+    ]
+   },
+   "hinweise": [
+    "Keine H1585 in der Ablesung. Shop H1225 5-stellig (+Farbziffer), H1935 6-stellig mit Endziffer 1 (= Lichtgrau, C)."
+   ]
+  },
+  {
+   "id": "ms-buero-tuer-auf-t400-h1935-b950",
+   "name": "MS Büroschrank Türen aufliegend 950 x 400 x 1935",
+   "typ": "Büroschrank (Türen aufliegend)",
+   "bereich": "buero",
+   "masse_mm": {
+    "b": 950,
+    "t": 400,
+    "h": 1935
+   },
+   "beleg_masse": "Q2 S. 5–9, A (Außenmaße laut Typenbezeichnung)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "843132000",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q2 S. 5–9, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "402521",
+     "farbe": "020",
+     "beleg": "Q2 S. 5–9, A"
+    }
+   ],
+   "farben": [
+    "020",
+    "023"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Fachboden verzinkt",
+     "anzahl": 4,
+     "beleg": "Q2 S. 5–9, A"
+    }
+   ],
+   "varianten": {
+    "front": [
+     "Flügeltüren Vollblech, aufliegend, Bügelgriffe, Sockelblende"
+    ],
+    "schloss": [
+     "Zylinderschloss (Bauart offen)"
+    ],
+    "griff": [
+     "Bügelgriffe (Q2, A)"
+    ]
+   },
+   "hinweise": [
+    "Keine H1585 in der Ablesung. Shop H1225 5-stellig (+Farbziffer), H1935 6-stellig mit Endziffer 1 (= Lichtgrau, C)."
+   ]
+  },
+  {
+   "id": "ms-buero-tuer-auf-t400-h1935-b1200",
+   "name": "MS Büroschrank Türen aufliegend 1200 x 400 x 1935",
+   "typ": "Büroschrank (Türen aufliegend)",
+   "bereich": "buero",
+   "masse_mm": {
+    "b": 1200,
+    "t": 400,
+    "h": 1935
+   },
+   "beleg_masse": "Q2 S. 5–9, A (Außenmaße laut Typenbezeichnung)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "843133000",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q2 S. 5–9, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "402531",
+     "farbe": "020",
+     "beleg": "Q2 S. 5–9, A"
+    }
+   ],
+   "farben": [
+    "020",
+    "023"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Fachboden verzinkt",
+     "anzahl": 4,
+     "beleg": "Q2 S. 5–9, A"
+    }
+   ],
+   "varianten": {
+    "front": [
+     "Flügeltüren Vollblech, aufliegend, Bügelgriffe, Sockelblende"
+    ],
+    "schloss": [
+     "Zylinderschloss (Bauart offen)"
+    ],
+    "griff": [
+     "Bügelgriffe (Q2, A)"
+    ]
+   },
+   "hinweise": [
+    "Keine H1585 in der Ablesung. Shop H1225 5-stellig (+Farbziffer), H1935 6-stellig mit Endziffer 1 (= Lichtgrau, C)."
+   ]
+  },
+  {
+   "id": "ms-buero-schiebetuer-t400-h1225-b1200",
+   "name": "MS Schiebetürenschrank 1200 x 400 x 1225",
+   "typ": "Schiebetürenschrank",
+   "bereich": "buero",
+   "masse_mm": {
+    "b": 1200,
+    "t": 400,
+    "h": 1225
+   },
+   "beleg_masse": "Q2 S. 10–11, A (B/H); Tiefe 400 nur aus Q7 (C)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "842423001",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q2 S. 10–11, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "194048",
+     "farbe": "020",
+     "beleg": "Q2 S. 10–11, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "194049",
+     "farbe": "023",
+     "beleg": "Q2 S. 10–11, A"
+    },
+    {
+     "system": "Shop-Preis netto (EUR, 06.10.2026)",
+     "nummer": "",
+     "preis_netto_eur": 629,
+     "beleg": "Q6/Q7, C",
+     "farbe": "alle"
+    }
+   ],
+   "farben": [
+    "020",
+    "023"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Fachboden verzinkt",
+     "anzahl": 2,
+     "beleg": "Q2 S. 10–11, A"
+    }
+   ],
+   "varianten": {
+    "front": [
+     "Schiebetüren"
+    ]
+   },
+   "hinweise": [
+    "SAS 842423001 laut Ablesung identisch mit Rollladenschrank H1225 – siehe konflikte. Schiebetür-Mechanik unbelegt (offen)."
+   ]
+  },
+  {
+   "id": "ms-buero-schiebetuer-t400-h1585-b1200",
+   "name": "MS Schiebetürenschrank 1200 x 400 x 1585",
+   "typ": "Schiebetürenschrank",
+   "bereich": "buero",
+   "masse_mm": {
+    "b": 1200,
+    "t": 400,
+    "h": 1585
+   },
+   "beleg_masse": "Q2 S. 10–11, A (Höhe 1585 laut Ablesung); Live-Seed führt 194050/194051 unter H1935 (C) – siehe konflikte",
+   "artikel": [
+    {
+     "system": "Shop",
+     "nummer": "194050",
+     "farbe": "020",
+     "beleg": "Q2 S. 10–11, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "194051",
+     "farbe": "023",
+     "beleg": "Q2 S. 10–11, A"
+    }
+   ],
+   "farben": [
+    "020",
+    "023"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Fachboden verzinkt",
+     "anzahl": 4,
+     "beleg": "Q2 S. 10–11, A"
+    }
+   ],
+   "varianten": {
+    "front": [
+     "Schiebetüren"
+    ]
+   },
+   "hinweise": [
+    "4 Fachböden bei H1585 laut Ablesung (Regal/Flügeltür H1585: 3) – prüfen.",
+    "Keine SAS-Nummer abgelesen."
+   ]
+  },
+  {
+   "id": "ms-buero-rollladen-t400-h1225-b1200",
+   "name": "MS Rollladenschrank 1200 x 400 x 1225",
+   "typ": "Rollladenschrank",
+   "bereich": "buero",
+   "masse_mm": {
+    "b": 1200,
+    "t": 400,
+    "h": 1225
+   },
+   "beleg_masse": "Q2, A (B/H); Tiefe 400 nur aus Q7 (C)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "842423001",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q2 S. 10–11, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "194054",
+     "farbe": "020",
+     "beleg": "Q2 S. 10–11, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "194055",
+     "farbe": "023",
+     "beleg": "Q2 S. 10–11, A"
+    },
+    {
+     "system": "Shop-Preis netto (EUR, 06.10.2026)",
+     "nummer": "",
+     "preis_netto_eur": 629,
+     "beleg": "Q6/Q7, C",
+     "farbe": "alle"
+    }
+   ],
+   "farben": [
+    "020",
+    "023"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Fachboden verzinkt",
+     "anzahl": 2,
+     "beleg": "Q2 S. 10–11, A"
+    }
+   ],
+   "varianten": {
+    "front": [
+     "Rollladen (Live-Seed: Querrollladen, C)"
+    ]
+   },
+   "hinweise": [
+    "Fachboden 'lackiert' laut Ablesung ('2 FB lack.')."
+   ]
+  },
+  {
+   "id": "ms-buero-rollladen-t400-h1585-b1200",
+   "name": "MS Rollladenschrank 1200 x 400 x 1585",
+   "typ": "Rollladenschrank",
+   "bereich": "buero",
+   "masse_mm": {
+    "b": 1200,
+    "t": 400,
+    "h": 1585
+   },
+   "beleg_masse": "Q2, A (Höhe 1585 laut Ablesung); Live-Seed führt sie unter H1935 (C) – siehe konflikte",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "842433001",
+     "farbe": "+Farbschlüssel (3 Ziffern)",
+     "beleg": "Q2 S. 10–11, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "194056",
+     "farbe": "020",
+     "beleg": "Q2 S. 10–11, A"
+    },
+    {
+     "system": "Shop",
+     "nummer": "194057",
+     "farbe": "023",
+     "beleg": "Q2 S. 10–11, A"
+    }
+   ],
+   "farben": [
+    "020",
+    "023"
+   ],
+   "ausstattung": [
+    {
+     "teil": "Fachboden verzinkt",
+     "anzahl": 4,
+     "beleg": "Q2 S. 10–11, A"
+    }
+   ],
+   "varianten": {
+    "front": [
+     "Rollladen (Live-Seed: Querrollladen, C)"
+    ]
+   },
+   "hinweise": []
+  }
+ ],
+ "zubehoer": [
+  {
+   "id": "ms-fachboden-vz-t400-b800",
+   "name": "Zusatz-Fachboden MS verzinkt 50 kg, B 800, T 400",
+   "artikel": [
+    {
+     "system": "Shop",
+     "nummer": "20439",
+     "farbe": "+Shop-Farbziffer bzw. eine Ausführung"
+    }
+   ],
+   "passt_zu": [
+    "ms-aktion-fluegeltuer-t400-h1935-b800",
+    "ms-regal-t400-h1215-b800",
+    "ms-regal-t400-h1585-b800",
+    "ms-regal-t400-h1935-b800",
+    "ms-aufsatzregal-t400-h800-b800",
+    "ms-fluegeltuer-t400-h1215-b800",
+    "ms-fluegeltuer-t400-h1585-b800",
+    "ms-fluegeltuer-t400-h1935-b800",
+    "ms-aufsatzschrank-t400-h800-b800"
+   ],
+   "masse_mm": {
+    "b_nenn": 800,
+    "t_nenn": 400
+   },
+   "beleg": "Q1 S. 18–19, A",
+   "last_kg": 50,
+   "oberflaeche": "verzinkt",
+   "hinweis": "Tatsächliche Fachbodenmaße (Breite/Tiefe/Kantung) offen; Nennmaße = Schrankmaße."
+  },
+  {
+   "id": "ms-fachboden-vz-t400-b950",
+   "name": "Zusatz-Fachboden MS verzinkt 50 kg, B 950, T 400",
+   "artikel": [
+    {
+     "system": "Shop",
+     "nummer": "22618",
+     "farbe": "+Shop-Farbziffer bzw. eine Ausführung"
+    }
+   ],
+   "passt_zu": [
+    "ms-aktion-fluegeltuer-t400-h1935-b950",
+    "ms-regal-t400-h1215-b950",
+    "ms-regal-t400-h1585-b950",
+    "ms-regal-t400-h1935-b950",
+    "ms-aufsatzregal-t400-h800-b950",
+    "ms-fluegeltuer-t400-h1215-b950",
+    "ms-fluegeltuer-t400-h1585-b950",
+    "ms-fluegeltuer-t400-h1935-b950",
+    "ms-aufsatzschrank-t400-h800-b950",
+    "ms-lagerschrank-t400-h1935-b950"
+   ],
+   "masse_mm": {
+    "b_nenn": 950,
+    "t_nenn": 400
+   },
+   "beleg": "Q1 S. 18–19, A",
+   "last_kg": 50,
+   "oberflaeche": "verzinkt",
+   "hinweis": "Tatsächliche Fachbodenmaße (Breite/Tiefe/Kantung) offen; Nennmaße = Schrankmaße."
+  },
+  {
+   "id": "ms-fachboden-vz-t400-b1200",
+   "name": "Zusatz-Fachboden MS verzinkt 50 kg, B 1200, T 400",
+   "artikel": [
+    {
+     "system": "Shop",
+     "nummer": "20491",
+     "farbe": "+Shop-Farbziffer bzw. eine Ausführung"
+    }
+   ],
+   "passt_zu": [
+    "ms-regal-t400-h1215-b1200",
+    "ms-regal-t400-h1585-b1200",
+    "ms-regal-t400-h1935-b1200",
+    "ms-aufsatzregal-t400-h800-b1200",
+    "ms-fluegeltuer-t400-h1215-b1200",
+    "ms-fluegeltuer-t400-h1585-b1200",
+    "ms-fluegeltuer-t400-h1935-b1200",
+    "ms-aufsatzschrank-t400-h800-b1200"
+   ],
+   "masse_mm": {
+    "b_nenn": 1200,
+    "t_nenn": 400
+   },
+   "beleg": "Q1 S. 18–19, A",
+   "last_kg": 50,
+   "oberflaeche": "verzinkt",
+   "hinweis": "Tatsächliche Fachbodenmaße (Breite/Tiefe/Kantung) offen; Nennmaße = Schrankmaße."
+  },
+  {
+   "id": "ms-fachboden-vz-t500-b950",
+   "name": "Zusatz-Fachboden MS verzinkt 50 kg, B 950, T 500",
+   "artikel": [
+    {
+     "system": "Shop",
+     "nummer": "22619",
+     "farbe": "+Shop-Farbziffer bzw. eine Ausführung"
+    }
+   ],
+   "passt_zu": [
+    "ms-grossraum-regal-t500-h1935-b950",
+    "ms-grossraum-t500-h1935-b950",
+    "ms-gefahrstoff-t30-t500-h1935-b950-2fb-1aw"
+   ],
+   "masse_mm": {
+    "b_nenn": 950,
+    "t_nenn": 500
+   },
+   "beleg": "Q1 S. 18–19, A",
+   "last_kg": 50,
+   "oberflaeche": "verzinkt",
+   "hinweis": "Tatsächliche Fachbodenmaße (Breite/Tiefe/Kantung) offen; Nennmaße = Schrankmaße."
+  },
+  {
+   "id": "ms-fachboden-vz-t500-b1200",
+   "name": "Zusatz-Fachboden MS verzinkt 50 kg, B 1200, T 500",
+   "artikel": [
+    {
+     "system": "Shop",
+     "nummer": "20492",
+     "farbe": "+Shop-Farbziffer bzw. eine Ausführung"
+    }
+   ],
+   "passt_zu": [
+    "ms-grossraum-regal-t500-h1935-b1200",
+    "ms-grossraum-t500-h1935-b1200",
+    "ms-gefahrstoff-msi-us-t500-h1585-b1200",
+    "ms-gefahrstoff-msi-us-t500-h1935-b1200"
+   ],
+   "masse_mm": {
+    "b_nenn": 1200,
+    "t_nenn": 500
+   },
+   "beleg": "Q1 S. 18–19, A",
+   "last_kg": 50,
+   "oberflaeche": "verzinkt",
+   "hinweis": "Tatsächliche Fachbodenmaße (Breite/Tiefe/Kantung) offen; Nennmaße = Schrankmaße."
+  },
+  {
+   "id": "ms-fachboden-vz-t600-b950",
+   "name": "Zusatz-Fachboden MS verzinkt 50 kg, B 950, T 600",
+   "artikel": [
+    {
+     "system": "Shop",
+     "nummer": "22565",
+     "farbe": "+Shop-Farbziffer bzw. eine Ausführung"
+    }
+   ],
+   "passt_zu": [
+    "ms-grossraum-regal-t600-h1935-b950",
+    "ms-grossraum-t600-h1935-b950"
+   ],
+   "masse_mm": {
+    "b_nenn": 950,
+    "t_nenn": 600
+   },
+   "beleg": "Q1 S. 18–19, A",
+   "last_kg": 50,
+   "oberflaeche": "verzinkt",
+   "hinweis": "Tatsächliche Fachbodenmaße (Breite/Tiefe/Kantung) offen; Nennmaße = Schrankmaße."
+  },
+  {
+   "id": "ms-fachboden-schwerlast-t500-b950",
+   "name": "Schwerlast-Fachboden MS 100 kg, B 950, T 500",
+   "artikel": [
+    {
+     "system": "Shop",
+     "nummer": "22566",
+     "farbe": "+Shop-Farbziffer bzw. eine Ausführung"
+    }
+   ],
+   "passt_zu": [
+    "ms-schwerlast-t500-h1935-b950"
+   ],
+   "masse_mm": {
+    "b_nenn": 950,
+    "t_nenn": 500
+   },
+   "beleg": "Q1 S. 18–19, A",
+   "last_kg": 100,
+   "hinweis": "Profilierte Ausführung nur laut Live-Seed (Q6, C)."
+  },
+  {
+   "id": "ms-fachboden-schwerlast-t500-b1200",
+   "name": "Schwerlast-Fachboden MS 100 kg, B 1200, T 500",
+   "artikel": [
+    {
+     "system": "Shop",
+     "nummer": "22568",
+     "farbe": "+Shop-Farbziffer bzw. eine Ausführung"
+    }
+   ],
+   "passt_zu": [
+    "ms-schwerlast-t500-h1935-b1200"
+   ],
+   "masse_mm": {
+    "b_nenn": 1200,
+    "t_nenn": 500
+   },
+   "beleg": "Q1 S. 18–19, A",
+   "last_kg": 100,
+   "hinweis": "Profilierte Ausführung nur laut Live-Seed (Q6, C)."
+  },
+  {
+   "id": "ms-fachboden-schwerlast-t600-b950",
+   "name": "Schwerlast-Fachboden MS 100 kg, B 950, T 600",
+   "artikel": [
+    {
+     "system": "Shop",
+     "nummer": "22567",
+     "farbe": "+Shop-Farbziffer bzw. eine Ausführung"
+    }
+   ],
+   "passt_zu": [
+    "ms-schwerlast-t600-h1935-b950"
+   ],
+   "masse_mm": {
+    "b_nenn": 950,
+    "t_nenn": 600
+   },
+   "beleg": "Q1 S. 18–19, A",
+   "last_kg": 100,
+   "hinweis": "Profilierte Ausführung nur laut Live-Seed (Q6, C)."
+  },
+  {
+   "id": "ms-auffangwanne-vz-b600",
+   "name": "Auffangwanne verzinkt, Traglast 50 kg, B 600",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "842800090000",
+     "farbe": "000 = verzinkt (vollständige Nummer)"
+    },
+    {
+     "system": "Shop",
+     "nummer": "132616",
+     "farbe": "+Shop-Farbziffer bzw. eine Ausführung"
+    }
+   ],
+   "passt_zu": [
+    "ms-gefahrstoff-msi-us-t500-h1585-b600",
+    "ms-gefahrstoff-msi-us-t500-h1935-b600",
+    "ms-umwelt-shop-t500-h1585-b600-3whg",
+    "ms-umwelt-shop-t500-h1935-b600-3plus1",
+    "ms-umwelt-shop-t500-h1935-b600-4std",
+    "ms-umwelt-shop-t500-h1935-b600-4whg"
+   ],
+   "masse_mm": {
+    "b_nenn": 600,
+    "t_nenn": 500
+   },
+   "beleg": "Q1 S. 17–19, A",
+   "last_kg": 50,
+   "oberflaeche": "verzinkt",
+   "hinweis": "Volumen der Zubehörwanne nicht abgelesen; Shop-Titel der Schränke (Q8, C): B600 11 l, B950 18 l, B1200 23 l (Standard), WHG 7/11/14 l."
+  },
+  {
+   "id": "ms-auffangwanne-vz-b950",
+   "name": "Auffangwanne verzinkt, Traglast 50 kg, B 950",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "842800091000",
+     "farbe": "000 = verzinkt (vollständige Nummer)"
+    },
+    {
+     "system": "Shop",
+     "nummer": "131318",
+     "farbe": "+Shop-Farbziffer bzw. eine Ausführung"
+    }
+   ],
+   "passt_zu": [
+    "ms-gefahrstoff-msi-us-t500-h1585-b950",
+    "ms-gefahrstoff-msi-us-t500-h1935-b950",
+    "ms-umwelt-blau-t500-h1585-b950",
+    "ms-umwelt-blau-t500-h1935-b950",
+    "ms-umwelt-gruen-t500-h1935-b950",
+    "ms-umwelt-gruen-whg-t500-h1935-b950",
+    "ms-gefahrstoff-t30-t500-h1935-b950-2fb-1aw",
+    "ms-gefahrstoff-t30-t500-h1935-b950-3aw",
+    "ms-t30-shop-t500-h1585-b950-t30-2w",
+    "ms-umwelt-shop-t500-h1585-b950-3whg",
+    "ms-umwelt-shop-t500-h1935-b950-3plus1",
+    "ms-umwelt-shop-t500-h1935-b950-4std",
+    "ms-umwelt-shop-t500-h1935-b950-4whg"
+   ],
+   "masse_mm": {
+    "b_nenn": 950,
+    "t_nenn": 500
+   },
+   "beleg": "Q1 S. 17–19, A",
+   "last_kg": 50,
+   "oberflaeche": "verzinkt",
+   "hinweis": "Volumen der Zubehörwanne nicht abgelesen; Shop-Titel der Schränke (Q8, C): B600 11 l, B950 18 l, B1200 23 l (Standard), WHG 7/11/14 l."
+  },
+  {
+   "id": "ms-auffangwanne-vz-b1200",
+   "name": "Auffangwanne verzinkt, Traglast 50 kg, B 1200",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "842800094000",
+     "farbe": "000 = verzinkt (vollständige Nummer)"
+    },
+    {
+     "system": "Shop",
+     "nummer": "132618",
+     "farbe": "+Shop-Farbziffer bzw. eine Ausführung"
+    }
+   ],
+   "passt_zu": [
+    "ms-gefahrstoff-msi-us-t500-h1585-b1200",
+    "ms-gefahrstoff-msi-us-t500-h1935-b1200",
+    "ms-umwelt-shop-t500-h1585-b1200-3whg",
+    "ms-umwelt-shop-t500-h1935-b1200-3plus1",
+    "ms-umwelt-shop-t500-h1935-b1200-4std",
+    "ms-umwelt-shop-t500-h1935-b1200-4whg"
+   ],
+   "masse_mm": {
+    "b_nenn": 1200,
+    "t_nenn": 500
+   },
+   "beleg": "Q1 S. 17–19, A",
+   "last_kg": 50,
+   "oberflaeche": "verzinkt",
+   "hinweis": "Volumen der Zubehörwanne nicht abgelesen; Shop-Titel der Schränke (Q8, C): B600 11 l, B950 18 l, B1200 23 l (Standard), WHG 7/11/14 l."
+  },
+  {
+   "id": "ms-entlueftungsaufsatz",
+   "name": "Entlüftungsaufsatz für Gefahrstoffschränke",
+   "artikel": [
+    {
+     "system": "Shop",
+     "nummer": "22093",
+     "farbe": "eine Ausführung"
+    }
+   ],
+   "passt_zu": [
+    "ms-gefahrstoff-msi-us-t500-h1585-b600",
+    "ms-gefahrstoff-msi-us-t500-h1585-b950",
+    "ms-gefahrstoff-msi-us-t500-h1585-b1200",
+    "ms-gefahrstoff-msi-us-t500-h1935-b600",
+    "ms-gefahrstoff-msi-us-t500-h1935-b950",
+    "ms-gefahrstoff-msi-us-t500-h1935-b1200",
+    "ms-umwelt-blau-t500-h1585-b950",
+    "ms-umwelt-blau-t500-h1935-b950",
+    "ms-umwelt-gruen-t500-h1935-b950",
+    "ms-umwelt-gruen-whg-t500-h1935-b950",
+    "ms-gefahrstoff-t30-t500-h1935-b950-2fb-1aw",
+    "ms-gefahrstoff-t30-t500-h1935-b950-3aw",
+    "ms-umwelt-shop-t500-h1585-b600-3whg",
+    "ms-umwelt-shop-t500-h1935-b600-3plus1",
+    "ms-umwelt-shop-t500-h1935-b600-4std",
+    "ms-umwelt-shop-t500-h1935-b600-4whg",
+    "ms-umwelt-shop-t500-h1585-b950-3whg",
+    "ms-umwelt-shop-t500-h1935-b950-3plus1",
+    "ms-umwelt-shop-t500-h1935-b950-4std",
+    "ms-umwelt-shop-t500-h1935-b950-4whg",
+    "ms-umwelt-shop-t500-h1585-b1200-3whg",
+    "ms-umwelt-shop-t500-h1935-b1200-3plus1",
+    "ms-umwelt-shop-t500-h1935-b1200-4std",
+    "ms-umwelt-shop-t500-h1935-b1200-4whg"
+   ],
+   "masse_mm": {},
+   "beleg": "Q1 S. 17–19, A",
+   "hinweis": "Form, Anschlussdurchmesser und Lage (Dach?) offen; Zuordnung 'passt_zu' nur nach Kapitelzugehörigkeit (C)."
+  },
+  {
+   "id": "ms-sichtlagerkaesten-set-12",
+   "name": "Ausstattung Lagerschrank mit 12 Sichtlagerkästen (Shop-Stücklistenartikel)",
+   "artikel": [
+    {
+     "system": "Shop",
+     "nummer": "44078",
+     "farbe": "eine Ausführung"
+    }
+   ],
+   "passt_zu": [
+    "ms-lagerschrank-t400-h1935-b950"
+   ],
+   "masse_mm": {},
+   "beleg": "Q1 S. 12, A",
+   "hinweis": "Kastengröße und -farbe offen; Kästen PP, stapelbar, mit Nuten für Zwischenwände (Q3 S. 5, A)."
+  },
+  {
+   "id": "ms-sichtlagerkaesten-set-20",
+   "name": "Ausstattung Lagerschrank mit 20 Sichtlagerkästen (Shop-Stücklistenartikel)",
+   "artikel": [
+    {
+     "system": "Shop",
+     "nummer": "44079",
+     "farbe": "eine Ausführung"
+    }
+   ],
+   "passt_zu": [
+    "ms-lagerschrank-t400-h1935-b950"
+   ],
+   "masse_mm": {},
+   "beleg": "Q1 S. 12, A",
+   "hinweis": "Kastengröße und -farbe offen; Kästen PP, stapelbar, mit Nuten für Zwischenwände (Q3 S. 5, A)."
+  },
+  {
+   "id": "ms-sichtlagerkaesten-set-24",
+   "name": "Ausstattung Lagerschrank mit 24 Sichtlagerkästen (Shop-Stücklistenartikel)",
+   "artikel": [
+    {
+     "system": "Shop",
+     "nummer": "44080",
+     "farbe": "eine Ausführung"
+    }
+   ],
+   "passt_zu": [
+    "ms-lagerschrank-t400-h1935-b950"
+   ],
+   "masse_mm": {},
+   "beleg": "Q1 S. 12, A",
+   "hinweis": "Kastengröße und -farbe offen; Kästen PP, stapelbar, mit Nuten für Zwischenwände (Q3 S. 5, A)."
+  },
+  {
+   "id": "ms-buero-fachboden-t400-b800",
+   "name": "Fachboden Büro (Regal/Flügeltür) T 400, B 800",
+   "artikel": [
+    {
+     "system": "Shop",
+     "nummer": "20325",
+     "farbe": "020 (Shop 1)"
+    },
+    {
+     "system": "Shop",
+     "nummer": "194168",
+     "farbe": "023 (Shop 9)"
+    }
+   ],
+   "passt_zu": [
+    "ms-buero-regal-t400-h1225-b800",
+    "ms-buero-regal-t400-h1585-b800",
+    "ms-buero-regal-t400-h1935-b800",
+    "ms-buero-aufsatzregal-t400-h800-b800",
+    "ms-buero-tuer-innen-t400-h1225-b800",
+    "ms-buero-tuer-innen-t400-h1585-b800",
+    "ms-buero-tuer-innen-t400-h1935-b800",
+    "ms-buero-aufsatzschrank-t400-h800-b800",
+    "ms-buero-tuer-auf-t400-h1225-b800",
+    "ms-buero-tuer-auf-t400-h1935-b800"
+   ],
+   "masse_mm": {
+    "b_nenn": 800,
+    "t_nenn": 400
+   },
+   "beleg": "Q2 S. 12, A",
+   "last_kg": 50,
+   "hinweis": "Last 50 kg und Farbe lichtgrau/weißalu (lackiert?) nur aus Q7 (C)."
+  },
+  {
+   "id": "ms-buero-fachboden-t400-b950",
+   "name": "Fachboden Büro (Regal/Flügeltür) T 400, B 950",
+   "artikel": [
+    {
+     "system": "Shop",
+     "nummer": "20341",
+     "farbe": "020 (Shop 1)"
+    },
+    {
+     "system": "Shop",
+     "nummer": "194169",
+     "farbe": "023 (Shop 9)"
+    }
+   ],
+   "passt_zu": [
+    "ms-buero-regal-t400-h1225-b950",
+    "ms-buero-regal-t400-h1585-b950",
+    "ms-buero-regal-t400-h1935-b950",
+    "ms-buero-aufsatzregal-t400-h800-b950",
+    "ms-buero-tuer-innen-t400-h1225-b950",
+    "ms-buero-tuer-innen-t400-h1585-b950",
+    "ms-buero-tuer-innen-t400-h1935-b950",
+    "ms-buero-aufsatzschrank-t400-h800-b950",
+    "ms-buero-tuer-auf-t400-h1225-b950",
+    "ms-buero-tuer-auf-t400-h1935-b950"
+   ],
+   "masse_mm": {
+    "b_nenn": 950,
+    "t_nenn": 400
+   },
+   "beleg": "Q2 S. 12, A",
+   "last_kg": 50,
+   "hinweis": "Last 50 kg und Farbe lichtgrau/weißalu (lackiert?) nur aus Q7 (C)."
+  },
+  {
+   "id": "ms-buero-fachboden-t400-b1200",
+   "name": "Fachboden Büro (Regal/Flügeltür) T 400, B 1200",
+   "artikel": [
+    {
+     "system": "Shop",
+     "nummer": "20490",
+     "farbe": "020 (Shop 1)"
+    },
+    {
+     "system": "Shop",
+     "nummer": "194170",
+     "farbe": "023 (Shop 9)"
+    }
+   ],
+   "passt_zu": [
+    "ms-buero-regal-t400-h1225-b1200",
+    "ms-buero-regal-t400-h1585-b1200",
+    "ms-buero-regal-t400-h1935-b1200",
+    "ms-buero-aufsatzregal-t400-h800-b1200",
+    "ms-buero-tuer-innen-t400-h1225-b1200",
+    "ms-buero-tuer-innen-t400-h1585-b1200",
+    "ms-buero-tuer-innen-t400-h1935-b1200",
+    "ms-buero-aufsatzschrank-t400-h800-b1200",
+    "ms-buero-tuer-auf-t400-h1225-b1200",
+    "ms-buero-tuer-auf-t400-h1935-b1200"
+   ],
+   "masse_mm": {
+    "b_nenn": 1200,
+    "t_nenn": 400
+   },
+   "beleg": "Q2 S. 12, A",
+   "last_kg": 50,
+   "hinweis": "Last 50 kg und Farbe lichtgrau/weißalu (lackiert?) nur aus Q7 (C)."
+  },
+  {
+   "id": "ms-buero-fachboden-schiebetuer-b1200",
+   "name": "Fachboden Schiebetürenschrank B 1200",
+   "artikel": [
+    {
+     "system": "Shop",
+     "nummer": "20683",
+     "farbe": "020 (Shop 1)"
+    },
+    {
+     "system": "Shop",
+     "nummer": "194171",
+     "farbe": "023 (Shop 9)"
+    }
+   ],
+   "passt_zu": [
+    "ms-buero-schiebetuer-t400-h1225-b1200",
+    "ms-buero-schiebetuer-t400-h1585-b1200"
+   ],
+   "masse_mm": {
+    "b_nenn": 1200
+   },
+   "beleg": "Q2 S. 12, A"
+  },
+  {
+   "id": "ms-buero-fachboden-rollladen-b1200",
+   "name": "Fachboden Rollladenschrank B 1200",
+   "artikel": [
+    {
+     "system": "Shop",
+     "nummer": "14782",
+     "farbe": "vermutlich 020 (C)"
+    },
+    {
+     "system": "Shop",
+     "nummer": "14783",
+     "farbe": "vermutlich 023 (C)"
+    }
+   ],
+   "passt_zu": [
+    "ms-buero-rollladen-t400-h1225-b1200",
+    "ms-buero-rollladen-t400-h1585-b1200"
+   ],
+   "masse_mm": {
+    "b_nenn": 1200
+   },
+   "beleg": "Q2 S. 12, A"
+  },
+  {
+   "id": "ms-buero-haengerahmen-b950",
+   "name": "Hängerahmen für Hängemappen, B 950",
+   "artikel": [
+    {
+     "system": "Shop",
+     "nummer": "20416",
+     "farbe": "eine Ausführung"
+    }
+   ],
+   "passt_zu": [
+    "ms-buero-tuer-innen-t400-h1225-b950",
+    "ms-buero-tuer-innen-t400-h1585-b950",
+    "ms-buero-tuer-innen-t400-h1935-b950",
+    "ms-buero-tuer-auf-t400-h1225-b950",
+    "ms-buero-tuer-auf-t400-h1935-b950"
+   ],
+   "masse_mm": {
+    "b_nenn": 950
+   },
+   "beleg": "Q2 S. 12, A",
+   "hinweis": "'passt_zu' (Büroschränke) abgeleitet (C); Bauform (Einhängen in Rasterleiste?) offen."
+  },
+  {
+   "id": "ms-buero-haengerahmen-b1200",
+   "name": "Hängerahmen für Hängemappen, B 1200",
+   "artikel": [
+    {
+     "system": "Shop",
+     "nummer": "20413",
+     "farbe": "eine Ausführung"
+    }
+   ],
+   "passt_zu": [
+    "ms-buero-tuer-innen-t400-h1225-b1200",
+    "ms-buero-tuer-innen-t400-h1585-b1200",
+    "ms-buero-tuer-innen-t400-h1935-b1200",
+    "ms-buero-tuer-auf-t400-h1225-b1200",
+    "ms-buero-tuer-auf-t400-h1935-b1200"
+   ],
+   "masse_mm": {
+    "b_nenn": 1200
+   },
+   "beleg": "Q2 S. 12, A",
+   "hinweis": "'passt_zu' (Büroschränke) abgeleitet (C); Bauform (Einhängen in Rasterleiste?) offen."
+  },
+  {
+   "id": "ms-tuerregalboeden-ms-m-2512",
+   "name": "Türregalböden MS-M 2512 (10 Stück)",
+   "artikel": [
+    {
+     "system": "Shop",
+     "nummer": "155557",
+     "farbe": "eine Ausführung"
+    }
+   ],
+   "passt_zu": [],
+   "masse_mm": {},
+   "beleg": "NOTIZEN-ROHDATEN.md (FS-Zubehörliste und AST31-Beispiel), A",
+   "hinweis": "Name 'MS-M' deutet auf MS-Serie; im MS-Katalog nicht abgelesen. Passende Schränke und Maße offen."
+  },
+  {
+   "id": "ms-qleo-code",
+   "name": "Elektronikschloss QLEO.Code (BURG Qleo.Code) – Option statt Drehmuschelschloss",
+   "artikel": [],
+   "passt_zu": [
+    "alle MS-Schränke mit Flügeltüren"
+   ],
+   "masse_mm": {
+    "aussen_b": 86,
+    "aussen_h": 86,
+    "ausschnitt_b": 72,
+    "ausschnitt_h": 72,
+    "tuerstaerke_max": 22
+   },
+   "beleg": "Q3 S. 7 (A), Q10 S. 3 (A)",
+   "hinweis": "SAS-/Shop-Bestellnummer für die Option nicht belegt."
+  },
+  {
+   "id": "ms-qleo-rfid",
+   "name": "Elektronikschloss QLEO.RFID (BURG Qleo.RFID) – Option statt Drehmuschelschloss",
+   "artikel": [],
+   "passt_zu": [
+    "alle MS-Schränke mit Flügeltüren"
+   ],
+   "masse_mm": {
+    "aussen_b": 86,
+    "aussen_h": 86,
+    "ausschnitt_b": 72,
+    "ausschnitt_h": 72,
+    "tuerstaerke_max": 22
+   },
+   "beleg": "Q3 S. 7 (A), Q11 S. 3 (A)",
+   "hinweis": "Bestellnummer nicht belegt."
+  },
+  {
+   "id": "ms-schrankverbindung",
+   "name": "Schraubverbindung zum seitlichen Verbinden von Schränken",
+   "artikel": [],
+   "passt_zu": [
+    "alle MS-Schränke"
+   ],
+   "masse_mm": {},
+   "beleg": "Q3 S. 4 und S. 8, A",
+   "hinweis": "Artikelnummer, Schraubengröße, Anzahl und Lage der vorbereiteten Bohrungen offen."
+  }
+ ],
+ "regeln": [
+  {
+   "wenn": "Betrieb: offenes Regal, Aufsatzregal oder Großraumschrank offen",
+   "dann": "Farben nur 020 (7035) oder 023 (9006)",
+   "beleg": "Q1 (Regale 'nur 020/023'), A; Q3 S. 2 'Lichtgrau oder Weißaluminium'; für Aufsatzregal/Großraum offen nur Q6, C"
+  },
+  {
+   "wenn": "Betrieb: Flügeltürschrank T400 (H1215/1585/1935) oder Aufsatzschrank",
+   "dann": "6 Farben 020, 111, 120, 023, 211, 210",
+   "beleg": "Q1 ('6 Farben'), A; Aufsatzschrank Q6, C"
+  },
+  {
+   "wenn": "Schwerlast- oder Großraumschrank mit Türen",
+   "dann": "6 Farben (nur Live-Seed)",
+   "beleg": "Q6, C – Katalogwert offen"
+  },
+  {
+   "wenn": "Lagerhaltiger Aktionsartikel",
+   "dann": "nur 020 oder 111",
+   "beleg": "Q1 S. 3, A"
+  },
+  {
+   "wenn": "Büro (alle Typen)",
+   "dann": "Farben nur 020 (7035) oder 023 (9006)",
+   "beleg": "Q2 ('nur Farben 020/023'), A"
+  },
+  {
+   "wenn": "Höhe 800 (Aufsatz)",
+   "dann": "1 Fachboden",
+   "beleg": "Q1/Q2, A"
+  },
+  {
+   "wenn": "Höhe 1215 (Betrieb) bzw. 1225 (Büro)",
+   "dann": "2 Fachböden (3 Ordnerhöhen laut Q6/Q7, C)",
+   "beleg": "Q1/Q2, A"
+  },
+  {
+   "wenn": "Höhe 1585",
+   "dann": "3 Fachböden (4 Ordnerhöhen, C); Ausnahme laut Ablesung Schiebetür-/Rollladenschrank H1585: 4 Fachböden",
+   "beleg": "Q1/Q2, A"
+  },
+  {
+   "wenn": "Höhe 1935",
+   "dann": "4 Fachböden (5 Ordnerhöhen, C); Lagerschrank 6 Fachböden",
+   "beleg": "Q1/Q2, A"
+  },
+  {
+   "wenn": "Aufsatzschrank/-regal H800",
+   "dann": "wird auf einen Schrank gleicher Breite und gleicher Tiefe (T400) der Höhe 1215 (Betrieb) bzw. 1225 (Büro) gesetzt",
+   "beleg": "Q2 (Katalogbild Aufsatz auf FT H1225), A; Betrieb Q6, C"
+  },
+  {
+   "wenn": "Schiebetür- oder Rollladenschrank",
+   "dann": "nur Breite 1200",
+   "beleg": "Q2 S. 10–11, A"
+  },
+  {
+   "wenn": "Büroschrank Türen aufliegend",
+   "dann": "nur H1225 oder H1935; Bügelgriffe; Sockelblende",
+   "beleg": "Q2 S. 5–9, A"
+  },
+  {
+   "wenn": "Hängerahmen",
+   "dann": "nur Breite 950 oder 1200",
+   "beleg": "Q2 S. 12 (nur diese zwei Nummern), A/C"
+  },
+  {
+   "wenn": "Schwerlastschrank",
+   "dann": "nur T500 (B950/B1200, 100 kg) oder T600 (B950, 50 kg laut Ablesung); H1935; Zusatzboden = Schwerlast-Fachboden 100 kg",
+   "beleg": "Q1 S. 8–11, A; Q6, C"
+  },
+  {
+   "wenn": "Großraumschrank",
+   "dann": "nur H1935; T500 B950/B1200 oder T600 B950; offen oder Vollblech",
+   "beleg": "Q1 S. 8–11, A"
+  },
+  {
+   "wenn": "Zusatz-Fachboden wählen",
+   "dann": "Fachboden nach Schranktiefe und -breite (T400: 20439/22618/20491; T500: 22619/20492; T600: 22565)",
+   "beleg": "Q1 S. 18–19, A"
+  },
+  {
+   "wenn": "Fachboden/Auffangwanne einhängen",
+   "dann": "Höhe frei im Raster 25 mm der Rasterleisten",
+   "beleg": "Q3 S. 2, A"
+  },
+  {
+   "wenn": "Lagerschrank mit Sichtlagerkästen",
+   "dann": "Sets 12/20/24 Kästen nur als Shop-Stücklistenartikel (44078/44079/44080), keine SAS-Artikelanlage",
+   "beleg": "Q1 S. 12, A"
+  },
+  {
+   "wenn": "Schloss",
+   "dann": "Serie Drehmuschelschloss mit Zylinder und 2 Schlüsseln; optional QLEO.Code oder QLEO.RFID",
+   "beleg": "Q3 S. 3, S. 7, A; NOTIZEN 'QLEO optional', A"
+  },
+  {
+   "wenn": "QLEO-Schloss",
+   "dann": "Türblechstärke im Schlossbereich max. 22 mm; Ausschnitt 72 x 72 mm",
+   "beleg": "Q10/Q11 S. 3, A"
+  },
+  {
+   "wenn": "Mehrere Schränke in einer Reihe",
+   "dann": "seitlich verschraubbar über vorbereitete Seitenwände",
+   "beleg": "Q3 S. 4, S. 8, A"
+  },
+  {
+   "wenn": "Shop-Nummer bilden (5-stellige Grundnummer)",
+   "dann": "Grundnummer + Shop-Farbziffer (1=020, 2=111, 5=120, 9=023, 7=211, 6=210)",
+   "beleg": "Q5, A; Ausnahme: 6-stellige Nummern je Farbe direkt im Katalog"
+  },
+  {
+   "wenn": "SAS-Nummer bilden",
+   "dann": "9-stellige Grundnummer + 3-stelliger Farbschlüssel",
+   "beleg": "Q5, A"
+  },
+  {
+   "wenn": "Umweltschrank (Shop)",
+   "dann": "Korpus lichtgrau, Türfarben 7035/1004/3003/5010/6016; B600/950/1200; H1585 nur mit 3 WHG-Wannen, H1935 mit 4 Standard-, 3+1 oder 4 WHG-Wannen",
+   "beleg": "Q8, C"
+  },
+  {
+   "wenn": "Entlüftungsaufsatz",
+   "dann": "Zubehör für Gefahrstoffschränke",
+   "beleg": "Q1 S. 17–19, A"
+  }
+ ],
+ "konstruktion": [
+  {
+   "bauteil": "Korpus",
+   "beschreibung": "Ganzstahl-Korpus (Seitenwände, Boden, Dach, Rückwand) aus pulverbeschichtetem Stahlblech; 'durchweg aus Stahl gefertigt', 'robuste Stahlkonstruktion'. Außenmaße = Typenmaße B x T x H.",
+   "masse_mm": {},
+   "anzahl": null,
+   "gilt_fuer": "alle MS-Schränke",
+   "belegklasse": "A",
+   "quelle": "Q3 S. 2, S. 8",
+   "fuer_3d": "Außenhülle B x T x H laut Produkt; Blechdicke, Kantungen, Rückwandbauart offen (Platzhalter D: 0,7–1,0 mm wie üblich, nur als Annahme markieren)."
+  },
+  {
+   "bauteil": "Korpus-Frontrahmen",
+   "beschreibung": "Die Türen liegen innerhalb eines umlaufenden Korpusrahmens in Korpusfarbe; links, rechts und oben ist der Rahmen sichtbar, unten die Sockelzone.",
+   "masse_mm": {
+    "rahmen_seitlich_ca": "unsicher, Live-Schätzwert 40 (D)",
+    "rahmen_oben_ca": "unsicher, Live-Schätzwert 22 (D)"
+   },
+   "anzahl": null,
+   "gilt_fuer": "alle MS-Schränke",
+   "belegklasse": "B",
+   "quelle": "Q12 materialschrank.webp (MS blau geschlossen), welt-betrieb-2.webp",
+   "fuer_3d": "Türen einliegend in die Rahmenöffnung setzen; Rahmenbreite seitlich ca. 1–3 % der Breite (Foto 215 px breit, Unsicherheit groß). Live-Schätzung: seitlich ca. 40 mm, oben ca. 22 mm (Q9, D)."
+  },
+  {
+   "bauteil": "Rasterleiste / Lochreihen",
+   "beschreibung": "Fachböden und Auffangwannen werden in Rasterleisten eingehängt und sind im Raster 25 mm höhenverstellbar. Im Foto (offen) sind senkrechte Lochreihen an den Seitenwänden innen sichtbar.",
+   "masse_mm": {
+    "teilung": 25
+   },
+   "anzahl": null,
+   "gilt_fuer": "alle MS-Schränke",
+   "belegklasse": "A (Raster 25 mm); B (Lage an den Seitenwänden innen)",
+   "quelle": "Q3 S. 2, S. 8; Q13 Bemerkung MS_Schrank_blau_offen; Q12 materialschrank-offen.webp",
+   "fuer_3d": "Lochteilung 25 mm in Z-Richtung (Höhe). Lochform, Lochmaß, Abstand von Vorder-/Hinterkante, Anzahl Reihen je Seite (vermutlich vorn und hinten, C) und Startmaß über Boden offen."
+  },
+  {
+   "bauteil": "Fachboden",
+   "beschreibung": "Verzinkte Stahlblech-Fachböden, Standard 50 kg je Boden; Schwerlast 100 kg; Büro-Fachböden mit eigenen Nummern (Q7: lichtgrau/weißalu). Fachböden werden in die Rasterleisten eingehängt.",
+   "masse_mm": {
+    "last_kg_standard": 50,
+    "last_kg_schwerlast": 100
+   },
+   "anzahl": null,
+   "gilt_fuer": "alle MS-Schränke",
+   "belegklasse": "A",
+   "quelle": "Q3 S. 2; Q1 S. 18–19; Q2 S. 12",
+   "fuer_3d": "Fachboden als abgekantetes Blech zwischen den Seitenwänden; Breite/Tiefe, Kantungshöhe und Auflagehaken offen."
+  },
+  {
+   "bauteil": "Flügeltüren",
+   "beschreibung": "Vollblech-Flügeltüren (2 Stück bei allen Flügeltürschränken laut Fotos; Breite 800–1200). Türkante zeigt im offenen Zustand eine abgekantete Kante (doppelwandig oder Kastenprofil).",
+   "masse_mm": {},
+   "anzahl": "2 je Schrank (B, Fotos B950 und Header; für B800 nicht gesehen)",
+   "gilt_fuer": "alle MS-Schränke",
+   "belegklasse": "A (Vollblech); B (2 Türen, Kante)",
+   "quelle": "Q3 S. 3; Q12 materialschrank.webp, materialschrank-offen.webp",
+   "fuer_3d": "Je Tür halbe Öffnungsbreite minus Mittelspalt; Türdicke/Kantung offen; Spaltmaße offen."
+  },
+  {
+   "bauteil": "Türscharnier",
+   "beschreibung": "Innenliegende Scharniere (von außen nicht sichtbar), Öffnungswinkel 110°.",
+   "masse_mm": {},
+   "anzahl": "offen",
+   "gilt_fuer": "alle MS-Schränke",
+   "belegklasse": "A",
+   "quelle": "Q3 S. 3",
+   "fuer_3d": "Drehachse innen an der Außenkante jeder Tür (Bandseite links bzw. rechts), Öffnung 0–110°. Anzahl Scharniere je Tür, Höhenlage und Bauart (Rohrband/Bolzen?) offen – keine Detailfotos."
+  },
+  {
+   "bauteil": "Türbegrenzer",
+   "beschreibung": "Begrenzt den Öffnungswinkel der Tür auf maximal 110°, damit die Tür nicht unkontrolliert gegen Hindernisse schlägt.",
+   "masse_mm": {
+    "winkel_max_grad": 110
+   },
+   "anzahl": null,
+   "gilt_fuer": "alle MS-Schränke",
+   "belegklasse": "A",
+   "quelle": "Q3 S. 3",
+   "fuer_3d": "Endanschlag der Türdrehung bei 110°; Bauform (Fangband, Scharnieranschlag?) und Einbauort offen."
+  },
+  {
+   "bauteil": "Gummipuffer",
+   "beschreibung": "Geräuschdämmende, elastische Gummipuffer an den Schranktüren; witterungs- und chemikalienbeständig; dämpfen den Aufprall beim Schließen, schützen den Korpus vor Kratzern.",
+   "masse_mm": {},
+   "anzahl": null,
+   "gilt_fuer": "alle MS-Schränke",
+   "belegklasse": "A",
+   "quelle": "Q3 S. 3, S. 4",
+   "fuer_3d": "Kleine Puffer zwischen Türinnenseite und Korpusrahmen (Anschlagfläche); Anzahl, Lage, Form und Farbe offen."
+  },
+  {
+   "bauteil": "Drehmuschelschloss (Serie)",
+   "beschreibung": "Rechteckige Griffschale mit schwarzem Drehgriff und Zylinderschloss, 2 Schlüssel. Funktion: Griff drehen → ein Riegel verriegelt die Türfront. Schlüssel dreht den Schließkern → Griff lässt sich nicht mehr drehen (gesichert). Aufschließen → Griff frei → 90°-Drehung gibt die Türfront zum Öffnen frei. Für einfache und Doppelflügeltüren geeignet.",
+   "masse_mm": {
+    "griff_drehwinkel_grad": 90
+   },
+   "anzahl": null,
+   "gilt_fuer": "alle MS-Schränke",
+   "belegklasse": "A",
+   "quelle": "Q3 S. 3, S. 6",
+   "fuer_3d": "Zustände: offen (Griff 0°), verriegelt (Griff 90°, Riegel ausgefahren), gesperrt (Zylinder gedreht, Griff blockiert). Drehachse senkrecht zur Türfläche durch Griffmitte; Riegel hinter dem Türblech dreht mit. Drehrichtung offen."
+  },
+  {
+   "bauteil": "Drehmuschelschloss – Lage und Größe",
+   "beschreibung": "Schloss sitzt an der rechten Tür nahe der Mittelfuge; Griffmitte bei ca. 46 % der Schrankhöhe von oben (= ca. 1050 mm über Boden bei H1935). Griffschale deutlich höher als breit, schwarz.",
+   "masse_mm": {
+    "hoehe_griffmitte_ueber_boden_h1935": "ca. 1050 ± 50",
+    "griffschale_ca": "60–90 (grob)"
+   },
+   "anzahl": null,
+   "gilt_fuer": "alle MS-Schränke",
+   "belegklasse": "B",
+   "quelle": "Q12 materialschrank.webp (Bezug: Schrankhöhe 433 px ≙ 1935 mm angenommen, 4,5 mm/px; Unsicherheit ±50 mm wegen Perspektive), umweltschrank.webp, welt-betrieb-2.webp (gleiche Lage)",
+   "fuer_3d": "Schloss in rechter Tür, Achse ca. 20–40 mm neben der Mittelfuge (grob), Höhe ca. 1050 ± 50 mm (H1935). Griffschalen-Größe ca. 60–90 mm (grob, Pixelmaß 13 x 17 px). Bei QLEO-Nachrüstung gleicher Ausschnitt 72 x 72 mm anzunehmen (C, BURG: 'einfache Nachrüstbarkeit … zum Austausch mechanischer Griffschalen')."
+  },
+  {
+   "bauteil": "Doppeltür-Anschlag",
+   "beschreibung": "Schloss nur an der rechten Tür → rechte Tür ist die Gangtür (öffnet zuerst), linke Tür der Standflügel (C, Konstruktionslogik). Eine Schlagleiste ist im 215-px-Foto nicht erkennbar; wie der Standflügel gehalten wird (Kantenriegel, Schnäpper, Riegel hinter Schlagleiste), ist unbelegt.",
+   "masse_mm": {},
+   "anzahl": null,
+   "gilt_fuer": "alle MS-Schränke",
+   "belegklasse": "B (Schloss rechts); C (Reihenfolge)",
+   "quelle": "Q12 materialschrank.webp, materialschrank-offen.webp",
+   "fuer_3d": "Linke Tür zuerst schließen, dann rechte; Riegel der rechten Tür greift hinter Standflügel oder in Korpus (offen). Für 3D: Schließreihenfolge erzwingen, Riegelziel als Platzhalter (D) markieren."
+  },
+  {
+   "bauteil": "QLEO.Code / QLEO.RFID (Option)",
+   "beschreibung": "BURG-Elektronikschloss in quadratischem Gehäuse (Griffschale), Außenmaß 86 x 86 mm, Einbauausschnitt 72 x 72 mm, max. Türstärke 22 mm, Clipbefestigung, Zwei-Punkt-Riegel Typ B mit Riegelschraube M6 x 12, Schließrichtung 90° (links bei Türanschlag DIN-rechts, rechts bei DIN-links), Riegel in 90°-Stufen verstellbar, Knauf in Ausgangsposition 'Logo oben', LED, Batterie 2 x VARTA 1/2 AA (CR), IP30. Code: Tastenfeld 0–9 + Haken; RFID: MIFARE Classic 1K/DESFire EV.",
+   "masse_mm": {
+    "aussen": "86 x 86",
+    "ausschnitt": "72 x 72",
+    "tuerstaerke_max": 22,
+    "riegelschraube": "M6 x 12"
+   },
+   "anzahl": null,
+   "gilt_fuer": "alle MS-Schränke",
+   "belegklasse": "A",
+   "quelle": "Q10 S. 2–4, S. 7, S. 9; Q11 S. 3–4; Q3 S. 7",
+   "fuer_3d": "Quadrat 86 x 86 auf Türfront, Knauf drehbar 90°; Seitenansicht-Maße im Text (36 mm, Ø 50 mm, Ø 5 mm, 6,5/4/4/27,3/31,3/24,3 mm) ohne Zeichnung nicht sicher zuzuordnen (offen)."
+  },
+  {
+   "bauteil": "Schrankverbindung",
+   "beschreibung": "Schränke lassen sich seitlich mit Schraubverbindungen verbinden; die Seitenwände sind dafür vorbereitet (nahtlose Schrankwand).",
+   "masse_mm": {},
+   "anzahl": null,
+   "gilt_fuer": "alle MS-Schränke",
+   "belegklasse": "A",
+   "quelle": "Q3 S. 4, S. 8",
+   "fuer_3d": "Bohrungen in beiden Seitenwänden als Anker 'verbinder_links/rechts'; Anzahl, Lage, Durchmesser und Schraubentyp offen."
+  },
+  {
+   "bauteil": "Sockel",
+   "beschreibung": "Unter den Türen eine geschlossene Sockelzone in Korpusfarbe (Register: 'Sockelblende unten'); keine Lüftungslochung erkennbar (anders als FS). Höhe aus Foto ca. 50–70 mm.",
+   "masse_mm": {
+    "hoehe_ca": "60 ± 15"
+   },
+   "anzahl": null,
+   "gilt_fuer": "alle MS-Schränke",
+   "belegklasse": "B",
+   "quelle": "Q12 materialschrank.webp (13 ± 3 px bei 4,5 mm/px); Q13",
+   "fuer_3d": "Sockel geschlossen, Höhe ca. 60 ± 15 mm (B). Live-Schätzung 55 mm (Q9, D). Stellfüße/Bodenausgleich für MS nicht belegt (FS hat 25 mm Bodenausgleich, Q14 – nicht übertragen)."
+  },
+  {
+   "bauteil": "Typenschild",
+   "beschreibung": "Kleines dunkles Schild oben links auf dem Korpusrahmen.",
+   "masse_mm": {},
+   "anzahl": null,
+   "gilt_fuer": "alle MS-Schränke",
+   "belegklasse": "B",
+   "quelle": "Q12 materialschrank.webp; Q13",
+   "fuer_3d": "Schild oben links, Maße offen."
+  },
+  {
+   "bauteil": "Büroschrank aufliegende Türen",
+   "beschreibung": "Türen liegen auf dem Korpus auf (statt einliegend), mit Bügelgriffen und Sockelblende.",
+   "masse_mm": {},
+   "anzahl": null,
+   "gilt_fuer": "ms-buero-tuer-auf-*",
+   "belegklasse": "A",
+   "quelle": "Q2 S. 5–9 (Ablesung)",
+   "fuer_3d": "Türen vor die Korpusfront; Bügelgriffe; Sockelblende zurückgesetzt? (offen). Schlossbauart offen."
+  },
+  {
+   "bauteil": "Schiebetüren",
+   "beschreibung": "Schiebetürenschrank B1200 (H1225/H1585) mit eigenem Fachboden.",
+   "masse_mm": {},
+   "anzahl": null,
+   "gilt_fuer": "ms-buero-schiebetuer-*",
+   "belegklasse": "A (Existenz)",
+   "quelle": "Q2 S. 10–11",
+   "fuer_3d": "Anzahl Türen, Laufschienen oben/unten, Überlappung, Griffmulden, Schloss – alles offen."
+  },
+  {
+   "bauteil": "Rollladen",
+   "beschreibung": "Rollladenschrank B1200 (H1225/H1585); Live-Seed nennt 'Querrollladen' (seitlich laufend).",
+   "masse_mm": {},
+   "anzahl": null,
+   "gilt_fuer": "ms-buero-rollladen-*",
+   "belegklasse": "A (Existenz); C (quer)",
+   "quelle": "Q2 S. 10–11; Q7",
+   "fuer_3d": "Lamellenform, Führung, Ablage des Rollladens, Griffleiste, Schloss – offen."
+  },
+  {
+   "bauteil": "Auffangwanne",
+   "beschreibung": "Verzinkte Stahl-Auffangwannen, Traglast 50 kg, Breiten 600/950/1200; in Umwelt- und Gefahrstoffschränken auf mehreren Ebenen (wie Fachböden in der Rasterleiste verstellbar). Volumen laut Katalog 20 l (Umwelt blau/grün B950, auch als WHG), 18 l WHG (T30-Schrank); laut Shop-Titeln Standard 11/18/23 l und WHG 7/11/14 l je Breite 600/950/1200.",
+   "masse_mm": {
+    "last_kg": 50
+   },
+   "anzahl": null,
+   "gilt_fuer": "alle MS-Schränke",
+   "belegklasse": "A (Katalog); C (Shop-Volumen); B (Form)",
+   "quelle": "Q1 S. 13–19; Q3 S. 2; Q8; Q12 umweltschrank-t30.webp",
+   "fuer_3d": "Flache Blechwanne mit hochgezogenem Rand über ganze Innenbreite; Randhöhe aus Volumen ableitbar, sobald Innenmaße bekannt (offen). WHG = Wasserhaushaltsgesetz: Wannen für wassergefährdende Flüssigkeiten; Zulassungsdetails offen."
+  },
+  {
+   "bauteil": "Lüftung Türen (Umwelt/Gefahrstoff)",
+   "beschreibung": "Umweltschrank gelb und T30-Schrank rot: rechteckiges Lochfeld (Lüftung) unten in beiden Türen; belüftete MSI-US/grüne Schränke laut Live-Seed oben und unten.",
+   "masse_mm": {},
+   "anzahl": null,
+   "gilt_fuer": "alle MS-Schränke",
+   "belegklasse": "B (unten); C (oben-unten)",
+   "quelle": "Q12 umweltschrank.webp, umweltschrank-t30.webp; Q13; Q8",
+   "fuer_3d": "Lochfeld ca. 1/4 der Türbreite breit, nahe Unterkante, mittig je Tür; Lochmaß/Teilung offen (Foto zu klein)."
+  },
+  {
+   "bauteil": "Sicherheitsfach Typ 30",
+   "beschreibung": "Feuerresistentes Sicherheitsfach (30 min) im oberen Schrankteil, anthrazit, mit 2 kleinen Türen, eigenen Schlössern und Warnaufkleber; darunter Wannenebenen.",
+   "masse_mm": {},
+   "anzahl": null,
+   "gilt_fuer": "ms-gefahrstoff-t30-*",
+   "belegklasse": "A (Typ 30, 30 min); B (Lage/Aussehen)",
+   "quelle": "Q1 S. 13–17; Q12 umweltschrank-t30.webp; Q13",
+   "fuer_3d": "Einbaukasten oben über volle Innenbreite, Höhe ca. 1/4 der Innenhöhe (B grob); Innenmaße offen."
+  },
+  {
+   "bauteil": "Warn-/Kennzeichnungsaufkleber",
+   "beschreibung": "Runder Aufkleber 'Umweltschrank' mit GHS-Piktogramm oben links auf der linken Tür (gelber Schrank); Gefahrstoffschilder am T30-Fach.",
+   "masse_mm": {},
+   "anzahl": null,
+   "gilt_fuer": "alle MS-Schränke",
+   "belegklasse": "B",
+   "quelle": "Q12; Q13",
+   "fuer_3d": "Aufkleber rund, oben links; Durchmesser ca. 1/3 Türbreite (grob)."
+  },
+  {
+   "bauteil": "Sichtlagerkästen",
+   "beschreibung": "Stapelbare Kästen aus PP-Kunststoff, verschiedene Farben, Nuten für Zwischenwände.",
+   "masse_mm": {},
+   "anzahl": null,
+   "gilt_fuer": "alle MS-Schränke",
+   "belegklasse": "A",
+   "quelle": "Q3 S. 5",
+   "fuer_3d": "Größen und Anzahl je Fachboden offen."
+  }
+ ],
+ "konflikte": [
+  {
+   "thema": "Fachboden-Raster MS",
+   "angaben": [
+    {
+     "wert": "25 mm (Rasterleiste MS)",
+     "quelle": "Q3 S. 2"
+    },
+    {
+     "wert": "26,5 mm ('Fachboden FS … Raster von 26,5 mm', FS-Text auf MS-Info-Seite)",
+     "quelle": "Q3 S. 5"
+    }
+   ],
+   "bewertung": "26,5 mm gehört zur FS-Serie (Q14); für MS gilt 25 mm."
+  },
+  {
+   "thema": "SAS-Nummer Flügeltürschrank T400 H1935 B1200",
+   "angaben": [
+    {
+     "wert": "842153001",
+     "quelle": "Q1 (Ablesung)"
+    },
+    {
+     "wert": "842153001 = Aufsatzschrank B1200",
+     "quelle": "Q1 (Ablesung)"
+    },
+    {
+     "wert": "Muster 8421 3x 001 → 842133001 erwartet",
+     "quelle": "C"
+    }
+   ]
+  },
+  {
+   "thema": "SAS-Nummer Lagerschrank 6 FB",
+   "angaben": [
+    {
+     "wert": "842152001",
+     "quelle": "Q1 S. 12"
+    },
+    {
+     "wert": "842152001 = Aufsatzschrank B950",
+     "quelle": "Q1 S. 4–7"
+    }
+   ]
+  },
+  {
+   "thema": "Großraumschrank offen T500 B950 SAS",
+   "angaben": [
+    {
+     "wert": "84223101 (8 Stellen)",
+     "quelle": "Q1"
+    },
+    {
+     "wert": "842231010",
+     "quelle": "Q6"
+    },
+    {
+     "wert": "842232101 (Muster)",
+     "quelle": "C"
+    }
+   ]
+  },
+  {
+   "thema": "Großraumschrank Vollblech T600 B950",
+   "angaben": [
+    {
+     "wert": "SAS 842132101 / Shop 44023 'lt. Katalog'",
+     "quelle": "Q1 S. 11"
+    },
+    {
+     "wert": "842132101 = Großraum T500 B950; 44023 = Schwerlast T600 B950",
+     "quelle": "Q1"
+    }
+   ]
+  },
+  {
+   "thema": "Gefahrstoffschrank MSI-US (gelb) SAS-Nummern",
+   "angaben": [
+    {
+     "wert": "B600 H1585 und H1935 beide 842640110900",
+     "quelle": "Q1"
+    },
+    {
+     "wert": "B950 H1585 842132001 (= Flügeltürschrank B950 H1935)",
+     "quelle": "Q1"
+    },
+    {
+     "wert": "B1200 H1585 842153001 (= Aufsatzschrank B1200)",
+     "quelle": "Q1"
+    },
+    {
+     "wert": "B950 H1935 842642111901 (= Umweltschrank blau H1585)",
+     "quelle": "Q1"
+    }
+   ],
+   "bewertung": "Sehr wahrscheinlich Ablesefehler; Katalogseiten 13–17 neu ablesen."
+  },
+  {
+   "thema": "Ausstattung Gefahrstoffschrank gelb H1935",
+   "angaben": [
+    {
+     "wert": "3 Auffangwannen (B600/B950), 1 Fachboden (B1200)",
+     "quelle": "Q1"
+    },
+    {
+     "wert": "4 Wannen à 11/18/23 l (Shop 132500/132501/132502)",
+     "quelle": "Q8"
+    }
+   ]
+  },
+  {
+   "thema": "Farbe/Name der 'blauen' Umweltschränke 131315 und 22079",
+   "angaben": [
+    {
+     "wert": "Umweltschränke blau, nur 020/023",
+     "quelle": "Q1"
+    },
+    {
+     "wert": "Gefahrstoffschrank MSI-US belüftet, Korpus 5010, Normen R5 162/R5 170 …",
+     "quelle": "Q8"
+    },
+    {
+     "wert": "Normen gehören zu den gelben MSI-US-Schränken",
+     "quelle": "Q1"
+    }
+   ]
+  },
+  {
+   "thema": "Volumen Auffangwanne/WHG-Wanne B950",
+   "angaben": [
+    {
+     "wert": "20 l (Standard und WHG, Umwelt blau/grün)",
+     "quelle": "Q1"
+    },
+    {
+     "wert": "18 l WHG (T30-Schrank)",
+     "quelle": "Q1"
+    },
+    {
+     "wert": "18 l Standard, 11 l WHG (Shop-Titel Umweltschrank B950)",
+     "quelle": "Q8"
+    }
+   ],
+   "bewertung": "Evtl. unterschiedliche Wannentypen; Katalogbild und Shop-Datenblatt prüfen."
+  },
+  {
+   "thema": "Schiebetür-/Rollladenschrank Höhe der größeren Ausführung",
+   "angaben": [
+    {
+     "wert": "H1585, 4 FB",
+     "quelle": "Q1/Q2 Ablesung"
+    },
+    {
+     "wert": "H1935 (194050/194051, 194056/194057)",
+     "quelle": "Q7"
+    },
+    {
+     "wert": "SAS 842433001: Höhenziffer 3 steht im Nummernmuster für H1935 (842131… = FT H1935) – spricht für H1935",
+     "quelle": "C"
+    }
+   ]
+  },
+  {
+   "thema": "SAS Schiebetür- und Rollladenschrank H1225",
+   "angaben": [
+    {
+     "wert": "beide 842423001",
+     "quelle": "Q2"
+    }
+   ]
+  },
+  {
+   "thema": "Höhe der kleinen Schränke",
+   "angaben": [
+    {
+     "wert": "1215 (Betrieb)",
+     "quelle": "Q1, Q3"
+    },
+    {
+     "wert": "1225 (Büro)",
+     "quelle": "Q2"
+    }
+   ],
+   "bewertung": "Kann echte Abweichung (andere Sockel/Dach) oder Ablesefehler sein."
+  },
+  {
+   "thema": "Shop-Nummern Büroregal H1585 und Büro-Aufsatzregal (Lichtgrau)",
+   "angaben": [
+    {
+     "wert": "202762/202772/202782; 206361/206362/202363",
+     "quelle": "Q2"
+    },
+    {
+     "wert": "402951/403331/403781; 402581/402851/402891",
+     "quelle": "Q7"
+    }
+   ]
+  },
+  {
+   "thema": "Schließzyklen QLEO.RFID",
+   "angaben": [
+    {
+     "wert": "bis zu 30.000",
+     "quelle": "Q3 S. 7"
+    },
+    {
+     "wert": "ca. 25.000",
+     "quelle": "Q11 S. 3"
+    }
+   ]
+  },
+  {
+   "thema": "Fachbodenlast Aktionsartikel B950",
+   "angaben": [
+    {
+     "wert": "35 kg",
+     "quelle": "Q1 S. 3"
+    },
+    {
+     "wert": "50 kg (Standard-Flügeltürschrank)",
+     "quelle": "Q6"
+    }
+   ]
+  },
+  {
+   "thema": "Fachbodenlast Schwerlastschrank T600",
+   "angaben": [
+    {
+     "wert": "4 FB à 50 kg",
+     "quelle": "Q1"
+    },
+    {
+     "wert": "Schwerlast-Fachboden 100 kg T600 B950 (22567) als Zubehör",
+     "quelle": "Q1 S. 18–19"
+    }
+   ]
+  },
+  {
+   "thema": "Farbton rote Türen (T30)",
+   "angaben": [
+    {
+     "wert": "RAL 3003 Rubinrot",
+     "quelle": "Q8"
+    },
+    {
+     "wert": "'rot (RAL 3000?)' (Sichtung)",
+     "quelle": "Q13"
+    }
+   ]
+  },
+  {
+   "thema": "Farbton gelbe Türen",
+   "angaben": [
+    {
+     "wert": "RAL 1004 Goldgelb",
+     "quelle": "Q8"
+    },
+    {
+     "wert": "'RAL 1004/1023?' (Sichtung)",
+     "quelle": "Q13"
+    }
+   ]
+  },
+  {
+   "thema": "Bilddateinamen im Live-Projekt",
+   "angaben": [
+    {
+     "wert": "materialschrank.webp / -offen.webp zeigen den MS-Schrank blau",
+     "quelle": "Q12 (Sichtung)"
+    },
+    {
+     "wert": "fluegeltuerschrank.webp / -offen.webp zeigen den FS-Schrank 7016 mit gelochtem Sockel",
+     "quelle": "Q12, Q13"
+    }
+   ],
+   "bewertung": "Namen sind vertauscht gegenüber der Familienzuordnung – nur Hinweis, keine Änderung im Live-Projekt."
+  }
+ ],
+ "offen": [
+  {
+   "frage": "Typenkatalog-Tabellen (Bildseiten) Seite für Seite neu ablesen: alle SAS-/Shop-Nummern, Fachbodenzahl und -last, Farben je Typ, Wannen",
+   "warum": "mehrere Nummern doppelt/unvollständig (siehe konflikte); Grundlage für Konfigurator",
+   "moegliche_quelle": "https://www.schaefer-betriebseinrichtungen.com/fileadmin/Redakteur/LBE/Broschueren/SCHAEFER_Betriebseinrichtungen_Typen_Betrieb_MS-Serie_DE.pdf ; https://www.schaefer-betriebseinrichtungen.com/fileadmin/Redakteur/LBE/Broschueren/SCHAEFER_Betriebseinrichtungen_Typen_Buero_MS-Serie_DE.pdf ; Seitenbilder quellen/seiten/be-typen-ms-*/ (nur Mac)"
+  },
+  {
+   "frage": "Rasterleiste: Lochform, Lochmaß, Abstand zur Vorder-/Hinterkante, Anzahl Lochreihen je Seite, Höhe des ersten Lochs über Boden",
+   "warum": "3D-Pilotmodell braucht exaktes Lochbild; nur Teilung 25 mm belegt",
+   "moegliche_quelle": "Detailfoto/Fertigungszeichnung bei SAS anfragen; Foto https://www.schaefer-betriebseinrichtungen.com/fileadmin/Redakteur/LBE/Bilder/Betrieb/SCHAEFER_Betriebseinrichtungen_Betrieb_MS_Schrank_blau_offen.png in voller Größe (Mac) ansehen"
+  },
+  {
+   "frage": "Scharniere: Anzahl je Tür, Höhenlage, Bauart, Lage der Drehachse",
+   "warum": "Türbewegung im 3D-Modell",
+   "moegliche_quelle": "SAS (Zeichnung/CAD); Shop-Bildergalerie der MS-Flügeltürschränke (Produkt-Sitemap https://www.schaefer-shop.de/product/sitemap/products.xml, Bilder sitemap-image)"
+  },
+  {
+   "frage": "Türbegrenzer: Bauform und Einbauort",
+   "warum": "Endanschlag 110° konstruktiv darstellen",
+   "moegliche_quelle": "SAS; Detailfoto"
+  },
+  {
+   "frage": "Gummipuffer: Anzahl, Lage, Form",
+   "warum": "Detail im 3D-Modell",
+   "moegliche_quelle": "SAS; Detailfoto"
+  },
+  {
+   "frage": "Drehmuschelschloss: Hersteller/Typ (vermutlich BURG Griffschale, z. B. GSC), Außenmaße, Ausschnitt, Riegelform, Riegelziel, Drehrichtung",
+   "warum": "Schlossmodell mit Riegelbewegung; nur Funktion belegt",
+   "moegliche_quelle": "https://burg.shop/Griffschale-Set-GSC-verschiedenschliessend/W-GRS-01 ; https://www.burg.de/de/produkte/griffschalen ; BURG_catalog_standardprodukte-mechanik_12-23.pdf (Register be-extern, nur Mac)"
+  },
+  {
+   "frage": "Doppeltür: Schlagleiste ja/nein, Haltung des linken Standflügels (Kantenriegel/Schnäpper), Riegel greift wohin",
+   "warum": "Schließlogik und Kollisionsprüfung im 3D",
+   "moegliche_quelle": "Foto MS offen in voller Auflösung; SAS"
+  },
+  {
+   "frage": "Schrankverbindung: Lage/Anzahl/Durchmesser der vorbereiteten Bohrungen, Schraubentyp, Artikelnummer",
+   "warum": "Anker für Schrankreihen im Konfigurator",
+   "moegliche_quelle": "SAS; Montageanleitung MS (nicht im Register)"
+  },
+  {
+   "frage": "Sockel: genaue Höhe, Rücksprung, Stellfüße/Bodenausgleich vorhanden?",
+   "warum": "Unterbau im 3D-Modell",
+   "moegliche_quelle": "Maßzeichnung SAS; Shop-Datenblatt"
+  },
+  {
+   "frage": "Blechdicken (Korpus, Tür, Fachboden), Kantungen, Rückwandbauart, Türspaltmaße, Türdicke",
+   "warum": "Klasse-A-Geometrie",
+   "moegliche_quelle": "Fertigungszeichnungen/CAD SAS"
+  },
+  {
+   "frage": "Fachboden-Abmessungen (Breite, Tiefe, Kantungshöhe) und Auflagehaken",
+   "warum": "Fachboden-Modell und Raster-Einhängung",
+   "moegliche_quelle": "Shop-Datenblätter der Zusatzböden 20439/22618/20491 …"
+  },
+  {
+   "frage": "Auffangwannen: Innenmaße, Randhöhe, Volumen je Breite, WHG-Zulassung (Unterschied Standard/WHG)",
+   "warum": "Wannenmodell und Konfigurator-Volumenangabe; Werte widersprechen sich",
+   "moegliche_quelle": "https://www.schaefer-betriebseinrichtungen.com/fileadmin/Redakteur/LBE/Broschueren/SCHAEFER_Betriebseinrichtungen_Typen_Betrieb_MS-Serie_DE.pdf S. 13–19; Shop-Seiten Umweltschrank"
+  },
+  {
+   "frage": "Entlüftungsaufsatz 22093: Form, Anschluss, Lage",
+   "warum": "Zubehörmodell",
+   "moegliche_quelle": "https://www.schaefer-betriebseinrichtungen.com/fileadmin/Redakteur/LBE/Broschueren/SCHAEFER_Betriebseinrichtungen_Typen_Betrieb_MS-Serie_DE.pdf S. 17–19"
+  },
+  {
+   "frage": "Schiebetür- und Rollladenmechanik (Türen, Schienen, Lamellen, Griffe, Schloss)",
+   "warum": "Bewegungsmodell Büroschränke",
+   "moegliche_quelle": "https://www.schaefer-betriebseinrichtungen.com/fileadmin/Redakteur/LBE/Broschueren/SCHAEFER_Betriebseinrichtungen_Typen_Buero_MS-Serie_DE.pdf S. 10–11; Shop-Produktbilder"
+  },
+  {
+   "frage": "Büroschrank aufliegend: Bügelgriff-Maße und -Abstand, Sockelblende, Schloss",
+   "warum": "Variante im 3D",
+   "moegliche_quelle": "https://www.schaefer-betriebseinrichtungen.com/fileadmin/Redakteur/LBE/Broschueren/SCHAEFER_Betriebseinrichtungen_Typen_Buero_MS-Serie_DE.pdf S. 5–9"
+  },
+  {
+   "frage": "Fotos aller übrigen MS-Typen (Regal, Aufsatz, Schwerlast, Großraum, Lagerschrank mit Kästen, MSI-US gelb, blau, grün, Büro komplett)",
+   "warum": "Render-Abgleich Phase 4",
+   "moegliche_quelle": "SCHÄFER-Shop Produkt-Sitemap und sitemap-image (https://www.schaefer-shop.de/product/sitemap/sitemap.xml); Typenkatalog-Abbildungen"
+  },
+  {
+   "frage": "QLEO: Zuordnung der Seitenansicht-Maße (36 mm, Ø 50, Ø 5, 6,5/4/4/27,3/31,3/24,3) und der Einbaulochung (72 mm, 84 mm, 135°)",
+   "warum": "Schlossmodell",
+   "moegliche_quelle": "Seitenbilder quellen/seiten/be-ext-burg-qleo-code/seite-003.png und -004.png (Mac); STEP-Dateien auf Anfrage bei BURG"
+  },
+  {
+   "frage": "Bestellnummern der Schlossoptionen QLEO.Code/RFID und der Schrankverbindung",
+   "warum": "Konfigurator-Stückliste",
+   "moegliche_quelle": "SAS / Shop"
+  },
+  {
+   "frage": "Farben Schwerlast/Großraum/Aufsatzschrank (6 Farben?) und Farbbedeutung 117",
+   "warum": "Regeln im Konfigurator",
+   "moegliche_quelle": "https://www.schaefer-betriebseinrichtungen.com/fileadmin/Redakteur/LBE/Broschueren/SCHAEFER_Betriebseinrichtungen_Typen_Betrieb_MS-Serie_DE.pdf"
+  },
+  {
+   "frage": "Türregalböden MS-M 2512 (155557): für welche Schränke, Maße",
+   "warum": "Zubehörzuordnung",
+   "moegliche_quelle": "Shop / SAS"
+  },
+  {
+   "frage": "Anzahl Türen bei B800 (1 oder 2 Flügel)",
+   "warum": "3D-Variante",
+   "moegliche_quelle": "https://www.schaefer-betriebseinrichtungen.com/fileadmin/Redakteur/LBE/Broschueren/SCHAEFER_Betriebseinrichtungen_Typen_Betrieb_MS-Serie_DE.pdf (Abbildungen)"
+  }
+ ]
+}

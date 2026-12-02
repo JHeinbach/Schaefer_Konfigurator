@@ -1,0 +1,107 @@
+{
+ "vorhanden": [
+  {
+   "pfad": "schaefer-konfigurator-live/public/assets/img/fotos/spind-sitzbank.webp",
+   "zeigt": "3 Abteile auf untergebauter Sitzbank (schwarzes Quadratrohrgestell, 3 Buchenlatten), Korpus/Türen 7035, Lochfelder oben/unten, Drehknauf links",
+   "produkt": "kleiderspind-ba26",
+   "variante": "3x300 Sitzbank S-Lochung",
+   "ansicht": "geschlossen, schräg links",
+   "nutzbar_fuer": [
+    "Render-Abgleich",
+    "Farbe Unterbau",
+    "Lochfeld-Lage"
+   ]
+  },
+  {
+   "pfad": "schaefer-konfigurator-live/public/assets/img/fotos/spind-sitzbank-offen.webp",
+   "zeigt": "wie oben, mittlere Tür offen: Hutboden mit Helm, Kleiderstange mit Jacke, Schuhe am Boden",
+   "produkt": "kleiderspind-ba26",
+   "variante": "3x300 Sitzbank",
+   "ansicht": "Mitte offen",
+   "nutzbar_fuer": [
+    "Innenleben",
+    "Hutboden-/Stangenlage"
+   ]
+  },
+  {
+   "pfad": "schaefer-konfigurator-live/public/assets/img/fotos/spind-sockel.webp",
+   "zeigt": "3 Abteile auf schwarzem Sockel (~100 mm), Typenschild oben links",
+   "produkt": "kleiderspind-ba26",
+   "variante": "3x300 Sockel",
+   "ansicht": "geschlossen, schräg links",
+   "nutzbar_fuer": [
+    "Sockelhöhe (Bildvermessung)",
+    "Typenschild"
+   ]
+  },
+  {
+   "pfad": "schaefer-konfigurator-live/public/assets/img/fotos/spind-sockel-4.webp",
+   "zeigt": "4 Abteile auf schwarzem Sockel",
+   "produkt": "kleiderspind-ba26",
+   "variante": "4x300 Sockel",
+   "ansicht": "geschlossen, schräg links",
+   "nutzbar_fuer": [
+    "4-Abteil-Proportion"
+   ]
+  },
+  {
+   "pfad": "schaefer-konfigurator-live/public/assets/img/fotos/spind-fuesse.webp",
+   "zeigt": "3 Abteile auf schwarzen konischen Füßen",
+   "produkt": "kleiderspind-ba26",
+   "variante": "3x300 Füße",
+   "ansicht": "geschlossen, schräg links",
+   "nutzbar_fuer": [
+    "Fußform"
+   ]
+  },
+  {
+   "pfad": "schaefer-konfigurator-live/public/assets/img/fotos/spind-2-abteile.webp",
+   "zeigt": "2 Abteile, bodenstehend, Türen mit je 3 Kiemen oben/unten, Zylinderschloss – älteres Modell",
+   "produkt": "kleiderspind (älter)",
+   "variante": "2 Abteile Kiemen",
+   "ansicht": "geschlossen, schräg links",
+   "nutzbar_fuer": [
+    "Türvariante Kiemen"
+   ]
+  },
+  {
+   "pfad": "schaefer-konfigurator-live/data/cad/ba26/KL 3-300 S-Loch Sitzbank BA26.glb",
+   "zeigt": "Hersteller-CAD (glTF) 3×300, S-Lochung, Sitzbank, mit Innenleben und Schlössern",
+   "produkt": "kleiderspind-ba26",
+   "variante": "3x300 Sitzbank",
+   "ansicht": "3D",
+   "nutzbar_fuer": [
+    "Klasse-A-Geometrie",
+    "Lochbilder",
+    "Teilenummern"
+   ]
+  }
+ ],
+ "fehlend": [
+  {
+   "was": "Website-Originale 678×480 (8 Motive, u. a. 2 Abteile Sockel und 3 Abteile Lochstreifen, die lokal fehlen)",
+   "warum": "nur auf dem Mac (quellen/roh/be-web)",
+   "url_oder_quelle": "https://www.schaefer-betriebseinrichtungen.com/fileadmin/Redakteur/LBE/Bilder/Betrieb/SCHAEFER_Betriebseinrichtungen_Betrieb_Kleiderspind_2_Abteile.png; https://www.schaefer-betriebseinrichtungen.com/fileadmin/Redakteur/LBE/Bilder/Betrieb/SCHAEFER_Betriebseinrichtungen_Betrieb_Kleiderspind_Fuesse_3_Abteile.png; https://www.schaefer-betriebseinrichtungen.com/fileadmin/Redakteur/LBE/Bilder/Betrieb/SCHAEFER_Betriebseinrichtungen_Betrieb_Kleiderspind_Sockel_2_Abteile.png; https://www.schaefer-betriebseinrichtungen.com/fileadmin/Redakteur/LBE/Bilder/Betrieb/SCHAEFER_Betriebseinrichtungen_Betrieb_Kleiderspind_Sockel_3_Abteile.png; https://www.schaefer-betriebseinrichtungen.com/fileadmin/Redakteur/LBE/Bilder/Betrieb/SCHAEFER_Betriebseinrichtungen_Betrieb_Kleiderspind_Sockel_3_Abteile_gelocht.png; https://www.schaefer-betriebseinrichtungen.com/fileadmin/Redakteur/LBE/Bilder/Betrieb/SCHAEFER_Betriebseinrichtungen_Betrieb_Kleiderspind_Sockel_4_Abteile.png; https://www.schaefer-betriebseinrichtungen.com/fileadmin/Redakteur/LBE/Bilder/Betrieb/SCHAEFER_Betriebseinrichtungen_Betrieb_Kleiderspind_mit_Sitzbank_3_Abteile.png; https://www.schaefer-betriebseinrichtungen.com/fileadmin/Redakteur/LBE/Bilder/Betrieb/SCHAEFER_Betriebseinrichtungen_Betrieb_Kleiderspind_mit_Sitzbank_3_Abteile_offen.png"
+  },
+  {
+   "was": "Shop-Bilder aller Varianten (webp1200), Detailansichten Schloss, Füße, Sockel, Trennwand, Schrägdach",
+   "warum": "Shop gesperrt; Seiten nicht lokal",
+   "url_oder_quelle": "Register shop-spinde.jsonl, Liste daten.json → shop_kandidaten"
+  },
+  {
+   "was": "Detailfotos: Türband/Zapfen, Schloss innen mit Vorreiber, offene Tür von oben (Öffnungswinkel), Unterseite Grundboden mit Füßen",
+   "warum": "für Bewegung und Anschlag",
+   "url_oder_quelle": "Hersteller / Fotoanfrage"
+  },
+  {
+   "was": "BURG Vorreiber/Spindschloss-Bild und Shopseiten (Drehriegel VDB/V4S, Vorreiber V4U)",
+   "warum": "nur auf dem Mac",
+   "url_oder_quelle": "https://www.burg.de/files/bilder/BURG_Vorreiber_Locker_lock.jpg; https://burg.shop/Spindschloesser/"
+  },
+  {
+   "was": "Mercateo-Datenblatt 310819 Kleiderspind",
+   "warum": "nicht digitalisiert",
+   "url_oder_quelle": "https://static.mercateo.com/fe/f0f86757b5574b1ea10e4bc463547fa9/pdf/310819.pdf"
+  }
+ ]
+}

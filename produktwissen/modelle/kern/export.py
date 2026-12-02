@@ -18,7 +18,7 @@ def huelle_mm(nur_sichtbar=True):
     lo, hi = Vector((1e9,) * 3), Vector((-1e9,) * 3)
     geo.welt_aktualisieren()
     for ob in bpy.data.objects:
-        if ob.type != "MESH" or (nur_sichtbar and ob.hide_render) or ob.get("rolle") == "anzeige_segment":
+        if ob.type != "MESH" or (nur_sichtbar and ob.hide_render) or ob.get("rolle") in ("anzeige_segment", "pruefhilfe"):
             continue
         for c in ob.bound_box:
             w = ob.matrix_world @ Vector(c)
@@ -46,15 +46,50 @@ def glb(pfad, animationen=True):
               export_texcoords=True, export_normals=True, export_materials="EXPORT", export_cameras=False,
               export_lights=False, export_animations=animationen, use_selection=False)
     if animationen:
-        kw.update(export_animation_mode="NLA_TRACKS", export_force_sampling=True, export_frame_range=False,
+        kw.update(export_animation_mode="ACTIONS", export_force_sampling=False, export_frame_range=False,
                   export_anim_single_armature=False)
+    szene.nla(True)
     try:
-        bpy.ops.export_scene.gltf(**kw)
-    except TypeError:
-        for k in ("export_anim_single_armature", "export_frame_range"):
-            kw.pop(k, None)
-        bpy.ops.export_scene.gltf(**kw)
+        try:
+            bpy.ops.export_scene.gltf(**kw)
+        except TypeError:
+            for k in ("export_anim_single_armature", "export_frame_range"):
+                kw.pop(k, None)
+            bpy.ops.export_scene.gltf(**kw)
+    finally:
+        szene.nla(False)
+        szene.grundstellung()
+    if animationen:
+        clips_zusammenfassen(pfad)
     return pfad
+
+
+def clips_zusammenfassen(pfad):
+    """Fasst die je Objekt exportierten Animationen '<clip>__<objekt>' zu je einem glTF-Clip '<clip>' zusammen
+    (nur JSON-Teil des GLB; Binärdaten bleiben unverändert)."""
+    import struct
+    with open(pfad, "rb") as f:
+        daten = f.read()
+    laenge = struct.unpack("<I", daten[12:16])[0]
+    j = json.loads(daten[20:20 + laenge])
+    rest = daten[20 + laenge:]
+    gruppen = {}
+    for a in j.get("animations", []):
+        name = a.get("name", "").split("__")[0]
+        g = gruppen.setdefault(name, {"name": name, "channels": [], "samplers": []})
+        off = len(g["samplers"])
+        g["samplers"] += a["samplers"]
+        for c in a["channels"]:
+            g["channels"].append(dict(c, sampler=c["sampler"] + off))
+    if not gruppen:
+        return
+    j["animations"] = list(gruppen.values())
+    js = json.dumps(j, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    js += b" " * ((4 - len(js) % 4) % 4)
+    gesamt = 12 + 8 + len(js) + len(rest)
+    kopf = daten[:8] + struct.pack("<I", gesamt) + struct.pack("<I", len(js)) + b"JSON"
+    with open(pfad, "wb") as f:
+        f.write(kopf + js + rest)
 
 
 def modell_json(pfad, produkt_info, clips=()):

@@ -1,0 +1,96 @@
+{
+  "hinweis": "Stand 02.12.2026. Alle Herstellerbilder zum AST31 liegen nur auf dem Mac (quellen/roh, quellen/seiten, quellen/pdfbilder) und sind auf der VM nicht einsehbar. 'zeigt' stammt dort aus der Registerbeschreibung (be-web.jsonl) bzw. aus dem PDF-Text, nicht aus eigener Sichtung.",
+  "vorhanden": [
+    {
+      "pfad": "produktwissen/quellen/roh/be-web/bilder/original/ast31_gestell-hoehe-fix-lichtgrau-platte_aufbau-licht_lbe-betrieb-arbeitstich-ast31-1.png",
+      "url": "https://www.schaefer-betriebseinrichtungen.com/fileadmin/Redakteur/LBE/Bilder/Betrieb/SCHAEFER_Betriebseinrichtungen_Betrieb_Arbeitstich_AST31_1.png",
+      "zeigt": "AST31 manuell, Platte grau, gelochte Seitenblenden 7016 beidseitig, Portal mit 2 Säulen 7016, Leuchte oben, 2 Ablageboards, Lochwand 7035 mit Werkzeughaltern, Sichtlagerkästen-Leiste; Teleskopbein (Registerbeschreibung, 678x480 px)",
+      "produkt": "ast31-manuell", "variante": "Portal hoch, Lochwand, Verstellböden, Seitenblenden", "ansicht": "schräg vorn",
+      "nutzbar_fuer": ["Proportionen Portal/Tisch (Bildvermessung, Bezug Plattentiefe 800 mm oder Lochwandhöhe 380 mm)", "Lochbild Lochwand (Auflösung gering)", "Farbzonen"],
+      "auf_vm": false
+    },
+    {
+      "pfad": "produktwissen/quellen/roh/be-web/bilder/original/ast31_gestell-buche-platte_aufbau-boards_lbe-betrieb-arbeitstich-ast31-2.png",
+      "url": "https://www.schaefer-betriebseinrichtungen.com/fileadmin/Redakteur/LBE/Bilder/Betrieb/SCHAEFER_Betriebseinrichtungen_Betrieb_Arbeitstich_AST31_2.png",
+      "zeigt": "AST31 manuell, Multiplex Buche, Gestell 7035 mit Füßen 7016, gelochte Seitenblenden 7016, Portal (Säulen laut Beschreibung 7035 mit Lochraster) mit 2 Ablageboards, Sichtlagerkästen, Lochwand 7035 mit Haken, Sprühflaschenhalter an Seitenblende (678x480 px)",
+      "produkt": "ast31-manuell", "variante": "MP-Platte, Portal, Verstellböden", "ansicht": "schräg vorn",
+      "nutzbar_fuer": ["Portal-Lochraster (Säulen)", "Seitenblenden-Lochung", "Fußform", "Konflikt Säulenfarbe klären"],
+      "auf_vm": false
+    },
+    {
+      "pfad": "produktwissen/quellen/roh/be-web/bilder/original/ast31-el_elektrisch-c-fuss-buche_vollausstattung_lbe-betrieb-arbeitstich-ast31-elektrisch-hoehenverstellbar.png",
+      "url": "https://www.schaefer-betriebseinrichtungen.com/fileadmin/Redakteur/LBE/Bilder/Betrieb/SCHAEFER_Betriebseinrichtungen_Betrieb_Arbeitstich_AST31_elektrisch_Hoehenverstellbar.png",
+      "zeigt": "AST31-EL Vollausstattung: 2 Hubsäulen (Beschreibung: 'C-Fuß 7035', widerspricht Herstellertext T-Fuß Alu G9006), Buche-Platte, Bedienteil vorne links unter Platte (klein), hängender Schubladenblock 2 Schubladen, PC-Halter, gelochte Kniebereichsblende, Portal Säulen 7016, Leuchte, Ablageboard, Lochwand mit Steckdosenleiste, Monitorarm, Tastaturablage, Dokumentenhalter (678x480 px)",
+      "produkt": "ast31-el", "variante": "Portal hoch, Vollausstattung", "ansicht": "schräg vorn",
+      "nutzbar_fuer": ["Lage Bedienteil (Display nicht lesbar bei 678 px)", "Fußform EL (Konflikt T-/C-Fuß klären)", "Schubladenblock-Proportionen", "Rückblende"],
+      "auf_vm": false
+    },
+    {
+      "pfad": "produktwissen/quellen/roh/be-web/bilder/mediathek-vorschau/SCHAEFER_Betriebseinrichtungen_Typen_AST-31_DE.png",
+      "url": "https://www.schaefer-betriebseinrichtungen.com/fileadmin/_processed_/4/9/csm_SCHAEFER_Betriebseinrichtungen_Typen_AST-31_DE_74f1c017a3.png",
+      "zeigt": "Vorschaubild Titelseite Typenkatalog AST31", "produkt": "ast31", "variante": "-", "ansicht": "Titel",
+      "nutzbar_fuer": ["nur Übersicht"], "auf_vm": false
+    },
+    {
+      "pfad": "produktwissen/quellen/roh/be-web/bilder/mediathek-vorschau/SCHAEFER_Betriebseinrichtungen_Info_AST-31_DE.png",
+      "url": "https://www.schaefer-betriebseinrichtungen.com/fileadmin/_processed_/a/a/csm_SCHAEFER_Betriebseinrichtungen_Info_AST-31_DE_a79680dcb7.png",
+      "zeigt": "Vorschaubild Titelseite Produktinformation AST31", "produkt": "ast31", "variante": "-", "ansicht": "Titel",
+      "nutzbar_fuer": ["nur Übersicht"], "auf_vm": false
+    },
+    {
+      "pfad": "produktwissen/quellen/roh/be-web/bilder/mediathek-vorschau/SCHAEFER_Betriebseinrichtungen_Bsp-Konfig_AST-31_DE.png",
+      "url": "https://www.schaefer-betriebseinrichtungen.com/fileadmin/_processed_/0/5/csm_SCHAEFER_Betriebseinrichtungen_Bsp-Konfig_AST-31_DE_a567235d71.png",
+      "zeigt": "Vorschaubild Titelseite Beispielkonfigurationen AST31", "produkt": "ast31", "variante": "-", "ansicht": "Titel",
+      "nutzbar_fuer": ["nur Übersicht"], "auf_vm": false
+    },
+    {
+      "pfad": "produktwissen/quellen/seiten/be-typen-ast31/seite-002.png … seite-014.png",
+      "url": "https://www.schaefer-betriebseinrichtungen.com/fileadmin/Redakteur/LBE/Broschueren/SCHAEFER_Betriebseinrichtungen_Typen_AST-31_DE.pdf",
+      "zeigt": "Produktdatenblätter (je 1 Bild + Artikelliste): S. 2 AST31 manuell, S. 3 Seitenblenden, S. 4 AST31-EL, S. 5 Portal H1000, S. 6 Portal H1600, S. 7 Lochwände, S. 8 Verstellböden, S. 9 Ablageböden, S. 10 Laufschienen, S. 11 Halter/Zubehör, S. 12 Energieleisten, S. 13 Schubladenblöcke, S. 14 Rollwagen (16 eingebettete Bilder unter quellen/pdfbilder/be-typen-ast31/)",
+      "produkt": "ast31", "variante": "alle Bausteine", "ansicht": "Freisteller (vermutlich)",
+      "nutzbar_fuer": ["Hauptquelle für Bildvermessung je Baustein (Klasse B)", "einzige Bildquelle Rollwagen und Schubladenblock-Detail"],
+      "auf_vm": false
+    },
+    {
+      "pfad": "produktwissen/quellen/seiten/be-info-ast31/seite-001.png … seite-012.png",
+      "url": "https://www.schaefer-betriebseinrichtungen.com/fileadmin/Redakteur/LBE/Broschueren/SCHAEFER_Betriebseinrichtungen_Info_AST-31_DE.pdf",
+      "zeigt": "Produktinformation mit Detailbildern (48 eingebettete Bilder): Plattenkanten D11/MP (S. 4), Rück- und Seitenblende (S. 5), Bodenausgleich und Portalanbindung (S. 6), Rohr-in-Rohr und EL-Antrieb (S. 7), Portal niedrig/hoch (S. 8), Verstellboden/Ablageboden (S. 9), Laufschiene/LED/Energieleiste und Schubladen (S. 10), Halter (S. 11)",
+      "produkt": "ast31", "variante": "Detailansichten", "ansicht": "Details",
+      "nutzbar_fuer": ["Rohr-in-Rohr-Klemmung", "Bodenausgleichfuß", "Plattenkanten", "Verstellboden-Mechanik", "evtl. Bedienteil EL (S. 7)"],
+      "auf_vm": false
+    },
+    {
+      "pfad": "produktwissen/quellen/seiten/be-bsp-ast31/seite-002.png, -004, -006, -008",
+      "url": "https://www.schaefer-betriebseinrichtungen.com/fileadmin/Redakteur/LBE/Broschueren/SCHAEFER_Betriebseinrichtungen_Bsp-Konfig_AST-31_DE.pdf",
+      "zeigt": "Bildseiten zu den 4 Beispielkonfigurationen (Stücklisten auf S. 3/5/7/9), 13 eingebettete Bilder",
+      "produkt": "ast31", "variante": "Bsp. 1–4 (manuell D11 H1600, manuell MP H1000, EL D11 H1600, EL MP H1600)", "ansicht": "Gesamtansicht",
+      "nutzbar_fuer": ["Render-Abgleich ganzer Konfigurationen mit bekannter Stückliste"],
+      "auf_vm": false
+    },
+    {
+      "pfad": "schaefer-konfigurator-live/public/assets/img/fotos/welt-betrieb.webp",
+      "zeigt": "Bereichsbild Betrieb: KEIN AST31 – klassische Werkbank (4-Fuß-Gestell lichtgrau, Buche-Platte, Schraubstock) mit hängendem Schubladenblock 2 Schubladen blau, Werkstattwagen 4 Schubladen blau auf Rollen, Schränke, Spind (selbst gesichtet)",
+      "produkt": "andere Werkbank", "variante": "-", "ansicht": "Übersicht",
+      "nutzbar_fuer": ["nur Abgrenzung; NICHT als AST31-Referenz verwenden"], "auf_vm": true
+    },
+    {
+      "pfad": "schaefer-konfigurator-live/public/assets/img/fotos/welt-betrieb-2.webp",
+      "zeigt": "Bereichsbild Betrieb: KEIN AST31 – Werkbank 4-Fuß mit hängendem Schubladenblock 3 Schubladen blau, Schubladenwagen 4 Schubladen mit Gummimatte (selbst gesichtet)",
+      "produkt": "andere Werkbank", "variante": "-", "ansicht": "Übersicht",
+      "nutzbar_fuer": ["nur Abgrenzung"], "auf_vm": true
+    }
+  ],
+  "fehlend": [
+    {"was": "Nahaufnahme Handschalter/Bedienteil AST31-EL mit Display (Tasten, Anzeigeformat Höhe, Memory)", "warum": "Display im 3D/Betrachter belegen; Website-Foto nur 678 px", "url_oder_quelle": "Bedienungsanleitung Steuerung/Hubsäulen (Hersteller unbekannt, bei SAS anfragen); SCHÄFER-Shop-Bilder über https://www.schaefer-shop.de/product/sitemap/sitemap-image.xml"},
+    {"was": "Hubsäule/T-Fuß AST31-EL einzeln (Säulenquerschnitt, Stufen, Fußlänge, Gleiter)", "warum": "Gestellgeometrie EL", "url_oder_quelle": "Datenblatt Seite 2; Typenkatalog S. 4 Bild (Mac)"},
+    {"was": "Detail Rohr-in-Rohr mit Klemmung/Raster (manuell)", "warum": "Verstellmechanik", "url_oder_quelle": "Info S. 7 Bild (Mac); Montageanleitung AST31"},
+    {"was": "Portalsäule und Lochwand PL3 frontal in hoher Auflösung", "warum": "Lochform und Teilung", "url_oder_quelle": "Typenkatalog S. 5–7 Bilder (Mac); Original-PDF-Bilder in größter Auflösung (pdfimages)"},
+    {"was": "Verstellboden in mehreren Neigungs-/Tiefenstellungen", "warum": "Bewegungsbereich", "url_oder_quelle": "Info S. 9 (Mac)"},
+    {"was": "Schubladenblock geöffnet mit Sortimentskästen", "warum": "Vollauszug, Kastenraster", "url_oder_quelle": "Info S. 10, Typenkatalog S. 13 (Mac)"},
+    {"was": "Rollwagen AST31 (alle Ansichten)", "warum": "bisher keinerlei Geometrie", "url_oder_quelle": "Typenkatalog S. 14 (Mac)"},
+    {"was": "Energieleiste Frontansicht (Steckdosenbild)", "warum": "Steckdosenbelegung", "url_oder_quelle": "Typenkatalog S. 12 (Mac)"},
+    {"was": "LED LightBar Matrix und Befestigung", "warum": "Leuchtenmodell", "url_oder_quelle": "SCHÄFER Shop Artikel 157090/157094"},
+    {"was": "Bilder/Assets des Web-Konfigurators AST", "warum": "evtl. Freisteller je Baustein und Farbe", "url_oder_quelle": "https://www.schaefer-betriebseinrichtungen.com/konfigurator/ast"},
+    {"was": "AST31-Digital-Twin / Live-GLB AST31_<B>_Multiplex.glb", "warum": "vorhandene 3D-Vorarbeit prüfen", "url_oder_quelle": "Mac: ~/Documents/Documents/3D Modelle/AST31 Höhenverstellbar; schaefer-konfigurator-live/public/assets/models/ast31/ (fehlt im VM-Checkout)"}
+  ]
+}

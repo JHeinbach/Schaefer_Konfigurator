@@ -97,8 +97,8 @@ class Bewegung:
         """Eintrag für `model.movements` (Plattform)."""
         ax, vz = achse_gltf(self.achse)
         return {"id": self.id, "label": self.label, "kind": self.art, "type": self.typ, "axis": ax,
-                "name": self.knoten.name, "from": round(vz * (self.von - self.grund), 3),
-                "to": round(vz * (self.bis - self.grund), 3), "pivot": punkt_gltf(self.drehpunkt_mm)}
+                "name": self.knoten.name, "from": round(vz * (self.von - self.grund), 3) + 0.0,
+                "to": round(vz * (self.bis - self.grund), 3) + 0.0, "pivot": punkt_gltf(self.drehpunkt_mm)}
 
 
 def bewegung(bid, label, art, knoten_name, eltern, drehpunkt_mm, typ="rotate", achse="Z", von=0.0, bis=90.0,
@@ -178,9 +178,17 @@ def clip(clip_id, schritte, dauer_s=2.0):
                 _schluessel(ob, f, clip_id)
     for ob in beteiligt.values():
         _in_nla(ob, clip_id)
+    nla(False)
     grundstellung()
     sc.frame_end = max(sc.frame_end, n)
     return clip_id
+
+
+def nla(an):
+    """NLA-Auswertung an (für den Export) oder aus (damit gesetzte Stellungen beim Rendern/Prüfen gelten)."""
+    for o in bpy.data.objects:
+        if o.animation_data is not None:
+            o.animation_data.use_nla = bool(an)
 
 
 def _mitbewegte(b):
@@ -199,18 +207,17 @@ def _schluessel(ob, frame, clip_id):
     ob.animation_data.action = act
     for pfad in ("location", "rotation_euler", "scale"):
         ob.keyframe_insert(pfad, frame=frame)
-    if ob.get("schritt_interpolation"):
-        _konstant(act)
+    _interpolation(act, "CONSTANT" if ob.get("schritt_interpolation") else "LINEAR")
 
 
-def _konstant(act):
+def _interpolation(act, art):
     try:
         kurven = act.fcurves
     except AttributeError:
         kurven = [fc for lay in act.layers for st in lay.strips for cb in st.channelbags for fc in cb.fcurves]
     for fc in kurven:
         for kp in fc.keyframe_points:
-            kp.interpolation = "CONSTANT"
+            kp.interpolation = art
 
 
 def _in_nla(ob, clip_id):

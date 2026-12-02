@@ -367,9 +367,20 @@ def transformieren(bm, verts, matrix_mm):
     bmesh.ops.transform(bm, matrix=m, verts=list(verts))
 
 
-def neue_ecken(bm, vorher):
-    bm.verts.ensure_lookup_table()
-    return list(bm.verts[vorher:])
+def einfuegen(ziel, quelle, matrix=None, normalen=True):
+    """Überträgt ein (frisch gebautes) bmesh `quelle` – optional mit 4x4-Matrix (Meter) transformiert – in `ziel`
+    und gibt `quelle` frei. Grund: Nach Löschungen (remove_doubles) füllt BMesh Speicherlücken mit neuen Ecken;
+    Indexbereiche wie bm.verts[n0:] sind dann falsch. Darum jedes Teilstück getrennt bauen und hier einfügen.
+    """
+    if matrix is not None:
+        bmesh.ops.transform(quelle, matrix=matrix, verts=list(quelle.verts))
+    if normalen and len(quelle.faces):
+        bmesh.ops.recalc_face_normals(quelle, faces=list(quelle.faces))
+    me = bpy.data.meshes.new("_einfuegen_tmp")
+    quelle.to_mesh(me)
+    quelle.free()
+    ziel.from_mesh(me)
+    bpy.data.meshes.remove(me)
 
 
 def drehung(winkel_grad, achse="Z", um=(0.0, 0.0, 0.0)):
@@ -428,7 +439,7 @@ def objekt(name, bm, material=None, eltern=None, ursprung=None, extras=None, gla
     ob = bpy.data.objects.new(name, me)
     _sammlung(sammlung).objects.link(ob)
     if ursprung is None and eltern is not None:
-        ursprung_m = eltern.matrix_world.translation.copy()
+        ursprung_m = weltmatrix(eltern).translation.copy()
     elif ursprung is not None:
         ursprung_m = Vector(ursprung) * S
     else:
@@ -471,14 +482,21 @@ def leer(name, ort=(0.0, 0.0, 0.0), eltern=None, extras=None, groesse=0.05, samm
     return ob
 
 
+def weltmatrix(ob):
+    """Weltmatrix aus der Elternkette berechnen (unabhängig davon, ob Blender sie schon aktualisiert hat)."""
+    m = ob.matrix_basis.copy()
+    while ob.parent is not None:
+        m = ob.parent.matrix_basis @ ob.matrix_parent_inverse @ m
+        ob = ob.parent
+    return m
+
+
 def anhaengen(ob, eltern):
-    """Hängt `ob` unter `eltern`, ohne die Weltlage zu ändern (Eltern zur Bauzeit unverdreht und unskaliert)."""
-    welt = ob.matrix_world.copy() if ob.parent else Matrix.Translation(ob.location)
+    """Hängt `ob` unter `eltern`, ohne die Weltlage zu ändern."""
+    welt = weltmatrix(ob)
     ob.parent = eltern
     ob.matrix_parent_inverse = Matrix.Identity(4)
-    elt = eltern.matrix_world.copy()
-    lokal = elt.inverted() @ welt
-    ob.matrix_basis = lokal
+    ob.matrix_basis = weltmatrix(eltern).inverted() @ welt
 
 
 def welt_aktualisieren():

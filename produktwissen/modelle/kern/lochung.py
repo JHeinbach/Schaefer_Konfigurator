@@ -305,10 +305,10 @@ def lochblech(bm, aussen, felder=(), dicke=1.0, ebene="XZ", w0=0.0, versatz=(0.0
     Rückgabe:    dict mit Feldbeschreibungen (für Extras/Prüfbericht)
     """
     loecher = [f.umriss() for f in felder] + list(ausschnitte)
-    vorher = len(bm.verts)
-    geo.platte(bm, aussen, loecher, dicke, ebene, w0, versatz, ohne_wand=range(len(felder)))
-    bm.verts.ensure_lookup_table()
-    platten_ecken = list(bm.verts[vorher:])
+    lok = bmesh.new()                       # frisches bmesh: Indizes lückenlos (siehe geo.einfuegen)
+    geo.platte(lok, aussen, loecher, dicke, ebene, w0, versatz, ohne_wand=range(len(felder)))
+    lok.verts.ensure_lookup_table()
+    platten_ecken = list(lok.verts)
     rand_ecken = []
     for f in felder:
         if hasattr(f, "arrays"):
@@ -326,16 +326,14 @@ def lochblech(bm, aussen, felder=(), dicke=1.0, ebene="XZ", w0=0.0, versatz=(0.0
         kanten_ecken = np.zeros(len(me.edges) * 2, dtype=np.int32)
         me.edges.foreach_get("vertices", kanten_ecken)
         rand_idx = set(kanten_ecken.reshape(-1, 2)[kanten_zahl == 1].ravel().tolist())
-        basis = len(bm.verts)
-        bm.from_mesh(me)
+        basis = len(lok.verts)
+        lok.from_mesh(me)
         bpy.data.meshes.remove(me)
-        bm.verts.ensure_lookup_table()
-        rand_ecken += [bm.verts[basis + i] for i in rand_idx]
+        lok.verts.ensure_lookup_table()
+        rand_ecken += [lok.verts[basis + i] for i in rand_idx]
     if zusammenfuegen and felder:
-        bmesh.ops.remove_doubles(bm, verts=platten_ecken + rand_ecken, dist=1e-3 * S)  # 1 µm: über float32-Raster bei 2,5 m (0,24 µm)
-        bm.verts.ensure_lookup_table()
-        flaechen = list({f for v in bm.verts[vorher:] for f in v.link_faces})
-        bmesh.ops.recalc_face_normals(bm, faces=flaechen)
+        bmesh.ops.remove_doubles(lok, verts=platten_ecken + rand_ecken, dist=1e-3 * S)  # 1 µm: über float32-Raster bei 2,5 m (0,24 µm)
+    geo.einfuegen(bm, lok)
     return {"felder": [f.beschreibung() for f in felder], "loecher_gesamt": sum(f.anzahl() for f in felder)}
 
 

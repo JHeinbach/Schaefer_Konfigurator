@@ -1,0 +1,2936 @@
+{
+ "familie": "spinde",
+ "bereich": "betriebseinrichtung",
+ "stand": "2026-12-02",
+ "hinweis": "Kern ist das Hersteller-CAD 'KL 3-300 S-Loch Sitzbank BA26' (Klasse A). Shop- und Konfiguratorangaben sind Klasse C, Website-Fotos Klasse B. Shop-Seiteninhalte liegen nicht auf der VM.",
+ "quellen": [
+  {
+   "id": "Q1",
+   "titel": "Hersteller-CAD KL 3-300 S-Loch Sitzbank BA26 (glTF-Export, 3 Abteile à 300 mm, Türen S-Lochung, Sitzbank) – JSON-Chunk und Vertexdaten mit python3 -I geparst (Knotennamen, Teilenummern, Weltmaße aus accessor min/max, Lochkonturen aus Dreiecksrändern)",
+   "pfad": "schaefer-konfigurator-live/data/cad/ba26/KL 3-300 S-Loch Sitzbank BA26.glb",
+   "url": "",
+   "belegklasse": "A (Hersteller-CAD; Maße ±0,1 mm, Lochdurchmesser aus 9-Eck-Tessellierung ±0,1 mm)"
+  },
+  {
+   "id": "Q2",
+   "titel": "Live-Konfigurator Kleiderspind BA26: 3D-Aufbau aus CAD-Bausatz (bausatz.js), Bodenlüftung (sockellueftung.js), Innenleben-Maße (spind-innen.js)",
+   "pfad": "schaefer-konfigurator-live/betriebseinrichtung/seite/js/bausatz.js; …/sockellueftung.js; …/gemeinsam/spind-innen.js",
+   "url": "",
+   "belegklasse": "C (abgeleitet aus Q1 bzw. Gestaltungsentscheidung des Projekts – je Angabe markiert)"
+  },
+  {
+   "id": "Q3",
+   "titel": "Bausatz-Erzeuger tools/ba26-bausatz.mjs (Ableitung 400er-Tür, halbe Türen, Füße aus Q1)",
+   "pfad": "git origin/main:schaefer-konfigurator-live/tools/ba26-bausatz.mjs",
+   "url": "",
+   "belegklasse": "C (Ableitung)"
+  },
+  {
+   "id": "Q4",
+   "titel": "Doku BA26-3D-Zubehör (Türmuster glatt/Kiemen/Kiemenfeld/Lochstreifen, schwarze Unterbauten, Sockel-Neubau)",
+   "pfad": "git origin/feat/ba26-tuermuster:schaefer-konfigurator-live/docs/BA26-3D-ZUBEHOER.md",
+   "url": "",
+   "belegklasse": "C/D (Muster 'nach Vorlage', nicht Herstellermaß)"
+  },
+  {
+   "id": "Q5",
+   "titel": "Seed kleiderspind-ba26 (Merkmale, Farben, Regel, SAP-Grundartikel)",
+   "pfad": "schaefer-konfigurator-live/data/seed/products/11-kleiderspind-ba26.json",
+   "url": "",
+   "belegklasse": "C (Herkunft der Farbliste und SAP-Nummer im Seed nicht belegt)"
+  },
+  {
+   "id": "Q6",
+   "titel": "Seed spind (Shop-Kleiderspind, 151 Varianten mit Shop-Nummer, Gewicht, Nettopreis, Stand 06.10.2026)",
+   "pfad": "schaefer-konfigurator-live/data/seed/products/06-spind.json",
+   "url": "https://www.schaefer-shop.de",
+   "belegklasse": "C (Händlerangabe; Hersteller der Shop-Artikel ungeklärt, Builder-Kommentar nennt 'SCHÄFER Shop Genius')"
+  },
+  {
+   "id": "Q7",
+   "titel": "Website-Bildsichtung SCHÄFER Betriebseinrichtungen (Register be-web, Bildbemerkungen) und Archivnotiz 'Website-Bildsichtung 06.10.2026'",
+   "pfad": "produktwissen/quellen/register/be-web.jsonl; archiv/SCHAEFER Rack-Konfigurator/research/betriebseinrichtungen-2026-10/NOTIZEN-ROHDATEN.md (Z. 151, 156)",
+   "url": "https://www.schaefer-betriebseinrichtungen.com/fileadmin/Redakteur/LBE/Bilder/Betrieb/",
+   "belegklasse": "B (Herstellerfotos, Beschreibung)"
+  },
+  {
+   "id": "Q8",
+   "titel": "Freigestellte Herstellerfotos im Live-Projekt (6 Spindfotos, ca. 200–300 × 450 px)",
+   "pfad": "schaefer-konfigurator-live/public/assets/img/fotos/spind-*.webp",
+   "url": "",
+   "belegklasse": "B (selbst angesehen)"
+  },
+  {
+   "id": "Q9",
+   "titel": "Shop-Register Spinde (539 Einträge, nur URL/Slug – Seiteninhalte liegen nicht auf der VM)",
+   "pfad": "produktwissen/quellen/register/shop-spinde.jsonl",
+   "url": "https://www.schaefer-shop.de/p/…",
+   "belegklasse": "D für Inhalte (nur Slug-Text), Quelle zum Nachladen"
+  },
+  {
+   "id": "Q10",
+   "titel": "Produktinformation MS/FS (QLEO-Elektronikschloss 'für Werkzeugschränke, Spinde und Metallschränke')",
+   "pfad": "archiv/SCHAEFER Rack-Konfigurator/research/betriebseinrichtungen-2026-10/Info_MS-Serie.txt Z. 177–186; Info_FS-Serie.txt Z. 172–182",
+   "url": "",
+   "belegklasse": "A (Herstellertext, Spind nur allgemein genannt)"
+  },
+  {
+   "id": "Q11",
+   "titel": "Alter Spind-Builder (locker.js, 'nach SCHÄFER Shop Genius') und lockerLayout",
+   "pfad": "git origin/main:schaefer-konfigurator-live/public/assets/js/builders/locker.js; schaefer-konfigurator-live/shared/model-dimensions.js",
+   "url": "",
+   "belegklasse": "C/D (Nachbau eines Shop-Produkts)"
+  }
+ ],
+ "farben": [
+  {
+   "schluessel": "7035",
+   "korpus_ral": "7035",
+   "front_ral": null,
+   "name": "Lichtgrau",
+   "rolle": "Korpus (Website: alle Spindfotos Korpus 7035)",
+   "beleg": "Q7 B; Q5/Q6 C"
+  },
+  {
+   "schluessel": "7016",
+   "korpus_ral": "7016",
+   "front_ral": "7016",
+   "name": "Anthrazitgrau",
+   "rolle": "Korpus und Tür",
+   "beleg": "Q5 C, Q6 C"
+  },
+  {
+   "schluessel": "9006",
+   "korpus_ral": "9006",
+   "front_ral": null,
+   "name": "Weißaluminium",
+   "rolle": "Korpus (Q5 auch Tür)",
+   "beleg": "Q5 C, Q6 C"
+  },
+  {
+   "schluessel": "9016",
+   "korpus_ral": "9016",
+   "front_ral": "9016",
+   "name": "Verkehrsweiß",
+   "rolle": "nur Q5",
+   "beleg": "Q5 C"
+  },
+  {
+   "schluessel": "7021",
+   "korpus_ral": "7021",
+   "front_ral": "7021",
+   "name": "Schwarzgrau",
+   "rolle": "nur Q5",
+   "beleg": "Q5 C"
+  },
+  {
+   "schluessel": "5010",
+   "korpus_ral": null,
+   "front_ral": "5010",
+   "name": "Enzianblau",
+   "rolle": "Tür",
+   "beleg": "Q5 C, Q6 C"
+  },
+  {
+   "schluessel": "3020",
+   "korpus_ral": null,
+   "front_ral": "3020",
+   "name": "Verkehrsrot",
+   "rolle": "Tür, nur Q5",
+   "beleg": "Q5 C"
+  },
+  {
+   "schluessel": "1023",
+   "korpus_ral": null,
+   "front_ral": "1023",
+   "name": "Verkehrsgelb",
+   "rolle": "Tür, nur Q5",
+   "beleg": "Q5 C"
+  },
+  {
+   "schluessel": "6027",
+   "korpus_ral": null,
+   "front_ral": "6027",
+   "name": "Lichtgrün",
+   "rolle": "Tür, nur Q5",
+   "beleg": "Q5 C"
+  },
+  {
+   "schluessel": "3003",
+   "korpus_ral": null,
+   "front_ral": "3003",
+   "name": "Rubinrot",
+   "rolle": "Tür, nur Shop (Q6)",
+   "beleg": "Q6 C"
+  },
+  {
+   "schluessel": "1021",
+   "korpus_ral": null,
+   "front_ral": "1021",
+   "name": "Rapsgelb",
+   "rolle": "Tür, nur Shop (Q6)",
+   "beleg": "Q6 C"
+  },
+  {
+   "schluessel": "9005",
+   "korpus_ral": null,
+   "front_ral": null,
+   "name": "Tiefschwarz",
+   "rolle": "Unterbau (Sockel, Füße, Sitzbankgestell) laut Fotos schwarz; RAL-Ton nicht belegt (9005 nur Annahme in Q4/Q11)",
+   "beleg": "Q8 B (schwarz), RAL D"
+  },
+  {
+   "schluessel": "buche",
+   "korpus_ral": null,
+   "front_ral": null,
+   "name": "Buche (Sitzbanklatten)",
+   "rolle": "Sitzbank",
+   "beleg": "Q8 B (Holzlatten), Q2/Q6 C 'Buche'"
+  }
+ ],
+ "produkte": [
+  {
+   "id": "kleiderspind-ba26-3x300-sitzbank-s-lochung",
+   "name": "Kleiderspind BA26, 3 Abteile à 300 mm, Türen mit S-Lochung, auf Sitzbank (KL 3-300 S-Loch Sitzbank BA26)",
+   "typ": "Kleiderspind / Garderobenschrank",
+   "masse_mm": {
+    "b": 900,
+    "t": 500,
+    "h": 1751,
+    "h_gesamt_mit_sitzbank": 2124,
+    "t_gesamt_mit_sitzbank": 800,
+    "sitzhoehe": 397,
+    "korpusunterkante_ueber_boden": 373
+   },
+   "beleg_masse": "Q1 A (Korpus x 500–1400, y −497,8…+2,2, z 4,7…1755,8; Bank bis z −368,2, Latten bis y −797,5)",
+   "artikel": [
+    {
+     "system": "CAD-Baugruppe",
+     "nummer": "31000798",
+     "bezeichnung": "KL Korpus 3/300 BA26",
+     "beleg": "Q1 A"
+    },
+    {
+     "system": "SAP (Seed Grundartikel)",
+     "nummer": "B84000022235",
+     "farbe": "unbekannt",
+     "beleg": "Q5 C – Zuordnung zur Ausführung nicht belegt"
+    }
+   ],
+   "farben": [
+    "7035"
+   ],
+   "abteile": 3,
+   "abteilbreite_mm": 300,
+   "ausstattung": [
+    {
+     "teil": "Hutboden (KL Fachboden 300 BA26 vz, 21001021 Rev. A)",
+     "anzahl": "1 je Abteil",
+     "masse_mm": {
+      "b": 298,
+      "t": 460,
+      "h_kantung": 25
+     },
+     "beleg": "Q1 A"
+    },
+    {
+     "teil": "Kleiderstange oval 30×15 (KS-O-K-KL-300-L, 296 mm, 21001769 Rev. A)",
+     "anzahl": "1 je Abteil",
+     "beleg": "Q1 A"
+    },
+    {
+     "teil": "Kleiderstangenhalter KSH-KL verzinkt (20018009 Rev. B)",
+     "anzahl": "2 je Abteil",
+     "beleg": "Q1 A"
+    },
+    {
+     "teil": "Einhängehaken oval 30×15 mm schwarz (20020411 Rev. A), verschiebbar",
+     "anzahl": "3 je Abteil",
+     "beleg": "Q1 A"
+    },
+    {
+     "teil": "Drehverschluss KL BA26 SPS (31001079) mit BURG-Vorreiber gekröpft 6 mm (21001196)",
+     "anzahl": "1 je Tür",
+     "beleg": "Q1 A"
+    },
+    {
+     "teil": "Kabeltülle Ø12/18/22 (20006649) im Deckel über jeder Mittelwand",
+     "anzahl": "n−1",
+     "beleg": "Q1 A"
+    },
+    {
+     "teil": "Sitzbankgestell kpl. (31001109) mit 3 Latten",
+     "anzahl": 1,
+     "beleg": "Q1 A"
+    }
+   ],
+   "varianten": {
+    "tuer": [
+     "S-Lochung (2 Lochfelder, Rundloch Ø7→Ø3 verlaufend)"
+    ],
+    "schloss": [
+     "Drehverschluss SPS mit Vorreiber"
+    ],
+    "unterbau": [
+     "Sitzbank (untergebaut, vorstehend)"
+    ]
+   },
+   "hinweise": [
+    "Einzige Ausführung mit Hersteller-CAD. Alle anderen BA26-Ausführungen sind daraus abgeleitet (C) oder nur auf Fotos belegt (B).",
+    "Material der CAD-Flächen sind Platzhalter (Snow = Gehäuse, SmoothIvory = Tür/Fachboden, SmoothOffWhite = Holz); keine RAL-Angabe im CAD."
+   ]
+  },
+  {
+   "id": "kleiderspind-ba26-konfigurierbar",
+   "name": "Kleiderspind BA26 (Konfigurator-Baukasten)",
+   "typ": "Kleiderspind",
+   "masse_mm": {
+    "b": "n × 300 bzw. n × 400 (2–4 Abteile)",
+    "t": 500,
+    "h_korpus": 1751,
+    "h_bodenstehend": 1751,
+    "h_sockel": 1851,
+    "h_fuesse": 1901,
+    "h_sitzbank": 2124
+   },
+   "beleg_masse": "Breite n×Abteilbreite: Q1 A für 300 (900 = 3×300); 400er Abteil C (Q3); Sockel 100 mm C (Q6/Q2, Fotos B); Füße 150 mm C (Q2/Q3, nicht CAD); Sitzbank A (Q1)",
+   "artikel": [
+    {
+     "system": "SAP (Seed)",
+     "nummer": "B84000022235",
+     "beleg": "Q5 C"
+    },
+    {
+     "system": "Konfigurator-Präfix",
+     "nummer": "KLEID",
+     "beleg": "Q5"
+    }
+   ],
+   "farben": [
+    "7035",
+    "7016",
+    "9006",
+    "9016",
+    "7021",
+    "5010",
+    "3020",
+    "1023",
+    "6027"
+   ],
+   "varianten": {
+    "abteilbreite_mm": [
+     300,
+     400
+    ],
+    "anzahl_abteile": [
+     2,
+     3,
+     4
+    ],
+    "unterbau": [
+     "bodenstehend",
+     "Füße",
+     "Sockel",
+     "Sitzbank"
+    ],
+    "fachhoehe": [
+     "durchgehend (1 Tür, Hutboden)",
+     "halb (2 Türen übereinander, Trennboden)"
+    ],
+    "tuer": [
+     "S-Lochung (CAD)",
+     "Lochstreifen senkrecht (Foto Q7, Maße offen)",
+     "3 Kiemen oben/unten (älteres Modell, Foto Q7/Q8)"
+    ],
+    "schloss": [
+     "Drehverschluss (CAD)",
+     "Zylinderschloss (Fotos/Website-Text)",
+     "Vorhängeschloss-Überfalle / Sicherheits-Drehriegel (Shop, C)",
+     "Zahlenschloss, Münzpfand, Elektronik/RFID (nur Konfigurator-Liste Sonderausführung, D)"
+    ]
+   },
+   "hinweise": [
+    "Varianten laut Konfigurator (Q5) und Website-Fotos (Q7). Regel 400 mm nur mit 2 oder 3 Abteilen stammt aus Q5 (C).",
+    "Sonderausführung im Konfigurator: 1–6 Abteile, gemischte Breiten, Trennwand, Schrägdach (Projektentscheidung, nicht Herstellerbeleg)."
+   ]
+  },
+  {
+   "id": "shop-kleiderspind-2x300-sitzbank",
+   "name": "Kleiderspind (SCHÄFER Shop) 2 Abteile à 300 mm, Sitzbank",
+   "typ": "Kleiderspind (Händlerartikel, Hersteller ungeklärt)",
+   "masse_mm": {
+    "b": "offen (Shop-Seite nicht lokal)",
+    "t": 500,
+    "h_korpus": 1700,
+    "h": 2120
+   },
+   "beleg_masse": "Q6 C (Seed-Beschreibung 'Korpus 1.700 mm, Tiefe 500 mm', Fakt 'Höhe 1.800 (Sockel) / 2.120 mm (Sitzbank)')",
+   "gewicht_kg": [
+    43.5
+   ],
+   "artikel": [
+    {
+     "system": "Shop",
+     "nummer": "130607",
+     "farbe": "7035/3003",
+     "verschluss": "sicherheitsdrehriegel",
+     "preis_netto_eur": 529,
+     "text": "Kleiderspind mit Sitzbank, 2 Abteile, 300 mm Abteilbreite, Sicherheitsdrehriegelverschluss, lichtgrau/rubinrot"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130610",
+     "farbe": "7035/5010",
+     "verschluss": "sicherheitsdrehriegel",
+     "preis_netto_eur": 529,
+     "text": "Kleiderspind mit Sitzbank, 2 Abteile, 300 mm Abteilbreite, Sicherheitsdrehriegelverschluss, lichtgrau/enzianblau"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130613",
+     "farbe": "7035/7035",
+     "verschluss": "sicherheitsdrehriegel",
+     "preis_netto_eur": 529,
+     "text": "Kleiderspind mit Sitzbank, 2 Abteile, 300 mm Abteilbreite, Sicherheitsdrehriegelverschluss, lichtgrau"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130616",
+     "farbe": "7035/1021",
+     "verschluss": "sicherheitsdrehriegel",
+     "preis_netto_eur": 529,
+     "text": "Kleiderspind mit Sitzbank, 2 Abteile, 300 mm Abteilbreite, Sicherheitsdrehriegelverschluss, lichtgrau/rapsgelb"
+    },
+    {
+     "system": "Shop",
+     "nummer": "137031",
+     "farbe": "7035/3003",
+     "verschluss": "zylinder",
+     "preis_netto_eur": 529,
+     "text": "Kleiderspind mit Sitzbank, 2 Abteile, 300 mm Abteilbreite, Zylinderschloss, lichtgrau/rot"
+    },
+    {
+     "system": "Shop",
+     "nummer": "137034",
+     "farbe": "7035/5010",
+     "verschluss": "zylinder",
+     "preis_netto_eur": 529,
+     "text": "Kleiderspind mit Sitzbank, 2 Abteile, 300 mm Abteilbreite, Zylinderschloss, lichtgrau/enzianblau"
+    },
+    {
+     "system": "Shop",
+     "nummer": "137036",
+     "farbe": "7035/7035",
+     "verschluss": "zylinder",
+     "preis_netto_eur": 529,
+     "text": "Kleiderspind mit Sitzbank, 2 Abteile, 300 mm Abteilbreite, Zylinderschloss, lichtgrau/lichtgrau"
+    },
+    {
+     "system": "Shop",
+     "nummer": "137039",
+     "farbe": "7035/1021",
+     "verschluss": "zylinder",
+     "preis_netto_eur": 529,
+     "text": "Kleiderspind mit Sitzbank, 2 Abteile, 300 mm Abteilbreite, Zylinderschloss, lichtgrau/gelb"
+    },
+    {
+     "system": "Shop",
+     "nummer": "139195",
+     "farbe": "7016/3003",
+     "verschluss": "sicherheitsdrehriegel",
+     "preis_netto_eur": 529,
+     "text": "Kleiderspind mit Sitzbank, 2 Abteile, 300 mm Abteilbreite, Sicherheitsdrehriegelverschluss, anthrazit/rubinrot"
+    },
+    {
+     "system": "Shop",
+     "nummer": "139204",
+     "farbe": "7016/3003",
+     "verschluss": "zylinder",
+     "preis_netto_eur": 529,
+     "text": "Kleiderspind mit Sitzbank, 2 Abteile, 300 mm Abteilbreite, Zylinderschloss, anthrazit/rubinrot"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130667",
+     "farbe": "7035/7035",
+     "verschluss": "drehriegel",
+     "preis_netto_eur": 499,
+     "text": "Kleiderspind mit Sitzbank, 2 Abteile, Sicherheitsdrehriegelverschluss, lichtgrau/lichtgrau"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130685",
+     "farbe": "7035/5010",
+     "verschluss": "drehriegel",
+     "preis_netto_eur": 499,
+     "text": "Kleiderspind mit Sitzbank, 2 Abteile, Sicherheitsdrehriegelverschluss, lichtgrau/enzianblau"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130703",
+     "farbe": "7035/3003",
+     "verschluss": "drehriegel",
+     "preis_netto_eur": 499,
+     "text": "Kleiderspind mit Sitzbank, 2 Abteile, Sicherheitsdrehriegelverschluss, lichtgrau/rot"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130721",
+     "farbe": "7035/1021",
+     "verschluss": "drehriegel",
+     "preis_netto_eur": 499,
+     "text": "Kleiderspind mit Sitzbank, 2 Abteile, Sicherheitsdrehriegelverschluss, lichtgrau/gelb"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130757",
+     "farbe": "9006/7016",
+     "verschluss": "drehriegel",
+     "preis_netto_eur": 499,
+     "text": "Kleiderspind mit Sitzbank, 2 Abteile, Sicherheitsdrehriegelverschluss, weißaluminium/anthrazit"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130760",
+     "farbe": "9006/7016",
+     "verschluss": "zylinder",
+     "preis_netto_eur": 509,
+     "text": "Kleiderspind mit Sitzbank, 2 Abteile, Zylinderschloss, weißaluminium/anthrazit"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130775",
+     "farbe": "9006/5010",
+     "verschluss": "drehriegel",
+     "preis_netto_eur": 499,
+     "text": "Kleiderspind mit Sitzbank, 2 Abteile, Sicherheitsdrehriegelverschluss, weißaluminium/enzianblau"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130778",
+     "farbe": "9006/5010",
+     "verschluss": "zylinder",
+     "preis_netto_eur": 509,
+     "text": "Kleiderspind mit Sitzbank, 2 Abteile, Zylinderschloss, weißaluminium/enzianblau"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130793",
+     "farbe": "9006/1021",
+     "verschluss": "drehriegel",
+     "preis_netto_eur": 499,
+     "text": "Kleiderspind mit Sitzbank, 2 Abteile, Sicherheitsdrehriegelverschluss, weißaluminium/gelb"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130796",
+     "farbe": "9006/1021",
+     "verschluss": "zylinder",
+     "preis_netto_eur": 509,
+     "text": "Kleiderspind mit Sitzbank, 2 Abteile, Zylinderschloss, weißaluminium/gelb"
+    }
+   ],
+   "farben": [
+    "7016/3003",
+    "7035/1021",
+    "7035/3003",
+    "7035/5010",
+    "7035/7035",
+    "9006/1021",
+    "9006/5010",
+    "9006/7016"
+   ],
+   "varianten": {
+    "schloss": [
+     "drehriegel",
+     "sicherheitsdrehriegel",
+     "zylinder"
+    ]
+   },
+   "hinweise": [
+    "Ob dieser Shop-Artikel ein SAS-Produkt (BA26) ist, ist offen – Herstellernummer (MPN 84…) auf der Shop-Seite prüfen.",
+    "Gewicht und Preis je Variante aus Q6 (Stand 06.10.2026)."
+   ]
+  },
+  {
+   "id": "shop-kleiderspind-2x300-sockel",
+   "name": "Kleiderspind (SCHÄFER Shop) 2 Abteile à 300 mm, Sockel",
+   "typ": "Kleiderspind (Händlerartikel, Hersteller ungeklärt)",
+   "masse_mm": {
+    "b": "offen (Shop-Seite nicht lokal)",
+    "t": 500,
+    "h_korpus": 1700,
+    "h": 1800
+   },
+   "beleg_masse": "Q6 C (Seed-Beschreibung 'Korpus 1.700 mm, Tiefe 500 mm', Fakt 'Höhe 1.800 (Sockel) / 2.120 mm (Sitzbank)')",
+   "gewicht_kg": [
+    35
+   ],
+   "artikel": [
+    {
+     "system": "Shop",
+     "nummer": "130606",
+     "farbe": "7035/3003",
+     "verschluss": "sicherheitsdrehriegel",
+     "preis_netto_eur": 409,
+     "text": "Kleiderspind mit Sockel, 2 Abteile, 300 mm Abteilbreite, Sicherheitsdrehriegelverschluss, lichtgrau/rubinrot"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130609",
+     "farbe": "7035/5010",
+     "verschluss": "sicherheitsdrehriegel",
+     "preis_netto_eur": 409,
+     "text": "Kleiderspind mit Sockel, 2 Abteile, 300 mm Abteilbreite, Sicherheitsdrehriegelverschluss, lichtgrau/enzianblau"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130612",
+     "farbe": "7035/7035",
+     "verschluss": "sicherheitsdrehriegel",
+     "preis_netto_eur": 409,
+     "text": "Kleiderspind mit Sockel, 2 Abteile, 300 mm Abteilbreite, Sicherheitsdrehriegelverschluss, lichtgrau/lichtgrau"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130615",
+     "farbe": "7035/1021",
+     "verschluss": "sicherheitsdrehriegel",
+     "preis_netto_eur": 409,
+     "text": "Kleiderspind mit Sockel, 2 Abteile, 300 mm Abteilbreite, Sicherheitsdrehriegelverschluss, lichtgrau/rapsgelb"
+    },
+    {
+     "system": "Shop",
+     "nummer": "137030",
+     "farbe": "7035/3003",
+     "verschluss": "zylinder",
+     "preis_netto_eur": 419,
+     "text": "Kleiderspind mit Sockel, 2 Abteile, 300 mm Abteilbreite, Zylinderschloss, lichtgrau/rubinrot"
+    },
+    {
+     "system": "Shop",
+     "nummer": "137033",
+     "farbe": "7035/5010",
+     "verschluss": "zylinder",
+     "preis_netto_eur": 419,
+     "text": "Kleiderspind mit Sockel, 2 Abteile, 300 mm Abteilbreite, Zylinderschloss, lichtgrau/enzianblau"
+    },
+    {
+     "system": "Shop",
+     "nummer": "137038",
+     "farbe": "7035/1021",
+     "verschluss": "zylinder",
+     "preis_netto_eur": 419,
+     "text": "Kleiderspind mit Sockel, 2 Abteile, 300 mm Abteilbreite, Zylinderschloss, lichtgrau/rapsgelb"
+    },
+    {
+     "system": "Shop",
+     "nummer": "137428",
+     "farbe": "7035/7035",
+     "verschluss": "zylinder",
+     "preis_netto_eur": 419,
+     "text": "Kleiderspind mit Sockel, 2 Abteile, 300 mm Abteilbreite, Zylinderschloss, lichtgrau/lichtgrau"
+    },
+    {
+     "system": "Shop",
+     "nummer": "139194",
+     "farbe": "7016/3003",
+     "verschluss": "sicherheitsdrehriegel",
+     "preis_netto_eur": 409,
+     "text": "Kleiderspind mit Sockel, 2 Abteile, 300 mm Abteilbreite, Sicherheitsdrehriegelverschluss, anthrazit/rubinrot"
+    },
+    {
+     "system": "Shop",
+     "nummer": "139203",
+     "farbe": "7016/3003",
+     "verschluss": "zylinder",
+     "preis_netto_eur": 419,
+     "text": "Kleiderspind mit Sockel, 2 Abteile, 300 mm Abteilbreite, Zylinderschloss, anthrazit/rubinrot"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130666",
+     "farbe": "7035/7035",
+     "verschluss": "drehriegel",
+     "preis_netto_eur": 389,
+     "text": "Kleiderspind mit Sockel, 2 Abteile, Sicherheitsdrehriegelverschluss, lichtgrau/lichtgrau"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130684",
+     "farbe": "7035/5010",
+     "verschluss": "drehriegel",
+     "preis_netto_eur": 389,
+     "text": "Kleiderspind mit Sockel, 2 Abteile, Sicherheitsdrehriegelverschluss, lichtgrau/enzianblau"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130702",
+     "farbe": "7035/3003",
+     "verschluss": "drehriegel",
+     "preis_netto_eur": 389,
+     "text": "Kleiderspind mit Sockel, 2 Abteile, Sicherheitsdrehriegelverschluss, lichtgrau/rot"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130720",
+     "farbe": "7035/1021",
+     "verschluss": "drehriegel",
+     "preis_netto_eur": 389,
+     "text": "Kleiderspind mit Sockel, 2 Abteile, Sicherheitsdrehriegelverschluss, lichtgrau/gelb"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130756",
+     "farbe": "9006/7016",
+     "verschluss": "drehriegel",
+     "preis_netto_eur": 389,
+     "text": "Kleiderspind mit Sockel, 2 Abteile, Sicherheitsdrehriegelverschluss, weißaluminium/anthrazit"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130759",
+     "farbe": "9006/7016",
+     "verschluss": "zylinder",
+     "preis_netto_eur": 399,
+     "text": "Kleiderspind mit Sockel, 2 Abteile, Zylinderschloss, weißaluminium/anthrazit"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130774",
+     "farbe": "9006/5010",
+     "verschluss": "drehriegel",
+     "preis_netto_eur": 389,
+     "text": "Kleiderspind mit Sockel, 2 Abteile, Sicherheitsdrehriegelverschluss, weißaluminium/enzianblau"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130777",
+     "farbe": "9006/5010",
+     "verschluss": "zylinder",
+     "preis_netto_eur": 399,
+     "text": "Kleiderspind mit Sockel, 2 Abteile, Zylinderschloss, weißaluminium/enzianblau"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130792",
+     "farbe": "9006/1021",
+     "verschluss": "drehriegel",
+     "preis_netto_eur": 389,
+     "text": "Kleiderspind mit Sockel, 2 Abteile, Sicherheitsdrehriegelverschluss, weißaluminium/gelb"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130795",
+     "farbe": "9006/1021",
+     "verschluss": "zylinder",
+     "preis_netto_eur": 399,
+     "text": "Kleiderspind mit Sockel, 2 Abteile, Zylinderschloss, weißaluminium/gelb"
+    }
+   ],
+   "farben": [
+    "7016/3003",
+    "7035/1021",
+    "7035/3003",
+    "7035/5010",
+    "7035/7035",
+    "9006/1021",
+    "9006/5010",
+    "9006/7016"
+   ],
+   "varianten": {
+    "schloss": [
+     "drehriegel",
+     "sicherheitsdrehriegel",
+     "zylinder"
+    ]
+   },
+   "hinweise": [
+    "Ob dieser Shop-Artikel ein SAS-Produkt (BA26) ist, ist offen – Herstellernummer (MPN 84…) auf der Shop-Seite prüfen.",
+    "Gewicht und Preis je Variante aus Q6 (Stand 06.10.2026)."
+   ]
+  },
+  {
+   "id": "shop-kleiderspind-2x400-sitzbank",
+   "name": "Kleiderspind (SCHÄFER Shop) 2 Abteile à 400 mm, Sitzbank",
+   "typ": "Kleiderspind (Händlerartikel, Hersteller ungeklärt)",
+   "masse_mm": {
+    "b": "offen (Shop-Seite nicht lokal)",
+    "t": 500,
+    "h_korpus": 1700,
+    "h": 2120
+   },
+   "beleg_masse": "Q6 C (Seed-Beschreibung 'Korpus 1.700 mm, Tiefe 500 mm', Fakt 'Höhe 1.800 (Sockel) / 2.120 mm (Sitzbank)')",
+   "gewicht_kg": [
+    50.5
+   ],
+   "artikel": [
+    {
+     "system": "Shop",
+     "nummer": "130643",
+     "farbe": "7035/3003",
+     "verschluss": "sicherheitsdrehriegel",
+     "preis_netto_eur": 579,
+     "text": "Kleiderspind mit Sitzbank, 2 Abteile, 400 mm Abteilbreite, Sicherheitsdrehriegelverschluss, lichtgrau/rubinrot"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130646",
+     "farbe": "7035/5010",
+     "verschluss": "sicherheitsdrehriegel",
+     "preis_netto_eur": 579,
+     "text": "Kleiderspind mit Sitzbank, 2 Abteile, 400 mm Abteilbreite, Sicherheitsdrehriegelverschluss, lichtgrau/enzianblau"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130649",
+     "farbe": "7035/7035",
+     "verschluss": "sicherheitsdrehriegel",
+     "preis_netto_eur": 579,
+     "text": "Kleiderspind mit Sitzbank, 2 Abteile, 400 mm Abteilbreite, Sicherheitsdrehriegelverschluss, lichtgrau/lichtgrau"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130652",
+     "farbe": "7035/1021",
+     "verschluss": "sicherheitsdrehriegel",
+     "preis_netto_eur": 579,
+     "text": "Kleiderspind mit Sitzbank, 2 Abteile, 400 mm Abteilbreite, Sicherheitsdrehriegelverschluss, lichtgrau/gelb"
+    },
+    {
+     "system": "Shop",
+     "nummer": "137069",
+     "farbe": "7035/5010",
+     "verschluss": "zylinder",
+     "preis_netto_eur": 629,
+     "text": "Kleiderspind mit Sitzbank, 2 Abteile, 400 mm Abteilbreite, Zylinderschloss, lichtgrau/enzianblau"
+    },
+    {
+     "system": "Shop",
+     "nummer": "137072",
+     "farbe": "7035/7035",
+     "verschluss": "zylinder",
+     "preis_netto_eur": 629,
+     "text": "Kleiderspind mit Sitzbank, 2 Abteile, 400 mm Abteilbreite, Zylinderschloss, lichtgrau/lichtgrau"
+    },
+    {
+     "system": "Shop",
+     "nummer": "137075",
+     "farbe": "7035/1021",
+     "verschluss": "zylinder",
+     "preis_netto_eur": 629,
+     "text": "Kleiderspind mit Sitzbank, 2 Abteile, 400 mm Abteilbreite, Zylinderschloss, lichtgrau/gelb"
+    },
+    {
+     "system": "Shop",
+     "nummer": "139213",
+     "farbe": "7016/3003",
+     "verschluss": "sicherheitsdrehriegel",
+     "preis_netto_eur": 579,
+     "text": "Kleiderspind mit Sitzbank, 2 Abteile, 400 mm Abteilbreite, Sicherheitsdrehriegelverschluss, anthrazit/rubinrot"
+    },
+    {
+     "system": "Shop",
+     "nummer": "139216",
+     "farbe": "7016/3003",
+     "verschluss": "zylinder",
+     "preis_netto_eur": 629,
+     "text": "Kleiderspind mit Sitzbank, 2 Abteile, 400 mm Abteilbreite, Zylinderschloss, anthrazit/rubinrot"
+    }
+   ],
+   "farben": [
+    "7016/3003",
+    "7035/1021",
+    "7035/3003",
+    "7035/5010",
+    "7035/7035"
+   ],
+   "varianten": {
+    "schloss": [
+     "sicherheitsdrehriegel",
+     "zylinder"
+    ]
+   },
+   "hinweise": [
+    "Ob dieser Shop-Artikel ein SAS-Produkt (BA26) ist, ist offen – Herstellernummer (MPN 84…) auf der Shop-Seite prüfen.",
+    "Gewicht und Preis je Variante aus Q6 (Stand 06.10.2026)."
+   ]
+  },
+  {
+   "id": "shop-kleiderspind-2x400-sockel",
+   "name": "Kleiderspind (SCHÄFER Shop) 2 Abteile à 400 mm, Sockel",
+   "typ": "Kleiderspind (Händlerartikel, Hersteller ungeklärt)",
+   "masse_mm": {
+    "b": "offen (Shop-Seite nicht lokal)",
+    "t": 500,
+    "h_korpus": 1700,
+    "h": 1800
+   },
+   "beleg_masse": "Q6 C (Seed-Beschreibung 'Korpus 1.700 mm, Tiefe 500 mm', Fakt 'Höhe 1.800 (Sockel) / 2.120 mm (Sitzbank)')",
+   "gewicht_kg": [
+    37
+   ],
+   "artikel": [
+    {
+     "system": "Shop",
+     "nummer": "130642",
+     "farbe": "7035/3003",
+     "verschluss": "sicherheitsdrehriegel",
+     "preis_netto_eur": 449,
+     "text": "Kleiderspind mit Sockel, 2 Abteile, 400 mm Abteilbreite, Sicherheitsdrehriegelverschluss, lichtgrau/rubinrot"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130645",
+     "farbe": "7035/5010",
+     "verschluss": "sicherheitsdrehriegel",
+     "preis_netto_eur": 449,
+     "text": "Kleiderspind mit Sockel, 2 Abteile, 400 mm Abteilbreite, Sicherheitsdrehriegelverschluss, lichtgrau/enzianblau"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130648",
+     "farbe": "7035/7035",
+     "verschluss": "sicherheitsdrehriegel",
+     "preis_netto_eur": 449,
+     "text": "Kleiderspind mit Sockel, 2 Abteile, 400 mm Abteilbreite, Sicherheitsdrehriegelverschluss, lichtgrau/lichtgrau"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130651",
+     "farbe": "7035/1021",
+     "verschluss": "sicherheitsdrehriegel",
+     "preis_netto_eur": 449,
+     "text": "Kleiderspind mit Sockel, 2 Abteile, 400 mm Abteilbreite, Sicherheitsdrehriegelverschluss, lichtgrau/rapsgelb"
+    },
+    {
+     "system": "Shop",
+     "nummer": "137065",
+     "farbe": "7035/3003",
+     "verschluss": "zylinder",
+     "preis_netto_eur": 459,
+     "text": "Kleiderspind mit Sockel, 2 Abteile, 400 mm Abteilbreite, Zylinderschloss, lichtgrau/rubinrot"
+    },
+    {
+     "system": "Shop",
+     "nummer": "137068",
+     "farbe": "7035/5010",
+     "verschluss": "zylinder",
+     "preis_netto_eur": 459,
+     "text": "Kleiderspind mit Sockel, 2 Abteile, 400 mm Abteilbreite, Zylinderschloss, lichtgrau/enzianblau"
+    },
+    {
+     "system": "Shop",
+     "nummer": "137071",
+     "farbe": "7035/7035",
+     "verschluss": "zylinder",
+     "preis_netto_eur": 459,
+     "text": "Kleiderspind mit Sockel, 2 Abteile, 400 mm Abteilbreite, Zylinderschloss, lichtgrau/lichtgrau"
+    },
+    {
+     "system": "Shop",
+     "nummer": "137074",
+     "farbe": "7035/1021",
+     "verschluss": "zylinder",
+     "preis_netto_eur": 459,
+     "text": "Kleiderspind mit Sockel, 2 Abteile, 400 mm Abteilbreite, Zylinderschloss, lichtgrau/rapsgelb"
+    },
+    {
+     "system": "Shop",
+     "nummer": "139212",
+     "farbe": "7016/3003",
+     "verschluss": "sicherheitsdrehriegel",
+     "preis_netto_eur": 449,
+     "text": "Kleiderspind mit Sockel, 2 Abteile, 400 mm Abteilbreite, Sicherheitsdrehriegelverschluss, anthrazit/rubinrot"
+    },
+    {
+     "system": "Shop",
+     "nummer": "139215",
+     "farbe": "7016/3003",
+     "verschluss": "zylinder",
+     "preis_netto_eur": 459,
+     "text": "Kleiderspind mit Sockel, 2 Abteile, 400 mm Abteilbreite, Zylinderschloss, anthrazit/rubinrot"
+    }
+   ],
+   "farben": [
+    "7016/3003",
+    "7035/1021",
+    "7035/3003",
+    "7035/5010",
+    "7035/7035"
+   ],
+   "varianten": {
+    "schloss": [
+     "sicherheitsdrehriegel",
+     "zylinder"
+    ]
+   },
+   "hinweise": [
+    "Ob dieser Shop-Artikel ein SAS-Produkt (BA26) ist, ist offen – Herstellernummer (MPN 84…) auf der Shop-Seite prüfen.",
+    "Gewicht und Preis je Variante aus Q6 (Stand 06.10.2026)."
+   ]
+  },
+  {
+   "id": "shop-kleiderspind-3x300-sitzbank",
+   "name": "Kleiderspind (SCHÄFER Shop) 3 Abteile à 300 mm, Sitzbank",
+   "typ": "Kleiderspind (Händlerartikel, Hersteller ungeklärt)",
+   "masse_mm": {
+    "b": "offen (Shop-Seite nicht lokal)",
+    "t": 500,
+    "h_korpus": 1700,
+    "h": 2120
+   },
+   "beleg_masse": "Q6 C (Seed-Beschreibung 'Korpus 1.700 mm, Tiefe 500 mm', Fakt 'Höhe 1.800 (Sockel) / 2.120 mm (Sitzbank)')",
+   "gewicht_kg": [
+    60
+   ],
+   "artikel": [
+    {
+     "system": "Shop",
+     "nummer": "130619",
+     "farbe": "7035/3003",
+     "verschluss": "sicherheitsdrehriegel",
+     "preis_netto_eur": 679,
+     "text": "Kleiderspind mit Sitzbank, 3 Abteile, 300 mm Abteilbreite, Sicherheitsdrehriegelverschluss, lichtgrau/rubinrot"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130622",
+     "farbe": "7035/5010",
+     "verschluss": "sicherheitsdrehriegel",
+     "preis_netto_eur": 679,
+     "text": "Kleiderspind mit Sitzbank, 3 Abteile, 300 mm Abteilbreite, Sicherheitsdrehriegelverschluss, lichtgrau/enzianblau"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130625",
+     "farbe": "7035/7035",
+     "verschluss": "sicherheitsdrehriegel",
+     "preis_netto_eur": 679,
+     "text": "Kleiderspind mit Sitzbank, 3 Abteile, 300 mm Abteilbreite, Sicherheitsdrehriegelverschluss, lichtgrau/lichtgrau"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130628",
+     "farbe": "7035/1021",
+     "verschluss": "sicherheitsdrehriegel",
+     "preis_netto_eur": 679,
+     "text": "Kleiderspind mit Sitzbank, 3 Abteile, 300 mm Abteilbreite, Sicherheitsdrehriegelverschluss, lichtgrau/rapsgelb"
+    },
+    {
+     "system": "Shop",
+     "nummer": "137042",
+     "farbe": "7035/3003",
+     "verschluss": "zylinder",
+     "preis_netto_eur": 729,
+     "text": "Kleiderspind mit Sitzbank, 3 Abteile, 300 mm Abteilbreite, Zylinderschloss, lichtgrau/rubinrot"
+    },
+    {
+     "system": "Shop",
+     "nummer": "137045",
+     "farbe": "7035/5010",
+     "verschluss": "zylinder",
+     "preis_netto_eur": 729,
+     "text": "Kleiderspind mit Sitzbank, 3 Abteile, 300 mm Abteilbreite, Zylinderschloss, lichtgrau/enzianblau"
+    },
+    {
+     "system": "Shop",
+     "nummer": "137048",
+     "farbe": "7035/7035",
+     "verschluss": "zylinder",
+     "preis_netto_eur": 729,
+     "text": "Kleiderspind mit Sitzbank, 3 Abteile, 300 mm Abteilbreite, Zylinderschloss, lichtgrau/lichtgrau"
+    },
+    {
+     "system": "Shop",
+     "nummer": "137051",
+     "farbe": "7035/1021",
+     "verschluss": "zylinder",
+     "preis_netto_eur": 729,
+     "text": "Kleiderspind mit Sitzbank, 3 Abteile, 300 mm Abteilbreite, Zylinderschloss, lichtgrau/rapsgelb"
+    },
+    {
+     "system": "Shop",
+     "nummer": "139198",
+     "farbe": "7016/3003",
+     "verschluss": "sicherheitsdrehriegel",
+     "preis_netto_eur": 679,
+     "text": "Kleiderspind mit Sitzbank, 3 Abteile, 300 mm Abteilbreite, Sicherheitsdrehriegelverschluss, anthrazit/rubinrot"
+    },
+    {
+     "system": "Shop",
+     "nummer": "139207",
+     "farbe": "7016/3003",
+     "verschluss": "zylinder",
+     "preis_netto_eur": 729,
+     "text": "Kleiderspind mit Sitzbank, 3 Abteile, 300 mm Abteilbreite, Zylinderschloss, anthrazit/rubinrot"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130673",
+     "farbe": "7035/7035",
+     "verschluss": "drehriegel",
+     "preis_netto_eur": 679,
+     "text": "Kleiderspind mit Sitzbank, 3 Abteile, Drehverschluss, lichtgrau/lichtgrau"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130691",
+     "farbe": "7035/5010",
+     "verschluss": "drehriegel",
+     "preis_netto_eur": 679,
+     "text": "Kleiderspind mit Sitzbank, 3 Abteile, Drehverschluss, lichtgrau/enzianblau"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130709",
+     "farbe": "7035/3003",
+     "verschluss": "drehriegel",
+     "preis_netto_eur": 679,
+     "text": "Kleiderspind mit Sitzbank, 3 Abteile, Drehverschluss, lichtgrau/rot"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130727",
+     "farbe": "7035/1021",
+     "verschluss": "drehriegel",
+     "preis_netto_eur": 679,
+     "text": "Kleiderspind mit Sitzbank, 3 Abteile, Drehverschluss, lichtgrau/gelb"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130763",
+     "farbe": "9006/7016",
+     "verschluss": "drehriegel",
+     "preis_netto_eur": 679,
+     "text": "Kleiderspind mit Sitzbank, 3 Abteile, Drehverschluss, hellsilber/anthrazit"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130766",
+     "farbe": "9006/7016",
+     "verschluss": "zylinder",
+     "preis_netto_eur": 689,
+     "text": "Kleiderspind mit Sitzbank, 3 Abteile, Zylinderschloss, hellsilber/anthrazit"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130781",
+     "farbe": "9006/5010",
+     "verschluss": "drehriegel",
+     "preis_netto_eur": 679,
+     "text": "Kleiderspind mit Sitzbank, 3 Abteile, Drehverschluss, hellsilber/enzianblau"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130784",
+     "farbe": "9006/5010",
+     "verschluss": "zylinder",
+     "preis_netto_eur": 689,
+     "text": "Kleiderspind mit Sitzbank, 3 Abteile, Zylinderschloss, hellsilber/enzianblau"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130799",
+     "farbe": "9006/1021",
+     "verschluss": "drehriegel",
+     "preis_netto_eur": 679,
+     "text": "Kleiderspind mit Sitzbank, 3 Abteile, Drehverschluss, hellsilber/gelb"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130802",
+     "farbe": "9006/1021",
+     "verschluss": "zylinder",
+     "preis_netto_eur": 689,
+     "text": "Kleiderspind mit Sitzbank, 3 Abteile, Zylinderschloss, hellsilber/gelb"
+    }
+   ],
+   "farben": [
+    "7016/3003",
+    "7035/1021",
+    "7035/3003",
+    "7035/5010",
+    "7035/7035",
+    "9006/1021",
+    "9006/5010",
+    "9006/7016"
+   ],
+   "varianten": {
+    "schloss": [
+     "drehriegel",
+     "sicherheitsdrehriegel",
+     "zylinder"
+    ]
+   },
+   "hinweise": [
+    "Ob dieser Shop-Artikel ein SAS-Produkt (BA26) ist, ist offen – Herstellernummer (MPN 84…) auf der Shop-Seite prüfen.",
+    "Gewicht und Preis je Variante aus Q6 (Stand 06.10.2026)."
+   ]
+  },
+  {
+   "id": "shop-kleiderspind-3x300-sockel",
+   "name": "Kleiderspind (SCHÄFER Shop) 3 Abteile à 300 mm, Sockel",
+   "typ": "Kleiderspind (Händlerartikel, Hersteller ungeklärt)",
+   "masse_mm": {
+    "b": "offen (Shop-Seite nicht lokal)",
+    "t": 500,
+    "h_korpus": 1700,
+    "h": 1800
+   },
+   "beleg_masse": "Q6 C (Seed-Beschreibung 'Korpus 1.700 mm, Tiefe 500 mm', Fakt 'Höhe 1.800 (Sockel) / 2.120 mm (Sitzbank)')",
+   "gewicht_kg": [
+    51
+   ],
+   "artikel": [
+    {
+     "system": "Shop",
+     "nummer": "130618",
+     "farbe": "7035/3003",
+     "verschluss": "sicherheitsdrehriegel",
+     "preis_netto_eur": 549,
+     "text": "Kleiderspind mit Sockel, 3 Abteile, 300 mm Abteilbreite, Sicherheitsdrehriegelverschluss, rubinrot"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130621",
+     "farbe": "7035/5010",
+     "verschluss": "sicherheitsdrehriegel",
+     "preis_netto_eur": 549,
+     "text": "Kleiderspind mit Sockel, 3 Abteile, 300 mm Abteilbreite, Sicherheitsdrehriegelverschluss, enzianblau"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130624",
+     "farbe": "7035/7035",
+     "verschluss": "sicherheitsdrehriegel",
+     "preis_netto_eur": 549,
+     "text": "Kleiderspind mit Sockel, 3 Abteile, 300 mm Abteilbreite, Sicherheitsdrehriegelverschluss, lichtgrau"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130627",
+     "farbe": "7035/1021",
+     "verschluss": "sicherheitsdrehriegel",
+     "preis_netto_eur": 549,
+     "text": "Kleiderspind mit Sockel, 3 Abteile, 300 mm Abteilbreite, Sicherheitsdrehriegelverschluss, rapsgelb"
+    },
+    {
+     "system": "Shop",
+     "nummer": "137041",
+     "farbe": "7035/3003",
+     "verschluss": "zylinder",
+     "preis_netto_eur": 549,
+     "text": "Kleiderspind mit Sockel, 3 Abteile, 300 mm Abteilbreite, Zylinderschloss, rubinrot"
+    },
+    {
+     "system": "Shop",
+     "nummer": "137044",
+     "farbe": "7035/5010",
+     "verschluss": "zylinder",
+     "preis_netto_eur": 549,
+     "text": "Kleiderspind mit Sockel, 3 Abteile, 300 mm Abteilbreite, Zylinderschloss, enzianblau"
+    },
+    {
+     "system": "Shop",
+     "nummer": "137047",
+     "farbe": "7035/7035",
+     "verschluss": "zylinder",
+     "preis_netto_eur": 549,
+     "text": "Kleiderspind mit Sockel, 3 Abteile, 300 mm Abteilbreite, Zylinderschloss, lichtgrau"
+    },
+    {
+     "system": "Shop",
+     "nummer": "137050",
+     "farbe": "7035/1021",
+     "verschluss": "zylinder",
+     "preis_netto_eur": 549,
+     "text": "Kleiderspind mit Sockel, 3 Abteile, 300 mm Abteilbreite, Zylinderschloss, rapsgelb"
+    },
+    {
+     "system": "Shop",
+     "nummer": "139197",
+     "farbe": "7016/3003",
+     "verschluss": "sicherheitsdrehriegel",
+     "preis_netto_eur": 549,
+     "text": "Kleiderspind mit Sockel, 3 Abteile, 300 mm Abteilbreite, Sicherheitsdrehriegelverschluss, anthrazit/rubinrot"
+    },
+    {
+     "system": "Shop",
+     "nummer": "139206",
+     "farbe": "7016/3003",
+     "verschluss": "zylinder",
+     "preis_netto_eur": 549,
+     "text": "Kleiderspind mit Sockel, 3 Abteile, 300 mm Abteilbreite, Zylinderschloss, anthrazit/rubinrot"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130672",
+     "farbe": "7035/7035",
+     "verschluss": "drehriegel",
+     "preis_netto_eur": 549,
+     "text": "Kleiderspind mit Sockel, 3 Abteile, Sicherheitsdrehriegelverschluss, lichtgrau/lichtgrau"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130690",
+     "farbe": "7035/5010",
+     "verschluss": "drehriegel",
+     "preis_netto_eur": 549,
+     "text": "Kleiderspind mit Sockel, 3 Abteile, Sicherheitsdrehriegelverschluss, lichtgrau/enzianblau"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130708",
+     "farbe": "7035/3003",
+     "verschluss": "drehriegel",
+     "preis_netto_eur": 549,
+     "text": "Kleiderspind mit Sockel, 3 Abteile, Sicherheitsdrehriegelverschluss, lichtgrau/rot"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130726",
+     "farbe": "7035/1021",
+     "verschluss": "drehriegel",
+     "preis_netto_eur": 549,
+     "text": "Kleiderspind mit Sockel, 3 Abteile, Sicherheitsdrehriegelverschluss, lichtgrau/gelb"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130762",
+     "farbe": "9006/7016",
+     "verschluss": "drehriegel",
+     "preis_netto_eur": 549,
+     "text": "Kleiderspind mit Sockel, 3 Abteile, Sicherheitsdrehriegelverschluss, hellsilber/anthrazit"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130765",
+     "farbe": "9006/7016",
+     "verschluss": "zylinder",
+     "preis_netto_eur": 559,
+     "text": "Kleiderspind mit Sockel, 3 Abteile, Zylinderschloss, hellsilber/anthrazit"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130780",
+     "farbe": "9006/5010",
+     "verschluss": "drehriegel",
+     "preis_netto_eur": 549,
+     "text": "Kleiderspind mit Sockel, 3 Abteile, Sicherheitsdrehriegelverschluss, hellsilber/enzianblau"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130783",
+     "farbe": "9006/5010",
+     "verschluss": "zylinder",
+     "preis_netto_eur": 559,
+     "text": "Kleiderspind mit Sockel, 3 Abteile, Zylinderschloss, hellsilber/enzianblau"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130798",
+     "farbe": "9006/1021",
+     "verschluss": "drehriegel",
+     "preis_netto_eur": 549,
+     "text": "Kleiderspind mit Sockel, 3 Abteile, Sicherheitsdrehriegelverschluss, hellsilber/gelb"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130801",
+     "farbe": "9006/1021",
+     "verschluss": "zylinder",
+     "preis_netto_eur": 559,
+     "text": "Kleiderspind mit Sockel, 3 Abteile, Zylinderschloss, hellsilber/gelb"
+    }
+   ],
+   "farben": [
+    "7016/3003",
+    "7035/1021",
+    "7035/3003",
+    "7035/5010",
+    "7035/7035",
+    "9006/1021",
+    "9006/5010",
+    "9006/7016"
+   ],
+   "varianten": {
+    "schloss": [
+     "drehriegel",
+     "sicherheitsdrehriegel",
+     "zylinder"
+    ]
+   },
+   "hinweise": [
+    "Ob dieser Shop-Artikel ein SAS-Produkt (BA26) ist, ist offen – Herstellernummer (MPN 84…) auf der Shop-Seite prüfen.",
+    "Gewicht und Preis je Variante aus Q6 (Stand 06.10.2026)."
+   ]
+  },
+  {
+   "id": "shop-kleiderspind-3x400-sitzbank",
+   "name": "Kleiderspind (SCHÄFER Shop) 3 Abteile à 400 mm, Sitzbank",
+   "typ": "Kleiderspind (Händlerartikel, Hersteller ungeklärt)",
+   "masse_mm": {
+    "b": "offen (Shop-Seite nicht lokal)",
+    "t": 500,
+    "h_korpus": 1700,
+    "h": 2120
+   },
+   "beleg_masse": "Q6 C (Seed-Beschreibung 'Korpus 1.700 mm, Tiefe 500 mm', Fakt 'Höhe 1.800 (Sockel) / 2.120 mm (Sitzbank)')",
+   "gewicht_kg": [
+    71
+   ],
+   "artikel": [
+    {
+     "system": "Shop",
+     "nummer": "130655",
+     "farbe": "7035/3003",
+     "verschluss": "sicherheitsdrehriegel",
+     "preis_netto_eur": 779,
+     "text": "Kleiderspind mit Sitzbank, 3 Abteile, 400 mm Abteilbreite, Sicherheitsdrehriegelverschluss, lichtgrau/rubinrot"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130658",
+     "farbe": "7035/5010",
+     "verschluss": "sicherheitsdrehriegel",
+     "preis_netto_eur": 779,
+     "text": "Kleiderspind mit Sitzbank, 3 Abteile, 400 mm Abteilbreite, Sicherheitsdrehriegelverschluss, lichtgrau/enzianblau"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130661",
+     "farbe": "7035/7035",
+     "verschluss": "sicherheitsdrehriegel",
+     "preis_netto_eur": 779,
+     "text": "Kleiderspind mit Sitzbank, 3 Abteile, 400 mm Abteilbreite, Sicherheitsdrehriegelverschluss, lichtgrau/lichtgrau"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130664",
+     "farbe": "7035/1021",
+     "verschluss": "sicherheitsdrehriegel",
+     "preis_netto_eur": 779,
+     "text": "Kleiderspind mit Sitzbank, 3 Abteile, 400 mm Abteilbreite, Sicherheitsdrehriegelverschluss, lichtgrau/rapsgelb"
+    },
+    {
+     "system": "Shop",
+     "nummer": "137080",
+     "farbe": "7035/5010",
+     "verschluss": "zylinder",
+     "preis_netto_eur": 779,
+     "text": "Kleiderspind mit Sitzbank, 3 Abteile, 400 mm Abteilbreite, Zylinderschloss, lichtgrau/enzianblau"
+    },
+    {
+     "system": "Shop",
+     "nummer": "137083",
+     "farbe": "7035/7035",
+     "verschluss": "zylinder",
+     "preis_netto_eur": 779,
+     "text": "Kleiderspind mit Sitzbank, 3 Abteile, 400 mm Abteilbreite, Zylinderschloss, lichtgrau/lichtgrau"
+    },
+    {
+     "system": "Shop",
+     "nummer": "137086",
+     "farbe": "7035/1021",
+     "verschluss": "zylinder",
+     "preis_netto_eur": 779,
+     "text": "Kleiderspind mit Sitzbank, 3 Abteile, 400 mm Abteilbreite, Zylinderschloss, lichtgrau/rapsgelb"
+    },
+    {
+     "system": "Shop",
+     "nummer": "137429",
+     "farbe": "7035/3003",
+     "verschluss": "zylinder",
+     "preis_netto_eur": 779,
+     "text": "Kleiderspind mit Sitzbank, 3 Abteile, 400 mm Abteilbreite, Zylinderschloss, lichtgrau/rubinrot"
+    },
+    {
+     "system": "Shop",
+     "nummer": "139219",
+     "farbe": "7016/3003",
+     "verschluss": "sicherheitsdrehriegel",
+     "preis_netto_eur": 779,
+     "text": "Kleiderspind mit Sitzbank, 3 Abteile, 400 mm Abteilbreite, Sicherheitsdrehriegelverschluss, anthrazit/rubinrot"
+    },
+    {
+     "system": "Shop",
+     "nummer": "139222",
+     "farbe": "7016/3003",
+     "verschluss": "zylinder",
+     "preis_netto_eur": 779,
+     "text": "Kleiderspind mit Sitzbank, 3 Abteile, 400 mm Abteilbreite, Zylinderschloss, anthrazit/rubinrot"
+    }
+   ],
+   "farben": [
+    "7016/3003",
+    "7035/1021",
+    "7035/3003",
+    "7035/5010",
+    "7035/7035"
+   ],
+   "varianten": {
+    "schloss": [
+     "sicherheitsdrehriegel",
+     "zylinder"
+    ]
+   },
+   "hinweise": [
+    "Ob dieser Shop-Artikel ein SAS-Produkt (BA26) ist, ist offen – Herstellernummer (MPN 84…) auf der Shop-Seite prüfen.",
+    "Gewicht und Preis je Variante aus Q6 (Stand 06.10.2026)."
+   ]
+  },
+  {
+   "id": "shop-kleiderspind-3x400-sockel",
+   "name": "Kleiderspind (SCHÄFER Shop) 3 Abteile à 400 mm, Sockel",
+   "typ": "Kleiderspind (Händlerartikel, Hersteller ungeklärt)",
+   "masse_mm": {
+    "b": "offen (Shop-Seite nicht lokal)",
+    "t": 500,
+    "h_korpus": 1700,
+    "h": 1800
+   },
+   "beleg_masse": "Q6 C (Seed-Beschreibung 'Korpus 1.700 mm, Tiefe 500 mm', Fakt 'Höhe 1.800 (Sockel) / 2.120 mm (Sitzbank)')",
+   "gewicht_kg": [
+    58.5
+   ],
+   "artikel": [
+    {
+     "system": "Shop",
+     "nummer": "130654",
+     "farbe": "7035/7035",
+     "verschluss": "sicherheitsdrehriegel",
+     "preis_netto_eur": 629,
+     "text": "Kleiderspind mit Sockel, 3 Abteile, 400 mm Abteilbreite, Sicherheitsdrehriegelverschluss, lichtgrau/rubinrot"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130657",
+     "farbe": "7035/5010",
+     "verschluss": "sicherheitsdrehriegel",
+     "preis_netto_eur": 629,
+     "text": "Kleiderspind mit Sockel, 3 Abteile, 400 mm Abteilbreite, Sicherheitsdrehriegelverschluss, lichtgrau/enzianblau"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130663",
+     "farbe": "7035/1021",
+     "verschluss": "sicherheitsdrehriegel",
+     "preis_netto_eur": 629,
+     "text": "Kleiderspind mit Sockel, 3 Abteile, 400 mm Abteilbreite, Sicherheitsdrehriegelverschluss, lichtgrau/rapsgelb"
+    },
+    {
+     "system": "Shop",
+     "nummer": "137079",
+     "farbe": "7035/5010",
+     "verschluss": "zylinder",
+     "preis_netto_eur": 679,
+     "text": "Kleiderspind mit Sockel, 3 Abteile, 400 mm Abteilbreite, Zylinderschloss, lichtgrau/enzianblau"
+    },
+    {
+     "system": "Shop",
+     "nummer": "137082",
+     "farbe": "7035/7035",
+     "verschluss": "zylinder",
+     "preis_netto_eur": 679,
+     "text": "Kleiderspind mit Sockel, 3 Abteile, 400 mm Abteilbreite, Zylinderschloss, lichtgrau/lichtgrau"
+    },
+    {
+     "system": "Shop",
+     "nummer": "139218",
+     "farbe": "7016/3003",
+     "verschluss": "sicherheitsdrehriegel",
+     "preis_netto_eur": 629,
+     "text": "Kleiderspind mit Sockel, 3 Abteile, 400 mm Abteilbreite, Sicherheitsdrehriegelverschluss, anthrazit/rubinrot"
+    },
+    {
+     "system": "Shop",
+     "nummer": "139221",
+     "farbe": "7016/3003",
+     "verschluss": "zylinder",
+     "preis_netto_eur": 679,
+     "text": "Kleiderspind mit Sockel, 3 Abteile, 400 mm Abteilbreite, Zylinderschloss, anthrazit/rubinrot"
+    }
+   ],
+   "farben": [
+    "7016/3003",
+    "7035/1021",
+    "7035/5010",
+    "7035/7035"
+   ],
+   "varianten": {
+    "schloss": [
+     "sicherheitsdrehriegel",
+     "zylinder"
+    ]
+   },
+   "hinweise": [
+    "Ob dieser Shop-Artikel ein SAS-Produkt (BA26) ist, ist offen – Herstellernummer (MPN 84…) auf der Shop-Seite prüfen.",
+    "Gewicht und Preis je Variante aus Q6 (Stand 06.10.2026)."
+   ]
+  },
+  {
+   "id": "shop-kleiderspind-4x300-sitzbank",
+   "name": "Kleiderspind (SCHÄFER Shop) 4 Abteile à 300 mm, Sitzbank",
+   "typ": "Kleiderspind (Händlerartikel, Hersteller ungeklärt)",
+   "masse_mm": {
+    "b": "offen (Shop-Seite nicht lokal)",
+    "t": 500,
+    "h_korpus": 1700,
+    "h": 2120
+   },
+   "beleg_masse": "Q6 C (Seed-Beschreibung 'Korpus 1.700 mm, Tiefe 500 mm', Fakt 'Höhe 1.800 (Sockel) / 2.120 mm (Sitzbank)')",
+   "gewicht_kg": [
+    79
+   ],
+   "artikel": [
+    {
+     "system": "Shop",
+     "nummer": "130631",
+     "farbe": "7035/3003",
+     "verschluss": "sicherheitsdrehriegel",
+     "preis_netto_eur": 879,
+     "text": "Kleiderspind mit Sitzbank, 4 Abteile, 300 mm Abteilbreite, Sicherheitsdrehriegelverschluss, lichtgrau/rot"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130634",
+     "farbe": "7035/5010",
+     "verschluss": "sicherheitsdrehriegel",
+     "preis_netto_eur": 879,
+     "text": "Kleiderspind mit Sitzbank, 4 Abteile, 300 mm Abteilbreite, Sicherheitsdrehriegelverschluss, lichtgrau/enzianblau"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130637",
+     "farbe": "7035/7035",
+     "verschluss": "sicherheitsdrehriegel",
+     "preis_netto_eur": 879,
+     "text": "Kleiderspind mit Sitzbank, 4 Abteile, 300 mm Abteilbreite, Sicherheitsdrehriegelverschluss, lichtgrau/lichtgrau"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130640",
+     "farbe": "7035/1021",
+     "verschluss": "sicherheitsdrehriegel",
+     "preis_netto_eur": 879,
+     "text": "Kleiderspind mit Sitzbank, 4 Abteile, 300 mm Abteilbreite, Sicherheitsdrehriegelverschluss, lichtgrau/gelb"
+    },
+    {
+     "system": "Shop",
+     "nummer": "137054",
+     "farbe": "7035/3003",
+     "verschluss": "zylinder",
+     "preis_netto_eur": 879,
+     "text": "Kleiderspind mit Sitzbank, 4 Abteile, 300 mm Abteilbreite, Zylinderschloss, lichtgrau/rot"
+    },
+    {
+     "system": "Shop",
+     "nummer": "137057",
+     "farbe": "7035/5010",
+     "verschluss": "zylinder",
+     "preis_netto_eur": 879,
+     "text": "Kleiderspind mit Sitzbank, 4 Abteile, 300 mm Abteilbreite, Zylinderschloss, lichtgrau/enzianblau"
+    },
+    {
+     "system": "Shop",
+     "nummer": "137060",
+     "farbe": "7035/7035",
+     "verschluss": "zylinder",
+     "preis_netto_eur": 879,
+     "text": "Kleiderspind mit Sitzbank, 4 Abteile, 300 mm Abteilbreite, Zylinderschloss, lichtgrau/lichtgrau"
+    },
+    {
+     "system": "Shop",
+     "nummer": "137063",
+     "farbe": "7035/1021",
+     "verschluss": "zylinder",
+     "preis_netto_eur": 879,
+     "text": "Kleiderspind mit Sitzbank, 4 Abteile, 300 mm Abteilbreite, Zylinderschloss, lichtgrau/gelb"
+    },
+    {
+     "system": "Shop",
+     "nummer": "139201",
+     "farbe": "7016/3003",
+     "verschluss": "sicherheitsdrehriegel",
+     "preis_netto_eur": 879,
+     "text": "Kleiderspind mit Sitzbank, 4 Abteile, 300 mm Abteilbreite, Sicherheitsdrehriegelverschluss, anthrazit/rubinrot"
+    },
+    {
+     "system": "Shop",
+     "nummer": "139210",
+     "farbe": "7016/3003",
+     "verschluss": "zylinder",
+     "preis_netto_eur": 879,
+     "text": "Kleiderspind mit Sitzbank, 4 Abteile, 300 mm Abteilbreite, Zylinderschloss, anthrazit/rubinrot"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130679",
+     "farbe": "7035/7035",
+     "verschluss": "drehriegel",
+     "preis_netto_eur": 819,
+     "text": "Kleiderspind mit Sitzbank, 4 Abteile, Sicherheitsdrehriegelverschluss, lichtgrau/lichtgrau"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130697",
+     "farbe": "7035/5010",
+     "verschluss": "drehriegel",
+     "preis_netto_eur": 819,
+     "text": "Kleiderspind mit Sitzbank, 4 Abteile, Sicherheitsdrehriegelverschluss, lichtgrau/enzianblau"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130715",
+     "farbe": "7035/3003",
+     "verschluss": "drehriegel",
+     "preis_netto_eur": 819,
+     "text": "Kleiderspind mit Sitzbank, 4 Abteile, Sicherheitsdrehriegelverschluss, lichtgrau/rot"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130733",
+     "farbe": "7035/1021",
+     "verschluss": "drehriegel",
+     "preis_netto_eur": 819,
+     "text": "Kleiderspind mit Sitzbank, 4 Abteile, Sicherheitsdrehriegelverschluss, lichtgrau/gelb"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130769",
+     "farbe": "9006/7016",
+     "verschluss": "drehriegel",
+     "preis_netto_eur": 819,
+     "text": "Kleiderspind mit Sitzbank, 4 Abteile, Sicherheitsdrehriegelverschluss, weißaluminium/anthrazit"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130772",
+     "farbe": "9006/7016",
+     "verschluss": "zylinder",
+     "preis_netto_eur": 829,
+     "text": "Kleiderspind mit Sitzbank, 4 Abteile, Zylinderschloss, weißaluminium/anthrazit"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130787",
+     "farbe": "9006/5010",
+     "verschluss": "drehriegel",
+     "preis_netto_eur": 819,
+     "text": "Kleiderspind mit Sitzbank, 4 Abteile, Sicherheitsdrehriegelverschluss, weißaluminium/enzianblau"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130790",
+     "farbe": "9006/5010",
+     "verschluss": "zylinder",
+     "preis_netto_eur": 829,
+     "text": "Kleiderspind mit Sitzbank, 4 Abteile, Zylinderschloss, weißaluminium/enzianblau"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130805",
+     "farbe": "9006/1021",
+     "verschluss": "drehriegel",
+     "preis_netto_eur": 819,
+     "text": "Kleiderspind mit Sitzbank, 4 Abteile, Sicherheitsdrehriegelverschluss, weißaluminium/gelb"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130808",
+     "farbe": "9006/1021",
+     "verschluss": "zylinder",
+     "preis_netto_eur": 829,
+     "text": "Kleiderspind mit Sitzbank, 4 Abteile, Zylinderschloss, weißaluminium/gelb"
+    }
+   ],
+   "farben": [
+    "7016/3003",
+    "7035/1021",
+    "7035/3003",
+    "7035/5010",
+    "7035/7035",
+    "9006/1021",
+    "9006/5010",
+    "9006/7016"
+   ],
+   "varianten": {
+    "schloss": [
+     "drehriegel",
+     "sicherheitsdrehriegel",
+     "zylinder"
+    ]
+   },
+   "hinweise": [
+    "Ob dieser Shop-Artikel ein SAS-Produkt (BA26) ist, ist offen – Herstellernummer (MPN 84…) auf der Shop-Seite prüfen.",
+    "Gewicht und Preis je Variante aus Q6 (Stand 06.10.2026)."
+   ]
+  },
+  {
+   "id": "shop-kleiderspind-4x300-sockel",
+   "name": "Kleiderspind (SCHÄFER Shop) 4 Abteile à 300 mm, Sockel",
+   "typ": "Kleiderspind (Händlerartikel, Hersteller ungeklärt)",
+   "masse_mm": {
+    "b": "offen (Shop-Seite nicht lokal)",
+    "t": 500,
+    "h_korpus": 1700,
+    "h": 1800
+   },
+   "beleg_masse": "Q6 C (Seed-Beschreibung 'Korpus 1.700 mm, Tiefe 500 mm', Fakt 'Höhe 1.800 (Sockel) / 2.120 mm (Sitzbank)')",
+   "gewicht_kg": [
+    64.5
+   ],
+   "artikel": [
+    {
+     "system": "Shop",
+     "nummer": "137053",
+     "farbe": "7035/3003",
+     "verschluss": "zylinder",
+     "preis_netto_eur": 729,
+     "text": "Kleiderspind mit Sockel, 4 Abteile, 300 mm Abteilbreite, Zylinderschloss, rubinrot"
+    },
+    {
+     "system": "Shop",
+     "nummer": "137056",
+     "farbe": "7035/5010",
+     "verschluss": "zylinder",
+     "preis_netto_eur": 729,
+     "text": "Kleiderspind mit Sockel, 4 Abteile, 300 mm Abteilbreite, Zylinderschloss, enzianblau"
+    },
+    {
+     "system": "Shop",
+     "nummer": "137059",
+     "farbe": "7035/7035",
+     "verschluss": "zylinder",
+     "preis_netto_eur": 729,
+     "text": "Kleiderspind mit Sockel, 4 Abteile, 300 mm Abteilbreite, Zylinderschloss, lichtgrau"
+    },
+    {
+     "system": "Shop",
+     "nummer": "137062",
+     "farbe": "7035/1021",
+     "verschluss": "zylinder",
+     "preis_netto_eur": 729,
+     "text": "Kleiderspind mit Sockel, 4 Abteile, 300 mm Abteilbreite, Zylinderschloss, rapsgelb"
+    },
+    {
+     "system": "Shop",
+     "nummer": "139209",
+     "farbe": "7016/3003",
+     "verschluss": "zylinder",
+     "preis_netto_eur": 729,
+     "text": "Kleiderspind mit Sockel, 4 Abteile, 300 mm Abteilbreite, Zylinderschloss, anthrazit/rubinrot"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130678",
+     "farbe": "7035/7035",
+     "verschluss": "drehriegel",
+     "preis_netto_eur": 719,
+     "text": "Kleiderspind mit Sockel, 4 Abteile, Drehriegelverschluss, lichtgrau/lichtgrau"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130696",
+     "farbe": "7035/5010",
+     "verschluss": "drehriegel",
+     "preis_netto_eur": 719,
+     "text": "Kleiderspind mit Sockel, 4 Abteile, Drehriegelverschluss, lichtgrau/enzianblau"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130714",
+     "farbe": "7035/3003",
+     "verschluss": "drehriegel",
+     "preis_netto_eur": 719,
+     "text": "Kleiderspind mit Sockel, 4 Abteile, Drehriegelverschluss, lichtgrau/rot"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130732",
+     "farbe": "7035/1021",
+     "verschluss": "drehriegel",
+     "preis_netto_eur": 719,
+     "text": "Kleiderspind mit Sockel, 4 Abteile, Drehriegelverschluss, lichtgrau/gelb"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130768",
+     "farbe": "9006/7016",
+     "verschluss": "drehriegel",
+     "preis_netto_eur": 719,
+     "text": "Kleiderspind mit Sockel, 4 Abteile, Drehriegelverschluss, weißaluminium/anthrazit"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130771",
+     "farbe": "9006/7016",
+     "verschluss": "zylinder",
+     "preis_netto_eur": 729,
+     "text": "Kleiderspind mit Sockel, 4 Abteile, Zylinderschloss, weißaluminium/anthrazit"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130786",
+     "farbe": "9006/5010",
+     "verschluss": "drehriegel",
+     "preis_netto_eur": 719,
+     "text": "Kleiderspind mit Sockel, 4 Abteile, Drehriegelverschluss, weißaluminium/enzianblau"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130789",
+     "farbe": "9006/5010",
+     "verschluss": "zylinder",
+     "preis_netto_eur": 729,
+     "text": "Kleiderspind mit Sockel, 4 Abteile, Zylinderschloss, weißaluminium/enzianblau"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130804",
+     "farbe": "9006/1021",
+     "verschluss": "drehriegel",
+     "preis_netto_eur": 719,
+     "text": "Kleiderspind mit Sockel, 4 Abteile, Drehriegelverschluss, weißaluminium/gelb"
+    },
+    {
+     "system": "Shop",
+     "nummer": "130807",
+     "farbe": "9006/1021",
+     "verschluss": "zylinder",
+     "preis_netto_eur": 729,
+     "text": "Kleiderspind mit Sockel, 4 Abteile, Zylinderschloss, weißaluminium/gelb"
+    }
+   ],
+   "farben": [
+    "7016/3003",
+    "7035/1021",
+    "7035/3003",
+    "7035/5010",
+    "7035/7035",
+    "9006/1021",
+    "9006/5010",
+    "9006/7016"
+   ],
+   "varianten": {
+    "schloss": [
+     "drehriegel",
+     "zylinder"
+    ]
+   },
+   "hinweise": [
+    "Ob dieser Shop-Artikel ein SAS-Produkt (BA26) ist, ist offen – Herstellernummer (MPN 84…) auf der Shop-Seite prüfen.",
+    "Gewicht und Preis je Variante aus Q6 (Stand 06.10.2026)."
+   ]
+  }
+ ],
+ "zubehoer": [
+  {
+   "id": "sitzbank-ba26",
+   "name": "Sitzbankgestell kpl. BA26 (untergebaut, ragt vor)",
+   "artikel": [
+    {
+     "system": "CAD",
+     "nummer": "31001109"
+    }
+   ],
+   "passt_zu": [
+    "kleiderspind-ba26"
+   ],
+   "masse_mm": {
+    "b_gestell": 894,
+    "t_vor_korpus": 300,
+    "t_gesamt": 800,
+    "sitzhoehe": 397,
+    "hoehe_bis_korpus": 373
+   },
+   "beleg": "Q1 A"
+  },
+  {
+   "id": "fuesse-ba26",
+   "name": "Füße (4 bzw. 6 Stück, schwarz)",
+   "artikel": [],
+   "passt_zu": [
+    "kleiderspind-ba26"
+   ],
+   "masse_mm": {
+    "h": "150 (Konfigurator, C) – Foto: konisch, ca. 110–130 (B)"
+   },
+   "beleg": "Q7/Q8 B (schwarz, konisch, Kunststoffkappen); Q2 C; Shop-Kandidat 'fuesse-kleiderspinde-schwarz-4-stueck'"
+  },
+  {
+   "id": "sockel-ba26",
+   "name": "Sockel schwarz ca. 100 mm",
+   "artikel": [],
+   "passt_zu": [
+    "kleiderspind-ba26"
+   ],
+   "masse_mm": {
+    "h": 100
+   },
+   "beleg": "Q8 B (Bildvermessung 105 ± 15 mm, Bezug Korpushöhe 1751), Q6 C 'Sockel (H 100 mm)'"
+  },
+  {
+   "id": "trennwand-schwarz-weiss",
+   "name": "Trennwand (Schwarz-Weiß-Trennung) für durchgehende bzw. halbhohe Türen",
+   "artikel": [],
+   "passt_zu": [
+    "kleiderspind-ba26 (nicht belegt)"
+   ],
+   "masse_mm": {},
+   "beleg": "Q9 D (nur Shop-Slugs 'trennwand-spinde-durchgehenden-tueren', '…-halbhohen-tueren'); Konfigurator-Trennwand 8 mm ist Projektgestaltung (Q2 D)"
+  },
+  {
+   "id": "schraegdach",
+   "name": "Schrägdach für Kleiderspind (B 630/830/930/1230 mm laut Shop-Slug)",
+   "artikel": [],
+   "passt_zu": [
+    "Shop-Kleiderspind (Breite = n×300+30?)"
+   ],
+   "masse_mm": {
+    "b": [
+     630,
+     830,
+     930,
+     1230
+    ]
+   },
+   "beleg": "Q9 D (Slug); Konfigurator-Dach 200 mm hoch ist D"
+  },
+  {
+   "id": "kabeltuelle",
+   "name": "Kabeltülle Ø12/18/22 im Deckel",
+   "artikel": [
+    {
+     "system": "CAD",
+     "nummer": "20006649"
+    }
+   ],
+   "passt_zu": [
+    "kleiderspind-ba26"
+   ],
+   "masse_mm": {
+    "d_aussen": 21,
+    "h": 6.7,
+    "bohrung_deckel": 16
+   },
+   "beleg": "Q1 A"
+  },
+  {
+   "id": "qleo",
+   "name": "Elektronikschloss QLEO (Code/RFID, BURG) – für Spinde genannt",
+   "artikel": [],
+   "passt_zu": [
+    "Spinde allgemein (Zuordnung BA26 offen)"
+   ],
+   "masse_mm": {},
+   "beleg": "Q10 A (Herstellertext), Einbau in BA26 nicht belegt"
+  },
+  {
+   "id": "namensschild",
+   "name": "Namensschildrahmen oben auf der Tür",
+   "artikel": [],
+   "passt_zu": [
+    "Lochstreifen-Variante und älteres Kiemen-Modell"
+   ],
+   "masse_mm": {},
+   "beleg": "Q7 B (Bildbemerkung); im CAD der S-Lochungstür nicht vorhanden"
+  }
+ ],
+ "regeln": [
+  {
+   "wenn": "Abteilbreite 400 mm",
+   "dann": "nur 2 oder 3 Abteile",
+   "beleg": "Q5 C (Konfigurator-Regel); Q6 C: 4 Abteile nur 300 mm"
+  },
+  {
+   "wenn": "Gesamtbreite",
+   "dann": "Korpusbreite = Anzahl Abteile × Abteilbreite (Seitenwände liegen innerhalb des Rasters)",
+   "beleg": "Q1 A (900 = 3 × 300)"
+  },
+  {
+   "wenn": "Unterbau Sitzbank",
+   "dann": "Bank liegt unter dem Korpus und ragt 300 mm vor; Gesamthöhe 2124 mm, Tiefe 800 mm; Sitzbank ist Teil des Unterbaus (kein Sockel/Füße zusätzlich)",
+   "beleg": "Q1 A"
+  },
+  {
+   "wenn": "Fachhöhe halb",
+   "dann": "2 Türen übereinander je Abteil, fester Trennboden 25 mm, Fuge 16 mm, je Fach Kleiderstange",
+   "beleg": "Q2/Q3 C (Ableitung), Hersteller-CAD fehlt"
+  },
+  {
+   "wenn": "Mehrere Abteile",
+   "dann": "je Abteilgrenze eine Mittelwand (38 mm Frontprofil) und eine Kabeltülle im Deckel",
+   "beleg": "Q1 A"
+  },
+  {
+   "wenn": "Schloss",
+   "dann": "Schloss auf der Türseite gegenüber dem Band; Band rechts, Schloss links (Ansicht von vorn) in der CAD-Ausführung",
+   "beleg": "Q1 A, Q8 B"
+  },
+  {
+   "wenn": "Verschluss Drehriegel für Vorhängeschloss",
+   "dann": "Bügelstärke 5–7 mm",
+   "beleg": "Q6 C (Shop-Text)"
+  },
+  {
+   "wenn": "Bodenblende",
+   "dann": "Lüftungslochung mittig unter jeder Tür, gleiche Spaltenzahl wie die Türlochung (12 bei 300 mm)",
+   "beleg": "Q1 A (300); 400: 18 Spalten C (Q2)"
+  }
+ ],
+ "konstruktion": [
+  {
+   "bauteil": "Koordinaten/Bezug",
+   "beschreibung": "CAD: Z oben, Vorderseite −Y, Einheit m (Netze in cm mit Knotenskala 0,01). Korpus 3×300: x 500…1400, Front y −497,8, Rückseite y +2,2, Korpusunterkante z 4,75 (Sitzbankoberkante), Deckel oben z 1755,8. Im Folgenden: KU = Korpusunterkante, KV = Korpusvorderkante (Seitenwand), LA = linke Außenkante.",
+   "masse_mm": {
+    "cad_ursprung_korpus_mm": [
+     500,
+     -497.8,
+     4.75
+    ]
+   },
+   "anzahl": null,
+   "belegklasse": "A",
+   "quelle": "Q1 (CAD-Teil 31000798)",
+   "fuer_3d": "Umrechnung in Vertrag (Y oben, +Z vorn, m): x' = x−Mitte, y' = z−4,75, z' = −y−250 (wie tools/ba26-bausatz.mjs)"
+  },
+  {
+   "bauteil": "Korpus",
+   "beschreibung": "Abteilweise gebauter Stahlblechkorpus: Grundboden und Deckel je über alle Abteile (90 cm), Seitenwände links/rechts (rechts gespiegelt), Mittelwände je Abteilgrenze, Rückwand.",
+   "masse_mm": {
+    "b": 900,
+    "t": 500,
+    "h": 1751
+   },
+   "anzahl": "1",
+   "belegklasse": "A",
+   "quelle": "Q1 (CAD-Teil 31000798)",
+   "fuer_3d": "Außenhülle B = n×Abteil, T 500, H 1751 (±0,5)"
+  },
+  {
+   "bauteil": "Blechdicken",
+   "beschreibung": "Grundboden und Deckel 0,75 mm; Seitenwände, Mittelwände, Rückwand, Türblatt 0,55 mm (Abstand paralleler Flächen im CAD).",
+   "masse_mm": {
+    "boden_deckel": 0.75,
+    "seite_mittel_rueck_tuer": 0.55
+   },
+   "anzahl": null,
+   "belegklasse": "A",
+   "quelle": "Q1 (CAD-Teil 21001337/21001348/21001018/21001040/21001357/21001675)",
+   "fuer_3d": "Blechstärken so modellieren; Lochwände 0,55/0,75 tief"
+  },
+  {
+   "bauteil": "Seitenwand",
+   "beschreibung": "Außenblech mit vorderem Kastenprofil 19 mm breit × 26 mm tief (Türanschlag/Rahmen), hintere Abkantung; Hüllmaß 47 mm nach innen. Innen am Frontprofil 145 Schlitze 1×10 mm, Teilung 11,4 mm ab 62,7 mm über KU (Zweck offen). Außen 5 Bohrungen Ø10 (70 mm hinter KV: Höhen 100/900/1700 über KU; 350 mm hinter KV: 38/1700) – vermutlich Anreihverbindung.",
+   "masse_mm": {
+    "frontprofil_b": 19,
+    "frontprofil_t": 26,
+    "schlitz": [
+     1,
+     10
+    ],
+    "schlitz_teilung": 11.4,
+    "bohrung_aussen_d": 10
+   },
+   "anzahl": "2",
+   "belegklasse": "A (Geometrie), C (Funktion)",
+   "quelle": "Q1 (CAD-Teil 21001018 Rev. A / 21001022 Rev. A gespiegelt)",
+   "fuer_3d": "Frontprofil sichtbar als 19 mm Steg links/rechts der Türen"
+  },
+  {
+   "bauteil": "Mittelwand",
+   "beschreibung": "Zwischenwand mit 38 mm breitem Frontprofil (x 781–819 bei Abteilgrenze 800), beginnt 53 mm über KU (auf dem Grundboden).",
+   "masse_mm": {
+    "frontprofil_b": 38,
+    "tiefe": 488
+   },
+   "anzahl": "n−1",
+   "belegklasse": "A",
+   "quelle": "Q1 (CAD-Teil 21001040)",
+   "fuer_3d": "Steg 38 mm zwischen den Türen; Türfuge je 3 mm"
+  },
+  {
+   "bauteil": "Einhängeraster Innenleben",
+   "beschreibung": "13 Lochpaare (Rechteck 9×13 mm + Rund Ø3,4) in Seitenwand-Frontprofil, Mittelwand-Frontprofilen und Rückwand, symmetrisch zur Korpusmitte; Abstände Vielfache von 27,9 mm. Mitten Rechteckloch über KU (±0,5 mm): 252,2 / 308,0 / 363,8 / 447,5 / 587,0 / 698,6 / 866,0 / 1033,4 / 1145,0 / 1284,5 / 1368,2 / 1424,0 / 1479,8.",
+   "masse_mm": {
+    "rechteck": [
+     9,
+     13
+    ],
+    "rund_d": 3.4,
+    "raster": 27.9,
+    "hoehen_ueber_KU": [
+     252.2,
+     308.0,
+     363.8,
+     447.5,
+     587.0,
+     698.6,
+     866.0,
+     1033.4,
+     1145.0,
+     1284.5,
+     1368.2,
+     1424.0,
+     1479.8
+    ]
+   },
+   "anzahl": "13 je Wand vorn und hinten",
+   "belegklasse": "A",
+   "quelle": "Q1 (CAD-Teil 21001018/21001040/21001357)",
+   "fuer_3d": "Hutboden hängt im CAD auf Höhe 1424 (Lochpaar 12); weitere Fachbodenhöhen nur auf diesen 13 Stufen herstellerseitig plausibel"
+  },
+  {
+   "bauteil": "Grundboden mit Bodenblende",
+   "beschreibung": "Kastenförmiger Boden: Frontblende 53 mm hoch (1,5–54,5 mm über KU) mit 3 Reihen × 12 Rundlöchern Ø7 je Abteil, Teilung 15 mm, Reihenmitten 10,5/25,5/40,5 mm über KU, Spalten ±82,5 mm um Abteilmitte. Innenboden oben 70,0 mm über KU, hinten 4 Reihen × 12 Ø7 je Abteil (Reihenmitten 424,6/439,6/454,6/469,6 mm hinter KV). Unterer Frontflansch 22 mm mit 12 Ø7 je Abteil. 4 Bohrungen Ø12 (31 mm von Außenseite, 39,5 mm von vorn/hinten) – vermutlich Fuß-/Stellfußaufnahme.",
+   "masse_mm": {
+    "blende_h": 53,
+    "loch_d": 7,
+    "teilung": 15,
+    "innenboden_ueber_KU": 70.0,
+    "fussbohrung_d": 12
+   },
+   "anzahl": "1",
+   "belegklasse": "A (Geometrie), C (Luftweg/Fußfunktion)",
+   "quelle": "Q1 (CAD-Teil 21001337)",
+   "fuer_3d": "Luftweg (C): Blende → Hohlraum unter Boden → hintere Bodenlöcher → Abteil → Deckellöcher/obere Türlochung"
+  },
+  {
+   "bauteil": "Deckel",
+   "beschreibung": "Deckel 0,75 mm, Oberfläche mit 4 Reihen × 12 Ø7 je Abteil hinten (Reihenmitten 420,5/435,5/450,5/465,5 mm hinter KV), 4 Bohrungen Ø8 nahe den Ecken, Bohrung Ø16 für Kabeltülle je Mittelwand 21 mm hinter KV.",
+   "masse_mm": {
+    "loch_d": 7,
+    "teilung": 15,
+    "kabeltuelle_bohrung_d": 16
+   },
+   "anzahl": "1",
+   "belegklasse": "A",
+   "quelle": "Q1 (CAD-Teil 21001348)",
+   "fuer_3d": "Lochfeld im Deckel nur von oben sichtbar"
+  },
+  {
+   "bauteil": "Rückwand",
+   "beschreibung": "Durchgehende Rückwand 0,55 mm, 898,5 × 1736 mm, mit Einhängeraster (13 Lochpaare je Seite) und Langlöchern 14×6,5 oben.",
+   "masse_mm": {
+    "b": 898.5,
+    "h": 1736
+   },
+   "anzahl": "1",
+   "belegklasse": "A",
+   "quelle": "Q1 (CAD-Teil 21001357)",
+   "fuer_3d": ""
+  },
+  {
+   "bauteil": "Tür (300er, S-Lochung)",
+   "beschreibung": "Einliegende Stahlblechtür, Blatt 0,55 mm, umlaufend 19 mm tief abgekantet (Kastenform), bündig mit KV (0,5 mm zurück). Außenmaß 256 × 1649 mm, Unterkante 59,05 mm über KU, Oberkante 1708,0. Fuge zu Seiten-/Mittelwandprofil je 3 mm. Innen bandseitig Versteifungsstreifen 10,9 mm breit über volle Höhe; Rückflansche mit je 2 Bohrungen Ø8 oben/unten.",
+   "masse_mm": {
+    "b": 256,
+    "h": 1648.9,
+    "t_profil": 19,
+    "blech": 0.55,
+    "unterkante_ueber_KU": 59.05,
+    "fuge_seitlich": 3
+   },
+   "anzahl": "1 je Abteil",
+   "belegklasse": "A",
+   "quelle": "Q1 (CAD-Teil 21001675 'KL Tür S-Lochung 300-1 BA26')",
+   "fuer_3d": "Tür als Kastenblech, Vorderfläche in Ebene KV; Drehachse siehe Türband"
+  },
+  {
+   "bauteil": "Türlochung 'S-Lochung'",
+   "beschreibung": "Zwei Lochfelder je Tür (oben und unten, spiegelbildlich), je 8 Reihen × 12 Spalten Rundloch, Teilung 15 × 15 mm, Spalten symmetrisch zur Türmitte (±7,5 … ±82,5 mm). Durchmesser verlaufend von der Türkante zur Türmitte: 4 Reihen Ø7, dann Ø6, Ø5, Ø4, Ø3. Reihenmitten unteres Feld 99,95–204,95 mm über Türunterkante (Ø7 unten), oberes Feld 99,95–204,95 mm unter Türoberkante (Ø7 oben). 192 Löcher je Tür; Feldaußenmaß ca. 172 × 112 mm.",
+   "masse_mm": {
+    "reihen": 8,
+    "spalten": 12,
+    "teilung_x": 15,
+    "teilung_y": 15,
+    "durchmesser_von_aussen": [
+     7,
+     7,
+     7,
+     7,
+     6,
+     5,
+     4,
+     3
+    ],
+    "erste_reihe_ab_kante": 99.95
+   },
+   "anzahl": "2 Felder je Tür",
+   "belegklasse": "A",
+   "quelle": "Q1 (CAD-Teil 21001675)",
+   "fuer_3d": "Lochbild exakt so; im Foto (Q8) als nach innen auslaufendes Punktfeld erkennbar (B)"
+  },
+  {
+   "bauteil": "Türband (Scharnier)",
+   "beschreibung": "Kein sichtbares Band: Zapfenlagerung oben und unten. Drehachse senkrecht, 11 mm innen von der bandseitigen Türaußenkante, 7,5 mm hinter der Türvorderfläche. Tür: Lagerloch 10×8,6 mm im oberen/unteren Türflansch, dahinter Verstärkungsplatte (19×16,4 mm) mit Ø9 bei 15,5 mm von der Kante. Korpus: Lasche mit Ø6-Bohrung im Grundboden (55,3 mm über KU) und im Deckel (1711 mm über KU) genau auf der Achse. Zapfen selbst ist im CAD nicht modelliert.",
+   "masse_mm": {
+    "achse_von_kante": 11,
+    "achse_hinter_front": 7.5,
+    "lager_korpus_d": 6,
+    "lager_tuer": [
+     10,
+     8.6
+    ]
+   },
+   "anzahl": "2 je Tür",
+   "belegklasse": "A (Lage), C (Zapfen-Ø ≈ 6 mm)",
+   "quelle": "Q1 (CAD-Teil 21001675, 21001337, 21001348)",
+   "fuer_3d": "Pivot bei (Türkante bandseitig − 11 mm, KV − 7,5 mm); Öffnungswinkel offen (Konfigurator 100°, D)"
+  },
+  {
+   "bauteil": "Bandseite",
+   "beschreibung": "Band rechts, Schloss links (Ansicht von vorn) – Schloss 36 mm von der linken Türkante.",
+   "masse_mm": {
+    "schloss_von_kante": 36
+   },
+   "anzahl": null,
+   "belegklasse": "A",
+   "quelle": "Q1 (CAD-Teil Lage Schloss x 558 bei Tür 522–778)",
+   "fuer_3d": "Tür öffnet nach rechts"
+  },
+  {
+   "bauteil": "Schloss (Drehverschluss SPS)",
+   "beschreibung": "Drehverschluss aus Rosette (Teil 2, 25,6 × 45,9 mm, grau RGB 165/173/177, 15 mm vor der Tür, Mulde 23 × 43,5 mm), darin Knauf (Teil 1, 22,3 × 22,3 mm, hellgrau RGB 244/244/244, Stirn mit Ø12-Vertiefung) und Innenteil (Teil 4). Hinter der Tür ein BURG-Vorreiber 'Riegel Zunge gekröpft 6 mm' 60,5 × 15,5 × 3 mm mit Ø10-Aufnahme. Achse auf halber Türhöhe (883,5 mm über KU). Funktion: Knauf um 90° drehen → Vorreiber schwenkt hinter das Frontprofil der Seiten- bzw. Mittelwand (reicht 17 mm über die Türkante).",
+   "masse_mm": {
+    "rosette": [
+     25.6,
+     45.9
+    ],
+    "vorstand_vor_tuer": 16.7,
+    "vorreiber": [
+     60.5,
+     15.5,
+     3
+    ],
+    "kroepfung": 6,
+    "achshoehe_ueber_KU": 883.5,
+    "tuerausschnitt": [
+     16.2,
+     21.5
+    ]
+   },
+   "anzahl": "1 je Tür",
+   "belegklasse": "A (Geometrie), C (90°-Funktion, übliches Vorreiberprinzip)",
+   "quelle": "Q1 (CAD-Teil 31001079: 20012658, 20012659, 20012661; BURG 21001196)",
+   "fuer_3d": "Drehachse senkrecht zur Tür; Knauf+Vorreiber drehen gemeinsam 0→90°"
+  },
+  {
+   "bauteil": "Hutboden",
+   "beschreibung": "Fachboden 300 BA26 verzinkt: 298 × 460 mm, Kantung 25 mm; Oberseite 1451 mm über KU, Vorderkante 29,4 mm hinter KV, liegt im Einhängeraster (Lochpaar 1424).",
+   "masse_mm": {
+    "b": 298,
+    "t": 460,
+    "h": 25,
+    "oberkante_ueber_KU": 1451,
+    "zurueck_von_KV": 29.4
+   },
+   "anzahl": "1 je Abteil",
+   "belegklasse": "A",
+   "quelle": "Q1 (CAD-Teil 21001021 Rev. A)",
+   "fuer_3d": "Werkstoff verzinkt (Name 'vz'); CAD-Material ist Platzhalter"
+  },
+  {
+   "bauteil": "Kleiderstange",
+   "beschreibung": "Ovalrohr 30 hoch × 15 tief, Länge 296 mm, schwarz; Mitte 1371,6 mm über KU und 259,5 mm hinter KV.",
+   "masse_mm": {
+    "oval": [
+     15,
+     30
+    ],
+    "l": 296,
+    "mitte_ueber_KU": 1371.6,
+    "mitte_hinter_KV": 259.5
+   },
+   "anzahl": "1 je Abteil",
+   "belegklasse": "A",
+   "quelle": "Q1 (CAD-Teil 21001769 Rev. A)",
+   "fuer_3d": "bei 400 mm Abteil Stange 396 mm (C)"
+  },
+  {
+   "bauteil": "Kleiderstangenhalter",
+   "beschreibung": "Verzinktes Blech 50 × 85 × 10 mm, Langloch 6×10 und Bohrung Ø6,5, je Seite an Wand/Mittelwand.",
+   "masse_mm": {
+    "b": 50,
+    "h": 85,
+    "t": 10
+   },
+   "anzahl": "2 je Abteil",
+   "belegklasse": "A",
+   "quelle": "Q1 (CAD-Teil 20018009 Rev. B)",
+   "fuer_3d": ""
+  },
+  {
+   "bauteil": "Haken",
+   "beschreibung": "Einhängehaken oval 30×15 schwarz (Kunststoff/Metall offen), 22,4 × 60 × 8 mm, ovale Öffnung 17,6 × 32,5 – auf der Stange verschiebbar. Lage: −58 / 0 / +58 mm um Abteilmitte (±0,5).",
+   "masse_mm": {
+    "b": 22.4,
+    "h": 60,
+    "t": 8,
+    "abstand": 58
+   },
+   "anzahl": "3 je Abteil",
+   "belegklasse": "A",
+   "quelle": "Q1 (CAD-Teil 20020411 Rev. A)",
+   "fuer_3d": ""
+  },
+  {
+   "bauteil": "Sitzbankgestell",
+   "beschreibung": "Quadratrohr 30×30 schwarz/Gehäusefarbe: je Seite eine Wange aus Stirnrohr 725 mm (waagrecht, längs Tiefe) und zwei Fußrohren 360 mm (vorn und hinten); vorn und hinten je eine Traverse 834 mm; Einpressmuttern M8, Zylinderschrauben ISO 4762 M8×35 mit Verstärkungsplatte 45×22×8, Abdeckstopfen Ø15 grau; Verstellgleiter für Quadratrohr 30×2 (43 mm, 13 mm unter Rohrende). Gestellbreite 894 mm (Rohraußenkanten 3 mm innerhalb des Korpus). Korpus mit 4 Montageplatten 45×16×3 vz + ISO 7045 M4×8 auf den Stirnrohren verschraubt.",
+   "masse_mm": {
+    "rohr": [
+     30,
+     30,
+     2
+    ],
+    "stirnrohr_l": 725,
+    "fussrohr_l": 360,
+    "traverse_l": 834,
+    "gestell_b": 894
+   },
+   "anzahl": "1",
+   "belegklasse": "A",
+   "quelle": "Q1 (CAD-Teil 31001109, 31001117, 21001794/95/96, 31001116/21001797, 21001822, 20020660, 20017714, 21001818)",
+   "fuer_3d": "Gleiter sind höhenverstellbar (Name 'Verstellgleiter'); Verstellweg offen"
+  },
+  {
+   "bauteil": "Sitzbanklatten",
+   "beschreibung": "3 Latten 898 × 94,4 × 24,1 mm, Achsabstand 100 mm (Fuge 5,6 mm), Oberkante 397 mm über Boden; liegen vor dem Korpus von 5,3 bis 299,7 mm vor KV, verbunden durch 2 Lattenverbinder 30 × 203 × 25.",
+   "masse_mm": {
+    "l": 898,
+    "b": 94.4,
+    "t": 24.1,
+    "achsabstand": 100,
+    "anzahl": 3
+   },
+   "anzahl": "3",
+   "belegklasse": "A (Maße), B (Holz Buche lt. Foto/Shop)",
+   "quelle": "Q1 (CAD-Teil 21001798, 21001799)",
+   "fuer_3d": "Holzmaserung längs"
+  },
+  {
+   "bauteil": "Füße",
+   "beschreibung": "Nicht im CAD. Fotos: 4 schwarze, konische Füße mit Kunststoffkappe an den Korpusecken (3 Abteile). Konfigurator baut Füße aus gekürztem Sitzbank-Fußrohr 30×30 + Gleiter, Höhe 150 mm, ab ~1 m Breite zusätzliche Mittelfüße.",
+   "masse_mm": {
+    "h": 150
+   },
+   "anzahl": "4 (+ Mittelfüße)",
+   "belegklasse": "B (Form), C (150 mm, Projekt)",
+   "quelle": "Q7/Q8; Q2/Q3",
+   "fuer_3d": "Form konisch statt Quadratrohr laut Foto – Konflikt"
+  },
+  {
+   "bauteil": "Sockel",
+   "beschreibung": "Nicht im CAD. Fotos: schwarzer, geschlossener Sockel ca. 100 mm, leicht zurückgesetzt (Bildvermessung 105 ± 15 mm, Bezug Korpushöhe 1751 mm).",
+   "masse_mm": {
+    "h": 100
+   },
+   "anzahl": "1",
+   "belegklasse": "B (Foto), C (100 mm Shop)",
+   "quelle": "Q8, Q6",
+   "fuer_3d": "Front 25 mm zurückgesetzt ist Projektannahme (D, Q2/Q4)"
+  },
+  {
+   "bauteil": "Typenschild",
+   "beschreibung": "Kleines Schild oben links am linken Frontprofil (Fotos Q8: spind-sockel, -sockel-4, -fuesse, -2-abteile); Maß und Inhalt offen.",
+   "masse_mm": {},
+   "anzahl": "1",
+   "belegklasse": "B",
+   "quelle": "Q8",
+   "fuer_3d": "Rechteck ca. 25 × 8 mm geschätzt (D)"
+  },
+  {
+   "bauteil": "Ältere Türvariante 'Kiemen'",
+   "beschreibung": "Website-Foto 2 Abteile: Türen mit je 3 geprägten Lüftungskiemen oben und unten, Namensschildrahmen oben, Zylinderschloss, bodenstehend. Vermutlich älteres Modell.",
+   "masse_mm": {},
+   "anzahl": null,
+   "belegklasse": "B",
+   "quelle": "Q7, Q8 (spind-2-abteile.webp)",
+   "fuer_3d": "Kiemenmaße in Q4 sind 'nach Vorlage' geschätzt (D)"
+  },
+  {
+   "bauteil": "Türvariante 'Lochstreifen'",
+   "beschreibung": "Website-Foto 3 Abteile Sockel gelocht: durchgehendes senkrechtes Lochband (Rundlochung, ca. 5 Spalten) mit Namensschildrahmen oben.",
+   "masse_mm": {},
+   "anzahl": null,
+   "belegklasse": "B",
+   "quelle": "Q7 (Bild nicht lokal)",
+   "fuer_3d": "Q4: Ø6, 60° versetzt, Teilung 11 – nur Annahme (D)"
+  }
+ ],
+ "konflikte": [
+  {
+   "thema": "Gesamthöhe mit Sitzbank",
+   "angaben": [
+    {
+     "wert": "2124 mm",
+     "quelle": "Q1 CAD (z 1755,8 bis −368,2)"
+    },
+    {
+     "wert": "2120 mm",
+     "quelle": "Q6 Shop-Fakt / Q11"
+    }
+   ]
+  },
+  {
+   "thema": "Korpushöhe",
+   "angaben": [
+    {
+     "wert": "1751 mm (BA26)",
+     "quelle": "Q1"
+    },
+    {
+     "wert": "1750 mm",
+     "quelle": "Q2 (gerundet)"
+    },
+    {
+     "wert": "1700 mm (Shop-Kleiderspind)",
+     "quelle": "Q6 – evtl. anderes Produkt"
+    }
+   ]
+  },
+  {
+   "thema": "Gesamtbreite",
+   "angaben": [
+    {
+     "wert": "n × Abteilbreite (900 für 3×300)",
+     "quelle": "Q1"
+    },
+    {
+     "wert": "n × Abteilbreite + 30 mm",
+     "quelle": "Q11 (Shop Genius) – anderes Produkt?"
+    }
+   ]
+  },
+  {
+   "thema": "Sitzbanktiefe vor Korpus",
+   "angaben": [
+    {
+     "wert": "300 mm (Latten), 285 mm (Rohre); Gesamttiefe 800",
+     "quelle": "Q1"
+    },
+    {
+     "wert": "320 mm, Gesamttiefe 820",
+     "quelle": "Q11"
+    },
+    {
+     "wert": "'ragt 55 cm vor'",
+     "quelle": "Q4 (Raumabstand)"
+    }
+   ]
+  },
+  {
+   "thema": "Farbe Unterbau",
+   "angaben": [
+    {
+     "wert": "Gestell im CAD mit Gehäusematerial 'Snow'",
+     "quelle": "Q1"
+    },
+    {
+     "wert": "schwarz",
+     "quelle": "Q8 Fotos, Shop-Slugs 'sockel-kleiderspind-schwarz', 'sitzbank-kleiderspind-schwarz-3-buchenholzleisten'"
+    }
+   ]
+  },
+  {
+   "thema": "Farbpalette",
+   "angaben": [
+    {
+     "wert": "Korpus 7035/7016/9006/9016/7021, Tür + 5010/3020/1023/6027",
+     "quelle": "Q5"
+    },
+    {
+     "wert": "Korpus 7035/9006/7016, Tür 7035/5010/1021/3003/7016",
+     "quelle": "Q6"
+    },
+    {
+     "wert": "Korpus 7035 auf allen Herstellerfotos",
+     "quelle": "Q7"
+    }
+   ]
+  },
+  {
+   "thema": "Fußform und -höhe",
+   "angaben": [
+    {
+     "wert": "konisch, schwarz, mit Kappe",
+     "quelle": "Q7/Q8"
+    },
+    {
+     "wert": "Quadratrohr 30×30 + Gleiter, 150 mm",
+     "quelle": "Q2/Q3/Q4"
+    },
+    {
+     "wert": "Shop-Zubehör 'Sockelfüße … H 100 mm' (Serie Basic)",
+     "quelle": "Q9 Slug, anderes Produkt"
+    }
+   ]
+  },
+  {
+   "thema": "Bauteilnamen '600' am Sitzbankgestell",
+   "angaben": [
+    {
+     "wert": "'Sitzbankgestell 600', 'Sitzbanklatte 600', 'Traverse 600'",
+     "quelle": "Q1 Knotennamen"
+    },
+    {
+     "wert": "tatsächliche Länge 898 (Latte) / 834 (Traverse) für 900 mm Korpus",
+     "quelle": "Q1 Geometrie"
+    }
+   ]
+  },
+  {
+   "thema": "Haken je Abteil",
+   "angaben": [
+    {
+     "wert": "3",
+     "quelle": "Q1, Q6 Beschreibung"
+    },
+    {
+     "wert": "2",
+     "quelle": "Q11"
+    }
+   ]
+  },
+  {
+   "thema": "Fachboden-Werkstoff",
+   "angaben": [
+    {
+     "wert": "verzinkt ('vz' im Teilenamen)",
+     "quelle": "Q1"
+    },
+    {
+     "wert": "CAD-Material SmoothIvory (wie Tür)",
+     "quelle": "Q1"
+    }
+   ]
+  }
+ ],
+ "offen": [
+  {
+   "frage": "Hersteller-CAD bzw. Zeichnungen für 400-mm-Abteil (Türbreite, Lochspalten, Hutboden, Kleiderstange), 2- und 4-Abteil-Korpus, halbe Türen (Fuge, Trennboden), Füße und Sockel",
+   "warum": "3D: nur 3×300 mit Sitzbank ist Klasse A, alles andere abgeleitet (Q3)",
+   "moegliche_quelle": "SCHÄFER Ausstattungssysteme (Konstruktion BA26), Anfrage"
+  },
+  {
+   "frage": "Türband-Zapfen (Durchmesser, Länge, Federbolzen?), Öffnungswinkel und Türanschlag/Puffer",
+   "warum": "Bewegung im 3D-Modell: Achse bekannt, Anschlag nicht",
+   "moegliche_quelle": "Hersteller-CAD mit Normteilen; Foto offene Tür von oben"
+  },
+  {
+   "frage": "Funktion der 14,6×9-Ausschnitte in Boden-/Deckellasche und 13×13-Loch im Türflansch auf der Schlossseite sowie der 145 Schlitze 1×10 im Seitenwand-Frontprofil",
+   "warum": "evtl. Mehrpunktverriegelung, Türpuffer oder Schließblech – beeinflusst Schlossmodell",
+   "moegliche_quelle": "Hersteller; Detailfoto Schlossseite innen"
+  },
+  {
+   "frage": "Schlossvarianten mit Maßen: Zylinderschloss (Fotos), Sicherheits-Drehriegel für Vorhängeschloss, Zahlen-, Münzpfand-, Elektronikschloss (QLEO) – passend zum Türausschnitt 16,2×21,5?",
+   "warum": "Konfigurator-Varianten ohne Geometrie",
+   "moegliche_quelle": "https://burg.shop/Spindschloesser/ (Register be-extern, Mac), https://www.schaefer-shop.de/p/kleiderspind-4-abteile-b-1200-x-h-1800-mm-wahlweise-zylinder-o-vorhaengeschloss"
+  },
+  {
+   "frage": "Artikelnummern (SAS 9+3 Ziffern) aller BA26-Ausführungen und Zubehörteile; Zuordnung SAP B84000022235",
+   "warum": "Konfigurator/Stückliste",
+   "moegliche_quelle": "SAS Preisliste/Typenkatalog Spinde (in Mediathek nicht vorhanden), Shop-MPN"
+  },
+  {
+   "frage": "Gibt es einen Typenkatalog/Produktinformation Spinde bei SCHÄFER Betriebseinrichtungen?",
+   "warum": "Mediathek-Auswertung nennt nur MS, FS, AST31",
+   "moegliche_quelle": "https://www.schaefer-betriebseinrichtungen.com/de/mediathek/"
+  },
+  {
+   "frage": "Farbpalette Korpus/Tür/Unterbau (RAL-Töne, Unterbau 9005?)",
+   "warum": "Q5 und Q6 widersprechen sich; Herstellerangabe fehlt",
+   "moegliche_quelle": "Hersteller; Shop-Seiten der Kandidaten (unten)"
+  },
+  {
+   "frage": "Fußform, -höhe, Verstellweg der Gleiter; Sockelhöhe und Rücksprung",
+   "warum": "Unterbau 'Füße'/'Sockel' im 3D",
+   "moegliche_quelle": "https://www.schaefer-shop.de/p/fuesse-kleiderspinde-schwarz-4-stueck, https://www.schaefer-shop.de/p/sockel-kleiderspind-schwarz, https://www.schaefer-shop.de/p/sitzbank-kleiderspind-schwarz-3-buchenholzleisten-10137988"
+  },
+  {
+   "frage": "Trennwand schwarz/weiß (Maße, Befestigung) für durchgehende und halbhohe Türen",
+   "warum": "Zubehör im Konfigurator",
+   "moegliche_quelle": "https://www.schaefer-shop.de/p/trennwand-spinde-durchgehenden-tueren, https://www.schaefer-shop.de/p/trennwand-spinde-halbhohen-tueren"
+  },
+  {
+   "frage": "Lochstreifen-Tür: Lochdurchmesser, Teilung, Streifenbreite, Namensschildrahmen",
+   "warum": "Türvariante nur auf Foto",
+   "moegliche_quelle": "https://www.schaefer-betriebseinrichtungen.com/fileadmin/Redakteur/LBE/Bilder/Betrieb/SCHAEFER_Betriebseinrichtungen_Betrieb_Kleiderspind_Sockel_3_Abteile_gelocht.png; https://www.schaefer-shop.de/p/kleiderspind-m-gelochten-streifen-3-abteile-abteilbreite-300-o-400-mm-sockel"
+  },
+  {
+   "frage": "Mercateo-Datenblatt 310819 Kleiderspind (auf dem Mac geladen, nicht digitalisiert)",
+   "warum": "mögliche Händler-Maßangaben",
+   "moegliche_quelle": "https://static.mercateo.com/fe/f0f86757b5574b1ea10e4bc463547fa9/pdf/310819.pdf"
+  },
+  {
+   "frage": "Welche Shop-Spinde sind SAS-Produkte (MPN 84…)? Seiten liegen nur auf dem Mac/offline – Herstellerprüfung mit werkzeuge/shop-spinde_auswerten.py nachholen",
+   "warum": "Varianten, Bilder, technische Daten, Montageanleitungen",
+   "moegliche_quelle": "siehe shop_kandidaten (125 URLs)"
+  }
+ ],
+ "cad_teile": [
+  {
+   "nummer": "31000798",
+   "name": "KL Korpus 3/300 BA26",
+   "art": "Baugruppe"
+  },
+  {
+   "nummer": "21001337",
+   "name": "KL Grundboden 300/3"
+  },
+  {
+   "nummer": "21001348",
+   "name": "KL Deckel 300/3"
+  },
+  {
+   "nummer": "21001018 A",
+   "name": "KL Seitenwand links BA26"
+  },
+  {
+   "nummer": "21001022 A",
+   "name": "KL Seitenwand rechts BA26 (gespiegelt)"
+  },
+  {
+   "nummer": "21001357",
+   "name": "KL Rückwand 300/3"
+  },
+  {
+   "nummer": "21001040",
+   "name": "KL Mittelwand BA26"
+  },
+  {
+   "nummer": "20006649",
+   "name": "Kabeltülle Ø12/18/22-3"
+  },
+  {
+   "nummer": "21001021 A",
+   "name": "KL Fachboden 300 BA26 vz"
+  },
+  {
+   "nummer": "20018009 B",
+   "name": "Kleiderstangenhalter KSH-KL, verzinkt"
+  },
+  {
+   "nummer": "21001769 A",
+   "name": "Kleiderstange KS-O-K-KL-300-L (296 mm)"
+  },
+  {
+   "nummer": "20020411 A",
+   "name": "Einhängehaken oval 30 x 15 mm schwarz"
+  },
+  {
+   "nummer": "31001079",
+   "name": "KL BA26 SPS Drehverschluss (Teil 1 20012658, Teil 2 20012659, Teil 4 20012661)"
+  },
+  {
+   "nummer": "21001196",
+   "name": "Burg Vorreiber Riegel Zunge gekröpft 6mm"
+  },
+  {
+   "nummer": "21001675",
+   "name": "KL Tür S-Lochung 300-1 BA26"
+  },
+  {
+   "nummer": "31001109",
+   "name": "KL Sitzbankgestell 600 kpl"
+  },
+  {
+   "nummer": "21001798",
+   "name": "KL-SB Sitzbanklatte 600 BA26"
+  },
+  {
+   "nummer": "21001799",
+   "name": "KL-SB Lattenverbinder BA26"
+  },
+  {
+   "nummer": "31001117",
+   "name": "KL-SB Seitenwange BA26 kpl"
+  },
+  {
+   "nummer": "21001796",
+   "name": "KL-SB Stirnrohr BA26"
+  },
+  {
+   "nummer": "21001794",
+   "name": "KL-SB Fußrohr VR/HL BA26"
+  },
+  {
+   "nummer": "21001795",
+   "name": "KL-SB Fußrohr VL/HR BA26 (MIR)"
+  },
+  {
+   "nummer": "21001822",
+   "name": "Verstellgleiter Quadratrohr 30x2 1xR6"
+  },
+  {
+   "nummer": "31001116 / 21001797",
+   "name": "KL-SB Traverse 600 BA26"
+  },
+  {
+   "nummer": "20020660",
+   "name": "Einpressmutter M8 - 24,5x24,5x8"
+  },
+  {
+   "nummer": "21001818",
+   "name": "FS-M Scharnier Montageplatte vz (hier Befestigung Korpus–Sitzbank)"
+  },
+  {
+   "nummer": "20017714 A",
+   "name": "KL-Verstärkungsplatte 45x22x8"
+  },
+  {
+   "nummer": "ISO 4762",
+   "name": "Zylinderschraube M8 x 35"
+  },
+  {
+   "nummer": "ISO 7045 H",
+   "name": "Linsenschraube M4 x 8 - 4.8"
+  },
+  {
+   "nummer": "21001161 (33007376)",
+   "name": "Abdeckstopfen Ø15"
+  }
+ ],
+ "abgeleitet_konfigurator": {
+  "beleg": "Q2/Q3 (C, außer markiert D)",
+  "tuer_400": "Tür 356 mm breit: +6 Lochspalten (18 Spalten, Teilung 15) und +10 mm glatter Rand an der Schlossseite",
+  "tuer_halb": "Höhe je (1648,9 − 16)/2 = 816,45 mm, Fuge 16 mm (D), fester Trennboden 25 mm mit Mitte 883 mm über KU, Kleiderstangen bei 746 und 1602 mm über Innenboden",
+  "innenleben": "Innenboden 69,8 über KU, lichte Höhe 1627, Hutboden-Mitte 1369 und Stange 1302 über Innenboden (aus CAD)",
+  "tuer_oeffnungswinkel_grad": 100,
+  "tuer_oeffnungswinkel_beleg": "D (Projektwert)",
+  "sockel": "100 mm, Front 25 mm zurück (D/C)",
+  "fuesse": "150 mm, an Ecken 23,5 mm von Seite, ±215 mm Tiefe (C)"
+ },
+ "shop_kandidaten": {
+  "hinweis": "Kandidatenseiten (Spinde, Garderobenschränke, Schließfächer, Zubehör; Fremdmarken C+P, Evolo, Resisto, Cambio, Select, Topas, Tetris ausgeschlossen). Hersteller unbekannt – nachladen und MPN prüfen.",
+  "urls": [
+   "https://www.schaefer-shop.de/p/-kleiderspind-2-4-abteile-abteilbreite-300-mm",
+   "https://www.schaefer-shop.de/p/fuesse-kleiderspinde-schwarz-4-stueck",
+   "https://www.schaefer-shop.de/p/garderobenschrank-mitteltrennwand-fachboeden-breite-800-mm",
+   "https://www.schaefer-shop.de/p/garderobenspind-2-abteile-m-drehriegel-o-zylinderschloss-m-fuss-o-sockel",
+   "https://www.schaefer-shop.de/p/garderobenspind-2-abteile-m-kleiderstange-abteilbreite-300-mm",
+   "https://www.schaefer-shop.de/p/garderobenspind-3-abteile-m-drehriegel-o-zylinderschloss-m-fuss-o-sockel",
+   "https://www.schaefer-shop.de/p/halbhoher-kleiderspind-2-oder-3-abteile-300-mm",
+   "https://www.schaefer-shop.de/p/kleider-materialspind-2-abteile-m-fuss-o-sockel-drehriegel-o-zylinderschloss",
+   "https://www.schaefer-shop.de/p/kleiderspind",
+   "https://www.schaefer-shop.de/p/kleiderspind-1-tuer-hutboden-kleiderstange-b-300-x-h-1800-mm",
+   "https://www.schaefer-shop.de/p/kleiderspind-1-tuer-hutboden-kleiderstange-b-400-x-h-1800-mm",
+   "https://www.schaefer-shop.de/p/kleiderspind-1-tuer-hutboden-kleiderstange-trennwand-b-400-x-h-1800-mm",
+   "https://www.schaefer-shop.de/p/kleiderspind-2-abteile-2-faecher-z-tueren",
+   "https://www.schaefer-shop.de/p/kleiderspind-2-abteile-300-mm-sitzbank",
+   "https://www.schaefer-shop.de/p/kleiderspind-2-abteile-abteilbreite-300-od-400-mm-fuessen-10148678",
+   "https://www.schaefer-shop.de/p/kleiderspind-2-abteile-abteilbreite-300-od-400-mm-sitzbank",
+   "https://www.schaefer-shop.de/p/kleiderspind-2-abteile-abteilbreite-300-od-400-mm-sockel",
+   "https://www.schaefer-shop.de/p/kleiderspind-2-abteile-m-fuessen-drehverschluss-o-zylinderschloss",
+   "https://www.schaefer-shop.de/p/kleiderspind-2-abteile-mit-jeweils-1-hutboden-1-kleiderstange-inkl-3-kleiderhaken-mit-fuessen-drehriegelverschluss-b-600-x-t-500-x-h-1850-mm-stahlblech-pulverbeschichtet-lichtgrau-enzianblau",
+   "https://www.schaefer-shop.de/p/kleiderspind-2-abteile-sitzbank-abteilbreite-300-o-400-mm",
+   "https://www.schaefer-shop.de/p/kleiderspind-2-abteile-sitzbank-drehverschluss-o-zylinderschloss",
+   "https://www.schaefer-shop.de/p/kleiderspind-2-abteile-sockel-drehverschluss-o-zylinderschloss",
+   "https://www.schaefer-shop.de/p/kleiderspind-2-abteilen-300-mm-sockel",
+   "https://www.schaefer-shop.de/p/kleiderspind-2-abteilen-drehverschluss-10119460",
+   "https://www.schaefer-shop.de/p/kleiderspind-2-oder-4-abteile-mit-sockel-drehriegel-oder-zylinderschloss",
+   "https://www.schaefer-shop.de/p/kleiderspind-2-tueren-fuessen-b-600-x-h-1800-mm",
+   "https://www.schaefer-shop.de/p/kleiderspind-2-tueren-hutboden-kleiderstange-b-500-x-h-1800-mm",
+   "https://www.schaefer-shop.de/p/kleiderspind-2-tueren-hutboden-kleiderstange-b-600-x-h-1800-mm-10148617",
+   "https://www.schaefer-shop.de/p/kleiderspind-2-tueren-hutboden-kleiderstange-b-800-x-h-1800-mm",
+   "https://www.schaefer-shop.de/p/kleiderspind-2-tueren-hutboden-kleiderstange-trennwand-b-800-x-h-1800-mm",
+   "https://www.schaefer-shop.de/p/kleiderspind-2-x-2-abteile-abteilbreite-300-od-400-mm-sitzbank",
+   "https://www.schaefer-shop.de/p/kleiderspind-2-x-2-abteile-m-fuss-abteilbreite-300-mm",
+   "https://www.schaefer-shop.de/p/kleiderspind-2-x-2-abteile-m-sockel-abteilbreite-300-od-400-mm",
+   "https://www.schaefer-shop.de/p/kleiderspind-2-x-3-abteile-m-fuss-abteilbreite-300-400-mm",
+   "https://www.schaefer-shop.de/p/kleiderspind-2-x-3-abteile-m-sockel-abteilbreite-300-od-400-mm",
+   "https://www.schaefer-shop.de/p/kleiderspind-2-x-4-abteile-m-sockel-abteilbreite-300-mm-10153664",
+   "https://www.schaefer-shop.de/p/kleiderspind-3-abteile-300-mm-sitzbank",
+   "https://www.schaefer-shop.de/p/kleiderspind-3-abteile-abteilbreite-300-o-400-mm-fuessen",
+   "https://www.schaefer-shop.de/p/kleiderspind-3-abteile-abteilbreite-300-o-400-mm-fuss",
+   "https://www.schaefer-shop.de/p/kleiderspind-3-abteile-abteilbreite-300-od-400-mm-fuessen",
+   "https://www.schaefer-shop.de/p/kleiderspind-3-abteile-m-fuessen-drehverschluss-o-zylinderschloss",
+   "https://www.schaefer-shop.de/p/kleiderspind-3-abteile-m-fuessen-zylinderschloss-lichtgrau",
+   "https://www.schaefer-shop.de/p/kleiderspind-3-abteile-sitzbank-drehverschluss-o-zylinderschloss",
+   "https://www.schaefer-shop.de/p/kleiderspind-3-abteile-sockel-drehverschluss-o-zylinderschloss",
+   "https://www.schaefer-shop.de/p/kleiderspind-3-abteilen-300-mm-fuessen",
+   "https://www.schaefer-shop.de/p/kleiderspind-3-abteilen-300-mm-sockel",
+   "https://www.schaefer-shop.de/p/kleiderspind-3-tueren-hutboden-kleiderstange-b-1118-x-h-1800-mm",
+   "https://www.schaefer-shop.de/p/kleiderspind-3-tueren-hutboden-kleiderstange-b-900-x-h-1800-mm",
+   "https://www.schaefer-shop.de/p/kleiderspind-3-tueren-hutboden-kleiderstange-trennwand-b-1200-x-h-1800-mm",
+   "https://www.schaefer-shop.de/p/kleiderspind-3-x-2-abteile-abteilbreite-300-od-400-mm-sitzbank",
+   "https://www.schaefer-shop.de/p/kleiderspind-4-abteile-300-mm-sitzbank",
+   "https://www.schaefer-shop.de/p/kleiderspind-4-abteile-b-1200-x-h-1800-mm-wahlweise-zylinder-o-vorhaengeschloss",
+   "https://www.schaefer-shop.de/p/kleiderspind-4-abteile-m-fuessen",
+   "https://www.schaefer-shop.de/p/kleiderspind-4-abteile-m-fuessen-drehverschluss-o-zylinderschloss",
+   "https://www.schaefer-shop.de/p/kleiderspind-4-abteile-m-sockel",
+   "https://www.schaefer-shop.de/p/kleiderspind-4-abteile-sitzbank-drehverschluss-o-zylinderschloss",
+   "https://www.schaefer-shop.de/p/kleiderspind-4-abteile-sockel-drehverschluss-o-zylinderschloss",
+   "https://www.schaefer-shop.de/p/kleiderspind-4-abteile-uebereinander-kleiderstange-b-1170-x-h-1950-mm",
+   "https://www.schaefer-shop.de/p/kleiderspind-4-abteilen-10135416",
+   "https://www.schaefer-shop.de/p/kleiderspind-4-abteilen-10135419",
+   "https://www.schaefer-shop.de/p/kleiderspind-4-tueren-hutboden-kleiderstange-b-1170-x-h-1800-mm",
+   "https://www.schaefer-shop.de/p/kleiderspind-6-abteile-6-faecher-z-tueren",
+   "https://www.schaefer-shop.de/p/kleiderspind-diverse-anzahl-abteile-faecher-z-tueren-zylinderschloss-mit-sockel-t-450-x-h-1850-mm-stahl-pulverbeschichtet-lichtgrau-lichtgrau-oder-lichtgrau-enzianblau",
+   "https://www.schaefer-shop.de/p/kleiderspind-doppelstoeckig-2-x-2-abteile-wahlweise-zylinder-o-vorhaengeschloss",
+   "https://www.schaefer-shop.de/p/kleiderspind-doppelstoeckig-2-x-3-abteile-wahlweise-zylinder-o-vorhaengeschloss",
+   "https://www.schaefer-shop.de/p/kleiderspind-gelochten-streifen-4-abteile-fuessen",
+   "https://www.schaefer-shop.de/p/kleiderspind-gelochten-streifen-4-abteile-sockel",
+   "https://www.schaefer-shop.de/p/kleiderspind-m-gelochten-streifen-2-abteile-abteilbreite-300-o-400-mm-fuss",
+   "https://www.schaefer-shop.de/p/kleiderspind-m-gelochten-streifen-2-abteile-abteilbreite-300-o-400-mm-sockel",
+   "https://www.schaefer-shop.de/p/kleiderspind-m-gelochten-streifen-3-abteile-abteilbreite-300-o-400-mm-fuss",
+   "https://www.schaefer-shop.de/p/kleiderspind-m-gelochten-streifen-3-abteile-abteilbreite-300-o-400-mm-sitzbank",
+   "https://www.schaefer-shop.de/p/kleiderspind-m-gelochten-streifen-3-abteile-abteilbreite-300-o-400-mm-sockel",
+   "https://www.schaefer-shop.de/p/kleiderspind-m-untergeb-sitzbank-4-abteile-mit-jew-b-400-mm-sicherheitsdrehriegelverschluss-oder-zylinderschloss",
+   "https://www.schaefer-shop.de/p/kleiderspind-mit-fuessen-3-abteile-mit-jew-b-300-mm-sicherheitsdrehriegelverschluss-oder-zylinderschloss-div-farben",
+   "https://www.schaefer-shop.de/p/kleiderspind-mit-fuessen-4-abteile-mit-jew-b-300-mm-sicherheitsdrehriegelverschluss-oder-zylinderschloss-div-farben",
+   "https://www.schaefer-shop.de/p/kleiderspind-mit-fuessen-4-abteile-mit-jew-b-400-mm-sicherheitsdrehriegelverschluss-oder-zylinderschloss-div-farben",
+   "https://www.schaefer-shop.de/p/kleiderspind-mit-sockel-3-abteile-mit-jew-b-400-mm-sicherheitsdrehriegelverschluss-oder-zylinderschloss-div-farben",
+   "https://www.schaefer-shop.de/p/kleiderspind-sitzbank-4-abteile-300-mm",
+   "https://www.schaefer-shop.de/p/kleiderspinde-fuessen-4-abteile-300-mm-abteilbreite",
+   "https://www.schaefer-shop.de/p/kleiderspinde-sitzbank-4-abteile-300-mm-abteilbreite",
+   "https://www.schaefer-shop.de/p/kleiderspinde-sockel-4-abteile-300-mm-abteilbreite",
+   "https://www.schaefer-shop.de/p/materialspind",
+   "https://www.schaefer-shop.de/p/materialspind-mit-2-abteilen-verschiedene-ausfuehrungen-abschliessbar",
+   "https://www.schaefer-shop.de/p/papieretiketten-folien-spind-faechertueren",
+   "https://www.schaefer-shop.de/p/raumspargarderobe-abteilbreite-200-mm-abschliessbar-wahlweise-2-4-abteile",
+   "https://www.schaefer-shop.de/p/schliessfachgarderobe-2-saeulen-oberschrank-2-x-5-4-abschliessbare-faecher-feinblech-weissalu-oder-lichtgrau-div-tuerfarben",
+   "https://www.schaefer-shop.de/p/schliessfachgarderobe-m-hutablage-kleiderstange-1950-x-1740-x-500-mm-versch-ausfuehrungen",
+   "https://www.schaefer-shop.de/p/schliessfachgarderobe-m-hutablage-kleiderstange-2-x-4-5-6-faecher-1950-x-1740-x-500-mm-versch-ausfuehrungen",
+   "https://www.schaefer-shop.de/p/schliessfachsaeule-10-faecher-abschliessbar-hoehe-1900-mm",
+   "https://www.schaefer-shop.de/p/schliessfachsaeulen-mit-zylinderschloss-stahlblech-pulverbeschichtet-versch-ausfuehrungen",
+   "https://www.schaefer-shop.de/p/schliessfachsaeulen-verschiedene-ausfuehrungen-zylinderschloss",
+   "https://www.schaefer-shop.de/p/schloss-fuer-schliessfachsaeulen-typ-s5-mit-5-faechern-typ-s4-mit-4-faechern-verschieden-schliessend-inkl-2-schluessel-stahl-zamak",
+   "https://www.schaefer-shop.de/p/schraegdach-kleiderspind-b-1230-mm",
+   "https://www.schaefer-shop.de/p/schraegdach-kleiderspind-b-630-mm",
+   "https://www.schaefer-shop.de/p/schraegdach-kleiderspind-b-830-mm",
+   "https://www.schaefer-shop.de/p/schraegdach-kleiderspind-b-930-mm",
+   "https://www.schaefer-shop.de/p/schuhrost-sitzbank-l-995-mm",
+   "https://www.schaefer-shop.de/p/schulspind-abteilbreite-300-mm-hoehe-1400-mm-wahlweise-2-4-abteilen",
+   "https://www.schaefer-shop.de/p/schulspind-abteilbreite-400-mm-hoehe-1400-mm-wahlweise-2-3-abteilen",
+   "https://www.schaefer-shop.de/p/sitzbank-kleiderspind-schwarz-3-buchenholzleisten-10137988",
+   "https://www.schaefer-shop.de/p/sitzbank-umkleideraeume",
+   "https://www.schaefer-shop.de/p/sitzbank-umkleideraeume-l-995-mm",
+   "https://www.schaefer-shop.de/p/sitzbank-umkleideraeume-rueckwand-hakenleiste",
+   "https://www.schaefer-shop.de/p/sitzbank-umkleideraeume-rueckwand-l-995-mm",
+   "https://www.schaefer-shop.de/p/sockel-kleiderspind-schwarz",
+   "https://www.schaefer-shop.de/p/sockelfuesse-fuer-spinde-der-serie-basic-4er-set-h-100-mm-inkl-verschraubungsmaterial-lichtgrau-10191523",
+   "https://www.schaefer-shop.de/p/spind-stahlblech-breite-300-mm-montiert-versch-farben",
+   "https://www.schaefer-shop.de/p/spind-stahlblech-breite-400-mm-montiert-versch-farben",
+   "https://www.schaefer-shop.de/p/trennwand-spinde-durchgehenden-tueren",
+   "https://www.schaefer-shop.de/p/trennwand-spinde-halbhohen-tueren",
+   "https://www.schaefer-shop.de/p/waeschesammelsack-passend-waeschesammel-verteilerschrank-abteilbreite-400-mm",
+   "https://www.schaefer-shop.de/p/waeschesammelschrank-abteilbreite-400-m-abschliessbar-selbstschliessende-klappe",
+   "https://www.schaefer-shop.de/p/wertfach-schliessfach",
+   "https://www.schaefer-shop.de/p/wertfach-wf-3-volumen-9-l-tueranschlag-rechts-zylinderschloss-mit-2-schluesseln-1-fachboden-inkl-verankerungsmaterial-b-300-x-t-160-x-h-200-mm-lichtgrau-ral-7035",
+   "https://www.schaefer-shop.de/p/wertfachschrank-2-abteile-10-faecher-unterbau-abteilbreite-waehlbar",
+   "https://www.schaefer-shop.de/p/wertfachschrank-2-abteile-6-faecher-unterbau-abteilbreite-waehlbar",
+   "https://www.schaefer-shop.de/p/wertfachschrank-2-abteile-8-faecher-unterbau-abteilbreite-waehlbar",
+   "https://www.schaefer-shop.de/p/wertfachschrank-3-abteile-12-faecher-unterbau-abteilbreite-waehlbar",
+   "https://www.schaefer-shop.de/p/wertfachschrank-3-abteile-15-faecher-unterbau-abteilbreite-waehlbar",
+   "https://www.schaefer-shop.de/p/wertfachschrank-3-abteile-9-faecher-unterbau-abteilbreite-waehlbar",
+   "https://www.schaefer-shop.de/p/wertfachschrank-4-abteile-16-faecher-unterbau-sockel-fuss",
+   "https://www.schaefer-shop.de/p/wertfachschrank-4-abteile-20-faecher-unterbau-sockel-fuss",
+   "https://www.schaefer-shop.de/p/wertfachschrank-stollenfuesse-o-sockel-faecheranzahl-5-20-stueck-fachbreite-300-mm",
+   "https://www.schaefer-shop.de/p/wertfachschrank-verschiedene-ausfuehrungen-hoehe-965-oder-1800-mm",
+   "https://www.schaefer-shop.de/p/wertfachschrank-wahlweise-mit-10-oder-50-faechern-tueren-mit-zylinderschloessern-inkl-schluesseln-hauptschluessel-stahlblech-lichtgrau-ral-7035"
+  ]
+ }
+}
