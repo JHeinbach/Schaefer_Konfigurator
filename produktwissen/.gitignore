@@ -1,0 +1,10 @@
+# Produktwissen – große Rohdaten bleiben lokal (neu ladbar über quellen/register + werkzeuge/holen.py)
+quellen/roh/
+quellen/seiten/
+quellen/pdfbilder/
+quellen/.drossel/
+modelle/**/master/
+modelle/**/*.blend
+modelle/**/*.blend1
+**/__pycache__/
+.DS_Store
