@@ -1,0 +1,30 @@
+    Das intelligente Rechenzentrum
+
+
+
+
+    Rack                                           Cooling                                       Power
+    Das umfangreiche Produktportfolio des          Die Kühlung kann mehr als ein Drittel des     Eine intelligente Stromversorgung ist für
+    modularen Rackkonzepts von SCHÄFER IT-         gesamten Energieverbrauchs im Rechen-         Ihr Rechenzentrum ein Muss. Hochverfüg-
+    Systems lässt nahezu keine Wünsche offen.      zentrum ausmachen. Cooling-Lösungen           barkeit und die Eliminierung der Ausfall-
+    Eine breite Basis an unterschiedlichen Racks   von SCHÄFER IT-Systems kühlen die Infra-      raten gewinnen kontinuierlich mehr an
+    und ein extrem breites Spektrum an Zube-       struktur Ihres Rechenzentrums mit höchster    Bedeutung. Die Power Distribution Units
+    hör erfüllen nahezu jede Anforderung. Ein      Energieeffizienz und reduzieren Ihre Kosten   gibt es als Basic PDUs, Smart PDUs oder
+    flexibler Innenausbau der Serverschränke,      nachhaltig. Zu dem vielfältigen Produktpro-   Customized PDUs. Sie erfüllen nahezu alle
+    in Verbindung mit einer Zugänglichkeit         gramm gehören eigenentwickelte Side-,         Anforderungen an Anzahl und Form der
+    von allen Seiten (Türen und Seitenwände        Back- oder InRackcooler und Einhausungen      Steckplätze. Die Möglichkeit der Kaskadie-
+    abnehmbar) sowie der stationäre oder           für Kalt- oder Warmgänge. Die modulare        rung der PDUs führt zu mehr Flexibilität
+    mobile Einsatz sind Beispiele für die Viel-    Architektur der Cooling-Lösungen sorgt        und Effizienz bei der Stromversorgung.
+    zahl an Kombinationsmöglichkeiten.             für eine individuelle Anpassung an Ihre       Dank permanenter Differenzstromüber-
+    Standard oder individuell – was muss Ihr       Anforderungen.                                wachung sind weniger manuelle Prüfun-
+    Server-Rack leisten?                           Optimierte Kühlung – wie viel möchten         gen notwendig und die Kosten werden
+                                                   Sie einsparen?                                nachhaltig optimiert, ohne die Sicherheit
+                                                                                                 einzuschränken.
+                                                                                                 Immer verfügbar – wie sicher soll Ihre
+                                                                                                 Stromversorgung sein?
+
+
+
+
+6
+

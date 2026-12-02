@@ -1,0 +1,38 @@
+Bedienungsanleitung
+iQdata Cooling – Sidecooler cw
+8.4 Leitungsführung Kommunikations- und Datenkabel
+
+
+Die Verlegung von Kommunikations- und Datenleitungen zur Steuerung können durch die Öffnung im
+Dach des Geräts erfolgen. Zur Führung der Leitungen ist ein Kabelkanal vom Bereich der Einführung im
+Dach bis zur Steuerung vorgesehen.
+
+
+
+
+8.5 Klemme digitale Ein- und Ausgänge (optional)
+
+
+
+
+Achtung!
+Gefahr durch elektrische Spannung
+
+Jegliche Arbeit im Gerät darf nur Fachpersonal durchführen. Das Personal muss sicherstellen, dass für
+den Zeitpunkt der Arbeiten das Gerät spannungsfrei und gegen Wiedereinschalten gesichert ist.
+
+
+
+
+8.6 Anschlussstellen potenzialfreie Kontakte
+Potenzialfreie Ausgänge sind optional und müssen bei der Bestellung separat angegeben werden. Über
+die Ein- und Ausgänge können verschiedene Aktionen im Sidecooler realisiert werden. Diese sind im
+Kapitel „Monitoring“ beschrieben.
+
+
+
+
+Seite 28 von 82   SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+                       Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                       Stand: 09.09.2022 (technische Änderungen vorbehalten)
+

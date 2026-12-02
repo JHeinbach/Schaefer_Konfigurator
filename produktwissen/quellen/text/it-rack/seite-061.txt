@@ -1,0 +1,75 @@
+                                                                                                 IV.   Lösungen Netzwerktechnik PX Rack
+
+
+Seiten- und Rückwände
+
+                            Verschraubte Seitenwände zum seitlichen Verschließen         Breite            Höhe         Tiefe      Bestell-Nr.
+                            von Schränken. Auch als Rückwand verwendbar.                 (mm)              (mm)         (mm)
+                                                                                         600               1.200         600       702 1206 00
+                            Schutzart: IP20                                              800               1.200         800       702 1208 00
+                            Material: Stahlblech 0,75 mm                                 –                 1.200        1.000      701 1210 00
+                            Oberfläche: pulverbeschichtet                                600               2.000          –        702 2006 00
+                            Farbe: RAL 7035 Lichtgrau                                    800               2.000          –        702 2008 00
+                            Lieferumfang: 1 Seitenwand; Befestigungsmaterial             –                 2.000        1.000      702 2010 00
+                                                                                         –                 2.000        1.200      702 2012 00
+
+
+Sockel
+
+                            Stationärer Sockel, durch abnehmbare Sockelblenden           Breite                       Tiefe         Bestell-Nr.
+                            geeignet zur Kabelführung unterhalb der Schränke.            (mm)                         (mm)
+                            Sockel nivellierbar durch Standard Stellfüße. Zur weiteren   600                            600        703 0606 00
+                            Erhöhung des Schrankes können zwei Sockel übereinander-      600                            800        703 0608 00
+                            gestapelt montiert werden.                                   600                          1.000        703 0610 00
+                            Material/Oberfläche: Stahlblech 2,00 mm, verzinkt;           800                            600        703 0806 00
+                            Sockelblenden Stahlblech 1,50 mm, pulverbeschichtet          800                            800        703 0808 00
+                            Farbe: RAL 7035 Lichtgrau                                    800                          1.000        703 0810 00
+                            Lieferumfang: 4 Sockelecken; 2 Sockelblenden geschlossen;    800                          1.200        703 0812 00
+                            2 Sockelblenden perforiert; 4 Stellfüße; Montagematerial
+
+
+Bodenmodule
+
+                            Mehrteilige Bodenmodule zum Verschließen des Rack-           Tiefe                       Anzahl         Bestell-Nr.
+                            Bodens, mit Bürstenleisten zur Kabeleinführung.              (mm)                      Bodenbleche
+                            Material: Auflageleisten/Boden Stahlblech 1,50 mm;           600                            3          704 0606 00
+                            Bürstenleiste TPE-V/PP (UL94 HB)                             800                            4          704 0608 00
+                            Oberfläche: verzinkt                                         1.000                          5          704 0610 00
+                            Lieferumfang: 2 Bodenauflageleisten; 1 Bodenblech T30;       1.200                          9          704 0612 00
+                            2 Bürstenleisten; 3–6 Bodenbleche T200 (siehe Tabelle);
+                            Befestigungsmaterial
+
+
+482,6 mm (19")-Lochwinkel
+
+                            Lochwinkel zum Einbau von 19"-Komponenten über die           Schrankhöhe
+                            ganze Höhe im PX Rack. Die Montage ist über die komplette                                  Höhe (HE)    Bestell-Nr.
+                                                                                         (mm)
+                            Tiefe im 25-mm-Raster möglich. Die gedruckte, gegen-         1.200                              25     705 1225 00
+                            läufige HE-Bemaßung hilft beim Einbau von Equipment, die     2.000                              43     705 2043 00
+                            jeweiligen Höheneinheiten leichter zu identifizieren. Die
+                            vordere 9,5-mm-Quadratlochung bietet einen Materialoffset
+                            zum Ausgleich von eingeclipsten Käfigmuttern. Extrem hohe
+                            Belastbarkeit durch die Verwendung von hochzugfestem
+                            Stahl FVZS350GD+Z275MAC nach DIN EN 10346 und
+                            DIN EN 10143.
+                            Material: Stahlblech 2,00 mm
+                            Oberfläche: verzinkt
+                            Lieferumfang: 2 Lochwinkel; 4 Befestigungswinkel;
+                            Montagematerial
+
+
+Erdungsset
+
+                            Für die systemgerechte Erdung der Verkleidungsteile am
+                            Grundgestell.                                                Erdungsset                                 Bestell-Nr.
+
+                                                                                                                                     7290000
+                            Lieferumfang: 4 x H07V-K, 6 mm², gnge, 240 mm;
+                            Montagematerial
+
+
+
+
+                                                                                                                                             61
+

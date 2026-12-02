@@ -1,0 +1,33 @@
+Rack PDUs, USV-Systeme und
+andere Stromverteiler-
+komponenten im Edge-Bereich
+                                                                                5   6
+
+
+
+
+                  4                  4         4                                    4                4                4
+
+
+
+                      Technik-Rack                        Nutzrack 1                    SideCooler       Nutzrack 2
+                          TR                                 ITR                                            ITR
+
+                         1
+
+
+
+
+                         2
+
+
+
+
+     Bauseitige                          Bauseitiger Potenzialausgleich
+     Zuleitung 80 A                      (kann im Sockel positioniert werden)
+
+
+
+
+12
+

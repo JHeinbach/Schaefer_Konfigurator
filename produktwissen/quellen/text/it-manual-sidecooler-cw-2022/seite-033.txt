@@ -1,0 +1,55 @@
+Bedienungsanleitung
+iQdata Cooling – Sidecooler cw
+13. Wärmemengenzähler und Kaltwasservolumenstrommessung
+
+Optional kann der Sidecooler mit einer Wärmemengen- bzw. und Volumenstrommessung ausgestattet
+werden. Hierzu wird im Kaltwasserrücklauf (extern in der Kaltwasserleitung) ein
+Volumenstrommessgerät installiert, welches den aktuellen Volumenstrom über Ultraschall erfasst und
+an die Steuerung weiterleitet.
+
+Zusammen mit der Temperaturdifferenz des Kaltwassers und des ermittelten Volumenstromes wird
+über eine Wärmemengenformel die stets aktuelle Kühlleistung ermittelt und im Display dargestellt,
+sowie über SNMP get und Modbus zum Auslesen bereitgestellt.
+
+Die Kaltwasservorlauf- und Kaltwasserrücklauftemperatur wird über Tauchhülsen, die sich in der
+Rohrbaugruppe vom Sidecooler befinden, erfasst.
+
+
+
+
+                                                                                        1
+
+
+
+
+                                    1
+
+
+
+Der Einbau ist wahlweise im Kaltwasservorlauf bzw. Kaltwasserrücklauf möglich. Dabei ist aber
+die auf dem Ventil angegebene Fließrichtung zu beachten.
+
+
+
+
+Funktionsdaten:
+Rohranschlüsse:                Innengewinde nach ISO 7-1
+Einbauanlage:                  Stehend bis liegend (bezogen auf die Spindel)
+Handverstellung:               Getriebeausrastung (mit Drucktase, arretierbar)
+Messprinzip:                   Ultraschall Volumenstrommessung
+
+
+Sicherheit:
+Schutzklasse ICE/EN:           III Schutzkleinspannung
+                               IP54 (bei Verwendung von Schutzkappe oder Schutztülle für RJ45-
+Schutzart IEC/EN:
+                               Buchse)
+Verschmutzungsgrad:            der Umgebung 3
+
+
+
+
+Seite 33 von 82   SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+                       Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                       Stand: 09.09.2022 (technische Änderungen vorbehalten)
+

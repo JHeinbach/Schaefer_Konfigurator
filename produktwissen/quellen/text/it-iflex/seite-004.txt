@@ -1,0 +1,76 @@
+Benefits                                                                 Features
+
+Energieeffiziente Nutzung der Verbraucher sowie Einhaltung               Umfangreiche Messungen der elektrischen Werte und
+gesetzlicher Vorgaben nach dem neuen Energieeffizienzgesetz              Umgebungsbedingungen
+
+Einhaltung gesetzlicher Vorschriften aus Brandschutzgründen in
+                                                                         Komplett halogenfrei (auch das Eingangskabel)
+sensiblen Bereichen wie z. B. öffentliche Einrichtungen
+
+Sofortige Verfügbarkeit über das Netzwerk durch geringe
+                                                                         Real Time Operating System
+Bootzeit (< 5 s)
+
+Hohe Verfügbarkeit, auch in Projekten                                    Geringe Lieferzeit durch regionale Produktion
+Individualisierung einer PDU, je nach Kundenanforderung                  Flexibles Design, maximale Modifikationsfähigkeit
+Verlängerung der Lebensdauer der PDU                                     Kompatibilität bei der Weiterentwicklung
+
+Maximale Verfügbarkeit und Sicherheit bei Schieflast
+                                                                         Größerer Kabelquerschnitt bei 32 A-Ausführung (6 mm²)
+(weniger Wärmeentwicklung)
+
+Keine Unterbrechung der Stromversorgung bei Prüfungen
+                                                                         RCM Modul Typ B mit Selbsttest
+nach DGUV V3
+
+Kosten- und Zeitersparnis bei der Installation und Wartung der PDU       Massen-Firmwareupdate und Konfigurationstool
+
+Maximale Verfügbarkeit bei Schaltvorgängen, speziell Blade Server        Leistungsloses Schalten der Ausgänge durch „Near-Zero-Voltage-
+erzeugen hohe Einschaltstromspitzen                                      Switching“ sowie Verwendung von bistabilen Relais
+
+                                                                         Die bistabilen Relais ermöglichen die Auswahl des Verhaltens
+                                                                         nach Wiederkehren der Versorgungsspannung nach einem
+Maximale Sicherheit bei Stromausfall
+                                                                         Stromausfall (z. B. Halten des vorherigen Schaltzustands,
+                                                                         verzögertes Zuschalten oder Ausgänge generell ausschalten)
+
+                                                                         Steuerung von bis zu 50 PDUs über eine IP-Adresse und
+Kosteneinsparung durch geringe Anzahl an Netzwerk-Ports
+                                                                         einen Netzwerkport
+
+Vorgaben einhalten bzgl. Netzwerksicherheit                              HTTPs (mit Zertifikaten), SNMP v3, Zugriffskontrolle (IP-Filter)
+
+Hohe Verfügbarkeit und maximale Flexibilität bei der                     Verschiedene Verbindungsmodi für remote Ansteuerung:
+Netzwerkverbindung                                                       Ethernet, Bridge, Hybrid, Colocation
+
+PDUs für den Einsatz in High-Density-Umgebungen                          Maximal 60 °C Betriebstemperatur
+
+Kosten- und Zeitersparnis durch komplettes System
+                                                                         PDU vorinstalliert im Rack als komplette Lösung
+(Rack, PDU, Monitoring und Kühlung)
+
+Zeitersparnis vor Ort durch schnelle Installation im Rack                Werkzeuglose Installation im Rack
+Kosteneinsparung durch niedrigen Eigenenergieverbrauch                   Verlustleistung < 3 W
+
+                                                                         Länderspezifische Ausgänge für alle Modelle
+Erfüllen von Spezifikation auch in anderen Ländern
+                                                                         (Schuko, Schweiz, UK, Frankreich)
+
+Maximale Verfügbarkeit durch verschiedene Auszugschutz-
+                                                                         IEC LOCK®, SecureLock®
+funktionen der IEC-60320-Ausgänge
+
+Äußerst genaue Leistungsüberwachung und Kostenabrechnung                 Messgenauigkeit ± 1% (V, A) nach EN50470-3 class B und
+für den Stromverbrauch                                                   EN62053-21 class1
+
+Einhaltung optimaler Betriebsbedingungen durch Überwachung               Umgebungssensoren (Temperatur, Luftfeuchte und potentialfreie
+von Umgebungsbedingungen                                                 Eingangskontakte)
+
+
+
+
+SCHÄFER Ausstattungssysteme GmbH · Pfannenbergstr. 1 · 57290 Neunkirchen · Germany                                                          Druck-Nr.0087/05.25 · Technische Änderungen vorbehalten.
+Vertrieb und Produktion: Industriestraße 41 · 57518 Betzdorf · Germany
+T +49 2741 283-770 · F +49 2741 283-798
+E-Mail: sales@schaefer-it-systems.de · www.schaefer-it-systems.de
+

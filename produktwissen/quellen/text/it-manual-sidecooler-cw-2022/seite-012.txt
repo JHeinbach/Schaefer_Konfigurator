@@ -1,0 +1,38 @@
+Bedienungsanleitung
+iQdata Cooling – Sidecooler cw
+1.5.1 Eigenständiger Umbau und Herstellung von Ersatzteilen
+Das System darf nur nach Rücksprache mit SCHÄFER IT-Systems umgebaut oder verändert werden.
+Originale Ersatzteile und solche Ersatzteile/Zubehörteile, die von SCHÄFER IT-Systems autorisiert
+wurden, unterstützen die Sicherheit.
+
+1.5.2 Unzulässige Betriebsmethoden
+Die Betriebssicherheit des Systems ist nur gewährleistet, wenn es vorschriftsmäßig verwendet wird. Die
+in den technischen Daten festgelegten Grenzwerte dürfen unter keinen Umständen überschritten
+werden.
+
+
+
+
+Achtung!
+Gefahr durch elektrische Spannung
+
+Instandsetzungs-, und Reinigungsarbeiten dürfen nur von Fachpersonal durchgeführt werden. Dabei
+muss das Personal sicherstellen, dass für den Zeitpunkt der Instandhaltung und Reinigung das Gerät
+spannungsfrei ist. Nehmen Sie deshalb vor Beginn der Arbeiten das Gerät vorschriftsmäßig außer
+Betrieb. Interne Steckdosen dürfen nur durch elektrisch unterwiesene Personen bedient werden.
+
+
+
+
+Achtung!
+Gefahr durch Frost
+
+In Frost gefährdeten Räumen ist entsprechender Frostschutz zu beachten.
+
+
+
+
+Seite 12 von 82   SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+                       Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                       Stand: 09.09.2022 (technische Änderungen vorbehalten)
+

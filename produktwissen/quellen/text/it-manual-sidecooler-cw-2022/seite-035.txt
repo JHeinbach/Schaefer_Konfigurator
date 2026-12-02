@@ -1,0 +1,52 @@
+Bedienungsanleitung
+iQdata Cooling – Sidecooler cw
+15. Anschlussbaugruppe
+
+Die Anschlussbaugruppe wird einzeln geliefert und ist durch einen Fachbetrieb zu installieren.
+
+
+    1. Nach dem Ablassen der Rohrbaugruppe 2 Stück IG/AG-Nippel MS auf Rohrbaugruppe
+       schrauben (entsprechendes Dichtmittel bauseits).
+    2. Flexschlauch, Länge 1,5 m, sauerstoffdiffusionsdicht, in den Kugelhahn, bzw. in das
+       Regulierventil mit geeignetem Dichtmaterial einschrauben.
+    3. Messnippel in Strangregulierventil einschrauben.
+    4. Die flachdichtende Seite vom Flexschlauch mit Dichtung an den Sidecooler schrauben.
+
+
+
+
+16. Umgebungsüberwachung
+
+Der Sidecooler ist standardmäßig mit einem Luftfeuchte-Sensor ausgestattet, der permanent die
+relative Luftfeuchte misst und am Display anzeigt. Diese Messung hat keinen Einfluss auf die Regelung
+des Sidecoolers.
+
+Zusätzlich kann der Sidecooler mit einem optischen Rauchschalter
+ausgestattet werden und überwacht permanent die Zuluft auf
+Rauchpartikel. Im Fall einer Auslösung des Rauchmelders wird der
+Sidecooler abgeschaltet (Ventilatoren werden, sofern vorhanden
+abgeschaltet).
+
+Zusätzlich können bei der optionalen Erweiterung der Nottüröffnung
+die Türen der Racks automatisch geöffnet werden, um den Zugang
+des Löschgases zu gewährleisten. Die überwachten Werte sind über
+SNMP und Modbus sowie optional über BACnet auslesbar und
+werden auch per SNMP Trap gemeldet.
+
+
+
+
+Hinweis!
+Um einen jederzeit zuverlässigen Betrieb des Rauchmelders zu
+gewährleisten, ist eine jährliche Funktionsprüfung durchzuführen.
+
+Rauchmelder sollten spätestens alle 10 Jahre ausgewechselt
+werden.
+
+
+
+
+Seite 35 von 82   SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+                       Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                       Stand: 09.09.2022 (technische Änderungen vorbehalten)
+

@@ -1,0 +1,81 @@
+Montagehinweis                                                                        Entsorgungs- und Batteriehinweis
+Bitte beachten Sie folgenden Hinweise, bevor Sie mit der Mon-                         Die EU-Richtlinie 2012/19/EU regelt die ordnungsgemäße Rücknahme, Behandlung
+tage beginnen.                                                                        und Verwertung von gebrauchten Elektronikgeräten.
+
+                                                                                      Jede verbrauchende Person ist gesetzlich verpflichtet Batterien, Akkus oder Elek-
+ 1    Die Montage des Riegels erfolgt erst nach der Montage der                       tro- und Elektronikgeräte („Altgeräte“), die mit Batterien oder Akkus betrieben
+      Griffschale. Beim Montieren des Riegels zeigt die Logoprä-                      werden, getrennt vom Hausmüll zu entsorgen, da sie Schadstoffe und wertvolle
+      gung vom Schloss weg und ist somit von hinten sichtbar:                         Ressourcen enthalten. Die Entsorgung kann an einer dafür zugelassenen Sammel-
+                                                                                      oder Rücknahmestelle erfolgen, z. B. einem lokalen Wertstoff- oder Recyclinghof.
+                                                                                      Altgeräte, Batterien und Akkus werden dort kostenlos angenommen und einer
+                                                                                      umwelt- und ressourcenschonenden Verwertung zugeführt. Elektro-Altgeräte, ge-
+                                                                                      brauchte Batterien oder Akkus können auch an uns zurückgeschickt werden. Die
+                                                                                      Rücksendung muss ausreichend frankiert an die unten stehende Adresse erfolgen.
+                                                                                      Folgendes Symbol auf den Elektro-Altgeräten, Batterien oder Akkus kennzeichnet,
+                                                                                      dass sie nicht über den Hausmüll entsorgt werden dürfen:
+
+
+
+
+ 2    Wenn das Elektronikschloss in der Europäischen Wirt-
+      schaftsgemeinschaft (EU und EFTA) installiert wird, muss
+      das beiliegende Typenschild gut sichtbar, lesbar und dauer-
+      haft auf dem Riegel (auf der Rückseite der Tür) angebracht
+                                                                                       Wichtige Hinweise zur Nutzung von Batterien:
+
+                                                                                        Die Verwendung hochwertiger Markenbatterien sind für die fehlerfreie
+                                                                                                                                                                          !
+      werden. Andernfalls entspricht das Produkt nicht dem                                Funktion des Schließsystems voraussetzend. BURG-Schließsysteme sind ab
+      Sicherheitsstandard der RED (Radio Equipment Directive).                            Werk für die spezifizierten Industriebatterien der Marke VARTA freigege-
+                                                                                          ben. Die Verwendung von Batterien anderer Marken kann zu einer redu-
+                                                                                          zierten Anzahl von möglichen Schließzyklen sowie zu einer eingeschrän-
+                                                                                          kten Funktionalität und Funktionsproblemen führen, da Batterien anderer
+                                                                                          Marken mit gleichen Spezifikationen erfahrungsgemäß ein abweichendes
+                                                                                          Leistungsverhalten haben. BURG übernimmt keine Garantie für die
+                                                                                          Funktionsfähigkeit des Schließsystems bei Verwendung von Batterien einer
+                                                                                          anderen, als der oben genannten Marke.
+
+                                                                                        Werden beim Batteriewechsel beide Batterien gleichzeitig oder über einen
+                                                                                          längeren Zeitraum entnommen, gehen Einstellungen, die die integrierte
+                                                                                          Echtzeituhr (RTC) betreffen, verloren.
+
+                                                                                        Batterien können explodieren oder entzündliche Gase freisetzen, wenn sie
+Konformität / Zertifizierung
+                                                                                          falsch behandelt, zerstört oder ein falscher Batterietyp eingesetzt wird. Die
+ CE Konformitätserklärung                                                                 Batterien nicht wieder aufladen, zerlegen, extrem hohen Temperaturen aus
+                                                                                          setzen oder ins Feuer werfen. Auf schadstoffhaltigen Batterien stehen
+ Hiermit erklärt BURG Lüling GmbH & Co. KG, dass die Funk-
+                                                                                          jeweils Hinweise in Form von Abkürzungen auf die Inhaltstoffe Cadmium
+ anlage, Typ Qleo.Code, mit den Richtlinien 2014/30/EU und
+                                                                                          (Cd), Quecksilber (Hg) und Blei (Pb). Wird das Schloss über einen längeren
+ 2011/65/EU konform ist. Den vollständigen Text der EU-Kon-
+                                                                                          Zeitraum nicht benutzt, müssen Batterien entnommen werden.
+ formitätserklärung finden Sie unter folgendem Link:
+ https://www.burg.de/files/downloads/Declaration-of-Conformi-
+ ty/BURG_DoC_QleoCode_EN.pdf
+                                                                                      Kontakt
+
+                                                                                      BURG Lüling GmbH & Co. KG
+Garantie- und Gewährleistung                                                          Volmarsteiner Str. 52
+
+
+
+
+                                                                                                                                                                              Image rights: cover, wooden structure, Torsakarin / 123rf
+                                                                                      58089 Hagen (Germany)
+Die Gewährleistung erfolgt im Rahmen der gesetzlichen Bestimmungen. Bei Fragen
+wenden Sie sich an einen Fachhandel oder an den unten stehenden Kontakt.
+                                                                                      + 49 (0) 23 35 63 08-0
+Ersatzteile finden Sie im Fachhandel oder unter: www.burg.shop                        info@burg.de
+                                                                                      www.burg.de
+
+Reinigungs- und Pflegehinweis
+Batterien vor der Reinigung des Gerätes entfernen. Die Oberflächen des Gerätes
+vorsichtig mit einem feuchten, sauberen Tuch reinigen. Chemische Reinigungs-
+mittel dürfen nicht eingesetzt werden. Staub oder Flüssigkeiten dürfen nicht in das
+Gerät eindringen.
+
+
+
+Qleo.Code | 04-24                                                                                                                                     Rev. 01 | Deutsch | 9
+

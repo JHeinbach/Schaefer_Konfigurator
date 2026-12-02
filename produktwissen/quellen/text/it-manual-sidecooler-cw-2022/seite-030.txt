@@ -1,0 +1,21 @@
+Bedienungsanleitung
+iQdata Cooling – Sidecooler cw
+Steuerung vorsichtig herausziehen (die Steuerung ist gegen Herausfallen gesichert).
+Leitung einführen durch das Dach in den Steuerungsbereich.
+Auf der linken Seite befinden sich neben den Trafos T1 und T2 insg. zwei Relais (K3 & K4).
+Schließen Sie die Leitung an den Kontakten nach dem Schaltplan an.
+Schieben Sie die Steuerung wieder herein und prüfen alle Erdanschlüsse.
+Schrauben Sie das Abdeckblech wieder fest und nehmen den Sidecooler wieder in Betrieb.
+
+
+
+                  Eing. 2           Eing. 1
+                  X29 – 5,6         X28 – 5,6
+
+
+
+
+Seite 30 von 82     SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+                         Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                         Stand: 09.09.2022 (technische Änderungen vorbehalten)
+

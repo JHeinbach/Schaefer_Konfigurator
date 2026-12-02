@@ -1,0 +1,32 @@
+     Das intelligente Rechenzentrum
+
+
+
+     Future Ressource Management
+
+
+
+
+Future Ressource Management – die verlässliche
+Kapazitätsplanung im Rechenzentrum
+Die langfristige Ressourcenplanung gemäß des zukünftigen Bedarfs       Das Future Ressource Management erlaubt exakte Aussagen über
+ist eine große Herausforderung für die Verantwortlichen im Rechen-     den Ressourcenbedarf im Rechenzentrum, sowohl für die Ver-
+zentrum. Dies betrifft nicht nur die verfügbare Fläche, sondern auch   gangenheit als auch für die Zukunft. Dies wird durch die Standard-
+den Energiebedarf und natürlich die damit verbundene Kosten-           funktionalität der iQdata DCIM C Plattform gewährleistet:
+entwicklung.                                                           die durchgängig integrierte Zeitschiene. Mit dem Zeitslider kann
+Das iQdata DCIM Future Ressource Management ist genau das              sowohl die Vergangenheit als auch die Zukunft grafisch sichtbar
+Werkzeug, das die Antworten auf die vorgenannte Herausforderung        gemacht werden. Zusätzlich lassen sich diese Daten auch in
+liefert. Jedem Gerät, welches in iQdata DCIM positioniert wird, kann   managementgerechten Charts und Dashboards oder als vorgefer-
+eine Gebrauchszeit zugeordnet werden. Dadurch können auch              tigte Berichte aufbereiten.
+Geräte positioniert werden, deren aktiver Einsatz erst Monate später   Die Auswertungen im Bereich der Infrastruktur zeigen neben dem
+beginnt. Sollte der Anschaffungszeitraum weiter entfernt liegen, so    Flächenbedarf auch notwendige Parameter bezüglich Energie-
+können diese Geräte auch Dummygeräte sein, die als reine Kenn-         verbrauch und Kühlung, sowie der erzeugten CO₂-Emission.
+wertgeber dienen. Je näher das Einsatzdatum kommt, desto mehr
+können die Angaben über diese Geräte detailliert und mit Para-
+metern wie Hersteller und Modell versehen werden.
+
+
+
+
+22
+

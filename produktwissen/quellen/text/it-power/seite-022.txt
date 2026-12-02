@@ -1,0 +1,56 @@
+iFlex Smart Rack PDU
+für eine intelligente
+Stromversorgung
+Mit einer großen Auswahl an hochwertigen Smart PDUs bieten               beschriftet werden. Unsere 32 A-PDUs sind standardmäßig mit 16 A
+wir Ihnen die Möglichkeit einer intelligenten Energieverteilung.         thermischen Überlastschaltern ausgestattet. Bei speziellen
+Die PDUs sind perfekt für den Einbau in die 19"-Ebene oder die           Sicherungsanforderungen stehen wir Ihnen gerne zur Verfügung.
+Montage neben der 19"-Ebene geeignet, sei es in klassischen
+Rechenzentren oder dezentralen (Edge-) Lösungen.                         Alle unsere Smart PDUs verfügen serienmäßig über eine Eingangs-
+                                                                         messung. So behalten Sie die volle Kontrolle über Ihren Energie-
+Unser Standardportfolio umfasst 1- und 3-phasige Smart PDUs              verbrauch. Für noch mehr Transparenz bieten wir bei 32 A-PDUs
+bis max. 44 kVA Leistung (3 x 63 A Eingangsstrom) mit verschiedenen      optional und auf Anfrage eine Gruppenmessung zur Über-
+Steckervarianten (siehe Tabelle) – für eine optimale Anpassung           wachung der Stromaufnahme je Sicherung an. Bei der 3 x 63 A
+an Ihre individuellen Anforderungen. Die Smart PDUs sind in              PDU ist die Gruppenmessung auch im Standard integriert.
+verschiedenen Farben erhältlich und können auch individuell
+
+
+
+Technische Daten allgemein
+Material
+Gehäuse                                                               1,5 mm dickes, eloxiertes Aluminium
+Standardfarbe                                                         RAL 9005
+Verkabelung                                                           halogenfrei
+Maße
+Breite                                                                65 mm
+Tiefe                                                                 52,6 mm
+Länge                                                                 siehe Tabelle
+Anschlusskabel                                                        H05VV-F3G 2,5 mm², 3 m (bei 16 A 1-phasig)
+                                                                      H05VV-F5G 2,5 mm², 3 m (bei 16 A 3-phasig)
+                                                                      H05VV-F3G 6,0 mm², 3 m (bei 32 A 1-phasig)
+                                                                      H05VV-F5G 6,0 mm², 3 m (bei 32 A 3-phasig)
+
+Zulassungen
+CE-Kennzeichnung gemäß                                                Niederspannungsrichtlinie 2014/35/EU
+                                                                      EMV-Richtlinie 2014/30/EU
+                                                                      RoHS-Richtlinie 2011/65/EU
+Lieferumfang
+Steckdosenleiste (PDU)                                                1 Stck.
+Bedienungsanleitung                                                   1 Stck.
+Befestigungswinkel                                                    separat erhältlich
+
+Optional
+Überspannungsschutzmodul (1- oder 3-phasig)
+Anwendungsklasse                                                      Typ 3 (DIN EN 61643-11)
+Kombinierter Stoß UOC                                                 6 kV (1-phasig)
+Kombinierter Stoß UOC total                                           16 kV (3-phasig)
+Schutzpegel UP                                                        L/N-PE < 1,5 kV
+                                                                      L-N < 1,25 kV (1-phasig)
+                                                                      L-N < 1 kV (3-phasig)
+Dauerspannung UC                                                      255 V AC
+Nennstrom IL                                                          32 A
+Funktions-/Defektanzeige                                              grün/rot
+Fernmeldekontakt                                                      intern auf Controller (bei Smart PDUs)
+
+
+22
+

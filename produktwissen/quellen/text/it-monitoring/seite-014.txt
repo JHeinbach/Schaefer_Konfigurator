@@ -1,0 +1,81 @@
+      Das intelligente Rechenzentrum
+
+
+
+
+iQdata RMS smoke probe
+                                                                                                     Artikelname                              Bestell-Nr.
+
+                                                                                                     iQdata RMS smoke probe                   7808250
+
+                                                                                                     Eigenschaften
+                                                                                                     n Anschluss
+                                                                                                        n Sensoranschluss: 2 x RJ12 Ports
+
+                                                                                                        n Max. Distanz: 150 m von RMS System
+
+                                                                                                        n Kaskadierung: bis zu 10 in einer Reihe
+                                                                                                     		 (maximal 150 m Länge der Meldekette)
+                                                                                                     n Spannungsversorgung
+                                                                                                        n Über Sensorkabel
+
+Rauch-/Feuermelder für die Innenraummontage        Maße: 100 mm Ø, 45 mm (H)                         n Umgebungsbedingungen & Schutzgrad
+zur Überwachung unternehmenskritischer Berei-      Gewicht: 0,29 kg                                     n Maximale Höhe: 0 – 3,000 m
+
+che wie Serverräume oder Büroräume. Alle Melder    Material: PVC                                        n Temperatur (Betrieb): 0...70 °C
+
+können in Reihe geschaltet werden und somit ein    Farbe: weiß                                          n Temperatur (Lagerung): -25...85 °C
+
+Netzwerk von bis zu 10 Meldern errichtet werden.   Montage: Wandmontage oder im 25 mm Raster            n Relative Luftfeuchtigkeit (Betrieb):
+
+Der Sensor wird automatisch vom System erkannt.    an Winkel                                         		 5 – 95 % RH, nicht kondensierend
+Bei Erkennung eines Brandes muss der Sensor        Lieferumfang: 1x iQdata RMS smoke probe,             n Relative Luftfeuchtigkeit (Lagerung):
+
+manuell in der WEB GUI zurückgesetzt werden.       1 x RJ11 Anschlusskabel 2 m, 1 x Montagewinkel,   		 5 – 95 % RH, nicht kondensierend
+                                                   Befestigungsmaterial
+
+
+
+
+iQdata RMS vibration probe
+                                                                                                     Artikelname                              Bestell-Nr.
+
+                                                                                                     iQdata RMS vibration probe               7808260
+
+                                                                                                     Eigenschaften
+                                                                                                     n Anschluss
+                                                                                                        n RJ11 Port: 1 x zur Verbindung mit dem RMS
+
+                                                                                                        n Autoerkennung: Ja
+
+                                                                                                        n Kaskadierbar: Ja, bis zu 10 Stück
+                                                                                                     		 (werden als ein Sensor im System angezeigt)
+                                                                                                        n Verlängerbar: bis zu 100 m
+
+                                                                                                        n Leistungsaufnahme: 60 mW
+
+Vibrationssensor zur Erkennung von Erschütte-      Maße: 18 x 18 x 60 mm (H x B x T)                 n Umgebungsbedingungen & Schutzgrad
+rungen in einem kritischen Bereich. Mit diesem     Gewicht: 0,5 kg                                      n Maximale Höhe: 0 – 3,000 m
+
+Sensor können beispielsweise Netzwerkschränke      Material: PVC Kunststoffgehäuse                      n Temperatur (Betrieb): 0...60 °C
+
+auf Vibrationen hin überwacht werden, die für      Farbe: Cremeweiß                                     n Temperatur (Lagerung): -10...80 °C
+
+Festplatten schädlich sein können oder zur Über-   Montage: Universalmontage mit Schraube               n Relative Luftfeuchtigkeit (Betrieb):
+
+wachung auf Manipulation an einem Netzwerk-        Lieferumfang: 1x Sensor, 1 x 4-adriges RJ11       		 5 – 80 % RH, nicht kondensierend
+schrank. Der Sensor wird an einen freien Sensor-   Kabel (2 m), 1 x Befestigungsmaterial                n Relative Luftfeuchtigkeit (Lagerung):
+
+port des RMS angeschlossen und danach                                                                		 5 – 80 % RH, nicht kondensierend
+automatisch vom RMS System erkannt.                                                                     n Messgenauigkeit: ± 0,5 °C
+
+Es können bis zu 10 Sensoren in Reihe geschaltet                                                        n Einsatzbereich: Innenbereich
+
+werden. Diese werden als ein Sensor im System
+dargestellt.
+
+
+
+
+14
+

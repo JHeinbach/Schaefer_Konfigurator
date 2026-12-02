@@ -1,0 +1,30 @@
+iFlex Basic Rack PDU                                                                                                 III.   iFlex Rack PDU
+
+
+
+
+iFlex Basic Rack PDU
+Typ                                              Eingangswerte                    Sicherungen         Ausgangswerte   Länge     Bestell-Nr.
+                             Nennspannung       Nennströme        Steckertyp                       C13     C19 CEE7/3 (mm)
+I-B-PDU 1-16/24-3-0C_BK          230 V              16 A     IEC60309 1ph/N/PE 6h        -          24      3      -    805      7860100
+I-B-PDU 1-16/12-0-4C_BK          230 V              16 A     IEC60309 1ph/N/PE 6h        -          12      -      4    600      7860102
+I-B-PDU 3-16/18-3-0C_BK        230 /400 V         3 x 16 A   IEC60309 3ph/N/PE 6h        -          18      3      -    700      7860106
+I-B-PDU 3-16/18-0-3C_BK        230 /400 V         3 x 16 A   IEC60309 3ph/N/PE 6h        -          18      -      3    745      7860108
+I-B-PDU 3-16/0-0-15C_BK        230 /400 V         3 x 16 A   IEC60309 3ph/N/PE 6h        -           -      -     15    900      7860110
+I-B-PDU 3-16/36-6-0C_BK        230 /400 V         3 x 16 A   IEC60309 3ph/N/PE 6h        -          36      6      -  1.250      7860112
+I-B-PDU 3-16/36-6-6C_BK        230 /400 V         3 x 16 A   IEC60309 3ph/N/PE 6h        -          36      6      6  1.550      7860114
+I-B-PDU 1-32/24-4-0T_C_BK        230 V              32 A     IEC60309 1ph/N/PE 6h    2 x 16 A       24      4      -    910      7860116
+I-B-PDU 3-32/0-6-0T_C_BK       230 /400 V         3 x 32 A   IEC60309 3ph/N/PE 6h    6 x 16 A        -      6      -    535      7860118
+I-B-PDU 3-32/18-0-6T_C_BK      230 /400 V         3 x 32 A   IEC60309 3ph/N/PE 6h    6 x 16 A       18      -      6  1.100      7860120
+I-B-PDU 3-32/0-0-24T_C_BK       230 /400 V        3 x 32 A     IEC60309 3ph/N/PE 6h     6 x 16 A    -     -     24      1.530    7860122
+I-B-PDU 3-32/36-6-0T_C_BK       230 /400 V        3 x 32 A     IEC60309 3ph/N/PE 6h     6 x 16 A   36     6      -      1.425    7860124
+I-B-PDU 3-32/18-6-6T_C_BK       230 /400 V        3 x 32 A     IEC60309 3ph/N/PE 6h     6 x 16 A   18     6      6      1.305    7860126
+
+Die Übersicht oben zeigt eine Auswahl unseres Standardportfolios in diesem Bereich.
+Kontaktieren Sie uns gerne, falls Sie andere Anforderungen haben (sales@schaefer-it-systems.de).
+
+
+
+
+                                                                                                                                         27
+

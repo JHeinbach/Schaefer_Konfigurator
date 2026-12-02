@@ -1,0 +1,51 @@
+EasyNet Rack PDU Basic –
+1- oder 3-phasig
+
+Die 1- oder 3-phasige EasyNet Rack PDU Basic bietet vielseitige       3-phasige PDUs, die mit CEE-Steckern gemäß IEC 60309 ausge-
+Anschlussmöglichkeiten, darunter IEC 60320 C14/C20 oder               stattet sind.
+Schuko-Stecker. Das Produktportfolio umfasst eine umfangreiche
+Auswahl an vertikalen PDUs, die sich ideal neben der 19"-Ebene        Für mehr Varianz sind Modelle mit farbigen Steckdosen erhältlich,
+in Netzwerk-Racks einbauen lassen, wie beispielsweise im SCHÄFER      die zur Kennzeichnung unterschiedlicher Phasen genutzt werden
+PX-Rack. Unser Standardportfolio enthält sowohl 1- als auch           können.
+
+
+
+
+Technische Daten allgemein
+Material
+Gehäuse                                                            1,5 mm dickes, eloxiertes Aluminium
+Abdeckung                                                          Kunststoff, grau
+Maße
+Breite                                                             44,0 mm
+Einbautiefe                                                        47,0 mm
+Länge                                                              unterschiedlich, je nach Typ
+Anschlusskabel                                                     05VV-F3G 2,5 mm², 3 m (bei 16 A)
+                                                                   05VV-F3G 4 mm², 3 m (bei 32 A)
+Zulassungen
+CE-Kennzeichnung gemäß                                             Niederspannungsrichtlinie 2014/35/EU
+Lieferumfang
+Steckdosenleiste (PDU)                                             1 Stck.
+Befestigungswinkel                                                 2 Stck.
+Bedienungsanleitung                                                1 Stck.
+
+
+Optional
+Überspannungsschutzmodul
+Anwendungsklasse                                                   Typ 3 (DIN EN 61643-11)
+Kombinierter Stoß UOC                                              6 kV
+Schutzpegel UP                                                     L/N-PE < 1,5 kV
+                                                                   L-N < 1,8 kV
+Dauerspannung UC                                                   255 V AC
+Nennstrom IL                                                       16 A
+Entstörfilter-Modul
+Bemessungsspannung                                                 250 V ~ (50/60 Hz)
+Nennstrom In / Rated current In                                    16 A
+Nennkapazität                                                      0,47 µF + 2 X 0,027 µF X1Y2
+Nenninduktivität                                                   2 x 1 mH + 680 K Ohm
+Symmetrische Dämpfung                                              - 53 dB (1 KHz)
+Asymmetrische Dämpfung                                             - 56 dB (1 KHz)
+
+
+
+36
+

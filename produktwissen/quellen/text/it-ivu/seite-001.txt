@@ -1,0 +1,17 @@
+Inside Ventilation-Unit –
+Für den sicheren Betrieb
+des BackCoolers
+Ein Hitzestau zwischen Serverrückseite und BackCooler kann zu einer Rückströmung
+warmer Luft über die Schottung auf die Serverzuluftseite führen. Die Inside Ventilation-
+Unit von SCHÄFER ermöglicht dessen sicheren Betrieb auch dann, wenn die server-
+seitige Luftleistung zu gering ist, um den Druckverlust des Wärmeübertragers zu über-
+winden. Dabei erfasst ein bidirektionaler Luftstromsensor die Strömungsgeschwindig-
+keit und -richtung an einer 1HE Schottblende. Die Regelung wertet diese aus und steuert
+Ventilatoren mit gleicher Drehzahl an, um einen einstellbaren Sollwert an der
+Warm-/Kalttrennung zu erreichen.
+
+
+
+
+www.schaefer-it-systems.de
+

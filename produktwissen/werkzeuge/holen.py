@@ -25,8 +25,8 @@ PW = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/130.0 Safari/537.36")
 ABSTAND = {  # Mindestabstand in Sekunden zwischen zwei Anfragen an denselben Host
-    "www.schaefer-shop.de": 1.0,
-    "media.schaefer-shop.de": 0.4,
+    "www.schaefer-shop.de": 0.5,
+    "media.schaefer-shop.de": 0.25,
     "web.archive.org": 1.5,
 }
 STANDARD_ABSTAND = 0.6

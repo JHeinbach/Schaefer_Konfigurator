@@ -1,0 +1,37 @@
+Bedienungsanleitung
+iQdata Cooling – Sidecooler cw
+31...99           (n. v.)
+100               Mittelwert der warmen Zuluft in °C × 10 (1/10tel Grad)
+101               Oberer Temperaturfühler der warmen Zuluft in °C × 10 (1/10tel Grad)
+102               Mittlerer Temperaturfühler der warmen Zuluft in °C × 10 (1/10tel Grad)
+103               Unterer Temperaturfühler der warmen Zuluft in °C × 10 (1/10tel Grad)
+104               Mittelwert der kalten abgehenden Luft in °C × 10 (1/10tel Grad)
+105               Oberer Temperaturfühler der kalten abgehenden Luft in °C × 10 (1/10tel Grad)
+106               Mittlerer Temperaturfühler der kalten abgehenden Luft in °C × 10 (1/10tel Grad)
+107               Unterer Temperaturfühler der kalten abgehenden Luft in °C × 10 (1/10tel Grad)
+108               Wasser Zulauftemperatur in °C × 10 (1/10tel Grad)
+109               Wasser Rücklauftemperatur in °C × 10 (1/10tel Grad)
+110               Relative Feuchte in Prozent × 10 (Promille)
+111               Aktuelle Ventilstellung in % x 10
+112...119         (n. v.)
+120               Lüfter 1 Sollwert in Prozent
+121               Lüfter 1 Aktuelle Lüfterdrehzahl in Prozent
+122               Lüfter 1 Aktuelle Lüfterdrehzahl in U/min
+123               Lüfter 1 Aktueller Lüfterstatus: 0=Nicht konfiguriert, 1=Off, 2=Drehzahl Ok, 3=Error
+124               Lüfter 1 Betriebsstunden
+125               Lüfter 2 Sollwert in Prozent
+126               Lüfter 2 Aktuelle Lüfterdrehzahl in Prozent
+127               Lüfter 2 Aktuelle Lüfterdrehzahl in U/min
+128               Lüfter 2 Aktueller Lüfterstatus: 0=Nicht konfiguriert, 1=Off, 2=Drehzahl Ok, 3=Error
+129               Lüfter 2 Betriebsstunden
+130...134         Lüfter 3…
+135...139         Lüfter 4…
+140...144         Lüfter 5…
+145...149         Lüfter 6…
+150               Aktueller Luftstrom bei Einhausung in m/s × 10
+151               Aktuelle Temperatur Serverschrank 1 Links in °C × 10 (1/10tel Grad)
+152               Aktuelle Temperatur Serverschrank 2 Links in °C × 10 (1/10tel Grad)
+Seite 66 von 82   SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+                       Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                       Stand: 09.09.2022 (technische Änderungen vorbehalten)
+

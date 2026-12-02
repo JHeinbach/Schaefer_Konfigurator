@@ -1,0 +1,60 @@
+Bedienungsanleitung
+iQdata Cooling – Sidecooler cw
+17. Technische Daten
+
+Technische Daten
+                                                   Rahmen aus Stahl, ST 37/Stahlblech, verzinkt und
+Gehäusewerkstoff:
+                                                   beschichtet
+Temperatureinsatz:                                 10 °C bis 35 °C (andere Temperaturen nach Absprache)
+Absolute Luftfeuchte:                              Empfohlen 8 g/kg
+                                                   20 – 27 °C gemäß ASHRAE (Temperaturdifferenz
+Luftaustritt nach Wärmetauscher:
+                                                   Kaltwasservorlauf/Serverzuluft 5 K)
+                                                   ca. 15 K, abhängig von Serverequipment bzw.
+Temperaturdifferenz über Server:
+                                                   mit Ventilatoren einstellbar
+                                                   54 dB(A) Schalldruck in 1 m Entfernung (geschlossen)
+                                                   50 % Lüfterdrehzahl
+
+                                                   65 dB(A) Schalldruck in 1m Entfernung (offen)
+                                                   50 % Lüfterdrehzahl
+Schallpegel:
+                                                   67 dB(A) Schalldruck in 1 m Entfernung (geschlossen)
+                                                   100 % Lüfterdrehzahl
+
+                                                   83 dB(A) Schalldruck in 1 m Entfernung (offen)
+                                                   100 % Lüfterdrehzahl
+
+
+Kühlwasser
+Kühlleistung je nach Ventilatorenanzahl:           Stufenlos bis 34 kW
+Kühlwassertemperatur Vorlauf:                      4 – 20 °C
+                                                   12 °C Vorlauf (tiefere Temperaturen auf Anfrage)
+Standardleistung bei:
+                                                   18 °C Rücklauf und 20 – 27 °C Serverzuluft
+Max. Betriebsdruck Kühlwasser:                     10 bar
+Anschluss Vorlauf / Rücklauf:                      1 ¼“ AG
+
+
+
+
+Elektroangaben
+Spannungsfestigkeit:                               1,5 kV
+Überspannungskategorie:                            I
+Schutzklasse:                                      I
+                                                   1 x C 16A
+Bauseitig empfohlene Absicherung:
+                                                   2 x gL/gG 16A (bei Option mit A/B Netzumschalter)
+Nennstrom:                                         Max. 10,2 A
+Nennspannung:                                      230 VAV 50 Hz
+Leistungsaufnahme Ventilatoren:                    Max. 170 W / Ventilator
+Stromaufnahme Ventilatoren:                        Max. 1,4 A
+
+
+
+
+Seite 36 von 82   SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+                       Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                       Stand: 09.09.2022 (technische Änderungen vorbehalten)
+

@@ -1,0 +1,43 @@
+Bedienungsanleitung
+iQdata Cooling – Sidecooler cw
+20.2 Rotationsregelung im Verbund
+
+Im Verbund von mehr als zwei Sidecoolern besteht die Möglichkeit einer Rotationsregelung zur
+bedarfsgerechten Kühlung in Kalt- bzw. Warmgang.
+
+
+
+
+Die Konfiguration der Regelung erlaubt die Festlegung der Parameter:
+
+Zuschaltschwelle
+Prozentuale Angabe zum Zuschalten eines weiteren Gerätes aus dem Standby.
+
+Abschaltschwelle
+Prozentuale Angabe zum Abschalten eines Geräts in den Standby.
+
+Wartezeit Ein/Standby
+Eine Wartezeit bis ein weiteres Gerät in den Stand-By-Betrieb gesetzt werden darf.
+
+Wechselzeit
+Die eingestellte Zeit zur Rotation der Betriebszeit der Geräte.
+
+Temp. Limit für Verbund
+Eine Temperaturgrenze welche bei Überschreitung das jeweilige Gerät aus dem Verbund trennt und
+eigenständig auf den benötigten Sollwert regeln lässt, bis zum Zuschalten in den Verbund.
+
+Rückschaltverzögerung in Verbund
+Eine Wartezeit zum wieder zuschalten eines aus dem Verbund getrennten Geräts durch bspw. Störung
+um ein Überschwingen der Regelung zu vermeiden.
+
+Slave Betriebsstunden Synchronisieren
+Möglichkeit der Betriebsstunden Synchronisation bei Abweichung der Betriebszeiten durch bspw.
+Anlagenerweiterung oder Service.
+
+
+
+
+Seite 44 von 82   SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+                       Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                       Stand: 09.09.2022 (technische Änderungen vorbehalten)
+

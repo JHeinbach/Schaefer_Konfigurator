@@ -1,0 +1,52 @@
+iFlex Smart Rack PDU inklusive RCM                                                                                       III.   iFlex Rack PDU
+
+
+
+
+                                                                           N
+
+
+
+                                                                                                        L1
+
+                                                                                Optimum value = 0
+
+
+
+iFlex Smart Rack PDU inklusive RCM
+Typ                                             Eingangswerte                         Sicherungen Ausgangswerte Länge Doppelte Bestell-Nr.
+                                  Nennspannung Nennströme     Steckertyp                          C13 C19 CEE7/3 (mm)  Tiefe
+
+Eingangsmessung
+I-S-PDU I1-16/12-0-0RCM_2_BK          230 V           16 A         IEC60320 C20             -      12    -   -   440 (19")          7860300
+I-S-PDU I1-16/18-4-0RCM_2_BK          230 V           16 A         IEC60320 C20             -      18    4   -        900       -    7860302
+I-S-PDU I1-32/24-4-0T_RCM_C_BK        230 V           32 A     IEC60309 1ph/N/PE 6h     2 x 16 A   24    4   -      1.095       -    7860304
+I-S-PDU I3-16/36-6-0RCM_C_BK        230 /400 V      3 x 16 A   IEC60309 3ph/N/PE 6h         -      36    6   -      1.430       -    7860306
+I-S-PDU I3-32/36-12-0T_RCM_C_BK     230 /400 V      3 x 32 A   IEC60309 3ph/N/PE 6h     6 x 16 A   36   12   -      1.815       -    7860308
+
+Eingangsmessung und schaltbare Steckdosen
+I-S-PDU S1-16/12-0-0RCM_2_BK      230 V               16 A         IEC60320 C20             -      12    -   -   440 (19")          7860310
+I-S-PDU S1-16/16-2-0RCM_2_BK      230 V               16 A         IEC60320 C20             -      16    2   -      1.085       -    7860312
+I-S-PDU S1-32/20-4-0T_RCM_C_BK    230 V               32 A     IEC60309 1ph/N/PE 6h     2 x 16 A   20    4   -      1.385       -    7860314
+I-S-PDU S3-16/24-6-0RCM_C_BK    230 /400 V          3 x 16 A   IEC60309 3ph/N/PE 6h         -      24    6   -      1.615       -    7860316
+I-S-PDU S3-32/24-6-0T_RCM_C_BK  230 /400 V          3 x 32 A   IEC60309 3ph/N/PE 6h     6 x 16 A   24    6   -      1.795       -    7860318
+
+Eingangsmessung, Ausgangsmessung und schaltbare Steckdosen
+I-S-PDU M1-16/12-0-0RCM_2_BK     230 V         16 A        IEC60320 C20                     -      12    -   -   440 (19")          7860320
+I-S-PDU M1-16/16-2-0RCM_2_BK     230 V         16 A        IEC60320 C20                     -      16    2   -      1.070       -    7860322
+I-S-PDU M1-32/20-4-0T_RCM_C_BK   230 V         32 A   IEC60309 1ph/N/PE 6h              2 x 16 A   20    4   -      1.385       -    7860324
+I-S-PDU M3-16/24-6-0RCM_C_BK   230 /400 V    3 x 16 A IEC60309 3ph/N/PE 6h                  -      24    6   -      1.615       -    7860326
+I-S-PDU M3-32/24-6-0T_RCM_C_BK 230 /400 V    3 x 32 A IEC60309 3ph/N/PE 6h              6 x 16 A   24    6   -      1.795       -    7860328
+
+Eingangs- und Ausgangsmessung
+I-S-PDU O1-16/12-0-0RCM_2_BK     230 V                16 A         IEC60320 C20             -      12    -   -   440 (19")          7860330
+I-S-PDU O1-16/16-2-0RCM_2_BK     230 V                16 A         IEC60320 C20             -      16    2   -        920       -    7860332
+I-S-PDU O1-32/20-4-0T_RCM_C_BK   230 V                32 A     IEC60309 1ph/N/PE 6h     2 x 16 A   20    4   -      1.185       -    7860334
+I-S-PDU O3-16/24-6-0RCM_C_BK   230 /400 V           3 x 16 A   IEC60309 3ph/N/PE 6h         -      24    6   -      1.365       -    7860336
+I-S-PDU O3-32/24-6-0T_RCM_C_BK 230 /400 V           3 x 32 A   IEC60309 3ph/N/PE 6h     6 x 16 A   24    6   -      1.545       -    7860338
+
+Die Übersicht oben zeigt eine Auswahl unseres Standardportfolios in diesem Bereich.
+Kontaktieren Sie uns gerne, falls Sie andere Anforderungen haben (sales@schaefer-it-systems.de).
+
+                                                                                                                                            25
+

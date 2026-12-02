@@ -1,0 +1,40 @@
+Mini DC 10                                                             Mini DC 30
+
+
+
+Mini-Data-Center – skalierbare Mehrschranklösungen für
+moderne Edge- und Campus-Umgebungen
+Unsere Mini-Data-Center ermöglichen skalierbare, hochver-
+                                                                            Ihre Vorteile auf einen Blick
+fügbare und modulare Rechenzentrumsleistung für Industrie,
+                                                                             Modular & skalierbar: wächst mit Compute, Storage
+Campus-Netzwerke und anspruchsvolle Edge-Workloads. Die                       oder Netzwerkbedarf
+Systeme vereinen Kühlung, Stromversorgung, Monitoring und                    Hochverfügbar: redundante Stromversorgung,
+Security in flexibel konfigurierbaren Schrankreihen – perfekt für             RCM Messung, remote Monitoring
+dynamisch wachsende IT-Umgebungen und KI /HPC Lasten.                        Flexible Konfiguration: Rackanzahl, Power-Szenarien,
+                                                                              Kühlungsoptionen
+                                                                             Umfassender Service: Planung, Installation, Inbetrieb-
+                                                                              nahme und Wartung
+                                                                             Effizient & energieoptimiert: Wasserkühlung,
+              Konfigurieren Sie Ihr                                           Freikühlung
+              individuelles Data-Center                                      Ideal für Industrie & Campus: hohe Performance bei
+                                                                              niedriger Latenz
+              auf unserer Website
+
+
+Referenzmodelle                       Mini DC 10                 Mini DC 15                       Mini DC 20                 Mini DC 30
+Leistung                                10 kW                       15 kW                           20 kW                      30 kW
+Anzahl der Racks                          2                           2                               3                          4
+Kühlung                                                                             Luft/Wasser
+Stromversorgung                                                                     Online USV
+Stromverteilung                                     A/B Verteilung mit Bypass und RCM Messung incl. Stromschienensystem
+Rack-PDUs                                          2 Rack PDUs pro Rack für redundante Versorgung Basic/Monitored/Switched
+Security                                                               Zugangsschutz und Brandschutz
+Monitoring                                                      Zustand, Umgebungssensoren, Zutritt, Remote
+Kaltwassersatz                                                                                                                
+Freikühlung                                                                                                                   
+Wasseraufbereitung                                                                                                            
+
+
+                                                                                                                                          7
+

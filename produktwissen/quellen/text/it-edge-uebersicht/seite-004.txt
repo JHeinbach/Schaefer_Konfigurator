@@ -1,0 +1,68 @@
+Edge-Systeme von SCHÄFER
+bringen die Rechenleistung genau
+dorthin, wo Daten entstehen
+Darstellung einer hybriden IT Architektur, bestehend aus
+Edge und Cloud/Colocation
+
+
+
+
+                                    Zentrales Data Center                                                                         Constrained Device Edge
+                               Serverbasierte Rechenleistung in                                                                   Verarbeitung und Analyse von Daten
+                            traditionellen Cloud-Rechenzentren                                                                    an Geräten oder Maschinen mit
+                                                                                                                                  begrenzten Ressourcen, um
+                                                                                                                                  Latenzzeiten zu reduzieren und die
+                                                                                                                                  Datensicherheit zu erhöhen
+
+                                                                                    N
+                                                                         C     ATIO
+                                                                    O LO
+                                                                  /C
+                                                           UD
+                                                 CLO
+                                                                                Edge Computing
+                                                                                                                    Zentrale mit
+                                                            Filiale mit                                            Rechenzentrum
+                                                           Edge Lösung
+
+
+
+
+                                                                                                                                                   EDGE
+             Regional Edge                                                                                                                                             Smart Device Edge
+        Serverbasierte Rechen-                                                                                                                                         Umfasst IoT und
+         leistung in regionalen                                                            eg                                                                          Endbenutzer-Client-
+
+
+                                        SERVIC
+                                                                Micro
+                                                                                      enw           n,
+    Telekommunikationsnetzen                                     DC                Dat n z zei tear kei t , t                                                          Computing an
+                                                                                                                                                 USER
+                                                                                          e       b        i
+         und direkten Peering-                                                        L at er f üg cherhe                                                              zugänglichen Standorten
+                                                                                          V Si
+                    Standorten                        Generieren von Daten,
+                                                         Automatisieren,                                                Core IT
+                                          EP          Reagieren, Analysieren
+
+                                             RO                                                                 Speicherung von Daten,
+                                                                                                                     umfangreiche
+                                                 VI                                                                    Analytik
+                                                  DE
+                                                      R    ED
+                                                                GE
+
+
+
+
+                                          Access Edge                                                                                    Lokales Edge Rechenzentrum
+                           Serverbasierte Rechenleistung                                                                                 Serverbasierte Rechenleistung an
+                       in Telekommunikationsnetzen und                                                                                   regionalen Standorten
+                                      Edge Exhange Sites
+
+
+
+
+4
+

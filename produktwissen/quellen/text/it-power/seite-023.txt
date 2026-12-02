@@ -1,0 +1,29 @@
+                                                                        III.    iFlex Rack PDU
+
+
+
+
+        Möglichkeiten für die Einbindung der PDUs in das Netzwerk
+
+
+
+
+                                Hybrid                      Ethernet   Bridge
+
+
+
+
+               Ethernet
+               Data bus
+
+
+
+
+Übersichtliche Darstellung im
+Webbrowser
+
+
+
+
+                                                                                            23
+

@@ -1,0 +1,59 @@
+Hand in Hand innovative und
+passgenaue IT-Lösungen realisieren
+Das ProtectaCool Rack ist speziell für hohe Leistungsdichten
+bis zu 150 kW pro Rack ausgelegt und integriert alle hydrau-
+lischen Kernfunktionen in einem abgestimmten Gesamtsystem.
+
+
+Integrierte Hauptkomponenten
+    Vakuumentgaser: Entfernung freier und gelöster Gase
+     für luftfreies Wasser
+    Schlamm- und Magnetitabscheider: Schutz vor Abrasion, 		
+     Ablagerungen und Korrosion
+    Druckhaltungssystem: Konstante Systemdrücke und
+     Betriebssicherheit
+    Entsalzungseinheit inkl. automatischer Nachspeisung:
+     Regulierung und Stabilisierung der Wasserchemie
+    Optimierte Verrohrung: Minimierte Druckverluste und
+     hohe Energieeffizienz
+    IS-1 Rack mit Stromversorgung und Beleuchtung
+    Monitoring-Schnittstellen (GLT und IP)
+
+
+Das System ist modular skalierbar – von kompakten Einzelrack-
+Lösungen bis hin zu redundanten Systemarchitekturen für
+hochverfügbare Umgebungen.
+
+
+
+
+ProtectaCool Rack –
+eine Lösung von
+SCHÄFER IT Systems & Spirotech
+Benefits                                                                  Features
+     Optimiert für Direct Liquid Cooling                                  Modularer Systemaufbau
+
+     Integration in Primär- und Sekundärkreisläufe                        Vorkonfiguriert und getestete Plug-and-Play-Lösung
+
+     Reduzierter Energieverbrauch durch effiziente Flüssigkeitskühlung    Einfache Einbindung in bestehende Hydraulik-Systeme
+
+
+
+
+                                                                                                                                                              Dr.-Nr. 0238/05.26 · Technische Änderungen vorbehalten
+     Schnell implementierbar durch vorkonfigurierte Module                Wartungs- und betriebsfreundliches Design
+
+     Effiziente Wärmenutzung und bessere PUE Werte                        Dauerhafte Überwachung über GLT- und IP-Schnittstellen
+
+     Ressourcenschonender Betrieb durch stabile Wasserqualität            Kompatibel mit gängigen Protokollen
+
+     Zukunftssichere Infrastruktur für KI, HPC, Edge und Hybrid Cloud     Geeignet für Wasser und Glykolgemische
+
+
+                                                                                                          SCHÄFER Ausstattungssysteme GmbH
+                                                                                                          Pfannenbergstr. 1 · 57290 Neunkirchen · Germany
+                                                                                                          Vertrieb und Produktion:
+                                                                                                          Industriestr. 41 · 57518 Betzdorf · Germany
+                                                                                                          T +49 2741 283-770 · sales@schaefer-it-systems.de
+                                                                                                          www.schaefer-it-systems.de
+

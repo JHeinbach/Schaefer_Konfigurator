@@ -1,0 +1,72 @@
+                                                                                                                                                 IV.     Lösungen IT-Rack IS-1
+
+     Nomenklatur mit „selbstsprechenden Artikelnummern“
+
+ Pos.        Ziffer     Bedeutung                 Merkmal                                 Pos.     Ziffer    Bedeutung                           Merkmal
+
+
+ 1             B        festes Präfix                                                     9          0       ohne                                Fronttür
+ 2              5       IS-1                      Schrankserie                                       1       Sichttür
+ 3              0       Serverschrank             Schrankart                                         2       geschlossen
+                1       Schutzschrank IP54                                                           3       passiv belüftet
+                2       Colo 2-fach                                                                  4       Sichttür, 2-teilig*
+                3       Colo 3-fach                                                                  5       geschlossen, 2-teilig
+                5       Netzwerk                                                                     6       passiv belüftet, 2-teilig*
+                6       Netzwerk belüftet                                                            7       Rückwand
+ 4              6       600                       Breite (mm)                             10         0       ohne                                Rücktür
+                7       700                                                                          1       Sichttür
+                8       800                                                                          2       geschlossen
+ 5+6           12       1.200                     Höhe (mm)                                          3       passiv belüftet
+               18       1.800                                                                        4       Sichttür, 2-teilig*
+               20       2.000                                                                        5       geschlossen, 2-teilig
+               22       2.200                                                                        6       passiv belüftet, 2-teilig*
+ 7+8           06       600                       Tiefe (mm)                                         7       Rückwand
+               08       800                                                               11         0       ohne                                Seitenwände
+               09       900                                                                          2       beidseitig
+               10       1.000                                                             12         0       Lichtgrau RAL 7035                  Farbe
+               12       1.200                                                                        5       Tiefschwarz RAL 9005
+                                                                                                                                                                       * ab Rackhöhe 2.000 mm
+
+                                                                                         Beispiel
+                                                                                               1    2        3        4        5+ 6     7+8              9        10         11         12
+                                                                                               B    5        0        8         22          12           3         3          0         5
+
+
+                                                                                         Bedeutung
+                                                                                          IS-1 Serverschrank B800
+                                                                                          Höhe 2.200 mm
+                                                                                          Tiefe 1.200 mm
+                                                                                          Einflüglige perforierte Türen vorne und hinten
+                                                                                          Ohne Seitenwände
+                                                                                          RAL 9005 Tiefschwarz
+
+
+
+
+Gestellhöhe (mm)                                         Gestellbreite (mm)                                      Gestelltiefe (mm)
+
+
+      HE         Nennmaß              A      B            Nennmaß              C         D              E         Nennmaß               F                    G              H
+
+
+      25              1.300         600      25                  300          297        210         234,5             600              597                510             534,5
+      34*             2.100         800      43                  600          597        510         534,5             800              797                710             734,5
+      38              2.100         900      43                  700          697        610         634,5             900              897                810             834,5
+      43              2.100       1.000      43                  800          797        710         734,5           1.000              997                910             934,5
+      47              2.100       1.200      43                1.000*         997        910         934,5           1.200            1.197              1.110           1.134,5
+      52*             2.100         800      43                1.200*       1.197      1.110       1.134,5           1.400*           1.397              1.310           1.334,5
+      56*             2.300       1.000      43
+zzgl. Dach (ohne Schrauben): 4,5 mm                      zzgl. je Seitenwand: 4,5 mm                             zzgl. je Tür: 6 mm
+zzgl. Dach (mit Schrauben): 10,5 mm
+zzgl. Stellfüße: min. 16 mm
+
+
+
+
+                                                                                                                                                         * nur auf Anfrage erhältlich
+
+
+
+
+                                                                                                                                                                                             15
+

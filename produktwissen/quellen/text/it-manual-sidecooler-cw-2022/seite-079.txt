@@ -1,0 +1,61 @@
+Bedienungsanleitung
+iQdata Cooling – Sidecooler cw
+                                                                                                 -    Grenzwerte anpassen
+                                                                                                 Mögliche Ursachen
+                                                                                                 -   Unterbrechung Leitung Fühler
+                                                                                                 -   Kein Fühler angeschlossen
+Fühlerbruch warm rechts                              Sensor break warm right
+                                                                                                 Mögliche Lösungen
+                                                                                                 -   Fühler tauschen
+                                                                                                 -   Prüfen ob Fühler angeschlossen
+                                                                                                 Mögliche Ursachen
+                                                                                                 -   Unterbrechung Leitung Fühler
+                                                                                                 -   Kein Fühler angeschlossen
+Fühlerbruch Bypass                                   Sensor break warm bypass
+                                                                                                 Mögliche Lösungen
+                                                                                                 -   Fühler tauschen
+                                                                                                 -   Prüfen ob Fühler angeschlossen
+                                                                                                 Mögliche Ursachen
+                                                                                                 -   Unterbrechung Leitung Fühler
+                                                                                                 -   Kein Fühler angeschlossen
+Fühlerbruch warm links                               Sensor break warm left
+                                                                                                 Mögliche Lösungen
+                                                                                                 -   Fühler tauschen
+                                                                                                 -   Prüfen ob Fühler angeschlossen
+                                                                                                 Mögliche Ursachen
+                                                                                                 -   Unterbrechung Leitung Fühler
+                                                                                                 -   Kein Fühler angeschlossen
+Fühlerbruch kalt oben                                Sensor break cold top
+                                                                                                 Mögliche Lösungen
+                                                                                                 -   Fühler tauschen
+                                                                                                 -   Prüfen ob Fühler angeschlossen
+                                                                                                 Mögliche Ursachen
+                                                                                                 -   Unterbrechung Leitung Fühler
+                                                                                                 -   Kein Fühler angeschlossen
+Fühlerbruch kalt mitte                               Sensor break cold middle
+                                                                                                 Mögliche Lösungen
+                                                                                                 -   Fühler tauschen
+                                                                                                 -   Prüfen ob Fühler angeschlossen
+                                                                                                 Mögliche Ursachen
+                                                                                                 -   Unterbrechung Leitung Fühler
+                                                                                                 -   Kein Fühler angeschlossen
+Fühlerbruch kalt unten                               Sensor break cold down
+                                                                                                 Mögliche Lösungen
+                                                                                                 -   Fühler tauschen
+                                                                                                 -   Prüfen ob Fühler angeschlossen
+                                                                                                 Mögliche Ursachen
+                                                                                                 -   Unterbrechung Leitung Fühler
+                                                                                                 -   Kein Fühler angeschlossen
+Fühlerbruch Vorlauf                                  Sensor break water input
+                                                                                                 Mögliche Lösungen
+                                                                                                 -   Fühler tauschen
+                                                                                                 -   Prüfen ob Fühler angeschlossen
+                                                                                                 Mögliche Ursachen
+                                                                                                 -   Unterbrechung Leitung Fühler
+Fühlerbruch Rücklauf                                 Sensor break water output                   -   Kein Fühler angeschlossen
+                                                                                                 Mögliche Lösungen
+                                                                                                 -   Fühler tauschen
+Seite 79 von 82       SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+                           Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                           Stand: 09.09.2022 (technische Änderungen vorbehalten)
+

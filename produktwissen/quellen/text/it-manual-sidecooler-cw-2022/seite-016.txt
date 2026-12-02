@@ -1,0 +1,51 @@
+Bedienungsanleitung
+iQdata Cooling – Sidecooler cw
+Das Kühlsystem besteht aus zwei Hochleistungswärmeübertragern, Spritzschutz und der
+Rohrbaugruppe mit Regelventil. Der Sidecooler ist so konstruiert, dass modulare drehzahlgeregelte
+Ventilatoren einfach nachgerüstet werden können. Der Anschluss für die Kaltwasserversorgung
+befindet sich zwischen den beiden Wärmeübertragern und muss nach Aufstellung des Kühlgerätes
+abgesenkt werden. Dazu sind, wenn vorhanden, die unteren Ventilatoren zu entfernen. Das
+Kühlsystem im Sidecooler ist eigensicher, so dass kein Wasser in den Doppelboden oder in den
+Bereich der Server gelangen kann.
+
+             Achtung!
+             Der Sidecooler funktioniert nur, wenn eine lufttechnische Trennung zwischen kalter
+             Serverzuluft und erwärmter Serverabluft eingebaut ist.
+
+             Nicht benutzte Höheneinheiten sind durch Blindplatten zu verschließen.
+
+
+
+
+5.1 Funktionsprinzip geschlossene Lüftungsarchitektur
+
+
+
+
+Bei der geschlossenen Lüftungsarchitektur erfolgt die Kühlung zwischen Sidecooler und Rack völlig
+unabhängig von den Raumtemperaturen. Damit sind Schallemissionen auf ein Minimum reduziert.
+Anwendung findet geschlossene Lüftungsarchitektur insbesondere bei hohen Wärmelasten.
+
+
+
+             Achtung!
+             Bei Ausfall der Kühlanlage sind die Türen der Racks zu öffnen um einen Wärmestau im
+             inneren der Racks zu vermeiden. Die Wärme wird in diesem Fall als thermische Last an
+             den Aufstellungsraum abgegeben.
+
+             Info!
+             Für Wartungszwecke können sowohl Front- und Rücktür gemeinsam oder auch einzeln
+             geöffnet werden.
+
+
+             Info!
+             Nach Absprache kann eine automatische Türnotöffnung angeboten werden, welche eine
+             Kühlung der IT-Komponenten durch die Raumluft ermöglicht.
+
+
+
+
+Seite 16 von 82   SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+                       Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                       Stand: 09.09.2022 (technische Änderungen vorbehalten)
+

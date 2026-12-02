@@ -1,0 +1,33 @@
+      iQdata Cooling
+
+
+      Anwendungen in klassischen Rechenzentren,
+      wie z. B. bei RZ-Betreibern
+
+
+
+
+Lösungen                                                              Sollte es erweiterte Anforderungen an die Entwärmungs-
+ Einhausungen                                                          leistungen geben, werden oft Nachrüstlösungen wie
+ SideCooler Enterprise                                                 z. B. BackCooler oder separate High-Density-Bereiche ge-
+ BackCooler/IVU                                                        schaffen. In diesen Umgebungen kommen überwiegend
+ InRack DLC Standard                                                   wassergekühlte Serverschranklösungen zum Einsatz, wie z. B.
+                                                                        SideCooler, und neuerdings auch Liquid-to-Chip-Kühlung,
+ Die Anforderungen im Rechenzentrumsumfeld, z. B. bei Colo-            etwa der InRack-DLC-Standard, um Vorgaben wie dem EnEffG
+    catern, unterscheiden sich von den dezentralen IT-Standorten.       gerecht zu werden.
+ Öfter stehen größere Flächen zur Aufstellung von Racksystemen       Da in diesem Segment das Rechenzentrum oftmals das
+    zur Verfügung. Die Wärmelast pro Rack bewegt sich in der Regel      Geschäftsmodell ist, stehen Energieeffizienz, Skalierbarkeit und 		
+    bei max. 5 kW. Hier kommen oftmals Einhausungslösungen              Wirtschaftlichkeit an oberster Stelle.
+    zum Einsatz.                                                      So werden Rechenzentren nach gültigen Normen wie
+ Ob Warm- oder Kaltgangeinhausung hängt häufig von den 		              ISO 22237 oder ISO 27001 zertifiziert.
+    Räumlichkeiten und den Nutzungsparametern ab. 			                 SCHÄFER IT-Systems bietet neben einer Vielzahl von Produkt-
+    Eine besondere Herausforderung stellen IT-Systeme dar,              lösungen auch ein vollständiges Montage-, Service- und
+    die eine Front-to-back Lüftung ermöglichen.                         Wartungskonzept an. Die daraus resultierenden kurzen
+    SCHÄFER IT-Systems bietet hierfür alle mechanischen 			             Reaktionszeiten führen zu einer deutlichen Erhöhung der
+    Anforderungen und Lösungen.                                         Verfügbarkeit Ihrer IT.
+
+
+
+
+8
+

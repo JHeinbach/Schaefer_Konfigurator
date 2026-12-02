@@ -1,0 +1,60 @@
+Datenblatt
+Frontansicht                                                                         Rückansicht
+
+
+
+
+Technische Daten                                                                     Default-Einstellungen
+
+    Maße                       86 mm x 86 mm                                             Modus                              Multiuser-Modus
+    Batterie                   VARTA1 1/2 AAH-R (2x)                                     Mastercode                         934716
+                               850 mAh, CR High Power                                    Code-Länge                         4-stellig
+    Schließzyklen1             ca. 30.000                                                Verriegelung                       manuell
+    Material                   Gehäuse: Kunststoff                                       LED-Verriegelungsanzeige           an
+                               Stator: Zamak                                             Bestätigungscode                   aus
+    Luftfeuchtigkeit (rel.)    10% - 80%
+    Temperaturbereich          Betriebstemperatur: 0°C bis 55°C                      Optionales Zubehör
+                               Lagertemperatur: -20°C bis 70°C                        Batterie (VARTA1 1/2 AAH-R)
+    Verschmutzungsgrad 2                                                              Verdrehschutz (W-MSZ-01)
+    IP-Klasse                  IP30                                                   Öffnungs-Pin
+                                                                                      Riegel Typ B (auftragsbezogen)
+    Einsatzbereich             Indoor
+    Einbaumaße                 72 mm x 72 mm
+                                                                                     Features
+    Max. Türstärke             22 mm
+                                                                                      ergonomische Handhabung und wertiges Design
+    Schlossbefestigung         Clips                                                  externer Batteriezugang und Batteriewechsel
+    Riegeltyp                  B                                                      integrierte Echtzeituhr (RTC) für individuelle definierbare
+    Schließrichtung            Links (90°), Türanschlag: DIN-rechts                      Zeiteinstellungen
+
+                               Rechts (90°), Türanschlag: DIN-links                   hochwertige Tastatur mit taktilem Feedback
+                                                                                      einfache Nachrüstbarkeit z. B. zum Austausch
+    Modus                      Multiuser-Modus (default),
+                                                                                         mechanischer Griffschalen
+                               Privat-Modus                                           verstellbarer Riegel (in 90°-Stufen)
+    Anzahl mögl. Codes         999.999                                                       Einbaulochung / mounting hole
+    Code-Länge                 4- oder 6-stellig                                     Einbaulochung3
+
+    Anz. Mastercodes           max. 1
+    Anz. Codes                 max. 50 (Privat-Modus)
+
+
+Lieferumfang
+                                                                                                     72 mm
+                                                                                                                           m
+                                                                                                                          m
+ 1x Schließsystem                                                                                                     84
+
+ 1x Sicherungsblech
+ 1x Typenschildetikett                                                                                                                 °
+                                                                                                                                    135
+ 1x Riegelbefestigungsschraube2 (M6 x 12 mm)
+ 1x Zwei-Punkt-Riegel Typ B
+                                                                                     2
+                                                                                         Die Verwendung einer Schraube mit abweichender Länge kann zu
+                                                                                         Beschädigungen am Schloss führen.
+1                                                                                    3
+ Das Schloss ist freigegeben für Batterien der Marke VARTA. Die Verwendung               Einbaumaße und Vorlagen (STEP-Dateien) zum Fräsen, Stanzen oder Lasern
+ anderer Batterien führt ggf. zu einer reduzierten Anzahl der mögl. Schließzyklen.       können bei BURG angefragt werden.
+Qleo.Code | 04-24                                                                                                                                 Rev. 01 | Deutsch | 3
+

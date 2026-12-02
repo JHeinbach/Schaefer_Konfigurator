@@ -1,0 +1,68 @@
+e-lock 1150
+
+                               Dieser Griff eignet sich zum Verschließen von Schränken
+                               im Innenbereich. Die Freigabe erfolgt durch Anlegen eines       Artikelname                                              Bestell-Nr.
+                               Spannungssignals. Nachdem der Griff kurz in die Mulde           Schwenkgriff e-lock 1150 mit RJ45 1)                      7809030
+                               gedrückt wurde, kann er geöffnet werden.                        Schwenkgriff e-lock 1150 12 V mit
+                                                                                                                                                         7809040
+                                                                                               Aderendhülsen
+                               Leistungsmerkmale                                               Schwenkgriff e-lock 1150 24 V mit
+                                                                                                                                                         7809070
+                                Integrierte LED zur Signalisierung eines freigeschalteten     Aderendhülsen
+                                 Griffes                                                       Türkontakt e-lock 2)                                      7809390
+                                Potentialfreier Reed-Kontakt zur Fernüberwachung des
+                                                                                               1) zum direkten Anschluss an eine Locking Unit 1150
+                                 Griffstatus
+                                                                                               2) optional zum Anschluss an eine Locking Unit 1150, individuelles
+                                Notöffnung mit Schlüssel bei Stromausfall möglich                RJ45 Kabel separat erhältlich
+                                Zylinderabdeckung wird bei der Notöffnung zerstört
+                                 und muss ersetzt werden
+                                Anschlussmöglichkeit an Access Unit 7809100 oder
+                                 Locking Unit 1150 7809140
+
+
+                               Maße: 170 x 36 x 18 mm (H x B x T)
+                               Material: Polyamid / Zinkdruckguss
+                               Farbe: Griffkorpus: schwarz
+                               Lieferumfang:
+                               1 x Schwenkgriff, 1 x Stangenschlossschraube,
+                               2 x Befestigungsschraube
+
+
+
+
+e-lock Stand-Alone 13,56 MHz
+
+                               Diese Version besteht aus einem batteriebetriebenen
+                               e-lock Griff mit integriertem Kartenleser für 13,56 MHz         Artikelname                                              Bestell-Nr.
+
+                               Transponderkarten. Durch Vorhalten einer autorisierten          Schwenkgriff e-lock Stand-Alone                           7809020
+                               Karte springt der Griff auf. Einfach per Software konfigu-      Anschlussoption Türkontakt e-lock
+                                                                                                                                                        507809320
+                               rierbar. Dieser Griff benötigt zur Funktion keinerlei externe   inkl. 2 m Kabel
+                               Verkabelung.
+                               Auf Anfrage verschiedene Frequenzen und Identifikations-
+                               standards nach ISO 7816 sowie Adaptierung an viele              Maße: 240 x 40 x 26 mm (H x B x T)
+                               Schränke unterschiedlicher Hersteller möglich.                  Material: Polyamid / Zinkdruckguss
+                                                                                               Farbe: Griffkorpus, schwarz
+                               Leistungsmerkmale                                               Schwenkhebel: weißaluminium
+                                Batteriebetriebener Griff mit integriertem RFID-Kartenleser   Lieferumfang:
+                                Konfiguration über USB-Port mit e-lock Konfigurations-        1 x Schwenkgriff, 1 x Stangenschlossschraube,
+                                 software (Kartenverwaltung, Zeitprofile, Auslesen der         2 x Befestigungsschraube, 1 x Befestigungsbrücke
+                                 Ereignisprotokolle)
+                                Extrem energieeffizienter Batteriebetrieb
+                                 (Standzeit Batterie min. 3 Jahre)
+                                Authentifizierung über 13,56 MHz RFID-Karten möglich
+                                Der Griff verfügt über eine Anschlussoption für einen
+                                 Türkontakt
+                                Datenspeicher für 2.000 Ereignisse
+                                Bei Spannungsausfall ist eine Notöffnung über den
+                                 integrierten USB-Port möglich
+                                e-lock Stand-Alone ist aufgrund seiner kabellosen
+                                 Montage bestens zur Nachrüstung geeignet
+
+
+
+
+46
+

@@ -1,0 +1,31 @@
+Anwendungen von
+IT-Racksystemen in dezentralen
+Edge-Anwendungen
+In der hybriden IT entstehen zunehmend kleinere dezentrale Edge-       kommen hier zusätzliche Farben zum Einsatz. Damit gewährleistet
+Rechenzentren; in der Regel mit Leistungen unter 50 kW und             SCHÄFER IT-Systems auch hier Individualität.
+maximal mit 4 bis 6 Schranksystemen. Diese Edge-Rechenzentren
+werden in geschlossenen IT-Racksystemen untergebracht. Die             Produktion vor Ort
+Klimatisierung sowie die gesamte Infrastruktur werden stecker-         Die Fertigungslinie Edge am Standort in Betzdorf ermöglicht einen
+fertig geliefert. Dadurch ist der schnelle Aufbau auch in Räumen       hohen Grad der Vorfertigung. Die IT-Racksysteme sowie ein Groß-
+ohne besondere Rechenzentrumsvoraussetzungen möglich.                  teil der Infrastrukturkomponenten werden vormontiert geliefert.
+Ein übergeordnetes Monitoring und Managementsystem sowie               Ein Projektleiter der SCHÄFER IT-Systems komplettiert das Edge-
+flexible Türschließsysteme runden die Edge-Lösung ab.                  System dann vor Ort zu einer ganzheitlichen Lösung.
+
+
+Individualität und Modularität                                         Durch den Systemgedanken und dem Anspruch der Gesamt-
+Bei Mehrschranklösungen sind auch die elektrotechnische Anbin-         lösung im Bereich Edge Computing bietet SCHÄFER IT-Systems
+dung über Stromschienen und ein durchgängiges Kabelmanage-             auch Lösungen im Bereich der Kaltwassersätze und Freikühler
+mentsystem im Schrank und auf dem Schrank wichtig. Hier muss das       an. So entsteht ein Gesamtsystem, das komplett geliefert, mon-
+IT-Rack alle diese Anforderungen erfüllen können. Ein umfangreiches    tiert, in Betrieb genommen und gewartet wird.
+Zubehörprogramm bildet die Basis für Individualität und Modularität.
+Dazu gehören auch individuelle, höhenverstellbare Sockelrahmen-        Eine Edge-Lösung, bestehend aus verschiedenen IT-Racksystemen,
+gestelle zur Führung der Rohrleitungen unterhalb des Racks.            kann vielfältig eingesetzt werden. Von Einzelschränken für Filial-
+                                                                       anwendungen bis zu hochrobusten Schranksystemen in der In-
+Der Anspruch an Individualität zeigt sich hier auch an den An-         dustrieumgebung gibt es auch ganzheitliche Lösung für Anwen-
+forderungen der RAL-Farben. Neben RAL 7035 und RAL 9005                dungen in Krankenhäusern oder anderen Branchen.
+
+
+
+
+10
+

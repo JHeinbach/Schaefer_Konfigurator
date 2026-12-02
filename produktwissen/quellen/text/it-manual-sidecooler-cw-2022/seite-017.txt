@@ -1,0 +1,36 @@
+Bedienungsanleitung
+iQdata Cooling – Sidecooler cw
+5.2 Funktionsprinzip hybride Lüftungsarchitektur
+
+
+
+
+Bei der hybriden Lüftungsarchitektur ist die Rückseite der Rackreihe als Warmgang ausgebildet. Mit
+dieser Variante wird eine komplette Warmgangeinhausung ersetzt. Durch die offene Architektur auf der
+Vorderseite der Rackreihe wird mit einer redundanten Kühlung gearbeitet. Eine vorhandene
+Raumfeuerlöschanlage wirkt dabei ohne zusätzlichen Installationsaufwand auf die Rackreihe, da
+Löschgas ungehindert durch die perforierten Vordertüren eintreten kann.
+
+
+
+
+5.3 Funktionsprinzip offene Lüftungsarchitektur
+
+
+
+
+Bei der offenen Lüftungsarchitektur fördern Ventilatoren im Sidecooler exakt den Luftvolumenstrom, der
+tatsächlich zur Abführung der Wärmeenergie von den Servern benötigt wird. Damit werden hohe
+Leckageluftmengen vermieden und somit Energie eingespart. Die Sidecooler können in Verbindung mit
+einem Luftstromsensor (optional) als Master-Slave geschaltet werden. Das heißt, alle Ventilatoren einer
+Einhausung arbeiten mit gleicher Ventilatordrehzahl. Jeder Sidecooler regelt aber weiterhin seine
+Leistungsstufe der Außeneinheit. Für die Verbundregelung müssen die Sidecooler bauseitig über den
+Switch SW1 vernetzt werden und je über eine IP-Adresse im gleichen Netz verfügen. Mit einem oder
+mehreren Präzisions-Strömungssensoren (optionaler Bestandteil der Einhausung) werden die
+Strömungsverhältnisse erkannt und es wird ein entsprechender Luftvolumenstrom gefördert.
+
+
+Seite 17 von 82   SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+                       Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                       Stand: 09.09.2022 (technische Änderungen vorbehalten)
+

@@ -1,0 +1,53 @@
+                                                                          vorhanden    optional   – nicht vorhanden
+
+
+                                                                          Output        Input
+Technische Daten                         Managed        Switched                                        Basic
+                                                                          Metered      Metered
+
+Messfunktionen
+                                                   Gesamtenergieverbrauch (in kWh)
+                                                         Teilverbrauch (in kWh)
+Energie                                                  Scheinleistung (in VA)                           –
+                                                           Wirkleistung (in W)
+                                                         Leistungsfaktor (in %)
+Strom                                      True-RMS (in A) mit Stromspitzenregistrierung                  –
+Spannung                                             Mit Tiefpunktregistrierung in V                      –
+Leistung                                        Scheinleistung in VA, Wirkleistung in W                   –
+Leistungsfaktor                                                  in %                                     –
+Genauigkeit                               ± 1 % (V, A) (EN50470-3 class B; EN62053-21 class1)             –
+Optionale Differenzstrommessung                               RCM Klasse B                                –
+
+                                                     Messung von Temperatur (°C)
+                                                     und rel. Luftfeuchtigkeit (%)                        –
+                                                           Kabellänge 2,5 m
+Optionaler Feuchte-/ Temperatursensor   • Messbereich: 0 – 100 % RH
+                                                                                                          –
+                                        • Genauigkeit: ± 2 % typisch ± 3 % max. (20-80 % RH)
+
+                                        • Messbereich: - 40 °C – 125 °C
+                                                                                                          –
+                                        • Genauigkeit: ± 0,3°C
+
+                                         2 x zum Anschluss von z. B.: Wasserleckagesensoren,
+Digitaleingang                                                                                            –
+                                        Türkontakten, potentialfreien Ausgängen anderer Geräte
+
+Sicherungsoptionen
+                                           Leitungsschutzschalter (therm.-magnetisch; hydr.-magnetisch)
+Überlastschutz                                                  Thermische Sicherung
+                                                 Schmelzsicherung (Glassicherung; D-Fuse/DIAZED)
+Überspannungsschutz                                  Im laufenden Betrieb austauschbar; optional
+Umgebungsbedingungen
+Temperaturbereich                                                         0 – 60 °C
+Maximale Höhe                                                             2.000 m
+Schutzklasse                                                                IP20
+
+                                                                   CE-compliance:
+                                                         2014/35/EU Low Voltage Directive
+                                                  2014/30/EU Electromagnetic Compliance Directive
+Standards                                                   2011/65/EU RoHS Directive
+
+                                                                 LVD: EN62368-1:2014
+                                                     EMC: EN/IEC 55032:2015; EN/IEC 55035:2017
+

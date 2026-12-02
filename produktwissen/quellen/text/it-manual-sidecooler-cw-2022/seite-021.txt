@@ -1,0 +1,35 @@
+Bedienungsanleitung
+iQdata Cooling – Sidecooler cw
+     Abstand der Stellfüße:
+
+
+
+
+Für die Fußabstände vom Sidecooler ist das Nennmaß IS-1 mit einer Breite von 300 mm maßgebend.
+
+
+
+              Achtung!
+              Gefahr durch Wasseraustritt!
+
+              Dadurch kann es zu Gebäudeschäden und Ausfall wichtiger Ausrüstungen in
+              Rechenzentren kommen. Die Geräte erfordern einen Wasserablaufanschluss.
+              Unsachgemäße Installation, Anwendungen und Wartungspraktiken können zu
+              Wasseraustritt aus dem Gerät führen. Vor Inbetriebnahme ist eine ausreichender
+              Drucktest durchzuführen.
+
+              Zum sicheren Betrieb der Sidecooler und Kühlwasserleitungen wird die
+              Installation von Leckagewarnsystemen empfohlen.
+
+              Warnhinweis! Gefahr durch Korrosion. Dies kann Beschädigungen der Ausrüstung
+              bewirken. Zur Vermeidung von Korrosion sind sauerstoffdiffusionsdichte Flexschläuche
+              und Rohrleitungen einzusetzen. In die gesamte Anlage darf kein Sauerstoff eintreten.
+              Der Sidecooler enthält Eisen- und Kupferlegierungen, die einen entsprechenden
+              Korrosionsschutz erfordern.
+
+
+
+Seite 21 von 82   SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+                       Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                       Stand: 09.09.2022 (technische Änderungen vorbehalten)
+

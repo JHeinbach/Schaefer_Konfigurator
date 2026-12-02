@@ -1,0 +1,45 @@
+Bedienungsanleitung
+iQdata Cooling – Sidecooler cw
+Wert                                         Auswirkung
+kein                                         Eingang keine Funktion
+DA-Ausgang                                   Schaltet, wenn DE-Eingang verknüpft
+
+DA-Sammelstörung                             Schaltet, wenn Störmeldungen im System anliegen
+
+DA-Betriebsstatus                            Schaltet wenn Sidecooler in Betrieb
+                                             Schaltet wenn Rauchalarm erkannt durch optionalen
+DA-Rauchmeldung
+                                             Rauchmelder
+
+
+Verknüpfen von Ein- zu Ausgang
+Bei den optional erhältlichen digitalen Eingängen und potentialfreien Ausgängen ist es möglich, diese
+miteinander zu verknüpfen. Somit besteht z.B. die Möglichkeit, bei einem Ereignis über einen digitalen
+Eingang einen der beiden potentialfreien Kontakte zu schalten.
+
+Um einen Eingang mit einem Ausgang zu verknüpfen wird wie folgt vorgegangen:
+Auswahl des Eingangs der verknüpft werden soll.
+Eintragen einer Merkernummer >0.
+Auswahl des Ausgangs der mit dem Merker verküpft werden soll.
+Eintragen des gleichen Merkerwertes.
+
+21.12 Benutzerverwaltung
+Im Bereich der Benutzerverwaltung haben Sie die Möglichkeit, bis zu vier Benutzer anzulegen.
+Es gibt insgesamt drei verschiedene Benutzerlevels.
+
+
+
+
+Index    User Level         User               Passwort             Berechtigung
+0        kein               ---                ----                 Nur sehen, keine Änderungen
+
+1        user               user               2016                 Sehen/Soll und Grenzwerte verändern
+
+                                                                    Sehen/Soll, Grenzwerte und System-
+2        admin              superuser          2017
+                                                                    und Regelparameter ändern
+
+Seite 60 von 82   SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+                       Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                       Stand: 09.09.2022 (technische Änderungen vorbehalten)
+

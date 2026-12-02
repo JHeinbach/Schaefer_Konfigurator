@@ -1,0 +1,58 @@
+Bedienungsanleitung
+iQdata Cooling – Sidecooler cw
+                                                                                                 -   Temperaturfühlerposition verändern
+                                                                                                 -   Grenzwerte erhöhen
+                                                                                                 Mögliche Ursache
+                                                                                                 -   Temperatur im Schrank zu hoch
+                                                                                                 -   Fühler direkt vor Hitzequelle
+                                                                                                 -   Grenzwert zu niedrig eingestellt
+Übertemp. (Server 2 rechts)                          Overtemp. (Server 2 right)
+                                                                                                 Mögliche Lösungen
+                                                                                                 -   Ursache der Hitzeentwicklung beheben
+                                                                                                 -   Temperaturfühlerposition verändern
+                                                                                                 -   Grenzwerte erhöhen
+                                                                                                 Mögliche Ursachen
+                                                                                                 -   Kein A-Netz angeschlossen
+                                                                                                 -   Q1 ausgeschaltet
+                                                                                                 -   Netzausfall
+Netz "A" prüfen                                      Check power supply "A"
+                                                                                                 Mögliche Lösungen
+                                                                                                 -   Netz A an Einspeisung anschließen
+                                                                                                 -   Q1 einschalten
+                                                                                                 -   Netzausfall beseitigen
+                                                                                                 Mögliche Ursachen
+                                                                                                 -   Kein B-Netz angeschlossen
+                                                                                                 -   Q2 ausgeschaltet
+                                                                                                 -   Netzausfall
+Netz "B" prüfen                                      Check power supply "B"
+                                                                                                 Mögliche Lösungen
+                                                                                                 -   Netz B an Einspeisung anschließen
+                                                                                                 -   Q2 einschalten
+                                                                                                 -   Netzausfall beseitigen
+                                                                                                 Mögliche Ursachen
+                                                                                                 -   Kein Netz A angeschlossen
+                                                                                                 -   Q1 ausgeschaltet
+                                                                                                 -   Netzausfall Netz A
+Netztransfer A zu B                                  Powertransfer A to B
+                                                                                                 Mögliche Lösungen
+                                                                                                 -   Netz A an Einspeisung anschließen
+                                                                                                 -   Q1 einschalten
+                                                                                                 -   Netzausfall beseitigen
+Netzumschaltung illegaler Zustand                    Power supply illegal state                  Es wurde ein Zustand detektiert, der nicht zugelassen ist. Bitte Kundenservice verständigen.
+                                                                                                 Mögliche Ursachen
+                                                                                                 -   Servicezeitraum erreicht
+Service fällig                                       Service
+                                                                                                 Mögliche Lösungen
+                                                                                                 -   Service anfordern
+Schreibfehler Konfigurationsdatei                    Config file write error                     Bitte Kundenservice verständigen
+Lesefehler Konfigurationsdatei                       Config file read error                      Bitte Kundenservice verständigen
+Werkseinstellung: Datei nicht gefunden               Factory default file not found              Es wurde kein Werkseinstellungsfile gefunden.
+                                                                                                 Mögliche Ursachen
+                                                                                                 -   Vorlauftemp. über Grenzwert
+Übertemperatur Vorlauf                               Overtemp. water input
+                                                                                                 Mögliche Lösungen
+                                                                                                 -   Kälteanlage prüfen
+Seite 78 von 82       SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+                           Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                           Stand: 09.09.2022 (technische Änderungen vorbehalten)
+

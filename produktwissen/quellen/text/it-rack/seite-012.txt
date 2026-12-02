@@ -1,0 +1,30 @@
+Anwendungen von
+IT-Racksystemen in
+Netzwerkumgebungen
+Oftmals werden hier Schranksysteme für Etagenverteilerräume    An- und Unterbringungsmöglichkeiten
+benötigt. Hier stehen häufig nur kleinere Räume ohne Raum-     Bei kleineren Installationen reichen oftmals auch IT-Gehäuse aus,
+klimatisierung zur Verfügung. Eingebaut werden passive 19"-    welche geringere Dimensionen benötigen und auch an der
+Verkabelungssysteme mit einem zentralen Switch im Rack, ent-   Wand befestigt werden können. Hier ist besonders darauf zu achten,
+sprechend den normativen Vorgaben der EN 50173. Die An-        dass die Gesamtbelastung der Einbauten berücksichtigt wird.
+forderungen an die Entwärmungsleistung pro Schrank liegen      Dies ist auch bei der Auswahl der Wand zu beachten, an welcher
+meistens unter 1,5 kW. Somit kommen hier häufig Sockel mit     ein Gehäuse befestigt wird.
+Lüftungsschlitzen und Dachlüfter zum Einsatz. Diese sorgen
+für eine vertikale Durchströmung der Racksysteme.              Ob bei der Unterbringung in einem Schrank oder in einem Gehäuse:
+                                                               Es ist in jedem Fall auch auf eine geordnete Kabelführung zu achten.
+                                                               Auch die Elektrifizierung des Schrankes über EasyNet PDUs sowie
+                                                               der normgerechte Potentialausgleich sind wichtige Bausteine für
+                                                               den sicheren Betrieb von IT-Geräten.
+
+
+                                                               SCHÄFER IT-Systems bietet im Bereich der Netzwerktechnik zwei
+                                                               Schrankserien an. Neben dem hochwertigen IS-1 Schranksystem
+                                                               kommt auch das wirtschaftlich optimierte PX Schranksystem zum
+                                                               Einsatz. Beide Schranksysteme erfüllen die Anforderungen an
+                                                               Netzwerkanwendungen. Ergänzt wird das Portfolio durch Gehäuse-
+                                                               lösungen und ein umfangreiches Zubehörprogramm.
+
+
+
+
+12
+

@@ -1,0 +1,51 @@
+Rack PDU mit Quad-Outlets –
+einfach und
+problemlos kombinieren
+   SCHÄFER PDUs mit Quad-Outlets
+   sind kompatibel mit …
+
+
+
+
+                       C 14                                                                                                  C 20
+
+
+
+
+                       C 16                                                                                                  C 22
+
+
+
+
+Benefits                                                                       Features
+
+ Vereinfachung im Beschaffungsprozess
+ Flexible Wahl des Anschlusssteckers möglich
+ Einsparungen in der Gesamtlänge, um mehr Platz für aktive Komponenten
+  zu erhalten                                                                  		  Kombination 4 verschiedener Ausgangstypen
+                                                                               			 IEC6032 C13, C15, C19, C21
+ Kosteneffizient, da weniger Outlets benötigt werden
+ Weniger Eigenenergieverbrauch, durch weniger Bauteile (z. B. Schaltrelais)
+ Flexibles Kabelmanagement, da Geräte an jeden nächstgelegenen Port
+  angesteckt werden können
+
+ Ausfallzeiten werden verringert
+
+
+
+
+                                                                                                                                                       Dr.-Nr. 0168/11.24 · Technische Änderungen vorbehalten
+ Erhöhten Anforderungen an IT-Sicherheit wird Rechnung getragen
+ Erprobtes System eines namhaften Herstellers                                 		  IEC-Lock-Sicherungsfunktion in der
+                                                                               			Standardkonfiguration
+ Einfaches Lösen der Kabel durch Druck auf eine einzige Taste
+ Die IEC-Lock Sicherungsfunktion funktioniert mit jedem Standardkabel
+
+
+                                                                                           SCHÄFER Ausstattungssysteme GmbH
+                                                                                           Pfannenbergstr. 1 · 57290 Neunkirchen · Germany
+                                                                                           Vertrieb und Produktion:
+                                                                                           Industriestr 41 · 57518 Betzdorf · Germany
+                                                                                           T +49 2741 283-770 · F +49 2741 283-798
+                                                                                           sales@schaefer-it-systems.de · www.schaefer-it-systems.de
+

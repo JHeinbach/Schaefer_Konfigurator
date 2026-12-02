@@ -1,0 +1,71 @@
+Locking Unit 1150
+
+                     Diese Unit kann bis zu 8 e-lock 1150 Griffe ansteuern
+                                                                                  Artikelname                          Bestell-Nr.
+                      und die 8 Griffkontakte zur Statusinformation einlesen.
+                      Anstelle eines Griffes lässt sich auch ein Türkontakt       Locking Unit 1150                    7809140
+                      1150 anschließen. Der Öffnungsimpuls für den ent-           Spannungsanschluss Steckernetzteil
+                                                                                                                       7809350
+                      sprechenden Griff wird durch Managementsoftware,            12 V (Box)
+                      Tastatur oder auf Anfrage durch Kartenleser ausgelöst
+     Frontseite      Über die vorhandenen Eingänge können die Zustände
+                      (auf/zu) von Verschlusssystemen, Türen und Seiten-
+                      wänden ausgewertet werden
+
+
+                    Energieversorgung: 12 VDC, 50 mA, kurzfristig 300 mA
+                    nach einem Öffnungsvorgang
+     Rückseite      Griffausgänge: 8, min. 2,8 Ω. Ein Impuls von 40 V,
+                    max. 15 A, für max. 30 ms öffnet den Griff
+                    CAN-Bus Anschlüsse: 2
+                    Betriebstemperatur: +5 bis +45 °C
+                    Maße: 33 x 135 x 235 mm (H x B x T)
+                    Farbe: lichtgrau
+                    Lieferumfang: Montagewinkel
+
+
+
+
+Control Unit
+
+                    Leistungsmerkmale
+                                                                                  Artikelname                          Bestell-Nr.
+                     Zentrale Steuereinheit für kabelgebundene und
+                      kabellose Systeme                                           Control Unit                         7809130
+                     Konfiguration und Bedienung aller angeschlossenen           Spannungsanschluss Steckernetzteil
+                                                                                                                       7809350
+                      Units erfolgt über die Netzwerkschnittstelle mit einem      12 V (Box)
+                      Standard-Web-Browser oder über die e-lock
+     Frontseite       Software
+                     Ausfall- und manipulationssichere Protokollierung
+                      aller Ereignisse im System mit Echtzeituhr und zusätz-
+                      lichem Speicher
+                     Zeitsynchronisation über NTP-Server
+                     2 Anschlussbuchsen für unterschiedliche Alarmzustände
+     Rückseite        auf der Rückseite des Gehäuses
+                     Einfache Einbindung des Systems in übergeordnete
+                      Managementsysteme durch das Übertragungsprotokoll
+                      SNMP
+                     Redundante Stromversorgung möglich
+                     Spannungsversorgung mit einem Steckernetzteil für
+                      bis zu 3 Access oder Control Units über CAN-Bus
+
+
+                    Energieversorgung: 12 bis 24 VDC, 325 mA
+                    Relaisausgänge: 2 (30 VDC / max. 1 A, oder
+                    48 VAC / max. 0,5 A)
+                    Schnittstellen: serielle RS 232C Schnittstelle (Frontseite)
+                    Netzwerkschnittstellen: Ethernet 100 Mbit, RJ45
+                    (Rückseite)
+                    Kommunikationsprotokolle: SNMP 1.0 und V2.0
+                    CAN-Bus Anschlüsse: 2
+                    Betriebstemperatur: +5 bis +45 °C
+                    Maße: 33 x 140 x 123 mm (H x B x T)
+                    Farbe: lichtgrau
+                    Lieferumfang: Montagewinkel, 2 Anschlusswiderstände
+
+
+
+
+48
+

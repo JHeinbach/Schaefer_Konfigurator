@@ -1,0 +1,42 @@
+                                                                                                                        V. Zubehör
+
+
+
+
+Inline-Meter-Module                                                 Befestigungsmaterial
+Um eine Basic PDU nachträglich mit einer eingangsseitigen Messung   Die iFlex PDUs von SCHÄFER IT-Systems können mit einem Montage-
+auszustatten, bieten sich sogenannte „Inline-Meter-Module“ an.      winkel neben der 19"-Ebene im Rack befestigt werden. Diesen gibt es
+Diese werden zwischen die Spannungsversorgung und die Basic PDU     in zwei Ausführungen:
+gesteckt. Dafür sind die Module schon mit den passenden Kupp-       Zur Montage einer PDU und zur Montage von zwei, parallel angeord-
+lungen und Steckern ausgestattet. Die Inline-Meter-Module sind      neten PDUs. Es werden immer zwei Winkel (oben und unten an der
+grundlegend in zwei Ausführungen erhältlich:                        PDU) benötigt.
+
+
+
+
+1.		 Zur liegenden oder vertikalen Montage (z. B. im Doppel-        Montagewinkel
+		 boden oder neben der 19"-Ebene;                                   Alle iFlex PDUs, die nicht in die 19"-Ebene eingebaut werden, 		
+		 Erkennungsmerkmal: Kabelein- und -ausführung seitlich)             besitzen Kunststoffknöpfe auf der Gehäuserückseite
+                                                                     Zwei Winkel (oben und unten) werden am Rack-Rahmen oder 		
+                                                                      außen am 19"-Profil angeschraubt
+                                                                     Es können eine (bei 7782740) oder zwei (bei 7782840) vertikale
+                                                                      iFlex PDUs an die Montageknöpfe eingehängt werden
+
+
+
+
+2.		 Zur Montage in die 19"-Ebene (Erkennungsmerkmal: Kabel-
+		 ein- und -ausführung auf der Rückseite). Zudem gibt es beide
+		 Ausführungen jeweils passend zu allen verfügbaren PDUs
+		 mit folgenden elektrischen Anschlusswerten:
+		 1-phasig 16 A/32 A, 3-phasig 16 A/32 A.
+                                                                    Bezeichnung                                            Bestell-Nr.
+Für die korrekte Auswahl der zu Ihren Anforderungen
+                                                                    IS-1 Montageset Smart PDU 1                             7782740
+passenden Lösung sprechen Sie uns einfach an.                       IS-1 Montageset Smart PDU 2                             7782840
+
+
+
+
+                                                                                                                                         39
+

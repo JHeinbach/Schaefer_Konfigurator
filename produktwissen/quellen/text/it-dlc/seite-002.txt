@@ -1,0 +1,55 @@
+Direct‑Liquid‑Cooling von SCHÄFER und Thomas-Krenn.AG
+
+
+                                                                                 Micro DC 44-Server
+                                                                                 ■    Direct Liquid Cooled Server
+                                                                                 ■    InRack DLC Standard
+                                                                                 ■    Manifold-System
+                                                                                 ■    Sidecooler
+                                                                                 ■    Redundante 3-phasige PDU
+                                                                                 ■    Monitoring
+
+
+
+
+ Benefits                                                                            Features
+ Wenn Rechenleistung wächst und Fläche knapp wird, ermög-
+                                                                                     Bis zu 50 kW pro Rack
+ licht die Lösung hohe Performance auf minimalem Raum.
+ Damit KI‑Lasten nicht an thermische Grenzen stoßen, sorgt
+                                                                                     Hybridkühlung aus Wasser & Luft
+ die Lösung für zuverlässige, effiziente Kühlung unter Volllast.
+ Um steigende Anforderungen ohne Umbauten zu meistern,
+                                                                                     Modularer Systemaufbau
+ lässt sich das System flexibel erweitern.
+ Damit Projekte trotz Fachkräftemangel schnell starten,
+                                                                                     Plug‑and‑Play‑Bereitstellung
+ wird die Lösung steckerfertig bereitgestellt.
+ Um moderne IT-Anwendungen ohne Abhängigkeiten
+ betreiben zu können, unterstützt die Plattform offene                               Kompatibel mit allen gängigen Softwarteplattformen
+ Architekturen.
+ Damit ungeplante Ausfälle vermieden werden, erkennt die
+                                                                                     KI‑gestütztes Monitoring & Predictive Maintenance
+ Lösung Anomalien frühzeitig und proaktiv.
+ Um Edge‑Infrastruktur effektiv zu schützen, kombiniert die
+                                                                                     Physische & Cyber‑Security
+ Lösung physischen und digitalen Schutz.
+ Um ökologische Ziele zu erreichen, reduziert die Lösung                             CO₂‑optimierte Kühlung und Abwärmenutzungspotenziale
+ Emissionen über Material und Kühlkonzept.                                           durch hohe Systemtemperaturen
+ Um den Betrieb zu vereinfachen, bietet die Lösung klare
+                                                                                     Einheitliche Serviceverträge & Remote Monitoring
+ Serviceprozesse und zentrales Monitoring.
+
+
+
+
+                                                                                                                                            Technische Änderungen vorbehalten.
+ Damit unterschiedliche Workloads effizient betrieben werden
+                                                                                     Einsatzbereit für KI, Edge & Hybrid‑Cloud
+ können, deckt die Plattform viele Szenarien ab.
+
+
+SCHÄFER Ausstattungssysteme GmbH · Pfannenbergstr. 1 · 57290 Neunkirchen
+Vertrieb und Produktion: Industriestr. 41 · 57518 Betzdorf
+T +49 2741 283-770 · sales@schaefer-it-systems.de · www.schaefer-it-systems.de
+

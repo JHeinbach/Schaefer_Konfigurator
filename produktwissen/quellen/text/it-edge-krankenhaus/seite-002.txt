@@ -1,0 +1,60 @@
+Erfolgreiche IT-Infrastruktur
+im Hermann-Josef-Krankenhaus
+Erkelenz
+409 Planbetten in privater Trägerschaft befinden sich im Hermann-
+Josef-Krankenhaus in Erkelenz. Das Lehrkrankenhaus der RWTH
+Aachen verfügt über verschiedene Fachbereiche, in denen tagtäg-
+lich eine Vielzahl an Patienten behandelt wird. Aufgrund der fort-
+schreitenden Digitalisierung und der Forderung nach leistungs-
+und zukunftsfähigen IT-Infrastrukturen musste eine neue Lösung
+für den klinischen Datenbetrieb gefunden werden.
+Die Entscheidung für eine individuelle Edge Computing Lösung
+von SCHÄFER IT-Systems wurde aufgrund hoher Datenverfügbar-
+keiten und dem Wunsch nach einem effizienten Datenmanage-
+ment getroffen. Gleichzeitig waren niedrige Latenzzeiten sowie der
+Schutz und die Verarbeitung sensibler Patientendaten ausschlag-
+gebend für die Mikro-Rechenzentrumslösung im HJK Erkelenz.
+
+
+
+
+Vierschrank-System IS-1 Edge Row Typ 4       Rückseitige Ansicht der IS-1 Racks         Das Herzstück der Anlage: Technikrack        Rückansicht Technikrack mit bauseitiger
+mit zwei in der Reihe angebrachten           mit oben liegender Kabeltrasse und         mit Powerbox und USV-Anlage von              Zuleitung, Abgängen zu den Strom-
+SideCoolern von SCHÄFER IT-Systems.          Abgangskästen.                             SCHÄFER IT-Systems.                          schienen sowie SCHÄFER Smart PDUs.
+
+
+Die Lösung
+
+ Rack                           Cooling                     Power                       Monitoring                   Security                    Service
+
+  IS-1 Serverschrank            SideCooler Enterprise		    Ausfallsichere Online-		   Rack-Monitoring 842+        Brandlöschsystem Rack-     Lieferung und
+   800 x 1.200 x 2.000 mm         Kaltwasser                  USV mit 30 kW Leistung      mit 12 potential-            Sens mit NOVEC 1230,        Einbringung
+  Individuell konfigurierbar     300 x 1.200 x 2.000 mm,     und 15 Min. Autonomie-      freien Digitaleingängen,     4,4 m³ Löschvolumen 		     Montage und Anschlüsse
+                                  30 kW mit                   zeit inkl. Batteriemodule   Temperatur-, Feuchte-,       und Erweiterungssatz
+  Integriertes                   5 Lüftermodulen                                                                                                 Inbetriebnahmen
+   Kabelmanagement                                           Redundante PDUs             Türkontakt-, Leckage-        für die Edge Row Typ 4
+                                                              IT-Power iFlex mit          und Vibrationssensoren                                  Wartung und
+                                                                                                                      Schließsystem e-lock
+                                                              3 x 16 A und 230/400 V                                                               Gewährleistung
+
+
+
+
+                                                                                                                                                                               Dr.-Nr. 0129/06.24 · Technische Änderungen vorbehalten
+                                                                                          zur vollumfänglichen         Stand Alone mit RFID-		
+                                                             Dach-Stromschienen          Systemüberwachung            Karten                     Ersatzteilmanagement
+                                                              zur effizienten
+                                                              Stromverteilung in die
+                                                              einzelnen Racks
+                                                             Powerbox mit selektiver
+                                                              Einzelabsicherung, RCM
+                                                              und Bypass-Schalter
+
+
+                                                                                                           SCHÄFER Ausstattungssysteme GmbH
+                                                                                                           Pfannenbergstr. 1 · 57290 Neunkirchen · Germany
+                                                                                                           Vertrieb und Produktion:
+                                                                                                           Industriestr. 41 · 57518 Betzdorf · Germany
+                                                                                                           T +49 2741 283-770 · F +49 2741 283-798
+                                                                                                           sales@schaefer-it-systems.de · www.schaefer-it-systems.de
+

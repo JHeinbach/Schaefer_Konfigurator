@@ -1,0 +1,68 @@
+PRODUKTDATENBLATT
+
+Ventilatormodule
+8. Anzahl der Ventilatormodule:
+                                        0    ohne
+                                        1    1 Stk. Modul
+                                        2    2 Stk. Modul
+                                        3    3 Stk. Modul
+                                        4    4 Stk. Modul
+                                        5    5 Stk. Modul
+                                        6    6 Stk. Modul (nur Höhe 2.200 mm)
+
+
+Kühlmediumanschluss
+9. Kühlanschlüsse
+                                        U    von unten
+                                        O    von oben
+                                        S    von unten in Sockel
+10. Wärmeübertrager
+                                        S    Standard 2-reihig
+                                        V    WÜ-Fläche für Dauerkondensatbildung
+11. Kondensatpumpe
+                                        0    ohne Kondensatpumpe
+                                        1    mit Kondensatpumpe
+12. Wärmemengenzähler
+                                        0    ohne Zähler
+                                        1    mit Zähler
+
+
+Steuerung / Monitoring
+13. Automatische Türnotöffnung
+                                        0    ohne Türnotöffnung
+                                        1    mit bis zu 1 Serverschrank (auf Anfrage)
+                                        2    mit bis zu 2 Serverschränke (auf Anfrage)
+                                        3    mit bis zu 3 Serverschränke (auf Anfrage)
+                                        4    mit bis zu 4 Serverschränke (auf Anfrage)
+14. Raucherkennung
+                                        0    ohne Raucherkennung
+                                        1    mit Raucherkennung
+15. Kommunikationsschnittstellen
+                                        S    Standard (HTTP, Modbus TCP, TRU, SNMP V2 und V3), FTP
+                                        B    BACnet
+16. Serverschranküberwachung
+                                        0    ohne Temperatursensoren
+                                        1    Temperatursensoren für 1 Schrank
+                                        2    Temperatursensoren für 2 Schränke
+                                        3    Temperatursensoren für 3 Schränke
+                                        4    Temperatursensoren für 4 Schränke
+17. Türüberwachung Serverschränke
+                                        0    ohne Türüberwachung
+                                        1    für 1 Schrank
+                                        2    für 2 Schränke
+                                        3    für 3 Schränke
+                                        4    für 4 Schränke
+18. Konfigurierbare Ein- / Ausgänge
+                                        0    keine
+                                        1    2x potentialfreie Kontakte und 2x Digitaleingänge
+19. Netzversorgung
+                                        0    Einfache Einspeisung
+                                        1    A/B Einspeisung
+
+
+
+
+                              SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+               Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                 Stand: 02.02.2017 (Technische Änderungen vorbehalten)
+

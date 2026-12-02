@@ -1,0 +1,71 @@
+Gewährleistung zur Transponderkompatibilität                          b) Managerkarte
+
+Bei der Verwendung von RFID-Transpondermedien, die nicht von            1. Masterkarte 4x mittig vor den Knauf halten. Beim ersten
+BURG freigeben wurden, wird keine Gewährleistung für Kompa-                Vorhalten ertönt ein aufsteigender Signalton, die grüne
+tibilität übernommen.                                                      LED leuchtet auf. Das Schloss ist jetzt geöffnet. Beim
+                                                                           erneuten Vorhalten ertönt ein kurzer Signalton, die
+Inbetriebnahme                                                             grüne LED beginnt zu blinken.
+
+                                                                        2. Anzulernende Managerkarte mittig vor den Knauf halten.
+  Die erste Karte, die bei der Inbetriebnahme bzw. nach dem
+   Löschen der Karten / Reset vor das Schloss gehalten wird,
+                                                                  !        Ein Signalton bestätigt den erfolgreichen Vorgang.
+
+   wird als Masterkarte gespeichert.                                    3. Bei Bedarf weitere Managerkarten während des Blinkens
+                                                                           vor den Knauf halten.
+  Wir empfehlen bei der Inbetriebnahme bereits alle 3
+   Masterkarten anzulernen und diese sicher aufzubewahren.              4. Warten bis die LED aufhört zu Blinken.
+
+                                                                        Hinweis: Es können insgesamt 2 Managerkarten angelernt
+ 1 Erste Schritte
+                                                                        werden.
+     1. Schloss aus der Verpackung nehmen und Batteriefach
+        öffnen (Hilfestellung auf S. 7 „Batteriewechsel“).            c) Benutzerkarten (Privat-Modus)
+
+     2. Batterien gem. der (+ / -) Symbole einsetzen. Signalton         1. Masterkarte 3x mittig vor den Knauf halten. Beim ersten
+        und das Aufleuchten der grünen und dann der roten                  Vorhalten ertönt ein aufsteigender Signalton, die grüne
+        LED abwarten. Batteriefach schließen.                              LED leuchtet auf. Das Schloss ist jetzt geöffnet. Beim
+                                                                           erneuten Vorhalten ertönt ein kurzer Signalton, die
+     3. Anzulernende Masterkarte mittig vor den Knauf
+                                                                           grüne LED beginnt zu blinken.
+        halten. Ein Signalton und das Aufleuchten der grünen
+        LED bestätigen den erfolgreichen Vorgang.                       2. Anzulernende Benutzerkarte mittig vor den Knauf halten.
+                                                                           Ein Signalton bestätigt den erfolgreichen Vorgang.
+     Hinweis: Zum Anlernen weiterer Masterkarten den
+     Punkt 1a - „Weitere Masterkarten“ im Kapitel „Konfi-               3. Bei Bedarf weitere Benutzerkarten während des Blinkens
+     guration“ befolgen.                                                   vor den Knauf halten.
+
+                                                                        4. Warten bis die LED aufhört zu Blinken.
+Konfiguration
+                                                                        Hinweis: Es können insgesamt 10 Benutzerkarten angelernt
+ Nicht autorisierte Karten werden vom Schloss mit vier auf-
+ einanderfolgenden Signaltönen und 8-maligem Blinken
+                                                                  !     werden.
+
+ der roten LED abgelehnt.
+                                                                      2 Karten löschen
+
+ 1 Karten anlernen                                                    Bei diesem Vorgang werden alle Karten vom Schloss ge-
+                                                                      löscht. Karten können nicht einzeln gelöscht werden. Der       !
+ a) Weitere Masterkarten                                              eingestellte Modus bleibt aktiv.
+
+     1. Masterkarte 2x mittig vor den Knauf halten. Beim ersten       a) Mit Reset-Karte
+        Vorhalten ertönt ein aufsteigender Signalton, die grüne
+        LED leuchtet auf. Das Schloss ist jetzt geöffnet. Beim          1. Masterkarte 1x mittig vor den Knauf halten. Ein
+        erneuten Vorhalten ertönt ein kurzer Signalton, die                aufsteigender Signalton ertönt, die grüne LED
+        grüne LED beginnt zu blinken.                                      leuchtet auf. Das Schloss ist jetzt geöffnet.
+
+     2. Anzulernende Masterkarte mittig vor den Knauf halten.           2. Reset-Karte 1x mittig vor den Knauf halten.
+        Ein Signalton bestätigt den erfolgreichen Vorgang.
+                                                                        3. Zwei Signaltöne und das zweimalige Aufblinken der
+     3. Bei Bedarf weitere Masterkarten während des Blinkens               grünen LED bestätigen den erfolgreichen Vorgang.
+        vor den Knauf halten.
+                                                                        4. Warten bis die LED aufhört zu Blinken.
+     4. Warten bis die LED aufhört zu Blinken.
+
+     Hinweis: Es können insgesamt 3 Masterkarten angelernt
+     werden.
+
+
+Qleo.RFID | 04-24                                                                                                   Rev. 01 | Deutsch | 5
+

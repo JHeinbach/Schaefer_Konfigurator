@@ -1,0 +1,63 @@
+     IV. Systemzubehör
+
+
+
+
+Thermostat für Lüfteransteuerung
+                              Komplett vorverdrahtetes Thermostat zur Temperatur-             Thermostat                                Bestell-Nr.
+                              regelung mit Aktivlüftern im Schrankdach. Es sind keine
+                              Verdrahtungsarbeiten nötig (Plug-and-Play).                                                                6763000
+
+                              Hinweis: Wenn noch nicht vorhanden bitte Netzanschluss- Technische Daten:
+                              leitung mitbestellen.                                       -      Einstellbereich: 0-60 °C
+                                                                                          -      Schaltleistung max. 6 A/230 VAC
+                                                                                          -      Funkentstörgrad: N
+                                                                                          -      Schutzart: IP 30
+                                                                                          Lieferumfang: 1 Thermostat, 1 Anschlussbox,
+                                                                                          Befestigungsmaterial
+
+
+
+19"-Temperaturanzeige 1 HE
+                              Temperaturanzeige mit zweistelligem LED-Display. Das            Temperaturanzeige              RAL 7035   RAL 9005
+                              Panel verfügt über zwei NTC-Temperaturfühler.
+                              Die Messkanäle können über einen Schalter umgestellt                                            7976100    7976150
+
+                              werden.                                                     Technische Daten:
+                                                                                          -      Anzeigebereich: - 49 °C bis + 99 °C
+                              Material: Blindblende Stahlblech 1,25 mm                    -      Genauigkeit: ± 1,5 °C
+                              Oberfläche: Blindblende, pulverbeschichtet                  -      Angezeigte Stellen: 2
+                              Lieferumfang: 1 HE-Blende mit Temperaturanzeige,            -      Messrate: 5 s
+                              2 Temperaturfühler, 2 m; Anschlusskabel, 3 m,               -      Auflösung: 1 °C
+                              Befestigungsmaterial                                        -      Ziffernhöhe: 13 mm
+                                                                                          -      Betriebsspannung: 230 VAC/50 Hz
+
+
+
+
+Aktivlüfter
+                              Aktivlüfter zur vertikalen Belüftung von Schränken.             Aktivlüfter                               Bestell-Nr.
+                              Einfache Montage in dafür vorbereitetem Dachblech.
+                              Ein Modul enthält zwei Lüfter. Die Lüftermodule sind            Lüftermodul 2-fach                         7719300
+                                                                                              Ersatzlüfter                              7719100
+                              kaskadierbar. Durch das verschraubte Gehäuse können
+                                                                                              Netzanschlussleitung 2,0 m                6763200
+                              einzelne Lüfter einfach ausgetauscht werden.
+                              Hinweis: Netzkabel mitbestellen. Nicht für NT Box.
+
+
+                              Material: Gehäuse Stahlblech 0,75 mm, verzinkt;
+                              Schutzgitter ABS
+                              Technische Daten Lüfter:
+                              -    Betriebsspannung: 230 VAC, 50/ 60 Hz
+                              -    Nennleistung: 22/21 W
+                              -    Luftdurchsatz pro Lüfter (freiblasend): 162/195 m³/h
+                              -    Temperaturbereich: - 20 °C bis + 70 °C
+                              -    Geräuschemission pro Lüfter: max. 45/50 dB (A)
+                              Lieferumfang: 1 Lüftermodul 2-fach, Befestigungsmaterial
+
+
+
+
+36
+

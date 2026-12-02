@@ -1,0 +1,44 @@
+Bedienungsanleitung
+iQdata Cooling – Sidecooler cw
+153               Aktuelle Temperatur Serverschrank 1 Rechts in °C × 10 (1/10tel Grad)
+154               Aktuelle Temperatur Serverschrank 2 Rechts in °C × 10 (1/10tel Grad)
+160               Aktueller Wasser Durchfluss
+161               Aktuelle Wärmelast
+162               Netz Status A: 0=nicht Aktiviert, 1=ok, 2=nicht ok
+163               Netz Status B: 0=nicht Aktiviert, 1=ok, 2=nicht ok 3=ok und Aktiv
+164               Differenzdruck 0=ok 1=nicht ok
+
+
+Die Register 400 bis 423 können nur geschrieben werden.
+Gesendete Sollwert (z.B. Register 420, Sollwert Temperatur Kaltluft) können ab Register 20 zurückgelesen werden.
+
+Register          Function-Code 6/16
+400...419         (n. v.)
+420               Sollwert schreiben: Temperatur der abgehenden Kaltluft in °C × 10 (1/10tel Grad) Zurücklesen in Register 20
+421               Sollwert schreiben: Maximal zulässige Wasser Zulauftemperatur in °C × 10 (1/10tel Grad) Zurücklesen in Register 21
+422               Sollwert schreiben: Temperaturgrenze für Tür Notöffnung in °C × 10 (1/10tel Grad) Zurücklesen in Register 22
+423               Sollwert schreiben: Luftstrom für Einhausungsbetrieb in m/s × 10 Zurücklesen in Register 23
+424               (n.v.)
+                  Sollwert schreiben: Soll-Temperatur der ankommenden warmen Luft (Serverabluft).
+425
+                  Auf diese Temperatur wird mit der Lüfterdrehzahl geregelt
+                  Sollwert schreiben: Offset Sollwert auf den Kaltluft-Soll für Lüfter Regelung bei
+426
+                  Anwahl Bypass. Sollwert des Reglers=Offset+ Soll-kaltluft
+                  Sollwert schreiben: Temperaturgrenze für Tür Notöffnung Server Erweiterung 1 links
+427
+                  in °C × 10 (1/10tel Grad). Zurücklesen in Register 27
+                  Sollwert schreiben: Temperaturgrenze für Tür Notöffnung Server Erweiterung 2 links
+428
+                  in °C × 10 (1/10tel Grad). Zurücklesen in Register 28
+                  Sollwert schreiben: Temperaturgrenze für Tür Notöffnung Server Erweiterung 1 rechts
+429
+                  in °C × 10 (1/10tel Grad). Zurücklesen in Register 29
+                  Sollwert schreiben: Temperaturgrenze für Tür Notöffnung Server Erweiterung 2 rechts
+430
+                  in °C × 10 (1/10tel Grad). Zurücklesen in Register 30
+
+Seite 67 von 82   SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+                       Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                       Stand: 09.09.2022 (technische Änderungen vorbehalten)
+

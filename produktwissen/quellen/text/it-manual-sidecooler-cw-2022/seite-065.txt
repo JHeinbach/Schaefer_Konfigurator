@@ -1,0 +1,43 @@
+Bedienungsanleitung
+iQdata Cooling – Sidecooler cw
+23. Modbus TCP/RTU-Register
+
+
+Registerbelegung für Modbus TCP und Modbus RTU. Bei Modbus TCP wartet der Server auf eine Verbindung auf Port 502. Die Parameter des Modbus RTU Slaves
+können im Display eingestellt werden. Die Registerbelegungen gelten für beide.
+
+Die Register von 0 bis 154 können nur gelesen werden:
+
+
+
+Register          Function-Code 3/4
+0...9             (n. v.)
+10                Upper Word der Software Version
+11                Lower Word der Software Version
+12                Betriebsstatus 0=Off 1=On
+13...19           (n. v.)
+20                Sollwert lesen: Temperatur der abgehenden Kaltluft in °C × 10 (1/10tel Grad)
+21                Sollwert lesen: Maximal zulässige Wasser Zulauftemperatur in °C × 10 (1/10tel Grad)
+22                Sollwert lesen: Temperaturgrenze für Tür Notöffnung in °C × 10 (1/10tel Grad)
+23                Sollwert lesen: Luftstrom für Einhausungsbetrieb in m/s × 10
+24                Sollwert lesen: Ventilstellung in % x 10
+25                Sollwert lesen: Soll-Temperatur der ankommenden warmen Luft (Serverabluft). Auf diese Temperatur wird mit der Lüfterdrehzahl geregelt
+                  Sollwert lesen: Offset Sollwert auf den Kaltluft-Soll für Lüfter Regelung bei Anwahl
+26
+                  Bypass. Sollwert des Reglers=Offset+ Soll-kaltluft
+                  Sollwert lesen: Temperaturgrenze für Tür Notöffnung Server Erweiterung 1 links
+27
+                  in °C × 10 (1/10tel Grad).
+                  Sollwert lesen: Temperaturgrenze für Tür Notöffnung Server Erweiterung 2 links
+28
+                  in °C × 10 (1/10tel Grad).
+                  Sollwert lesen: Temperaturgrenze für Tür Notöffnung Server Erweiterung 1 rechts
+29
+                  in °C × 10 (1/10tel Grad).
+                  Sollwert lesen: Temperaturgrenze für Tür Notöffnung Server Erweiterung 2 rechts
+30
+                  in °C × 10 (1/10tel Grad).
+Seite 65 von 82   SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+                       Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                       Stand: 09.09.2022 (technische Änderungen vorbehalten)
+

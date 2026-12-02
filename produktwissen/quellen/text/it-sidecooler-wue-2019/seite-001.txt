@@ -1,0 +1,32 @@
+PRODUKTDATENBLATT
+
+Sidecooler CW mit vergrößerter Wärmeübertragerfläche
+iQdata Cooling
+
+
+
+
+Produktbeschreibung
+Der iQdata Sidecooler ist ein Hochleistungskühlgerät zur energiesparenden Kühlung von IT-
+Komponenten in einem Leistungsbereich von 10 kW bis zu 50 kW. Zwei separate
+Hochleistungswärmeübertrager, welche als V angeordnet sind, gewährleisten eine hohe
+Wärmeübertragerleistung. Durch die große Wärmeübertragerfläche kann der Sidecooler mit
+besonders hohen Kaltwassertemperaturen betrieben werden. Die hydrophil beschichteten
+Wärmeübertrager können bei Erfordernis unabhängig voneinander leicht demontiert werden.
+
+Die Montage der Kühlgeräte erfolgt seitlich vom Rack. Durch die Verwendung von EC-Ventilatoren
+und einem geringen luftseitigen Druckverlust kann der Sidecooler besonders energiesparend
+betrieben werden.
+
+Der Betrieb ist durch die hohe Wärmeübertragerleistung größtenteils mittels Freikühlung
+gewährleistet, wodurch die Betriebskosten gegenüber herkömmlichen Kühllösungen deutlich reduziert
+werden. Ein übersichtlich gestaltetes Touch-Panel ermöglicht das Monitoring und die Einstellung
+individueller Sollwerte.
+
+
+
+
+                            SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+             Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                               Stand: 02.02.2017 (Technische Änderungen vorbehalten)
+

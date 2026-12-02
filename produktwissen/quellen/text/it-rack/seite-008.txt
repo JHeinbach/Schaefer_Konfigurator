@@ -1,0 +1,47 @@
+Anwendungen von
+IT-Racksystemen in modernen
+Rechenzentren
+Die Anforderungen im Rechenzentrumsumfeld, z. B. bei Coloca-      Auf der anderen Seite ist Fläche für viele Colocationanbieter auch
+tern oder Cloud-Anbietern, unterscheiden sich von dezentralen     wertvoll. In der Vergangenheit wurden hier viele 600 mm breite
+IT-Standorten.                                                    Schranksysteme eingesetzt. In der Zwischenzeit haben sich
+                                                                  Schranksysteme mit einer minimalen Breite von 700 mm auf-
+Angepasste Einhausungslösungen                                    grund der Anforderungen an das Kabelmanagement durchgesetzt.
+Oftmals stehen größere Flächen zum Aufstellen von IT-Racksys-     SCHÄFER IT-Systems bietet durch die IS-1 Schrankprofile indivi-
+temen zur Verfügung. Die Wärmelast pro Rack bewegt sich in der    duelle Dimensionen in Höhe, Breite und Tiefe an.
+Regel bei 5 kW pro Schrank, sodass Einhausungslösungen zum
+Einsatz kommen. Die saubere Lufttrennung zwischen kalter und
+warmer Seite ist durchgängig sicherzustellen, um von Energie-           Fragen Sie uns an, wenn Sie individuelle
+einspareffekten zu profitieren. Hier bietet SCHÄFER IT-Systems          Anforderungen haben, die nicht im Katalog zu
+optimal auf das IT-Rack angepasste Einhausungslösungen für              finden sind.
+Kalt- oder Warmgangaufbauten.
+                                                                              sales@schaefer-it-systems.de
+
+Wassergekühlte Racksysteme                                                    +49 2741 283-770
+Immer häufiger kommt es zu Anforderungen an die Entwärmungs-
+leistung jenseits der 5 kW pro Schrank bis zu Leistungen von
+30 kW. Hier handelt es sich in der Regel um HPC (High Perfor-     SCHÄFER IT-Systems bietet neben einer Vielzahl von Produkt-
+mance Computing) oder Cloud-Anwendungen. Adaptierbare             lösungen im Bereich der IT-Racksysteme auch ein vollständiges
+rackbasierte Klimatisierungslösungen werden benötigt, um          Montage-, Service- und Wartungskonzept an. Die daraus re-
+die gestiegenen Entwärmungsleistungen effizient und sicher        sultierenden kurzen Reaktionszeiten führen zu einer deutlichen
+abzuführen. Die Entscheidung für den Rackhersteller ist also      Erhöhung der Verfügbarkeit Ihrer IT.
+elementar wichtig. SCHÄFER IT-Systems bietet mit dem Segment
+IT-Cooling ein vollständiges Portfolio im Bereich der wasser-
+gekühlten Racksysteme.
+
+
+Individuelle Schrank-Dimensionen
+Sehr häufig werden auch Anforderungen an flexible Schranksys-
+teme mit unterschiedlichen Dimensionen gestellt. Die räumli-
+chen Gegebenheiten können Abweichungen in der Schrankhöhe
+erfordern. So gibt es bereits am Markt Projekte mit dem Einsatz
+von Schränken mit 60 Höheneinheiten. Gleiches gilt auch für die
+Schranktiefe, wo Racktiefen bis zu 1.400 mm gefordert werden.
+Tiefer werdende Serversysteme, aber auch gestiegene Anforde-
+rung an die Unterbringung von direktwassergekühlten Lösungen
+mit beispielsweise 3 x 63 A Stromversorgung können mit tieferen
+Schranksystemen gelöst werden.
+
+
+
+8
+

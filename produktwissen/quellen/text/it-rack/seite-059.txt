@@ -1,0 +1,51 @@
+                                                                                                   IV.   Lösungen Netzwerktechnik PX Rack
+
+
+Ausstattung
+ 1 Grundrahmen, zerlegbar, mit integrierter seitlicher                    1 Rücktür, zweiteilig, passiv belüftet (Rv 3,8-4,5; freier Querschnitt
+  25-mm-Rasterlochung                                                       64,7 %), innenliegend, mit 2-Punkt-Verriegelung, Schwenkhebel 		
+ 4 galvanisch verz. 19"-Lochwinkel mit frontseitiger und seitlicher        und Schließung EK333 (austauschbar gegen DIN-Profilhalb-
+  Vierkantlochung für die Aufnahme von Käfigmuttern gemäß                   zylinder 30/10) (nur bei Schränken mit zweiflügliger Rücktür, 		
+  IEC 60297, EIA 310-D, inkl. HE-Rasterstanzungen und gegen-                siehe Tabelle unten)
+  läufiger HE-Beschriftung                                                 2 Seitenwände innenliegend, verschraubt
+
+ 1 Fronttür, passiv belüftet (Rv 3,8-4,5; freier Querschnitt 64,7 %),      (nur bei Schränken mit Seitenwänden, siehe Tabelle unten)
+  innenliegend, mit 1-Punkt-Verriegelung (Vorreiber), Schwenk-             1 Dach mit Kabeleinführungen hinten (mit Bürstenleiste) und
+  hebel und Schließung EK333 (austauschbar gegen DIN-Profilhalb-            seitlich (vorgelasert, nur bei Breite 800 mm), Vorlaserungen für bis 		
+  zylinder 30/10)                                                           zu sechs Lüfter
+ 1 Rücktür, passiv belüftet (Rv 3,8-4,5; freier Querschnitt 64,7 %),      1 Boden mit Kabeleinführungen, 19"-Ebene komplett offen,
+  innenliegend, mit 1-Punkt-Verriegelung (Vorreiber), Schwenk-              seitlich vorgelasert (nur bei Breite 800 mm)
+  hebel und Schließung EK333 (austauschbar gegen DIN-Profilhalb-           4 Nivellierfüße
+  zylinder 30/10) (nur bei Schränken mit Seitenwänden, siehe 		            1 zentraler Erdungspunkt
+  Tabelle unten)
+
+
+
+
+                                                                                                                      Schutzart: IP20
+
+
+
+Breite             Höhe        Tiefe                 Ebenenabstand       Kabeleinführung
+                                             HE                                                Seitenwände          Express          Bestell-Nr.
+(mm)               (mm)        (mm)                      (mm)                seitlich
+
+Rücktür einflüglig
+    600           1.200        1.000         25             747                 –                    •                            B70 61210 332 2
+    600           2.000        1.000         43             747                 –                    •                            B70 62010 332 2
+    600           2.000        1.000         43             747                 –                    –                 –          B70 62010 330 2
+    800           1.200        1.000         25             747                 •                    •                 –          B70 81210 332 2
+    800           2.000          800         43             747                 •                    •                 –          B70 82008 332 2
+    800           2.000        1.000         43             747                 •                    •                            B70 82010 332 2
+    800           2.000        1.000         43             747                 •                    –                 –          B70 82010 330 2
+    800           2.000        1.200         43             747                 •                    •                 –          B70 82012 332 2
+    800           2.000        1.200         43             747                 •                    –                 –          B70 82012 330 2
+Rücktür zweiflüglig
+    800           2.000        1.000         43             747                  •                   •                 –          B70 82010 362 2
+    800           2.000        1.000         43             747                  •                   –                 –          B70 82010 360 2
+    800           2.000        1.200         43             747                  •                   •                 –          B70 82012 362 2
+    800           2.000        1.200         43             747                  •                   –                 –          B70 82012 360 2
+
+
+                                                                                                                                                   59
+

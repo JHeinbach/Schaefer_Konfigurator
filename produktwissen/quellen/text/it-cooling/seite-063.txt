@@ -1,0 +1,55 @@
+iQdata Cooling
+
+
+Manifoldsystem von SCHÄFER – Universelle
+Verteilungseinheit für Hochleistungsserver
+Technische Daten Manifold 1500
+
+Modell                              1500 UNF 7-16-20           1500 UNF 9-16-18            1500 UNF 3-4-16            1500 UNF 7-8-14
+Maße ohne Kupplung (L x B x H)   50 mm x 50 mm x 1.601mm    50 mm x 50 mm x 1.601mm    50 mm x 50 mm x 1.601mm    50 mm x 50 mm x 1.601mm
+Gewicht                                  12,81 kg                   12,81 kg                   12,81 kg                   12,81 kg
+Kupplung                                  UQD02                      UQD04                      UQD06                      UQD08
+Anzahl Anschlüsse                           31                         31                         31                         31
+Wasseranschluss                     Tri Clamp 42,2/50,5        Tri Clamp 42,2/50,5        Tri Clamp 42,2/50,5        Tri Clamp 42,2/50,5
+Entlüftung                              Oben G 1/2                 Oben G 1/2                 Oben G 1/2                 Oben G 1/2
+Entleerung                               Unten ¾                    Unten ¾                    Unten ¾                    Unten ¾
+Material                               Edelstahl 304              Edelstahl 304              Edelstahl 304              Edelstahl 304
+Betriebsdruck                             15 bar                     15 bar                     15 bar                     15 bar
+Systemtemperatur                      -20 °C / +100 °C           -20 °C / +100 °C           -20 °C / +100 °C           -20 °C / +100 °C
+
+
+Bestell-Nr.
+Montiert                               B508061305                 B508061315                 B508061325                 B508061335
+Bezeichnung                       Manifold UQD02 1500 m.     Manifold UQD04 1500 m.     Manifold UQD06 1500 m.     Manifold UQD08 1500 m.
+Verpackt (Paket)                       B508061300                 B508061310                 B508061320                 B508061330
+Bezeichnung                       Manifold UQD02 1500 p.     Manifold UQD04 1500 p.     Manifold UQD06 1500 p.     Manifold UQD08 1500 p.
+
+
+
+
+Technische Daten Manifold 1800
+
+Modell                              1800 UNF 7-16-20           1800 UNF 9-16-18            1800 UNF 3-4-16            1800 UNF 7-8-14
+Maße ohne Kupplung (L x B x H)   50 mm x 50 mm x 1.906 mm   50 mm x 50 mm x 1.906 mm   50 mm x 50 mm x 1.906 mm   50 mm x 50 mm x 1.906 mm
+Gewicht                                  15,37 kg                   15,37 kg                   15,37 kg                   15,37 kg
+Kupplung                                  UQD02                      UQD04                      UQD06                      UQD08
+Anzahl Anschlüsse                           38                         38                         38                         38
+Wasseranschluss                     Tri Clamp 42,2/50,5        Tri Clamp 42,2/50,5        Tri Clamp 42,2/50,5        Tri Clamp 42,2/50,5
+Entlüftung                              Oben G 1/2                 Oben G 1/2                 Oben G 1/2                 Oben G 1/2
+Entleerung                               Unten ¾                    Unten ¾                    Unten ¾                    Unten ¾
+Material                               Edelstahl 304              Edelstahl 304              Edelstahl 304              Edelstahl 304
+Betriebsdruck                             15 bar                     15 bar                     15 bar                     15 bar
+Systemtemperatur                      -20 °C / +100 °C           -20 °C / +100 °C           -20 °C / +100 °C           -20 °C / +100 °C
+
+
+Bestell-Nr.
+Montiert                               B508061345                 B508061355                 B508061365                 B508061375
+Bezeichnung                       Manifold UQD02 1800 m.     Manifold UQD04 1800 m.     Manifold UQD06 1800 m.     Manifold UQD08 1800 m.
+Verpackt (Paket)                       B508061340                 B508061350                 B508061360                 B508061370
+Bezeichnung                       Manifold UQD02 1800 p.     Manifold UQD04 1800 p.     Manifold UQD06 1800 p.     Manifold UQD08 1800 p.
+
+
+
+
+                                                                                                                                            63
+

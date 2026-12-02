@@ -1,0 +1,47 @@
+SCHÄFER IT-Systems –
+die kompakten Lösungen für
+dezent rale Datenverarbeitung
+
+
+
+
+Micro DC 2                                                           Micro DC 50
+
+
+
+Micro-Data-Center – kompakte Einschranklösung für maximale
+Sicherheit und Effizienz
+Unsere Micro-Data-Center bieten eine vollständig integrierte IT-
+                                                                          Ihre Vorteile auf einen Blick
+Infrastruktur im kompakten 19"-Schrankformat. Ideal für Stand-
+                                                                           Alles integriert: Cooling, Power, Security und Monitoring
+orte, an denen wenig Platz, hohe Sicherheitsanforderungen                   in einem System
+oder kurze Latenzzeiten entscheidend sind. Alle Systeme sind               Schnell installierbar: vormontiert, sofort betriebsbereit
+vormontiert, schnell einsatzbereit und kombinieren Kühlung,                Kompakte Bauweise: ideal für kleine Räume, Filialen,
+Stromversorgung, Monitoring und Security in einer stabilen,                 Produktion
+
+energieeffizienten Einheit.                                                Hohe Betriebssicherheit: geschlossene Architektur, 		
+                                                                            definierte Umgebungsbedingungen
+                                                                           Modelle mit Direktwasserkühlung: geeignet für GPU,
+                                                                            KI, HPC und Abwärmenutzung
+              Mehr Informationen finden Sie                                Kosteneffizient: idealer Einstieg in professionelle
+              auf unseren Datenblättern unter:                              Edge-Infrastruktur
+              www.schaefer-it-systems.de
+
+
+
+Referenzmodelle                    Micro DC 2                  Micro DC 6                       Micro DC 10             Micro DC 50
+Leistung                              2 kW                         6 kW                            10 kW                   50 kW
+Kühlung                             Luft/Luft                  Luft/Wasser                       Luft/Wasser            Wasser/Wasser
+Stromversorgung                                                                    Online USV
+Stromverteilung                                                A/B Verteilung mit Bypass und RCM Messung
+Rack-PDUs                                            2 Rack PDUs für redundante Versorgung Basic/Monitored/Switched
+Security                          Zugangsschutz                                         Zugangsschutz und Brandschutz
+Monitoring                                                    Zustand, Umgebungssensoren, Zutritt, Remote
+Kaltwassersatz                          –                                                                                  
+Freikühlung                             –                                                                                  
+Wasseraufbereitung                      –                                                                                  
+
+
+6
+

@@ -1,0 +1,62 @@
+                                                                                                                      III.   iFlex Rack PDU
+
+
+
+D-Fuse/DIAZED Schaltsicherung) sinnvoll. Der thermische Überlast-      ausgewählt. Darin werden drei Arten unterschieden: Typ 1:
+schalter kann nach dem Auslösen durch Eindrücken der herausge-         Überspannungsschutz am Hauptverteiler, Typ 2: Überspannungs-
+sprungenen Taste reaktiviert werden. Die Schmelzsicherung muss         schutz am Unterverteiler, Typ 3: Überspannungsschutz in/neben
+nach dem Auslösen getauscht werden. Ein wichtiger Faktor bei der       dem kritischen Endgerät.
+Auswahl des Überlastschutzes ist die Umgebungstemperatur im
+Rack. Sicherungen mit thermischem Anteil sind temperaturabhängig       In die iFlex PDU kann optional ein Überspannungsschutz Typ 3 inte-
+und haben einen entsprechenden Derating-Faktor bei höheren             griert werden. Es gibt 1- und 3-phasige Module in einer PDU, die
+Temperaturen im Rack. Bei Umgebungstemperaturen > 45 °C em-            dafür sorgen, dass der Überspannungsschutz so nah wie möglich
+pfiehlt sich eine Sicherung ohne thermische Auslösebedingung.          am Endgerät platziert ist. Eine Auslösung des Überspannungs-
+                                                                       schutzmoduls wird in der Software gemeldet und die Module
+Schutz bei Kurzschluss                                                 sind nach dem Auslösen unterbrechungsfrei austauschbar.
+Ein Kurzschluss entsteht bei direktem Kontakt zwischen Phase und
+Neutralleiter oder Phase und Erdungsanschluss. Das sorgt für einen     Leistungsloses Schalten
+rapiden Anstieg des (Kurzschluss-) Stroms. Zusätzlich wird eine mag-   In einem Rechenzentrum kommen viele Verbraucher (Server) mit
+netische Auslösung in der Sicherung benötigt. Ein Leitungsschutz-      elektronischen Schaltnetzteilen zum Einsatz, die wiederum teils
+schalter schützt dann effektiv vor einem Kurzschluss.                  große Pufferkondensatoren enthalten. Das führt zu großen Ein- und
+Mögliche Sicherheitsvarianten in unserer PDU sind der thermisch-       Ausschaltströmen. Erfolgt ein Schalten im falschen Moment, kann der
+magnetische oder der hydraulisch-magnetische Leitungsschutz-           Spitzenwert der Wechselspannung zu hohen Strömen führen und
+schalter. Der thermisch-magnetische kombiniert einen Bimetall-         damit auch zu Schäden an den Geräten. Auch die Kontakte der Schalt-
+auslöser (thermisch für langsame Überlasten) und einen Auslöser        relais von Ausgängen einer PDU können Schäden davontragen.
+mit Magnetspule (Kurzschlussschutz). Der hydraulisch-magneti-
+                                                                           Near-Zero-Voltage Switching (n-ZVS)
+sche kombiniert einen Hydraulikauslöser (Druckerhöhung in einem
+Fluid löst bei Überlast den Schalter aus) und einen Auslöser mit           Einschalten            Ausschalten
+Magnetspule (Kurzschlussschutz). Der hydraulisch-magnetische
+Typ ist temperaturunabhängig und eignet sich daher besonders
+gut für Anwendungen in Racks mit hohen Temperaturen.
+                                                                                                                                   230 V
+Eine andere wichtige Kennzahl ist der maximale Kurzschluss-
+strom, also das Schaltvermögen der Sicherung. Dieser Wert wird
+durch die vorgelagerte Installation bestimmt und muss entspre-                                                                       0V
+
+chend geklärt werden, damit die Sicherung in der Rack PDU bei
+einem Kurzschluss nicht überlastet wird.
+                                                                                                                                   230 V
+
+
+Schutz bei Überspannung
+                                                                                                     n-ZVS
+Gemäß der europäischen Rechenzentrumsnorm EN 50600 sowie
+den Installationsregeln vor Ort muss zusätzlich zum äußeren            Die iFlex PDUs von SCHÄFER messen die Netzspannung und
+Blitzschutz auch ein innerer Überspannungsschutz vorhanden             können so den Moment des Nulldurchgangs der sinusförmigen
+sein. Der Überspannungsschutz wird entsprechend der IEC 62305          Wechselspannung feststellen. Zu diesem Zeitpunkt sind auch
+                                                                       die Ein- und Ausschaltströme am niedrigsten. Die Relais können
+                                                                       so immer im Bereich der kleinsten Verlustleistung geschaltet
+                                                                       werden. Diese innovative Technik nennt sich Near-Zero-Voltage
+                                                                       Switching (n-ZVS). Ein Weiterer Vorteil liegt in der Verbesserung
+                                                                       der EMV-Eigenschaften.
+
+
+
+
+                                    Überspannungsschutz
+
+
+
+                                                                                                                                           19
+

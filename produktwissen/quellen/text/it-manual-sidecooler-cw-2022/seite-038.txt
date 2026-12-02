@@ -1,0 +1,56 @@
+Bedienungsanleitung
+iQdata Cooling – Sidecooler cw
+
+18. Monitoring
+
+18.1 Kommunikationsschnittstellen
+
+Der Sidecooler ist immer mit den folgenden Protokollen ausgestattet:
+
+Protokoll                                    Version
+SNMP                                         V2c, V3
+SNMP Trap                                    V2c, V3
+
+Modbus                                       TCP
+
+Modbus                                       RTU
+HTTP(S)
+FTP
+
+
+Zusätzlich zu den oben genannten Protokollen können zwei potentialfreie Kontakte und zwei
+Digitaleingänge bereitgestellt werden sowie BACnet IP. Die potentialfreien Kontakte und
+Digitaleingänge können mit verschiedenen Funktionen belegt werden und über Merker verknüpft
+werden, sodass z.B. bei Beschalten eines Digitaleingangs ein pot. Kontakt geschaltet wird. Alle Ein- und
+Ausgänge können invertiert werden.
+
+
+
+Mögliche Beschaltungen:
+
+Digital Eingang:
+
+Wert                                         Auswirkung
+kein                                         Eingang keine Funktion
+                                             Einfacher Eingang zur Verknüpfung (inkl. SNMP Trap-
+DE-Eingang
+                                             Funktion)
+                                             - Abschaltung der Lüfter und Schließung des
+                                               Kaltwasserregelventils am Sidecooler von extern
+DE ext. Abschaltung
+                                             - Meldung der Textanzeige in der Alarmliste
+                                             - Senden per Trap mit kommt/geht
+                                             - Meldung der Textanzeige in der Alarmliste
+DE-Alarm
+                                             - Senden per Trap mit kommt /geht
+                                             - Meldung der Textanzeige in der Alarmliste
+DE-Türnotöffnung
+                                             - Senden per Trap mit kommt/geht
+
+
+
+
+Seite 38 von 82   SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+                       Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                       Stand: 09.09.2022 (technische Änderungen vorbehalten)
+

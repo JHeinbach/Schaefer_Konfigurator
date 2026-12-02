@@ -1,0 +1,18 @@
+       Das intelligente Rechenzentrum
+
+
+
+
+Rack                                    Cooling                                Power
+ Netzwerk- und Server-Racks IS1         InRack DLC (optional mit Manifold)    Smart Rack PDUs
+ Colocation-Racks IS1                   SideCooler                            Basic Rack PDUs
+ IP54 Racks IS1                         BackCooler/IVU                        Individuelle PDUs
+ Sondergehäuse                          Slot-InCooler
+ Kabelmanagement                        Einhausung
+ Zubehör                                Lüfter
+                                         Kaltwassersätze
+                                          (optional mit Freikühlung)
+                                         ProtectaCool Rack
+
+4
+

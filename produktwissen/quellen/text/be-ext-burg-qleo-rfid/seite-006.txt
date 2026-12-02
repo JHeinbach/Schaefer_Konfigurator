@@ -1,0 +1,77 @@
+    b) Mit Masterkarte                                                  Bedienung
+
+
+                                                                                                                                        !
+      1. Masterkarte 6x mittig vor den Knauf halten. Beim ersten
+                                                                        Nicht autorisierte Karten werden vom Schloss mit vier auf-
+         Vorhalten ertönt ein aufsteigender Signalton, die grüne
+                                                                        einanderfolgenden Signaltönen und 8-maligem Blinken
+         LED leuchtet auf. Das Schloss ist jetzt geöffnet. Beim
+                                                                        der roten LED abgelehnt.
+         erneuten Vorhalten ertönt ein kurzer Signalton, die
+         grüne LED beginnt zu blinken.
+                                                                        1 Multiuser-Modus
+      2. Ein Signalton und das Aufleuchten der grünen LED
+         bestätigen den erfolgreichen Vorgang.                          a) Schließen
+
+                                                                           1. Tür schließen. Knauf zurück in die Ausgangsposition
+    3 Modus wechseln (mit Modus-Karte)                                        drehen (Logo oben).
+
+    Bei diesem Vorgang werden alle Managerkarten und
+    Benutzerkarten vom Schloss gelöscht.
+                                                                    !      2. Benutzerkarte mittig vor den Knauf halten. Zwei auf-
+                                                                              steigende Signaltöne und die rote LED bestätigen den
+                                                                              erfolgreichen Vorgang.
+      1. Masterkarte 1x mittig vor den Knauf halten. Ein
+         aufsteigender Signalton ertönt, die grüne LED
+                                                                        b) Öffnen
+         leuchtet auf. Das Schloss ist jetzt geöffnet.
+                                                                           1. Benutzerkarte mittig vor den Knauf halten. Zwei auf-
+      2. Modus-Karte 1x mittig vor den Knauf halten.
+                                                                              steigende Signaltöne und die grüne LED bestätigen den
+      3. Ein Signalton und das einmalige Aufblinken der roten                 erfolgreichen Vorgang.
+         LED (Privat-Modus) bzw. drei Signaltöne und das                   2. Knauf in die geöffnete Position drehen und Tür
+         dreimalige Aufblinken der grünen LED (Multiuser-Modus)               aufziehen.
+         bestätigen den erfolgreichen Vorgang.
+
+                                                                        2 Privat-Modus
+    4 Besetztkennung einstellen
+                                                                        a) Öffnen
+    a) Besetztkennung von Benutzerkarten löschen
+                                                                           1. Benutzerkarte mittig vor den Knauf halten. Zwei auf-
+    Für diesen Vorgang wird die Release Box benötigt. Die
+    Benutzerkarte kann nach dem Löschen wieder verwendet
+                                                                    !         steigende Signaltöne und die grüne LED bestätigen den
+                                                                              erfolgreichen Vorgang.
+    werden.
+                                                                           2. Knauf in die geöffnete Position drehen und Tür
+      1. Benutzerkarte mittig auf die Release Box halten.                     aufziehen.
+      2. Ein Signalton und die grüne und dann die blaue
+         LED1 bestätigen den erfolgreichen Vorgang.                     b) Schließen
+
+                                                                           Das Schloss schließt innerhalb weniger Sekunden auto-
+    b) Sektor für die Besetztkennung ändern
+                                                                           matisch. Die rote LED blinkt kurz auf. Zum Schließen die Tür
+                                                                           zudrücken und den Knauf zurück in die Ausgangsposition
+    Für diesen Vorgang wird das Sektorkarten-Set benötigt.
+    Im Default wird die Besetztkennung auf Sektor 15 ge-            !      (Logo oben) drehen, bis er einrastet.
+    schrieben.
+                                                                        3 Öffnen mit Master- / Managerkarte
+      1. Die gewünschte Sektorkarte (Sektorkarte 1 bis 15)
+         mittig vor den Knauf halten.                                   Bei diesem Vorgang wird im Multiuser-Modus die zum
+                                                                        Schließen verwendete Benutzerkarte vom Schloss gelöscht.
+                                                                                                                                        !
+      2. Es ertönt ein Signalton pro Sektor. Ein langer Signalton       Bei aktivierter Besetztkennung kann diese nicht mehr benutzt
+         bestätigt den erfolgreichen Vorgang.                           werden, bis die Besetztkennung aufgehoben wird. Im Privat-
+                                                                        Modus bleiben die gespeicherten Benutzerkarten bestehen.
+    c) Besetztkennung deaktivieren
+                                                                           1. Masterkarte oder Managerkarte mittig vor den Knauf
+    Für diesen Vorgang wird das Sektorkarten-Set benötigt.          !         halten. Ein aufsteigender Signalton und die grüne
+                                                                              LED bestätigen den erfolgreichen Vorgang.
+      1. Sektorkarte 0 mittig vor den Knauf halten. Ein langer
+         Signalton bestätigt den erfolgreichen Vorgang.                    2. Knauf in die geöffnete Position drehen und Tür
+                                                                              aufziehen.
+1
+ LED-Signal kann bei älteren Freigabeboxen abweichen.
+Qleo.RFID | 04-24                                                                                                      Rev. 01 | Deutsch | 6
+

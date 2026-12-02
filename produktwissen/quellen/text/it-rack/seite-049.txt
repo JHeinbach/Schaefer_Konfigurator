@@ -1,0 +1,63 @@
+Zubehör                                                                               IV.   Lösungen IT-Rack-Schließsysteme
+
+
+
+
+Zubehör für
+IT-Rack-Schließsystem
+
+e-lock Software
+
+                  Die datenbankgestützte e-lock Software verwaltet die Zu-
+                  trittsberechtigungen. Sie protokolliert und dokumentiert   Artikelname                                   Bestell-Nr.
+
+                  alle Zugriffe auf Serverschränke. Messwerte von Sensoren   e-lock Software                                7809200
+                  werden lückenlos erfasst und auf Grenzwertverletzung
+                  überwacht. Die Integration in übergeordnete Systeme
+                  erfolgt über eine SQL-Schnittstelle.
+                  Größere IT-Anlagen werden häufig über mehrere verschie-
+                  dene Rack-Managementsysteme gesteuert. Das kann
+                  durch die große Anzahl von Racks oder die Verteilung auf
+                  mehrere Räume oder Standorte erforderlich sein.
+                  Solche Systeme sind oft an übergeordnete Leit- oder
+                  Managementsysteme angebunden. Hier ist die zentrale
+                  Bedienung, Kontrolle und Konfiguration von entscheiden-
+                  der Bedeutung.
+
+
+                  Leistungsmerkmale                                           Messwertspeicherung
+                   Benutzerverwaltung                                         - Überwachung und Registrierung der Temperaturwerte
+                    - Einfaches Hinzufügen von Benutzern und                 		 zur Ermittlung der thermischen Belastung
+                  		 Zuweisen von Nutzergruppen                                - Grafische Diagramm-Darstellung der Messwertverläufe
+                    - Individuelle Vergabe von Berechtigungen und            		 von historischen oder aktuellen Daten in frei definier-
+                  		persönlichen PIN-Codes                                   		baren Zeitfenstern
+                   Systemverwaltung                                           - Einfache Speicherung oder Ausdruck der Diagramme
+                    - Verwaltung von 2 Control Units mit daran               		über Exportfunktion
+                  		 angeschlossenen Griffen und Kartenlesern                 Protokollierung und Auswertung
+                    - Erwerb von Lizenzen zur Erweiterung                      - Archivierung der Ereignisse aller angeschlossenen
+                  		 (+1, +10, +25...Control Units)                          		 Systeme in einer gemeinsamen Datenbank
+                   Grundfunktionen                                            - Erstellung von kundenspezifischen Reports mit
+                    - Einlesen von Transponderkarten                         		 umfangreichen Filter- und Exportfunktionen
+                    - Vergabe von Rechten für Transponderkarten mit           Fernzugriff
+                  		beliebiger Zuordnung                                       - Installation der Software an beliebig vielen Orten
+                    - Vergabe von Zugriffsrechten für Verschlüsse              - Zugriff auf zentrale Datenbank als Client
+                    - Zuordnung zu Schrankgruppen                              - Verschlüsselte Datenübertragung innerhalb des
+                    - Einstellen von Grenzwerten für Sensoren und            		Netzwerks
+                  		 Aktivieren von Alarmen                                   Einbindung in Fremdsysteme
+                   Echtzeit-Überwachung                                       - Offene Datenbankstruktur ermöglicht die einfache
+                    - Komfortable Öffnung der Griffe nach Eingabe            		 Integration in übergeordnete Systeme über
+                  		eines PIN-Codes                                          		SQL-Schnittstelle
+                    - Umfangreiche Steuer- und Überwachungsfunktionen
+                    - Darstellung der Alarmzustände von Griffen oder
+                  		 Sensoren durch Farbumschlag
+                    - Umfangreiche Filterfunktionen für Anzeige der
+                  		wichtigsten Informationen
+                   Konfigurierbare Bildschirmansichten
+                    - Individuelle Gestaltung der Bildschirmansichten in
+                  		verschiedenen Fenstern
+
+
+
+
+                                                                                                                                    49
+

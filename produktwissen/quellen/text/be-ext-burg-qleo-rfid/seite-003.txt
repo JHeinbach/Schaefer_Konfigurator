@@ -1,0 +1,65 @@
+Datenblatt
+Frontansicht                                                                         Rückansicht
+
+
+
+
+Technische Daten                                                                     Lieferumfang
+                                                                                      1x Schließsystem
+    Maße                       86 mm x 86 mm
+                                                                                      1x Sicherungsblech
+    Batterie                   VARTA1 1/2 AAH-R (2x)                                  1x Typenschildetikett
+                               850 mAh, CR High Power
+                                                                                      1x Riegelbefestigungsschraube2 (M6 x 12 mm)
+    Schließzyklen1             ca. 25.000                                             1x Zwei-Punkt-Riegel Typ B
+    Material                   Gehäuse: Kunststoff
+                               Stator: Zamak                                         Optionales Zubehör
+
+    Luftfeuchtigkeit (rel.)    10% - 80%                                              Batterie (VARTA1 1/2 AAH-R)
+                                                                                      Verdrehschutz (W-MSZ-01)
+    Temperaturbereich          Betriebstemperatur: 0°C bis 55°C
+                                                                                      Masterkarte
+                               Lagertemperatur: -20°C bis 70°C
+                                                                                      Funktionskarte „Moduswechsel“
+    Verschmutzungsgrad 2                                                              Funktionskarte „Reset“
+    IP-Klasse                  IP30                                                   Sektorkarten-Set (Sektor 0 bis Sektor 15)
+                                                                                      Öffnungs-Pin
+    Einsatzbereich             Indoor
+                                                                                      Riegel Typ B (auftragsbezogen)
+    Einbaumaße                 72 mm x 72 mm
+    Max. Türstärke             22 mm                                                 Features
+    Schlossbefestigung         Clips
+                                                                                      ergonomische Handhabung und wertiges Design
+    Riegeltyp                  B                                                      externer Batteriezugang und Batteriewechsel
+    Schließrichtung            Links (90°), Türanschlag: DIN-rechts                   RFID-Standard: MIFARE® Classic 1K / MIFARE® DESFire® EV
+                               Rechts (90°), Türanschlag: DIN-links                   integrierte Besetztkennung bei MIFARE® Classic 1K
+                                                                                      einfache Nachrüstbarkeit z. B. zum Austausch
+    Modus                      Multiuser-Modus (default),
+                                                                                         mechanischer Griffschalen
+                               Privat-Modus
+                                                                                      verstellbarer Riegel (in 90°-Stufen)
+    RFID-Varianten             MIFARE® Classic 1K (lesen / schreiben),                              Einbaulochung / mounting hole
+                               MIFARE® DESFire® EV (lesen)                           Einbaulochung3
+    Anz. Masterkarten          max. 3
+    Anz. Managerkarten         max. 2
+    Anz. Benutzerkarten        max. 10
+
+
+                                                                                                     72 mm
+                                                                                                                           m
+                                                                                                                          m
+                                                                                                                       84
+Default-Einstellungen
+
+    Modus                              Multiuser-Modus                                                                                  °
+                                                                                                                                    135
+    Besetztkennung                     an
+
+                                                                                     2
+                                                                                         Die Verwendung einer Schraube mit abweichender Länge kann zu
+                                                                                         Beschädigungen am Schloss führen.
+1                                                                                    3
+ Das Schloss ist freigegeben für Batterien der Marke VARTA. Die Verwendung               Einbaumaße und Vorlagen (STEP-Dateien) zum Fräsen, Stanzen oder Lasern
+ anderer Batterien führt ggf. zu einer reduzierten Anzahl der mögl. Schließzyklen.       können bei BURG angefragt werden.
+Qleo.RFID | 04-24                                                                                                                                 Rev. 01 | Deutsch | 3
+

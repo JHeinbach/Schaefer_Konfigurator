@@ -1,0 +1,70 @@
+Produktmaße                                                           Batteriewarnung
+                                                                      Fällt die Batteriespannung unter ein bestimmtes Level (Phase 1)
+Frontansicht                                                          leuchtet bei der Codeeingabe die rote LED für wenige Sekunden
+                                                                      auf. Die Bedienung des Schlosses ist weiterhin möglich. Fällt die
+                                                                      Spannung weiter (Phase 2), kann das Schloss nicht mehr ge-
+                                                                      schlossen werden. Fällt die Spannung in den kritischen Bereich
+                                      1    2    3
+                                           5
+                                                                      (Phase 3), kann das Schloss nicht mehr bedient werden.
+                                      4         6
+                                      7    8    9
+                                           0                          Mastercode
+                                                                      Der Mastercode autorisiert zur Programmierung des Schlosses.
+                                                                      Zudem kann der Mastercode das Schloss unabhängig vom ein-
+                                                                      gestellten Modus öffnen (Notöffnung) und den Sperrmodus be-
+                                                                      enden. Im Multiuser-Modus wird der zum Schließen verwendete
+Seitenansicht                         86 mm                           Code nach Eingabe des Mastercodes gelöscht.
+                                                                      Hinweis: Wir empfehlen bereits bei der Inbetriebnahme einen
+
+                       ¯ 5 mm
+                                                                      persönlichen Mastercode zu programmieren.
+
+                                                                      Automatische Verriegelung (für Privat-Modus)
+                                                                      Nach dem Öffnen schließt das Schloss automatisch nach we-
+
+                    36 mm                                   ¯ 50 mm
+                                                                      nigen Sekunden. Die Fallenfunktion ermöglicht das Schließen
+                                                                      der Tür durch leichtes zudrücken. Diese Funktion kann an- oder
+                                                                      ausgeschaltet werden.
+
+                                                         6,5 mm       Sperrmodus
+                                4 mm
+                                    4 mm       27,3 mm                Wird der Code dreimal hintereinander falsch eingegeben, sperrt
+                                                                      das Schloss für 45 Sekunden. Die rote LED blinkt in kurzen
+                                           31,3 mm                    Abständen auf. In diesem Zeitraum kann das Schloss nicht be-
+                                24,3 mm                               dient werden. Der Sperrmodus kann auch mit der Eingabe des
+                                                                      Mastercodes beendet werden.
+Funktionsbeschreibungen
+Modus: Mehrbenutzer-Berechtigung (Multiuser-Modus)                    Echtzeituhr (Real-Time-Clock = RTC)
+Dieser Modus eignet sich für wechselnde Benutzergruppen, bei          Das Schloss verfügt über eine integrierte Echtzeituhr, die uhr-
+denen das Fach nur vorübergehend oder einmal benutzt wird,            zeitbezogene Einstellungen ermöglicht. Sind uhrzeitbezogene
+z. B. in einer Sportanlage. Codes sind für einen einzelnen            Einstellungen gewünscht, müssen diese bei der Bestellung ange-
+Schließvorgang gültig und werden beim Wiederöffnen des Fachs          geben werden. Die Funktionen werden bei BURG konfiguriert.
+vom Schloss gelöscht. Der Schloss bleibt geöffnet, bis ein neuer
+Code es wieder verschließt.                                           Automatisches Ver- und Entriegeln (RTC-Funktion)
+                                                                      Das automatische Schließen und Öffnen erfolgt zu festgelegten
+Modus: Fest vergebene Berechtigung (Privat-Modus)                     Uhrzeiten. Die Zeiten können pro Wochentag definiert werden.
+In diesem Modus ist ein Code voreingestellt, mit dem das
+Schloss bedient werden kann. Dieser Modus eignet sich für             Nutzungszeitraum (RTC-Funktion)
+Benutzergruppen, bei denen sich die Nutzungsrechte nicht per-         Die Nutzung des Schlosses ist nur innerhalb eines definierten
+manent ändern sollen, z. B. bei einem Büroschrank. Das Schloss        Zeitraums möglich. Außerhalb des Zeitraum kann das Schloss
+kann nur mit einem gespeicherten Code bedient werden. Nicht           nicht bedient werden. Der Nutzungszeitraum kann pro Wochen-
+gespeicherte Codes werden vom Schloss abgelehnt.                      tag definiert werden.
+
+
+Bestätigungscode (für Multiuser-Modus)                                Verschlussdauer (RTC-Funktion)
+Zum Schließen wird der Code zweimal hintereinander eingege-           Die Verschlussdauer definiert den Zeitraum für den ein Schloss
+ben. Nach der zweiten Eingabe verriegelt das Schloss. Die zweite      ab dem Zeitpunkt der Schließung maximal geschlossen sein
+Eingabe erfolgt nach kurzem Aufblinken der grünen LED. Zum            darf. Nach Ablauf der Verschlussdauer öffnet das Schloss auto-
+Öffnen reicht die einfache Codeeingabe. Diese Funktion kann           matisch. Die Verschlussdauer kann pro Wochentag definiert
+an- oder ausgeschaltet werden.                                        werden.
+
+
+LED-Verriegelungsanzeige
+Ist das Schloss verriegelt, blinkt die rote LED in kurzen Abstän-
+den auf. Diese Funktion kann an- oder ausgeschaltet werden.
+
+
+Qleo.Code | 04-24                                                                                                      Rev. 01 | Deutsch | 4
+

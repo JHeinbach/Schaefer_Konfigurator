@@ -1,0 +1,44 @@
+Hochwertiges Zubehör
+für leistungsstarke
+Rack PDUs
+Sensoren
+Die iFlex Smart PDUs verfügen über einen RJ12-Sensorport.
+Dieser kann dazu genutzt werden, entweder einen Temperatur-/
+Feuchte-Kombisensor oder zwei potentialfreie Kontakte anzu-
+schließen.
+
+
+
+
+Temperatur-/Feuchtesensor                                                   Digitaleingang
+ Kombisensor zur Messung der Umgebungstemperatur                            Anschluss von zwei potentialfreien (Relais-) Ausgängen anderer
+     und Luftfeuchtigkeit                                                     Geräte (z. B. Türkontakte, Meldekontakte von Cooling Units usw.)
+ Anschluss über den RJ12-Sensorport einer iFlex Smart PDU
+ Befestigung am Schrankrahmen möglich
+ Alarmschwellen einstellbar
+ Alarmierung über SNMP-Trap und in der Weboberfläche                        Verwendung eines handelsüblichen Standardkabels möglich
+                                                                              - Kabelende PDU: RJ12-Stecker
+Messeigenschaften
+                                                                              - Kabelende Kontakt: gerätespezifisch (z. B. offenes Ende zum 		
+Temperatur                                                                  		 Anschluss an Klemme)
+Messbereich                       -40 °C – 125 °C
+Ansprechzeit                      5s
+Genauigkeit                       ± 0,3 °C
+Langzeitdrift                     < 0,02 °C pro Jahr
+Luftfeuchtigkeit
+Messbereich                       0 – 100 % RH
+Ansprechzeit                      8s
+Genauigkeit                       ± 2 % typisch ± 3 % max. (20 – 80 % RH)
+Langzeitdrift                     < 0,25 % pro Jahr
+
+
+
+Bezeichnung                                                Bestell-Nr.
+
+iQdata Temp.-/Feuchtesensor für Smart PDU                   7869999
+
+
+
+
+38
+

@@ -1,0 +1,77 @@
+II. iQdata Monitoring
+
+
+
+
+Rack und Room Monitoring System
+iQdata RMS temp. probe
+                                                                                                       Artikelname                               Bestell-Nr.
+
+                                                                                                       iQdata RMS temp. probe                     7808200
+
+                                                                                                       Eigenschaften
+                                                                                                       n Anschluss
+                                                                                                           n RJ11 Port: 1 x zur Verbindung mit dem RMS
+
+                                                                                                           n Autoerkennung: Ja
+
+                                                                                                           n Kaskadierbar: nein
+
+                                                                                                           n Verlängerbar: bis zu 100 m
+                                                                                                       n Umgebungsbedingungen & Schutzgrad
+                                                                                                           n Maximale Höhe: 0 – 3,000 m
+
+Temperatursensor zur Überwachung vom kriti-        Maße: 18 x 18 x 60 mm, (H x B x T)                      n Temperatur (Betrieb): -45...105 °C
+
+schen Bereichen wie z. B. in Technik und Server-   Gewicht: 0,5 kg                                         n Temperatur (Lagerung): -10...85 °C
+
+räumen oder Netzwerkracks. Der Anschluss           Material: PVC Kunststoffgehäuse                         n Relative Luftfeuchtigkeit (Betrieb):
+
+erfolgt über einen freien Sensorport und wird      Farbe: Cremeweiß                                    		 5 – 80 % RH, nicht kondensierend
+automatisch vom System erkannt.                    Montage: Universalmontage mit Schraube                  n Relative Luftfeuchtigkeit (Lagerung):
+
+                                                   Lieferumfang: 1 x Sensor, 1 x 4-adriges RJ11        		 5 – 80 % RH, nicht kondensierend
+                                                   Kabel (2 m), 1 x Befestigungsmaterial               n   Messgenauigkeit: ± 0,5 °C
+                                                                                                       n   Einsatzbereich: Innenbereich
+
+
+
+
+iQdata RMS humidity probe
+                                                                                                       Artikelname                               Bestell-Nr.
+
+                                                                                                       iQdata RMS humidity probe                  7808210
+
+                                                                                                       Eigenschaften
+                                                                                                       n Anschluss
+                                                                                                           n RJ11 Port: 1 x zur Verbindung mit dem RMS
+
+                                                                                                           n Autoerkennung: Ja
+
+                                                                                                           n Kaskadierbar: nein
+
+                                                                                                           n Verlängerbar: bis zu 50 m
+                                                                                                       n Umgebungsbedingungen & Schutzgrad
+                                                                                                           n Maximale Höhe: 0 – 3,000 m
+
+Relativer Feuchtesensor zur Überwachung vom        Maße: 18,00 x 18,00 x 60,00 mm (H x B x T)              n Temperatur (Betrieb): -10...80 °C
+
+kritischen Bereichen wie z. B. in Technik und      Gewicht: 0,5 kg                                         n Temperatur (Lagerung): -10...85 °C
+
+Serverräumen oder Netzwerkracks. Der Anschluss     Material: PVC Kunststoffgehäuse                         n Relative Luftfeuchtigkeit (Betrieb):
+
+erfolgt über einen freien Sensorport und wird      Farbe: Cremeweiß                                    		 5 – 80 % RH, nicht kondensierend
+automatisch vom System erkannt.                    Montage: Universalmontage mit Schraube                  n Relative Luftfeuchtigkeit (Lagerung):
+
+                                                   Lieferumfang: 1 x Sensor 1 x 4-adriges RJ11 Kabel   		 5 – 80 % RH, nicht kondensierend
+                                                   (2 m), 1 x Befestigungsmaterial                         n Messgenauigkeit: ± 0,5 °C
+
+                                                                                                           n Messbereich: 10...95 %
+
+                                                                                                           n Einsatzbereich: Innenbereich
+
+
+
+
+                                                                                                                                                            11
+

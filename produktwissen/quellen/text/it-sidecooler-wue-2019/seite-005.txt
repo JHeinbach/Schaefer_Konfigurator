@@ -1,0 +1,77 @@
+PRODUKTDATENBLATT
+4    4 Ventilatormodule, verbleibende Höheneinheiten sind mit Trennblechen abgedeckt.
+5    5 Ventilatormodule, für Höhe 2000 mm
+6    6 Ventilatormodule, nur für Höhe 2200 mm
+
+9. Kühlanschlüsse
+U    Kaltwasseranschluss von unten, DN 32 (G 1 ¼“ AG)
+O    Kaltwasseranschluss von oben, DN 32 (G 1 ¼“ AG)
+     Kaltwasseranschluss von unten, DN 32 (G 1 ¼“ AG). Der Abstand der Anschlüsse wurden so minimiert, dass im
+S
+     Sockel, Bauhöhe 200 mm, Rohrleitungen über eine Schnellkupplung angeschlossen werden können.
+10. Wärmeübertrager
+     Wärmeübertrager mit Standardlamellenabstand. Zur Vermeidung von Schmutzablagerungen und besserer
+S
+     Kondensatableitung sind die Lamellen sind hydrophil beschichtet.
+     Wärmeübertrager mit größerem Lamellenabstand, für geringere Kaltwassertemperaturen und einer besseren
+V
+     Kondensatableitung. Die Lamellen sind hydrophil beschichtet.
+
+11. Kondensatpumpe
+     Ohne Kondensatpumpe. An eine Schlauchtülle der Kondensatwanne kann bauseits ein
+0
+     Schlauch mit ½“ angeschlossen werden.
+     Mit Kondensatpumpe, diese führt das Kondensat oberhalb des Sidecoolers in eine bauseits angeschlossene
+1
+     Kondensatsammelleitung ab.
+
+12. Wärmemengenzähler
+0    Ohne Wärmemengenzähler
+     Der Ultraschall-Wärmemengenzähler wird extern in die Anschlussleitung integriert und über eine Steuerleitung mit dem
+1    Sidecooler verbunden. Der Ultraschallsensor erreicht hoch genaue Messergebnisse. Er hat keine beweglichen
+     Bauteile und arbeitet verschleißfrei.
+13. Automatische Türnotöffnung
+
+Die Nottüröffnung, für die neben dem Sidecooler stehenden Serverschränke, wird an einen Sidecooler angeschlossen. Die
+Türen öffnen automatisch, z.B. bei zu hohen Schranktemperaturen oder im Brandfall zur besseren Durchflutung mit
+Löschgas.
+
+0    ohne Türnotöffnung
+1    automatische Türnotöffnung für 1 Serverschrank
+2    automatische Türnotöffnungen für 2 Serverschränke
+3    automatische Türnotöffnungen für 3 Serverschränke
+4    automatische Türnotöffnungen für 4 Serverschränke
+
+14. Raucherkennung
+0    ohne Raucherkennung im Sidecooler
+     mit Raucherkennung im Sidecooler. Über die Steuerung werden Alarme bzw. automatische Türnotöffnungen
+1
+     ausgelöst.
+
+15. Kommunikationsschnittstellen
+0    Die im Sidecooler enthaltenen Standardschnittstellen sind: HTTP, Modbus TCP, TRU, SNMP V2 und SNMP V3
+1    Als Option ist BACnet lieferbar
+
+16. Serverschranküberwachung
+
+Temperatursensoren zur Erfassung von Lufttemperaturen in den neben dem Sidecooler stehenden Serverracks. Die Lage
+des Sensors ist frei wählbar. Über die Steuerung können entsprechende Alarmwerte festgelegt werden. Pro zu
+überwachendem Serverschrank ist je ein Temperatursensor vorgesehen.
+
+0    ohne Temperatursensoren
+1    Temperatursensoren für 1 Schrank
+2    Temperatursensoren für 2 Schränke
+3    Temperatursensoren für 3 Schränke
+4    Temperatursensoren für 4 Schränke
+
+17. Türüberwachung Serverschränke
+
+Mit der Türüberwachung wird die Vorder- und Rücktür der seitlich aufgestellten Serverschränke kontrolliert.
+
+0    ohne Türüberwachung
+
+
+                             SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+              Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                Stand: 02.02.2017 (Technische Änderungen vorbehalten)
+

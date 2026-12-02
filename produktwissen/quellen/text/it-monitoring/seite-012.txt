@@ -1,0 +1,82 @@
+      Das intelligente Rechenzentrum
+
+
+
+
+iQdata RMS door probe
+                                                                                                          Artikelname                              Bestell-Nr.
+
+                                                                                                          iQdata RMS door probe                    7808220
+
+                                                                                                          Eigenschaften
+                                                                                                          n Anschluss
+                                                                                                             n RJ11 Port: 1 x zur Verbindung mit dem RMS
+
+                                                                                                             n Autoerkennung: Ja
+
+                                                                                                             n Kaskadierbar: nein
+
+                                                                                                             n Verlängerbar: bis zu 50 m
+                                                                                                          n Umgebungsbedingungen & Schutzgrad
+                                                                                                             n Maximale Höhe: 0 – 3,000 m
+
+Reedsensor zur Türöffnungsüberwachung von            Maße: 18,00 x 18,00 x 60,00 mm (H x B x T)              n Temperatur (Betrieb): -10...80 °C
+
+kritischen Bereichen wie z. B. Türen von Server-     Gewicht: 0,8 kg                                         n Temperatur (Lagerung): -10...85 °C
+
+schränken oder Eingangstüren. Der Anschluss des      Material: PVC Kunststoffgehäuse                         n Relative Luftfeuchtigkeit (Betrieb):
+
+Sensors erfolgt über einen freien Sensorport am      Farbe: Cremeweiß                                     		 5 – 80 % RH, nicht kondensierend
+RMS oder einer Analogsensor-Erweiterungseinheit.     Montage: Universalmontage mit Schraube                  n Relative Luftfeuchtigkeit (Lagerung):
+
+Er wird automatisch vom System erkannt.              Lieferumfang: 1 x Sensor, 1 x 4-adriges RJ11 Kabel   		 5 – 80 % RH, nicht kondensierend
+Einzelne Sensoren können bis zum maximalen           (2 m), 1 x Montagewinkel, 1 x Befestigungsmaterial      n Messgenauigkeit: ± 0,5 °C
+
+Abstand zum RMS System kaskadiert werden.                                                                    n Messbereich: 10...95 %
+
+Hierzu wird ein weiterer Sensor an den Ausgang                                                               n Einsatzbereich: Innenbereich
+
+des vorliegenden Sensors gesteckt.
+
+
+
+iQdata RMS leak probe
+                                                                                                          Artikelname                              Bestell-Nr.
+
+                                                                                                          iQdata RMS leak probe                    7808230
+
+                                                                                                          Eigenschaften
+                                                                                                          n Anschluss
+                                                                                                             n RJ11 Port: 2 m zur Verbindung mit dem
+                                                                                                          		 RMS auf RJ11
+                                                                                                             n Autoerkennung: Ja
+
+                                                                                                             n Kaskadierbar: nein
+
+                                                                                                             n Verlängerbar: bis zu 100 m von RMS
+                                                                                                          n Umgebungsbedingungen & Schutzgrad
+Sensor zur punktuellen Überwachung von Wasser-       Maße: 18,00 x 18,00 x 60,00 mm (H x B x T)              n Maximale Höhe: 0 – 3,000 m
+
+austritt in kritischen Bereichen wie z. B. Doppel-   Gewicht: 0,6 kg                                         n Temperatur (Betrieb): -10...80 °C
+
+böden. Der Sensor wird über einen freien Sensor-     Material: PVC Kunststoffgehäuse                         n Temperatur (Lagerung): -10...85 °C
+
+port des RMS oder einer Sensorerweiterungs-          Farbe: Cremeweiß                                        n Relative Luftfeuchtigkeit (Betrieb):
+
+einheit angeschlossen und automatisch vom            Montage: Universalmontage mit Schraube               		 5 – 80 % RH, nicht kondensierend
+RMS System erkannt.                                  Lieferumfang: 1 x Sensor, 1x Montagewinkel,             n Relative Luftfeuchtigkeit (Lagerung):
+
+Hinweis: Metallfinger müssen immer nach unten        1 x Befestigungsmaterial                             		 5 – 80 % RH, nicht kondensierend
+zeigen bei der Montage und so weit wie möglich                                                               n Ansprechzeit: 1 sek.
+
+an der zu überwachenden Fläche sein, ohne diese                                                              n Rücksetzzeit: 1 sek.
+
+zu berühren.                                                                                                 n Messbereich: 10...95 %
+
+                                                                                                             n Einsatzbereich: Innenbereich
+
+
+
+
+12
+

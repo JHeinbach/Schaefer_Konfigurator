@@ -1,0 +1,61 @@
+Bedienungsanleitung
+iQdata Cooling – Sidecooler cw
+                                                                                              -    Prüfen ob Fühler angeschlossen
+                                                                                              Mögliche Ursachen
+                                                                                              -   Unterbrechung Leitung Fühler
+                                                                                              -   Kein Fühler angeschlossen
+Master-Verbindung verloren                        Master connection lost
+                                                                                              Mögliche Lösungen
+                                                                                              -   Fühler tauschen
+                                                                                              -   Prüfen ob Fühler angeschlossen
+                                                                                              Mögliche Ursachen
+                                                                                              -   Unterbrechung Leitung Fühler
+                                                                                              -   Kein Fühler angeschlossen
+Fühlerbruch Server 1 links                        Sensor break server left 1
+                                                                                              Mögliche Lösungen
+                                                                                              -   Fühler tauschen
+                                                                                              -   Prüfen ob Fühler angeschlossen
+                                                                                              Mögliche Ursachen
+                                                                                              -   Unterbrechung Leitung Fühler
+                                                                                              -   Kein Fühler angeschlossen
+Fühlerbruch Server 2 links                        Sensor break server left 2
+                                                                                              Mögliche Lösungen
+                                                                                              -   Fühler tauschen
+                                                                                              -   Prüfen ob Fühler angeschlossen
+                                                                                              Mögliche Ursachen
+                                                                                              -   Unterbrechung Leitung Fühler
+                                                                                              -   Kein Fühler angeschlossen
+Fühlerbruch Server 1 rechts                       Sensor break server right 1
+                                                                                              Mögliche Lösungen
+                                                                                              -   Fühler tauschen
+                                                                                              -   Prüfen ob Fühler angeschlossen
+                                                                                              Mögliche Ursachen
+                                                                                              -   Unterbrechung Leitung Fühler
+                                                                                              -   Kein Fühler angeschlossen
+Fühlerbruch Server 2 rechts                       Sensor break server right 2
+                                                                                              Mögliche Lösungen
+                                                                                              -   Fühler tauschen
+                                                                                              -   Prüfen ob Fühler angeschlossen
+                                                                                              Mögliche Ursachen
+                                                                                              -   Unterbrechung Leitung Fühler TH1/Zulufttemperatur
+                                                                                              -   Kein Fühler angeschlossen
+"P1": Temp. Sensor PAC TH1 prüfen                 "P1": Temp. sensor TH1 PAC
+                                                                                              Mögliche Lösungen
+                                                                                              -   Fühler tauschen
+                                                                                              -   Prüfen ob Fühler angeschlossen
+                                                                                              Mögliche Ursachen
+                                                                                              -   Unterbrechung Leitung Fühler TH2/Flüssigleitung
+                                                                                              -   Kein Fühler angeschlossen
+"P2": Temp. Sensor PAC TH2 prüfen                 "P2": Temp. sensor TH2 PAC
+                                                                                              Mögliche Lösungen
+                                                                                              -   Fühler tauschen
+                                                                                              -   Prüfen ob Fühler angeschlossen
+                                                                                              Mögliche Ursachen
+                                                                                              -   Luftweg Lüftungsanlage versperrt
+"P6": Einfrierschutz PAC                          "P6": Freezing guard PAC                    -   Prüfen ob Lüfter an Außeneinheit arbeitet
+                                                                                              Mögliche Lösungen
+                                                                                              -   Beheben Sie die Störung
+Seite 80 von 82    SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+                        Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                        Stand: 09.09.2022 (technische Änderungen vorbehalten)
+

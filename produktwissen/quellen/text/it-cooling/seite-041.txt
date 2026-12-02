@@ -1,0 +1,62 @@
+iQdata Cooling
+
+
+SideCooler Enterprise von SCHÄFER –
+Breites Spektrum mit hohem Wirkungsgrad
+SideCooler Enterprise 40 kW
+Technische Daten
+Schutzart gemäß IEC 60529                                                                      IP54                                       IP54
+Gehäuse: Abmessungen/Gewicht
+Höhe                                                                                      2.000 mm                                  2.200 mm
+Breite                                                                                      300 mm                                    300 mm
+Tiefe                                                                               1.000/1.200 mm                            1.000/1.200 mm
+Gewicht                                                                               158 kg/168 kg                             175 kg/182 kg
+Kühlung
+Nennkühlleistung bei 18 / 24 °C                                                            30 kW                                       40 kW
+Nennvolumenstrom bei 18 / 24°C                                                          4,5 m³/h                                    5,8 m³/h
+Wasserseitiger Druckverlust                                                               72 kPa                                      92 kPa
+Maximaler Betriebsdruck                                                                   10 bar                                      10 bar
+Kaltwasseranschluss (Vor-/Rücklauf )                                          1 ¼" Außengewinde                           1 ¼" Außengewinde
+Lüfter
+Maximaler Luftvolumenstrom (6 Ventilatoren)                                              5.000 m³/h                                 6.000 m³/h
+Maximale elektrische Leistungsaufnahme                                                       850 W                                     1.020 W
+Elektro
+Betriebsspannung                                                        1~; 230 V AC, 50 bis 60 Hz                   1~; 230 V AC, 50 bis 60 Hz
+Elektrische Leistungsaufnahme                               850 W (5 Ventilatoren, 100 % Drehzahl)     1.020 W (6 Ventilatoren, 100 % Drehzahl)
+Empfohlene Absicherung                                                                  1x LSC 16A                                   1x LSC 16A
+Empfohlener Anschlussquerschnitt                                                       3 x 2,5 mm²                                  3 x 2,5 mm²
+
+Elektromagnetische Verträglichkeit                                                    EN 61800-3                                  EN 61800-3
+Störaussendung                                                                      EN 61000-6-3                                EN 61000-6-3
+Störfestigkeit                                                              EN61000-6-2; EN55022                        EN61000-6-2; EN55022
+Schnittstellen
+Protokolle                                                                          Ethernet, RS 485                          Ethernet, RS 485
+                                                                                   SNMP v2 und v3                            SNMP v2 und v3
+                                                                                   Modbus TCP, RTU                           Modbus TCP, RTU
+                                                                                              TCP/IP                                    TCP/IP
+
+
+Anschluss-Set
+Ausführung                                      Lieferumfang                                                                     Bestell-Nr.
+                                                1 Strangregulierventil 11/2"
+Standardanschlussset mit Strangregulierventil   2 sauerstoffdichte Flexschläuche 11/2"                                         B526000448
+                                                1 Kugelhahn mit Entleerung 11/2"
+Wärmemengenzähler                               1 Belimo Wärmemengenzähler                                                     B526000455
+                                                1 Strangregulierventil 2"
+                                                                                                                               B526000448
+Standardanschlussset + Wärmemengenzähler        1 Kugelhahn mit Entleerung 11/2“
+                                                                                                                               B526000455
+                                                1 Belimo Durchflusssensor
+
+
+
+
+ Ihre Vorteile
+  Sollwertverschiebung der Kaltwassertemperatur verlängert die Freikühlung
+  Sehr große Wärmeübertragungsfläche zur Kühlung
+  Sehr hohe Kaltwassertemperatur bis 30° C möglich
+  Patentierte Lösung von SCHÄFER
+
+
+                                                                                                                                               41
+

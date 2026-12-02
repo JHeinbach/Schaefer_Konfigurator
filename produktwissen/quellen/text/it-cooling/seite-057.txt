@@ -1,0 +1,65 @@
+iQdata Cooling
+
+
+Inside Ventilation-Unit von SCHÄFER –
+Die aktive Rücktürkühlungslösung
+ Beim Einsatz der IVU wird gezielt durch die Axialventilatoren           Die Konstruktion der IVU ist so ausgeführt, dass bei einem
+   die Luftführung im Warmbereich optimiert. Dadurch werden                  Einsatz ausreichend Platz für Kabelmanagement und
+   Wärmenester vermieden und ein Rückströmen in den                          Steckdosenleisten vorhanden ist.
+   Kaltbereich verhindert.                                                Wirtschaftliche Lösung durch den Einsatz einer standardi-
+ Im Bereich der Schwachlast der verbauten Komponenten                       sierten Industriesteuerung.
+   wird durch die IVU die Wärmeübertragung in den BackCooler              Ausfallsicherer Betrieb der IVU durch optionale externe
+   gewährleistet.                                                            A/B Umschaltung.
+ Der Aufbau der IVU erfolgt an der Innenseite des BackCoolers.
+   Aufgrund dieser innenliegenden Montage wird das Außen-
+   maß des Schrankes nicht verändert, so dass bestehende
+   Fluchtwege in Gängen eingehalten werden.
+
+
+Technische Daten
+Gehäuse                                                                         Stahlblech pulverbeschichtet RAL 9005
+
+Abmessungen entsprechend BackCooler-Größe                    Nennmaß Rack (H x B)                                    Maße IVU (H x B x T)
+Art. Nr. B506020600                                            2.000 x 600 mm                                        1.702 x 403 x 153 mm
+Art. Nr. B506020700                                            2.000 x 700 mm                                        1.702 x 503 x 153 mm
+Art. Nr. B506020800                                            2.000 x 800 mm                                        1.702 x 603 x 153 mm
+Art. Nr. B506022600                                            2.200 x 600 mm                                        1.902 x 403 x 153 mm
+Art. Nr. B506022700                                            2.200 x 700 mm                                        1.902 x 503 x 153 mm
+Art. Nr. B506022800                                            2.200 x 800 mm                                        1.902 x 603 x 153 mm
+Kühlung
+Ventilatoren                                                 4 Stück EC-Axialventilatoren, stufenlos regelbar, jew. 1.125 m³/h bei Δp = 100 Pa
+Luftvolumenstrom max.                                                                          4.500 m³/h
+Elektronik
+Netzanschluss                                               1~ / 230 V / 50 Hz, IEC 60320 C14 Einbaustecker inkl. Auszugsicherungsbügel
+Leistungsaufnahme max.                                                                          570 W
+Vorsicherung                                                                                     10 A
+Steuerspannung                                                                                   24 V
+Schutzgrad                                                                                       IP20
+Sensoren
+Bidirektionaler Luftstromsensor                                          Messung der Normalgeschwindigkeit (wN) von Luft
+                                                                                  Messbereich: - 2,5…0…+ 2,5 m/s
+                                                    Messgenauigkeit: ± 5 % v. Mw. (Messwert) + (1 % v. MBE (Messbereichsendwert); min. 0,05 m/s)
+                                                                                Anschluss über Rundsteckverbinder
+Externe Schnittstellen
+Potentialfreier Ausgang                                                             Sammelstörmeldung bei:
+                                                                                        - Ventilatorstörung
+                                                                                - Kabelbruch am Luftstromsensor
+                                                                                      - Ausfall der Regelung
+                                                Die Störung wird zusätzlich am Display in Rot angezeigt, dort lässt sich die vorhandene Strömungs-
+                                                      geschwindigkeit ablesen und die Nummer des defekten Ventilators wird eingeblendet
+Redundanz
+Ventilatoren                                    Die Ventilatoren wurden so ausgelegt, dass bei Ausfall eines Ventilators die verbleibenden Ventilatoren
+                                                  den zur Kühlung benötigten Luftvolumenstrom allein fördern können. Fällt ein Ventilator aus, wird
+                                                 das von der Regelung erkannt und die übrigen Ventilatoren laufen dann mit einer Drehzahl von 100 %.
+Optional
+A/B Umschaltung                                  Externe A/B-Box zur automatischen, unterbrechungsfreien Umschaltung der Versorgungsspannung
+                                                    für die Inside Ventilation-Unit. Die A/B-Box kann an einer Halterung im Rack montiert werden.
+Art. Nr. B506347600                                                           Maße / Gewicht: 160 x 145 x 77 mm / 450 g
+Umschaltzeit                                                                                    0,5 s
+Eingangsspannung                                                                           2 x 230 V AC
+Eingangsstrom                                                                                 max. 16 A
+Leistung                                                                                   max. 3600 VA
+
+
+                                                                                                                                                          57
+

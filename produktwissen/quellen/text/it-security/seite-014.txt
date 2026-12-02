@@ -1,0 +1,68 @@
+     Das intelligente Rechenzentrum
+
+
+
+
+iQdata e-lock Stand Alone 13,56 MHz
+                                  Diese Version besteht aus einem batteriebetriebenen           Artikelname                                 Bestell-Nr.
+                                  iQdata e-lock Griff mit integriertem Kartenleser für
+                                  13,56 MHz Transponderkarten. Durch Vorhalten einer            Schwenkgriff
+                                                                                                                                             7809020
+                                                                                                iQdata e-lock Stand Alone 13,56 MHz
+                                  autorisierten Karte springt der Griff auf. Einfach per
+                                                                                                Transponderkarte
+                                  Software konfigurierbar. Dieser Griff benötigt zur Funktion                                                7809300
+                                                                                                iQdata RFID Karte 13,56 MHz
+                                  keinerlei externe Verkabelung.
+                                                                                                Anschlussoption
+                                  Auf Anfrage verschiedene Frequenzen und Identifikati-                                                      7809320
+                                                                                                iQdata Türkontakt e-lock
+                                  onsstandards nach ISO 7816 sowie Adaptierung an viele
+                                  Schränke unterschiedlicher Hersteller möglich.                Maße: 240 x 40 x 26 mm (H x B x T)
+                                                                                                Material: Polyamid / Zinkdruckguss
+                                  Leistungsmerkmale                                             Farbe: Griffkorpus: schwarz
+                                  n Batteriebetriebener Griff mit integriertem RFID Leser       Schwenkhebel: weißaluminium
+                                  n Konfiguration über USB-Port mit e-lock Konfigurations-      Lieferumfang: 1x Schwenkgriff, 1 x Stangenschloss-
+                                      software (Kartenverwaltung, Zeitprofile, Auslesen der     schraube, 2 x Befestigungsschraube, 1x Befestigungs-
+                                      Ereignisprotokolle)                                       brücke
+                                  n Extrem energieeffizienter Batteriebetrieb
+                                      (Standzeit Batterie min. 3 Jahre)
+                                  n Authentifizierung über 13,56 MHz RFID-Karten möglich
+                                  n Der Griff verfügt über eine Anschlussoption für einen
+                                      Türkontakt
+                                  n Datenspeicher für 2.000 Ereignisse
+                                  n Bei Spannungsausfall ist eine Notöffnung über den
+                                      integrierten USB-Port möglich
+                                  n iQdata e-lock Stand Alone ist aufgrund seiner kabel-
+                                      losen Montage bestens zur Nachrüstung geeignet
+
+
+
+
+iQdata e-lock 1150
+                                  Dieser Griff eignet sich zum Verschließen von Schränken       Artikelname                                 Bestell-Nr.
+                                  im Innenbereich. Die Freigabe erfolgt durch Anlegen eines
+                                  Spannungssignals. Nachdem der Griff kurz in die Mulde         Schwenkgriff
+                                                                                                                                             7809040
+                                                                                                iQdata e-lock 1150
+                                  gedrückt wurde, kann er geöffnet werden.
+                                                                                                Anschlussoption
+                                                                                                                                            507809330
+                                                                                                iQdata Türkontakt e-lock
+                                  Leistungsmerkmale
+                                  n Integrierte LED zur Signalisierung eines freigeschalteten
+                                      Griffes                                                   Material: Polyamid / Zinkdruckguss
+                                  n Potentialfreier Reed-Kontakt zur Fernüberwachung des        Farbe: Griffkorpus: schwarz
+                                      Griffstatus                                               Lieferumfang: 1 x Schwenkgriff, 1 x Stangenschloss-
+                                  n Notöffnung mit Schlüssel bei Stromausfall möglich           schraube, 2 x Befestigungsschraube
+                                  n Zylinderabdeckung wird bei der Notöffnung zerstört
+                                      und muss ersetzt werden
+                                  n Anschlussmöglichkeit an Access Unit 7809100 oder
+                                      Locking Unit 1150 7809140
+                                  Maße: 170 x 36 x 18 mm (H x B x T)
+
+
+
+
+14
+

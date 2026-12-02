@@ -1,0 +1,58 @@
+     IV. Systemzubehör
+
+
+
+
+Innenleuchte 0,5 HE
+                         Kompakte Innenleuchte mit Schalter, für alle Server-      Innenleuchte                                   Bestell-Nr.
+                         und Netzwerkschränke. Universelle Befestigung an
+                         Schrankrahmen, in der 19"-Ebene oder an Verklei-          Leuchte LSR 8 W, 400 lm                         7764100
+                                                                                   Leuchte LED 7,2 W, 945 lm                       7764200
+                         dungsteilen durch Magnete, Schrauben oder geclipst.
+                                                                                   Türkontaktschalter                            507763710
+                         Die Leuchte ist mit LED oder Leuchtstoffröhre (LSR) als
+                         Leuchtmittel verfügbar. Für die Schaltung über einen      Technische Daten:
+                         optionalen Türkontaktschalter besitzt die Leuchte einen   - Schutzart: IP20
+                         seitlichen Steckanschluss.                                - Schutzklasse: II, schutzisoliert
+                         Zur Ausrichtung des Lichtkegels kann die Leuchteinheit    - Maße: 448 x 54,5 x 26 mm (L x B x H)
+                         bei der LED-Leuchte gedreht werden.                       - Anschlussleitung: 2 x 0,75 mm², L 3.000 mm, Ende offen
+                                                                                     mit Aderendhülsen
+                         Material: Kunststoff                                      - Betriebsspannung: 230 VAC ± 10% / 50 - 60 Hz
+                         Lieferumfang: 1 Innenleuchte inkl. Anschlussleitung,      - Leistungsaufnahme: LED 7,2 W; LSR 8 W
+                         Montagematerial                                           - Lichtstrom: LED 945 lm; LSR 400 lm
+                                                                                   - Lichtfarbe: LED 5.600 K (kaltweiß); LSR 4.300 K (kaltweiß)
+                                                                                   - Betriebstemperatur: LED - 20 °C bis + 50 °C;
+                                                                                     LSR - 15 °C bis + 45 °C
+                                                                                   - Kennzeichnungen: CE, ENEC (nur LSR)
+                                                                                   - Prüfnormen: EN 60598, EN 55015, EN 61000
+                                                                                   - Richtlinien: 2014/35/EU, 2014/30/EU
+
+
+
+Innenleuchte 1 HE
+                         Kompakte Innenleuchte mit Schalter und Servicesteck-      Innenleuchte                                   Bestell-Nr.
+                         dose für alle Server- und Netzwerkschränke. Universelle
+                         Befestigung an Schrankrahmen oder 19"-Ebene.              Leuchte LED 15 W                                7764300
+                                                                                   Anschlusskabel 2 m                              7764310
+                         Die Leuchte ist mit energiesparenden LED-Leuchtmitteln
+                                                                                   Anschlusskabel 3,5 m                            7764320
+                         ausgestattet. Für die Schaltung über einen optionalen
+                                                                                   Verbindungsleitung 2,2 m                        7764330
+                         Türkontaktschalter besitzt die Leuchte einen seitlichen   Türkontaktschalter                              7764340
+                         Steckanschluss. Zur Durchgangsverdrahtung über
+                         Verbindungsleitungen befindet sich ebenfalls seitlich     Technische Daten:
+                         ein dreipoliger Steckanschluss.                           - Schutzart: IP20
+                         Hinweis: Bitte passende Anschlussleitung separat          - Schutzklasse: I, Schutzerdung
+                         bestellen.                                                - Anschluss: GST 18 nach EN 60320
+                                                                                   - Maße: 482 x 89 x 44 mm (B x T x H)
+                         Material: Stahlblech, pulverbeschichtet                   - Betriebsspannung: 220 - 240 VAC / 50 - 60 Hz
+                         Farbe: RAL 9006 Weißaluminium                             - Leistungsaufnahme: 15 W
+                         Lieferumfang: 1 Innenleuchte, Montagematerial             - Lichtstrom: 1.450 lm
+                                                                                   - Lichtfarbe: 5.000 K (kaltweiß)
+                                                                                   - Kennzeichnungen: CE
+
+
+
+
+38
+

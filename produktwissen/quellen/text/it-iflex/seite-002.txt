@@ -1,0 +1,73 @@
+Modellvarianten
+
+                                                                                         Output         Input
+Technische Daten                                           Managed       Switched                                    Basic
+                                                                                         Metered       Metered
+
+Designmerkmale
+Gehäuse                                                               Robustes, 1,5 mm dickes Aluminium-Profil
+Breite                                                                                    65 mm
+Tiefe                                                                                    52,5 mm
+
+                                                                        Schwarz; Grün; Orange; Blau; Rot; Gelb
+Farboptionen
+                                                                            (weitere Farben auf Anfrage)
+
+                                                                        Lasergravuren nach Kundenwunsch,
+Individualität
+                                                                individuelle Anzahl an Outlets (mit und ohne Locking)
+
+Intelligentes Leistungsmanagement
+Einfache und intuitive Web-Oberfläche                                                                                   –
+Energieeffizient durch niedrigen Eigenverbrauch             <3W            <3W             <3W          <3W          ≈0W
+Anzahl verwaltbarer PDUs mit einer IP-Adresse (Ring-BUS)                     bis zu 50 PDUs                             –
+Abschaltung überflüssiger Stromverbraucher                                                   –                –         –
+
+                                                              Wartung, Massenkonfiguration und -update,
+Kostenloses Service-Tool                                                                                                –
+                                                                   Lesen und Schreiben von Daten
+
+                                                            Offene Standards unterstützen die Aufnahme in
+Integration ins Netzwerkmanagement                         bestehende DCIM-Lösungen zahlreicher bekannter               –
+                                                                              Hersteller
+
+Eingangsoptionen/ -funktionen
+
+                                                              CEE 7/4 (Schuko); IEC320 C14/C20; IEC60309 1ph/N/PE 6h;
+Eingangsstecker                                                         IEC60309 3ph/N/PE 6h; Aderendhülsen
+                                                                         (weitere Eingangsstecker auf Anfrage)
+
+Kabellänge                                                         Standard: 3 m (andere Kabellängen auf Anfrage)
+Flexible Kabeleinführung                                                         oben; unten; hinten; vorne
+Nennströme                                                                               16 A; 32 A
+Messung pro Phase                                                                                                       –
+Messung pro Gruppe / Sicherung                                                                                          –
+Ausgangsfunktionen
+
+                                                               CEE 7/3 (Schuko); IEC320 C13/C19; IEC60309 1ph/N/PE 6h;
+Ausgangstypen
+                                                             IEC60309 3ph/N/PE 6h; (weitere Ausgangstypen auf Anfrage)
+
+Messung pro Ausgang                                                          –                                –         –
+
+                                                              Bistabile Relais,
+Schalten pro Ausgang                                       Schnellschaltfunktion,            –                –         –
+                                                           Einschaltverzögerung
+
+Auszugschutz für IEC 60320                                    IEC LOCK®;         Ports kompatibel zu Kabeln mit SecureLock®
+Display und Netzwerkmanagement
+                                                                             LCD-Backlight
+                                                              Individuelle Ausrichtung 0/90/180/270 Grad
+Lokales Display                                                 Signalisierung von Warnungen/Alarmen                    –
+                                                                  (z. B. bei Schwellwertüberschreitung)
+
+                                                           Anzeige für Netzwerk- und Systemaktivitätsstatus
+Ethernet                                                                     10/100 Mbit/s                              –
+
+                                                           IPv4, IPv6, DHCP, DNS, HTTP, HTTPS, SSL, SNMPv1,
+Netzwerkprotokolle                                                                                                      –
+                                                           SNMPv2, SNMPv3, SNMP-Trap, Modbus TCP, IPAPI
+
+Verschlüsselung/ Sicherheit                                RSA, Elliptic Curve Cryptography (ECC), private keys         –
+IP-Adressvergabe                                                           DHCP mit fall-back                           –
+

@@ -1,0 +1,42 @@
+iFlex Smart Rack PDU
+
+
+
+
+iFlex Smart Rack PDU
+Typ                                         Eingangswerte                          Sicherungen      Ausgangswerte Länge Doppelte Bestell-Nr.
+                              Nennspannung Nennströme           Steckertyp                         C13 C19 CEE7/3 (mm)   Tiefe
+
+Eingangsmessung
+I-S-PDU I1-16/12-0-02_BK          230 V           16 A         IEC60320 C20              -         12    -     -   440 (19")   -   7860200
+I-S-PDU I1-16/18-4-02_BK          230 V           16 A         IEC60320 C20              -         18    4     -        850    -   7860202
+I-S-PDU I1-32/24-4-0T_C_BK        230 V           32 A     IEC60309 1ph/N/PE 6h      2 x 16 A      24    4     -      1.045    -   7860204
+I-S-PDU I3-16/36-6-0C_BK        230 /400 V      3 x 16 A   IEC60309 3ph/N/PE 6h          -         36    6     -      1.380    -   7860206
+I-S-PDU I3-32/36-12-0T_C_BK     230 /400 V      3 x 32 A   IEC60309 3ph/N/PE 6h      6 x 16 A      36   12     -      1.765    -   7860208
+
+Eingangsmessung und schaltbare Steckdosen
+I-S-PDU S1-16/12-0-02_BK      230 V         16 A               IEC60320 C20              -         12    -     -   440 (19")      7860210
+I-S-PDU S1-16/16-2-02_BK      230 V         16 A               IEC60320 C20              -         16    2     -      1.035    -   7860212
+I-S-PDU S1-32/20-4-0T_C_BK    230 V         32 A           IEC60309 1ph/N/PE 6h      2 x 16 A      20    4     -      1.335    -   7860214
+I-S-PDU S3-16/24-6-0C_BK   230 /400 V     3 x 16 A         IEC60309 3ph/N/PE 6h          -         24    6     -      1.565    -   7860216
+I-S-PDU S3-32/24-6-0T_C_BK 230 /400 V     3 x 32 A         IEC60309 3ph/N/PE 6h      6 x 16 A      24    6     -      1.745    -   7860218
+
+Eingangsmessung, Ausgangsmessung und schaltbare Steckdosen
+I-S-PDU M1-16/12-0-02_BK     230 V         16 A          IEC60320 C20                    -         12    -     -   440 (19")      7860220
+I-S-PDU M1-16/16-2-02_BK     230 V         16 A          IEC60320 C20                    -         16    2     -      1.020    -   7860222
+I-S-PDU M1-32/20-4-0T_C_BK   230 V         32 A      IEC60309 1ph/N/PE 6h            2 x 16 A      20    4     -      1.335    -   7860224
+I-S-PDU M3-16/24-6-0C_BK   230 /400 V    3 x 16 A   IEC60309 3ph/N/PE 6h                 -         24    6     -      1.565    -   7860226
+I-S-PDU M3-32/24-6-0T_C_BK 230 /400 V    3 x 32 A   IEC60309 3ph/N/PE 6h             6 x 16 A      24    6     -      1.745    -   7860228
+
+Eingangs- und Ausgangsmessung
+I-S-PDU O1-16/12-0-02_BK     230 V                16 A          IEC60320 C20             -         12    -     -   440 (19")       7860230
+I-S-PDU O1-16/16-2-02_BK     230 V                16 A          IEC60320 C20             -         16    2     -        870    -    7860232
+I-S-PDU O1-32/20-4-0T_C_BK   230 V                32 A      IEC60309 1ph/N/PE 6h     2 x 16 A      20    4     -      1.135    -    7860234
+I-S-PDU O3-16/24-6-0C_BK   230 /400 V           3 x 16 A   IEC60309 3ph/N/PE 6h          -         24    6     -      1.315    -    7860236
+I-S-PDU O3-32/24-6-0T_C_BK 230 /400 V           3 x 32 A   IEC60309 3ph/N/PE 6h      6 x 16 A      24    6     -      1.495    -    7860238
+
+Die Übersicht oben zeigt eine Auswahl unseres Standardportfolios in diesem Bereich.
+Kontaktieren Sie uns gerne, falls Sie andere Anforderungen haben (sales@schaefer-it-systems.de).
+
+24
+

@@ -1,0 +1,17 @@
+Bedienungsanleitung
+iQdata Cooling – Sidecooler cw
+                                                                                             Mögliche Ursachen
+                                                                                             -   Falsche Modbuseinstellungen
+                                                                                             -   Leitungsverbindung defekt
+Komm. Fehler PAC <-> SIM                         Comm. error PAC <-> SIM
+                                                                                             Mögliche Lösungen
+                                                                                             -   Überprüfen Sie die Leitungsverbindung von MBB1 RS485 zu PAC1 RS485
+                                                                                             -   Kontaktieren Sie den Kundenservice
+
+
+
+
+Seite 82 von 82   SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+                       Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                       Stand: 09.09.2022 (technische Änderungen vorbehalten)
+

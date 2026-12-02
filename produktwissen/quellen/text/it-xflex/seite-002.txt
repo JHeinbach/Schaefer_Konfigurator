@@ -1,0 +1,70 @@
+xFlex Rack PDU – der Maßstab im
+Powermanagement
+               Leistungsstarkes PDU reporting                                                                     Standard PDU reporting
+
+
+                        Option 1                                                                                          Option 2
+                Gateway & Daisy Chain Modul;                                                                   Controller & Daisy Chain Modul;
+                   xFlex Insight Software                                                                         Embedded Software mit
+                                                                                                                  Webbrowseranwendung
+
+
+                                                                        Data centre
+
+
+                                   LAN                          Optional integration                                  LAN
+                               Proprietäres                                                                     Alle Standard-
+                              verschlüsseltes                                                                     protokolle
+                                 Protokoll      xFlex Insight                                Jedes andere
+                                                                                       Netzwerkmanagement-Tool
+                                                                                           oder DCIM-System
+
+
+
+
+                                                                   UI             UI
+
+
+
+
+Features und Benefits
+
+Visibility                                                                      Flexibilität und Skalierbarkeit
+ Echtzeitüberwachung: Alarmmanagement, Trendanalyse und                        Hot-swappable Kommunikationskarte (werkzeuglos und ESD-safe): 		
+ Datenanalyse für Rack-PDUs durch die xFlex Insight Managementsoft-              Unterstützen verschiedene Anforderungen für das Überwachen der PDU,
+ ware, auch standortübergreifend.                                                entweder über die xFlex Insight Software als zentrales Management-
+ Remote Display: Verbindung über NFC für eine intuitive und                     system oder durch direkte Einbindung in vorhandene DCIM-Systeme.
+ übersichtliche lokale Darstellung vor Ort.                                     Hohe Leistungskapazität: Bis zu 3 x 63 A Einspeisung für Anwendungen
+ Externe Sensoren: Überwachen Umgebungsbedingungen im Rack, 		                  im High Performance Computing (HPC).
+ wie Temperatur, Luftfeuchtigkeit, Türkontakt und Ausgangskontakte.             Individuelle Lösungen: Flexibles Design und maximale Modifikation
+Höchste Sicherheit und Verfügbarkeit                                             ermöglichen maßgeschneiderte PDU-Lösungen je nach Kunden-
+ Maximale Netzwerksicherheit: Proprietäres verschlüsseltes                      anforderung.
+ Protokoll zwischen den PDUs sowie primär zur Management-                       Neuer Quad-Stecker: Integrierte Sicherungsfunktion für bis
+ software xFlex Insight                                                          zu 4 verschiedene IEC60320 Ausgangsbuchsen, bietet maximale
+ Umfangreiche Sicherheitsprotokolle: Unterstützen eine sichere                  Flexibilität bei der Rack-Bestückung
+ Einbindung in externe Managementplattformen.                                   Kosteneinsparung
+ Weitere Features: N-Leiterüberwachung, 60° C Betriebstemperatur, 		           Zentralisierte Verwaltung: Die Integration der PDU-Management-
+ RCM-Typ B Messung, Überspannungsmodule und bistabile Relais                     funktionen in die xFlex Insight Software reduziert die Kosten
+ gewährleisten maximale Sicherheit und Verfügbarkeit der Rack-PDU                jeder einzelnen Rack PDU.
+ Lösung.                                                                        Inklusive Managementsoftware: Keine zusätzlichen Kosten für
+Nachhaltigkeit                                                                   Managementsoftware, da xFlex Insight im Lieferumfang der
+ Verlängerter Produktlebenszyklus: Bestehende Rack PDUs können in               xFlex PDU enthalten ist.
+ xFlex Insight eingebunden werden, was die Lebensdauer der Produkte             Effiziente Vernetzung: Daisy Chain von bis zu 100 PDUs senkt die
+
+
+
+
+                                                                                                                                                            Dr.-Nr. 0171/11.24 · Technische Änderungen vorbehalten
+ verlängert.                                                                     Netzwerk-Kosten.
+ Optimierter Energieverbrauch: Integrierte PUE-Berechnung unter-               Einfache Installation: Schnelle und unkomplizierte Installation
+ stützt die Optimierung des Energieverbrauchs.                                   durch Autoscan-Funktion sowie Massen-Firmware- und
+ Hohe Messgenauigkeit: Messgenauigkeit von ± 0,5 % für präzise                  Konfigurationsupdates.
+ Ermittlung der Verbrauchswerte.
+
+                                                                                                SCHÄFER Ausstattungssysteme GmbH
+                                                                                                Pfannenbergstr. 1 · 57290 Neunkirchen · Germany
+                                                                                                Vertrieb und Produktion:
+                                                                                                Industriestr 41 · 57518 Betzdorf · Germany
+                                                                                                T +49 2741 283-770 · F +49 2741 283-798
+                                                                                                sales@schaefer-it-systems.de · www.schaefer-it-systems.de
+

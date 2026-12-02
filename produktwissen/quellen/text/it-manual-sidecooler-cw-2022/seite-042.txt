@@ -1,0 +1,40 @@
+Bedienungsanleitung
+iQdata Cooling – Sidecooler cw
+20. Regelungseinstellungen für Servicepersonal
+
+20.1 Verbundregelung mehrerer Sidecooler
+Um mehrere Sidecooler in einem Verbund regeln zu können, muss mindestens ein Sidecooler über
+einen bidirektionalen Luftstromsensor verfügen. Dieser ist optional und nicht im Standard enthalten. In
+einem Warm-, bzw. Kaltgang werden alle Sidecooler zu einem Verbund zusammengeschaltet. Hierbei
+wird ein Sidecooler als Master und die weiteren Sidecooler als Slave eingestellt.
+
+Die Kommunikation der Sidecooler erfolgt über eine bauseits zu stellende Netzwerkverbindung. Ziel ist
+es, bei allen Sidecooler die gleiche Ventilatordrehzahl zu erreichen, um ein ausgeglichenes System zu
+schaffen.
+
+Der als Master deklarierte Sidecooler fragt bei jedem im Netz bekannten, als Slave eingestellten,
+Sidecooler den aktuellen Wert des Luftströmungssensors ab und gibt die entsprechende Stellgröße je
+nach Einstellung an alle Slave zurück.
+
+Der Master gibt anhand der ermittelten Werte eine Ventilatordrehzahl vor, mit denen alle Sidecooler
+laufen. Es ist möglich, nach schlechtesten, besten oder Mittelwert zu regeln. Kann ein Slave den Master
+nicht mehr erreichen, so regelt der Slave nach seinen internen Regelparametern, bis der Master wieder
+erreichbar ist.
+
+Vorteil einer Verbundregelung ist, dass alle Sidecooler im System eine konstantes Gesamtluftvolumen
+erzeugen und aufgrund der geringen Ventilatordrehzahl sehr energieeffizient betrieben werden können.
+
+
+
+
+Hinweis!
+Für eine Verbundregelung muss mindestens ein optionaler Luftstromsensor verbaut sein.
+Alle Sidecooler müssen über eine IP-Adresse verfügen.
+Alle Sidecooler müssen sich im gleichen Netz befinden, um kommunizieren zu können.
+Bauseitig muss jeder Sidecooler per Ethernet verbunden sein.
+
+
+Seite 42 von 82   SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+                       Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                       Stand: 09.09.2022 (technische Änderungen vorbehalten)
+

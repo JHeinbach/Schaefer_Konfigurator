@@ -1,0 +1,42 @@
+Basic,1-phasig                                                                                                          IV.       EasyNet Rack PDU
+
+
+
+
+EasyNet Rack PDU Basic,1-phasig
+Typ                                            Eingangswerte                         Ausgangswerte    Länge        Weitere Merkmale        Bestell-Nr.
+                                   Nennspannung Nennströme     Steckertyp          C13 C19 CEE7/3      (mm)
+N-B-PDU1-16/0-0-8 CEE7/7               230 V       16 A      CEE 7/7 (Schuko)        -    -     8    482,6 (19")          -                7805100
+N-B-PDU1-16/12-0-0 CEE7/7              230 V       16 A      CEE 7/7 (Schuko)       12    -     -    482,6 (19")          -                7805102
+N-B-PDU1-16/10-2-0 C20                 230 V       16 A       IEC60320 C20          10    2     -    482,6 (19")          -                7805104
+N-B-PDU1-10/0-0-8 F C14                230 V       10 A       IEC60320 C14           -    -     8    482,6 (19")        10 A               7805106
+                                                                                                                   Schmelzsicherung
+N-B-PDU1-16/0-0-8 C20                  230 V         16 A        IEC60320 C20       -    -    8      482,6 (19")           -               7805108
+N-B-PDU1-16/0-0-7 S CEE7/7             230 V         16 A      CEE 7/7 (Schuko)     -    -    7      482,6 (19")        Schalter           7805110
+N-B-PDU1-16/0-0-4 CEE7/7               230 V         16 A      CEE 7/7 (Schuko)     -    -    4       254 (10")            -               7805112
+N-B-PDU1-10/9-0-0 C14 Inlet            230 V         10 A     IEC60320 C14 Inlet   9     -    -      482,6 (19")   C14 Einbaustecker       7805114
+N-B-PDU1-16/7-2-0 C20 Inlet            230 V         16 A     IEC60320 C20 Inlet   7     2    -      482,6 (19")   C20 Einbaustecker       7805116
+N-B-PDU1-10/12-0-0 C14                 230 V         10 A        IEC60320 C14      12    -    -      482,6 (19")           -               7805118
+N-B-PDU1-16/0-0-6 RCD CEE7/7           230 V         16 A      CEE 7/7 (Schuko)     -    -    6      482,6 (19")    Eingangsseitiger       7805120
+                                                                                                                      RCD (30 mA)
+N-B-PDU1-16/0-0-7 ÜSS CEE7/7           230 V         16 A      CEE 7/7 (Schuko)     -    -    7      482,6 (19")   Überspannungs-          7805122
+                                                                                                                       schutz
+N-B-PDU1-16/0-0-7 ÜSS S CEE7/7         230 V         16 A      CEE 7/7 (Schuko)     -    -    7      482,6 (19") Überspannungs-            7805124
+                                                                                                                 schutz und Schalter
+N-B-PDU1-16/0-0-6 ÜSSEF CEE7/7         230 V         16 A      CEE 7/7 (Schuko)     -    -    6      482,6 (19")     Überspannungs-        7805126
+                                                                                                                   schutz mit Netzfilter
+N-B-PDU1-16/0-0-5 ÜSSEF S CEE7/7       230 V         16 A      CEE 7/7 (Schuko)     -    -    5      482,6 (19")   Überspannungs-          7805128
+                                                                                                                 schutz mit Netzfilter
+                                                                                                                     und Schalter
+N-B-PDU1-16/0-0-6 LS CEE7/7            230 V         16 A      CEE 7/7 (Schuko)     -    -    6      482,6 (19")   Leitungsschutz-         7805130
+                                                                                                                    schalter B16 A
+N-B-PDU1-16/0-0-12 CEE7/7              230 V         16 A      CEE 7/7 (Schuko)     -    -    12          671,4               -            7805132
+
+N-B-PDU1-16/0-0-12 ÜSS S CEE7/7        230 V         16 A      CEE 7/7 (Schuko)     -    -    12           n. a.     Überspannungs-        7805134
+                                                                                                                   schutz und Schalter
+
+
+
+
+                                                                                                                                                    35
+

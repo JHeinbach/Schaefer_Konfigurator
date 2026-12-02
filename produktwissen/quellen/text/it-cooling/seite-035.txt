@@ -1,0 +1,64 @@
+iQdata Cooling
+
+
+Slot-InCooler von SCHÄFER –
+Technische Daten
+Slot-InCooler
+Technische Daten
+Kühlung
+Nennkühlleistung* (Vorlauf: 18 °C / Rücklauf: 24 °C)                                                                                     7 kW
+Kaltwasservolumenstrom *                                                                                                             1,1m³/h
+Kühlmedium                                                                                        Wasser- oder Wasser-Glykol-Gemisch bis 33 %
+Wasserseitiger Druckverlust *                                                                                                          40 kPa
+Betriebsdruck max.                                                                                                                     10 bar
+Nenn-Luftvolumenstrom                                                                                                             1.500 m³/h
+Anschluss Kaltwasser                                                                                                               1" (DN25)
+Anschluss Kondensat                                                                                                                ½" (DN15)
+Abmessungen und Gewicht
+Breite                                                                                                                              105 mm
+Tiefe                                                                                                                  934 mm bis 1.134 mm
+Höhe                                                                                                                              1.710 mm
+Gewicht                                                                                                                            ca. 85 kg
+Elektro
+Anzahl der Ventilatoren                                                                                                                4 Stück
+Leistungsaufnahme max.                                                                                                                  650 W
+Nennspannung                                                                                                                230 V / 1~ / 50 Hz
+Schutzgrad                                                                                                                                IP 20
+
+* In Abhängigkeit von der kundenspezifischen Auslegung
+
+
+Typ                                                                                                                               Bestell-Nr.
+Anschlussbaugruppe oben, Einbau in linke Schrankseite
+IS-1 Slot-InCooler 2.000 x 1.000 mm, links verpackt                                                                             B503201011
+IS-1 Slot-InCooler 2.000 x 1.200 mm, links verpackt                                                                             B503201211
+IS-1 Slot-InCooler 2.200 x 1.000 mm, links verpackt                                                                             B503221011
+IS-1 Slot-InCooler 2.200 x 1.200 mm, links verpackt                                                                             B503221211
+Anschlussbaugruppe oben, Einbau in rechte Schrankseite
+IS-1 Slot-InCooler 2.000 x 1.000 mm, rechts verpackt                                                                            B503201021
+IS-1 Slot-InCooler 2.000 x 1.200 mm, rechts verpackt                                                                            B503201221
+IS-1 Slot-InCooler 2.200 x 1.000 mm, rechts verpackt                                                                            B503221021
+IS-1 Slot-InCooler 2.200 x 1.200 mm, rechts verpackt                                                                            B503221221
+Anschlussbaugruppe unten, Einbau in linke Schrankseite
+IS-1 Slot-InCooler 2.000 x 1.000 mm, links verpackt                                                                             B503201010
+IS-1 Slot-InCooler 2.000 x 1.200 mm, links verpackt                                                                             B503201210
+IS-1 Slot-InCooler 2.200 x 1.000 mm, links verpackt                                                                             B503221010
+IS-1 Slot-InCooler 2.200 x 1.200 mm, links verpackt                                                                             B503221210
+Anschlussbaugruppe unten, Einbau in rechte Schrankseite
+IS-1 Slot-InCooler 2.000 x 1.000 mm, rechts verpackt                                                                            B503201020
+IS-1 Slot-InCooler 2.000 x 1.200 mm, rechts verpackt                                                                            B503201220
+IS-1 Slot-InCooler 2.200 x 1.000 mm, rechts verpackt                                                                            B503221020
+IS-1 Slot-InCooler 2.200 x 1.200 mm, rechts verpackt                                                                            B503221220
+
+
+Anschluss-Set
+Ausführung                                               Lieferumfang                                                             Bestell-Nr.
+                                                         1 Strangregulierventil
+Standardanschlussset mit Strangregulierventil            2 sauerstoffdichte Flexschläuche 11/4"                                 B526000449
+                                                         1 Kugelhahn 11/4"
+
+
+
+
+                                                                                                                                                  35
+

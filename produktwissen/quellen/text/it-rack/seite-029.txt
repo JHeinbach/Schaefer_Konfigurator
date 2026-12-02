@@ -1,0 +1,69 @@
+                                                                                                               IV.   Lösungen IT-Rack IS-1
+
+
+482,6 mm (19")-Lochwinkel
+
+                            Lochwinkel zum Einbau von 19"-Komponenten über die
+                                                                                          Schrankhöhe (mm)            Höhe (HE)   Bestell-Nr.
+                            ganze Höhe im IS-1 Schrank. Die Montage ist vorne und
+                            hinten möglich. Die gedruckte, gegenläufige HE-Be-            1.200                          25       506783500
+                            maßung (beginnend von unten) hilft beim Einbau von            2.000                          43       506785000
+                            Equipment, die jeweiligen Höheneinheiten leichter zu iden-    2.200                          47       506780500
+                            tifizieren. Die vordere 9,5-mm-Quadratlochung bietet einen
+                            Materialoffset zum Ausgleich von eingeclipsten Käfigmut-
+                            tern. Extrem hohe Belastbarkeit durch die Verwendung von
+                            hochzugfestem Stahl FVZS350GD+Z275MAC nach DIN EN
+                            10346 und DIN EN 10143.
+                            Hinweis: Bitte passenden Einbausatz separat bestellen.
+
+
+                            Material: Stahlblech 2,00 mm
+                            Oberfläche: verzinkt
+                            Lieferumfang: 2 Lochwinkel
+
+
+
+
+19"-Einbausätze
+
+                            Einbausatz für die tiefenvariable Montage von 19"-Loch-
+                                                                                          Schrankbreite (mm)                      Bestell-Nr.
+                            winkeln im IS-1 Rack. In 600 mm breiten Racks werden die
+                            Lochwinkel mit Einbauwinkeln direkt an das Schrank-           600                                     506254300
+                            rahmen-Profil montiert.                                       700                                     507254300
+                            Bei den Schrankbreiten 700 mm und 800 mm erfolgt die          800                                     508254300
+                            Montage an Querträgern. Die 19"-Ebenen können im
+                            25-mm-Raster des Schrankrahmens verschoben werden.
+                            Mit dem Einbausatz für Schrankbreite 700 mm und 800 mm
+                            ist ein symmetrischer wie asymmetrischer Einbau der
+                            19"-Ebenen möglich.
+                            Hinweis: Pro 19"-Ebene wird 1 VE des entsprechenden
+                            Einbausatzes benötigt
+
+
+                            Material: Einbauwinkel, Stahlblech 2,00 mm;
+                            Querträger, Stahlblech 2,00 mm
+                            Oberfläche: verzinkt
+                            Lieferumfang: B 600: 4 Einbauwinkel, Montagematerial;
+                            B 700/800: 2 Querträger, 4 Befestigungswinkel,
+                            Montagematerial
+
+
+
+
+Erdungsset
+
+                            Für die systemgerechte Erdung aller Einzelkomponenten,
+                                                                                          Erdungsset                              Bestell-Nr.
+                            wie z. B. Seitenwände, Türen, Module usw., am Grundgestell.
+                                                                                                                                  507790000
+                            Lieferumfang: 4 x H07V-K, 6 mm², gnge, 300 mm
+                            (Flachsteckhülse 6,3 auf Ringkabelschuh M6);
+                            4 x H07V-K, 6 mm², gnge, 150 mm
+                            (zweimal Ringkabelschuh M6); Montagematerial
+
+
+
+
+                                                                                                                                            29
+

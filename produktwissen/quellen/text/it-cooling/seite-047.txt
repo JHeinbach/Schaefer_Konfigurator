@@ -1,0 +1,111 @@
+iQdata Cooling
+
+
+SideCooler DX von SCHÄFER –
+Die traditionelle Klimalösung
+Bedienungshinweise zur Nutzung von Kältemittel                            Höchstmenge für das Inverkehrbringen von teilfluorierten
+R410A und R32                                                             Kohlenwasserstoffen*
+Bei dem Einsatz von Kältemittel, wie z. B. R410A und R32 sind
+                                                                                                       50
+einige Voraussetzungen für den Einsatz und sicheren Betrieb zu                                         45     42,9                                                                                             25 %
+beachten. Nachfolgend einige Bedienungshinweise zur Nutzung                                                  24,3 %
+
+
+
+
+                                                                                                                                                                                                                      Prozentualer Anteil am Basiswert des Jahres 2015
+                                                                                                       40
+
+der SideCooler DX Lösungen:
+
+
+
+                                                                        HFKW-Höchstmenge (Mt CO2eq.)
+                                                                                                       35                                                                                                      20 %
+
+                                                                                                       30
+                                                                                                                                                                                                               15 %
+1. Es ist von Beginn eine Mindestlast von 40 % zu gewährleisten                                        25               21,7
+                                                                                                                       12,3 %
+                                                                                                       20
+Bei geringeren Lasten kann es zu einem Takten der Kälteanlage                                                                                                                                                  10 %
+                                                                                                       15
+kommen. Bei der Auslegung der Kälteanlagen ist auf die Kennlinien                                                                    9,13        8,45
+                                                                                                       10                                                     6,78
+                                                                                                                                    5,2 %                                   6,14                                5%
+der Geräte zu achten. Bei höheren oder niedrigeren Temperaturen                                                                                 4,8 %
+                                                                                                                                                             3,8 %         3,5 %
+                                                                                                                                                                                   5,49    4,85     4,20
+                                                                                                        5                                                                          3,1 %   2,7 %   2,4 %
+im Außen- und Innenbereich, verändern sich die Kennlinien, was zu                                       0
+                                                                                                                                                                                                           0
+                                                                                                                                                                                                                0%
+                                                                                                            2025
+                                                                                                            2026
+                                                                                                            2027
+anderen Leistungen führt.
+                                                                                                            2028
+                                                                                                            2029
+                                                                                                            2030
+                                                                                                            2031
+                                                                                                            2032
+                                                                                                            2033
+                                                                                                            2034
+                                                                                                            2035
+                                                                                                            2036
+                                                                                                       ab
+                                                                                                            2037
+                                                                                                            2038
+                                                                                                            2039
+                                                                                                            2040
+                                                                                                            2041
+                                                                                                            2042
+                                                                                                            2043
+                                                                                                            2044
+                                                                                                            2045
+                                                                                                            2046
+                                                                                                            2047
+                                                                                                            2048
+                                                                                                            2049
+                                                                                                            2050
+
+                                                                                                            * gemäß Verordnung (EU) 2024/573 Basiswert = 176,7 Mt CO2eq.
+
+
+Ein Takten der Kälteanlage führt zu
+ Höherem Energieverbrauch                                                3. Die Betriebs- und Wartungskosten steigen in den
+ Höherem Verschleiß der Kälteanlage                                      kommenden Jahren
+ Großen Temperaturschwankungen der Serverzuluft                          Durch die F-Gas-Verordnung und die bestehenden Geräterichtlinien
+ Kondensatbildung                                                        werden die Betriebs- und Wartungskosten stark steigen. Durch die
+                                                                          Verknappung der traditionellen Kältemittel R410A und R32 werden
+2. Die F-Gas-Verordnung der Europäischen Union reduziert                  die reduziert zur Verfügung stehenden Kapazitäten zu massiven
+den GWP in den kommenden Jahren deutlich                                  Preissteigerungen führen. Hier muss sicher auch die Verfügbarkeit
+Dies führt dazu, dass klassische Kältemittel wie R410A und R32 in den     und Sicherheit der Kältesysteme in den Folgejahren betrachtet
+kommenden Jahren für Neuanlagen nicht mehr zu verwenden sind.             werden.
+Ab dem Jahr 2029 wird ein Verbot des Inverkehrbringens von Luft/-
+Luftklimaanlagen bis 12 kW Leistung und mit einem GWP größer              4. Beachtung von Sicherheitshinweisen beim Einsatz
+150 in Kraft treten. Ein komplettes Verbot gilt anschließend ab           von R410A und R32
+2035. Bei Luft-/Luftklimaanlagen über 12 kW Leistung wird die GWP         Bei geschlossenen Schranksystemen kann es bei Einsatz einer
+Grenze ab dem Jahr 2027 bei unter 750 liegen. Die Abkürzung GWP           Feuerlöschanlage (Novec) im Rack zu einem Auslösen kommen,
+steht für „Global Warming Potential”, also das Erderwärmungs- bzw.        wenn es Undichtigkeiten im Kältekreislauf mit R410A und R32
+Treibhauspotenzial einer Substanz. Der GWP-Wert eines Kältemittels        gibt. Dabei ist das Kältemittel weder riechbar noch sichtbar.
+definiert dessen relatives Treibhauspotenzial in Bezug auf CO2 (auch
+als CO2-Äquivalent bezeichnet). Bei einer durchschnittlichen Laufzeit     R32 zählt zu den schwer entflammbaren Kältemitteln der Klasse
+eines Rechenzentrums von 10 Jahren sollte der Einsatz von natür-          A2L. Damit es Feuer fangen kann, müssen die Voraussetzungen an
+lichen Kältemitteln in Bezug auf Nachhaltigkeit geprüft werden.           Sauerstoffgehalt, Sättigung R32 in der Umgebung und eine Zünd-
+                                                                          quelle erfüllt sein. Bei geschlossenen Schranksystemen ist beim
+                                                                          Einsatz von R32 auf eine mögliche Auslösung von Feuer zu achten.
+
+   ACHTUNG: Die SideCooler DX können nur mit den
+   Außeneinheiten aus der nachfolgenden Aufstellung
+   betrieben werden! Fabrikat Mitsubishi Electric
+
+                          Außeneinheit R32
+    4,5 kW    > PUZ-ZM 50VKA       15,0 kW   > PUZ-ZM 140YDA
+    8,0 kW    > PUZ-ZM 71VHA       20,0 kW   > PUZ-ZM200YKA
+    10,0 kW   > PUZ-ZM 100YDA      25,0 kW   > PUZ-ZM250YKA
+
+
+
+                                                                                                                                                                                                                  47
+

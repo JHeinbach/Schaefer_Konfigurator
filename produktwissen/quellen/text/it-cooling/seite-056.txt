@@ -1,0 +1,31 @@
+     Das intelligente Rechenzentrum
+
+
+
+     Inside Ventilation-Unit
+
+
+
+
+Die Inside Ventilation-Unit von SCHÄFER – Für den sicheren
+Betrieb des BackCoolers
+Ein Hitzestau zwischen Serverrückseite und BackCooler kann dazu       und -richtung an einer 1HE Schottblende (Front- oder Mittelschot-
+führen, dass es zu einer Rückströmung warmer Luft über die            tung) erfasst. Die Regelung wertet diese aus und steuert Ventila-
+Schottung auf die Serverzuluftseite kommt. Die Inside Ventilation-    toren mit gleicher Drehzahl an, um einen einstellbaren Sollwert
+Unit ermöglicht den sicheren Betrieb des BackCoolers auch dann,       (i.d.R. 1,5 m/s) an der Warm-/Kalttrennung zu erreichen.
+wenn die serverseitige Luftleistung zu gering ist, um den Druck-      Sollte im laufenden Betrieb ein Fehler auftreten (z. B. Ventilator-
+verlust des Wärmeübertragers zu überwinden. Dieser Fall kann          ausfall oder Kabelbruch am Sensor) erfolgt über einen potenzial-
+eintreten, wenn eine heterogene Verteilung aktiver IT-Komponen-       freien Kontakt eine Fehlermeldung.
+ten im Rack vorliegt.
+Die Inside Ventilation-Unit eignet sich hervorragend als Nach-
+rüstkomponente. Somit ist es kein Problem, wenn die Leistung          Vorteile
+der Server geringer ausfällt als bei Bestellung des BackCoolers        Die IVU kann im laufenden Betrieb an einen passiven
+zunächst angenommen.                                                     BackCooler nachgerüstet werden. Eine Abdichtung zum
+                                                                         BackCooler ist durch die Befestigung sichergestellt.
+Funktionsprinzip                                                       Bei heterogener Bestückung der Serverschränke und im
+Die Inside Ventilation-Unit mit seinen 4 EC-Axialventilatoren sitzt      Schwachlastbereich unterstützt die IVU die Luftführung auf
+auf der Innenseite des BackCoolers. Mit Hilfe eines bidirektionalen      der Warmseite und stellt den Wärmetransport in den
+Luftstromsensors wird die aktuelle Strömungsgeschwindigkeit              BackCooler sicher.
+
+56
+

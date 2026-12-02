@@ -1,0 +1,57 @@
+II. iQdata Security
+
+
+SCHÄFER IT-Brandschutzkonzept –
+Brandfrüherkennungsystem
+TITANUS RACK·SENS® 44,45 mm (1 HE)
+
+
+
+
+Die ultraflache Version des TITANUS RACK·SENS® mit 44,45 mm Bauhöhe         Leistungsmerkmale
+ermöglicht Brandfrüherkennung bei minimalem Platzbedarf.                    n Vorbereitet für den Einbau in Schränken mit 482,6 mm-Bauweise (19")
+Das Branddetektionssystem entdeckt Entstehungsbrände zum frühest-           n LOGIC·SENS Falschalarmunterdrückung
+möglichen Zeitpunkt. Mit der bewährten Brandmustererkennung                 n PIPE·GUARD zur Erkennung von Bruch und Verstopfung des 			
+LOGIC·SENS wird gleichzeitig eine für die Schranküberwachung neue              angeschlossenen Rohrsystems
+Dimension der Täuschungsalarmsicherheit erreicht.                           n Mit 2 Alarmstufen für ein gestuftes Alarmkonzept
+Der TITANUS RACK·SENS® Branddetektionseinschub eignet sich für die          n Schnelle Inbetriebnahme durch plug-and-play und automatische 		
+Sicherung von offenen belüfteten, offenen unbelüfteten sowie geschlos-         Initialisierung
+senen klimatisierten Schränken in 482,6 mm-Bauweise.                        n 6 optische Statusanzeigen an der Gehäusefront für „Betrieb”, „Service/		
+Die VdS zugelassene Branddetektionseinheit des Systems erfüllt selbst die      blocked”, „Released”, „Voralarm”, „Alarm” und „Störung”
+höchsten Detektionsanforderungen nach EN 54-20 (Klassen A, B und C)         n Potentialfreie Alarm- und Störungskontakte zur Aufschaltung auf 		
+und stellt damit eine frühestmögliche Branderkennung sicher.                   beliebige Brandmeldezentralen
+Aufgrund seiner CPD-Zulassung nach der Produktnorm EN 54-20 für             n Eine Schnittstelle zur Datenübertragung auf den PC
+Ansaugrauchmelder erfüllt die 24 V-Variante alle Anforderungen für die      n Vorbereitet zur Aufnahme eines Ethernet-Netzwerkmoduls für den 		
+Aufschaltung auf Brandmeldesysteme.                                            Aufbau eines VisuLAN®
+                                                                            n Anschlussmöglichkeit für einen Ansprechindikator
+                                                                            n Diagnosetool für umfangreiche Serviceinformationen anschließbar
+                                                                            n Automatische Abschaltung des 19"-Schranks über optionales 		
+                                                                               Abschaltmodul konfigurierbar
+                                                                            n Funktionalität vielfältig erweiterbar (z. B. Löschansteuerung, Türkontakte).
+                                                                               Vorkonfiguriertes Rauchansaugsystem in 482,6 mm-Bauweise (19") 		
+                                                                               mit 44,45 mm Bauhöhe (1 HE) zur Brandfrühesterkennung in offenen, 		
+                                                                               geschlossenen und stark klimatisierten Elektronikschränken
+
+Artikelname                                                                                                                                  Bestell-Nr.
+TITANUS RACK·SENS® 44,45 mm (1 HE)                                                                                                            7809400
+
+
+
+Technische Daten (Auszug)
+
+Betriebsspannung                                                            15 bis 30 V DC
+Nennspannung                                                                24 V DC
+Stromaufnahme in Ruhe (24 V)                                                160 mA (24 V DC)
+Stromaufnahme bei Alarm (24 V)                                              205 mA (24 V DC)
+Anlaufstrombegrenzung auf                                                   190 mA (24 V DC)
+Max. Kontaktbelastung                                                       1 A / 30 VA / 30 V
+Betriebstemperaturbereich                                                   0 °C bis 40 °C
+Lagertemperaturbereich                                                      -5 °C bis 45°C
+Max. rel. Luftfeuchte, Betrieb                                              nicht kond. (Klasse F, DIN 40040)
+Abmessungen (B x H x T)                                                     482,6 x 43,6 x 300 mm
+Gewicht netto                                                               6,4 kg
+Gehäusematerial                                                             Stahlblech, feuerverzinkt
+Gehäusefarbe                                                                RAL 7021, schwarzgrau
+
+                                                                                                                                                        23
+

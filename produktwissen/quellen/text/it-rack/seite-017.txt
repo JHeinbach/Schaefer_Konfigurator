@@ -1,0 +1,69 @@
+                                                                                                                  IV.     Lösungen IT-Rack IS-1
+
+
+Ausstattung                                                                1 Dach, zweiteilig mit Stanzungen für Kabeleinführungen
+ 1 Grundrahmen, zerlegbar, mit integrierter umlaufender                    seitlich (nicht bei B 600) und hinten sowie für bis zu 6 Lüfter,
+  25-mm-Rasterlochung                                                       hinterer Ausbruch für Kabeleinführung durch Bürstenleiste
+ 4 galvanisch verzinkte 482,6 mm (19")-Lochwinkel mit front-               verschlossen
+  seitiger und seitlicher Vierkantlochung für die Aufnahme von             2 Aktivlüfter mit Anschlusskabel (nur bei belüfteten Netzwerk-
+  Käfigmuttern gemäß IEC 60297, EIA 310-D, inkl. HE-Raster-                 schränken, siehe Tabelle)
+  stanzungen und gegenläufiger HE-Beschriftung                             Offener Bodenrahmen
+ 1 Fronttür, mit Einscheibensicherheitsglas 3 mm, Schwenk-                1 Sockel H 100 mm, passiv belüftet (bei 47 HE Racks lose
+  hebelgriff und Profilhalbzylinder (30/10), Schließung EK333 und           beigelegt)
+  4-Punkt-Verriegelung (bei Höhe 1.200 mm 2-Punkt)                         4 Nivellierfüße inkl. Schutzkappen (lose beigelegt)
+ 1 Rücktür, geschlossen, mit Schwenkhebelgriff und Profilhalb-
+  zylinder (30/10), Schließung EK333 und 4-Punkt-Verriegelung             Prüfungen/Normen
+  (bei Höhe 1.200 mm 2-Punkt)                                              Erdung nach DIN VDE 0100-540
+ 2 Seitenwände, verschraubt (nur bei Schränken mit Seiten-                Einbauten nach IEC 60297, EIA 310-D
+  wänden, siehe Tabelle)
+
+
+
+
+                                                                                                                     Schutzart: IP20
+Netzwerkschränke ohne Belüftung
+                                                                                                            Bestell-Nr.          Bestell-Nr.
+Breite (mm)     Höhe (mm)       Tiefe (mm)      HE            Ebenenabstand           Seitenwände
+                                                                                                            RAL 7035             RAL 9005
+
+Ausführung mit einflügligen Türen
+     600            1.300           600          25                 547                    •              B55612061220          B55612061225
+     600            2.100           600          43                 547                    •              B55620061220          B55620061225
+     600            2.100           800          43                 547                    •              B55620081220          B55620081225
+     600            2.300           800          47                 547                    •              B55622081220          B55622081225
+     600            1.300           600          25                 547                    –              B55612061200          B55612061205
+     600            2.100           600          43                 547                    –              B55620061200          B55620061205
+     600            2.100           800          43                 547                    –              B55620081200          B55620081205
+     600            2.300           800          47                 547                    –              B55622081200          B55622081205
+     800            1.300           800          25                 547                    •              B55812081220          B55812081225
+     800            2.100           800          43                 547                    •              B55820081220          B55820081225
+     800            2.300           800          47                 547                    •              B55822081220          B55822081225
+     800            1.300           800          25                 547                    –              B55812081200          B55812081205
+     800            2.100           800          43                 547                    –              B55820081200          B55820081205
+     800            2.300           800          47                 547                    –              B55822081200          B55822081205
+Ausführung mit geteilten Türen
+     800            2.100           800          43                 547                    •              B55820084520          B55820084525
+     800            2.300           800          47                 547                    •              B55822084520          B55822084525
+     800            2.100           800          43                 547                    –              B55820084500          B55820084505
+     800            2.300           800          47                 547                    –              B55822084500          B55822084505
+
+
+Netzwerkschränke mit Aktivlüfter im Dachblech
+                                                                                                            Bestell-Nr.          Bestell-Nr.
+Breite (mm)     Höhe (mm)       Tiefe (mm)      HE            Ebenenabstand           Seitenwände
+                                                                                                            RAL 7035             RAL 9005
+
+Ausführung mit einflügligen Türen
+     600            1.300            600         25                 347                     •             B56612061220          B56612061225
+     800            2.100            800         43                 547                     •             B56820081220          B56820081225
+     800            2.100            900         43                 647                     •             B56820091220          B56820091225
+     800            2.100           1.000        43                 747                     •             B56820101220          B56820101225
+     800            2.100           1.200        43                 747                     •             B56820121220          B56820121225
+Ausführung mit geteilten Türen
+     800            2.100            800         43                 547                     •             B56820084520          B56820084525
+     800            2.300           1.000        43                 747                     •             B56820104520          B56820104525
+     800            2.100           1.200        43                 747                     •             B56820124520          B56820124525
+
+
+                                                                                                                                               17
+

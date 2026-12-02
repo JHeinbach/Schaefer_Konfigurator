@@ -1,0 +1,29 @@
+Bedienungsanleitung
+iQdata Cooling – Sidecooler cw
+
+Datum/Zeit mit SNTP-Server
+Um das Datum und die Uhrzeit mit einem SNTP-Server zu setzen muss der Button „SNTP-Uhrzeit
+setzen“ aufgerufen werden. Nun kann der SNTP-Server eingetragen werden und die aktuelle Zeit geholt
+werden. Ein erreichbarer SNTP-Server muss aus dem Sidecooler-Netz erreichbar sein.
+
+Sobald der Zeitserver erfolgreich gefunden worden ist, wechselt die Farbe von rot auf grün.
+
+
+
+
+21.9 LAN-Einstellungen
+Einstellungen der IPv4-Adresse.
+
+IP-Adresse vergeben
+Damit der Sidecooler per IP-Adresse erreichbar ist und Protokolle wie SNMP, Modbus TCP oder
+BACnet genutzt werden können, muss eine freie IPv4-Adresse eingegeben werden. Rufen Sie dazu
+das Fenster „LAN“ in den Systemparametern auf und geben Sie eine gültige IP-Adresse sowie
+Subnetzmaske und Gateway ein.
+
+
+
+
+Seite 53 von 82   SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+                       Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                       Stand: 09.09.2022 (technische Änderungen vorbehalten)
+

@@ -1,0 +1,30 @@
+iQdata Cooling
+
+
+InRack DLC Systeme von SCHÄFER –
+Die Direktwasserkühlung mit Warmwasser
+
+
+
+
+InRack DLC Standard und Extreme – die kompakte und                   DLC Systemen Standard (50 kW) und Extreme (150 kW) stellt
+energiesparende Kühlung                                              SCHÄFER IT-Systems ein extrem leistungsfähiges und energie-
+Die zunehmende Rechenleistung von Prozessoren und Chips so-          sparendes Kühlungssystem zur Verfügung. Ein kompakter Hoch-
+wie eine höhere Computerdichte können Luftkühlungs-Systeme           leistungs-Plattenwärmeübertrager trennt das primäre Kaltwasser-
+an ihre Grenzen bringen. SCHÄFER IT-Systems bietet mit den           netz vom Kühlkreislauf. Ein externes Regelventil steuert die Kalt-
+InRack DLC Systemen die Lösung für eine sichere, energiesparen-      wasservorlauftemperatur des sekundären Serverkreislaufs.
+de und wassergekühlte Kühlung von IT-Komponenten. Wasser-            Das integrierte Monitoring-System überwacht kontinuierlich alle
+gekühlte Systeme kommen nicht nur in großen Rechenzentren            relevanten Parameter. Die Tempe-ratur im Serverkreislauf, die stets
+zum Tragen, sondern auch bei „Insellösungen“ im High Perfor-         über der Taupunkttemperatur liegt, kann flexibel eingestellt werden,
+mance Computing oder im Edge-Bereich.                                um Kondensatbildung an den IT-Komponenten zu vermeiden;
+                                                                     eine Isolierung ist daher nicht erforderlich. Zudem sorgt die Druck-
+InRack DLC Systeme – wirtschaftlich und variabel einsetzbar          überwachung für effektiven Schutz vor möglichen Leckagen. Die
+Direct Liquid Cooling (DLC) bezeichnet flüssigkeitsgekühlte Sys-     gesamten InRack DLC-Lösungen können in 19"-Schranklösungen
+teme. Im Vergleich zur Luftkühlung ermöglichen sie eine höhere       eingebaut oder nachgerüstet werden.
+Leistungsdichte und Effizienz im Vergleich zu Luft. Mit den InRack
+
+
+
+
+                                                                                                                                          59
+

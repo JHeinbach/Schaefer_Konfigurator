@@ -1,0 +1,61 @@
+Bedienungsanleitung
+iQdata Cooling – Sidecooler cw
+18.2 Serverschranküberwachung (optional)
+
+Über eine optionale Erweiterungskarte können pro Sidecooler bis zu vier nebenstehende Racks
+überwacht werden. Diese ist im Standard nicht enthalten.
+Pro Rack sind folgende Funktionen verfügbar und werden von unserem Service eingestellt:
+
+Anzahl                                       Funktion
+1                                            Temperatursensor
+1                                            Nottüröffnung beider Türen
+1                                            Türöffnungsüberwachung (optional auf Anfrage)
+
+
+
+
+18.3 Temperaturüberwachung (optional)
+
+Zur Aufnahme der aktuellen Temperatur in einem Rack wird ein Temperatursensor mit 5 m
+Anschlusskabel direkt auf die Steuerungsplatine der Regelung angeschlossen. Der Temperatursensor
+kann frei nach Kundenwunsch im Rack positioniert werden und erfasst permanent die aktuelle
+Temperatur. Für eine Alarmierung bei Übertemperatur kann ein Grenzwert für die
+Serverzulufttemperatur eingestellt werden. Bei Überschreiten wird ein Fehler optisch ausgegeben sowie
+die Meldung über SNMP Trap gegeben.
+
+
+
+
+Hinweis!
+
+Eine Anzeige von 999.9 °C weist auf einen Kabelbruch/Fühlerdefekt hin. Bei einer existierenden
+Türnotöffnung mit aktivierter Öffnung bei Übertemperatur wird eine Sicherheitsöffnung des betroffenen
+Racks ausgeführt. Ein Fühlerbruch wird per SNMP Trap gesendet (SNMP Trap muss eingeschaltet
+sein).
+
+
+
+
+18.4 Automatische Türnotöffnungen (optional)
+
+Um das IT-Equipment vor Schäden durch Übertemperatur oder Brand zu schützen, kann eine optionale
+Türnotöffnung installiert werden. Hierbei werden die Türen vorne und hinten über je zwei
+Elektromagnete, die permanent im Ruhezustand mit Strom versorgt werden, zugehalten. Über einen
+Gasdruckdämpfer werden die Türen automatisch geöffnet, wenn die Magnete stromlos geschaltet
+werden.
+
+
+
+In folgenden Fällen werden die Türen automatisch geöffnet
+(hierbei muss die jeweilige optionale Erweiterung installiert sein):
+Übertemperatur Serverschrank
+Rauch (nur bei installiertem Rauchmelder und Freigabe zur Öffnung)
+Stromausfall am Sidecooler
+Druck auf Entriegelungstaster
+
+
+
+Seite 40 von 82   SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+                       Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                       Stand: 09.09.2022 (technische Änderungen vorbehalten)
+

@@ -1,0 +1,47 @@
+iQdata Cooling
+
+
+SideCooler Enterprise von SCHÄFER –
+Die intelligente und skalierbare Klimalösung
+Seitenkühlung neu definiert                                           SCHÄFER Logic Interface
+Die Reduzierung der Betriebskosten bei gleichzeitiger Optimierung     Das SCHÄFER Logic Interface ist die zentrale Bedieneinheit für den
+und Erhöhung der Ausfallsicherheit spielt heute mehr denn je          RZ-Administrator. Alle relevanten Parameter werden via Touchpanel
+eine wichtige Rolle. Ein Fokus liegt dabei auf der Reduzierung des    abgelesen bzw. angepasst.
+Energieverbrauchs im Rechenzentrum. SCHÄFER IT-Systems vereint         Statusübersicht für Abluft-, Zuluft-, Vorlauf-, Rücklauftemperatur,
+mit dem zukunftsorientierten Seitenkühlungs-Konzept (SideCooler)         Lüfterdrehzahl in % und Ventilöffnung in %.
+einen deutlich höheren Wirkungsgrad mit deutlich niedrigeren           Passwortgeschützte Eingabe von Parameteränderungen.
+Energiekosten.                                                         Schnell, einfach und intuitiv dank optimierter Bedienlogik.
+                                                                       Kontinuierliche Überwachung durch 13 Sensoren.
+ Bei geschlossener und hybrider Kühlarchitektur kann der              Integrierter Webserver (Ethernet, TCP/IP, FTP, UDP, 			
+   SideCooler, in Abhängigkeit der eingebauten IT-Komponenten,           Modbus RTU oder Modbus TCP Master/Slave).
+   bis zu einer Kühlleistung von 40 kW betrieben werden.
+ Drastisch reduzierter Energiebedarf für die Kühlung.                Datensicherheit
+ Durch die modulare Bauweise ist eine Nachrüstung von                 Der Zugriff auf die Steuerung erfolgt via HTTP(S) und
+   energieoptimierten EC-Ventilatoren jederzeit ohne Ausfall             SNMP v2c und v3.
+   möglich.
+ Wasser- und Elektroanschlüsse wahlweise von oben oder               Modulare Ventilatoreinheiten
+   unten.                                                              Für Komplettausbau vorverdrahtet.
+ Maximale Kühlleistung kann auf Wunsch angepasst                      Ventilatoren können bei Bedarf später einfach nachgerüstet
+   werden – zukunftssicher.                                              werden ohne das Gerät abzuschalten.
+ Durch eine intelligente Steuerung wird die aktuelle Auslastung 		    Ständige Überwachung und Abgleich der Ventilatoren-		
+   erkannt und über ein 0 – 10 V Signal die Kaltwasservorlauf-           Drehzahlen durch intelligente Regelung.
+   temperatur am Kälteerzeuger (Sollwertverschiebung) erhöht, 		       Master-Slave in Verbindung mit einer Einhausung.
+   womit eine Verlängerung der Freikühlung möglich ist.
+
+
+
+         Optimierte Kühlung:
+   Wir legen Ihren SideCooler aus.
+
+
+
+
+  Ihre Vorteile
+   Nachrüstung von Ventilatoren auf Wunsch jederzeit möglich (auch im laufenden Betrieb)
+   Höchste Zugänglichkeit und Wartungsfreundlichkeit der Steuerungsbox (ausziehbar)
+   Masterdisplay mit intuitiver Benutzerführung und kompletter Statusüberwachung
+   Lastabhängige Anpassung der Kaltwasservorlauftemperatur und Wärmelast durch die Steuerung
+
+
+                                                                                                                                           37
+

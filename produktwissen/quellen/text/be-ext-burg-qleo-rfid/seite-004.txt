@@ -1,0 +1,73 @@
+Produktmaße                                                             Besetztkennung (für Multiuser-Modus)
+                                                                        Beim Schließvorgang wird das zum Schließen verwendete Trans-
+Frontansicht                                                            pondermedium mit einer Besetztkennung versehen. Durch die
+                                                                        Besetztkennung kann das Transpondermedium kein weiteres
+                                                                        Schloss verschließen. Die Besetztkennung wird beim Öffnungs-
+                                                                        vorgang wieder aufgehoben.
+                                                                        Hinweis: Diese Funktion ist nur mit MIFARE® Classic 1K Trans-
+                                                                        pondermedien möglich. Die Besetztkennung kann zusätzlich
+                                                                        mit der Release Box vom Transpondermedium gelöscht werden
+                                                                        (bspw. nach einer Öffnung durch Master- oder Managerkarte).
+                                                                        Managerkarte
+                                                                        Die Managerkarte kann das Schloss unabhängig vom
+                                      86 mm                             eingestellten Modus öffnen (Notöffnung).
+Seitenansicht
+                                                                        Modus-Karte
+
+                       ¯ 5 mm
+                                                                        Mit der Modus-Karte kann der Modus (Multiuser-Modus / Privat-
+                                                                        Modus) gewechselt werden.
+                                                                        Reset-Karte
+                                                                        Mit der Reset-Karte werden alle Karten und Transpondermedien
+                    36 mm                                ¯ 50 mm
+                                                                        (Masterkarten, Managerkarten und Benutzerkarten) gelöscht.
+                                                                        Hinweis: Die Reset-Karte kann nur bei geöffnetem Schloss ver-
+                                                                        wendet werden.
+                                                      6,5 mm            LED-Verriegelungsanzeige
+                                4 mm
+                                    4 mm    27,3 mm                     Ist das Schloss verriegelt, blinkt die rote LED in kurzen Abstän-
+                                                                        den auf.
+                                           31,3 mm
+                                24,3 mm                                 Automatische Verriegelung (für Privat-Modus)
+                                                                        Nach dem Öffnen schließt das Schloss automatisch nach weni-
+Funktionsbeschreibungen                                                 gen Sekunden. Die Fallenfunktion ermöglicht das Schließen der
+                                                                        Tür durch leichtes zudrücken.
+ Zur Bedienung mit MIFARE® DESFire® EV Transpondern
+ muss die Besetztkennung deaktiviert werden (Kapitel: Kon-         ! Batteriewarnung
+                                                                     Fällt die Batteriespannung unter ein bestimmtes Level (Phase 1)
+ figuration, Punkt 4c „Besetztkennung deaktivieren“)
+                                                                        ertönen beim Vorhalten eines Transpondermediums drei abstei-
+                                                                        gende Töne. Die Bedienung des Schlosses ist weiterhin möglich.
+Modus: Mehrbenutzer-Berechtigung (Multiuser-Modus)
+                                                                        Fällt die Spannung weiter (Phase 2), kann das Schloss nicht mehr
+Dieser Modus eignet sich für wechselnde Benutzergruppen, bei
+                                                                        geschlossen werden. Fällt die Spannung in den kritischen Be-
+denen das Fach nur vorübergehend oder einmal benutzt wird,
+                                                                        reich (Phase 3), kann das Schloss nicht mehr bedient werden.
+z. B. in einer Sportanlage. Transpondermedien sind für einen
+einzelnen Schließvorgang gültig und werden beim Wiederöffnen
+des Fachs vom Schloss gelöscht. Das Schloss bleibt geöffnet, bis        LED- & Tonsignale
+ein neues Transpondermedium es wieder verschließt.
+                                                                        Grüne LED (kurzes Aufleuchten) / Signalton (aufsteigend)
+Modus: Fest vergebene Berechtigung (Privat-Modus)                       Annahme autorisierter Transpondermedien und erfolgreicher
+In diesem Modus ist ein Transpondermedium voreingestellt, mit           Öffnungsvorgang / Konfigurationsschritt.
+dem das Schloss bedient werden kann. Dieser Modus eignet                Grüne LED (blinken)
+sich für Benutzergruppen, bei denen sich die Nutzungsrechte             Das Schloss befindet sich im Konfigurationsmodus.
+nicht permanent ändern sollen, z. B. bei einem Büroschrank. Das
+                                                                        Rote LED (kurzes Aufleuchten)
+Schloss kann nur mit einem gespeicherten Transpondermedium
+                                                                        Erfolgreicher Schließvorgang oder erfolgreicher Moduswechsel
+bedient werden. Nicht gespeicherte Transpondermedien werden
+                                                                        in den Privat-Modus.
+vom Schloss abgelehnt.
+                                                                        Rote LED (blinken)
+Masterkarte                                                             Das Schloss befindet sich im geschlossenen Zustand.
+Die Masterkarte kann das Schloss unabhängig vom eingestell-
+                                                                        Rote LED (3x Blinken) / Signalton (3x kurz)
+ten Modus öffnen (Notöffnung). Im Multiuser-Modus wird das
+                                                                        Abbruch eines Konfigurationsvorgangs.
+zum Schließen verwendete Transpondermedium vom Schloss
+gelöscht. Die Masterkarte berechtigt zudem zum Anlernen von             Rote LED (8x Blinken) / Signalton (4x kurz)
+Master-, Manager- und Benutzerkarten (im Privat-Modus).                 Ablehnen von nicht autorisierten Transpondermedien.
+Qleo.RFID | 04-24                                                                                                          Rev. 01 | Deutsch | 4
+

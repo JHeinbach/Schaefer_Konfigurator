@@ -1,0 +1,26 @@
+Bedienungsanleitung
+iQdata Cooling – Sidecooler cw
+
+SNMP einrichten
+Rufen Sie „SNMP“ im Bereich Maschinenkonfiguration auf um in die Einstellungseben zu gelangen.
+
+Allgemeine Parameter
+In den allgemeinen Parametern können Sie die Beschreibung und den Standort, sowie den zuständigen
+Kontakt hinterlegen. Diese Werte können dann per SNMP get (siehe Liste MIB-Dateistruktur)
+ausgelesen werden.
+
+
+
+
+SNMP V2 einrichten
+Um SNMP V2 zu aktivieren, wechseln Sie per Druck auf die Pfeile in das Fenster. Aktivieren Sie das
+Protokoll und vergeben Sie die Community Strings mit der Sie die Werte auslesen oder schreiben
+wollen (siehe Liste MIB-Dateistruktur).
+
+
+
+
+Seite 56 von 82   SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+                       Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                       Stand: 09.09.2022 (technische Änderungen vorbehalten)
+

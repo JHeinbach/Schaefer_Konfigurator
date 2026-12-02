@@ -1,0 +1,61 @@
+                                                                                                                      III.   iFlex Rack PDU
+
+
+
+
+    Um eine Datenübertragung im Millisekunden-Bereich bei steigen-      beitung näher zusammenzubringen. Edge-Rechenzentren sind
+    der Datenmenge zu gewährleisten, dürften Rechenzentren              dezentrale IT-Standorte am Rande eines Netzwerkes. Mit Computer
+    (theoretisch) nicht weit entfernt sein. Vielerorts ist das jedoch   und Storage ermöglichen wir Ihnen ein weitestgehend virtuelles
+    nicht möglich. Edge Computing hat das Ziel, die Datenverar-         Netzwerk für eine zuverlässige lokale Datenverarbeitung.
+
+
+
+
+                                                                        Die Power-Komponenten
+
+                                  3
+                                                                        1. Powerbox
+                                      Feed A, USV-Netz (hinten)            19"-Powerbox (mit Differenzstrommessung Typ B, selektiver
+                                                                           Einzelabsicherung der Verbraucher sowie USV-Bypass-
+                                      Feed B, Haus-Netz (vorne)            schalter) verteilt den Strom im Rack zu den jeweiligen Ver-
+                                                                           brauchern bei maximaler Sicherheit und Verfügbarkeit
+                                                                           gemäß EN 50600. Managed, Switched oder Metered PDUs
+                                                                           bis max. 3 x 63 A ersorgen im Rack über Einspeisung A und B
+                                                                           die Verbraucher redundant mit Strom.
+
+                                                                        2. Online USV mit Batterieerweiterung
+                                                                           Kompakte 19"-Online-USV (VFI-SS-111) mit 15 min Autonomie-
+                                                                           zeit bei 100 % -Last versorgt die Komponenten (auch inte-
+4                                4
+                                                                           grierte Kühlung und Monitoring) bei Stromausfall, damit die
+                                                                           Server bei Bedarf kontrolliert heruntergefahren werden
+           Nutzrack 3
+                                                                           können.
+              ITR
+
+                                                                        3. Stromschienen
+                                                                           Zwei getrennte Stromschienen (für Einspeisung A und Ein-
+                                                                           speisung B) verteilen die Energie zu den jeweiligen Racks.
+
+                                                                        4. Rack PDUs
+                                                                           2 PDUs pro Rack (für Einspeisung A und Einspeisung B) ver-
+                                                                           sorgen die Server im Rack redundant mit Strom. Je nach An-
+                                                                           forderung werden die PDUs als Switched, Metered oder Basic
+                                                                           PDUs ausgeführt. Zusätzlich kann eine Differenzstrom-
+                                                                           messung integriert werden damit der Differenzstrom auf
+                                                                           Rack-Ebene eingegrenzt werden kann.
+
+                                                                        5. Standard Monitoring
+                                                                           Ein Rack Monitoring System überwacht alle wichtigen
+                                                                           Parameter und zeigt den Status und die Alarme sowie ein
+                                                                           Trending der Umgebungsbedingungen über eine web-
+                                                                           basierte Seite übersichtlich an.
+
+                                                                        6. Advanced Monitoring
+                                                                           Neben dem Status und den Alarmen werden zusätzliche
+                                                                           Monitoring-Funktionen unterstützt.
+
+
+
+                                                                                                                                         13
+

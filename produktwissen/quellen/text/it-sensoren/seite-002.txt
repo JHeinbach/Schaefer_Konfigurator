@@ -1,0 +1,73 @@
+AdaptiveSensors –
+effizient überwacht
+und gesteuert
+AdaptiveSensors überwachen kontinuierlich die Umgebungsbe-
+dingungen und gewährleisten optimale Betriebsbedingungen. Die
+Daten können remote oder über potentialfreie Kontakte in andere
+Systeme integriert werden. Eine Türgriffsteuerung bietet zusätz-
+lichen Zugangsschutz zu den Racks. Die Sensoren sind direkt an die
+xFlex Rack PDU anschließbar, ohne zusätzliche Steuereinheiten, und
+unterstützen bis zu 32 Sensoren pro PDU. Ein robustes Datenproto-
+koll sichert die zuverlässige Übertragung über längere Distanzen,
+während Alarme remote oder über potentialfreie Ausgänge weiter-
+geleitet werden, um kritische Zustände sofort zu erkennen.
+
+
+AdaptiveSensors Typ                     Temp                               Temp/Hum                            2 Input                        4 Input 2 Output
+Bestell-Nr.                           B7869996                             B7869994                          B7869992                             B7869990
+
+
+
+
+Eigenschaften             Temperaturmessung                  Temperaturmessung                  2 digitale Eingangskontakte        4 digitale Eingangskontakte
+                                                              Luftfeuchtemessung                  für Anschluss eines Türkontakts    2 Ausgangskontakte
+                                                                                                  Auch für anderer Geräte            Nutzung als potentialfreie
+                                                                                                   geeignet                            Ausgänge, alternativ zur
+                                                                                                   (Statusüberwachung)                 Ansteuerung eines Türgriffes
+                                                                                                                                       (extern. Netzteil erforderlich)
+
+Messbereich              0 °C–70 °C                          0 °C–70 °C (Temp)
+                                                                                                                  –                                    –
+                                                             0 - 100 % rel. (Hum)
+Messgenauigkeit          +/- 1 %                             +/- 1 % (Temp)
+                                                                                                                  –                                    –
+                                                             +/- 5 % (Hum)
+
+Benefits                                                                              Features
+
+ AdaptiveSensors überwachen permanent die Umgebungsbedingungen                        Kontinuierliches Monitoring von Temperatur, Luftfeuchte, Türstatus und der
+  der IT-Infrastruktur                                                                  allgemeinen IT-Komponenten im und außerhalb des Racks
+
+ Die Daten können remote oder über potentialfreie Kontakte an andere
+                                                                                       Standardprotokolle (z.B. SNMP) oder potentialfreie Ausgangskontakte
+  Monitoringsysteme eingebunden werden
+
+ Sicherheit und Kontrolle über den Zugang zu den Racks                                Physische Kontrolle durch direkte Ansteuerung der Türgriffe
+
+ Direkter Anschluss der Sensoren an die xFlex Rack PDU erspart zusätzliche
+                                                                                       Direkte Verbindung zur Rack PDU ohne ergänzende Steuereinheiten
+  Steuereinheiten
+
+
+
+
+                                                                                                                                                                         Dr.-Nr. 0177/04.25 · Technische Änderungen vorbehalten
+ Flexible und skalierbare Lösung durch den Anschluss von einer Vielzahl
+                                                                                       Anschluss von bis zu 32 Sensoren an jeder einzelnen PDU
+  an Sensoren
+
+ Belastbare Datenprotokolle gewährleistet eine zuverlässige Datenübertragung,
+                                                                                       Zuverlässige Datenübertragung über lange Busverbindungen
+  über große Distanzen und außerhalb des Racks
+
+ Kritische Zustände werden sofort erkannt. Alarme der Rack PDU können neben           Weiterleitung von Alarmen zusätzlich über potentialfreie Ausgänge, um
+  Remote auch über potentialfreie Ausgänge weitergeleitet werden                        funktionsbeeinträchtigende Situationen zu erkennen und zu adressieren
+
+
+                                                                                                       SCHÄFER Ausstattungssysteme GmbH
+                                                                                                       Pfannenbergstr. 1 · 57290 Neunkirchen · Germany
+                                                                                                       Vertrieb und Produktion:
+                                                                                                       Industriestr 41 · 57518 Betzdorf · Germany
+                                                                                                       T +49 2741 283-770 · F +49 2741 283-798
+                                                                                                       sales@schaefer-it-systems.de · www.schaefer-it-systems.de
+

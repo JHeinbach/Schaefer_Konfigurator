@@ -1,0 +1,48 @@
+II. iQdata Monitoring
+
+
+iQdata DCIM –
+Data Center Infrastructure Management
+
+Ein System
+DCIM verbindet die komplexen IT- und Infrastrukturanfor-
+derungen in ein System. Das Managen der Rechenzentren
+und das Vorhersagen von Veränderungen sind elementare
+Anforderungen an einen Data Center Manager.
+
+
+Alle relevanten Informationen werden erfasst
+Alles beginnt mit dem Erfassen der relevanten IT- und Infra-
+strukturkomponenten, wie z. B. Server, Klimatisierung oder
+Stromversorgung. Hier können alle Systeme mit einem IT-
+Protokoll, wie z. B. SNMP oder einem Infrastruktur Proto-
+koll, wie z. B. BACnet Schnittstelle mit dem iQdata DCIM
+verbunden werden. Dazu gehören auch intelligente Power
+Distribution Units aus dem Produktportfolio der SCHÄFER
+IT-Systems                                                     Überzeugen Sie sich selbst von der Leistungsfähigkeit
+                                                               Folgende Möglichkeiten stehen Ihnen zur Verfügung:
+Stetige Verfügbarkeit gewährleisten                            n Präsentation der iQdata DCIM Lösung durch einen Vor-Ort-Termin
+Das iQdata DCIM unterstützt bei der Bewertung der Verän-          eines Ansprechpartners
+derungen im Rechenzentrum und wird damit dem stetigen          n Präsentation der iQdata DCIM Lösung in unserem Werk mit
+Wachstum gerecht. Die richtigen Erkenntnisse aus den              Vorführung
+Messungen und das transparente Bewerten der Assets im          n Durchführung und Begleitung einer Testinstallation
+eigenen Rechenzentrum ermöglichen ein echtes Managen           n Unterstützung bei Erstinstallation und in der
+eines Rechenzentrums. Dabei stehen stetige Verfügbarkeit          Implementierungsphase
+und Transparenz im Rechenzentrum im Mittelpunkt. Mini-
+mieren Sie Risiken und optimieren Sie Ihr Rechenzentrum in        Nehmen Sie Kontakt mit uns auf:
+einem permanenten Qualitätsprozess. Das spart signifikant         Telefon +49 (0) 2741/283-770 oder per
+an Zeit und Geld.                                                 Mail sales@schaefer-it-systems.de
+
+
+
+
+  Ihre Vorteile
+  n Vollständige Skalierbarkeit des Systems
+  n Nahtlose Integration in bestehende IT-Umgebungen
+  n Steigerung der Energieeffizienz durch leistungsstarkes, integriertes Energiemanagement System
+  n Verbesserte Planung und optimierter Einsatz von Ressourcen
+  n Revisionssicherheit für Auditierung und Zertifizierung nach EN50600
+  n Realitätsnahe Abbildung des Rechenzentrums durch Visualisierung
+
+                                                                                                                                  17
+

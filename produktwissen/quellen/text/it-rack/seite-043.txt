@@ -1,0 +1,61 @@
+                                                                                                                    IV.   Lösungen IT-Rack-Schließsysteme
+
+
+
+
+                                                        Control Unit
+
+
+
+
+              Access Unit Wireless                  Access Unit Wired                       Locking Unit 1150
+
+
+
+
+              RFID e-lock Wireless                   RFID e-lock Wired                      e-lock 1150 Basic                         Stand-Alone
+
+
+
+
+ vorhanden       − nicht lieferbar
+
+Merkmale                                                                       Rechenzentrum- und Edge-Anwendungen                             Netzwerktechnik
+
+                                                             e-lock Wireless       e-lock Wired         e-lock 1150         Stand-Alone             Stand-Alone
+
+Remotebetrieb / Verwaltung mit e-lock Software                                                                                 −                      −
+
+Kabellose Funkkommunikation zum Datenaustausch
+                                                                                       −                       −                 −                      −
+zwischen Griffen und Access Units
+
+Anzahl Access Units pro Control Unit                              max. 32            max. 32               max. 32                −                      −
+
+Anzahl Griffe pro Access/Locking Unit                           bis zu 1.200         bis zu 2              bis zu 8               −                      −
+
+                                                                                                                             bis zu 2.000           bis zu 2.000
+Interner Datenspeicher                                                 –                −                       −
+                                                                                                                              Ereignisse             Ereignisse
+
+RFID-Kartenleser mit Status-LEDs                                                                              −                                       
+
+Notspannungsversorgung bei leerer Batterie über USB-Port                               −                       −                                       
+
+Notöffnung mit Schlüssel                                               –                −                                        −                      −
+
+Notöffnung bei Kommunikationsausfall mit Softwaretool                  –                                       −                 −                      −
+
+Anschlussoption für Türkontakt am Griff                                                                       −                                       
+
+Batteriebetrieb                                                                        −                       −                                       
+
+4-Augen-Prinzip mit 2 RFID-Karten                                                                             −                 −                      −
+
+Fernöffnung                                                                                                                    −                      −
+
+Zur Nachrüstung geeignet                                                               −                       −                                       
+
+
+                                                                                                                                                                   43
+

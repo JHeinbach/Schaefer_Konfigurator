@@ -1,0 +1,51 @@
+Schwenkgriff-Komponenten für
+IT-Rack-Schließsysteme
+
+e-lock Wireless 13,56 MHz
+
+                            Der e-lock ist der bisher einzige Schwenkgriff mit funk-
+                            netzbasierter Kommunikation. Aufgrund seiner kabel-           Artikelname                                  Bestell-Nr.
+
+                            losen und damit kostensparenden Montage ist er                Schwenkgriff e-lock Wireless 13,56 MHz        7809010
+                            bestens zum Nachrüsten in Rechenzentren und ebenfalls         Transponderkarte RFID-Karte 13,56 MHz         7809300
+                            in Mischsystemen mit e-lock Wired Griffen geeignet. Die       Anschlussoption Türkontakt e-lock
+                                                                                                                                       507809320
+                            Authentifizierung erfolgt über RFID. Ein hocheffizientes      inkl. 2 m Kabel
+                            Energiemanagement garantiert eine lange Batterielebens-
+                            dauer.                                                        Maße: 240 x 40 x 26 mm (H x B x T)
+                            Auf Anfrage verschiedene Frequenzen und Identifikations-      Material: Polyamid / Zinkdruckguss
+                            standards nach ISO 7816 sowie Adaptierung an viele            Farbe: Griffkorpus, schwarz
+                            Schränke unterschiedlicher Hersteller möglich.                Schwenkhebel: weißaluminium
+                                                                                          Lieferumfang:
+                            Leistungsmerkmale                                             1 x Schwenkgriff, 1 x Stangenschlossschraube,
+                             Kabellose Kommunikation zum Datenaustausch über             2 x Befestigungsschraube, 1 x Befestigungsbrücke
+                              Funknetz mit Access Units Wireless
+                              (Industriestandard je nach Landesvorschrift)
+                             Eine Control Unit Wireless kann über Access Units
+                              Wireless bis zu 1.200 Griffe e-lock Wireless in einem
+                              Funknetz ansteuern
+                             Extrem energieeffizienter Batteriebetrieb
+                              (Standzeit Batterie min. 3 Jahre)
+                             Authentifizierung über 13,56 MHz RFID-Karten oder
+                              über Fernöffnung möglich
+                             4-Augen-Prinzip zur Authentifizierung mit
+                              2 berechtigten Karten
+                             Der Griff verfügt über eine Anschlussoption für
+                              einen Türkontakt
+                             In Verbindung mit der Access Unit lässt sich die mittlere
+                              LED im Sensorfeld ansteuern, um mögliche Störungen im
+                              Schrank, wie z. B. erhöhte Temperatur, zu signalisieren
+                             An eine Access Unit können 2 Griffe e-lock angeschlossen
+                              werden
+                             Max. 32 Access Units können von einer Control Unit
+                              Wireless verwaltet werden
+                             Bei Spannungsausfall ist eine Notöffnung über den
+                              integrierten USB-Port möglich
+                             e-lock Wireless ist aufgrund seiner kabellosen Montage
+                              bestens zur Nachrüstung geeignet
+
+
+
+
+44
+

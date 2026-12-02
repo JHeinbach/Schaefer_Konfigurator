@@ -1,0 +1,47 @@
+Zubehör
+
+
+
+
+Kabelmanagement im
+Rechenzentrum
+
+Das umfassende Kabelmanagementsystem aus dem iQdata Rack              Durch bereits vorgestanzte Verbindungsschlitze an allen Teilen
+Portfolio ermöglicht eine strukturierte und fachgerechte Verkabe-     und Steckverbindern kann die Montage fast ausschließlich werk-
+lung im Rechenzentrum unter Berücksichtigung von Überlängen-          zeuglos erfolgen. Lediglich beim Ablängen der standardmäßig
+bevorratung, Biegeradien, Zugbeanspruchung und anderen                2 m langen Kanäle sind kleine Anpassungsarbeiten erforderlich.
+mechanischen Belastungen.                                             Um verschiedene Arten von Kabeln (LWL Multimode/Monomode;
+                                                                      Netzwerk/Stromversorgung) und die dafür vorgesehenen Kabel-
+Neben den einzelnen, voneinander unabhängigen Standard Ver-           trassen optisch zu unterscheiden und Fehler vermeiden zu können,
+kabelungskomponenten, die in die Racks eingebaut werden, z. B.        ist das System standardmäßig in den Farben Gelb, Orange und
+Kabelführungsbügel und Rangierpanel, gibt es inzwischen auch          Schwarz erhältlich. Weitere Farben können auf Anfrage realisiert
+durchgängige Lösungen für die komplette Raumverkabelung.              werden. Durch die extreme Flexibilität kann das Kabelmanage-
+Die Komponenten sind speziell aufeinander abgestimmt, um eine         mentsystem auch an die meisten am Markt verfügbaren Kabel-
+durchgängige, einheitliche und strukturierte Verkabelung im           trassensysteme schnell und einfach adaptiert werden.
+gesamten Rechenzentrum zu ermöglichen.
+                                                                      Das System
+Durch die Konstruktion und die verwendeten Materialien ist das         Kabelführung im Rechenzentrum speziell für LWL-Kabel
+System speziell für die Verlegung von Lichtwellenleitern ausgelegt.    Biegeradiusbegrenzung an allen Punkten des Systems
+Natürlich kann es auch für herkömmliche Kupferleitungen ver-           Werkstoff Noryl® (modifizierter PPE)
+wendet werden. Um allen Anforderungen im Rechenzentrum                 Halogenfrei
+gerecht zu werden, erfüllt das System die relevanten Standards         Flammhemmend und selbstverlöschend
+und Normen (halogenfrei, UL94 V-0, UL2024 A, RoHS-konform,             UL-zertifiziert (UL94 V-0; UL2024 A)
+GR-63 Core, EN 50600, EN 50173). Die Vielfalt an verschiedenen         Werkzeugloses Stecksystem
+Komponenten schafft dabei extrem viele Kombinationsmöglich-            Hochflexibel
+keiten zur Verkabelung auf den Racks, aber auch z. B. direkt an        Adaptierbar an Fremdsysteme
+Raumdecken und -wänden. SCHÄFER IT-Systems unterstützen Sie
+natürlich gerne bei der projektspezifischen Planung, Auslegung        Komponenten
+und Montage Ihres RZ-Kabelmanagementsystems.                           Maße von 30 x 30 mm (B x H) bis zu 600 x 100 mm (B x H)
+                                                                       Bögen in 30°, 45° und 90° (vertikal und horizontal)
+                                                                       T-Stücke vertikal und horizontal
+                                                                       Kreuzungen in verschiedenen Breiten
+                                                                       Reduzierstücke
+Gerne unterbreiten wir Ihnen ein maßgeschneidertes                     Seitenauslässe (nachträglich und fest montiert)
+Angebot inklusive einer Projektzeichnung.
+Kontaktieren Sie unsere Ansprechpartner.
+
+
+
+
+38
+

@@ -1,0 +1,28 @@
+                                                                                                                 III.   iFlex Rack PDU
+
+
+
+
+Zukunftsfähigkeit                                                  Einfache Installation und Wartung
+ Einhaltung optimaler Betriebsbedingungen durch Überwachung        Sofortige Verfügbarkeit über das Netzwerk mit einer sehr geringen
+  von Umgebungsbedingungen.                                          Bootzeit (< 5 s) durch ein Real Time Operating System.
+ Umgebungssensoren (Temperatur, Luftfeuchtigkeit und potential-    Keine Unterbrechung der Stromversorgung bei Prüfungen nach
+  freie Eingangskontakte).                                           DGUV V3 durch permanente RCM Typ B Messung mit Selbsttest
+ Verlängerung der Lebensdauer der PDU durch Kompatibilität bei      des Moduls.
+  der Weiterentwicklung.                                            Kosten- und Zeitersparnis bei der Installation und Wartung der
+                                                                     PDU durch Massen-Firmware-Update und Konfigurationstool.
+                                                                    Kosteneinsparung durch geringe Anzahl an Netzwerk-Ports durch
+                                                                     die Steuerung von bis zu 100 PDUs über eine IP-Adresse und
+                                                                     einen Netzwerk-Port.
+                                                                    Hohe Verfügbarkeit und maximale Flexibilität bei der Netzwerk-
+                                                                     verbindung durch verschiedene Verbindungsmodi für Remote-
+                                                                     Ansteuerung (Ethernet, Bridge, Hybrid, Colocation).
+                                                                    Kosten- und Zeitersparnis durch komplettes vorinstalliertes
+                                                                     System (Rack, PDU, Monitoring und Kühlung).
+                                                                    Zeitersparnis vor Ort durch werkzeuglose Installation im Rack.
+
+
+
+
+                                                                                                                                      17
+

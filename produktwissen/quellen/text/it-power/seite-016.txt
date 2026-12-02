@@ -1,0 +1,41 @@
+iFlex Rack PDUs –
+sicher, nachhaltig,
+einfach
+
+
+Höchste Verfügbarkeit und Sicherheit                                        Kurze Lieferzeiten
+ Einhaltung gesetzlicher Vorschriften aus Brandschutzgründen                Geringe Lieferzeit auch in Projekten durch regionale Produktion.
+     in sensiblen Bereichen wie z. B. in öffentlichen Einrichtungen durch    Erfüllen von Spezifikation auch in anderen Ländern durch
+     komplette Halogenfreiheit (auch das Eingangskabel).                      länderspezifische Ausgänge für alle Modelle (Schuko, Schweiz,
+ Maximale Verfügbarkeit und Sicherheit bei Schieflast durch                  UK, Frankreich).
+     größeren Kabelquerschnitt bei 32 A-Ausführung (6 mm², 		
+     dadurch weniger Wärmeentwicklung) sowie die Messung des 		
+     N-Leiters.
+ Maximale Verfügbarkeit bei Schaltvorgängen durch leistungs-
+     loses Schalten der Ausgänge im Nulldurchgang („Near-Zero-
+     Voltage Switching“). Spezielle Bladeserver erzeugen hohe               Flexibilität
+     Einschaltstromspitzen.                                                  Flexibles Design und maximale Modifikationen ermöglichen 		
+ Maximale Sicherheit bei Stromausfall durch bistabiles Relais                individuelle PDU-Lösungen je nach Kundenanforderung
+     und die Möglichkeit der Auswahl des Einschaltverhaltens nach            Äußerst genaue Leistungsüberwachung und Kostenabrechnung
+     Wiederkehren der Versorgungsspannung nach einem Strom-                   für den Stromverbrauch durch eine Messgenauigkeit von ± 1 %
+     ausfall (z. B. Halten des vorherigen Schaltzustands, verzögertes         (V, A) nach EN 50470-3 class B und EN 62053-21 class 1.
+     Zuschalten oder Ausgänge generell aus).
+ Hohe Netzwerksicherheit durch verschlüsselte Protokolle, wie
+     HTTPs (mit Zertifikaten) und SNMP v3, sowie Zugriffskontrolle
+     (IP-Filter).
+ Geeignet für den Einsatz in High-Density-Umgebungen durch
+     maximal 60 °C Betriebstemperatur bei einer Einspeisung von 		          Nachhaltigkeit
+     max. 3 x 63 A.                                                          Energieeffiziente Nutzung der Verbraucher sowie Einhaltung
+ Maximale Verfügbarkeit durch verschiedene Auszugschutz-                     gesetzlicher Vorgaben nach dem neuen Energieeffizienzgesetz
+     funktionen für die IEC-60320-Ausgänge (IEC LOCK®, P-LOCK).               durch umfangreiche Messungen der elektrischen Werte und
+ Maximale Sicherheit und Verfügbarkeit bei Überlast durch die                Umgebungsbedingungen.
+     Auswahl verschiedener Überlastschalter (thermisch, thermisch-           Kosteneinsparung durch niedrigen Eigenenergieverbrauch
+     magnetisch, hydraulisch-magnetisch, Schmelzsicherungen).                 von < 3 W.
+ Maximale Sicherheit und Verfügbarkeit durch die optionale
+     Integration eines Überspannungsschutzmoduls.
+
+
+
+
+16
+

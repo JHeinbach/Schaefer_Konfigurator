@@ -1,0 +1,57 @@
+Bedienungsanleitung
+iQdata Cooling – Sidecooler cw
+3. Komponenten & bestimmungsgemäßer Einsatz
+
+3.1       Bestimmungsgemäßer Einsatz
+
+Das Gerät wurde zur Abführung von Wärmeenergie aus IT-Komponenten entwickelt und ist für die
+Aufstellung in wettergeschützten Räumen geeignet. Das Kühlsystem verhindert Probleme durch hohe
+Temperaturen und führt die Wärmeenergie über den Kühlkreislauf an das gebäudeseitige
+Rückkühlsystem ab. Die Hauptfunktion des Gerätes ist die Kühlung von IT-Komponenten. SCHÄFER
+IT-Systems haftet nicht für Funktionsstörungen, die auf die Missachtung dieser Hinweise
+zurückzuführen sind.
+
+
+
+3.2 Nicht bestimmungsgemäßer Einsatz
+Das Klimagerät kann nicht auf beweglichen, vibrierenden, schwingenden, schiefen (nicht geebneten)
+Teilen installiert werden.
+
+Allgemein kann das Klimagerät nicht in folgenden Bereichen installiert werden:
+
+             ▪    mit starker Wärmestrahlung
+             ▪    mit Frostgefahr
+             ▪    mit starken Magnetfeldern
+             ▪    mit offenem Feuer
+             ▪    mit Brandgefahr
+             ▪    mit entzündlichen Produkten
+             ▪    mit explosiver Atmosphäre
+             ▪    mit salzhaltiger Atmosphäre
+             ▪    mit aggressiver Atmosphäre
+
+
+Bitte wenden Sie sich im Zweifelsfall an den Hersteller.
+
+
+
+
+Zur sicheren Funktion vom Sidecooler muss Kühlwasser in einer abgestimmten Wassermenge,
+Temperatur und Druck vorliegen. Wasserqualität gemäß VGB-R 455 P einhalten (siehe Anhang).
+
+
+
+
+Bitte beachten Sie bei der Installation der Raumklimaanlage folgende Punkte:
+
+      ▪   Bei sehr niedrigen Kaltwasertemperaturen sollte die Luft entsprechend
+          konditioniert sein (8 g/kg tr. Luft)
+      ▪   Raumluft sollte gefiltert sein (Filterklasse F 7)
+      ▪   Im Serverraum sollte ausreichend Frischluft vorhanden sein.
+      ▪   Bei der geschlossenen Anwendung des Sidecoolers beträgt die
+          Wärmebelastung des Raumes max. 2 % der Nennwärmelast.
+
+
+Seite 14 von 82   SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+                       Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                       Stand: 09.09.2022 (technische Änderungen vorbehalten)
+

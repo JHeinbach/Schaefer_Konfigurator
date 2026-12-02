@@ -36,7 +36,7 @@ Farbschlüssel SAS (Korpus/Front): 020 = 7035/7035, 111 = 7035/5010, 120 = 7035/
 ## 3. Herunterladen
 
 - Werkzeug: `python3 -I $PW/werkzeuge/holen.py --kennung <kennung> --url <URL> --ziel <relativer/pfad.ext> [--titel …] [--produkt …]`
-  lädt über `curl` (Browser-Kennung), drosselt je Host über alle Agenten hinweg (Standard 0,6 s Abstand, Shop 1,0 s), überspringt
+  lädt über `curl` (Browser-Kennung), drosselt je Host über alle Agenten hinweg (Standard 0,6 s Abstand, Shop-Seiten 0,5 s, Shop-Bilder 0,25 s), überspringt
   Bekanntes, legt die Datei unter `quellen/roh/<kennung>/<ziel>` ab und schreibt die Registerzeile. Ausgabe: JSON mit Pfad und SHA-256.
   Für Seiten, die man nur lesen will, ebenfalls `holen.py` (dann ist die Seite belegt und wiederholbar).
 - Nur öffentliche Seiten. **Kein Login, keine Formulare absenden, keine Konten anlegen, keine Cookies/Einwilligungen.**

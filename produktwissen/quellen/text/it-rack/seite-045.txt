@@ -1,0 +1,42 @@
+                                                                                               IV.   Lösungen IT-Rack-Schließsysteme
+
+
+
+
+e-lock Wired 13,56 MHz
+
+                         Die kabelgebundene Version des elektromechanischen
+                         Schwenkgriffsystems ermöglicht eine zentrale und voll-       Artikelname                                  Bestell-Nr.
+
+                         ständige Protokollierung von Ereignissen – zur optimalen     Schwenkgriff e-lock Wired 13,56 MHz           7809000
+                         Verwendung am SCHÄFER IS-1 Schranksystem.                    Transponderkarte RFID-Karte 13,56 MHz         7809300
+                         Der personifizierte Zutritt erfolgt sicher und komfortabel   Anschlussoption Türkontakt e-lock
+                                                                                                                                   507809320
+                         über RFID-Kartenleser.                                       inkl. 2 m Kabel
+                         Auf Anfrage verschiedene Frequenzen und Identifikati-
+                         onsstandards nach ISO 7816 sowie Adaptierung an viele        Maße: 240 x 40 x 26 mm (H x B x T)
+                         Schränke unterschiedlicher Hersteller möglich.               Material: Polyamid / Zinkdruckguss
+                                                                                      Farbe: Griffkorpus, schwarz
+                         Leistungsmerkmale                                            Schwenkhebel: weißaluminium
+                          Authentifizierung über 13,56 MHz RFID-Karten oder          Lieferumfang:
+                           über Fernöffnung möglich                                   1 x Schwenkgriff, 1 x Stangenschlossschraube,
+                          4-Augen-Prinzip zur Authentifizierung mit                  2 x Befestigungsschraube, 1 x Befestigungsbrücke
+                           2 berechtigten Karten
+                          Der Griff verfügt über eine Anschlussoption für einen
+                           Türkontakt
+                          In Verbindung mit der Access Unit lässt sich die
+                           mittlere LED im Sensorfeld ansteuern, um mögliche
+                           Störungen im Schrank, wie z. B. erhöhte Temperatur,
+                           zu signalisieren
+                          An eine Access Unit können 2 Griffe e-lock
+                           angeschlossen werden
+                          Max. 32 Access Units können von einer Control Unit
+                           Wireless verwaltet werden
+                          Bei Spannungsausfall ist eine Notöffnung über den
+                           integrierten USB-Port möglich
+
+
+
+
+                                                                                                                                            45
+

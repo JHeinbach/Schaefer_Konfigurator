@@ -1,0 +1,60 @@
+iQdata Cooling
+
+
+SideCooler Enterprise von SCHÄFER –
+Einfach und individuell konfigurieren
+Jetzt konfigurieren
+                                          Mechanik                            Kühlmediumanschluss                            Steuerung/Monitoring
+               1         2          3          4         5        6   7   8       9      10           11        12      13       14        15       16   17
+ SC
+ SC
+ SC
+ SC
+ SC
+ SC
+
+
+
+ 1.        Bauform                                                                8.     Kühlanschlüsse
+           O    Offener Loop                                                             U von unten
+           C    Geschlossener Loop                                                       O von oben
+           H    Hybrid Loop, hinten geschlossen                                          S    durch Sockelrahmengestell oder Doppelboden
+           Y   Hybrid Loop, vorne geschlossen                                     9.     Anschluss-Set
+ 2.        Kühlmedium                                                                    U universal
+           W Wasser                                                               10.    Kondensatpumpe
+ 3.        Höhe                                                                          0    ohne Kondensatpumpe
+           H    2.200 mm                                                                 1    mit Kondensatpumpe
+           M    2.400 mm                                                          11.    Wärmemengenzähler
+           N    2.000 mm                                                                 0    ohne Zähler
+ 4.        Tiefe                                                                         1    mit Zähler
+           1   1.000 mm
+           2   1.200 mm                                                           12.    Raucherkennung
+           3   1.400 mm                                                                  0    ohne Raucherkennung
+ 5.        Farbe                                                                         1    mit Raucherkennung
+           1   RAL 7035 Lichtgrau                                                 13.    Kommunikationsschnittstelle
+           2   RAL 9005 Tiefschwarz                                                      S    Standard (HTTP, Modbus TCP, RTU, SNMP V2 und V3), FTP
+ 6.        Rahmen                                                                        B    BACnet
+           0   ohne Sockel                                                        14.    Serverschranküberwachung
+           1   mit Sockel 200 mm                                                         0    ohne Temperatursensoren
+           2   mit Sockel 100 mm                                                         1 Temperatursensoren für einen Schrank
+           3   mit Sockelrahmengestell > 300                                             2 Temperatursensoren für zwei Schränke
+ 7.        Anzahl der Ventilatormodule                                                   3 Temperatursensoren für drei Schränke
+           0   ohne                                                                      4 Temperatursensoren für vier Schränke
+           1   1 Stck. Modul                                                      15.    Türüberwachung für Serverschränke
+           2   2 Stck. Modul                                                             0    ohne Türüberwachung
+           3   3 Stck. Modul                                                             1 Türüberwachung für einen Schrank
+           4   4 Stck. Modul                                                             2 Türüberwachung für zwei Schränke
+           5   5 Stck. Modul                                                             3 Türüberwachung für drei Schränke
+           6   6 Stck. Modul (nur für Höhe 2.200 und 2.400mm)                            4 Türüberwachung für vier Schränke
+Für HPC in der Höhen H 2.200 mm und mit 5 Ventilatoren möglich.                   16.    Konfigurierbare Ein- und Ausgänge
+                                                                                         0    keine
+                                                                                         1    2 x potenzialfreie Kontakte und 2 x Digitaleingänge
+                                                                                  17.    Netzversorgung
+                                                                                         0 einfache Einspeisung
+                                                                                         1    A/B-Einspeisung
+
+
+
+
+                                                                                                                                                              43
+

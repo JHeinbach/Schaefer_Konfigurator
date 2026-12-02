@@ -1,0 +1,20 @@
+IT-Rack IS-1
+Colocationrack für
+Rechenzentrumsbetreiber
+Die Einteilung unserer Komplettschränke in bis zu drei Abteile      Schutzart: IP20
+lässt sich durch ganzflächig geschlossene Trennböden reali-         Statische Belastbarkeit: bis zu 25 kg pro HE
+sieren. Die Kabeleinführung in die einzelnen Abteile erfolgt über
+voneinander getrennte Kabelkanäle. Jeder Kabelkanal verfügt         Material
+zusätzlich über einen Trennsteg zur Aufteilung von Spannungs-        Grundgestell: Stahlblech 1,50 mm
+versorgung und Datenleitungen. Fremdzugriffe werden wirk-            Türen: Stahlblech 1,00–1,25 mm
+sam verhindert und ein Schrank kann bedenkenlos an mehrere           Seitenteile: Stahlblech 0,75 mm
+Anwender vermietet werden. Hierdurch lassen sich vorhandene          19"-Lochwinkel: Stahlblech 2,00 mm
+Rechenzentrumsflächen optimal nutzen. Die IS-1 Colocation-
+racks sind im Standard mit seitlicher Luftschottung zur Verwen-
+dung in Einhausungen ausgestattet.
+
+
+
+
+20
+

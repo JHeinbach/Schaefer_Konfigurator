@@ -1,0 +1,69 @@
+Qleo.Code                                                    Produktmaße                                                         4
+
+                                                             Funktionsbeschreibungen                                             4
+         A                                                   LED Signale                                                         5
+
+                                                             Inbetriebnahme                                                      5
+
+                                                             Konfiguration                                                  5-6
+                         1       2   3
+         B               4       5   6
+                                                             Bedienung                                                           7
+                         7       8   9
+                                 0
+                                                             Mastercode-Eingabe                                                  7
+
+                                                             Batteriewechsel                                                     8
+
+                                                             Montagehinweis                                                      9
+         C
+                                                             Konformität / Zertifizierung                                        9
+         D
+                                                             Garantie und Gewährleistung                                         9
+
+                                                             Reinigungs- und Pflegehinweis                                       9
+
+                                                             Entsorgungs- und Batteriehinweis                                    9
+         E
+                                                             Kontakt                                                             9
+
+
+           F                                                 Allgemeines
+                                                             Die neueste Version dieser Anleitung ist verfügbar unter:
+                                                             www.burg.de
+
+
+
+                             C       G     H
+                                                              Wichtige Hinweise:
+                                                                                                                               !
+                                                               Bitte beachten Sie alle wichtigen Hinweise und lesen Sie
+                                                                die gesamte Bedienunganleitung durch, bevor Sie mit der
+                                                                Konfiguration beginnen.
+
+ A   LED                         B   Touchpad-Taste            Bevor Sie das Schließsystem in Betrieb nehmen, beachten
+                                                                Sie den Punkt „Inbetriebnahme“ auf Seite 5.
+ C   Griff                       D   Batteriefach
+                                                               Bei Verlust des Mastercodes wenden Sie sich an unseren
+ E   Gehäuse (Griffschale)       F   Gehäuse (Schloss)          Service bzw. Ihren Ansprechpartner bei BURG.
+
+ G Batterie                      H   Bedienfeld
+
+                                                                         Zum Video:                 Zum Video:
+Inhalt                                                                   Bedienung                   Montage
+Allgemeines                                              2
+
+Technische Daten                                         3
+
+Lieferumfang                                             3
+
+Default-Einstellungen                                    3
+
+Optionales Zubehör                                       3
+
+Features                                                 3
+
+Einbaulochung                                            3
+
+Qleo.Code | 04-24                                                                                             Rev. 01 | Deutsch | 2
+

@@ -1,0 +1,33 @@
+Bedienungsanleitung
+iQdata Cooling – Sidecooler cw
+60    Temp. akt. Srv. rechts 2                                            Holding Register 154 (SINT16 F:10.0 O:0.0)   →   Analog Input 154
+61    Akt. Wasser Durchfluss                                              Holding Register 160 (UINT16 F:10.0 O:0.0)   →   Analog Input 160
+62    Akt. Waermelast                                                     Holding Register 161 (UINT16 F:10.0 O:0.0)   →   Analog Input 161
+63    Netzstatus A                                                        Holding Register 162 (UINT32 F:1.0 O:0.0)    →   Analog Input 162
+64    Netzstatus B                                                        Holding Register 163 (UINT32 F:1.0 O:0.0)    →   Analog Input 163
+65    Differenzdruck                                                      Holding Register 164 (UINT32 F:1.0 O:0.0)    →   Analog Input 164
+80    Vorgabe: Temp. Soll. Abluft kalt                                    Holding Register 420 (SINT16 F:10.0 O:0.0)   ←   Analog Output 420
+81    Vorgabe: Temp. max. Wasser Zulauf                                   Holding Register 421 (SINT16 F:10.0 O:0.0)   ←   Analog Output 421
+82    Vorgabe: Temp. Grenze Soll. Tuernotoeffnung                         Holding Register 422 (SINT16 F:10.0 O:0.0)   ←   Analog Output 422
+83    Vorgabe: Luftstrom akt. Einhausung                                  Holding Register 423 (SINT16 F:10.0 O:0.0)   ←   Analog Output 423
+84    Soll. Warmluft Temperatur                                           Holding Register 425 (SINT16 F:10.0 O:0.0)   ←   Analog Output 425
+85    Soll Offset Temp. Kaltluft Bypass Regelung                          Holding Register 426 (SINT16 F:10.0 O:0.0)   ←   Analog Output 426
+86    Soll Grenztemp. Tuer Notoe. Srv Erw. 1 li                           Holding Register 427 (SINT16 F:10.0 O:0.0)   ←   Analog Output 427
+87    Soll Grenztemp. Tuer Notoe. Srv Erw. 2 li                           Holding Register 428 (SINT16 F:10.0 O:0.0)   ←   Analog Output 428
+88    Soll Grenztemp. Tuer Notoe. Srv Erw. 1 re                           Holding Register 429 (SINT16 F:10.0 O:0.0)   ←   Analog Output 429
+89    Soll Grenztemp. Tuer Notoe. Srv Erw. 2 re                           Holding Register 430 (SINT16 F:10.0 O:0.0)   ←   Analog Output 430
+90    Rauchmelder                                                         Coil 0 (BIT)                                 →   Binary Input 20
+91    Tuerkontakt Sidecooler vorne                                        Coil 1 (BIT)                                 →   Binary Input 1
+92    Tuerkontakt Sidecooler hinten                                       Coil 2 (BIT)                                 →   Binary Input 2
+93    Tuerkontakt Srv. 1 links                                            Coil 8 (BIT)                                 →   Binary Input 8
+94    Tuerkontakt Srv. 2 links                                            Coil 9 (BIT)                                 →   Binary Input 9
+95    Tuerkontakt Srv. 1 rechts                                           Coil 10 (BIT)                                →   Binary Input 10
+96    Tuerkontakt Srv. 2 rechts                                           Coil 11 (BIT)                                →   Binary Input 11
+
+
+
+
+Seite 71 von 82   SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+                       Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                       Stand: 09.09.2022 (technische Änderungen vorbehalten)
+

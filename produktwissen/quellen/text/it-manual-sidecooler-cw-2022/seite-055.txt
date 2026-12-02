@@ -1,0 +1,29 @@
+Bedienungsanleitung
+iQdata Cooling – Sidecooler cw
+
+21.11 Maschinenkonfiguration
+Im Bereich Maschinenkonfiguration werden alle Werte editiert, damit der Sidecooler nach außen
+kommunizieren kann.
+
+
+Durch drücken des Button           im Menü Maschinenkonfiguration werden die Einstellungsebenen
+geöffnet. Diese unterteilen sich in drei Bereiche, die nachfolgend beschrieben sind.
+
+
+
+
+Modbus einrichten
+Rufen Sie „Modbus“ im Bereich Maschinenkonfiguration auf um in die Einstellungseben zu gelangen.
+Durch aktivieren des gewünschten Protokoll wird Modbus RTU oder TCP aktiviert. Registerliste siehe
+Kapitel Modbus TCP/RTU-Register. Bei Modbus TCP müssen noch die Verbindungsgeschwindigkeit
+und das Kommunikationsprotokoll auf die Gegenstelle abgestimmt und eingestellt werden. Zum
+Anschluss des Sidecooler per Modbus RTU bitte das Kapitel „Kommunikationsschnittstellen“ zu Rate
+ziehen.
+
+
+
+
+Seite 55 von 82   SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+                       Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                       Stand: 09.09.2022 (technische Änderungen vorbehalten)
+

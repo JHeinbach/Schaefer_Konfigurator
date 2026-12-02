@@ -1,0 +1,29 @@
+Bedienungsanleitung
+iQdata Cooling – Sidecooler cw
+21.6 Maschinenparameter einstellen
+
+
+Im Bereich der Maschinenparameter werden alle Werte eingestellt, die für einen störungsfreien Betrieb
+des Gerätes notwendig sind. Zudem werden dort verschiedene Systemparameter eingestellt.
+
+
+In diesen Bereich gelangt man über das Hauptmenü mit Druck auf                 . Dieser Bereich unterteilt sich in
+verschiedene Unterbereiche, die wie folgt beschrieben werden:
+
+
+
+
+21.7 Grenzwerte für Überwachung einstellen
+
+Im Einstellbereich Überwachung/Grenzwerte werden alle Parameter gesetzt, die bei einer
+Überschreitung der Werte zu einem Alarm führen. Diese werden in der Alarmliste angezeigt und per
+SNMP Trap (wenn konfiguriert) versendet. Dieser Bereich teilt sich auf in allgemeine- und Grenzwerte
+für Lüfter.
+
+
+
+
+Seite 49 von 82   SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+                       Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                       Stand: 09.09.2022 (technische Änderungen vorbehalten)
+

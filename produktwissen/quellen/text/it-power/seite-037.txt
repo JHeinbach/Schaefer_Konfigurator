@@ -1,0 +1,21 @@
+Basic,1- oder 3-phasig                                                                                 IV.       EasyNet Rack PDU
+
+
+
+
+EasyNet Rack PDU Basic,1- oder 3-phasig
+Typ                                            Eingangswerte                       Ausgangswerte   Weitere Merkmale     Bestell-Nr.
+                              Nennspannung   Nennströme        Steckertyp        C13 C19 CEE7/3
+N-B-PDU1-16/24-3-0 CEE            230 V          16 A     IEC60309 1ph/N/PE 6h    24    3     -              -           7805200
+N-B-PDU1-16/16-0-4 CEE            230 V          16 A     IEC60309 1ph/N/PE 6h    16    -     4              -           7805202
+N-B-PDU3-16/0-6-0 CEE           230/400 V      3 x 16 A   IEC60309 3ph/N/PE 6h     -    6     -              -           7805204
+N-B-PDU3-16/24-3-0 CEE          230/400 V      3 x 16 A   IEC60309 3ph/N/PE 6h    24    3     -              -           7805206
+N-B-PDU3-16/0-0-15 CEE          230/400 V      3 x 16 A   IEC60309 3ph/N/PE 6h     -    -    15              -           7805210
+N-B-PDU3-16/36-6-0 CEE          230/400 V      3 x 16 A   IEC60309 3ph/N/PE 6h    36    6     -              -           7805212
+N-B-PDU3-16/24-6-6 CEE          230/400 V      3 x 16 A   IEC60309 3ph/N/PE 6h    24    6     6              -           7805214
+
+
+
+
+                                                                                                                                 37
+

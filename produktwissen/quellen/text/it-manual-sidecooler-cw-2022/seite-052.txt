@@ -1,0 +1,29 @@
+Bedienungsanleitung
+iQdata Cooling – Sidecooler cw
+21.8 Systemeinstellungen
+Im Bereich der Systemeinstellungen werden alle Werte eingestellt, wie Uhrzeit und LAN-Einstellungen.
+
+In diesen Bereich gelangt man über Druck auf          im Bereich Maschinenkonfiguration. Dieser Bereich
+unterteilt sich in verschiedene Unterbereiche die wie folgt beschrieben werden:
+
+
+
+
+Datum/Uhrzeit setzen
+In diesem Bereich kann das aktuelle Datum und die Uhrzeit eingestellt werden. Wahlweise über
+manuelle Eingabe oder unter Verwendung eines NTP-Servers.
+
+
+
+
+Datum/Uhrzeit manuell setzen
+Um das Datum und die Uhrzeit manuell zu setzen, muss der Button „Datum/Uhrzeit setzen“ aufgerufen
+werden. Nun kann die Uhrzeit und das Datum gesetzt werden.
+
+
+
+
+Seite 52 von 82   SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+                       Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                       Stand: 09.09.2022 (technische Änderungen vorbehalten)
+

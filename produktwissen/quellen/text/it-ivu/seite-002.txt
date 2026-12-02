@@ -1,0 +1,82 @@
+Inside Ventilation-Unit von SCHÄFER
+Vorteile
+                                                                              Der Aufbau der IVU erfolgt an der Innenseite des BackCoolers.
+ Die IVU kann im laufenden Betrieb an einen passiven BackCooler 		
+                                                                               Aufgrund dieser innenliegenden Montage wird das Außenmaß
+  nachgerüstet werden. Eine Abdichtung zum BackCooler ist durch
+                                                                               des Schrankes nicht verändert, so dass bestehende Fluchtwege
+  die Befestigung sichergestellt.
+                                                                               in Gängen eingehalten werden.
+ Bei heterogener Bestückung der Serverschränke und im Schwach-
+                                                                              Die Konstruktion der IVU ist so ausgeführt, dass bei einem Einsatz
+  lastbereich unterstützt die IVU die Luftführung auf der Warmseite 		
+                                                                               ausreichend Platz für Kabelmanagement und Steckdosenleisten
+  und stellt den Wärmetransport in den BackCooler sicher.
+                                                                               vorhanden ist.
+ Im Bereich der Schwachlast der verbauten Komponenten
+                                                                              Wirtschaftliche Lösung durch den Einsatz einer standardisierten
+  wird durch die IVU die Wärmeübertragung in den BackCooler 		
+                                                                               Industriesteuerung.
+  gewährleistet.
+                                                                              Ausfallsicherer Betrieb der IVU durch optionale externe
+ Beim Einsatz der IVU wird gezielt durch die Axialventilatoren die Luft-
+                                                                               A/B Umschaltung
+  führung im Warmbereich optimiert. Dadurch werden Wärmenester
+  vermieden und ein Rückströmen in den Kaltbereich verhindert.
+
+Technische Daten
+Gehäuse                                                                              Stahlblech Pulverbeschichtet RAL9005
+
+Abmessungen entsprechend BackCooler-Größe                        Nennmaß Rack (H x B)                                    Maße IVU (H x B x T)
+Art. Nr. B506020600                                                2.000 x 600 mm                                        1.702 x 403 x 153 mm
+Art. Nr. B506020700                                                2.000 x 700 mm                                        1.702 x 503 x 153 mm
+Art. Nr. B506020800                                                2.000 x 800 mm                                        1.702 x 603 x 153 mm
+Art. Nr. B506022600                                                2.200 x 600 mm                                        1.902 x 403 x 153 mm
+Art. Nr. B506022700                                                2.200 x 700 mm                                        1.902 x 503 x 153 mm
+Art. Nr. B506022800                                                2.200 x 800 mm                                        1.902 x 603 x 153 mm
+Kühlung
+Ventilatoren                                                     4 Stück EC-Axialventilatoren, stufenlos regelbar, jew. 1.125 m³/h bei Δp = 100 Pa
+Luftvolumenstrom max.                                                                              4.500 m³/h
+Elektronik
+Netzanschluss                                                   1 ph-230V / 50 Hz, IEC60320 C14 Einbaustecker inkl. Auszugsicherungsbügel
+Leistungsaufnahme max.                                                                            570 W
+Vorsicherung                                                                                       10 A
+Steuerspannung                                                                                     24 V
+Schutzgrad                                                                                         IP20
+Sensoren
+Bidirektionaler Luftstromsensor                                              Messung der Normalgeschwindigkeit (wN) von Luft
+                                                                                      Messbereich: - 2,5…0…+ 2,5 m/s
+                                                        Messgenauigkeit: ± 5 % v. Mw. (Messwert) + (1 % v. MBE (Messbereichsendwert); min. 0,05 m/s)
+                                                                                    Anschluss über Rundsteckverbinder
+Externe Schnittstellen
+Potentialfreier Ausgang                                                                 Sammelstörmeldung bei:
+                                                                                            - Ventilatorstörung
+                                                                                    - Kabelbruch am Luftstromsensor
+                                                                                          - Ausfall der Regelung
+                                                    Die Störung wird zusätzlich am Display in Rot angezeigt, dort lässt sich die vorhandene Strömungs-
+                                                          geschwindigkeit ablesen und die Nummer des defekten Ventilators wird eingeblendet
+Redundanz
+Ventilatoren                                        Die Ventilatoren wurden so ausgelegt, dass bei Ausfall eines Ventilators die verbleibenden Ventilatoren
+                                                      den zur Kühlung benötigten Luftvolumenstrom allein fördern können. Fällt ein Ventilator aus, wird
+                                                     das von der Regelung erkannt und die übrigen Ventilatoren laufen dann mit einer Drehzahl von 100 %.
+Optional
+
+
+
+
+                                                                                                                                                              Dr.-Nr. 0119/11.25 · Technische Änderungen vorbehalten
+A/B Umschaltung                                       Externe A/B-Box zur automatischen, unterbrechungsfreien Umschaltung der Versorgungsspannung
+                                                         für die Inside Ventilation-Unit. Die A/B-Box kann an einer Halterung im Rack montiert werden.
+Art. Nr. B506347600                                                               Maße / Gewicht: 160 x 145 x 77mm / 450 g
+Umschaltzeit                                                                                        0,5 s
+Eingangsspannung                                                                               2 x 230 V AC
+Eingangsstrom                                                                                    max. 16 A
+Leistung                                                                                       max. 3600 VA
+
+                                                                                               SCHÄFER Ausstattungssysteme GmbH
+                                                                                               Pfannenbergstr 1 · 57290 Neunkirchen · Germany
+                                                                                               Vertrieb und Produktion:
+                                                                                               Industriestr 41 · 57518 Betzdorf · Germany
+                                                                                               T +49 2741 283-770 · F +49 2741 283-798
+                                                                                               sales@schaefer-it-systems.de · www.schaefer-it-systems.de
+

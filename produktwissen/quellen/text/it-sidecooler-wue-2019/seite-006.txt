@@ -1,0 +1,41 @@
+PRODUKTDATENBLATT
+ 1     Türüberwachung für 1 Serverschrank
+ 2     Türüberwachung für 2 Serverschränke
+ 3     Türüberwachung für3 Serverschränke
+ 4     Türüberwachung für 4 Serverschränke
+
+ 18. Konfigurierbare Ein-/Ausgänge
+
+  Mit dieser Option sind konfigurierbare Ein-/ Ausgänge möglich.
+
+  DE Eingang:
+  - Einfacher Eingang zur Verknüpfung, (inkl. SNMP Trap-Funktionen)
+  - Ext. Abschaltung der Ventilatoren
+  - Alarmliste mit Textanzeige, senden per Trap mit kommt/geht
+  - Notöffnung, Meldung als Textanzeige in der Alarmliste, senden als Trap
+
+  Potentialfreier Kontakt:
+  - Schaltet, wenn DE Eingang verknüpft ist
+  - Schaltet, wenn Störmeldungen anliegen
+  - Einschalten/Ausschalten Sidecooler
+  - Schaltet wenn Rauchalarm durch optionalen Rauchmelder erkannt wird
+
+  0    keine konfigurierbaren Ein-/ Ausgänge
+  1    2x potentialfreie Kontakte und 2x Digitaleingänge
+
+ 19. Netzversorgung
+  0    Einfache 230 V Netzversorgung
+  1    A/B Einspeisung, schaltet bei Ausfall des A-Netzes unterbrechungsfrei auf B-Einspeisung um
+
+
+Verhältnis Kühlleistung – Kaltwasservorlauftemperatur / Serverzulufttemperatur
+Beispiel Sidecooler: Höhe 2.200 mm
+                     Tiefe 1.200 mm
+
+
+
+
+                               SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                  Stand: 02.02.2017 (Technische Änderungen vorbehalten)
+

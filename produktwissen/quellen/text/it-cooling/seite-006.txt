@@ -1,0 +1,35 @@
+        iQdata Cooling
+
+
+        Lösungen der SCHÄFER IT-Systems für verschiedenste
+        Anforderungen der IT- und Infrastrukturen
+
+
+
+
+Lösungen
+
+
+
+                 Lüfter                            Einhausungen                              SideCooler Enterprise
+
+
+
+
+                                                                           Hoch verdichtet
+    Dezentral
+                 BackCooler/IVU
+
+
+                                         Zentral
+                                                   SideCooler Enterprise                     BackCooler/IVU
+                 Slot-InCooler
+                                                   BackCooler/IVU                            SideCooler HPC
+                 Einhausungen
+
+                 SideCooler Enterprise             InRack DLC Standard                       InRack DLC Extreme
+
+
+
+6
+

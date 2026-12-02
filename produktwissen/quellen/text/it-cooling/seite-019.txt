@@ -1,0 +1,61 @@
+iQdata Cooling
+
+
+Einhausungen und Lüfterlösungen von
+SCHÄFER – Energieeffizient und individuell
+Die Balance zwischen Energieeffizienz und                      Die Steuerung der Kühlung erfolgt durch den SC-
+Hochverfügbarkeit                                                Verbund. Der Strömungssensor erfasst den Istwert und
+Stetig steigende Anforderungen an die IT-Leistung führen         übergibt ihn an den Master. Dieser vergleicht Soll- und
+zu immer neuen Herausforderungen im Betrieb von                  Istwert und passt die Lüfterdrehzahl entsprechend an
+Rechenzentren und Rechnerräumen. Hochverfügbare IT               Dadurch ist eine gleichmäßige Luft- und Temperatur-
+muss gleichzeitig energieeffizient und ökonomisch sein. Die      verteilung im Kalt- oder Warmgang gewährleistet.
+damit einhergehende Reduzierung der CO₂-Werte stellt ein       Digitale und analoge Eingänge ermöglichen die
+zentrales Thema bei der Errichtung und Optimierung von           Überwachung von Temperaturen, Türen, Rauchschalter,
+IT-Räumen und Rechenzentren dar.                                 Leckagemelder etc.
+                                                               Potenzialfreie Kontakte und digitale Ausgänge bieten die
+ Individueller Energiereport ermittelt grundlegende             Möglichkeit zur Weiterleitung von Meldungen,
+   Maßnahmen wie z. B. die mechanische Trennung von              z. B. an die GLT oder Signalleuchten. Die Kontakte sind
+   kalter und warmer Luft.                                       im SideCooler vorhanden.
+ Einfache Lösungen wie Blindplatten und Luft-
+   schottungen aus dem umfangreichen Produktportfolio
+   von SCHÄFER IT-Systems erzielen meist schon eine erste
+   Optimierung.
+ Die Entscheidung für eine Kaltgang- oder Warmgang-
+   einhausung hängt oftmals von den räumlichen                                                Strömungssensor
+                                                                                              direkt in der Dacher-
+   Gegebenheiten und nicht von den Energieeffizienz-                                          höhung montiert
+
+   möglichkeiten ab.
+ Lieferung und Montage aus einer Hand sichern
+   eine ganzheitliche Lösung und die Erreichung der
+   Effizienzziele und Betriebssicherheit.
+                                                                                    Rack/                            Rack/
+                                                                                 SideCooler                       SideCooler
+Unschlagbar flexibel
+Die Einhausungskomponenten sind für den Einsatz mit dem
+SCHÄFER IT-Systems Rackportfolio optimiert. Das offene
+Konzept ermöglicht aber auch jederzeit das Nachrüsten         Zwei potenzialfreie Kontakte für z. B.
+
+einer Einhausungslösung für bestehende Infrastrukturen.        Sammelstörmeldungen
+                                                               Betriebsstatusmeldungen
+ Flexibel auf die IT-Lasten reagierende Einhausungs-
+                                                              4 analoge Eingänge
+   lösungen.
+                                                              zur Erfassung der Strömungsverhältnisse
+ Umfangreiches Zubehörprogramm
+                                                              4 digitale Eingänge
+   (auch für bestehende Umgebungen).
+                                                              die Kontakte sind im SideCooler integriert.
+ Der gewünschte Druck in der Einhausung kann über
+   Strömungssensoren bedarfsgerecht eingestellt werden.
+
+
+  Ihre Vorteile
+   Hochverfügbarkeit bei optimaler Energieeffizienz und Ökonomie
+   Offenes System ermöglicht jederzeit ein Nachrüsten der bestehenden IT-Infrastruktur
+   Investitionssicher durch modularen Aufbau
+   Herstellerunabhängiges Regelungskonzept ermöglicht die Nutzung der existierenden
+     Infrastruktur
+
+                                                                                                                               19
+

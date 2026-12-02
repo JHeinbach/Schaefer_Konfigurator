@@ -1,0 +1,41 @@
+Schnellstartanleitung
+iQdata Sidecooler CW
+
+
+
+Achtung!
+Gefahr durch elektrische Spannung
+
+Jegliche Arbeit im und am Gerät darf nur durch Fachpersonal erfolgen.
+
+Das Personal muss sicherstellen, dass für den Zeitpunkt der Arbeiten das Gerät spannungsfrei und
+gegen Wiedereinschalten gesichert ist.
+
+Herstellen der Netzeinspeisung mit A-Netz
+Die A-Einspeisung ist im Standard enthalten. Diese kann optional gegen eine A/B-Einspeisung ersetzt
+werden. Dies ist bei der Bestellung anzugeben.
+
+Um das Gerät bei Kurzschluss zu schützen und innerhalb der vorgeschriebenen Zeiten im TN-Netz sicher
+abzuschalten, empfehlen wir den Einsatz von Leitungsschutzschaltern C16A.
+Der empfohlene minimale Leitungsquerschnitt ist 2,5 mm².
+
+Das bauseitige Netzanschlusskabel wird an der Klemme X1 angeschlossen.
+
+Hierzu muss das hintere Abdeckblech entfernt werden und das Anschlusskabel durch die
+Kabelverschraubungen in die Box eingeführt und zugentlastet werden.
+
+
+
+
+                                                            Anschluss Netz A
+                                                            X1:1 -> L1
+                                                            X1:2 -> N
+                                                            X1:PE -> Schutzleiter
+
+
+
+
+   6 von 7                         SCHÄFER IT-Systems Industriestraße 41 D-57518 Betzdorf
+                    Telefon: +49 (0) 2741/283-770 sales@schaefer-it-systems.de www.schaefer-it-systems.de
+                                      Stand: 24.04.2017 (technische Änderungen vorbehalten)
+

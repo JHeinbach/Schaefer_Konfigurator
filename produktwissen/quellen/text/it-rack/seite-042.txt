@@ -1,0 +1,47 @@
+SCHÄFER IT-Sicherheitskonzept –
+Schutz für Ihr
+Rechenzentrum
+Intelligente Zutrittskontrolle mit System                             Normen, Vorschriften und Gesetze
+Das intelligente elektronische Türschließsystem e-lock von             ANSI/TIA/EIA-942
+SCHÄFER IT-Systems gewährleistet durch personifizierte Zutritts-      Die Norm enthält Informationen zum Schutz der Einrichtungen
+kontrolle bis auf Schrankebene eine eindeutige Protokollierung        im Rechenzentrum durch physikalische Sicherung. Sie weist auf
+sowie Rückverfolgung und erhöht damit die Betriebssicherheit          die Bedeutung einer Zutrittskontrolle zu Einrichtungen im RZ und
+der gesamten Anlage. Es setzt sich aus einer datenbankbasierten       auf die personenbezogene Überwachung der Zutritte selbst hin
+Steuersoftware, leistungsfähigen Modulen und elektromechani-          (WER, WANN, WO).
+schen Griffen zusammen.
+Der modulare Aufbau und die standardisierte Anschlusstechnik           EN 50600-2-5
+ermöglichen eine einfache Installation und schnelle Inbetrieb-        Spezifiziert Anforderungen und Empfehlungen für RZ-Einrichtungen
+nahme. Drahtlose Funkgriffe reduzieren den Montageaufwand.            und die darin einzusetzenden Sicherheitssysteme bezüglich
+Die Funktionalität des Systems lässt sich durch Hinzufügen weiterer   unbefugtem Zutritt hinsichtlich konstruktiver, organisatorischer
+Module jederzeit erweitern und ergänzen.                              und technologischer Lösungen.
+
+
+Zutritt zuverlässig kontrollieren                                      ISO/IEC 27002
+Mit der Software von e-lock haben Sie alle Griffe im Blick. Die An-   - Nur autorisierte Personen erhalten Zutritt
+sichten von Zutrittskontrolle oder Betriebszuständen sind nach        - Alle Besucher sollen begleitet werden, sofern ihr Besuch nicht
+Ihren Anforderungen konfigurierbar. Alle Zugriffe auf Server-           vorher genehmigt wurde
+schränke werden erfasst und vollständig dokumentiert. Alle Be-        - Zutritt soll nur für spezifische, autorisierte Zwecke erlaubt
+triebszustände werden dargestellt und Störungen direkt an den           werden
+Bediener gemeldet. Die offene Datenbankstruktur mit SNMP-             - Zutrittskontrollen, wie beispielsweise Magnetkarten plus
+sowie SQL-Schnittstelle ermöglicht eine einfache Integration in         PIN-Code, sollen eingesetzt werden
+übergeordnete Systeme.                                                - Zeitraum und Datum des Zutritts sollen festgehalten werden
+
+
+                                                                       DSGVO (Datenschutzgrundverordnung) Verwehrung des
+                                                                      Zugangs zu Anlagen, mit denen die Verarbeitung durchgeführt
+                                                                      wird, für Unbefugte. Der Betreiber eines Rechenzentrums muss
+                                                                      in der Lage sein, alle Vorgänge gegenüber Kunden und den
+                                                                      Auditoren nachvollziehbar belegen zu können.
+Ihre Vorteile
+
+       Optimaler Zutrittsschutz für hochsensible Daten
+       Webbasiertes System ermöglicht Zugriffsberechtigung und -kontrolle von nahezu überall
+       Höchste Energieeffizienz durch automatischen Tiefschlafmodus
+       Erhöhung der Betriebssicherheit der gesamten Anlage
+       Erhebliche Reduzierung des Montageaufwands durch drahtlose Funkgriffe
+       Einfache Installation und schnelle Inbetriebnahme durch modularen Aufbau und die standardisierte
+        Anschlusstechnik
+
+
+42
+

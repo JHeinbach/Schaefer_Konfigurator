@@ -1,0 +1,65 @@
+Bedienung                                                            Mastercode-Eingabe
+
+ 1 Multiuser-Modus
+                                                                     Die Eingabe des Mastercodes wird immer mit zwei-
+                                                                     maligem Drücken der Hakentaste und der Ziffer 1 be-         !
+ a) Schließen                                                        gonnen. Die Eingabe wird immer mit einmaligem Drücken
+                                                                     der Hakentaste beendet.
+ Bei aktiviertem Bestätigungscode muss der zum Schließen
+ verwendete Code zweimal hintereinander eingegeben
+                                                                !      1. Mastercode eingeben:
+ werden.
+                                                                           1 Mastercode 
+     1. Code eingeben:
+                                                                         Das zweimalige Aufblinken der grünen LED bestätigt
+         xxxx (xx)                                                       den erfolgreichen Vorgang.
+
+        Das Aufleuchten der grünen LED bestätigt den
+        erfolgreichen Vorgang.
+
+
+ b) Öffnen
+
+     1. Code eingeben:
+
+         xxxx (xx)
+
+        Das Aufleuchten der grünen LED bestätigt den
+        erfolgreichen Vorgang.
+
+
+ 2 Privat-Modus
+
+ a) Öffnen
+
+     1. Code eingeben:
+
+         xxxx (xx)
+
+        Das Aufleuchten der grünen LED bestätigt den
+        erfolgreichen Vorgang.
+
+
+ b) Schließen (manuell)
+
+     1. Code eingeben:
+
+         xxxx (xx)
+
+        Das Aufleuchten der grünen LED bestätigt den
+        erfolgreichen Vorgang.
+
+
+ c) Schließen (automatisch)
+
+     1. Bei aktivierter automatischer Verriegelung verschließt das
+        Schloss nach wenigen Sekunden automatisch. Zum
+        Schließen muss die Tür zugedrückt und der Knauf in die
+        Ausgangsposition (Logo oben) zurück gedreht werden,
+        bis er einrastet.
+
+
+
+
+Qleo.Code | 04-24                                                                                               Rev. 01 | Deutsch | 7
+

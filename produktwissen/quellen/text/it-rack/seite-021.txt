@@ -1,0 +1,62 @@
+                                                                                                                 IV.   Lösungen IT-Rack IS-1
+
+
+Oberfläche/Farbe                                                          Pro Abteil 1 Rücktür, einflüglig, passiv belüftet (freier Quer-
+ Grundrahmen, Verkleidungsteile und Trennböden:                           schnitt 81 %), mit Schwenkhebelgriff, vorbereitet für DIN-Profil-
+  pulverbeschichtet, RAL 7035 Lichtgrau oder RAL 9005 Tiefschwarz          halbzylinder 30/10, 2-Punkt-Verriegelung
+ Innenausbau: verzinkt                                                   2 Seitenwände, zweiteilig, verschraubt
+                                                                          1 Dach, einteilig geschlossen (nur bei B 600) bzw. mit Kabel-
+Ausstattung                                                                einführung (bei B 800)
+ 1 Grundrahmen, zerlegbar, mit integrierter umlaufender                  Je nach Ausführung 1 bzw. 2 geschlossene Trennböden
+  25-mm-Rasterlochung                                                     1 Bodenblech mit Kabeleinführungen
+ Pro Abteil 4 galvanisch verzinkte 482,6 mm (19")-Lochwinkel für 		      Je nach Ausführung 1 bis 4 Kabelkanäle
+  die Aufnahme von Käfigmuttern gemäß IEC 60297, EIA 310-D,               4 Nivellierfüße inkl. Schutzkappen (lose beigelegt)
+  inkl. HE-Beschriftung                                                   1 Erdungsset montiert (Erdung aller Flachteile, zentraler
+ Je Abteil seitliche Luftschottung vorne                                  Erdungspunkt)
+ Pro Abteil 1 Fronttür, einflüglig, passiv belüftet (freier Quer-
+  schnitt 81 %), mit Schwenkhebelgriff, vorbereitet für DIN-Profil-      Prüfungen/Normen
+  halbzylinder 30/10, 2-Punkt-Verriegelung                                Erdung nach DIN VDE 0100-540
+                                                                          Einbauten nach IEC 60297, EIA 310-D
+
+
+
+   Hinweis:
+    Bei Racks B 600 erfolgt die Kabeleinführung im Standard aus-
+     schließlich von unten. Kabeleinführung von oben auf Anfrage
+    Bei Racks B 800 kann die Kabeleinführung sowohl von
+     unten als auch von oben erfolgen
+    Schließungen und Schließanlagen auf Anfrage erhältlich, z. B.:
+     - paarweise verschieden schließend
+     - Zahlenschlösser
+     - elektromechanische Schließung
+
+
+
+
+                                                                                                                   Schutzart: IP20
+Colocationracks mit Schutzart IP20
+                                                             HE        Rahmenabstand      Ebenenabstand        Bestell-Nr.       Bestell-Nr.
+Breite (mm)    Höhe (mm)     Tiefe (mm)     Abteile
+                                                          je Abteil      vorne (mm)           (mm)             RAL 7035          RAL 9005
+
+
+     600          2.000         1.000          2             20             112                 747           B52620103320     B52620103325
+     600          2.200         1.000          2             22             112                 747           B52622103320     B52622103325
+     600          2.000         1.200          2             20             162                 747           B52620123320     B52620123325
+     600          2.200         1.200          2             22             162                 747           B52622123320     B52622123325
+     800          2.000         1.000          2             21             112                 747           B52820103320     B52820103325
+     800          2.200         1.000          2             23             112                 747           B52822103320     B52822103325
+     800          2.000         1.200          2             21             112                 747          B52820123320      B52820123325
+     800          2.200         1.200          2             23             112                 747          B52822123320      B52822123325
+     600          2.000         1.000          3             13             112                 747          B53620103320      B53620103325
+     600          2.200         1.000          3             14             112                 747          B53622103320      B53622103325
+     600          2.000         1.200          3             13             162                 747          B53620123320      B53620123325
+     600          2.200         1.200          3             14             162                 747          B53622123320      B53622123325
+     800          2.000         1.000          3             13             112                 747          B53820103320      B53820103325
+     800          2.200         1.000          3             15             112                 747          B53822103320      B53822103325
+     800          2.000         1.200          3             13             112                 747          B53820123320      B53820123325
+     800          2.200         1.200          3             15             112                 747          B53822123320      B53822123325
+
+
+                                                                                                                                               21
+

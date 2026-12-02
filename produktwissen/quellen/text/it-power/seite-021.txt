@@ -1,0 +1,53 @@
+                                                                                                               III.   iFlex Rack PDU
+
+
+ 1. Gehäuse                                            6. Umgebungssensoren
+    Länge der PDU                                         Temperatur
+    Position der Ausgänge / Kommunikationsboard           Luftfeuchte
+    Verschiedene Farben                                   Eingangskontakte
+    Beschriftungen mit eigenem Logo                    7. Sicherung und Überspannungsschutz
+ 2. Schalten der Ausgänge                                  Leistungsschalter thermisch-magnetisch oder hydraulisch-magnetisch
+    Schaltbare Ausgänge über bi-stabile Relais            Thermische Sicherung mit Rückstellung
+    Mischung möglich (Basic, Metered, Switched)           Schmelzsicherung hot swappable
+ 3. Ausgänge                                               Überspannungsschutz Typ 3 hot swappable
+		
+  Anzahl der Ausgänge                                 8. Differenzstrom-Überwachung
+		
+  Ausziehschutz Serveranschlusskabel                   9. PDU-Eingang
+		
+  IEC-60320-Ausgänge, GST18-Ausgänge                      Länge, Farbe oder Querschnitt des Eingangskabels
+		
+  Länderspezifische Ausgänge                              Verschiedene Stecker oder auch offenes Ende
+ 4. Messung                                                Kabeleingang Stirnseite, Rückseite oder auf der Seite der Ausgänge
+		
+  Eingang, Phase, Gruppe, Ausgang                         Möglichkeit, ein eigenes Kabel anzuklemmen (Hardwired)
+		
+  Fehlerstrommessung                                  10. Montage
+		
+  Umgebungssensoren                                       Fest und werkzeuglos
+ 5. Management                                             Verschiedene Einbauwinkel
+    Ethernet (1 Netzwerkanschluss pro PDU)
+    Bridge (1 Netzwerkanschluss für max. 100 PDUs)
+    Hybrid (Kombination)
+
+
+
+
+                               5
+                                                                               7                                         9
+
+
+
+
+                                                   6                                           8
+
+
+
+
+                                                                                                                         10
+
+
+
+
+                                                                                                                                  21
+

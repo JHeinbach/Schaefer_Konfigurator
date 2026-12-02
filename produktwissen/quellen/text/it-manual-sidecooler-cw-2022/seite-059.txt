@@ -1,0 +1,35 @@
+Bedienungsanleitung
+iQdata Cooling – Sidecooler cw
+Wert                                         Auswirkung
+kein                                         Eingang keine Funktion
+                                             Einfacher Eingang zur Verknüpfung (inkl. SNMP Trap
+DE-Eingang
+                                             Funktion)
+                                             - Abschaltung der Lüfter des Sidecooler von extern
+DE ext. Abschaltung                          - Meldung der Textanzeige in der Alarmliste
+                                             - Senden per Trap mit kommt/geht
+                                             - Meldung der Textanzeige in der Alarmliste
+DE-Alarm
+                                             - Senden per Trap mit kommt/geht
+                                             - Meldung der Textanzeige in der Alarmliste
+DE Türnotöffnung
+                                             - Senden per Trap mit kommt/geht
+
+Konfiguration potentialfrier Ausgang
+Um einen potentialfreien Kontakt zu programmieren wird wie folgt vorgegangen:
+
+Verkabelung des Ausgangs im Steuerungseinschub (siehe Kapitel Kommunikationsschnittstellen).
+Auswahl des Ausgangstyp im Menü (siehe Liste untenstehend).
+Auswahl ob Ausgang „low“ oder „high“ Reaktion hat.
+Auswahl der Ausgangsnummer (Nr. 1 = K3, Nr. 2 = K4).
+Eintragen der Textanzeige*.
+Einstellen der Merkernummer (siehe Kapitel Verknüpfen von Ein- zu Ausgang).
+*Der Text im Feld Textanzeige wird nur zur Orientierung verwendet.
+
+
+
+
+Seite 59 von 82   SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+                       Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                       Stand: 09.09.2022 (technische Änderungen vorbehalten)
+

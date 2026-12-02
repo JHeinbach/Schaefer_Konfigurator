@@ -1,0 +1,48 @@
+     Das intelligente Rechenzentrum
+
+
+
+     Manifoldsystem
+                                      Die direkte Zuführung von Kühlflüssigkeit zum Chip oder sogar
+                                      zu den Wärmetauschern an der Rückseite wäre ohne dieses oft
+                                      übersehene Glied in der Kette nicht möglich. Das sekundäre
+                                      Flüssigkeitsnetzwerk, zu dem Reihen- und Rack-basierte Verteiler
+                                      gehören, sorgt für die erforderliche Weiterleitung der Flüssigkeit
+                                      zu den flüssigkeitsgekühlten Racks.
+
+
+                                      Das Manifoldsystem dient als universelle Verteilungsleitung und
+                                      verbindet die Hochleistungsserver direkt mit Direktwasserkühl-
+                                      einheiten InRack DLC Standard und InRack DLC Extreme. Die Edel-
+                                      stahlkonstruktion sorgt für eine robuste Bauweise, und zahlreiche
+                                      Kupplungsgrößen sowie Kombinationen aus Anschlussanzahlen
+                                      ermöglichen maßgeschneiderte Lösungen für jede Anwendung
+                                      der Direkt-Chip-Flüssigkeitskühlung.
+
+
+                                      Features
+                                       Edelstahlkonstruktion sorgt für ein langlebiges und robustes
+                                         Produkt.
+                                       Verschiedene Größen und Durchflussraten ermöglichen
+                                         die individuelle Anpassung Ihrer Flüssigkeitskühlung.
+                                       Universelle Montagehalterung ermöglicht die Montage an 		
+                                         jedem Rack nach Industriestandard.
+                                       Tropffreie Schnellkupplungen gewährleisten eine schnelle und 		
+                                         sichere Installation sowie den sicheren Betrieb.
+                                       Ein Entlüftungsventil vereinfacht die Installation und erhöht die
+                                         Systemeffizienz, wodurch die Menge an Kühlflüssigkeit im
+                                         Kreislauf maximiert wird.
+                                       Ein integriertes Ablassventil ermöglicht eine einfache Installation
+                                         und Wartung.
+                                       Anschlüsse oben oder unten ermöglichen die Konfiguration
+                                         vor Ort und sorgen so für mehr Flexibilität bei der Installation 		
+                                         und Anwendung.
+
+
+                                      Weitere Materialien des Manifolds auf Anfrage.
+
+
+
+
+62
+

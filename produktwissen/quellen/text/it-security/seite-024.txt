@@ -1,0 +1,54 @@
+       SCHÄFER IT-Brandschutzkonzept –
+       Brandfrüherkennung und Racklöschsysteme
+TITANUS RACK·SENS® 88,90 mm (2HE)
+
+
+
+
+Das integrierte Branddetektions- und Löschsystem TITANUS RACK·SENS® mit       Leistungsmerkmale
+88,90 mm Bauhöhe löscht Brände direkt am Entstehungsort und reduziert         n Vorbereitet für den Einbau in Schränken mit 482,6 mm-Bauweise (19")
+auf diese Weise den Löschmittelverbrauch erheblich.                           n Integrierte NOVEC-Gaslöschanlage zur automatischen Löschung im 		
+Der TITANUS RACK·SENS® Branddetektions- und Löscheinschub eignet sich            Brandfall
+damit insbesondere für den Schutz hermetisch geschlossener Schränke in        n Löschmittelbehälter baumustergeprüft nach Richtlinie 97/23/EG,
+482,6 mm-Bauweise, die durch das verzögerte Eindringverhalten der Lösch-         ADR und TRG-Rw
+gase nicht sinnvoll mit einer Raumlöschanlage gesichert werden können.        n Automatische Abschaltung des betroffenen Schranks möglich
+Die in der 24 V-Version VdS zugelassene Branddetektionseinheit erfüllt        n LOGIC·SENS Falschalarmunterdrückung
+selbst die höchsten Detektionsanforderungen nach EN 54-20 (Klassen A, B       n PIPE·GUARD zur Erkennung von Bruch und Verstopfung des 			
+und C) und stellt damit eine frühestmögliche Branderkennung sicher.              angeschlossenen Rohrsystems
+Für eine schonende Löschung bei gleichzeitig minimaler Löschmittel-           n Schnelle Inbetriebnahme durch plug-and-play und automatische 		
+bevorratung wird das Löschmittel NOVECTM 1230 von 3MTM angeboten.                Initialisierung
+Aufgrund seiner CPD-Zulassung nach der Produktnorm EN 54-20 für Ansau-        n Potentialfreie Alarm- und Störungskontakte zur Aufschaltung auf 		
+grauchmelder erfüllt die 24 V-Variante alle Anforderungen für die Aufschal-      beliebige Brandmeldezentralen
+tung auf Brandmeldesysteme.                                                   n Eine Schnittstelle zur Datenübertragung auf den PC
+                                                                              n Vorbereitet zur Aufnahme eines Ethernet-Netzwerkmoduls für den 		
+                                                                                 Aufbau eines VisuLAN®
+                                                                              n Anschlussmöglichkeit für einen Ansprechindikator
+                                                                              n Diagnosetool für umfangreiche Service-Informationen anschließbar
+                                                                              n Integriertes System in 482,6 mm-Bauweise (19") mit 88,90 mm Bauhöhe
+                                                                                 (2 HE) zur Brandfrühesterkennung und Löschung in geschlossenen, 		
+                                                                                 klimatisierten und unklimatisierten Elektronikschränken
+
+
+
+ Artikelname                                                                                                                            Bestell-Nr.
+ TITANUS RACK·SENS® 88,90 mm (2HE)                                                                                                       7809410
+
+Technische Daten (Auszug)
+
+ Betriebsspannung                                                             15 bis 30 V DC
+ Nennspannung                                                                 24 V DC
+ Stromaufnahme in Ruhe (24 V)                                                 160 mA (24 V DC)
+ Stromaufnahme bei Alarm (24 V)                                               270 mA (24 V DC)
+ Anlaufstrombegrenzung auf                                                    300 mA (24 V DC)
+ Löschmittel                                                                  NOVEC™ 1230 von 3M™
+ Max. Kontaktbelastung                                                        1 A / 30 VA / 30 V
+ Betriebstemperaturbereich                                                    0 °C bis 40 °C
+ Lagertemperaturbereich                                                       -5 °C bis 45°C
+ Max. rel. Luftfeuchte, Betrieb                                               nicht kond. (Klasse F, DIN 40040)
+ Abmessungen (B x H x T)                                                      482,6 x 88,1 x 670 mm
+ Gewicht netto                                                                6,4 kg
+ Gehäusematerial                                                              Stahlblech, feuerverzinkt
+ Gehäusefarbe                                                                 RAL 7021, schwarzgrau
+
+24
+

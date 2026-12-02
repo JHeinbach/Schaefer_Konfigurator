@@ -1,0 +1,58 @@
+Systemzubehör –
+Stromversorgung
+PDUs
+                              Die PDUs werden überall dort eingesetzt, wo eine Hoch-            Merkmale im Überblick:
+                              verfügbarkeit, jedoch kein Management/Monitoring                  -    Robustes und schmales Design mit
+                              benötigt wird. Durch ihre äußerst kompakte Bauform                     47 mm Profileinbautiefe
+                              lassen sie sich platzsparend im Serverschrank einbauen.           -    Verwindungssteifes eloxiertes Aluminiumprofil
+                                                                                                -    Sicherer Kontakt durch hohe Qualitätsanforderungen
+                                                                                                -    Temperaturbeständigkeit bis 60 °C
+                                                                                                -    Ausführungen in Schuko, C13 und C19
+                                                                                                -    Leistungsdichte von 3,6 kW – 22 kW
+                                                                                                -    Varianten mit Netzfilter und Überspannungsschutz
+
+Basic PDU                      Eingang           Eingangs-Stecker       Länge (mm)      LS          C13   C19    SKS    CH      S    ÜSS/EF      Bestell-Nr.
+NI1-16SKS/0-0-4               230 V / 16 A         Schutzkontakt            (10“) 254                             4                              7805000
+NI1-16SKS/0-0-9               230 V / 16 A         Schutzkontakt          (19”) 482,6                             9                              7805002
+NI1-16AEH/0-0-9               230V / 16 A                AEH              (19”) 482,6                             9                              7805004
+NI1-16SKS/0-0-9/ÜSS           230 V / 16 A         Schutzkontakt                  566                             9                    l         7805006
+NI1-16SKS/0-0-6/ÜSS           230 V / 16 A         Schutzkontakt          (19”) 482,6                             6                    l         7805008
+NI1-16SKS/0-0-12              230 V / 16 A         Schutzkontakt                  566                            12                              7805010
+NI1-16SKS/0-0-8/S             230 V / 16 A         Schutzkontakt          (19”) 482,6                             8            l                 7805012
+NI1-16SKS/12-0-0              230 V / 16 A         Schutzkontakt          (19”) 482,6               12                                           7805014
+NI1-16C20/12-0-0              230 V / 16 A               C20              (19“) 482,6               12                                           7805038
+NI1-16CH/10CH                 230 V / 16 A               CH               (19”) 482,6   FS                              10                       7805016
+NI1-16AEH/10CH                230 V / 16 A         Aderendhülse           (19”) 482,6                                   10                       7805018
+NI3-16/24-3-0                 400 V / 16 A   IEC 60309 16A 3P+N+PE              1.075               24    3                                      7805020
+NI3-16/48-0-0                 400 V / 16 A   IEC 60309 16A 3P+N+PE              1.713               48                                           7805022
+NI1-32/24-0-0                 230 V / 32 A   IEC 60309 32A 1P+N+PE                817   2           24                                           7805024
+NI3-32/36-0-0                 400 V / 32 A   IEC 60309 32A 3P+N+PE              1.586   6           36                                           7805026
+NI3-32/0-6-0                  400 V / 32 A   IEC 60309 32A 3P+N+PE                820   6                 6                                      7805028
+NI3-32/0-12-0                 400 V / 32 A   IEC 60309 32A 3P+N+PE              1.075   6                 12                                     7805030
+NI3-32/18-6-0                 400 V / 32 A   IEC 60309 32A 3P+N+PE              1.775   6           18     6                                     7805032
+NI2-3-16/36-0-12              400 V / 16 A    2 x 5-pol. Aderendhülse           1.840               36            12                             7805034
+NI2-3-16/48-0-0               400 V / 16 A    2 x 5-pol. Aderendhülse           1.840               48                                           7805036
+NI3-16/24-6-0                 400 V/ 16A     IEC 60309 16A 3P+N+PE              1.116               24    6                                      7805040
+NI3-16/36-6-0                 400 V/ 16A     IEC 60309 16A 3P+N+PE              1.457               36    6                                      7805042
+NI3-16/24-6-6                 400 V/ 16A     IEC 60309 16A 3P+N+PE              1.457               24    6       6                              7805044
+
+                                                                                                                FS: Feinsicherung 5 x 20 mm (10 A)
+                                                                                                                LS: Leitungsschutzschalter
+                                                                                                                S: Schalter
+                                                                                                                ÜSS/EF: Überspannungsschutz/
+                                                                                                                Entstörfilter Kombination
+
+
+
+
+Master PDU                       Eingang         Eingangs-Stecker       Länge (mm)       LS               C13           C19          SKS         Bestell-Nr.
+iQdata Power MIL1-16/24-3-0     230 V/ 16A    IEC 60309 16A 1P+N+PE     1033 mm                           24             3                       7804660
+iQdata Power MIL1-32/24-4-0     230 V/ 32A    IEC 60309 32A 1P+N+PE     1331 mm             2             24             4                       7804670
+iQdata Power MIL3-16/36-6-0     400 V/ 16A    IEC 60309 16A 3P+N+PE     1758 mm                           36             6                       7804680
+iQdata Power MIL1-32/24-6-6     400 V/ 32A    IEC 60309 32A 3P+N+PE     1883 mm             6             24             6            6          7804690
+
+
+
+
+                                                                                                                                                               35
+

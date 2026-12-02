@@ -1,0 +1,58 @@
+iQdata Cooling
+
+
+SideCooler HPC von SCHÄFER –
+Die leistungsstarke Klimalösung
+
+
+
+
+SideCooler HPC 60 kW
+
+Technische Daten
+Schutzart gemäß IEC 60529                                                                                                   IP54
+Gehäuse: Abmessungen/Gewicht
+Höhe                                                                                                                   2.200 mm
+Breite                                                                                                                   300 mm
+Tiefe                                                                                                                  1.200 mm
+Gewicht                                                                                                                   210 kg
+Kühlung
+Nennkühlleistung bei 18 / 24 °C                                                                                            60 kW
+Nennvolumenstrom bei 18 / 24 °C                                                                                         8,5 m³/h
+Wasserseitiger Druckverlust                                                                                               96 kPa
+Maximaler Betriebsdruck                                                                                                     6 bar
+Kaltwasseranschluss (Vor-/Rücklauf )                                                                        1 1/2" Außengewinde
+Lüfter
+Maximaler Luftvolumenstrom (5 Ventilatoren)                                                                           8.000 m³/h
+Maximale elektrische Leistungsaufnahme                                                                                   2.650 W
+Elektro
+Betriebsspannung                                                                                       1~; 230 V AC, 50 bis 60 Hz
+Elektrische Leistungsaufnahme                                                            2.650 W (5 Ventilatoren, 100 % Drehzahl)
+Empfohlene Absicherung                                                                                                 1x LSC 16A
+Empfohlener Anschlussquerschnitt                                                                                      3 x 2,5 mm²
+
+Elektromagnetische Verträglichkeit                                                                                  EN 61800-3
+Störaussendung                                                                                                    EN 61000-6-3
+Störfestigkeit                                                                                            EN61000-6-2; EN55022
+Schnittstellen
+Protokolle                                                                                                      Ethernet, RS 485
+                                                                                                               SNMP v2 und v3
+                                                                                                               Modbus TCP, RTU
+                                                                                                                          TCP/IP
+
+
+Anschluss-Set
+Ausführung                                      Lieferumfang                                                       Bestell-Nr.
+                                                1 Strangregulierventil 11/2"
+Standardanschlussset mit Strangregulierventil   2 sauerstoffdichte Flexschläuche 11/2"                           B526000448
+                                                1 Kugelhahn mit Entleerung 11/2"
+Wärmemengenzähler                               1 Belimo Wärmemengenzähler                                       B526000475
+                                                1 Strangregulierventil 2"
+                                                                                                                 B526000448
+Standardanschlussset + Wärmemengenzähler        1 Kugelhahn mit Entleerung 11/2“
+                                                                                                                 B526000475
+                                                1 Belimo Durchflusssensor
+
+
+                                                                                                                                 45
+

@@ -1,0 +1,36 @@
+Bedienungsanleitung
+iQdata Cooling – Sidecooler cw
+21.2 Infobildschirm
+
+Durch Auswahl des Buttons        gelangt man in den Informationsbildschirm.
+Hier können die folgenden Daten ausgelesen werden:
+
+Wert                                      Beschreibung
+SW-Version                                Aktuelle Softwareversion der Steuerung
+LZS-Version                               Aktuelles Laufzeitsystem
+Kernel-Version                            Aktuelle Kernelversion
+Bootloaderversion                         Aktuelle Bootloaderversion
+IP-Adresse                                Aktuelle IP-Adresse des Systems
+                                          Aktuelle Seriennummer des Terminals
+Seriennummer Terminal
+                                          (nötig bei Nachbestellung BACnet IP)
+
+
+
+21.3 Alarmliste
+
+
+Durch Auswahl des Buttons               gelangt man in die Ansicht der aktuell anstehenden Alarme.
+
+Jeder aktive Alarm wird mit einer Uhrzeit „kommt“ versehen.
+Jeder vergangene Alarm wird zus. mit einer Uhrzeit „geht“ versehen.
+Ein Alarm bleibt solange in der Liste, bis er durch den Benutzer quittiert worden ist. Dies kann
+wahlweise über das Terminal oder über die Weboberfläche geschehen.
+
+
+
+
+Seite 46 von 82   SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+                       Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                       Stand: 09.09.2022 (technische Änderungen vorbehalten)
+

@@ -1,0 +1,65 @@
+                                                                                            IV.   Lösungen Netzwerktechnik PX Rack
+
+
+
+
+Kommunikationsmodule für
+IT-Rack-Schließsysteme
+
+Access Unit Wireless EU
+
+                           In Verbindung mit einer Control Unit Wireless
+                                                                                      Artikelname                          Bestell-Nr.
+                            können mit einer Access Unit Wireless bis zu 1.200
+                            Griffe e-lock Wireless unter einer IP-Adresse             Access Unit Wireless EU              7809120
+                            verwaltet werden                                          Spannungsanschluss Steckernetzteil
+                                                                                                                           7809350
+                           Zur Verbesserung der Reichweite des Funksignals           12 V (Box)
+                            können an der Access Unit Wireless max. 15 weitere
+                            Access Units Wireless angeschlossen werden
+  Frontseite               Funkfrequenz 868 MHz (Europa) oder 922 MHz
+                            (USA, Singapur)
+                           Spannungsversorgung mit einem Steckernetzteil für
+                            bis zu 3 Access oder Control Units über CAN-Bus
+
+
+                          Energieversorgung: 12 bis 24 VDC, 200 mA
+  Rückseite
+                          RS 485 Anschlüsse: 2 zum Anschluss weiterer
+                          Access Units Wireless
+                          CAN-Bus Anschlüsse: 2
+                          Betriebstemperatur: +5 bis +45 °C
+                          Maße: 33 x 135 x 126 mm (H x B x T)
+                          Farbe: lichtgrau
+                          Lieferumfang: Montagewinkel
+
+
+
+
+Access Unit Wired EU
+
+                           Direkter Anschluss von 2 Schwenkgriffen e-lock
+                                                                                      Artikelname                          Bestell-Nr.
+                           Ansteuerung der zentralen LED im Griff über
+                            Klemmenblock auf der Rückseite                            Access Unit Wired EU                 7809100
+                           Max. 32 Access Units pro Control Unit                     Spannungsanschluss Steckernetzteil
+                                                                                                                           7809350
+                           Verwaltung von bis zu 64 Griffen unter einer IP-Adresse   12 V (Box)
+                           Spannungsversorgung mit einem Steckernetzteil für
+  Frontseite                bis zu 3 Access oder Control Units über CAN-Bus
+
+
+                          Energieversorgung: 12 bis 24 VDC, 200 mA
+                          RS 485 Anschlüsse: 2 zum Anschluss weiterer
+                          Access Units Wireless
+                          CAN-Bus Anschlüsse: 2
+  Rückseite               Betriebstemperatur: +5 bis +45 °C
+                          Maße: 33 x 135 x 126 mm (H x B x T)
+                          Farbe: lichtgrau
+                          Lieferumfang: Montagewinkel
+
+
+
+
+                                                                                                                                    47
+

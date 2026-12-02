@@ -1,0 +1,73 @@
+                                                                                                                                        V. Zubehör
+
+
+Filterlüfter und Austrittsfilter
+
+                                   Filterlüfter zur vertikalen Belüftung von geschlossenen      Material: Kunststoff, UL94 V0
+                                   Schalt-, Server- und Netzwerkschränken. Durch die            Farbe: RAL 7035 Lichtgrau
+                                   Schutzart IP54 auch geeignet für Umgebungen, in denen Lieferumfang: 1 Filterlüfter, 1 Adapterkabel auf C13,
+                                   ein besonderer Schutz vor Schmutz gefordert ist. Durch       Montagematerial
+                                   das mechanische Drehen des Lüfters kann dieser sowohl
+                                   saugend als auch blasend verwendet werden.
+
+
+                                   Bestell-Nr.                                 7680000          Bestell-Nr.                                 7680500
+
+                                   Abmessungen H x B x T in mm              148 x 148 x 64,5    Abmessungen H x B x T in mm             250 x 250 x 126
+                                   Betriebsspannung                         230 V 50/60 Hz      Betriebsspannung                        230 V 50/60 Hz
+                                   Stromaufnahme in A                             0,11          Stromaufnahme in A                             0,3
+                                   Leistungsaufnahme in W                        19/18          Leistungsaufnahme in W                       45/39
+                                   Drehzahl in UPM                            2650/3100         Drehzahl in UPM                           2760/3030
+                                   Temperaturbereich in °C                    -10 bis +50       Temperaturbereich in °C                   -10 bis +50
+                                   Lebensdauer in h                              27500          Lebensdauer in h                             40000
+                                   Schallpegel in dB(A)                            42           Schallpegel in dB(A)                           52
+                                   Luftfördermenge freiblasend in m³/h             63           Luftfördermenge freiblasend in m³/h           250
+                                   Staubabsorption (10 µm)                        85 %          Staubabsorption (10 µm)                       85 %
+                                   Zulassungen                               CE / UL / CSA      Zulassungen                              CE / UL / CSA
+
+                                                                                                Austrittsfilter
+
+
+                                                                                                Bestell-Nr.                     7681000      7681500
+
+                                                                                                Abmessungen H x B in mm         148 x 148    250 x 250
+
+
+
+Innenleuchte, 0,5 HE
+
+                                   Kompakte Innenleuchte mit Schalter, für alle Server- und
+                                   Netzwerkschränke. Universelle Befestigung an Schrank-        Innenleuchte                                 Bestell-Nr.
+                                   rahmen, in der 19"-Ebene oder an Verkleidungsteilen durch    Leuchte LED, 7,2 W, 945 lm                   7764200
+                                   Magnete, Schrauben oder geclipst.                            Türkontaktschalter                           7763700
+                                   Für die Schaltung über einen optionalen Türkontaktschalter
+                                   besitzt die Leuchte einen seitlichen Steckanschluss.
+                                   Zur Ausrichtung des Lichtkegels kann die Leuchteinheit
+                                   gedreht werden.
+
+                                   Material: Kunststoff
+                                   Lieferumfang: 1 Innenleuchte inkl. Anschlussleitung
+                                   und Montagematerial
+
+
+                                   Technische Daten:
+                                   - Schutzart: IP20
+                                   - Schutzklasse: II, schutzisoliert
+                                   - Leuchtmittel: LED
+                                   - Maße: 448 x 54,5 x 26 mm (L x B x H)
+                                   - Anschlussleitung: 2 x 0,75 mm², L 3.000 mm, Ende offen
+                                     mit Aderendhülsen
+                                   - Betriebsspannung: 230 VAC ± 10 % / 50–60 Hz
+                                   - Leistungsaufnahme: 7,2 W
+                                   - Lichtstrom: 945 lm
+                                   - Lichtfarbe: 5.600 K (kaltweiß)
+                                   - Betriebstemperatur: -20 bis +50 °C
+                                   - Kennzeichnung: CE
+                                   - Prüfnormen: EN 60598, EN 55015, EN 61000
+                                   - Richtlinien: 2014/35/EU, 2014/30/EU
+
+
+
+
+                                                                                                                                                      81
+

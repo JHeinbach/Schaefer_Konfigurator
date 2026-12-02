@@ -1,0 +1,31 @@
+Bedienungsanleitung
+iQdata Cooling – Sidecooler cw
+Allgemeine Grenzwerte einstellen
+Im Bereich der allgemeinen Grenzwerte können die folgenden Werte verändert werden:
+
+
+
+
+Wert                             Auswirkung
+Server Zuluft Maxtemp.           Meldewert & Öffnung Nottüre wenn vorhanden aller Schränke
+                                 Bei Unterschreitung dieser Temperatur wird das Außengerät von Stufe
+Step 0 Min-Temp
+                                 1 auf 0 geschaltet
+                                 Meldewert & Öffnung Nottüre, wenn vorhanden eines einzelnen
+Server Abluft Maxtemp.
+                                 Schrankes
+                                 Meldung sobald der Wert unterschritten wird.
+Min. Rel. Luftfeuchte
+                                 Meldung per SNMP Trap und Visuell in Alarmliste
+Strömungssensor Abw.             Meldewert für Störmeldung per Trap und Alarmliste
+                                 Meldung sobald der Wert überschritten wird.
+Max. Rel. Luftfeuchte
+                                 Meldung per SNMP Trap und Visuell in Alarmliste
+
+
+
+
+Seite 50 von 82   SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+                       Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                       Stand: 09.09.2022 (technische Änderungen vorbehalten)
+

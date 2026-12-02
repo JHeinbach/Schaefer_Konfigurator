@@ -1,0 +1,31 @@
+iQdata Cooling
+
+
+Schrankklimatisierung von SCHÄFER –
+Immer die richtige Lösung
+
+
+
+
+Inside Ventilation Unit       SideCooler                SideCooler
+(IVU)                         Enterprise                Enterprise HPC
+bis 40 kW                     bis 40 kW                 bis 60 kW
+Seite 56                      Seite 36                  Seite 44
+
+
+
+
+40 kW                                        50 kW       60 kW           150 kW
+
+
+
+
+                 SideCooler                InRack DLC   SideCooler       InRack DLC
+                 Enterprise                Standard     HPC              Extreme
+                 bis 40 kW                 bis 50 kW    bis 60 kW        bis 150 kW
+                 Seite 36                  Seite 58     Seite 44         Seite 58
+
+
+
+                                                                                      11
+

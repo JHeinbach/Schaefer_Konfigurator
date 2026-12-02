@@ -1,0 +1,37 @@
+Systemzubehör –
+Belüftung und KIimatisierung
+Filterlüfter und Austrittsfilter
+                                   Filterlüfter zur vertikalen Belüftung von geschlossenen    Material: Kunststoff, UL94 V0
+                                   Schalt-, Server- und Netzwerkschränken. Durch die          Farbe: RAL 7035
+                                   Schutzart IP54 auch geeignet für Umgebungen, in denen      Lieferumfang: 1 Filterlüfter, 1 Adapterkabel auf C13,
+                                   ein besonderer Schutz vor Schmutz gefordert ist. Durch     Montagematerial
+                                   das mechanische Drehen des Lüfters kann dieser sowohl
+                                   saugend, als auch blasend verwendet werden.
+
+
+                                   Bestell-Nr.                                7680000         Bestell-Nr.                                   7680500
+
+                                   Abmessungen H x B x T in mm             148 x 148 x 64,5   Abmessungen H x B x T in mm                 250 x 250 x 126
+                                   Betriebsspannung                         230 V 50/60 Hz    Betriebsspannung                            230 V 50/60 Hz
+                                   Stromaufnahme in A                            0,11         Stromaufnahme in A                                0,3
+                                   Leistungsaufnahme in W                       19/18         Leistungsaufnahme in W                          45/39
+                                   Drehzahl in UPM                            2650/3100       Drehzahl in UPM                               2760/3030
+                                   Temperaturbereich in °C                   - 10 bis + 50    Temperaturbereich in °C                      - 10 bis + 50
+                                   Lebensdauer in h                             27500         Lebensdauer in h                                40000
+                                   Schallpegel in dB(A)                           42          Schallpegel in dB(A)                              52
+                                   Luftfördermenge freiblasend in m³/h            63          Luftfördermenge freiblasend in m³/h              250
+                                   Staubabsorption (10 µm)                      85 %          Staubabsorption (10 µm)                          85 %
+                                   Zulassungen                              CE / UL / CSA     Zulassungen                                  CE / UL / CSA
+
+
+
+                                                                                              Austrittsfilter
+                                                                                              Bestell-Nr.                     7681000           7681500
+
+                                                                                              Abmessungen H x B in mm         148 x 148         250 x 250
+
+
+
+
+                                                                                                                                                            37
+

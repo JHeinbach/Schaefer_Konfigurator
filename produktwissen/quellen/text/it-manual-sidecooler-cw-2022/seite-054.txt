@@ -1,0 +1,42 @@
+Bedienungsanleitung
+iQdata Cooling – Sidecooler cw
+
+
+
+Hinweis!
+Nach Einstellen der IP-Adresse muss der Sidecooler neu gestartet werden. Somit ist sichergestellt,
+dass alle Dienste die neue IP-Adresse verwenden und ihre Kommunikation aufbauen.
+
+
+
+21.10 Reglereinstellungen
+Im Bereich der Reglereinstellung besteht die Möglichkeit auf die Regelung Einfluss zu nehmen.
+
+
+Handbetrieb
+
+
+
+
+Im Handbetrieb sind die jeweiligen Regler außer Funktion.
+
+Stellen Sie die gewünschte Einstellung für Drehzahl in % durch Eingabe des Zahlenwertes ein.
+Nachdem der Wert eingegeben ist, aktivieren Sie den jeweiligen Handbetrieb durch Drücken des
+Buttons zur Aktivierung.
+
+
+
+
+Wert                                           Auswirkung
+Handbetrieb                                    Stellt die Lüfter auf den Wert der „Handdrehzahl“
+Hand Lüfterdrehzahl                            Eingabe der Drehzahl in % für Handbetrieb
+Lüfterdrehzahl Min.                            Untere Grenze der Lüfterdrehzahl im Regelbetrieb
+Lüfterdrehzahl Max.                            Obere Grenze der Lüfterdrehzahl im Regelbetrieb
+
+
+
+
+Seite 54 von 82   SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+                       Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                       Stand: 09.09.2022 (technische Änderungen vorbehalten)
+

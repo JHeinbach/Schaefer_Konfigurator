@@ -1,0 +1,51 @@
+Bedienungsanleitung
+iQdata Cooling – Sidecooler cw
+Mit einem Klick nach rechts können die Schwellwerte für die optionalen Temperatursensoren in den
+Schränken eingestellt werden. Diese Temperatur erfüllt mehrere Funktionen und greift auch für die
+Nottüröffnung.
+
+
+Wert                      Auswirkung
+                          Sendet bei Überschreitung eine Meldung per SNMP Trap und visuell über
+                          Alarmliste.
+Server 1 links
+                          Bei installierter Türnotöffnung wird bei Überschreitung die Notöffnung
+                          aktiviert.
+                          Sendet bei Überschreitung eine Meldung per SNMP Trap und visuell über
+                          Alarmliste.
+Server 2 links
+                          Bei installierter Türnotöffnung wird bei Überschreitung die Notöffnung
+                          aktiviert.
+                          Sendet bei Überschreitung eine Meldung per SNMP Trap und visuell über
+                          Alarmliste.
+Server 1 rechts
+                          Bei installierter Türnotöffnung wird bei Überschreitung die Notöffnung
+                          aktiviert.
+                          Sendet bei Überschreitung eine Meldung per SNMP Trap und visuell über
+                          Alarmliste.
+Server 2 rechts
+                          Bei installierter Türnotöffnung wird bei Überschreitung die Notöffnung
+                          aktiviert.
+
+
+
+
+Lüftergrenzwerte einstellen
+Im Bereich der Lüfter können die folgenden Werte im Fenster verändert werden. Es werden immer nur
+die Lüfter angezeigt, die im System durch den Service aktiviert worden sind.
+
+
+
+
+Da jeder Lüfter einen minimalen Unterschied zur aktuellen Sollwertvorgabe der Regelung haben kann,
+kann jeder Lüfter individuell angepasst werden. Werden die Schwellwerte überschritten, meldet die
+Steuerung einen Alarm per SNMP Trap und Alarmliste im Terminal. Hiermit kann frühzeitig ein Problem
+an einem Lüfter erkannt werden, bevor dieser komplett ausfällt.
+
+
+
+
+Seite 51 von 82   SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+                       Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                       Stand: 09.09.2022 (technische Änderungen vorbehalten)
+

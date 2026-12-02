@@ -1,0 +1,64 @@
+Bedienungsanleitung
+iQdata Cooling – Sidecooler cw
+              Achtung!
+              Setzen Sie sich mit einem Berater vor Ort in Verbindung und stimmen sie
+              entsprechende Korrosionsschutzmaßnahmen ab. Dabei ist zu beachten, dass die
+              Wasserqualität an den einzelnen Standorten verschieden sein kann.
+
+              Befolgen sie unbedingt die Hinweise des Beraters.
+              Die Sidecooler sind nur zur Aufstellung in frostfreien Räumen vorgesehen.
+
+              Info!
+              Die chemische Zusammensetzung des Wassers variert sehr stark zwischen den
+              einzelnen Standorten. Die gilt auch für die erforderlichen Zusatzstoffe, wie z.B.
+              Inhibitatoren, welche die Korrosionswirkung auf Rohrleitungen und Bauteile minimieren.
+              Inhibitatoren müssen ordnungsgemäß gewartet werden um Korrosion in der gesamten
+              Anlage zu vermeiden.
+
+              Hinweis!
+              Allgemeine Hinweise zum Kaltwasserkreislauf.
+              Legen Sie das Pumpensystem so aus, dass ein ausreichender Förderdruck der
+              Kaltwasserpumpe vorhanden ist. Setzen Sie dem Wasserkreislauf ausreichend
+              Frostschutzmittel, z.B. Ethylglykol zu, sobald die Temperaturen unter 0 °C liegen.
+              Isolieren sie das gesamte Rohrleitungssystem ausreichend gegen Schwitzwasser
+              (Kondensat). Entlüften Sie den Kaltwasserkreislauf ordnungsgemäß.
+
+              Im Sidecooler sind bereits Regel- und Messarmaturen eingebaut. Die Rohrdurchführung
+              aus dem Doppelboden in das Rack erfolgt durch eine Rohr-in-Rohr-Installation.Durch
+              diese ist eine sichere luft- und wasserseitige Abdichtung möglich. Die Rohrbaugruppe
+              muss nach der Aufstellung nach unten, auf die jeweilig gewünschte Höhe abgelassen
+              werden.
+
+              Info!
+              Im Sidecooler sind bereits Regel- und Messarmaturen eingebaut. Die Rohrdurchführung
+              aus dem Doppelboden in das Rack erfolgt durch eine Rohr-in-Rohr-Installation. Durch
+              diese ist eine sichere luft- und wasserseitige Abdichtung möglich. Die Rohrbaugruppe
+              muss nach der Aufstellung nach unten, auf die jeweilig gewünschte Höhe abgelassen
+              werden.
+
+              Die bauseits installierten Rohrleitungen müssen fachgerecht verlegt und isoliert sein.
+              Vor dem Anschluss der bauseitigen Rohrleitung an die Sidecooler müssen die
+              Rohrleitungen ausreichend gespült werden und ein Spülprotokoll ist anzufertigen.
+              Nach dem Anschluss der Sidecooler an die Rohrleitung ist eine Druckprobe
+              durchzuführen und die Anlage auf Dichtheit zu prüfen.
+
+              Installieren Sie manuelle Absperrarmaturen am Kaltwasservor- und -rücklauf für jeden
+              Sidecooler um den Service und die Abstellung im Notfall zu ermöglichen.
+
+              Flexible Verbindung zwischen Sidecooler und Rohrleitung
+              Um Schwingungen und Spannungen zwischen der Rohrleitung und dem Sidecooler zu
+              vermeiden werden flexible sauerstoffdiffusionsdichte Anschlussleitungen empfohlen.
+              Es dürfen keine Lasten von der Rohrleitung auf den Sidecooler wirken.
+
+              Kondensatleitung
+              Die Kondensatleitung ist mit einem ausreichenden Gefälle zu verlegen und ausreichend
+              gegen Gerüche aus dem Abwassernetz zu schützen (Geruchsverschluss). Die
+              Kondensatleitung muss den örtlichen Baubestimmungen entsprechen.
+
+
+
+
+Seite 22 von 82   SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+                       Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                       Stand: 09.09.2022 (technische Änderungen vorbehalten)
+

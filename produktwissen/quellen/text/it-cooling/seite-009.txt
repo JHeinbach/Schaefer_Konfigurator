@@ -1,0 +1,36 @@
+iQdata Cooling
+
+
+Anwendungen in High-Performance-
+Rechenzentren, wie z. B. in Universitäten
+
+
+
+
+                                                                                                                                      Elvira Eberhardt / Universität Ulm
+
+
+
+
+Lösungen                                                              In diesem Markt kommen immer mehr direktwassergekühlte 		
+ SideCooler Enterprise                                                 Serverlösungen zum Einsatz.
+ BackCooler/IVU                                                      Die Wärme wird am Server, dem Entstehungsort, durch 		
+ SideCooler HPC                                                        sogenannte Cold-Plate-Systeme abgeführt.
+ InRack DLC Extreme                                                  Die von SCHÄFER IT-Systems entwickelten InRack-Cooling-
+                                                                        Systeme oder InRack-DLC-Systeme nehmen die hohen
+ Hier steht die Rechenleistung an oberster Stelle. Häufig sind 		      Wassertemperaturen auf und kühlen sie in der im Rack
+   die zur Verfügung gestellten Räumlichkeiten klein.                   integrierten Wärmeüberträgerstation zurück.
+   Dadurch findet eine Verdichtung der IT-Systeme auf engstem         Oftmals ermöglichen die hohen Temperaturen auch die sog.
+   Raum statt und daraus resultierende Leistungen von bis zu            Abwärmenutzung. SCHÄFER IT-Systems stellt im System eine
+   150 kW pro Schrank.                                                  Anschlussmöglichkeit eines Bedarfskühlers zur Verfügung.
+ Die Klimatisierung findet ausschließlich auf Basis Kaltwasser 		      Die Abwärme (50°-60° C) kann somit effektiv genutzt werden.
+   statt. Hohe Temperaturen, sowohl in der Kaltwasserversorgung       Durch die hohen Temperaturen im Wasser- und Luftbereich ist
+   als auch in den luftseitigen Schrankinnentemperaturen, 		            auf die Spezifikation der Steckdosenleisten und Monitoring-
+   ermöglichen den effizienten Betrieb der sogenannten                  systeme zu achten.
+   Clusterlösung.
+
+
+
+
+                                                                                                                                                                           9
+

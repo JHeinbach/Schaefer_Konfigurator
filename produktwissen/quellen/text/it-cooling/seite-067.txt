@@ -1,0 +1,41 @@
+iQdata Cooling
+
+
+Zukunftsorientierte Kältetechnik durch
+alternatives Kältemittel R290 (Propan)
+SCHÄFER IT-Systems stellt mit dem luftgekühlten Flüssigkeits-         Einsatzgrenzen
+kühler ein hocheffizientes Kühlsystem zur Verfügung. Das Pro-         Für einen reibungslosen Gerätebetrieb und die Erhaltung
+dukt, das für effiziente Anwendungen entwickelt wurde, nutzt          der gesetzlichen Gewährleistungsbedingungen ist ein Einsatz der
+Propan (R290) als Kältemittel und ist speziell für die industrielle   Geräte in ihren jeweiligen Einsatzgrenzen zwingend einzuhalten.
+Prozesskühlung bei hohen Temperaturen und niedrigen
+                                                                      Verwendung als Kaltwassersatz
+Betriebskosten konzipiert. Es ist zudem mit wichtigen Sicher-
+                                                                      Umgebungstemperatur: -20 °C bis +45 °C
+heitselementen sowie ATEX-zertifizierten Komponenten
+                                                                      Kaltwassereintrittstemperatur: 25 °C
+ausgestattet. Das Gerät ist für die Außenaufstellung bis + 45 °C
+ausgelegt und entspricht der EU-Verordnung 2016/2281 zur
+Ökodesign-Richtlinie. Zu den Hauptkomponenten gehören ein
+halbhermetischer Hubkolbenverdichter, Axialventilatoren und ein
+effizientes Verflüssigungsregister.
+Ein Mikroprozessor steuert die Verdichterleistung und über-
+wacht Betriebsalarme. Die kompakte Bauweise erleichtert die
+Wartung, und vor der Auslieferung wird das Gerät gründlich
+getestet. Diese Kältemaschine spiegelt die kontinuierliche
+Verbesserung wider und erfüllt die Qualitätsnorm
+UNI EN ISO 9001:2015.
+
+
+
+
+  Ihre Vorteile
+  n Stufenlose Leistungsregelung dank Inverter-Verdichter und elektronischem
+     Expansionsventil
+  n Einsatzgrenze Kühlbetrieb bis zu -15 °C serienmäßig
+  n Potentialfreie Schaltkontakte zur Anbindung an GLT
+  n Modernes Touchpad zur einfachen Bedienung
+  n Modbus-Protokoll RS 485
+  n Sammelstörmeldung
+
+                                                                                                                                        67
+

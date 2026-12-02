@@ -1,0 +1,68 @@
+     Das intelligente Rechenzentrum
+
+
+
+     Regelung und Systemzubehör
+Rauchschalter
+                                  Zur optischen Raucherkennung in Einhausungen, Racks            Bezeichnung                                Bestell-Nr.
+                                  oder Räumen. Passend zur AREA Controller Reglerein-            Rauchschalter                            B506347600
+                                  heit. Herstellerunabhängige Verwendung möglich.
+                                                                                                 Technische Daten:
+                                  Lieferumfang: 1 Rauchschalter,                                 - Revisionsanzeige nach DIN 14677
+                                  1 Aufputz-Montagesockel                                        - Messkammerüberwachung
+                                                                                                 - Potenzialfreier Öffner
+                                                                                                 - Betriebsspannung: 18 – 28 V DC
+                                                                                                 - Schaltspannung: max. 30 V DC
+                                                                                                 - Schaltstrom: max. 1 A
+                                                                                                 - Schutzart: IP42
+                                                                                                 - Farbe Gehäuse: weiß, RAL 9010
+
+
+
+Leckagesensor
+                                  Leckage-Sensoren werden an Niveauwächter wie                   Bezeichnung                                Bestell-Nr.
+                                  den ENW-E12 (Art.-Nr. 110308xx) und MR-LD6                     Leckagesensor                              auf Anfrage
+                                  (Art.-Nr. 11084413) angeschlossen, um z. B. bei einem
+                                  Rohrleitungsbruch leitende Flüssigkeiten festzu-               Technische Daten:
+                                  stellen. Gelangt eine elektrisch leitende Flüssigkeit          Drahtbruchüberwachungseinheit: nein
+                                  (z. B. Wasser) zwischen die beiden Elektroden, entsteht        Anschlussleitung: 2 x 0,75 mm²
+                                  eine elektrische Verbindung, die beim angeschlosse-            Leitungslänge: 3 m
+                                  nen Niveauwächter ENW-E12 oder MR-LD6 den Alarm                Elektrode: Edelstahl
+                                  auslöst. Farbe grau.                                           Abmessungen: 44 x 16 x 29 mm (B x H x T)
+                                                                                                 Montage: mit einer Schraube
+                                  Lieferumfang: 1 Leckagesensor,
+                                  Befestigungsmaterial
+
+
+
+
+19"-Blindblende (Kunststoff)
+                                  Zur Abdeckung von Leerfeldern oder objektspezifi-              HE                            RAL 7035     RAL 9005
+                                  schen Bestückungen im 19"-Bereich. Durch die Kunst-            1                            B7978400      B7978450
+                                  stoffausführung ist eine kostengünstige Vollbestückung
+                                  von nicht genutzten Schränken möglich.
+                                  Die SnapIn Blindblenden sind werkzeuglos montierbar.
+                                  Hinweis: Nur geeignet für 19"-Lochwinkel mit 9,5 mm            Material: ABS, UL94 V-0
+                                  Quadratlochung.                                                Lieferumfang: 10 Blindblenden
+
+
+
+19“-Blindblende, SnapIn
+                                  Zur Abdeckung von Leerfeldern oder objektspezifischen               HE            VE         RAL 7035      RAL 9005
+                                  Bestückung im 19"-Bereich. Durch die hochwertige und                 1            10       B507976000    B507976050
+                                  robuste Ausführung aus Stahlblech wird die Brandlast im              2            5        B507976500    B507976550
+                                  RZ im Vergleich zu Kunststoffblenden erheblich gesenkt.              3            5        B507977000    B507977050
+                                  Alle SnapIn Blenden sind werkzeuglos zu montieren.                   5            2        B507976800    B507976850
+                                  Für den Einbau reicht ein einfacher Druck auf die Schnell-
+                                  verschlüsse aus („push to close“). Das Öffnen der Ver-         Material: Blindblende Stahlblech 1,25 mm, Schnell-
+                                  schlüsse erfolgt durch eine Vierteldrehung („turn to open“).   verschluss POM (Polyacetal), UL94-HB
+                      Abb. 2 HE
+                                  Durch den Entfall der Montage von Käfigmuttern und             Oberfläche: pulverbeschichtet
+                                  Schrauben wird bis zu 85 % der Montagezeit eingespart.         Farbe: RAL 7035 Lichtgrau, RAL 9005 Tiefschwarz
+                                  Hinweis: Nur geeignet für 19"-Lochwinkel mit 9,5 mm            Lieferumfang: 1 VE 19"-SnapIn Blindblenden
+                                  Quadratlochung.                                                (Anzahl, siehe Tabelle)
+
+
+
+28
+

@@ -1,0 +1,47 @@
+Bedienungsanleitung
+iQdata Cooling – Sidecooler cw
+9. Mechanische Komponenten
+
+
+
+Achtung!
+Gefahr durch elektrische Spannung
+Jegliche Arbeit im Gerät darf nur Fachpersonal durchführen. Das Personal muss sicherstellen, dass für
+den Zeitpunkt der Arbeiten das Gerät spannungsfrei ist.
+
+
+
+
+10. Gehäuse
+Diese Geräte sind aus selbsttragenden verzinkten Blechteilen aufgebaut, um eine gute
+Korrosionsbeständigkeit zu gewährleisten. Der Sidecooler ist nicht zur Aufstellung in einer salzhaltigen
+oder feuchten Umgebung geeignet. Das Gerät ist so konzipiert, dass für Wartungszwecke alle Bauteile
+gut erreicht werden können. Auch die Kältemittelleitung ist nach Abbau der Ventilatoren zugänglich.
+
+
+
+
+11. Filter
+Der Filter (optional) dient zur Verbesserung der Luftqualität und dem Schutz der IT-Komponenten.
+Lieferbar ist dieser in Effizienzklasse EU 3 oder EU 4. Zusätzlich dient der Filter als Gleichrichter und
+ermöglicht eine gleichmäßige Kühlung der Serverabluft.
+
+Der Verschmutzungsgrad des Spritzschutzes wird über einen einstellbaren Differenzdruckschalter
+überwacht. Über diesen wird ein Alarm regeneriert wenn der Druckverlust den eingestellten Sollwert
+übersteigt.
+
+
+
+
+Der Sollwert (Schaltpunkt) des Differenzdruckschalters kann mit Hilfe eines Schraubendrehers
+eingestellt werden. Der Differenzschalter ist nach Abbau der oberen beiden Lüfter zugänglich.
+
+Empfohlener Einstellwert: 120 Pa
+
+
+
+
+Seite 31 von 82   SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+                       Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                       Stand: 09.09.2022 (technische Änderungen vorbehalten)
+

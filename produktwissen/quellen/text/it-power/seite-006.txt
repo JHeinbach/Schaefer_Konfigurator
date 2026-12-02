@@ -1,0 +1,60 @@
+Leistungsmatrix – unsere
+starken Rack PDU-Lösungen
+im Überblick
+Gesamtübersicht der PDU-Produktreihen                                              Stromverteilerleisten für Server-Racks, die optimal für den
+Unsere Leistungsübersicht über unsere zwei PDU-Produktrei-                         Rechenzentrums- und Edge-Markt sind. Die EasyNet Rack PDU
+hen iFlex Rack PDU und EasyNet Rack PDU gibt Ihnen einen                           ist unsere Basic PDU für den wirtschaftlichen Einsatz und findet
+umfassenden Überblick über die Leistungen und Einsatzmög-                          im Netzwerktechnik-Markt Verwendung. Beide Produkte erfüllen
+lichkeiten unserer Produkte. iFlex Rack PDUs sind hochwertige                      höchste Sicherheits- und Qualitätsmerkmale.
+
+
+
+
+ vorhanden       optional      − nicht lieferbar
+
+
+Merkmale                                                                       iFlex Rack PDU                                        EasyNet Rack PDU
+
+
+                                          Managed           Switched           Output Metered     Input Metered        Basic               Basic
+                                         (ab Seite 22)     (ab Seite 22)         (ab Seite 22)      (ab Seite 22)   (ab Seite 26)       (ab Seite 34)
+
+Profilmaße (H x T)                                                         65 mm (1,5 HE) x 52,6 mm                                 44 mm (1 HE) x 47 mm
+
+Display                                                                                                              −                   −
+
+Netzwerkschnittstelle                                                                                                −                   −
+
+Messen auf Eingangsebene                                                                                             −                   −
+
+Messen pro Gruppe                                                                                                    −                   −
+
+Messen pro Ausgang                                             −                                      −                −                   −
+
+Schalten pro Ausgang                                                                −                 −                −                   −
+
+Differenzstrommessung
+                                                                                                                     −                   −
+auf Eingangsebene
+
+Überspannungsschutz                                                                                                                     
+
+Anschlussmöglichkeit für
+                                                                                                                     −                   −
+Sensoren
+
+
+Individualisierbar
+(z. B. Gravur, Farbe, Ausgänge                                                                                                          −
+mit und ohne Locking)
+
+                                         Toolless-Mounting-Knöpfe auf der Rückseite zum Einhängen in SCHÄFER IS-1 Montagewinkel;
+                                                                                                                                       Haltewinkel an
+                                                                      feste Haltewinkel bei 19"-PDUs
+Montage                                                                                                                                Endkappen, in
+                                            Feste oder werkzeuglose Montage in SCHÄFER Schranksystemen oder auch in anderen
+                                                                                                                                    90°-Schritten drehbar
+                                                                             Schranksystemen
+
+6
+

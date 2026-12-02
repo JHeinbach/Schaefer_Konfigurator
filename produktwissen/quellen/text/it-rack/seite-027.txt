@@ -1,0 +1,77 @@
+                                                                                                                   IV.   Lösungen IT-Rack IS-1
+
+
+Sockel
+                               Stationärer Sockel, durch abnehmbare Sockelblenden         Material: Stahlblech 1,50 mm
+                               geeignet zur Kabelführung oder Verrohrung, unterhalb der   Oberfläche: pulverbeschichtet
+                               Schränke. Sockel nivellierbar durch Standard Stellfüße.    Farben: RAL 7035 Lichtgrau, RAL 9005 Tiefschwarz
+                               Sockelblenden im Standard geschlossen oder passiv          Lieferumfang: 4 Sockelecken (nur H 100) / 2 Tiefenprofile
+                               belüftet verfügbar.                                        (nur H 200), 4 Sockelblenden, 4 Stellfüße, Montagematerial
+
+
+
+
+Sockel H100, passiv belüftet   Passiv belüftet                                            Geschlossen
+
+                               Breite     Tiefe      Höhe                                 Breite      Tiefe      Höhe
+                                                                RAL 7035     RAL 9005                                      RAL 7035      RAL 9005
+                               (mm)       (mm)       (mm)                                 (mm)        (mm)       (mm)
+                               600          600       100     506721000     506721050     600            600      100     506723000     506723050
+                               600          800       100     506722000     506722050     600            800      100     506724000     506724050
+                               600          900       100     506726000     506726050     600            900      100     506725000     506725050
+                               600        1.000       100     506722500     506722550     600          1.000      100     506723500     506723550
+                               600        1.200       100     506728500     506728550     600          1.200      100     506727500     506727550
+                               700        1.000       100     506522500     506522550     700          1.000      100     506523500     506523550
+                               700        1.200       100     506521500     506521550     700          1.200      100     506524500     506524550
+                               800          800       100     506922000     506922050     800            800      100     506924000     506924050
+                               800          900       100     506926000     506926050     800            900      100     506925000     506925050
+                               800        1.000       100     506922500     506922550     800          1.000      100     506923500     506923550
+Sockel H100, geschlossen       800        1.200       100     506921500     506921550     800          1.200      100     506924500     506924550
+
+
+                               600          600       200     506966200 506966250         600            600      200      506966300 506966350
+                               600          800       200     506968200 506968250         600            800      200      506968300 506968350
+                               600          900       200     506969200 506969250         600            900      200      506969300 506969350
+                               600        1.000       200     506961200 506961250         600          1.000      200      506961300 506961350
+                               600        1.200       200     506962200 506962250         600          1.200      200      506962300 506962350
+                               700        1.000       200     506971200 506971250         700          1.000      200     506971300     506971350
+                               700        1.200       200     506972200 506972250         700          1.200      200     506972300     506972350
+                               800          800       200     506922200 506922250         800            800      200     506924200     506924250
+                               800          900       200     506926200 506926250         800            900      200     506925200     506925250
+                               800        1.000       200     506928200 506928260         800          1.000      200     506923200     506923250
+                               800        1.200       200     506921200 506921250         800          1.200      200     506927200     506927260
+Sockel H200, passiv belüftet
+
+
+
+
+Bodenmodule
+                               Mehrteilige Bodenmodule zum Verschließen des               Breite               Tiefe     mit Kabel-
+                               Rack-Bodenrahmens., wahlweise mit und ohne Kabel-          (mm)                 (mm)      einführung geschlossen
+                               einführung mit Bürstenleisten.
+                                                                                          600                   600       507006060     509606000
+                               Hinweise:                                                  600                   800       507006080     509608000
+                                Nicht in Kombination mit Schwerlastrollen 506790400      600                   900       507006090     509609000
+                                 verwendbar                                               600                  1.000      507006100     509601000
+                                In Kombination mit einem Universalschottset bitte        600                  1.200      507006120     509601200
+
+                                 wie folgt bestellen:                                     700                  1.000      507007100     507601000
+                                                                                          700                  1.200      507007120     507601200
+                                 Tiefe Bodenmodul = Schranktiefe abzgl. 400 mm
+                                                                                          800                   600       507008060     508806000
+                                                                                          800                   800       507008080     508808000
+                               Material: Bodenauflageleiste, Stahlblech 2,00 mm;
+                                                                                          800                   900       507008090     508809000
+                               Bodenbleche, Stahlblech 1,50 mm;
+                                                                                          800                  1.000      507008100     508801000
+                               Bürstenleiste, TPE-V (UL94 HB) / PP (UL94 HB)
+                                                                                          800                  1.200      507008120     508801200
+                               Oberfläche: verzinkt
+                               Lieferumfang: 2 Bodenauflageleisten,
+                               3–6 Bodenbleche (je nach Racktiefe),
+                               Befestigungsmaterial
+
+
+
+                                                                                                                                                   27
+

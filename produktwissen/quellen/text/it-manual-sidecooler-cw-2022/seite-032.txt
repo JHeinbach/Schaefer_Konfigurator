@@ -1,0 +1,46 @@
+Bedienungsanleitung
+iQdata Cooling – Sidecooler cw
+12. Kondensatmanagement
+
+12.1 Kondensatüberwachung
+Standardmäßig ist der Sidecooler mit einem Leckagesensor ausgestattet. Dieser befindet sich vorne
+rechts. Befindet sich zu viel Wasser in der vorgesehenen Kondensatwanne, durch z.B. Verstopfung des
+Abflusses, wird dies optisch im Display und über Meldungen (SNMP-Trap) signalisiert.
+
+Der Sensor überwacht durch zwei Elektroden permanent den aktuellen Kondensatstand in der Wanne.
+
+
+
+
+12.2 Kondensatpumpe (optional)
+
+
+                  Um Kondensat welches im laufenden Betrieb des Sidecooler entstehen kann abzu-
+                  führen, befindet sich in der Kondensatwanne ein 5/8“ Kondensatablaufstutzen. Dieser
+                  muss mit einem geeigneten Schlauch an einen Siphon angeschlossen werden,
+                  welches sich unterhalb der Abflusshöhe befinden muss.
+
+                  Optional kann der Sidecooler zus. mit einer Kondensatpumpe ausgeliefert werden.
+                  Diese wird über einen Haltewinkel rechts vorne am Sidecooler befestigt und ein
+                  Schwimmerschalter wird in der Kondensatwanne befestigt. Über den
+                  Schwimmerschalter wird die Füllhöhe in der Kondensatwanne permanent überwacht
+                  und bei Überschreiten wird das Wasser über einen Abflussschlauch weggepumpt.
+
+                  Bei einem Pumpenfehler wird die Füllhöhe über einen Wasserstandsensor überwacht
+                  (siehe Kapitel „Kondensatüberwachung“). Die Installation der Kondensatpumpe muss
+                  immer durch einen Elektrofachmann ausgeführt werden.
+
+                  Zum Schutz der Pumpe ist diese mit einer Feinsicherung (1A) im vorderen Einschub
+                  geschützt (XFP1). Bei Defekt der Sicherung muss diese durch eine neue 1A-
+                  Feinsicherung 5 x 20 mm ausgetauscht werden. Hierzu sind die gültigen
+                  Sicherheitsvorschriften zu beachten.
+
+Die maximale Förderhöhe der Pumpe beträgt 7 m.
+
+
+
+
+Seite 32 von 82   SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+                       Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                       Stand: 09.09.2022 (technische Änderungen vorbehalten)
+

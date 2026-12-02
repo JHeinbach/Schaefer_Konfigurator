@@ -1,0 +1,57 @@
+II. iQdata Security
+
+
+SCHÄFER IT-Brandschutzkonzept –
+Brandfrüherkennung und Racklöschsysteme
+
+In IT-Zentren besteht ein erhöhtes Brandrisiko: Stromver-
+sorgung, Schaltschränke und Rechneranlagen konzentrier-
+en sich hier an einem Ort. Aufgrund der hohen Energie-
+dichte bergen IT-Zentren und Netzwerkknotenpunkte
+immer eine latente Gefahr und stehen somit im Mittelpunkt
+der Planung von Brandschutzkonzepten.
+
+
+Die folgenden Fragestellungen sollten daher für IT-Verant-
+wortliche bei der Erstellung von Brandschutzkonzepten im
+Vordergrund stehen:
+
+
+n Was ist das primäre Schutzziel?                            3-stufiges Sicherheitskonzept aus Brandfrüherkennung
+n Wie lassen sich flammenlose Schwelbrände                   und Brandbekämpfung
+   rechtzeitig erkennen?                                     SCHÄFER IT-Systems bietet mit seinem 3-stufigem Sicher-
+n Kann die Klimatisierung für Minuten ausgeschaltet 		       heitskonzept aus Brandfrüherkennung und Brandbekämp-
+   werden?                                                   fung eine umfassende Lösung zum Schutz Ihrer Daten.
+                                                             n Früheste, hochsensible Rauchdetektion
+Eine Risikoanalyse und die anschließende Definition der         Maximaler Zeitgewinn durch schnelle Alarmierung zur
+Schutzziele macht es für unsere Ingenieure möglich, die         Minimierung eines Brandschadens
+perfekte Brandschutzlösung für unterschiedlichste IT-        n Automatische Systemabschaltung
+Zentren zu entwickeln und zu integrieren. Auch neuartige        Entziehung der nötigen Stützenergie zur Verhinderung
+Klimatisierungskonzepte, die unter dem Aspekt von Green-        der Brandausbreitung und Datensicherung über Soft-
+IT eingesetzt werden können, werden in die Planung mit          Shutdown oder virtuelles Servermanagement
+einbezogen. Aus unserem umfangreichen Produktportfolio          (Live Migration).
+entwickeln wir für nahezu jede Anforderung die passende      n Zielgenaue Gaslöschung
+Brandschutzlösung. So schützen Sie Ihr IT-Rechenzentrum         Gezielte Löschung genau dort, wo der Brand
+wirkungsvoll vor einem Brand!                                   entstanden ist.
+
+
+                                                             Von uns erhalten Sie eine für Ihr IT-Zentrum optimale
+                                                             Brandschutzlösung, die exakt auf Ihre Bedürfnisse abge-
+                                                             stimmt ist. Das stimmige Gesamtkonzept verknüpft die
+                                                             modernsten und notwendigen Brandschutztechniken und
+                                                             sorgt für ein Höchstmaß an Sicherheit.
+
+
+                                                             Sprechen Sie uns an und wir bieten Ihnen die Lösung!
+
+
+
+
+  Ihre Vorteile
+  n Höchste Sicherheit durch ein optimal abgestimmtes Brandschutzkonzept
+  n Brandfrüherkennung und Schadensminimierung durch automatische
+     Systemabschaltung und gezielte Gaslöschung
+  n Sicherung Ihrer Daten über Soft-Shutdown oder virtuelles Servermanagement
+
+                                                                                                                       21
+

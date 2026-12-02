@@ -1,0 +1,46 @@
+Bedienungsanleitung
+iQdata Cooling – Sidecooler cw
+
+17.1 Datenübersicht Sidecooler, geschlossene Ausführung, beidseitig ein Rack
+
+
+
+  Kühl-                                                     Wasserseitiger       Luftseitiger      Volumenstrom   Volumenstrom     Elektrische   Stromversorgung
+            Ventilator-     Höhe       Breite     Tiefe
+leistung                                                     Druckverlust        Druckverlust      Wasser, max.        Luft       Anschlüsse       Sicherungen
+             anzahl         [mm]       [mm]       [mm]
+  [kW]                                                          [kPa]                [Pa]              [m³/h]         [m³/h]      [W/VAC/ Hz]         A/mm²
+
+
+                                                                                                                                   450/230         16/3 x 2,5
+  20              0         2.000       300       1.000            42                 10                 2,9         4.000
+                                                                                                                                    AC/50            Typ C
+                                                                                                                                   770/230         16/3 x 2,5
+  25              5         2.000       300       1.000            65                 20                 3,6         5.000
+                                                                                                                                    AC/50            Typ C
+                                                                                                                                   550/230         16/3 x 2,5
+  22              0         2.000       300       1.200            51                  8                 3,15        4.400
+                                                                                                                                    AC/50            Typ C
+                                                                                                                                                   16/3 x 2,5
+  28              5         2.000       300       1.200            82                 15                 4,1         5.600       860/230 AC/50
+                                                                                                                                                     Typ C
+                                                                                                                                   690/230         16/3 x 2,5
+  24              0         2.200       300       1.000            60                 18                 3,4         4.800
+                                                                                                                                    AC/50            Typ C
+                                                                                                                                   820/230         16/3 x 2,5
+  26              6         2.200       300       1.000            71                 16                 3,7         5.300
+                                                                                                                                    AC/50            Typ C
+                                                                                                                                   860/230         16/3 x 2,5
+  28              0         2.200       300       1.200            82                  8                 4,1         5.600
+                                                                                                                                    AC/50            Typ C
+                                                                                                                                   930/230         16/3 x 2,5
+  38              6         2.200       300       1.200           150                 20                 5,4         7.100
+                                                                                                                                    AC/50            Typ C
+
+
+
+
+Seite 37 von 82   SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+                       Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                       Stand: 09.09.2022 (technische Änderungen vorbehalten)
+

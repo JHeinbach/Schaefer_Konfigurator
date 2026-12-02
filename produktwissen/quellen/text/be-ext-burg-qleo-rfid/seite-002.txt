@@ -1,0 +1,67 @@
+Qleo.RFID                                                     Produktmaße                                                        4
+
+                                                              Funktionsbeschreibungen                                            4
+         A                                                    LED- & Tonsignale                                                  4
+
+                                                              Gewährleistung zur Transponderkompatibilität                       5
+
+                                                              Inbetriebnahme                                                     5
+
+          B                                                   Konfiguration                                                 5-6
+
+                                                              Bedienung                                                          6
+
+                                                              Batteriewechsel                                                    7
+
+                                                              Montagehinweis                                                     8
+          C
+                                                              Konformität / Zertifizierung                                       8
+         D
+                                                              Garantie und Gewährleistung                                        8
+
+                                                              Reinigungs- und Pflegehinweis                                      8
+
+                                                              Entsorgungs- und Batteriehinweis                                   8
+          E
+                                                              Kontakt                                                            8
+
+
+          F                                                   Allgemeines
+                                                              Die neueste Version dieser Anleitung ist verfügbar unter:
+                                                              www.burg.de
+
+
+
+                              C       G     H
+                                                               Wichtige Hinweise:
+                                                                                                                                !
+                                                                Bitte beachten Sie alle wichtigen Hinweise und lesen Sie
+                                                                 die gesamte Bedienunganleitung durch, bevor Sie mit der
+                                                                 Konfiguration beginnen.
+
+ A    LED			                      B   RFID-Antenne              Bevor Sie das Schließsystem in Betrieb nehmen, beachten
+                                                                 Sie den Punkt „Inbetriebnahme“ auf Seite 5.
+ C    Griff		                     D   Batteriefach
+                                                                Masterkarten müssen sicher aufbewahrt werden. Bei
+ E    Gehäuse (Griffschale)       F   Gehäuse (Schloss)          Verlust können keine Konfigurationen mehr am Schloss
+                                                                 vorgenommen werden.
+ G Batterie		                     H   Bedienfeld
+
+                                                                         Zum Video:                  Zum Video:
+Inhalt                                                                   Bedienung                    Montage
+Allgemeines                                              2
+
+Technische Daten                                         3
+
+Default-Einstellungen                                    3
+
+Lieferumfang                                             3
+
+Optionales Zubehör                                       3
+
+Features                                                 3
+
+Einbaulochung                                            3
+
+Qleo.RFID | 04-24                                                                                              Rev. 01 | Deutsch | 2
+

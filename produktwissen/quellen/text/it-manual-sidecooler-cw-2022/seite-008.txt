@@ -1,0 +1,63 @@
+Bedienungsanleitung
+iQdata Cooling – Sidecooler cw
+                 Es ist durch den Betreiber des Gerätes sicherzustellen, dass eine für das Gerät
+                 ausreichende Überspannungsschutzeinrichtung fachmännisch installiert ist.
+
+                 Es wird empfohlen, einen Überspannungsschutz des Typ SPD3 zu verwenden und
+                 in der unmittelbaren Nähe (max. 10 m) des Gerätes zu installieren.
+
+
+
+                 Hinweis!
+                 Fehlerstrom-Schutzschalter (RCD)
+
+                 Es sind ausschließlich Fehlerstrom-Schutzschalter (RCD) des Typs A oder B
+                 zulässig. Ein Personenschutz ist beim Betrieb des Gerätes mit Fehlerstrom-
+                 Schutzschalter (RCD) nicht möglich. Beim Einschalten des Gerätes kann es zu
+                 impulsförmigen Ladeströmen durch Kondensatoren und den eingebauten EMV-
+                 Netzfilter kommen, was zu einem unverzögerten Ansprechen der Fehlerstrom-
+                 Schutzschalter (RCD) führen kann. Wir empfehlen den Einsatz von FI-Schaltern mit
+                 einer Ansprechschwelle von 300 mA und verzögerter Auslösung (superresistent,
+                 Charakteristik K).
+
+
+
+                 Gefahr!
+                 Drehende Teile
+
+
+                 Körperteile und Gliedmaßen, die mit drehenden Teilen (Ventilator) in Kontakt
+                 kommen, können schwer verletzt werden. Stellen Sie zu jedem Zeitpunkt sicher,
+                 dass alle drehenden Teile mit den dafür vorgesehenen Sicherungen gegen direktes
+                 Berühren (Lüfterblech) ausgestattet sind. Vor Arbeiten an drehenden Teilen warten
+                 Sie bitte, bis diese zum 100 %-Stillstand gekommen sind und ein versehentliches
+                 Anlaufen ausgeschlossen werden kann.
+
+                     1. Setzen Sie den Ventilator umgehend still, wenn dieser keine oder eine
+                        unzureichende Schutzvorrichtung aufweist
+
+                     2. Tragen Sie keine lose herunterhängenden Kleidungs- oder Schmuckstücke
+                         während des Aufenthalts im Gefahrenbereich
+
+                     3. Binden Sie lange Haare hoch und tragen Sie eine Haube
+
+
+
+                 Warnung!
+                 Geräuschemission
+
+
+                 Je nach Betriebsbedingung kann am Gerät ein Betriebsgeräusch < 70 dB(A)
+                 entstehen. Hier besteht die Gefahr der Lärmschwerhörigkeit.
+
+                 Bei Arbeiten im Bereich des Gerätes treffen Sie bitte folgende Schutzmaßnahmen:
+
+                     1. Benutzen Sie entsprechende PSA wie Gehörschutz
+
+                     2. Ergreifen Sie entsprechende Schutzmaßnahmen
+
+
+Seite 8 von 82   SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+                      Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                      Stand: 09.09.2022 (technische Änderungen vorbehalten)
+

@@ -1,0 +1,53 @@
+                                                                                         III.   iFlex Rack PDU
+
+
+
+
+                                           Die Technik für die Stromversorgung zählt zu den wichtigsten
+                                           Komponenten eines Rechenzentrums. Unsere Power Distribution
+                                           Units (PDUs) liefern hier die Grundlage für einen reibungslosen
+                                           Serverbetrieb.
+
+
+
+
+3          4                       5
+                                           Die Komponenten
+
+
+                                           1. iFlex Rack PDUs
+                                              Managed, Switched, Metered oder Basic PDUs, bis max.
+                                              3 x 63 A versorgen im Rack über Einspeisung A und B die
+                                              Verbraucher redundant mit Strom.
+        Basic oder 3rd Party PDU           2. Netzwerk
+                                              Die PDUs sind in diesem Beispiel einzeln ins Netzwerk
+                                              eingebunden. Weitere Einbindungen möglich.
+                                           3. Webbasierte Überwachung
+                                              Pro PDU existiert eine webbasierte Überwachung. Diese
+                                              zeigt den Status, Alarme, alle Messwerte und Umgebungs-
+                                              bedingungen der angeschlossenen externen Sensoren an.
+                                              Werden die PDUs in Reihe über eine IP-Adresse einge-
+                                              bunden, können Sie bis zu 100 PDUs über eine Schnittstelle
+                                              kontrollieren und monitoren.
+                                           4. Energiemanagement-System SCHÄFER IT-Systems
+                                              Das System ist ein DC-Automatisierungstool, das dazu
+                                              beiträgt, die Betriebszuverlässigkeit und Sicherheit zu
+                                              erhöhen und den Arbeitsaufwand für Audits zu reduzieren.
+                                           5. 3rd Party Energiemanagement-System
+    1                                  1      Die PDU kommuniziert mit offenen Protokollen
+                                              (z. B. SNMP, http/s, Modbus oder API), eine Einbindung
+                                              in andere Managementtools ist möglich.
+                                           6. Umgebungssensoren
+                                              Verschiedene Umgebungssensoren (z. B. Temperatur,
+                                              Luftfeuchtigkeit, Eingangskontakte) können an die PDU
+                                              angeschlossen werden.
+                   7
+                                           7. Inline Metering System
+                                              Das Inline Metering System integriert Basic PDUs oder
+                                              3rd Party PDUs in die Managementplattform.
+
+
+
+
+                                                                                                             11
+

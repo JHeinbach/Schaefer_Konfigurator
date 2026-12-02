@@ -1,0 +1,57 @@
+                                                                                                                             IV.     Lösungen IT-Rack IS-1
+
+
+Oberfläche/Farbe                                                                  1 Rücktür, geschlossen, mit Schwenkhebelgriff und Profilhalb-
+ Grundrahmen und Verkleidungsteile: pulverbeschichtet,                              zylinder (30/10), Schließung EK333 und 4-Punkt-Verriegelung
+    RAL 7035 Lichtgrau oder RAL 9005 Tiefschwarz                                     (bei Höhe 1.200 mm 2-Punkt)
+ Innenausbau: verzinkt                                                           2 Seitenwände, verschraubt
+                                                                                  1 Dach, einteilig, geschlossen
+Ausstattung                                                                       1 Bodenblech
+ 1 Grundrahmen, zerlegbar, mit integrierter umlaufender                          1 Sockel H 100 mm, geschlossen
+    25-mm-Rasterlochung                                                           4 Nivellierfüße inkl. Schutzkappen (lose beigelegt)
+ 4 galvanisch verzinkte 482,6 mm (19")-Lochwinkel mit front-                     1 Erdungsset montiert (Erdung aller Flachteile, zentraler
+    seitiger und seitlicher Vierkantlochung für die Aufnahme von                     Erdungspunkt)
+    Käfigmuttern gemäß IEC 60297, EIA 310-D, inkl. HE-Raster-
+    stanzungen und gegenläufiger HE-Beschriftung                                 Prüfungen/Normen
+ 1 Fronttür, Stahlblech, mit Einscheibensicherheitsglas 3 mm,                    Erdung nach DIN VDE 0100-540
+    mit Schwenkhebelgriff und Profilhalbzylinder (30/10),                         Einbauten nach IEC 60297, EIA 310-D
+    Schließung EK333 und 4-Punkt-Verriegelung
+    (bei Höhe 1.200 mm 2-Punkt)
+
+
+
+
+                                                                                                                                 Schutzart: IP54
+
+Schutzschränke mit Schutzart IP54
+                                                                                                                       Bestell-Nr.           Bestell-Nr.
+Breite (mm)        Höhe (mm)       Tiefe (mm)           HE            Ebenenabstand            Seitenwände
+                                                                                                                       RAL 7035              RAL 9005
+
+
+       600            1.300            1.000            25                 747                       •               B51612101220          B51612101225
+       600            2.100            1.000             43                747                       •               B51620101220          B51620101225
+       800            1.300            800              25                 547                       •               B51812081220          B51812081225
+       800            2.100            800               43                547                       •              B51820081220           B51820081225
+       800            2.100            900               43                647                       •              B51820091220           B51820091225
+       800            2.100            1.000             43                747                       •               B51820101220          B51820101225
+
+
+
+Die IP-Schutzarten
+
+ Kennziffer 1 (Berührungsschutz)                                                 Kennziffer 2 (Wasserschutz)
+
+0    Ungeschützt                                                                 0   Kein Wasserschutz
+1    Geschützt gegen feste Fremdkörper größer als 50 mm (Hand)                   1   Geschützt gegen Tropfwasser
+2    Geschützt gegen feste Fremdkörper größer als 12 mm (Finger)                 2   Geschützt gegen Tropfwasser bis zu einer Neigung von 15 Grad
+3    Geschützt gegen feste Fremdkörper größer als 2,5 mm (Werkzeug)              3   Geschützt gegen Sprühwasser bis zu einer Neigung von 60 Grad
+4    Geschützt gegen feste Fremdkörper größer als 1 mm (Draht)                   4   Geschützt gegen Spritzwasser aus allen Richtungen
+5    Staubgeschützt                                                              5   Geschützt gegen Strahlwasser aus allen Richtungen
+6    Staubdicht                                                                  6   Geschützt bei vorübergehender Überflutung
+                                                                                 7   Geschützt beim Eintauchen in Wasser
+                                                                                 8   Geschützt beim dauernden Eintauchen nach Herstellerangaben
+
+
+                                                                                                                                                           23
+

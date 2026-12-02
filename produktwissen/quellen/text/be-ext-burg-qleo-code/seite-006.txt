@@ -1,0 +1,62 @@
+ 3 Code konfigurieren                                                4 Funktionen einstellen
+ a) Code-Länge einstellen                                            a) Automatische Verriegelung (Privat-Modus)
+ Beim Ändern der Code-Länge werden alle im Privat-Modus
+ gespeicherte Codes gelöscht (Mastercode ausgenommen).
+                                                                 !     1. Mastercode eingeben:
+
+                                                                            1 Mastercode 
+    1. Mastercode eingeben:
+                                                                          Das zweimalige Aufblinken der grünen LED abwarten.
+          1 Mastercode 
+                                                                       2. Modus aktivieren / deaktivieren:
+        Das zweimalige Aufblinken der grünen LED abwarten.
+                                                                            6 1  (aktivieren)
+    2. Code-Länge einstellen (4-stellig auf Werkseinstellung):
+                                                                            6 0  (deaktivieren)
+          0 4  (4-stellig)
+                                                                          Das zweimalige Aufblinken der grünen LED bestätigt
+          0 6  (6-stellig)                                             den erfolgreichen Vorgang.
+        Das zweimalige Aufblinken der grünen LED bestätigt
+        den erfolgreichen Vorgang.                                   b) Bestätigungscode (Multiuser-Modus)
+
+                                                                       1. Mastercode eingeben:
+b) Code einstellen (Privat-Modus)
+                                                                            1 Mastercode 
+ Es können bis zu 50 Codes gespeichert werden. Die
+ Code-Länge ist je nach Einstellung 4- oder 6-stellig.
+                                                                 !        Das zweimalige Aufblinken der grünen LED abwarten.
+
+    1. Mastercode eingeben:                                            2. Modus aktivieren / deaktivieren:
+
+          1 Mastercode                                                   2 1  (aktivieren)
+
+        Das zweimalige Aufblinken der grünen LED abwarten.                  2 0  (deaktivieren)
+
+    2. Code einstellen:                                                   Das zweimalige Aufblinken der grünen LED bestätigt
+                                                                          den erfolgreichen Vorgang.
+          3 xxxx (xx) 
+
+        Das zweimalige Aufblinken der grünen LED bestätigt           c) LED-Verriegelungsanzeige
+        den erfolgreichen Vorgang.
+                                                                       1. Mastercode eingeben:
+
+ c) Code löschen (Privat-Modus)                                             1 Mastercode 
+
+    1. Mastercode eingeben:                                               Das zweimalige Aufblinken der grünen LED abwarten.
+
+          1 Mastercode                                              2. Modus aktivieren / deaktivieren:
+
+        Das zweimalige Aufblinken der grünen LED abwarten.                  8 1  (aktivieren)
+
+    2. Code löschen:                                                        8 0  (deaktivieren)
+
+          9 xxxx (xx)                                                  Das zweimalige Aufblinken der grünen LED bestätigt
+                                                                          den erfolgreichen Vorgang.
+        Das zweimalige Aufblinken der grünen LED bestätigt
+        den erfolgreichen Vorgang.
+
+
+
+
+Qleo.Code | 04-24                                                                                                Rev. 01 | Deutsch | 6
+

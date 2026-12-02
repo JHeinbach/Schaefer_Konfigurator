@@ -1,0 +1,40 @@
+Bedienungsanleitung
+iQdata Cooling – Sidecooler cw
+
+21.5 Sollwerte einstellen
+Im Bereich Sollwerte werden alle Werte editiert, die für einen gewünschten Betrieb nötig sind.
+
+In den Sollwertbereich gelangen Sie über das Hauptmenü durch Drücken des Button      .
+Im nachfolgenden Fenster können Sie die angezeigten Sollwerte durch Drücken auf das jeweilige
+Textfeld editieren. Die Eingaben werden automatisch gespeichert und übernommen und kommen direkt
+zur Anwendung.
+
+
+
+
+Bildschirm kann je nach Einstellung des Systems abweichen.
+
+
+
+Wert                                                    Auswirkung
+Ablufttemperatur vom Server                             Regelgröße Ventilatoren bei Abluftbetrieb
+Temp. Offset Server Zuluft                              Regelgröße Ventilatoren bei Bypassbetrieb
+
+Zulufttemperatur Server                                 Regelgröße Regelventil
+
+Temp. Alarm Server                                      Alarmschwelle für optionale Rackfühler
+Strömungsgeschwindigkeit*                               Regelwert Ventilatoren bei Kalt-/Warmgang
+
+
+
+
+*Bei Regelung Kaltgang muss der Wert positiv sein, bei Warmgang negativ, da der Sensor bidirektional
+misst.
+
+
+
+
+Seite 48 von 82   SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+                       Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                       Stand: 09.09.2022 (technische Änderungen vorbehalten)
+

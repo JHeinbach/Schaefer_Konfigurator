@@ -1,0 +1,14 @@
+Bedienungsanleitung
+iQdata Cooling – Sidecooler cw
+Userebene 2
+
+In dieser Ebene ist es dem Benutzer erlaubt, neben den Sollwerten auch die optionalen Ein- und Ausgänge zu verwalten sowie Systemparameter wie LAN,
+Modus etc. einzustellen.
+
+
+
+
+Seite 74 von 82   SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+                       Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                       Stand: 09.09.2022 (technische Änderungen vorbehalten)
+

@@ -1,0 +1,45 @@
+II. iQdata Security
+
+
+SCHÄFER IT-Sicherheitskonzept –
+Komponenten
+iQdata e-lock Wired 13,56 Mhz
+                                Die kabelgebundene Version des elektromechanischen           Artikelname                                 Bestell-Nr.
+                                Schwenkgriffsystems ermöglicht eine zentrale und voll-
+                                ständige Protokollierung von Ereignissen – zur optimalen     Schwenkgriff
+                                                                                                                                          7809000
+                                                                                             iQdata e-lock Wired 13,56 MHz
+                                Verwendung am SCHÄFER IS-1 Schranksystem.
+                                                                                             Transponderkarte
+                                Der personifizierte Zutritt erfolgt sicher und komfortabel                                                7809300
+                                                                                             iQdata RFID Karte 13,56 MHz
+                                über RFID-Kartenleser.
+                                                                                             Anschlussoption
+                                Auf Anfrage verschiedene Frequenzen und Identifikations-                                                  7809320
+                                                                                             iQdata Türkontakt e-lock
+                                standards sowie Adaptierung an viele Schränke unter-
+                                schiedlicher Hersteller möglich.                             Maße: 240 x 40 x 26 mm (H x B x T)
+                                                                                             Material: Polyamid / Zinkdruckguss
+                                Leistungsmerkmale                                            Farbe: Griffkorpus: schwarz
+                                n Authentifizierung über 13,56 MHz RFID-Karten oder          Schwenkhebel: weißaluminium
+                                   über Fernöffnung möglich                                  Lieferumfang: 1 x Schwenkgriff, 1 x Stangenschloss-
+                                n 4-Augen-Prinzip zur Authentifizierung mit                  schraube, 2 x Befestigungsschraube, 1 x Befestigungs-
+                                   2 berechtigten Karten                                     brücke
+                                n Der Griff verfügt über eine Anschlussoption für einen
+                                   Türkontakt
+                                n In Verbindung mit der Access Unit lässt sich die
+                                   mittlere LED im Sensorfeld ansteuern, um mögliche
+                                   Störungen im Schrank, wie z. B. erhöhte Temperatur
+                                   zu signalisieren
+                                n An eine Access Unit können 2 Griffe iQdata e-lock
+                                   angeschlossen werden
+                                n Max. 32 Access Units können von einer Control Unit
+                                   Wireless verwaltet werden
+                                n Bei Spannungsausfall ist eine Notöffnung über den
+                                   integrierten USB-Port möglich
+
+
+
+
+                                                                                                                                                     13
+

@@ -1,0 +1,70 @@
+LED Signale                                                            1 Mastercode einstellen
+
+Grüne LED (kurzes Aufleuchten)
+Annahme autorisierter Codes und erfolgreicher Öffnungsvor-
+                                                                       Es kann 1 Mastercode gespeichert werden. Der Master-
+                                                                       code muss 6-stellig sein.
+                                                                                                                                         !
+gang / Konfigurationsschritt.
+                                                                         1. Alten Mastercode eingeben:
+Grüne LED (blinken)
+Das Schloss befindet sich im Konfigurationsmodus.                             1 Mastercode 
+
+Rote LED (blinken)                                                          Das zweimalige Aufblinken der grünen LED abwarten.
+Das Schloss befindet sich im geschlossenen Zustand bzw. im
+Sperrmodus.                                                              2. Neuen Mastercode einstellen:
+
+Rote LED (kurzes Aufleuchten)                                                 7 xxx xxx 
+Abbruch einer Eingabe.                                                      Das zweimalige Aufblinken der grünen LED bestätigt
+Rote LED (kurzes Aufleuchten nach Codeeingabe)                              den erfolgreichen Vorgang.
+Batterieleistung lässt nach.
+                                                                       2 Modus wechseln
+Rote LED (8x Blinken)
+Ablehnen von nicht autorisierten Codes oder falsche Eingabe
+beim Konfigurationsvorgang.
+                                                                       Beim Moduswechsel werden alle Funktionen auf die Werks-
+                                                                       einstellung zurückgesetzt. Der Mastercode bleibt bestehen.
+                                                                                                                                         !
+                                                                       a) Multiuser-Modus
+Inbetriebnahme
+                                                                         1. Mastercode eingeben:
+
+ 1 Erste Schritte                                                             1 Mastercode 
+     1. Schloss aus der Verpackung nehmen und Batteriefach                  Das zweimalige Aufblinken der grünen LED abwarten.
+        öffnen (Hilfestellung auf S. 8 „Batteriewechsel“).
+                                                                         2. Modus einstellen:
+     2. Batterien gem. der (+ / -) Symbole einsetzen. Das Auf-
+        leuchten der grünen und dann der roten LED abwarten.                  5 1 
+        Batteriefach schließen. Das Schloss ist jetzt einsatzbereit.
+                                                                            Das zweimalige Aufblinken der grünen LED bestätigt
+     3. Privaten Mastercode einstellen (Kapitel: Konfiguration,             den erfolgreichen Vorgang.
+        Punkt 1: „Mastercode einstellen“).
+                                                                       b) Privat-Modus
+
+
+                                                                                                                                         !
+Konfiguration                                                          Beim Wechsel in den Privat-Modus muss vor Nutzung
+                                                                       ein privater Code eingestellt werden (Kapitel: Konfiguration,
+  Jeder Konfigurationsschritt wird mit der Eingabe des                Schritt 3b „Code einstellen“). Ist kein Code eingestellt, lässt
+   Mastercodes, zweimaligem Drücken der Hakentaste und             !   sich das Schloss nicht verschließen.
+   der entsprechenden Ziffer begonnen.
+                                                                         1. Mastercode eingeben:
+  Die Eingabe des Mastercodes wird immer mit zwei-
+   maligem Drücken der Hakentaste sowie der Ziffer 1                          1 Mastercode 
+   begonnen und mit einmaligem Drücken der Hakentaste
+                                                                            Das zweimalige Aufblinken der grünen LED abwarten.
+   abgeschlossen.
+  Jeder Konfigurationsschritt wird mit zweifachem Blinken               2. Modus einstellen:
+   der grünen LED abgeschlossen. Erst dann kann mit dem
+                                                                              5 0 
+   nächsten Konfigurationsschritt begonnen werden.
+  Das 8-malige Blinken der roten LED signalisiert, dass der                Das zweimalige Aufblinken der grünen LED bestätigt
+   Konfigurationsschritt nicht richtig ausgeführt bzw. der                  den erfolgreichen Vorgang.
+   Code / Mastercode falsch eingegeben wurde.
+                                                                         3. Code einstellen.
+
+
+
+
+Qleo.Code | 04-24                                                                                                       Rev. 01 | Deutsch | 5
+

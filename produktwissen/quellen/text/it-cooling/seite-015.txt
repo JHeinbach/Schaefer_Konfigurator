@@ -1,0 +1,63 @@
+iQdata Cooling
+
+
+Warum ist Wasserqualität entscheidend für
+Betrieb und Effizienz in Rechenzentren
+Ungehinderter Durchfluss und geringe Korrosion                       Vermeidung von Verunreinigungen
+In geschlossenen Kühlsystemen von Rechenzentren befinden sich        In geschlossenen Kühlsystemen entstehen durch Korrosionspro-
+häufig Gase, insbesondere Luft bzw. Sauerstoff. Diese gelangen       zesse kontinuierlich feine Partikel (z. B. Magnetit). Diese zirkulieren
+durch Befüllung, Nachspeisung oder kleinste Undichtigkeiten in       im System und lagern sich bevorzugt an sensiblen Komponenten
+den Kreislauf. Sauerstoff zählt zu den Hauptursachen für Korro-      wie Cold Plates, engen Kühlkanälen und Wärmetauschern ab.
+sion im System und kann Rohrleitungen, Cold Plates, Manifolds,       Die Folgen sind:
+Verbindungen sowie weitere empfindliche Komponenten langfris-         Reduzierter Durchfluss durch Verengungen oder Verstopfungen.
+tig schädigen. Zusätzlich bilden sich Mikroblasen und Luftpolster,    Verminderte Wärmeabfuhr und sinkende Kühlleistung.
+die den Durchfluss beeinträchtigen und zu instabilen Betriebs-        Bildung von Hotspots mit erhöhtem Risiko für IT-Ausfälle.
+bedingungen führen. Besonders kritisch ist dies in sensiblen
+Bereichen wie Cold Plates, da bereits kleinste Luftansammlungen      Dies führt zu erhöhtem Wartungsaufwand, steigenden Betriebs-
+die Wärmeübertragung deutlich reduzieren.                            kosten sowie einem erhöhten Risiko ungeplanter Stillstände. Ohne
+Die Folgen sind:                                                     geeignete Abscheidung verschlechtert sich die Systemleistung
+ Verminderte Kühlleistung                                           kontinuierlich und kann langfristig zu Schäden an der gesamten
+ Bildung von Hotspots                                               Kühlanlage führen.
+ Erhöhtes Risiko von Ausfällen der IT-Hardware
+                                                                     Magnetit- und Schlammabscheider
+Mikroblasenabscheider und Entlüftungssysteme                         Der Einsatz eines hocheffizienten Magnetit- und Schlammabschei-
+Zur zuverlässigen Entfernung von Luft und Gasen kommen hoch-         ders ermöglicht die kontinuierliche Entfernung von magnetischen
+effiziente Mikroblasenabscheider und Entlüftungskomponenten          und nicht-magnetischen Partikeln aus dem Kühlsystem.
+zum Einsatz.                                                         Leistungsmerkmale:
+Leistungsmerkmale:                                                    Abscheidung feinster Magnetitpartikel durch integrierten
+ Kontinuierliche Abscheidung von Mikroblasen und freien Gasen.         Hochleistungsmagnet.
+ Schutz der Wärmeübertragung in sensiblen Komponenten.               Schutz sensibler Komponenten wie Cold Plates, Wärmetauscher
+ Stabilisierung des Systembetriebs.                                    und Kühlkanäle.
+                                                                      Vermeidung von Ablagerungen und Verstopfungen.
+Produktvarianten und Einsatzbereiche:
+                                                                         Vorteile:
+ SpiroVent (Messing): Für Standardanwendungen in 			
+                                                                          Stabiler Durchfluss und konstant hohe Wärmeüber-
+   geschlossenen Kühlsystemen mit moderaten Temperaturen.
+                                                                            tragung.
+ SpiroVent (Edelstahl): Für höhere Systemtemperaturen sowie
+                                                                          Erhöhte Betriebssicherheit und reduzierte Ausfallrisiken.
+   anspruchsvolle Anwendungen, z. B. in Rechenzentren oder 		
+                                                                          Minimierung von Hotspots in der IT-Infrastruktur.
+   industriellen Kühlsystemen.
+                                                                          Reduzierter Wartungsaufwand und geringere Betriebs-
+ SpiroTop (Edelstahl): Kompakte Hochpunktentlüfter, ideal für den
+                                                                            kosten.
+   Einsatz auf Manifolds, Verteilern und Hochpunkten im System.
+                                                                          Verlängerung der Lebensdauer der gesamten
+ SpiroVent Superior: Vakuumentgaser zur zentralen Entfernung
+                                                                            Kühlanlage.
+   gelöster Gase aus dem Systemwasser, besonders geeignet für
+   größere Anlagen und Systeme mit erhöhtem Gasanteil.
+
+   Vorteile:
+    Konstant hohe Kühlleistung durch optimale Wärme-
+       übertragung.
+    Reduzierung von Korrosion und Folgeschäden.
+    Minimierung von Hotspots und Ausfallrisiken.
+    Erhöhte Betriebssicherheit und längere Lebensdauer
+       der Anlage.
+
+
+                                                                                                                                               15
+

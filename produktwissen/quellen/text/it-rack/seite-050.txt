@@ -1,0 +1,82 @@
+Zubehör
+
+
+CAN-Tastatur
+
+                        Leistungsmerkmale
+                                                                                   Artikelname                                                 Bestell-Nr.
+                         Die Tastatur dient in Verbindung mit einer Control
+                          und Access Unit zur lokalen Öffnung von ausgewählten     CAN-Tastatur / Bedienmodul (inkl. 3 m Kabel)                7809340
+                          Verschlüssen durch Eingabe eines PIN-Codes               Tastaturkabel 3 m                                           7809420
+                         In Verbindung mit der Access Unit wird über die
+                                                                                   Energieversorgung: 12 VDC, 50 mA
+                          Tastatur nur die Verschlussnummer eingegeben,
+                                                                                   CAN-Bus Anschlüsse: 2
+                          während die Transponderkarte die Berechtigung
+                                                                                   Betriebstemperatur: +5 °C bis +45 °C
+                          enthält
+                                                                                   Maße: 113 x 64 x 12 mm (H x B x T)
+                         Alternativ ist in dieser Konstellation eine 2-Faktor-
+                                                                                   Farbe: Tastaturkorpus schwarz, Tastenfeld weiß
+                          Authentifizierung zum Öffnen eines Verschlusses
+                                                                                   Lieferumfang: CAN-Tastatur, Anschlusskabel 3 m RJ45
+                          möglich (persönlicher PIN-Code + Karte)
+                         Bei der 2-Faktor-Authentifizierung gibt es immer
+                          eine feste Zuordnung zwischen einem Kartenleser
+                          (meist im Griff ) und einer Tastatur
+                         Mit der Tastatur sind Mischungen aus e-lock Wireless/
+                          Wired Griffen (z. B. um einen Leser für die 2-FA zu
+                          erhalten) und e-lock 1150 (ohne Leser) möglich
+
+
+                        Zur Realisierung Ihrer Lösung sprechen Sie uns gerne an.
+
+
+
+Türkontakt
+
+                        Leistungsmerkmale
+                                                                                   Artikelname                                                 Bestell-Nr.
+                         Flachreed-Sensor zur Überwachung von Öffnungs-
+                          zuständen von Türen oder Seitenwänden                    Türkontakt e-lock inkl. 2 m Kabel 1)                    507809320
+                         Für den direkten Anschluss an e-lock Wired, Wireless     Türkontakt e-lock 2)                                     7809390
+                          und Stand-Alone Schwenkgriffe
+                                                                                   1) zum Anschluss an einen e-lock Wireless, Wired oder Stand-Alone
+                         Anschluss an eine Locking Unit 1150 mit individuellem
+                                                                                   2) zum Anschluss an eine Locking Unit 1150, individuelles
+                          Kabel möglich                                               RJ45 Kabel separat erhältlich
+                         Kunststoffgehäuse mit zwei Befestigungsbohrungen
+                          (selbstklebend)
+
+
+                        Anschluss: max. 30 V DC, max. 500 mA
+                        Schraubanschluss: max. 1,5 mm²
+                        Schaltabstand: 10 mm
+                        Schaltform: Schließer (NO)
+                        Maße: 7 x 9,5 x 50 mm (H x B x L)
+                        Farbe: weiß
+                        Lieferumfang: 1 x Türkontakt, 1 x Permanentmagnet,
+                        Befestigungsmaterial, Anschlusskabel 2 m
+                        (nur bei Artikel 507809320)
+
+
+
+
+Transponderkarte RFID
+
+                        Leistungsmerkmale
+                                                                                   Artikelname                                                 Bestell-Nr.
+                         RFID-Transponderkarte mit Kommunikationsfrequenz
+                          13,56 MHz                                                Transponderkarte RFID-Karte 13,56 MHz                       7809300
+                         Zur Nutzung an e-lock Wired, Wireless und Stand-Alone
+                          Schwenkgriffen
+                         ISO-7810-konform
+
+                        Maße: 85,6 x 53,98 x 0,76 mm (B x H x T)
+                        Material: Kunststoff
+
+
+
+
+50
+

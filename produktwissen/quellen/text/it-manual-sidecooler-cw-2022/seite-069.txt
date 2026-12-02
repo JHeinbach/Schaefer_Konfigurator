@@ -1,0 +1,39 @@
+Bedienungsanleitung
+iQdata Cooling – Sidecooler cw
+24. BACnet
+Datenpunkte für BACnet IP. Sofern die Option BACnet mit bestellt worden ist, sind die folgenden Datenpunkte auslesbar, bzw. beschreibbar. Der BACnet-Server
+stellt auf dem Port 502 die folgenden Datenpunkte bereit.
+
+
+
+ Datapoint                                                                Modbus                                       Direction   BACnet
+1    Software Version                                                     Holding Register 10 (UINT32 F:1.0 O:0.0)     →           Analog Input 10
+2    Betriebsstatus                                                       Holding Register 12 (SINT16)                 →           Analog Input 12
+3    Temp. Soll. abg. Kaltluft                                            Holding Register 20 (SINT16 F:10.0 O:0.0)    →           Analog Input 20
+4    Temp. max. H2O Zulauf                                                Holding Register 21 (SINT16 F:10.0 O:0.0)    →           Analog Input 21
+5    Temp. Grenze Soll. Tuernotoeffnung                                   Holding Register 22 (SINT16 F:10.0 O:0.0)    →           Analog Input 22
+6    Luftstrom Soll. Einhausungsbetrieb                                   Holding Register 23 (SINT16 F:10.0 O:0.0)    →           Analog Input 23
+7    Ventil soll Position                                                 Holding Register 24 (UINT16 F:10.0 O:0.0)    →           Analog Input 24
+8    Soll. Warmluft Temperatur                                            Holding Register 25 (SINT16 F:10.0 O:0.0)    →           Analog Input 25
+9    Offset Temp. Kaltluft Bypass Regelung                                Holding Register 26 (SINT16 F:10.0 O:0.0)    →           Analog Input 26
+10   Soll Grenztemp. Tuer Notoe. Srv Erw. 1 li                            Holding Register 27 (SINT16 F:10.0 O:0.0)    →           Analog Input 27
+11   Soll Grenztemp. Tuer Notoe. Srv Erw. 2 li                            Holding Register 28 (SINT16 F:10.0 O:0.0)    →           Analog Input 28
+12   Soll Grenztemp. Tuer Notoe. Srv Erw. 1 re                            Holding Register 29 (SINT16 F:10.0 O:0.0)    →           Analog Input 29
+13   Soll Grenztemp. Tuer Notoe. Srv Erw. 2 re                            Holding Register 30 (SINT16 F:10.0 O:0.0)    →           Analog Input 30
+14   Temp. Mittelw, Zuluft warm                                           Holding Register 100 (SINT16 F:10.0 O:0.0)   →           Analog Input 100
+15   Tempfuehler oben, Zuluft warm                                        Holding Register 101 (SINT16 F:10.0 O:0.0)   →           Analog Input 101
+16   Tempfuehler Mitte, Zuluft warm                                       Holding Register 102 (SINT16 F:10.0 O:0.0)   →           Analog Input 102
+17   Tempfuehler unten, Zuluft warm                                       Holding Register 103 (SINT16 F:10.0 O:0.0)   →           Analog Input 103
+18   Temp. Mittelw. Abluft kalt                                           Holding Register 104 (SINT16 F:10.0 O:0.0)   →           Analog Input 104
+19   Tempfuehler oben, Abluft kalt                                        Holding Register 105 (SINT16 F:10.0 O:0.0)   →           Analog Input 105
+20   Tempfuehler Mitte, Abluft kalt                                       Holding Register 106 (SINT16 F:10.0 O:0.0)   →           Analog Input 106
+21   Tempfuehler unten, Abluft kalt                                       Holding Register 107 (SINT16 F:10.0 O:0.0)   →           Analog Input 107
+22   Temp. Wasser Zulauf                                                  Holding Register 108 (SINT16 F:10.0 O:0.0)   →           Analog Input 108
+23   Temp. Wasser Ablauf                                                  Holding Register 109 (SINT16 F:10.0 O:0.0)   →           Analog Input 109
+24   Rel. Feuchte %                                                       Holding Register 110 (SINT16 F:10.0 O:0.0)   →           Analog Input 110
+25   Ventil ist Position                                                  Holding Register 111 (UINT16 F:10.0 O:0.0)   →           Analog Input 111
+26   Luefter 1 Solldrehz. %                                               Holding Register 120 (UINT16)                →           Analog Input 120
+Seite 69 von 82   SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+                       Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                       Stand: 09.09.2022 (technische Änderungen vorbehalten)
+

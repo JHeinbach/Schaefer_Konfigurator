@@ -1,0 +1,61 @@
+Bedienungsanleitung
+iQdata Cooling – Sidecooler cw
+                                                                                               -    Wenden Sie sich an den Kundenservice
+                                                                                               Mögliche Ursachen
+                                                                                               -   Unterbrechung Leitung Fühler TH5/2-Phasengemisch
+                                                                                               -   Kein Fühler angeschlossen
+"P9": Temp. Fühler TH5 PAC                         "P9": Temp. sensor TH5 PAC
+                                                                                               Mögliche Lösungen
+                                                                                               -   Fühler tauschen
+                                                                                               -   Prüfen ob Fühler angeschlossen
+                                                                                               Mögliche Ursachen
+                                                                                               -   Gestörte Kommunikation mit Außengerät
+                                                                                               -   Außengerät ausgeschaltet
+"E6": Kommunikation PAC & AEH                      "E6": communication PAC & AEH               -   Kommunikationsleitung zu Klemme S2/S3 defekt
+                                                                                               Mögliche Lösungen
+                                                                                               -   Tauschen Sie defekte Teile aus
+                                                                                               -   Wenden Sie sich an den Kundenservice
+                                                                                               Mögliche Ursachen
+                                                                                               -   Gestörte Kommunikation mit Außengerät
+                                                                                               -   Außengerät ausgeschaltet
+"E7": Kommunikation PAC & AEH                      "E7": communication PAC & AEH               -   Kommunikationsleitung zu Klemme S2/S3 defekt
+                                                                                               Mögliche Lösungen
+                                                                                               -   Tauschen Sie defekte Teile aus
+                                                                                               -   Wenden Sie sich an den Kundenservice
+                                                                                               Mögliche Ursachen
+                                                                                               -   Defekt der Steuerplatine PAC im Sidecooler
+                                                                                               Mögliche Lösungen
+"Fb": Steuerplatine PAC defekt                     "Fb": controll unit PAC defect
+                                                                                               -   Sidecooler abschalten
+                                                                                               -   Außengerät abschalten
+                                                                                               -   Kundenservice kontaktieren und Steuerplatine austauschen lassen
+                                                                                               Mögliche Ursachen
+                                                                                               -   Fehler des 4-Wege-Ventils in der Außeneinheit
+                                                                                               -   Defekte an Kälteleitungen
+"PL": Störung Kältekreislauf                       "PL": error refrigeration circuit
+                                                                                               Mögliche Lösungen
+                                                                                               -   Lassen Sie das 4-Wege-Ventil prüfen
+                                                                                               -   Lassen Sie die Kälteleitungen prüfen auf Beschädigung oder Undichtigkeit
+                                                                                               Mögliche Ursachen
+                                                                                               -   Unterbrechung Leitung Fühler TH11/Ablufttemperatur
+                                                                                               -   Kein Fühler angeschlossen
+"PU": Fühler TH11 prüfen                           "PU": check sensor TH11
+                                                                                               Mögliche Lösungen
+                                                                                               -   Fühler tauschen
+                                                                                               -   Prüfen ob Fühler angeschlossen
+                                                                                               Mögliche Ursachen
+                                                                                               -   Fehlerhafte DIP-Schaltereinstellung in PAC-Kommunikationsmodul
+"EE": Fehlerhafte DIP-Einstellung                  "EE": wrong DIP switch config.
+                                                                                               Mögliche Lösungen
+                                                                                               -   DIP-Schalter Einstellungen nach Schaltplan einstellen. SW1-8 muss auf OFF stehen
+                                                                                               Mögliche Ursachen
+                                                                                               -   Ein nicht definierter Fehler ist aufgetreten
+"undefinied": PAC-Error                            "undefinied": PAC Error
+                                                                                               Mögliche Lösungen
+                                                                                               -   Kontaktieren Sie den Kundenservice
+
+
+Seite 81 von 82     SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+                         Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                         Stand: 09.09.2022 (technische Änderungen vorbehalten)
+

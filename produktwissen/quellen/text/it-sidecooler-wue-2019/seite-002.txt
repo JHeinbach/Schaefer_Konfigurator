@@ -1,0 +1,66 @@
+PRODUKTDATENBLATT
+
+
+ Technische Daten
+ Schutzart                                     IP 20
+ Spannung                                      50 Hz, 230 V; 1 Ph
+ Erdung                                        DIN VDE 0100-540:2012-06
+                                               Lüfterdrehzahlen, Zu- und Ablufttemperaturen,
+ Monitoring                                    Kaltwasservorlauf und Kaltwasserrücklauf, Leckage, weitere
+                                               Optionen siehe technische Spezifikationsmöglichkeiten
+                                               Standard HTTP, Modbus, TCP, TRU, SNMPV2 und V3, FTP,
+ Kommunikationsschnittstellen
+                                               Optional BACnet
+ Luftvolumenstrom                              7.300 m³/h mit 6 Ventilatoren (freiblasend)
+ Ventilatoren                                  EC Radialventilatoren, stufenlos geregelt
+ Regelung der Zulufttemperatur                 3-Wegeventil, als 2-Wegeventil umschaltbar
+ Kühlmedium                                    Wasser oder Wasser-/ Glykolgemisch
+ Temperaturen Kühlmedium                       6 °C bis 30 °C
+ Wasseranschluss                               DN 32 (G 1 ¼“ AG)
+ Zulässiger Betriebsdruck                      6 bar
+ Temperaturdifferenz bei 30 kW                 Zuluft Server / Kaltwasservorlauf 5 K
+ Abmessungen                                   siehe technische Spezifikation
+
+
+ Technische Spezifikationsmöglichkeiten
+                                                                Kühlmedium-
+                            Mechanik                   *                                   Steuerung / Monitoring
+                                                                 anschluss
+           1       2    3      4       5   6    7      8      9   10   11   12     13    14    15    16      17     18   19
+   SC
+   SC
+* Anzahl Ventilatormodule
+
+
+
+ Mechanik
+ 1. Bauform
+                                           O    offener Sidecooler
+                                           C    geschlossener Sidecooler
+                                           H    Hybrid Sidecooler
+ 2. Kühlmedium
+                                           W    Wasser
+                                           D    Kältemittel
+ 3. Höhe
+                                           N    Höhe: 2.000 mm
+                                           H    Höhe: 2.200 mm
+ 4. Tiefe
+                                           1    Tiefe: 1.000 mm
+                                           2    Tiefe: 1.200 mm
+                                           3    Sondertiefe
+ 5. Farbe
+                                           1    RAL 7035
+                                           2    RAL 9005
+ 6. Rahmen
+                                           0    ohne Sockel
+                                           1    mit Sockel 100 mm (ohne Verrohrung)
+                                           2    mit Sockel 200 mm (auf Anfrage)
+ 7. Spritzschutz mit Filterklasse          0    kein Spritzschutz
+
+
+
+
+                                SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                 Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                   Stand: 02.02.2017 (Technische Änderungen vorbehalten)
+

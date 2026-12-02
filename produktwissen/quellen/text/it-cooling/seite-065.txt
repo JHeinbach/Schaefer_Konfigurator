@@ -1,0 +1,65 @@
+iQdata Cooling
+
+
+ProtectaCool Rack – Effiziente & sichere
+Wasseraufbereitung für Direct Liquid Cooling
+Das ProtectaCool Rack ist speziell für hohe Leistungsdichten
+bis zu 100 kW pro Rack ausgelegt und integriert alle hydrau-
+lischen Kernfunktionen in einem abgestimmten Gesamtsystem.
+Das System kann auf zwei Weisen eingesetzt werden, In Reihe
+(voll durchströmt) und parallel. Durch die Parallelschaltung
+lassen sich bis 1.000 kW mit den gleichen Komponenten be-
+dienen, da nur ein Teilstrom entnommen wird.
+
+
+Integrierte Hauptkomponenten
+ Vakuumentgaser: Entfernung freier und gelöster Gase
+  für luftfreies Wasser
+ Schlamm- und Magnetitabscheider: Schutz vor Abrasion, 		
+  Ablagerungen und Korrosion
+ Druckhaltungssystem: Konstante Systemdrücke und
+  Betriebssicherheit
+ Entsalzungseinheit inkl. automatischer Nachspeisung:
+  Regulierung und Stabilisierung der Wasserchemie
+ Optimierte Verrohrung: Minimierte Druckverluste und
+  hohe Energieeffizienz
+ IS-1 Rack mit Stromversorgung und Beleuchtung
+
+ Monitoring-Schnittstellen (GLT und IP)
+
+
+Das System ist modular skalierbar – von kompakten Einzelrack-
+Lösungen bis hin zu redundanten Systemarchitekturen für
+hochverfügbare Umgebungen.
+
+
+Weitere Ausführungen in Material und Leistung auf Anfrage.
+                                                                                 ProtectaCool Rack – eine Lösung von
+                                                                                         SCHÄFER IT-Systems
+
+
+Benefits                                                              Features
+
+ Optimiert für Direct Liquid Cooling                                  Modularer Systemaufbau
+
+
+ Integration in Primär- und Sekundärkreisläufe                        Vorkonfiguriert und getestete Plug-and-Play-Lösung
+
+
+ Reduzierter Energieverbrauch durch effiziente Flüssigkeitskühlung    Einfache Einbindung in bestehende Hydraulik-Systeme
+
+
+ Schnell implementierbar durch vorkonfigurierte Module                Wartungs- und betriebsfreundliches Design
+
+
+ Effiziente Wärmenutzung und bessere PUE-Werte                        Dauerhafte Überwachung über GLT- und IP-Schnittstellen
+
+
+ Ressourcenschonender Betrieb durch stabile Wasserqualität            Kompatibel mit gängigen Protokollen
+
+
+ Zukunftssichere Infrastruktur für KI, HPC, Edge und Hybrid Cloud     Geeignet für Wasser und Glykolgemische
+
+
+                                                                                                                                 65
+

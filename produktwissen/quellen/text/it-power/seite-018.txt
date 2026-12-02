@@ -1,0 +1,65 @@
+Das zeichnet unsere
+iFlex Rack PDU
+zusätzlich aus
+Was soll Ihre PDU leisten?
+
+
+
+                                     Einfachheit der                                   Selektivität
+                                           Nutzung
+
+
+
+
+                            Zuverlässigkeit                                                           Höhe des erwartbaren
+                                                                                                      Kurzschlussstroms
+
+
+
+
+                             Flexibilität                                                                Aufgenommene
+                                                                                                         Leistung der Sicherung
+
+
+
+
+                             Kurzschlussfestigkeit                                             Umgebungstemperaturen
+
+
+
+
+                                                          Maximale Durchlassenergie
+
+
+
+
+Überlastschutz                                                             Thermischer Überlastschalter
+PDUs mit einer Einspeisung von mehr als 16 A verfügen pro Gruppe           Schmelzsicherung (in Schmelzsicherungshalter)
+über einen Überlastschutz, der dazu dient, die elektrische Belastung zu
+überwachen und bei einem Strom von über 16 A pro Gruppe oder bei          Schutz bei Überlastung
+einem Kurzschluss automatisch die Stromzufuhr zu den Geräten zu           Bei anhaltend erhöhtem Stromfluss von größer 16 A pro Gruppe be-
+unterbrechen, um eine Überlastung oder Beschädigung zu verhindern.        steht die Gefahr einer Überlastung der angeschlossenen Geräte sowie
+                                                                          der PDU. Die Auslösegeschwindigkeit für einen Schutzmechanismus
+Folgende Optionen stehen zur Verfügung                                    hängt dann von der Art und Spezifikation der jeweiligen Siche-
+ Leitungsschutzschalter                                                  rung ab. Für den reinen Schutz vor Überlastung ist ein thermischer
+     (Thermisch-magnetisch oder hydraulisch-magnetisch)                   Überlastschalter oder eine Schmelzsicherung (Glassicherung oder
+
+
+
+
+                                                                                                                Von links:
+                                                                                                                Leitungsschutzschalter
+                                                                                                                (thermisch-magnetisch oder
+                                                                                                                hydraulisch-magnetisch)
+
+
+                                                                                                                Thermischer Überlastschalter
+
+
+                                                                                                                Schmelzsicherung
+                                                                                                                (in Schmelzsicherungshalter)
+
+
+
+18
+

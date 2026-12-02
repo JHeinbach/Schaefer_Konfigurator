@@ -1,0 +1,54 @@
+iFlex Basic Rack PDU
+für einfache
+Anwendungen
+Unsere umfangreiche Auswahl an hochwertigen Basic PDUs ist                setzen wir zusätzlich auf Vielfalt in Design und Individualität.
+ideal für die Montage im Rack geeignet, vertikal als auch horizontal      Unsere Modelle sind nicht nur in verschiedenen Farben erhältlich,
+(19"-Bereich) – sei es in klassischen Rechenzentren oder dezen-           sondern können auch individuell beschriftet werden, um Ihren
+tralen (Edge-) Lösungen.                                                  spezifischen Anforderungen gerecht zu werden.
+                                                                          Unsere 32 A-PDUs sind serienmäßig mit 16 A thermischen Über-
+Das SCHÄFER IT-Systems Standardportfolio umfasst 1- und 3-pha-            lastschaltern ausgestattet. Sie bieten nicht nur einen zuverlässigen
+sige PDUs bis max. 44 kVA Leistung (3 x 63 A Eingangsstrom), die          Schutz, sondern gewährleisten auch eine effiziente Energiever-
+höchsten Ansprüchen an Qualität und Sicherheit genügen. Dabei             teilung. Andere Sicherungen erhalten Sie von uns auf Anfrage.
+
+
+
+
+Technische Daten allgemein
+Material
+Gehäuse                                                                1,5 mm dickes, eloxiertes Aluminium
+Standardfarbe                                                          RAL 9005
+Verkabelung                                                            halogenfrei
+Maße
+Breite                                                                 65 mm
+Tiefe                                                                  52,6 mm
+Länge                                                                  siehe Tabelle
+Anschlusskabel                                                         H05VV-F3G 2,5 mm², 3 m (bei 16 A 1-phasig)
+                                                                       H05VV-F5G 2,5 mm², 3 m (bei 16 A 3-phasig)
+                                                                       H05VV-F3G 6,0 mm², 3 m (bei 32 A 1-phasig)
+                                                                       H05VV-F5G 6,0 mm², 3 m (bei 32 A 3-phasig)
+
+Zulassungen
+CE-Kennzeichnung gemäß                                                 Niederspannungsrichtlinie 2014/35/EU
+                                                                       EMV-Richtlinie 2014/30/EU
+                                                                       RoHS-Richtlinie 2011/65/EU
+Lieferumfang
+Steckdosenleiste (PDU)                                                 1 Stck.
+Bedienungsanleitung                                                    1 Stck.
+Befestigungswinkel                                                     separat erhältlich
+
+Optional
+Überspannungsschutzmodul (1- oder 3-phasig)
+Anwendungsklasse                                                       Typ 3 (DIN EN 61643-11)
+Kombinierter Stoß UOC                                                  6 kV (1-phasig)
+Kombinierter Stoß UOC total                                            16 kV (3-phasig)
+Schutzpegel UP                                                         L/N-PE < 1,5 kV
+                                                                       L-N < 1,25 kV (1-phasig)
+                                                                       L-N < 1 kV (3-phasig)
+Dauerspannung UC                                                       255 V AC
+Nennstrom IL                                                           32 A
+Funktions-/Defektanzeige                                               grün/rot
+Fernmeldekontakt                                                       intern auf Controller (bei Smart PDUs)
+
+
+26
+

@@ -1,0 +1,20 @@
+iQdata –
+die ganzheitliche
+Systemlösung
+
+
+
+
+Rack                           Cooling             Power
+ Netzwerk- und Server-Racks    Lüfter             Basic Rack PDUs
+ Colocation-Racks              WallCooler         Smart Rack PDUs
+ Kabelmanagement               Slot-InCooler      USV-Systeme
+ Zubehör                       Einhausung         Stromschienensysteme
+                                SideCooler
+                                BackCooler/IVU
+                                Kaltwassersätze
+                                Freikühler
+                                In-RackCooler
+
+4
+

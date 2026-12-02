@@ -1,0 +1,67 @@
+                                                                                                        IV.    Lösungen IT-Rack IS-1
+
+
+C-Profilschienen
+                      Zum strukturierten Abfangen und Zugentlasten von Kabeln
+                                                                                   Schrankbreite/-tiefe (mm)              Bestell-Nr.
+                      mittels Kabelschellen und/oder Kabelbindern
+                      sowohl in der Tiefe als auch in der Breite.                    600                                  506106000
+                      Montage am 25-mm-Raster des Rackrahmens.                       700                                  506107000
+                      Hinweis: Systemstreben über die gesamte Racktiefe nicht in     800                                  506108000
+                      Verbindung mit Universalschottblenden verwendbar.              900                                  506109000
+                                                                                   1.000                                  506110000
+                      Material: Stahlblech, 1,50 mm, verzinkt                      1.200                                  506112000
+                      Lieferumfang: 2 C-Profilschienen, Befestigungsmaterial
+
+
+
+
+Systemstreben 75 mm
+                      Zur Kabelabfangung sowie Montage von Zubehör, wie Steck-
+                                                                                   Schrankbreite/-tiefe (mm)              Bestell-Nr.
+                      dosenleisten, Kabelführungsbügel usw. Die Montage erfolgt
+                      an den Vertikalprofilen des Schrankrahmens.                    600                                  504000010
+                      Verwendbar für Schrankbreite und -tiefe.                       700                                  504000130
+                      Hinweis: Systemstreben über die gesamte Racktiefe nicht in     800                                  504000020
+                      Verbindung mit Universalschottblenden verwendbar.              900                                  506742500
+                                                                                   1.000                                  504000030
+                      Material: Stahlblech 1,50 mm, verzinkt                       1.200                                  504000040
+                      Lieferumfang: 2 Systemstreben, Montagematerial
+
+
+
+
+Systemprofil
+
+                      Vertikales Montageprofil zur Montage von C-Profilschienen                                           Bestell-Nr.
+                      und Systemstreben in IS-1 Schränken mit vertikaler           Schrankhöhe (mm)
+                      Schottung vorne sowie zur Montage von Zubehör.                2.000                                 504000180
+                      Hinweis: Für abweichende Rackhöhen auf Anfrage.               2.200                                 504000190
+
+                      Material: Stahlblech 2,00 mm, verzinkt
+                      Lieferumfang: 2 Systemprofile, Montagematerial
+
+
+                      So finden Sie die passenden C-Profilschienen und System-
+                      streben zur Kabelführung im hinteren Schrankbereich:
+
+                      Benötigtes Maß C-Profilschienen + Systemstreben
+
+                      Rangierraum          Racktiefe 1.000     Racktiefe 1.200
+                      (mm)                      mm                  mm
+                      bis 112                    800               1.000
+                      bis 212                    700                 900
+                      bis 312                    600                 800
+
+
+                      Beispiel:
+                       Rackhöhe 2.000 mm, Systemprofil, Art.-Nr. 504000180
+                       Racktiefe 1.200 mm, Rangierraum 212 mm
+                        Systemstrebe 900, Art.-Nr. 506742500,
+                        und/oder C-Profilschiene, Art.-Nr. 900 506109000
+
+
+
+
+                                                                                                                                    31
+

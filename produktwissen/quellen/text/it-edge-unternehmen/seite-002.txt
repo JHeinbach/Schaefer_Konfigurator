@@ -1,0 +1,62 @@
+Effiziente klimafreundliche
+IT-Infrastruktur im neuen
+Bürogebäude
+Die KLEUSBERG GmbH & Co. KG mit 13 Standorten und ca. 1.400
+Mitarbeitern liefert ihren Kunden individuelle Lösungen für flex-
+ible Raumsysteme, modulares Bauen oder mobile Mietgebäude.
+Gestiegene Anforderungen an die Effizienz der Systeme und die
+fortschreitende Digitalisierung der Prozesse machen eine Neu-
+ausrichtung im Bereich der IT-Infrastruktur des Unternehmens
+notwendig. Die effiziente Edge Computing Lösung von SCHÄFER
+IT-Systems sorgt mit ihrer modularen Erweiterbarkeit für eine hoch-
+verfügbare IT-Infrastruktur und ermöglicht eine hybride IT-Aus-
+richtung. Die Verarbeitung und der Schutz betriebsinterner
+Daten und Systeme gaben in Verbindung mit der einfachen In-
+stallation vor Ort den Ausschlag für die individuelle Mikro-
+Rechenzentrumslösung.
+
+
+
+
+Obenliegende Kabeltrassen mit                 Technik-Rack in der Bauphase mit           IS-1 Vierschrank-System mit redun-        Rückseitige Ansicht der IS-1 Racks
+Abgangskästen und Stromschienen.              USV-Anlage und Battery-Pack von            danten, in der Reihe angebrachten         mit obenliegender Kabeltrasse und
+                                              SCHÄFER IT-Systems.                        SideCoolern CW.                           Abgangskästen.
+
+Die Lösung
+
+ Rack                           Cooling                      Power                       Monitoring                 Security                   Service
+
+  IS-1 Serverschrank            SideCooler Enterprise 		    Ausfallsichere Online-		  Rack-Monitoring            Brandlöschsystem Rack-    Lieferung und
+   800 x 1.200 x 2.000 mm         Kältemittel natürliches      USV mit 30 kW Leistung     RMS 442 mit 12 poten-       Sens mit NOVEC 1230        Einbringung
+  Individuell konfigurierbar     Kaltwasser                   und 15 Min. Autonomie-     zialfreien Eingängen,      Erweiterungseinheit 		    Montage und Anschlüsse
+                                 300 x 1.200 x 2.000 mm       zeit                       Temperatur-, Feuchte-
+  Auf dem Dach geführte                                                                                              für Edge Row Typ 4+       Inbetriebnahmen
+   Kabeltrassen sorgen           8 Lüftermodulen zu je       12 redundante PDUs         und Türkontaktsensor
+   für geordnetes                 0,20 kW Leistung             iFlex mit 3 x 16 A und                                                           Wartung und
+                                                                                         Erweiterungseinheit zur
+   Kabelmanagement                                             230/400 VAC                                                                       Gewährleistung
+                                 Modularer und                                           vollumfänglichen
+
+
+
+
+                                                                                                                                                                          Dr.-Nr. 0084/09.24 · Technische Änderungen vorbehalten
+                                  redundanter Aufbau          Stromschienen inkl.        Systemüberwachung                                     Ersatzteilmanagement
+                                                               Abgangskästen zur 		
+                                 Geschlossene Kühl-
+                                                               Stromverteilung auf
+                                  architektur
+                                                               dem Dach
+                                                              Powerbox mit selektiver
+                                                               Einzelabsicherung, RCM
+                                                               und Bypass-Schalter
+
+
+
+                                                                                                          SCHÄFER Ausstattungssysteme GmbH
+                                                                                                          Pfannenbergstr. 1 · 57290 Neunkirchen · Germany
+                                                                                                          Vertrieb und Produktion:
+                                                                                                          Industriestr. 41 · 57518 Betzdorf · Germany
+                                                                                                          T +49 2741 283-770 · F +49 2741 283-798
+                                                                                                          sales@schaefer-it-systems.de · www.schaefer-it-systems.de
+

@@ -1,0 +1,29 @@
+Bedienungsanleitung
+iQdata Cooling – Sidecooler cw
+21. Bedienung der Steuerung
+Einstiegspunkt für die Konfiguration der Kühleinheit. Hier werden alle für den Betrieb wichtigen
+Parameter gesetzt.
+
+
+
+
+Je nach Anmeldung kann die Anzeige abweichen.
+
+
+
+
+21.1 Systemübersicht
+
+Durch Auswahl des Buttons            gelangt man in die Übersicht des Systems. Hier werden alle aktuellen
+Messwerte ausgegeben.
+
+Durch Drücken der Pfeiltasten (rechts/links) kann durch die Ebenen geblättert werden.
+Je nach Anmeldung kann die Anzeige abweichen.
+
+
+
+
+Seite 45 von 82   SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+                       Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                       Stand: 09.09.2022 (technische Änderungen vorbehalten)
+

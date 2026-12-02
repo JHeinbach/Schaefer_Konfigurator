@@ -1,0 +1,26 @@
+     Das intelligente Rechenzentrum
+
+
+
+     Energiedatenmanagement
+
+
+
+
+Energiekosten unter Kontrolle                                        Ihre Vorteile
+Das Energiedatenmanagement erfasst und sammelt alle                  n Überwachung und Visualisierung aller wichtigen messbaren 		
+relevanten Daten. Es können beliebig viele Messpunkte, einschließ-      Parameter im RZ
+lich des CO₂-Outputs ausgewertet werden. Durch die Archivierung      n Bildung aussagefähiger und belastbarer Energie-Kennwerte 		
+können auch rückwirkend Messprotokolle eingesehen werden.               (PUE, CUE, EUE, DCE)
+Sie erhalten verlässliche Prognosen und EPIs.                        n Identifikation von Kostentreibern
+Alle Informationen werden in aussagefähigen Charts und Dash-         n Verursachergerechte Stromverbrauchsanalysen
+boards dargestellt.                                                  n Warnmeldungen bei Limitüberschreitungen
+                                                                     n Berechnung maximaler Kapazitäten
+Umfassende Reports und Übersichtsdiagramm stehen zur                 n Prognose des Energiebedarfs des Rechenzentrums
+Verfügung.
+
+
+
+
+20
+

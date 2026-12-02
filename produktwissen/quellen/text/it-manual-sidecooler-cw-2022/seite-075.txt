@@ -1,0 +1,54 @@
+Bedienungsanleitung
+iQdata Cooling – Sidecooler cw
+25.2 Fehlerbehebung/Fehlerliste
+Aktuelle Fehler                                     Current errors                              Ursachen/Lösung
+Drehzahlfehler Lüfter 1                             Fan 1 speed error                           Abweichung Solldrehzahl
+                                                                                                -   Sicherung F1-F3 ausgelöst
+Drehzahlfehler Lüfter 2                             Fan 2 speed error                           -   Lüfterrad läuft unrund
+Drehzahlfehler Lüfter 3                             Fan 3 speed error                           -   Grenzwert Lüfterabweichung ist zu knapp eingestellt
+                                                                                                -   Lüfter ist ausgebaut
+Drehzahlfehler Lüfter 4                             Fan 4 speed error
+
+Drehzahlfehler Lüfter 5                             Fan 5 speed error
+
+Drehzahlfehler Lüfter 6                             Fan 6 speed error
+                                                                                                Zulufttemperatur höher als eingestellter Grenzwert Zuluft max.
+Übertemperatur Sidecooler                           Overtemp. sidecooler                        -    Ausfall Wasserkreislauf
+                                                                                                -    Zu hohe Wärmelast
+                                                                                                Ablufttemperatur höher als eingestellter Grenzwert Abluft max.
+Temp. Überschreitung Serverabluft                   Overtemp. air from Server                   -    Ausfall Wasserkreislauf
+                                                                                                     Zu hohe Wärmelast
+                                                                                                Es besteht ein Problem mit dem Konfigurationsfile.
+Fehler Konfigurationsdatei                          Config file data error                      -    Sidecooler neu starten
+                                                                                                -    Kundenservice rufen
+                                                                                                Es wurde kein Konfigurationsfile gefunden. Es wurden Defaultwerte genutzt.
+Kein Config-File, Default eingestellt               No config file, using defaults
+                                                                                                     Kundenservice rufen
+                                                                                                Es besteht ein Problem mit dem Setupfile
+Fehler Setup-Datei                                  Setup file data error                       -    Sidecooler neu starten
+                                                                                                -    Kundenservice rufen
+                                                                                                Es wurde kein Setupfile gefunden. Es wurden Defaultwerte genutzt.
+Keine Setup-Datei gefunden/default                  No setup file, using defaults
+                                                                                                -    Kundenservice rufen
+                                                                                                Rauchmelder hat ausgelöst
+                                                                                                -    VO-Prüfung auf Brand
+                                                                                                -    LED gelb: Störung
+                                                                                                -    LED rot: ausgelöst
+Rauchmelder ausgelöst                               Smoke alarm
+                                                                                                LED aus: keine Spannung
+                                                                                                Mögliche Lösung
+                                                                                                -    LED<>grün: Melder lösen und neu draufdrehen
+                                                                                                -    LED aus: Spannung prüfen
+                                                                                                Voralarm Übertemperatur
+                                                                                                -    Ausfall Wasserkreislauf
+                                                                                                -    Zu hohe Wärmelast
+Voralarm Übertemp. Sidecooler                       Prealarm Overtemp. Sidecooler
+                                                                                                Mögliche Lösung
+                                                                                                -    Prüfen des Wasserlaufes
+                                                                                                -    Wärmelasten reduzieren
+Tür offen (vorne)                                   Door open (front)                           Vordere Türe Sidecooler offen
+
+Seite 75 von 82      SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+                          Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                          Stand: 09.09.2022 (technische Änderungen vorbehalten)
+

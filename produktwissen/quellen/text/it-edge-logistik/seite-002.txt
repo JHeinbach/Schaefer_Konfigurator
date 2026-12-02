@@ -1,0 +1,61 @@
+Effiziente angepasste
+IT-Infrastruktur in
+Lagerhallen
+Die EMW Stahl Service GmbH wurde im Jahr 1952 gegründet
+und setzt heute an 3 Standorten täglich mehr als 4.000 Tonnen
+Stahl um. Als werksunabhängiges Stahl-Service-Center liefert
+das Unternehmen Coils, Spaltband, Zuschnitte und Ronden für
+unterschiedliche Bereiche der verarbeitenden Industrie.
+
+Die Überwachung und Steuerung komplexer Logistikprozesse
+an unterschiedlichen Standorten macht eine Optimierung der
+Lagerlogistik notwendig. Die dezentralen Edge Computing
+Lösungen von SCHÄFER IT-Systems sorgen durch Reduzierung
+der Latenzzeiten für eine präzise Bestandsverwaltung und eine
+Echtzeitüberwachung. SCHÄFER IT-Systems ermöglicht mit
+seinem Lösungsportfolio die Voraussetzung für eine fortlaufende
+Transportoptimierung und die kontinuierliche Lagerverwaltung
+– ohne den zwingenden Einsatz von Mitarbeitenden vor Ort.
+
+Die Installation im laufenden Betrieb, im Zusammenspiel mit
+den aufgezeigten Optimierungspotenzialen, ließen die Ent-
+scheidung auf das Edge Mikro-Rechenzentrum von SCHÄFER
+IT-Systems fallen.
+
+
+
+
+Die Lösung
+
+ Rack                         Cooling                      Power                   Monitoring                   Security                    Service
+
+  IS-1 Serverschrank          Slot-In-Cooler mit 10 kW    Kundenspezifische      Rack-Monitoring             Brandlöschsystem Rack-     Lieferung und
+   800 x 1.200 x 2.000 mm       Leistung pro System          1,5 kVA USV inkl.       842+ mit 12 potenzial-       Sens mit NOVEC 1230         Einbringung
+  Schutzklasse IP54 für       iQdata Kaltwassersatz        Erweiterungseinheit     freien Digitaleingängen,    Detektor zur Brandfrüh-    Montage und An-
+   robuste Umgebungen           mit Schwingungs-            Redundante iFlex-       Temperatur-, Feuchte-,       erkennung inkl.             schlüsse
+  Zusätzlicher Netzwerk-       dämpfern                     Input-metered PDUs      Türkontakt-, Leckage-
+
+
+
+
+                                                                                                                                                                     Dr.-Nr. 0082/09.24 · Technische Änderungen vorbehalten
+                                                                                                                  Netzwerkmodul              Inbetriebnahmen
+   verteiler zur effektiven    Vollumfassender An-                                  und Vibrationssensor
+                                                                                                                 Rammschutzpalette          Wartung und Gewähr-
+   Verkabelung                  lagenbau zur effizienten                             zur vollumfänglichen
+                                Kälteerzeugung                                                                    zum systemtechnischen       leistung
+  Vertikaler Kabelmanager                                                           Systemüberwachung
+                                                                                                                  Schutz vor äußeren         Ersatzteilmanagement
+   zur effizienten Kabel-
+                                                                                                                  Einflüssen
+   führung
+  Rammschutzpalette ge-
+   eignet für den Transport
+
+                                                                                                      SCHÄFER Ausstattungssysteme GmbH
+                                                                                                      Pfannenbergstr. 1 · 57290 Neunkirchen · Germany
+                                                                                                      Vertrieb und Produktion:
+                                                                                                      Industriestr. 41 · 57518 Betzdorf · Germany
+                                                                                                      T +49 2741 283-770 · F +49 2741 283-798
+                                                                                                      sales@schaefer-it-systems.de · www.schaefer-it-systems.de
+

@@ -1,0 +1,64 @@
+Bedienungsanleitung
+iQdata Cooling – Sidecooler cw
+4. Technische Daten
+
+Technische Angaben
+Temperatur im                        10 °C bis 35 °C
+Aufstellungsort:                     (andere Temperaturen nach Absprache)
+
+Absolute Feuchte im
+                                     empfohlen 8 g H2O/kg Luft
+Aufstellungsort:
+                                     4 - 30 °C
+Wassertemperaturen Vorlauf:
+                                     15 °C Vorlauf (tiefere Temperature auf Anfrage)
+Standardleistung bei:
+                                     21 °C Rücklauf und 20 – 25 °C Serverzuluft
+Verwendung von
+Frostschutzmittel                    bis 35 % Frostschutzanteil
+im Kühlwasser:
+Wasseranschluss:                     von unten (optional von oben)
+Kondensatanschluss:                  von unten, optional mit Kondensatpumpe nach oben
+
+                                     ohne Ventilatoren in der Variante geschlossen und Hybrid bis 28 kW
+                                     möglich (abhängig von IT-Komponenten und Rackpostionierung).
+Ventilatoren:                        Ventilatormodule nachrüstbar:
+                                     bis 6 Ventilatoren für Bauhöhe 2.200 mm
+                                     bis 5 Ventilatoren für Bauhöhe 2.000 mm
+
+                                     200 V bis 264 V
+Nennspannung bei max.
+                                     50/60 Hz
+Ventilatorenbelegung:
+                                     1010 W
+Max. Betriebsdruck:                  10 bar (optional bis 16 bar möglich)
+
+                                     min. +1 °C
+Lagergrenzen Temperatur:
+                                     max. +50 °C
+
+Relative Luftfeuchte:                max. 90 %
+
+
+
+5. Allgemeine Funktion / Betriebsarten
+
+Der Sidecooler erfüllt die Bedingungen der Norm EN 60950. Lieferbar ist der Sidecooler, welcher
+zwischen die Serverracks gestellt wird, in offener, geschlossener oder hybrider Ausführung.
+
+In der offenen Ausführung saugt der Sidecooler warme Luft aus dem Warmgang an und gibt diese
+gekühlt wieder in den Kaltgang ab. Bei dem geschlossenen Sidecooler befindet sich der Sidecooler
+zwischen den Racks und kühlt die erwärmte Serverabluft in einem geschlossenen Kreislauf wieder auf
+die gewünschte Sollwerttemperatur zurück. Der hybride Sidecooler ist auf der warmen Rückseite
+geschlossen und auf der vorderen Seite offen, so dass die Serverabluft gekühlt und klimaneutral dem
+Serveraum wieder zur Verfügung gestellt wird. Der luftseitige Druckverlust im Sidecooler wurde so
+niedrig gehalten, dass je nach verwendeten Servern, Kühlleistung und der Verkabelung im Rack die
+Kühlung ohne zusätzliche Ventilatoren erfolgen kann (nur bei der geschlossenen und hybriden
+Ausführung).
+
+
+
+Seite 15 von 82    SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+                        Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                        Stand: 09.09.2022 (technische Änderungen vorbehalten)
+

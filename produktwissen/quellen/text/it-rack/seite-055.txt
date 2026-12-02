@@ -1,0 +1,57 @@
+                                                                                                     IV.     Lösungen Netzwerktechnik PX Rack
+
+
+Ausstattung
+ 1 Grundrahmen, zerlegbar, mit integrierter seitlicher                  1 Rücktür, zweiflüglig, innenliegend, geschlossen, mit Schwenk-
+ 25-mm-Rasterlochung                                                        hebelgriff und Profilhalbzylinder (30/10), Schließung EK333 und
+ 4 galvanisch verz. 482,6 mm (19")-Lochwinkel mit frontseitiger            2-Punkt-Verriegelung (nur bei Schränken mit zweiflügliger
+ und seitlicher Vierkantlochung für die Aufnahme von Käfigmuttern           Rücktür, siehe Tabelle unten)
+ gemäß IEC 60297, EIA 310-D, inkl. HE-Rasterstanzungen und               2 Seitenwände innenliegend, verschraubt
+ gegenläufiger HE-Beschriftung                                              (nur bei Schränken mit Seitenwänden, siehe Tabelle unten)
+ 1 Fronttür innenliegend, mit Einscheibensicherheitsglas 3 mm, 		       1 Dach mit Kabeleinführungen hinten (mit Bürstenleiste) und
+ Schwenkhebelgriff und Profilhalbzylinder (30/10),                          seitlich (vorgelasert, nur bei Breite 800 mm), Vorlaserungen für bis
+ Schließung EK333 und 1-Punkt-Verriegelung (nur bei Schränken               zu sechs Lüfter
+ mit einteiliger Rücktür, siehe Tabelle unten)                           1 Boden mit Kabeleinführungen, 19"-Ebene komplett offen,
+
+ 1 Rücktür, einflüglig, innenliegend, geschlossen, mit Schwenk-            seitlich vorgelasert (nur bei Breite 800 mm)
+ hebelgriff und Profilhalbzylinder (30/10), Schließung EK333 und         4 Nivellierfüße
+ 1-Punkt-Verriegelung (nur bei Schränken mit einteiliger Rücktür, 		     1 zentraler Erdungspunkt
+ siehe Tabelle unten)
+
+
+
+
+                                                                                                                         Schutzart: IP20
+
+
+
+Breite           Höhe         Tiefe              Ebenenabstand   Kabeleinführung      Lüfteranzahl
+                                         HE                                                                Seitenwände   Express      Bestell-Nr.
+(mm)             (mm)         (mm)                   (mm)            seitlich             max.
+
+Rücktür einflüglig
+    600           1.200        600       25           347              –                      4                 •           –      B75 61206 122 2
+    600           1.200        800       25           547              –                      6                 •                  B75 61208 122 2
+    600           1.200      1.000       25           747              –                      6                 •                  B75 61210 122 2
+    800           1.200        600       25           347              •                      4                 •           –      B75 81206 122 2
+    800           1.200        800       25           547              •                      6                 •                  B75 81208 122 2
+    800           1.200      1.000       25           747              •                      6                 •           –      B75 81210 122 2
+    600           1.600        800       34           547              –                      4                 •           –      B75 61608 122 2
+    800           1.600        800       34           547              •                      6                 •           –      B75 81608 122 2
+    600           2.000        600       43           347              –                      4                 •           –      B75 62006 122 2
+    600           2.000        800       43           547              –                      6                 •           –      B75 62008 122 2
+    600           2.000      1.000       43           747              –                      6                 •           –      B75 62010 122 2
+    800           2.000        600       43           347              •                      4                 •           –      B75 82006 122 2
+    800           2.000        800       43           547              •                      6                 •                  B75 82008 122 2
+    800           2.000        800       43           547              •                      6                 –           –      B75 82008 120 2
+    800           2.000      1.000       43           747              •                      6                 •                  B75 82010 122 2
+    800           2.000      1.000       43           747              •                      6                 –           –      B75 82010 120 2
+Rücktür zweiflüglig
+    800           2.000        800       43           547               •                     6                 •           –      B75 82008 142 2
+    800           2.000        800       43           547               •                     6                 –           –      B75 82008 140 2
+    800           2.000      1.000       43           547               •                     6                 •           –      B75 82010 142 2
+    800           2.000      1.000       43           547               •                     6                 –           –      B75 82010 140 2
+
+
+                                                                                                                                                    55
+

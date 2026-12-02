@@ -1,0 +1,57 @@
+iQdata Cooling
+
+
+Warum ist Wasserqualität entscheidend für
+Betrieb und Effizienz in Rechenzentren
+Gleichbleibende Wasserqualität                                       Konstanter Wasserdruck im Kühlsystem
+In geschlossenen Kühlsystemen verändert sich die Wasserqualität      Ein stabiler Systemdruck ist in geschlossenen Kühlsystemen
+im Betrieb kontinuierlich. Ohne geeignete Aufbereitung kann es zu    entscheidend für einen sicheren und effizienten Betrieb. Druck-
+erhöhtem Salzgehalt sowie zu pH-Wert-Schwankungen kommen.            schwankungen im Kreislauf führen zu einer Beeinträchtigung der
+Mögliche Ursachen und Folgen:                                        Systemstabilität.
+ Veränderung der Wasserchemie durch Betriebsprozesse.               Mögliche Ursachen und Folgen:
+ Erhöhtes Korrosionsrisiko im gesamten System.                       Wasserverlust oder Lufteintritt in den Kreislauf.
+ Schädigung von Rohrleitungen, Komponenten und sensiblen 		          Störungen der Zirkulation des Kühlmediums.
+   Kühlstrukturen.                                                    Verminderte Wärmeabfuhr.
+
+
+Die Herausforderungen:                                               Die Auswirkungen:
+ Veränderungen der Wasserqualität sind oft nicht direkt sichtbar.    Entstehung von Temperaturspitzen (Hotspots).
+ Kritische Zustände werden häufig erst spät erkannt.                 Gefährdung der IT-Hardware.
+ Fehlende Überwachung führt zu verzögerten Wartungs-                 Erhöhtes Risiko von Systemausfällen.
+   maßnahmen.
+                                                                     Eine instabile Druckhaltung beeinflusst die Betriebssicherheit direkt
+Die Auswirkungen:                                                    und kann den gesamten Kühlkreislauf aus dem Gleichgewicht brin-
+ Leistungseinbußen im Kühlsystem.                                   gen. Die Druckhaltung ist somit eine zentrale Schlüsselkomponente
+ Erhöhter Verschleiß von Komponenten.                               für den zuverlässigen Anlagenbetrieb.
+ Risiko ungeplanter Ausfälle der Kühlinfrastruktur.
+                                                                     Pumpengesteuerte Druckhaltung für sicheren Systemdruck
+Ohne geeignete Kontrolle und Aufbereitung entsteht eine              Eine pumpengesteuerte Druckhaltung gewährleistet einen kons-
+schleichende, oft unerkannte Gefährdung der Betriebssicherheit       tanten und stabilen Systemdruck im gesamten Kühlkreislauf.
+des gesamten Systems.                                                Leistungsmerkmale:
+                                                                      Kontinuierliche Überwachung und präzise Regelung des
+                                                                        Systemdrucks.
+                                                                      Schneller Ausgleich von Druckschwankungen durch geregelte 		
+                                                                        Pumpentechnologie.
+                                                                      Vermeidung von Druckspitzen und Druckabfällen.
+
+
+                                                                     Systemvorteile:
+                                                                      Verhinderung von Wasserverlusten und Lufteintritt.
+                                                                      Stabiler, geschlossener Kreislauf mit gleichbleibenden Betriebs-
+                                                                        bedingungen.
+                                                                      Sicherstellung der hydraulischen Balance im System.
+
+                                                                        Vorteile:
+                                                                         Konstant hohe Kühlleistung.
+                                                                         Schutz der IT-Infrastruktur vor Störungen und Ausfällen.
+                                                                         Erhöhte Betriebssicherheit und Systemeffizienz.
+
+                                                                     Die pumpengesteuerte Druckhaltung übernimmt eine zentrale
+                                                                     Funktion im Kühlsystem und sorgt für Stabilität, Sicherheit und
+                                                                     Effizienz im gesamten Kühlprozess.
+
+
+
+
+                                                                                                                                        17
+

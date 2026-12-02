@@ -1,0 +1,55 @@
+Das umfassende IT-Schränke-
+portfolio von SCHÄFER: für jede
+Anwendung die perfekte Lösung
+Das modulare Rack- und Gehäusekonzept der SCHÄFER IT-Systems         Dezentrale Rechenzentren, sogenannte Edge-Standorte
+lässt keine Wünsche offen. Eine breite Basis an unterschiedlichen   Geschlossene, vorgefertigte und modulare Racksysteme für die
+Racks in verschiedenen Anwendungen sowie ein breites Zubehör-       Aufnahme von relevanten Komponenten aus den Bereichen
+programm erfüllen alle Anforderungen an leistungsstarke Rechen-     Power, Cooling, Monitoring und Security sind eine gute Gesamt-
+zentren, dezentrale Edge-Anwendungen, Netzwerk- und                 lösung.
+Industrieanwendungen.                                                Büroumgebungen
+                                                                    In Büroräumen steht häufig nur wenig Platz zur Verfügung,
+Das passende Rack für Ihre Anwendung                                sodass hier kompakte Lösungen flexibel und modular im Rack
+                                                                    oder Gehäuse untergebracht werden müssen.
+ Rechenzentren                                                      Industrielle Umgebungen
+Hier werden häufig individuelle Racks verwendet, die für optimale   Hier ist ein starkes und widerstandsfähiges IT-Rack oder -Gehäuse
+Kühlung, Skalierbarkeit und adaptierbares Kabelmanagement           erforderlich, das Vibrationen, Staub oder erhöhter Feuchtigkeit
+entwickelt wurden.                                                  standhält.
+
+Leistungsmatrix
+
+
+
+
+                                                                                            IS-1 Colocationrack
+
+
+
+
+                                                                          IS-1 Serverrack
+
+
+
+
+            Performance
+                           IS-1 Netzwerkrack
+
+
+
+
+                                               PX Rack
+
+
+
+
+                           NT Box
+
+
+
+
+                          Netzwerk                       Server         Data Center                           Colocation
+
+
+
+
+6
+

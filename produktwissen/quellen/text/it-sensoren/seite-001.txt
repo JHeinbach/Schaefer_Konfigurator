@@ -1,0 +1,53 @@
+                                                               Bewegungsmelder
+
+
+
+
+            Vibrationen                                                                       Temperatur
+
+                                                         Temperatur &
+                                                         Luftfeuchtigkeit
+
+
+                                                                                                                 Kontaktschluss
+
+                                        Temperatur &
+                                        Luftdruck
+
+
+
+
+                       Wasseraustritt
+
+                                                                             Wasseraustritt                        Staub
+
+
+                                            Luftstrom
+
+
+
+
+AdaptiveSensors –
+Präzises und sicheres Monitoring
+für Ihre IT-Infrastruktur
+Das neue System AdaptiveSensors von SCHÄFER IT-Systems
+                                                                    Ihre Vorteile
+umfasst eine Vielzahl von Sensoren zur präzisen Überwachung
+der Umgebungsbedingungen in und um die IT-Infrastruktur.             Kontinuierliche Überwachung der IT-Umgebung
+Diese Sensoren sind eine effiziente und umfassende Lösung            Sicherheit der physischen Infrastruktur und des Zugangs
+                                                                    		 zu physischen Bereichen
+für das Monitoring und die Steuerung in Rechenzentren sowie
+anderen kritischen Umgebungen. Die Sensoren sind an die              Einfache und effiziente, direkte Verbindung zur Rack PDU
+                                                                    		 ohne zusätzliche Steuereinheiten
+xFlex PDU angeschlossen, wo ihre Steuerung und Auswertung
+                                                                     Anschluss von bis zu 32 Sensoren an einer PDU
+erfolgt. Zukünftig wird die Sensorik auch in weitere Monito-
+ringkonzepte, einschließlich Edge-Computing und Rechen-              Weiterleitung von Alarmen zusätzlich über potentialfreie
+                                                                    		 Ausgänge
+zentren, integriert.
+
+
+
+
+www.schaefer-it-systems.de
+

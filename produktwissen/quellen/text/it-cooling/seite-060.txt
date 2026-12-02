@@ -1,0 +1,52 @@
+      Das intelligente Rechenzentrum
+
+
+
+      InRack DLC
+
+
+
+
+Benefits                                                               Features
+
+  Durch die Direktwasserkühlung ist eine platzsparende Konstruktion
+                                                                        Thermische Leistung bis 150 kW, variabler Einsatz
+   möglich und mehr thermische Energie wird übertragen
+
+  Durch höhere Systemtemperaturen kann die Wärmeenergie einfacher
+                                                                        Bis zu einer Wassertemperatur von ca. 60 °C
+   genutzt werden
+
+  Raumgewinn durch kompakte Bauweise                                   Mehr Platz für weitere Komponenten wie z. B. PDUs oder Verrohrung
+
+  Geringe Leistungsaufnahme, somit trägt diese wesentlich zur
+                                                                        Leistungseffiziente Komponenten, wie z. B. kompakte Wasserpumpen
+   Stromverbrauchseffektivität (PUE) bei
+
+  Problemlose Integration in Managementsysteme                         Standardisierte Schnittstellen wie Modbus, SNMP
+
+                                                                        Integrierter Leckagesensor erkennt Wasseraustritt der InRack DLC Systeme
+  Integrierte Erkennung und Meldung führt zu kurzen Reaktionszeiten
+                                                                        Drucksensoren sorgen dafür, dass die Pumpen ab eines bestimmten
+   und einem hohen Servicelevel
+                                                                         unterschreiten des Drucks abschalten
+
+                                                                        Lose mitgelieferter Wärmemengenzähler für den Primärkreis dient zur
+  Echtzeitdarstellung der erfassten Werte
+                                                                         Erfassung der thermischen Energie und des Volumenstroms
+
+                                                                        Integrierte Taupunkttemperatur Überwachung sorgt dafür, dass die
+  Keine Kondensatbildung in der Serverumgebung
+                                                                         Wassertemperatur oberhalb der luftseitigen Taupunkttemperatur liegt
+
+                                                                        Integrierte A/B Umschaltung sorgt für eine unterbrechungsfreie
+  Gesicherte Spannungsversorgung, auch bei Netzausfall
+                                                                         Umschaltung
+
+  Variabilität der Verteilung, einfache und schnellere Abläufe         Manifold Systeme in unterschiedlichen Ausführungen
+
+
+
+
+60
+

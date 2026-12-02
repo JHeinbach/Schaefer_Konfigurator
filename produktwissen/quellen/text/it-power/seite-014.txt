@@ -1,0 +1,36 @@
+Das effiziente
+Energiemanagement-System
+von SCHÄFER IT-Systems
+Betriebszuverlässigkeit und Sicherheit erhöhen und den Arbeits-               Blauer Engel und individuelle Berichte
+aufwand für Audits reduzieren – das ist mit unserem Energie-                   Die detaillierten Audit-Anforderungen für die freiwillige Zertifi-
+management-System möglich. Mit unserem DC-Automatisierungs-                    zierung gehen über die Berechnung der PUE hinaus, können 		
+tool verfolgen wir einen benutzerfreundlichen Ansatz für                       aber mithilfe unserer Lösung vollständig automatisiert werden.
+die DC-Automatisierung. Das System unterstützt zuverlässig                     So stärken Sie Ihre Glaubwürdigkeit.
+IT-Geräte, wie PDUs, USVs und Klimageräte.
+                                                                              Failover-Simulation
+Die Vorteile des Energiemanagement-Systems im Überblick                        Failover-Simulationen in Echtzeit geben Ihnen Sicherheit bei der
+                                                                               Kapazitätsplanung. Indem Sie den Energie-Schwellenwert für die
+ Audits und Berichte                                                          Rack-Verkabelung festlegen, sehen Sie, wie nah Sie vor einem 		
+     Behalten Sie den Überblick über Ihre Energie- und Wärmebudgets            Failover stehen, bevor eine Überlastungssituation eintritt.
+     in Echtzeit und erstellen Sie mühelos Berichte zu jedem Energie- 		
+     oder Umweltaspekt Ihres Rechenzentrums. Zeigen Sie anpassbare            Schutz gegen Fehlerstromhaftung
+     Diagramme an und exportieren Sie Daten einfach in Excel.                  Um die elektrische Sicherheit zu gewährleisten, sollte der Fehler-		
+                                                                               strom in Echtzeit überwacht und geprüft werden. Unser hoch-
+ Erfüllung des Energieeffizienzgesetzes                                       modernes, intelligentes Schwellenwertmanagement kann die
+     EnEfG §13 und §14 verlangen die Veröffentlichung von Energie-             Fehlerstromschwellenwerte dynamisch an die Anzahl der Server
+     verbrauchsdaten in öffentlichen Registern. Diese neue Verordnung          und deren Belastung anpassen.
+     verlangt von den Betreibern von Verteilerzentren ein detailliertes 		
+     Monitoring, welches Sie mit unserem Tool erstellen können.               Verlässlichkeit und Sicherheit
+                                                                               Unsere Software automatisiert die Sicherung und die zentralisierte
+ Revisionssichere Berichterstattung                                           Wiederherstellung von Geräten vollständig. Außerdem integriert
+     Erhalten Sie Berichte per E-Mail, um nicht nur auf dem neuesten           die Software sich in Unternehmenszertifizierungsstellen, um
+     Stand zu sein, sondern auch, um bestehende revisionssichere               IT-Geräte, wie PDUs, vollautomatisch und geprüft zu registrieren.
+     E-Mail-Dienste für die Speicherung von Berichten zu nutzen.               Auch Hersteller-Firmware-Updates können auf diese Weise
+     Gewinnen Sie Sicherheit durch automatische Excel-Exporte von 		           ausgerollt werden.
+     Berichtsdaten.
+
+
+
+
+14
+

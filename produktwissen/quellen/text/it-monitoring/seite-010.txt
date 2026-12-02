@@ -1,0 +1,72 @@
+      Das intelligente Rechenzentrum
+
+
+
+
+iQdata RMS 64DI unit
+                                                                                                        Artikelname                            Bestell-Nr.
+
+                                                                                                        iQdata RMS dry output                   7808110
+
+                                                                                                        Eigenschaften
+                                                                                                        n Ein-/Ausgänge
+                                                                                                           n CAN Port: 2 x RJ12 Port zur Verbindung mit
+                                                                                                        		 dem RMS
+                                                                                                           n Digitaleingänge: 64 x zur Anbindung
+                                                                                                        		 externer Geräte mit DO
+                                                                                                        n Spannungsversorgung
+                                                                                                           n Spannung: Über CAN
+
+CAN Erweiterungseinheit mit 64 digitalen Eingän-       Maße: 40,00 x 215,00 x 40,00 mm, (H x B x T)        n Leistungsaufnahme: 1 Watt
+
+gen. Dies ermöglicht die Überwachung von 64            ohne 19"-Kit                                        n Externer Erdungsanschluss: nein
+
+digitalen Zuständen über Netzwerk. Jeder Eingang       Gewicht: 0,6 kg                                  n Umgebungsbedingungen & Schutzgrad
+kann explizit mit einem eigenen Alarm ausge-           Material: Gehäuse 1mm Stahlblech                    n Maximale Höhe: 0 – 3,000 m
+
+stattet werden oder eine automatische Aktion           Farbe: RAL 9005                                     n Temperatur (Betrieb): 0...60 °C
+
+hinterlegt werden wie z. B. das Schalten eines 12 V    Montage: Wandbefestigung, Tischaufstellung          n Temperatur (Lagerung): -10...85 °C
+
+DC Alarmausgang. Die CAN Bus-Strecke darf 225          oder 19"-Montage                                    n Relative Luftfeuchtigkeit (Betrieb):
+
+m nicht überschreiten.                                 Lieferumfang: 1 x 64DI unit, 1 x RJ12 CAN Bus    		 5 – 80 % RH, nicht kondensierend
+                                                       Kabel, 1 x Befestigungsmaterial, 1 x 19"-Kit        n Relative Luftfeuchtigkeit (Lagerung):
+                                                                                                        		 5 – 80 % RH, nicht kondensierend
+
+
+
+iQdata RMS dry output
+                                                                                                        Artikelname                            Bestell-Nr.
+
+                                                                                                        iQdata RMS dry output                   7808120
+
+                                                                                                        Eigenschaften
+                                                                                                        n Ein-/Ausgänge
+                                                                                                           n RJ11 Port: 1 x zur Verbindung mit dem RMS
+
+                                                                                                           n 2-polig: 1 x zum Anschluss an ein Fremd-
+                                                                                                        		 gerät mit DI
+                                                                                                        n Umgebungsbedingungen & Schutzgrad
+                                                                                                           n Maximale Höhe: 0 – 3,000 m
+
+                                                                                                           n Temperatur (Betrieb): 0...60 °C
+
+Dieser Sensor besitzt einen potentialfreien Kontakt,   Maße: 18,00 x 18,00 x 60,00 mm (H x B x T)          n Temperatur (Lagerung): -10...85 °C
+
+der durch das RMS System bei Überschreitungen          Gewicht: 0,65 kg                                    n Relative Luftfeuchtigkeit (Betrieb):
+
+vom Alarm oder Warnwerten geschaltet werden            Material: PVC Kunststoffgehäuse                  		 5 – 80 % RH, nicht kondensierend
+kann. Somit ist es möglich, Fremdsysteme anzu-         Farbe: Cremeweiß                                    n Relative Luftfeuchtigkeit (Lagerung):
+
+sprechen und z. B. ein Umluftkühlgerät an zu           Montage: Universalmontage mit Schraube           		 5 – 80 % RH, nicht kondensierend
+schalten über einen digitalen Eingang bei Über-        Lieferumfang: 1x dry output Sensor,
+temperatur. Der Sensor wird an einen freien 12 V       1 x 4-adriges RJ11 Kabel (2 m), 1 x 4.8 x16 mm
+DC Alarmausgang des RMS montiert.                      Schraube zum Befestigen, 1x Doppelseitiges
+                                                       Klebeband
+
+
+
+
+10
+
