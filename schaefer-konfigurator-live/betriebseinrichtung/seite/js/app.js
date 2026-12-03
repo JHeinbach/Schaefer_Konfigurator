@@ -427,7 +427,7 @@ function vorschauStarten() {
     bauen: werte => { try { return aufbauen(S.bausatz, aufbauWerte(werte)); } catch { return null; } },
     inhalt(cid, vid) {
       const ch = charById(S.def, cid); if (!ch) return null;
-      const erlaubt = S.ev.state[cid]?.allowed, frei = !erlaubt || erlaubt.map(String).includes(String(vid));
+      const frei = wertFrei(ch, vid);
       const titel = `${ch.name}: ${anzeigeWert(ch, vid)}`;
       if (!frei) return null;   // Begründung steht am „i“
       if (cid === 'tuermuster' && !musterBereit(S.bausatz, vid)) { musterLaden(S.bausatz, vid); return null; }   // erst nach dem Laden zeigen
@@ -624,8 +624,23 @@ const auswahlText = schritt => schritt.id === 'innen' ? (innenStichworte().join(
   : schritt.id === 'zubehoer' ? (S.zub ? `${zubehoerAnzahl(S.zub)} ${zubehoerAnzahl(S.zub) === 1 ? 'Teil' : 'Teile'}` : 'Ohne')
   : schritt.merkmale.filter(sichtbar).map(ch => anzeigeWert(ch, S.werte[ch.id])).join(' · ');
 const anzeigeWert = (ch, v) => ch.id === 'anzahl-abteile' ? `${v} Abteile` : nameOf(ch, v);
+/* Wählbar ist ein Wert nur, wenn er weder von der Regel ausgeschlossen ist noch still eine andere Wahl im selben Schritt
+   umstellen würde – in beide Richtungen gleich (Jakob, 03.12.2026): 400 mm gewählt → 4 Abteile grau, 4 Abteile gewählt →
+   400 mm grau. Gibt das Merkmal mit, dessen Wahl im Weg steht. */
+function wertKonflikt(ch, vid) {
+  if (String(vid) === String(S.werte[ch.id])) return null;
+  const e = evaluate(S.def, { ...S.werte, [ch.id]: vid }, { pinned: [ch.id] });
+  if (String(e.values[ch.id]) !== String(vid)) return ch;
+  const schritt = S.schritte.find(x => x.merkmale.some(m => m.id === ch.id));
+  return (schritt?.merkmale || []).find(m => m.id !== ch.id && S.werte[m.id] !== undefined && String(e.values[m.id]) !== String(S.werte[m.id])) || null;
+}
+function wertFrei(ch, vid, erlaubt = S.ev.state[ch.id]?.allowed ? new Set(S.ev.state[ch.id].allowed.map(String)) : null) {
+  return (!erlaubt || erlaubt.has(String(vid))) && !wertKonflikt(ch, vid);
+}
 // Erklärung für nicht wählbare Werte: Regeltext, sonst aus der Regel abgeleitet (kein „Geht nicht“)
 function grund(ch, vid) {
+  const al = S.ev.state[ch.id]?.allowed, m = !al || al.map(String).includes(String(vid)) ? wertKonflikt(ch, vid) : null;
+  if (m && m.id !== ch.id) return `${anzeigeWert(ch, vid)} gibt es nicht mit ${m.id === 'anzahl-abteile' ? `${S.werte[m.id]} Abteilen` : anzeigeWert(m, S.werte[m.id])} – erst ${m.name} ändern.`;
   for (const r of S.def.rules || []) {
     const then = Array.isArray(r.then) ? r.then : [r.then];
     if (!then.some(t => t && t.c === ch.id)) continue;
@@ -639,8 +654,7 @@ function grund(ch, vid) {
 function merkmalHtml(ch) {
   const st = S.ev.state[ch.id] || {}, erlaubt = st.allowed ? new Set(st.allowed) : null, aktuell = S.werte[ch.id];
   const kopf = `<div class="gruppe-kopf"><h3 id="m-${esc(ch.id)}">${esc(ch.name)}</h3><span class="gewaehlt">${esc(anzeigeWert(ch, aktuell))}</span></div>`;
-  // Wählbar ist auch, was nur ein anderes Merkmal umstellt (400 mm bei 4 Abteilen → 3 Abteile und umgekehrt) – nichts sperrt sich gegenseitig
-  const frei = v => !erlaubt || erlaubt.has(String(v.id)) || String(evaluate(S.def, { ...S.werte, [ch.id]: v.id }, { pinned: [ch.id] }).values[ch.id]) === String(v.id);
+  const frei = v => wertFrei(ch, v.id, erlaubt);
   // Nicht wählbar (gibt es in keiner Kombination): grau, ohne Wirkung; die Begründung steht hinter dem „i“ im Feld
   const info = v => frei(v) ? '' : `<span class="opt-i" tabindex="0" role="note" aria-label="${esc(grund(ch, v.id))}">i<span class="opt-tip" role="tooltip">${esc(grund(ch, v.id))}</span></span>`;
   if (istFarbe(ch)) {

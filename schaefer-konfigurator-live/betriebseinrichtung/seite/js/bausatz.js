@@ -17,8 +17,8 @@
    Aus Innenausstattung und Sonderausführung (spind-innen.js, Maße aus dem Schäfer Shop): Trennwand transluzent 1210 × 300 mm
    zum Einhängen an der Kleiderstange (Haken geschätzt), Schrägdachaufsatz 26° (H 230 mm) in Korpusfarbe.
    Zubehör zum Dazukaufen (spind-zubehoer.js) erscheint bewusst nicht in 3D.
-   Türanschlag: je Tür zwei Gummipuffer am Korpus (Schließseite) und ein Öffnungsbegrenzer bei 100° – die Tür federt beim
-   Aufschwingen am Anschlag sichtbar aus (Jakob, 03.12.2026; Puffergröße geschätzt).
+   Türanschlag: je Tür zwei Gummipuffer am Korpus (Schließseite) und ein Öffnungsbegrenzer bei 100° – die Tür schwenkt ruhig
+   und kommt dort ohne Nachfedern zur Ruhe (Jakob, 03.12.2026; Puffergröße geschätzt).
    ===================================================================== */
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -210,17 +210,9 @@ function puffer(x, y, z) {
   const m = new THREE.Mesh(pufferGeo, M.rubber || M.plasticBlack); m.name = 'tuerpuffer'; m.position.set(x, y, z + 0.002); m.castShadow = true;
   return m;
 }
-/** Öffnungswinkel mit Anschlag (Anteil 0…1 → Anteil des Winkels). Beim Öffnen läuft die Tür mit Schwung gegen den
-    Begrenzer und federt zweimal gedämpft zurück (höchstens 4°, nie über den Anschlag hinaus); beim Schließen sanft. */
-const ANSCHLAG = 0.86;
-function anschlag(p, auf) {
-  if (p <= 0) return 0;
-  if (p >= 1) return 1;
-  if (!auf) return p * p * (3 - 2 * p);
-  if (p < ANSCHLAG) { const x = p / ANSCHLAG; return x * x * (2 - x); }   // trifft den Anschlag mit Restgeschwindigkeit
-  const u = (p - ANSCHLAG) / (1 - ANSCHLAG);
-  return 1 - 0.04 * Math.abs(Math.sin(u * Math.PI * 2)) * Math.exp(-u * 2.4);
-}
+/** Türfeder (Jakob, 03.12.2026: nicht so aggressiv, kein komisches Einrasten): kritisch gedämpft und langsam, die Tür
+    schwenkt ruhig auf 100° und kommt am Begrenzer ohne Nachfedern zur Ruhe; Schließen genauso */
+const TUER_FEDER = { k: 13, daempfung: 1 };
 const KORPUS_VORN = 0.2478, KORPUS_HINTEN = -0.2522;   // Vorder- und Rückfläche des Korpus (CAD)
 /* Fuß: 100 mm hoch (Schäfer Shop „Pure Kleiderspind … Füße“ H 1850 mm bei 1750 mm Korpus), Form nach dem SCHÄFER-Foto
    „Füße, 3 Abteile“: quadratisch, konisch, oben 55 × 55 mm, unten 33 × 33 mm – bis die Katalogmaße vorliegen */
@@ -348,12 +340,9 @@ export function aufbauen(B, a) {
       treffer.layers.set(1); treffer.name = 'Trefferkörper'; treffer.userData = { keep: true, noFit: true, pick: { anim: id, label: pivot.name }, dispose: true, detail: true, treffer: true }; pivot.add(treffer);
       hotspots.push({ anim: id, label: pivot.name, obj: pivot, at: new THREE.Vector3(tv.mitteX, knopfY, dicke + 0.004), n: new THREE.Vector3(0, 0, 1) },
         { anim: id, label: pivot.name, obj: pivot, at: new THREE.Vector3(tv.mitteX, knopfY, -0.004), n: new THREE.Vector3(0, 0, -1), whenOpen: true });
-      let vorher = 0, auf = true;   // Richtung für den Anschlag (Öffnen federt am Begrenzer, Schließen nicht)
-      anims[id] = { label: pivot.name, value: 0, door: true, group: 'tueren', groupLabel: 'Türen', set: v => {
-        if (v < vorher - 1e-4) auf = false; else if (v > vorher + 1e-4) auf = true;
-        vorher = v;
-        schloss.rotation.z = -richtung * weich(anteil(v, 0, 0.22)) * Math.PI / 2;
-        pivot.rotation.y = richtung * anschlag(anteil(v, 0.16, 1), auf) * TUER_WINKEL;
+      anims[id] = { label: pivot.name, value: 0, door: true, group: 'tueren', groupLabel: 'Türen', feder: TUER_FEDER, set: v => {
+        schloss.rotation.z = -richtung * weich(anteil(v, 0, 0.18)) * Math.PI / 2;
+        pivot.rotation.y = richtung * anteil(v, 0.1, 1) * TUER_WINKEL;
       } };
     }
   }
