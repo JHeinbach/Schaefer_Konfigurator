@@ -1,0 +1,75 @@
+/* =====================================================================
+   Kleiderspind BA26 – Warenkorb: mehrere Ausführungen sammeln und gemeinsam anfragen
+   ---------------------------------------------------------------------
+   Inhalt
+     1. Speicher: nur in diesem Browser (localStorage „spind-warenkorb“), höchstens MAX Positionen. Wie die Merkliste
+        notwendig für eine ausdrücklich gewählte Funktion – deshalb nicht „ks-…“ (das wäre Komfort und bräuchte Zustimmung,
+        siehe public/assets/js/zugang-hinweis.js)
+     2. Positionen: hinzufügen, ersetzen (nach „Bearbeiten“), Stückzahl, entfernen, leeren; Zähler im Kopf
+     3. Ansicht in der Seitenleiste und im Schritt „Anfrage“: Liste mit Bild, Kurzbeschreibung, Konfigurationscode, Stückzahl,
+        Bearbeiten, Entfernen; die gerade hinzugefügte Position leuchtet kurz auf
+   Eine Position ist eine Ausführung (Merkmale samt Sonderausführung „_innen“) mit Bild und Stückzahl. Die Anfrage
+   (app.js) sendet alle Positionen an /api/anfrage – der Server legt je Position einen Vorgang an.
+   ===================================================================== */
+const KEY = 'spind-warenkorb';
+/** So viele Ausführungen gehen in eine Anfrage (wie WARENKORB_MAX in server/api/public.js) */
+export const MAX = 12;
+
+/**
+ * @typedef {{ id: string, zustand: Record<string, string>, titel: string, kurz: string, code: string, hinweis: string, bild: string, menge: number, zeit: number }} Position
+ *   zustand: Merkmale samt „_innen“ (Kurzform der Sonderausführung); hinweis: Innenleben als Text für den Vertrieb
+ * @param {{ esc: (s: any) => string }} o
+ */
+export function createWarenkorb(o) {
+  /* 1. Speicher */
+  /** @returns {Position[]} */
+  const lesen = () => { try { const l = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(l) ? l.filter(x => x && x.id && x.zustand) : []; } catch { return []; } };
+  /** @param {Position[]} l */
+  const schreiben = l => { try { localStorage.setItem(KEY, JSON.stringify(l.slice(0, MAX))); } catch { return false; } zaehler(); return true; };
+  const schluessel = (/** @type {Record<string, string>} */ z) => JSON.stringify(Object.keys(z).sort().map(k => [k, z[k]]));
+  function zaehler() {
+    const n = lesen().length;
+    for (const b of document.querySelectorAll('[data-akt="warenkorb"]')) {
+      const z = b.querySelector('.zahl'); if (z) { z.textContent = n ? String(n) : ''; z.hidden = !n; }
+      b.setAttribute('aria-label', n ? `Warenkorb, ${n} ${n === 1 ? 'Ausführung' : 'Ausführungen'}` : 'Warenkorb, leer');
+    }
+  }
+
+  /* 2. Positionen */
+  const menge = (/** @type {unknown} */ n) => Math.max(1, Math.min(999, Math.round(Number(n)) || 1));
+  const api = {
+    MAX, zaehler, lesen,
+    anzahl: () => lesen().length,
+    stueck: () => lesen().reduce((a, x) => a + menge(x.menge), 0),
+    /** Position mit genau dieser Ausführung @param {Record<string, string>} zustand */
+    finden: zustand => lesen().find(x => schluessel(x.zustand) === schluessel(zustand)) || null,
+    holen: (/** @type {string} */ id) => lesen().find(x => x.id === id) || null,
+    /** @param {Omit<Position, 'id' | 'zeit'>} p @returns {Position | null} null: voll oder Speicher gesperrt */
+    hinzufuegen(p) {
+      const l = lesen(), da = l.find(x => schluessel(x.zustand) === schluessel(p.zustand));
+      if (da) return da;
+      if (l.length >= MAX) return null;
+      const neu = { ...p, menge: menge(p.menge), id: crypto.randomUUID?.() || String(Date.now()) + Math.random().toString(36).slice(2), zeit: Date.now() };
+      return schreiben([...l, neu]) ? neu : null;
+    },
+    /** Bearbeitete Position übernehmen (Stückzahl und Platz in der Liste bleiben) @param {string} id @param {Omit<Position, 'id' | 'zeit' | 'menge'>} p */
+    ersetzen(id, p) { const l = lesen(), i = l.findIndex(x => x.id === id); if (i < 0) return null; l[i] = { ...l[i], ...p, zeit: Date.now() }; return schreiben(l) ? l[i] : null; },
+    setzeMenge(/** @type {string} */ id, /** @type {unknown} */ n) { const l = lesen(), x = l.find(q => q.id === id); if (!x) return 0; x.menge = menge(n); schreiben(l); return x.menge; },
+    entfernen: (/** @type {string} */ id) => schreiben(lesen().filter(x => x.id !== id)),
+    leeren: () => schreiben([]),
+
+    /* 3. Ansicht */
+    /** Liste für Seitenleiste und Schritt „Anfrage“ @param {{ bearbeitet?: string | null, gesperrt?: boolean, neu?: string | null }} [a] */
+    listeHtml({ bearbeitet = null, gesperrt = false, neu = null } = {}) {
+      const l = lesen(), e = o.esc;
+      return `<ul class="korb-liste">${l.map((x, i) => `<li class="korb-pos${x.id === bearbeitet ? ' bearbeitet' : ''}${x.id === neu ? ' neu' : ''}" data-korb="${e(x.id)}">
+        <figure>${/^data:image\//.test(x.bild) ? `<img src="${e(x.bild)}" alt="">` : ''}</figure>
+        <div class="korb-text"><small>Position ${i + 1}${x.id === bearbeitet ? ' · wird gerade bearbeitet' : ''}</small><b>${e(x.titel)}</b><p>${e(x.kurz)}</p>${x.code ? `<p class="korb-code">Konfigurationscode <span>${e(x.code)}</span></p>` : ''}</div>
+        <div class="korb-tun">
+          <div class="stepper klein" role="group" aria-label="Stückzahl Position ${i + 1}"><button type="button" data-korb-menge="-1" aria-label="Eins weniger"${gesperrt ? ' disabled' : ''}>−</button><input type="number" min="1" max="999" inputmode="numeric" value="${menge(x.menge)}" aria-label="Stückzahl Position ${i + 1}" data-korb-eingabe${gesperrt ? ' disabled' : ''}><button type="button" data-korb-menge="1" aria-label="Eins mehr"${gesperrt ? ' disabled' : ''}>+</button></div>
+          <div class="korb-knoepfe"><button type="button" class="korb-link" data-korb-bearbeiten${gesperrt ? ' disabled' : ''}>Bearbeiten</button><button type="button" class="korb-link weg" data-korb-weg aria-label="Position ${i + 1} entfernen"${gesperrt ? ' disabled' : ''}>Entfernen</button></div>
+        </div></li>`).join('')}</ul>`;
+    },
+  };
+  return api;
+}

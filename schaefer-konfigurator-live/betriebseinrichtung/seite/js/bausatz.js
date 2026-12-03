@@ -10,6 +10,15 @@
      Beispielbestückung (Jacke auf Bügel, Helm, Arbeitsschuhe, Handschuhe)  4. aufbauen(auswahl) → THREE.Group mit Türbewegungen (userData.anims),
      Maßen (userData.dims) und Kennzeichnung der Details (userData.detail – fehlen im abgespeckten 3D-Export)
    Frei eingeteiltes Innenleben (Sonderanfrage, betriebseinrichtung/gemeinsam/spind-innen.js): je Abteil eigene Türen, Fachböden und Kleiderstangen auf beliebiger Höhe.
+   Türlüftung (Merkmal „tuermuster“): die drei Türmotive von SCHÄFER (Lochfeld = S-Lochung, Kiemen, gelocht) als eigene Dateien
+   (tools/ba26-tuermuster.py, runde Löcher statt der Vielecke aus dem CAD); die S-Lochung lädt mit dem Bausatz, musterLaden() holt
+   die übrigen nach. Unterbau schwarz (RAL 9005, Werkstoff „unterbau“) wie auf den SCHÄFER-Fotos: Sitzbank aus ba26-unterbau.glb,
+   Füße konisch nur an den vier Ecken, Sockel als geschlossener Kasten bündig mit dem Korpus.
+   Zubehör (betriebseinrichtung/gemeinsam/spind-zubehoer.js, Maße aus dem Schäfer Shop): Schrägdachaufsatz 26° (H 230 mm),
+   Schuhboden 250 mm über dem Boden (RAL 7021), Schuhschale 242 × 330 × 43 mm, Badelatschen- und Handtuchhalter an der
+   Türinnenseite, Trennwand transluzent 1210 × 300 mm unter dem Hutboden. Form der Halter geschätzt (keine Maßzeichnung).
+   Türanschlag: je Tür zwei Gummipuffer am Korpus (Schließseite) und ein Öffnungsbegrenzer bei 100° – die Tür federt beim
+   Aufschwingen am Anschlag sichtbar aus (Jakob, 03.12.2026; Puffergröße geschätzt).
    ===================================================================== */
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -18,23 +27,34 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { fensterAusschneiden, lochblech, lochspalten } from './sockellueftung.js';
 import { powder, woodMaterial, M, defineMaterials } from '/assets/js/kit.js';
 import { INNEN, innenAusKurz } from '/betriebseinrichtung/gemeinsam/spind-innen.js';
+import { zubehoerAusKurz } from '/betriebseinrichtung/gemeinsam/spind-zubehoer.js';
 
 /* ---------- 1. Bausatz laden ---------- */
 const URL_BAUSATZ = '/assets/modelle/ba26-bausatz.glb?v=4';
 const URL_INHALT = '/assets/modelle/ba26-inhalt.glb?v=5';   // Poly Haven (CC0) und eigene Modelle (tools/ba26-inhalt.mjs)
+const URL_UNTERBAU = '/assets/modelle/ba26-unterbau.glb?v=1';
+/** Türlüftungen: Wert des Merkmals „tuermuster“ → Datei (S-Lochung steckt im Bausatz) */
+export const TUERMUSTER = { 's-lochung': '/assets/modelle/ba26-tuer-s-lochung.glb?v=3', kiemen: '/assets/modelle/ba26-tuer-kiemen.glb?v=3', lochung: '/assets/modelle/ba26-tuer-lochung.glb?v=3' };
 let laden = null;
+/** Knoten einer Datei als Bausatzteile: Name → { liste: [{ geo, mat }], extras } */
+function teileAus(scene, ziel) {
+  for (const node of scene.children) {
+    const liste = [];
+    node.traverse(o => { if (o.isMesh) { o.geometry.userData.shared = true; liste.push({ geo: o.geometry, mat: o.material.name }); } });
+    ziel[node.name] = { liste, extras: node.userData || {} };
+  }
+}
 /** Bausatz einmal laden: Name → { teile: [{ geo, mat }], extras }; inhaltLaden() holt die Beispielbestückung nach */
 export function bausatzLaden(onProgress) {
   laden ||= (async () => {
     const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-    const gltf = await loader.loadAsync(URL_BAUSATZ, e => { if (onProgress && e.total) onProgress(e.loaded / e.total); })
+    const [gltf, unterbau, lochung] = await Promise.all([loader.loadAsync(URL_BAUSATZ, e => { if (onProgress && e.total) onProgress(e.loaded / e.total); }), loader.loadAsync(URL_UNTERBAU), loader.loadAsync(TUERMUSTER['s-lochung'])])
       .catch(() => { laden = null; throw new Error('Das 3D-Modell konnte nicht geladen werden.'); });
-    const out = { teile: {}, extras: gltf.scene.userData || {}, inhalt: null };
-    for (const node of gltf.scene.children) {
-      const liste = [];
-      node.traverse(o => { if (o.isMesh) { o.geometry.userData.shared = true; liste.push({ geo: o.geometry, mat: o.material.name }); } });
-      out.teile[node.name] = { liste, extras: node.userData || {} };
-    }
+    const out = { teile: {}, extras: gltf.scene.userData || {}, inhalt: null, muster: {} };
+    teileAus(gltf.scene, out.teile);
+    teileAus(unterbau.scene, out.teile);   // schwarze Sitzbank ersetzt die gleichnamige
+    teileAus(lochung.scene, out.teile);    // Standardtür mit runden Löchern
+    out.loader = loader; out.muster['s-lochung'] = Promise.resolve(true);
     // Bodenblende: feste Lochung herausschneiden, aufbauen() setzt je Abteil eine mittige ein
     for (const n of ['boden-links', 'boden-mitte', 'boden-rechts']) out.teile[n].liste[0] = { ...out.teile[n].liste[0], geo: fensterAusschneiden(out.teile[n].liste[0].geo) };
     // Beispielbestückung erst nach dem Spind laden – sie darf das erste Bild nicht aufhalten
@@ -51,6 +71,18 @@ export function bausatzLaden(onProgress) {
   return laden;
 }
 
+/** Türen eines Lüftungsmusters nachladen (einmal je Muster); danach baut aufbauen() sie ein. Fehler: es bleibt bei der S-Lochung.
+    @param {any} B geladener Bausatz @param {string} muster Wert des Merkmals „tuermuster“ @returns {Promise<boolean>} true, wenn bereit */
+export function musterLaden(B, muster) {
+  const url = TUERMUSTER[muster];
+  if (!url) return Promise.resolve(true);
+  B.muster[muster] ||= B.loader.loadAsync(url).then(g => { teileAus(g.scene, B.teile); return true; })
+    .catch(e => { delete B.muster[muster]; console.warn('Türmuster nicht geladen', muster, e); return false; });
+  return B.muster[muster];
+}
+/** Ist das Muster schon geladen? (Vorschau baut nur mit geladenen Türen) */
+export const musterBereit = (B, muster) => !TUERMUSTER[muster] || !!B.teile[`tuer-${muster}-300`];
+
 /* ---------- 2. Materialien ---------- */
 const holz = () => woodMaterial('buche');
 function material(name, farben) {
@@ -58,6 +90,7 @@ function material(name, farben) {
   switch (name) {
     case 'gehaeuse': return powder(farben.gehaeuse);
     case 'tuer': return powder(farben.tuer);
+    case 'unterbau': return powder(farben.unterbau || '9005');
     case 'zink': return M.zinc;
     case 'schwarz': return M.plasticBlack;
     case 'gummi': return M.rubber;
@@ -160,14 +193,92 @@ export const auswahlAus = (w = {}, inhalt = false) => {
   return {
     breite: w.abteilbreite === '400' ? 400 : 300, anzahl,
     unterbau: ['bodenstehend', 'fuesse', 'sockel', 'sitzbank'].includes(w.unterbau) ? w.unterbau : 'bodenstehend',
+    muster: w.tuermuster in TUERMUSTER ? w.tuermuster : 's-lochung',
     fach: w.fachhoehe === 'halb' ? 'halb' : 'durchgehend',
     gehaeuse: w.gehaeusefarbe || '7035', tuer: w.tuerfarbe || '7035', inhalt,
-    innen,
+    innen, zub: w._zub ? zubehoerAusKurz(w._zub, w.fachhoehe === 'halb' ? 'halb' : 'durchgehend') : null,
   };
 };
-export const UNTERBAU_HOEHE = { bodenstehend: 0, sockel: 0.1, fuesse: 0.15 };
+export const UNTERBAU_HOEHE = { bodenstehend: 0, sockel: 0.1, fuesse: 0.1 };
 const TREFFER = new THREE.MeshBasicMaterial({ name: 'Trefferkörper', visible: false });
-const SOCKEL = 0.1, TUER_WINKEL = THREE.MathUtils.degToRad(100), DACH_HOEHE = 0.2;
+const SOCKEL = 0.1, TUER_WINKEL = THREE.MathUtils.degToRad(100), DACH_HOEHE = 0.23;   // Schrägdachaufsatz: H 230 mm, 26° (Schäfer Shop)
+/* Zubehör: Werkstoffe (Halter Metall silber, Schuhschale schwarzer Kunststoff, Trennwand transluzent) */
+const ZUB_MAT = {
+  silber: new THREE.MeshStandardMaterial({ name: 'Halter Metall silber', color: '#C9CDD1', metalness: 0.85, roughness: 0.3 }),
+  schale: new THREE.MeshPhysicalMaterial({ name: 'Schuhschale Kunststoff', color: '#151618', roughness: 0.55, clearcoat: 0.1 }),
+  trennwand: new THREE.MeshPhysicalMaterial({ name: 'Trennwand Kunststoff transluzent', color: '#EEF3F5', roughness: 0.35, transparent: true, opacity: 0.42, depthWrite: false, side: THREE.DoubleSide }),
+};
+const zubNetz = (geo, mat, name) => { const m = new THREE.Mesh(geo, mat); m.name = name; m.castShadow = true; m.receiveShadow = true; m.userData.dispose = true; return m; };
+/** Stab zwischen zwei Punkten (Halter an der Tür) */
+function stab(a, b, r, mat) {
+  const v = new THREE.Vector3().subVectors(b, a), m = zubNetz(new THREE.CylinderGeometry(r, r, v.length(), 12), mat, 'halter');
+  m.position.copy(a).addScaledVector(v, 0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v.normalize());
+  return m;
+}
+/** Halter an der Türinnenseite (Koordinaten der Tür: x um die Türmitte, y um die Türmitte, z = Innenfläche). Form geschätzt. */
+function handtuchhalter(breit) {
+  const g = new THREE.Group(); g.name = 'Handtuchhalter';
+  const l = Math.min(0.24, breit * 0.72), a = 0.035, V = (x, y, z) => new THREE.Vector3(x, y, z);
+  g.add(stab(V(-l / 2, 0, 0), V(-l / 2, 0, -a), 0.004, ZUB_MAT.silber), stab(V(l / 2, 0, 0), V(l / 2, 0, -a), 0.004, ZUB_MAT.silber), stab(V(-l / 2, 0, -a), V(l / 2, 0, -a), 0.005, ZUB_MAT.silber));
+  return g;
+}
+function latschenhalter(breit) {
+  const g = new THREE.Group(); g.name = 'Badelatschenhalter';
+  const l = Math.min(0.22, breit * 0.66), V = (x, y, z) => new THREE.Vector3(x, y, z);
+  // zwei Bügel übereinander, in die die Latschen gesteckt werden
+  for (const [y, a] of [[0, 0.05], [-0.16, 0.05]]) {
+    g.add(stab(V(-l / 2, y, 0), V(-l / 2, y, -a), 0.003, ZUB_MAT.silber), stab(V(l / 2, y, 0), V(l / 2, y, -a), 0.003, ZUB_MAT.silber), stab(V(-l / 2, y, -a), V(l / 2, y, -a), 0.003, ZUB_MAT.silber));
+    g.add(stab(V(0, y, 0), V(0, y, -a), 0.003, ZUB_MAT.silber));
+  }
+  return g;
+}
+let schaleGeo = null;
+/** Schuhschale B 242 × T 330 × H 43 mm mit Rand, Boden innen 3 mm */
+function schuhschale() {
+  if (!schaleGeo) {
+    const b = 0.242, t = 0.33, h = 0.043, w = 0.003, form = new THREE.Shape();
+    form.moveTo(-b / 2, -t / 2); form.lineTo(b / 2, -t / 2); form.lineTo(b / 2, t / 2); form.lineTo(-b / 2, t / 2); form.closePath();
+    const loch = new THREE.Path(); loch.moveTo(-b / 2 + w, -t / 2 + w); loch.lineTo(-b / 2 + w, t / 2 - w); loch.lineTo(b / 2 - w, t / 2 - w); loch.lineTo(b / 2 - w, -t / 2 + w); loch.closePath();
+    form.holes.push(loch);
+    const rand = new THREE.ExtrudeGeometry(form, { depth: h, bevelEnabled: false }); rand.rotateX(-Math.PI / 2);
+    const boden = new THREE.BoxGeometry(b - 2 * w, w, t - 2 * w); boden.translate(0, w / 2, 0);
+    schaleGeo = [rand, boden]; for (const g of schaleGeo) g.userData.shared = true;
+  }
+  const g = new THREE.Group(); g.name = 'Schuhschale';
+  for (const geo of schaleGeo) { const m = new THREE.Mesh(geo, ZUB_MAT.schale); m.castShadow = true; m.receiveShadow = true; g.add(m); }
+  return g;
+}
+/* Gummipuffer am Korpus: zylindrisch Ø 11 × 4 mm (geschätzt), Achse nach vorn */
+let pufferGeo = null;
+function puffer(x, y, z) {
+  pufferGeo ||= Object.assign(new THREE.CylinderGeometry(0.0055, 0.0055, 0.004, 16).rotateX(Math.PI / 2), {}); pufferGeo.userData.shared = true;
+  const m = new THREE.Mesh(pufferGeo, M.rubber || M.plasticBlack); m.name = 'tuerpuffer'; m.position.set(x, y, z + 0.002); m.castShadow = true;
+  return m;
+}
+/** Öffnungswinkel mit Anschlag (Anteil 0…1 → Anteil des Winkels). Beim Öffnen läuft die Tür mit Schwung gegen den
+    Begrenzer und federt zweimal gedämpft zurück (höchstens 4°, nie über den Anschlag hinaus); beim Schließen sanft. */
+const ANSCHLAG = 0.86;
+function anschlag(p, auf) {
+  if (p <= 0) return 0;
+  if (p >= 1) return 1;
+  if (!auf) return p * p * (3 - 2 * p);
+  if (p < ANSCHLAG) { const x = p / ANSCHLAG; return x * x * (2 - x); }   // trifft den Anschlag mit Restgeschwindigkeit
+  const u = (p - ANSCHLAG) / (1 - ANSCHLAG);
+  return 1 - 0.04 * Math.abs(Math.sin(u * Math.PI * 2)) * Math.exp(-u * 2.4);
+}
+const KORPUS_VORN = 0.2478, KORPUS_HINTEN = -0.2522;   // Vorder- und Rückfläche des Korpus (CAD)
+/* Fuß: 100 mm hoch (Schäfer Shop „Pure Kleiderspind … Füße“ H 1850 mm bei 1750 mm Korpus), Form nach dem SCHÄFER-Foto
+   „Füße, 3 Abteile“: quadratisch, konisch, oben 55 × 55 mm, unten 33 × 33 mm – bis die Katalogmaße vorliegen */
+const FUSS = { hoehe: 0.1, oben: 0.055, unten: 0.033 };
+let fussGeo = null;
+function fuss(farben, x, z) {
+  if (!fussGeo) {
+    fussGeo = new THREE.CylinderGeometry(FUSS.oben / Math.SQRT2, FUSS.unten / Math.SQRT2, FUSS.hoehe, 4, 1).toNonIndexed();
+    fussGeo.rotateY(Math.PI / 4); fussGeo.translate(0, FUSS.hoehe / 2, 0); fussGeo.computeVertexNormals(); fussGeo.userData.shared = true;
+  }
+  const m = new THREE.Mesh(fussGeo, material('unterbau', farben)); m.name = 'fuss'; m.position.set(x, 0, z); m.castShadow = true; m.receiveShadow = true;
+  return m;
+}
 /**
  * @param {{ teile: Record<string, any>, extras: any }} B geladener Bausatz
  * @param {{ breite: number, anzahl: number, unterbau: string, fach: string, gehaeuse: string, tuer: string, inhalt?: boolean }} a Auswahl (Breite in mm; inhalt = Beispielbestückung)
@@ -176,7 +287,8 @@ export function aufbauen(B, a) {
   // Sonderausführung: Sonderfarben für Korpus, Türen und Unterbau
   const sx = a.innen || {};
   const farben = { gehaeuse: sx.korpus || a.gehaeuse, tuer: sx.tuerfarbe || a.tuer };
-  const farbenUnterbau = { ...farben, gehaeuse: sx.sockel || farben.gehaeuse };
+  // Unterbau: Standard Schwarz (RAL 9005), in der Sonderausführung eigene Farbe
+  const farbenUnterbau = { ...farben, gehaeuse: sx.sockel || farben.gehaeuse, unterbau: sx.sockel || '9005' };
   // Abteilbreiten: je Abteil eigene (Sonderausführung) oder alle wie gewählt
   const n = a.anzahl, breiten = Array.from({ length: n }, (_, i) => a.innen?.abteile?.[i]?.breite || a.breite);
   const ws = breiten.map(b => b / 1000), W = ws.reduce((s, x) => s + x, 0);
@@ -253,13 +365,35 @@ export function aufbauen(B, a) {
     }
   }
 
+  // Zubehör im Abteil (Schuhboden, Schuhschale, Trennwand transluzent); Höhen in mm über dem Innenboden
+  const zb = a.zub?.teile || {};
+  const SCHUHBODEN = 250;   // Einbauhöhe laut Schäfer Shop „250 mm über dem Spindboden“ (hier: Mitte des Bodens)
+  /** Trennwand: hängt unter dem Hutboden (unterster Boden über 1 m), 1210 mm hoch */
+  const trennBereich = i => {
+    const teile = frei ? frei[i].teile : [{ art: 'boden', h: INNEN.hutboden }];
+    const hut = teile.find(t => t.art === 'boden' && t.h > 1000), bis = (hut ? hut.h - INNEN.dicke / 2 : INNEN.hoehe) - 4;
+    return { von: Math.max(0, bis - 1210), bis };
+  };
+  const bodenOben = (B.teile['boden-mitte'].extras.max || [0, 0.07])[1];
+  for (let i = 0; i < n; i++) {
+    if (zb.schuhboden) { const sb = teil(B, 'fachboden', { ...farben, gehaeuse: '7021' }, { x: mitte(i), y: innenY(SCHUHBODEN) - fachY, um: plusVon(i), werkstoff: 'gehaeuse' }); sb.name = 'schuhboden'; korpus.add(sb); }
+    if (zb.schuhschale) { const sc = schuhschale(); sc.position.set(mitte(i), bodenOben, 0.03); korpus.add(sc); }
+    if (zb.trennwand && !halbIn(i)) {
+      const { von, bis } = trennBereich(i), h = (bis - von) / 1000;
+      const tw = zubNetz(new THREE.BoxGeometry(0.003, h, 0.3), ZUB_MAT.trennwand, 'trennwand-zubehoer');
+      tw.position.set(mitte(i), innenY(von) + h / 2, -0.02); tw.castShadow = false; tw.renderOrder = 2; korpus.add(tw);
+    }
+  }
+
   // Türen: Drehpunkt an der Bandseite, öffnen nach außen
   const anims = {}, hotspots = [];
   const voll = B.teile[`tuer-${a.breite}`].extras;
   const unten = voll.unterkante, oben = voll.unterkante + voll.hoehe;
+  // Türlüftung: gewähltes Muster, solange es noch lädt die S-Lochung (gleiche Maße, Drehpunkt und Schloss)
+  const musterName = (b, h) => { const m = `tuer-${a.muster || 's-lochung'}-${b}${h ? '-halb' : ''}`, std = `tuer-s-lochung-${b}${h ? '-halb' : ''}`; return B.teile[m] ? m : B.teile[std] ? std : `tuer-${b}${h ? '-halb' : ''}`; };
   const tuerVon = i => {
     const h = halbIn(i), b = breiten[i], tv = B.teile[`tuer-${b}${h ? '-halb' : ''}`].extras;
-    return { variante: `tuer-${b}${h ? '-halb' : ''}`, tv, halbI: h, lagen: h ? [{ y: unten + tv.hoehe / 2, n: 'unten' }, { y: oben - tv.hoehe / 2, n: 'oben' }] : [{ y: unten + voll.hoehe / 2, n: '' }] };
+    return { variante: musterName(b, h), tv, halbI: h, lagen: h ? [{ y: unten + tv.hoehe / 2, n: 'unten' }, { y: oben - tv.hoehe / 2, n: 'oben' }] : [{ y: unten + voll.hoehe / 2, n: '' }] };
   };
   const tv = voll, richtung = voll.band === 'rechts' ? 1 : -1;
   // Öffnen in zwei Zügen wie von Hand: erst das Schloss eine Vierteldrehung, dann schwenkt die Tür auf
@@ -276,6 +410,13 @@ export function aufbauen(B, a) {
       schloss.add(teil(B, 'schloss', farben));
       pivot.add(schloss);
       korpus.add(pivot);
+      // Halter an der Türinnenseite (nur durchgehende Türen)
+      const innenZ = (tv.min ? tv.min[2] : 0) - 0.001;
+      if (!halbI && zb.handtuch) { const h = handtuchhalter(tv.breite); h.position.set(tv.mitteX, 0.36, innenZ); pivot.add(h); }
+      if (!halbI && zb.latschen) { const h = latschenhalter(tv.breite); h.position.set(tv.mitteX, -0.36, innenZ); pivot.add(h); }
+      // Türanschlag: zwei Gummipuffer am Korpus auf der Schließseite, oben und unten
+      const xs = richtung > 0 ? links(i) + 0.012 : links(i) + ws[i] - 0.012;
+      for (const dy of [tv.hoehe / 2 - 0.12, -tv.hoehe / 2 + 0.12]) korpus.add(puffer(xs, l.y + dy, KORPUS_VORN));
       const id = `tuer${i + 1}${l.n}`;
       // Knopf zum Öffnen außen auf der Tür, zum Schließen innen auf der geöffneten Tür; ein Klick auf die Tür wirkt genauso
       const knopfY = halbI ? 0 : 0.2, dicke = tv.max[2], hoehe = tv.hoehe, breit = tv.breite;
@@ -283,15 +424,18 @@ export function aufbauen(B, a) {
       treffer.layers.set(1); treffer.name = 'Trefferkörper'; treffer.userData = { keep: true, noFit: true, pick: { anim: id, label: pivot.name }, dispose: true, detail: true, treffer: true }; pivot.add(treffer);
       hotspots.push({ anim: id, label: pivot.name, obj: pivot, at: new THREE.Vector3(tv.mitteX, knopfY, dicke + 0.004), n: new THREE.Vector3(0, 0, 1) },
         { anim: id, label: pivot.name, obj: pivot, at: new THREE.Vector3(tv.mitteX, knopfY, -0.004), n: new THREE.Vector3(0, 0, -1), whenOpen: true });
+      let vorher = 0, auf = true;   // Richtung für den Anschlag (Öffnen federt am Begrenzer, Schließen nicht)
       anims[id] = { label: pivot.name, value: 0, door: true, group: 'tueren', groupLabel: 'Türen', set: v => {
+        if (v < vorher - 1e-4) auf = false; else if (v > vorher + 1e-4) auf = true;
+        vorher = v;
         schloss.rotation.z = -richtung * weich(anteil(v, 0, 0.22)) * Math.PI / 2;
-        pivot.rotation.y = richtung * weich(anteil(v, 0.16, 1)) * TUER_WINKEL;
+        pivot.rotation.y = richtung * anschlag(anteil(v, 0.16, 1), auf) * TUER_WINKEL;
       } };
     }
   }
 
   // Innenleben, Kabeltüllen: im abgespeckten 3D-Export nicht enthalten
-  korpus.traverse(o => { if (/^(fachboden|kleiderstange|stangenhalter|haken|kabeltuelle)/.test(o.name)) o.userData.detail = true; });
+  korpus.traverse(o => { if (/^(fachboden|kleiderstange|stangenhalter|haken|kabeltuelle|tuerpuffer|Handtuchhalter|Badelatschenhalter)/.test(o.name)) o.userData.detail = true; });
 
   // Beispielbestückung (abschaltbar): je Abteil Jacke und Schuhe, dazu Helm oder Handschuhe
   if (a.inhalt !== false) {
@@ -305,7 +449,9 @@ export function aufbauen(B, a) {
        Schuhe auf den Boden bzw. die unterste freie Ablage, Helm oben, Handschuhe auf eine weitere Ablage – nichts ragt in Jacken oder Böden. */
     const JACKE = 767, SCHUH = 180, HELM = 200, HAND = 110;   // Fallhöhe der Jacke ab Stangenmitte bzw. nötige Höhe über der Ablage
     function bestuecken(ab, i, x, art, versatz) {
-      const t = ab.teile, wd = ab.wand, saeume = [], w = ws[i];
+      // Zubehör: Schuhboden ist eine weitere Ablage (Schuhe kommen darauf), die Trennwand teilt die Jacken wie eine Trennwand aus Blech
+      const t = zb.schuhboden ? [...ab.teile, { art: 'boden', h: SCHUHBODEN, zub: true }].sort((p, q) => p.h - q.h) : ab.teile;
+      const wd = ab.wand || (zb.trennwand && !halbIn(i) ? trennBereich(i) : null), saeume = [], w = ws[i];
       const geteilt = h => wd && h > wd.von - 20 && h < wd.bis + 60;
       t.forEach((st, k) => {
         if (st.art !== 'stange') return;
@@ -328,7 +474,9 @@ export function aufbauen(B, a) {
       });
       const nimm = (min, vonOben, bis = Infinity) => { const l = (vonOben ? [...ablagen].reverse() : ablagen).find(a => !a.belegt && !a.halb && a.frei >= min && a.h < bis); if (l) l.belegt = true; return l; };
       const y = l => (l.h === 0 ? boden : innenY(l.h));
-      const sch = nimm(SCHUH, false, 900); if (sch) setzen(schuhe(B), x, y(sch), 0.03, art === 1 ? -0.05 : 0.04);
+      const aufBoden = zb.schuhboden && ablagen.find(l => !l.belegt && Math.abs(l.h - (SCHUHBODEN + INNEN.dicke / 2)) < 1);
+      if (aufBoden) aufBoden.belegt = true;
+      const sch = aufBoden || nimm(SCHUH, false, 900); if (sch) setzen(schuhe(B), x, y(sch) + (sch.h === 0 && zb.schuhschale ? 0.004 : 0), 0.03, art === 1 ? -0.05 : 0.04);
       const oben = nimm(art === 1 ? HAND : HELM, true);
       if (oben) { if (art === 1) setzen(handschuhe(B), x, y(oben), 0.02, -0.15); else setzen(helm(B, i ? 1 : 0), x, y(oben), 0.03, drehHelm(i)); }
       const noch = nimm(art === 1 ? HELM : HAND, true);
@@ -338,14 +486,18 @@ export function aufbauen(B, a) {
       const x = mitte(i), art = i % 3, versatz = art === 2 ? -0.014 : 0.014, w = ws[i];   // Bügelhaken neben dem mittleren Garderobenhaken
       if (frei) { bestuecken(frei[i], i, x, art, versatz);
       } else if (!halb) {
-        setzen(jacke(B, art === 1 ? 'dunkel' : 'warn', w, art === 2), x + versatz, stangeY - HAKEN_HOCH, stangeZ);
-        setzen(schuhe(B), x, boden, 0.03, art === 1 ? -0.05 : 0.04);
+        if (zb.trennwand) {
+          // Trennwand: links Straßen-, rechts Arbeitskleidung, je eine schmale Jacke
+          const f = Math.min(1, (w / 2 - 0.03) / 0.24);
+          for (const [sx2, farbe] of [[-1, 'dunkel'], [1, 'warn']]) { const j = jacke(B, farbe, w, sx2 > 0, 0.92); if (j) { j.scale.x *= f; setzen(j, x + sx2 * w / 4, stangeY - HAKEN_HOCH * 0.92, stangeZ); } }
+        } else setzen(jacke(B, art === 1 ? 'dunkel' : 'warn', w, art === 2), x + versatz, stangeY - HAKEN_HOCH, stangeZ);
+        setzen(schuhe(B), x, zb.schuhboden ? innenY(SCHUHBODEN + INNEN.dicke / 2) : boden + (zb.schuhschale ? 0.004 : 0), 0.03, art === 1 ? -0.05 : 0.04);
         if (art === 1) setzen(handschuhe(B), x, ablage, 0.02, -0.15); else setzen(helm(B, i ? 1 : 0), x, ablage, 0.03, drehHelm(i));
       } else {
         // zwei Fächer: Jacke eine Nummer kleiner abwechselnd oben und unten, dazu Helm, Handschuhe, Schuhe
         const gr = 0.88, j = jacke(B, art === 1 ? 'dunkel' : 'warn', w, art === 2, gr);
         setzen(j, x + versatz, stangeHalb[art === 1 ? 0 : 1] - HAKEN_HOCH * gr, stangeZ);
-        if (art === 1) { setzen(helm(B, 0), x, ablage, 0.03, drehHelm(i)); } else setzen(schuhe(B), x, boden, 0.03, 0.03);
+        if (art === 1) { setzen(helm(B, 0), x, ablage, 0.03, drehHelm(i)); } else setzen(schuhe(B), x, zb.schuhboden ? innenY(SCHUHBODEN + INNEN.dicke / 2) : boden + (zb.schuhschale ? 0.004 : 0), 0.03, 0.03);
       }
     }
     korpus.add(inhalt);
@@ -359,15 +511,12 @@ export function aufbauen(B, a) {
     if (Math.abs(um) * 1.02 > bank.spiel) throw new Error('Diese Breite passt nicht zur Sitzbank.');
     for (let k = 0; k < stuecke; k++) root.add(teil(B, 'sitzbank', farbenUnterbau, { x: -W / 2 + lang * (k + 0.5), y: y0, um, symmetrisch: true }));
   } else if (a.unterbau === 'fuesse') {
-    const fx = W / 2 - 0.0235, fz = 0.215, xs = [-fx, fx];
-    // Stützfüße an Mittelwänden: nahe der Mitte, bei langen Sonderausführungen etwa alle 80 cm
-    let zuletzt = -W / 2;
-    if (W > 1.0) for (let i = 1; i < n; i++) { const x = links(i); if (Math.abs(x) < 0.25 || (W > 1.6 && x - zuletzt > 0.75 && W / 2 - x > 0.4)) { xs.push(x); zuletzt = x; } }
-    for (const x of xs) for (const z of [-fz, fz]) root.add(teil(B, 'fuss', farbenUnterbau, { x, y: y0, z }));
+    // Wie auf dem SCHÄFER-Foto „Füße, 3 Abteile“: schwarze, konisch zulaufende Vierkantfüße nur an den vier Ecken
+    for (const x of [-W / 2 + FUSS.oben / 2, W / 2 - FUSS.oben / 2]) for (const z of [KORPUS_VORN - FUSS.oben / 2, KORPUS_HINTEN + FUSS.oben / 2]) root.add(fuss(farbenUnterbau, x, z));
   } else if (a.unterbau === 'sockel') {
-    // Sockel 100 mm, Blende vorn 25 mm zurückgesetzt, in Gehäusefarbe
-    const tief = 0.5 - 0.025 - 0.006, geo = new RoundedBoxGeometry(W - 0.01, SOCKEL, tief, 3, 0.002);
-    const s = new THREE.Mesh(geo, material('gehaeuse', farbenUnterbau)); s.position.set(0, SOCKEL / 2, -0.25 + 0.003 + tief / 2);
+    // Wie auf den SCHÄFER-Fotos „Sockel“: geschlossener schwarzer Kasten, vorn und seitlich bündig mit dem Korpus
+    const tief = KORPUS_VORN - KORPUS_HINTEN, geo = new RoundedBoxGeometry(W, SOCKEL, tief, 2, 0.0015);
+    const s = new THREE.Mesh(geo, material('unterbau', farbenUnterbau)); s.position.set(0, SOCKEL / 2, (KORPUS_VORN + KORPUS_HINTEN) / 2);
     s.castShadow = true; s.receiveShadow = true; s.userData.dispose = true; s.name = 'Sockel';
     root.add(s);
   }
@@ -377,14 +526,15 @@ export function aufbauen(B, a) {
   const box = new THREE.Box3();
   root.updateMatrixWorld(true);
   // Schrägdach (Sonderausführung): fällt nach vorn ab, damit nichts auf dem Spind abgelegt wird
-  if (sx.dach) {
+  const dachFarbe = a.zub?.dach || (sx.dach ? farben.gehaeuse : '');
+  if (dachFarbe) {
     const vorn = 0.2478, hinten = -0.2522, hoch = DACH_HOEHE, form = new THREE.Shape();
     form.moveTo(vorn, 0); form.lineTo(hinten, 0); form.lineTo(hinten, hoch); form.closePath();
     const geo = new THREE.ExtrudeGeometry(form, { depth: W, bevelEnabled: false }); geo.rotateY(-Math.PI / 2); geo.translate(W / 2, 0, 0);   // Form liegt in (z, y), Breite entlang x
-    const d = new THREE.Mesh(geo, material('gehaeuse', farben)); d.name = 'Schrägdach'; d.position.y = y0 + B.extras.korpusHoehe; d.castShadow = true; d.receiveShadow = true; d.userData.dispose = true;
+    const d = new THREE.Mesh(geo, material('gehaeuse', { ...farben, gehaeuse: dachFarbe })); d.name = 'Schrägdach'; d.position.y = y0 + B.extras.korpusHoehe; d.castShadow = true; d.receiveShadow = true; d.userData.dispose = true;
     root.add(d);
   }
-  root.traverse(o => { if (/^(seite-|sitzbank|fuss|Sockel|Schrägdach)/.test(o.name)) box.expandByObject(o); });
+  root.traverse(o => { if (/^(seite-|sitzbank|fuss|sockel|Sockel|Schrägdach)/.test(o.name)) box.expandByObject(o); });
   root.userData.dims = { w: Math.round(W * 1000), h: Math.round(box.max.y * 1000), d: Math.round((box.max.z - box.min.z) * 1000) };
   const fb = boxVorn => Math.round(boxVorn * 10000) / 10000;
   root.userData.mass = {

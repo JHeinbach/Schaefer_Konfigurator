@@ -11,11 +11,10 @@ Dieser Ordner ist **der** Konfigurator, der für SCHÄFER Betriebseinrichtungen 
 | Pfad | Was |
 |---|---|
 | `seite/index.html` | Die Seite |
-| `seite/js/` | Ablauf und Anfrage (`app.js`), 3D-Aufbau aus dem CAD-Bausatz (`bausatz.js`), Sonderausführung (`innen-ui.js`), KI im Browser (`ki.js`), Merkliste/Vorlagen (`extras.js`), Texte (`texte.js`), Bildausschnitt, schwebendes Fenster, Vorschau, Bodenlochung |
+| `seite/js/` | Ablauf und Anfrage (`app.js`), 3D-Aufbau aus dem CAD-Bausatz (`bausatz.js`), Rückgängig und Merkliste (`extras.js`), Warenkorb als Seitenleiste für mehrere Ausführungen in einer Anfrage (`warenkorb.js`), Zwischenböden und Zubehör (`innenausstattung.js`), Räume im Maßstab mit Person 1,75 m (`szenen.js`), Texte (`texte.js`), Bildausschnitt, schwebendes Fenster, Vorschau, Bodenlochung |
 | `seite/css/` | Gestaltung (Desktop, Telefon) |
-| `gemeinsam/spind-innen.js` | Datenform der Sonderausführung – im Browser **und** auf dem Server |
-| `server/api.js` | Schnittstelle `/api/spind/ki` (in `server/app.js` eingebunden) |
-| `server/ki.js` | KI-Auswertung (Gemini): Spind-Code, Antwortschema, Änderungen anwenden und prüfen |
+| `gemeinsam/spind-innen.js` | Datenform der Innenausstattung (Fachböden, Stangen je Abteil; Kurzform `innen=`) |
+| `gemeinsam/spind-zubehoer.js` | Zubehör: Katalog, Regeln, Kurzform `zub=`, Klartext für die Anfrage (Wunsch an den Vertrieb, kein Produktmerkmal) |
 
 Ausgeliefert wird statisch vom CDN: `npm run build` kopiert `seite/js`, `seite/css` und `gemeinsam/` nach `public/betriebseinrichtung/` und die Seite als `public/kleiderspind.html` (beides erzeugt, nicht im Repository). Der lokale Server liest direkt aus diesem Ordner.
 
@@ -25,10 +24,12 @@ Ausgeliefert wird statisch vom CDN: `npm run build` kopiert `seite/js`, `seite/c
 - Regel-Engine und Farbkarte: `shared/engine.js`, `shared/surface-library.js`
 - Schnittstellen für Produktdaten, Konfigurationscode und Anfrage: `server/api/public.js` (`/api/produkt`, `/api/nummer`, `/api/anfrage`) samt Datenbank- und Mail-Diensten
 - 3D-Modelle: `public/assets/modelle/ba26-*.glb` (erzeugt mit `tools/ba26-*.mjs`)
+- Türmotive (S-Lochung, Kiemen, gelocht) und Unterbau in Schwarz sind eingebunden; die vier Räume sind eingebunden (`seite/js/szenen.js`) – `docs/BA26-3D-ZUBEHOER.md`
 
 ## Regeln
 
-- Keine Links zu anderen Bereichen in Kundenansicht und Fuß; Raumplaner und KI nur in der Vertriebsansicht (`html[data-modus="vertrieb"]`).
+- Nur Kundenansicht und „Schritt für Schritt“; keine KI, kein Raumplaner, keine Links zu anderen Bereichen außer zur Produktwelt (Jakob, 01.12.2026).
+- 3D nur nach echten Vorlagen (CAD, SCHÄFER-Fotos, Katalog) – nichts erfinden.
 - Ruhige Oberfläche: keine Beschreibungssätze unter Schritten, Merkmalen und Farben; Preise auf Anfrage.
 - Sicherheit: siehe `docs/SICHERHEIT-BETRIEBSEINRICHTUNG.md` – jede neue Schnittstelle bekommt Größenlimit, Drosselung und Eingabeprüfung, bevor sie live geht.
 - Bedienung: `docs/BEDIENUNG.md` Abschnitt 18.
