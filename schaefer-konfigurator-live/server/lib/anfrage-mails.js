@@ -83,7 +83,7 @@ export async function sendRequestMails(vorgaenge, { req, kontakt = null, bilder 
     /* Kunde */
     if (email) kundeOk = await notify({ to: email, ...mails.requestReceived({ name, eingang, telefon: PHONE,
       kontakt: erstes.vertrieb ? erstes.vertrieb.name : 'Ihr persönlicher Ansprechpartner',
-      positionen: pos.map(x => ({ ...x.daten, preis: x.preisKunde })) }),
+      positionen: pos.map(x => ({ ...x.daten, preis: x.preisKunde, hinweis: x.hinweis })) }),
       attachments: [...pos.map(x => x.pdfKunde), ...bilderAnhang] });
 
     /* Vertrieb */

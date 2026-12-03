@@ -6,8 +6,11 @@
 #   werkstatt   Epoxidboden mit Gehwegmarkierung, Trapezblechwand, Stahlstütze mit Anfahrschutz, Feuerlöscher, Werkbank, Lochwand
 #   buero       Personalraum: Eichenboden, Akustikpaneel aus Eichenlamellen, Bistrotisch mit Stühlen, Sideboard, Wanduhr, Bild
 #   beton       Sichtbeton mit Schalungsstößen und Ankerlöchern, geschliffener Estrich, Stahlfenster, Sitzbank, Regal
-# Alles echte Geometrie mit kachelbaren PBR-Karten (Farbe, Rauheit, Normalen), die dieses Skript selbst berechnet
-# (keine fremden Vorlagen; Laminat und Estrich: Poly Haven CC0 aus public/assets/materials/rooms).
+# Raumhülle, Einbauten und Fliesen sind echte Geometrie mit kachelbaren PBR-Karten, die dieses Skript selbst berechnet
+# (Laminat und Estrich: Poly Haven CC0 aus public/assets/materials/rooms). Ausstattung, die von Hand gemacht wirken soll
+# (Pflanzen, Stühle, Sessel, Uhr, Regal, Werkzeugwagen, Sackkarre, Kisten, Stiefel, Leuchten), sind Poly-Haven-Modelle (CC0,
+# echte Größe; Liste POLYHAVEN), vorher geholt mit: node tools/polyhaven-holen.mjs <zielordner>/polyhaven
+# (Jakob, 03.12.2026: „maximal hochqualitativ und detailreich … sinnvolle pieces“). Schwere Teile werden ausgedünnt.
 #
 # Aufbau jeder Datei (glTF: Y oben, Vorderseite +Z, Meter; Ursprung = Boden unter der Mitte der Spindrückseite):
 #   raum-<name>          Wurzel; extras: wandZ (Vorderfläche der Rückwand, −0,30 m), hoehe, spindTiefe
@@ -19,6 +22,7 @@
 # Inhalt
 #   1. Aufruf  2. Koordinaten, Geometrie-Bausteine  3. Texturen (numpy)  4. Werkstoffe  5. Räume  6. Schreiben
 # Aufruf: Blender -b --python tools/ba26-raeume.py -- <zielordner> [umkleide,werkstatt,buero,beton]
+#         (Poly-Haven-Modelle in <zielordner>/polyhaven, siehe oben)
 # =====================================================================
 import bpy, bmesh, math, sys, os, random
 import numpy as np
@@ -34,6 +38,10 @@ TMP = os.path.join(ZIEL, '_texturen'); os.makedirs(TMP, exist_ok=True)
 WAND_Z = -0.30            # Vorderfläche der Rückwand: Spind (Rückseite −0,252) steht 48 mm davor
 SPIND_HALB = 0.45         # gespeichert für 900 mm Spindbreite
 BREITE = 16.0             # Boden und Rückwand
+PH = os.path.join(ZIEL, 'polyhaven')
+POLYHAVEN = ['potted_plant_02', 'potted_plant_04', 'wall_clock', 'rubber_boots', 'steel_frame_shelves_02', 'metal_tool_chest', 'tool_cart',
+             'plastic_crate_03', 'cardboard_box_01', 'hand_truck', 'metal_toolbox', 'modern_arm_chair_01', 'dining_chair_02',
+             'ceramic_vase_02', 'hanging_industrial_lamp']
 
 # ---------- 2. Koordinaten und Geometrie-Bausteine ----------
 # Gebaut wird in glTF-Koordinaten; vor dem Speichern ins Blender-System gedreht: (x, y, z) → (x, −z, y)
@@ -153,6 +161,61 @@ def gruppe(name, eltern=None, x=0.0, **extras):
     e.parent = eltern; e.location = (x, 0, 0)
     for k, v in extras.items(): e[k] = v
     return e
+
+def modell(eltern, name, x, y, z, dreh=0.0, nur=None, max_dreiecke=12000):
+    """Poly-Haven-Modell (CC0, echte Größe) laden und bei glTF-Koordinaten (x, y, z) der Gruppe abstellen: x/z = Mitte der
+    Grundfläche, y = Unterkante (Hängeleuchte: Deckenhöhe minus Leuchtenhöhe). dreh in Grad um die Hochachse
+    (0 = Vorderseite zum Betrachter). nur = Muster für die Teile, die bleiben (Modelle mit mehreren Varianten)."""
+    import glob, re
+    datei = glob.glob(os.path.join(PH, name, '*_1k.gltf'))
+    if not datei: raise SystemExit(f'Poly-Haven-Modell fehlt: {name} – erst node tools/polyhaven-holen.mjs {PH}')
+    vor = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=datei[0])
+    neu = [o for o in bpy.data.objects if o not in vor]
+    for o in list(neu):   # Hilfskörper (Rig, Platzhalter) und nicht gewählte Varianten weg
+        if o.type != 'MESH' or (nur and not re.search(nur, o.name)) or o.name.startswith('Icosphere'):
+            if o.type == 'MESH' or o.type == 'ARMATURE': neu.remove(o); bpy.data.objects.remove(o)
+    netze = [o for o in neu if o.type == 'MESH']
+    for o in netze:
+        for m in [m for m in o.modifiers if m.type == 'ARMATURE']: o.modifiers.remove(m)
+        n = sum(len(p.vertices) - 2 for p in o.data.polygons)
+        if n > max_dreiecke:   # ausdünnen: Erde, Sohlenprofil u. Ä. tragen kaum zum Bild bei
+            d = o.modifiers.new('ausduennen', 'DECIMATE'); d.ratio = max_dreiecke / n
+            bpy.context.view_layer.objects.active = o; bpy.ops.object.modifier_apply(modifier=d.name)
+    bpy.context.view_layer.update()
+    pts = [o.matrix_world @ Vector(c) for o in netze for c in o.bound_box]
+    mn = [min(p[i] for p in pts) for i in range(3)]; mx = [max(p[i] for p in pts) for i in range(3)]
+    # Netze unter einen eigenen Halter (Ursprung = Mitte der Grundfläche), Import-Hilfsknoten weg
+    innen = bpy.data.objects.new(name + '-mitte', None); bpy.context.scene.collection.objects.link(innen)
+    for o in netze:
+        w = o.matrix_world.copy(); o.parent = innen; o.matrix_parent_inverse = Matrix.Identity(4); o.matrix_basis = w
+    for o in [o for o in neu if o.type != 'MESH' and o.name in bpy.data.objects]: bpy.data.objects.remove(o)
+    innen.location = (-(mn[0] + mx[0]) / 2, -(mn[1] + mx[1]) / 2, -mn[2])
+    aussen = bpy.data.objects.new(name, None); bpy.context.scene.collection.objects.link(aussen)
+    innen.parent = aussen; aussen.parent = eltern
+    aussen.location = (x, -z, y); aussen.rotation_euler = (0, 0, math.radians(dreh))
+    return aussen
+
+def jacke(eltern, S, art, x, y, z, dreh=0.0):
+    """Arbeitsjacke der Beispielbestückung (wie im Spind) auf dem Bügel; Nullpunkt = Nacken, Bügelhaken HAKEN_HOCH darüber.
+    Quelle: <zielordner>/inhalt-roh.glb (node tools/ba26-zubehoer.mjs entpacken <zielordner>)."""
+    datei = os.path.join(ZIEL, 'inhalt-roh.glb')
+    if not os.path.exists(datei): raise SystemExit(f'Beispielbestückung fehlt: erst node tools/ba26-zubehoer.mjs entpacken {ZIEL}')
+    vor = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=datei)
+    neu = [o for o in bpy.data.objects if o not in vor]
+    behalten = {'jacke-' + art, 'buegel', 'haken'}
+    wurzeln = [o for o in neu if o.parent is None and o.name.split('.')[0] in behalten]
+    teile = {o for w in wurzeln for o in [w, *w.children_recursive]}
+    for o in [o for o in neu if o not in teile]: bpy.data.objects.remove(o)
+    halter = bpy.data.objects.new('jacke-' + art, None); bpy.context.scene.collection.objects.link(halter)
+    for w in wurzeln:
+        w.parent = halter; w.location = (0, 0, 0)
+        if not w.name.startswith('jacke'):   # Bügel schwarz, Haken Stahl wie im Spind
+            for o in [w, *w.children_recursive]:
+                if o.type == 'MESH': o.data.materials.clear(); o.data.materials.append(S['edelstahl'] if w.name.startswith('haken') else S['schwarz'])
+    halter.parent = eltern; halter.location = (x, -z, y); halter.rotation_euler = (0, 0, math.radians(dreh))
+    return halter
 
 # ---------- 3. Texturen ----------
 def glaetten(a, sigma):
@@ -477,16 +540,20 @@ def umkleide():
     kasten(t, SX + 0.02, SX + 0.028, 1.17, 1.93, WAND_Z + 1.92, WAND_Z + 2.48, S['spiegel'], 0.001)
     oberlicht(t, S, -1.95, -0.65, 2.3, 2.75, S['alu'], sprossen=(-1.3,))
     objekt(t, links)
-    # rechts: Schild, Treteimer, Bogenhanf, Bodenablauf
+    modell(links, 'rubber_boots', -0.98, 0, WAND_Z + 0.2, dreh=8, nur=r'rubber_boots_(l|r)(\.|$)')   # Arbeitsstiefel unter der Bank
+    jacke(links, S, 'warn', -1.6, 1.735 - 0.0745, WAND_Z + 0.12)                                       # Jacken an der Garderobe
+    jacke(links, S, 'dunkel', -0.88, 1.735 - 0.0745, WAND_Z + 0.12, dreh=6)
+    # rechts: Schild, Wanduhr, Treteimer, Zimmerpflanze, Bodenablauf
     t = Teil('rechts-ausstattung')
     kasten(t, 0.35, 0.83, 1.5, 1.62, WAND_Z, WAND_Z + 0.008, S['anthrazit'], 0.002)
     schrift(t, 'UMKLEIDE', 0.59, 1.56, WAND_Z + 0.008, 0.052, S['weiss'])
     drehkoerper(t, 0.35, WAND_Z + .2, [(0, .0), (.122, .0), (.128, .006), (.13, .02), (.13, .41), (.134, .412), (.134, .432), (.128, .438), (.09, .446), (0, .449)], S['edelstahl'], 48)
     kasten(t, 0.31, 0.39, 0.0, 0.025, WAND_Z + .32, WAND_Z + .38, S['schwarz'], .004)
-    bogenhanf(t, S, 1.05, WAND_Z + .26, 0.95, 0.17, 5)
     kasten(t, 0.55, 0.7, 0.0, 0.002, 1.15, 1.3, S['edelstahl'], 0.0005)
     for k in range(6): kasten(t, 0.565 + k * 0.022, 0.575 + k * 0.022, 0.0005, 0.0025, 1.165, 1.285, S['schwarz'])
     objekt(t, rechts)
+    modell(rechts, 'wall_clock', 0.59, 1.95, WAND_Z + 0.025)
+    modell(rechts, 'potted_plant_02', 1.2, 0, WAND_Z + 0.3, dreh=-20)
     return r
 
 def werkstatt():
@@ -549,6 +616,16 @@ def werkstatt():
     schrift(t, 'F', fx, 1.55, WAND_Z + .039, .13, S['weiss'])
     seitenwand(links, -3.2, H, blech, 1.0)
     objekt(t, links)
+    # Lagerecke: Stahlregal an der Wand, Kisten davor, Sackkarre an der Stütze
+    RX, RZ = -2.75, WAND_Z + 0.27   # Regal 0,59 × 0,50 m, Böden oben bei 0,13 / 0,63 / 1,14 / 1,64 m
+    modell(links, 'steel_frame_shelves_02', RX, 0, RZ)
+    modell(links, 'plastic_crate_03', RX, 0.13, RZ + 0.05, dreh=2)
+    modell(links, 'cardboard_box_01', RX + 0.02, 0.63, RZ + 0.02, dreh=90)
+    modell(links, 'plastic_crate_03', RX - 0.02, 1.14, RZ + 0.04, dreh=-3)
+    modell(links, 'metal_toolbox', RX, 1.64, RZ + 0.05, dreh=4)
+    modell(links, 'cardboard_box_01', -2.1, 0, WAND_Z + 0.3, dreh=-8)
+    modell(links, 'hand_truck', -2.05, 0, WAND_Z + 0.85, dreh=-20)
+    modell(links, 'plastic_crate_03', -0.95, 0, WAND_Z + 0.2, dreh=3)
     # rechts: Werkbank mit Schubladenschrank, Lochwand mit Werkzeug, Schraubstock
     t = Teil('rechts-werkbank')
     x0, x1, z0, z1 = 0.25, 2.05, WAND_Z + 0.03, WAND_Z + 0.78
@@ -586,6 +663,10 @@ def werkstatt():
     stab(t, (vx, .98, z1 - .05), (vx, .98, z1 + .08), .011, S['edelstahl'], 16)
     stab(t, (vx - .08, .98, z1 + .08), (vx + .08, .98, z1 + .08), .005, S['edelstahl'], 10)
     objekt(t, rechts)
+    # Werkzeugkoffer auf der Bank, Werkzeugschrank und -wagen daneben
+    modell(rechts, 'metal_toolbox', 0.95, 0.9, WAND_Z + 0.35, dreh=-8)
+    modell(rechts, 'metal_tool_chest', 2.45, 0, WAND_Z + 0.24)
+    modell(rechts, 'tool_cart', 3.45, 0, WAND_Z + 0.75, dreh=-18)
     return r
 
 def buero():
@@ -622,18 +703,12 @@ def buero():
     tx, tz = -1.3, WAND_Z + .75
     drehkoerper(t, tx, tz, [(0, 0), (.25, 0), (.25, .012), (.03, .03), (.028, .7), (.06, .712), (0, .712)], S['schwarz'], 48)
     drehkoerper(t, tx, tz, [(0, .712), (.35, .712), (.352, .714), (.352, .736), (.35, .738), (0, .738)], eiche, 64)
-    for dx, dz in ((-.48, .05), (.46, .18)):
-        sx_, sz_ = tx + dx, tz + dz
-        for lx in (-.19, .19):
-            for lz in (-.19, .19):
-                stab(t, (sx_ + lx * 1.05, 0, sz_ + lz * 1.05), (sx_ + lx * .9, .44, sz_ + lz * .9), .011, eiche, 12)
-        kasten(t, sx_ - .21, sx_ + .21, .44, .47, sz_ - .21, sz_ + .21, eiche, .012, 3)
-        # Rückenlehne auf der dem Tisch abgewandten Seite
-        lx_ = sx_ + (-.2 if dx < 0 else .2)
-        kasten(t, lx_ - .012, lx_ + .012, .47, .82, sz_ - .2, sz_ + .2, eiche, .01, 3)
     drehkoerper(t, tx + .08, tz - .05, [(0, .738), (.04, .738), (.042, .75), (.041, .83), (.044, .835), (0, .835)], S['keramik'], 32)
     drehkoerper(t, tx - .1, tz + .08, [(0, .738), (.03, .738), (.045, .8), (.028, .9), (.012, .95), (.014, .97), (0, .97)], S['keramik'], 32)
     objekt(t, links)
+    modell(links, 'dining_chair_02', tx - .5, 0, tz + .05, dreh=-90)
+    modell(links, 'dining_chair_02', tx + .48, 0, tz + .15, dreh=95)
+    modell(links, 'potted_plant_02', SX + .45, 0, WAND_Z + 1.2, dreh=30)
     # rechts: Sideboard mit Pflanze und Büchern, Wanduhr, Bild
     t = Teil('rechts-sideboard')
     x0, x1 = 0.25, 1.85
@@ -647,26 +722,8 @@ def buero():
     for k, c in enumerate(('#2E4A55', '#C9BFA8', '#8A5A3C', '#3B3F45', '#D8D3C6')):
         m = werkstoff('Buchrücken ' + str(k), lin(c), 0.8)
         kasten(t, x0 + .12 + k * .036, x0 + .12 + k * .036 + .032, .765, .765 + .2 + (k % 3) * .02, WAND_Z + .06, WAND_Z + .27, m, .003)
-    bogenhanf(t, S, x1 - .28, WAND_Z + .23, .55, .11, 8)
-    # Wanduhr Ø 35 cm
+    # Wanduhr Ø 35 cm (bleibt als Reserve, gezeigt wird das Modell)
     ux, uy = 1.05, 1.75
-    objekt_uhr = Teil('uhr')
-    drehkoerper(objekt_uhr, 0, 0, [(0, 0), (.175, 0), (.175, .03), (.168, .035), (.168, .006)], S['schwarz'], 64, deckel=False)
-    drehkoerper(objekt_uhr, 0, 0, [(.168, .006), (0, .006)], S['weiss'], 64, deckel=False)
-    for k in range(60):
-        a = 2 * math.pi * k / 60; l = .028 if k % 5 == 0 else .01; b = .0035 if k % 5 == 0 else .0012
-        p0, p1 = .148 - l, .148
-        c, s = math.cos(a), math.sin(a)
-        pts = [(c * p0 - s * b, .0068, s * p0 + c * b), (c * p1 - s * b, .0068, s * p1 + c * b), (c * p1 + s * b, .0068, s * p1 - c * b), (c * p0 + s * b, .0068, s * p0 - c * b)]
-        flaeche(objekt_uhr, pts[::-1], S['schwarz'])
-    for laenge, breite_, winkel, hoehe_ in ((.09, .006, 1.1, .009), (.13, .004, 3.6, .011)):
-        c, s = math.cos(winkel), math.sin(winkel)
-        kasten(objekt_uhr, -breite_ / 2, breite_ / 2, hoehe_, hoehe_ + .002, -.015, laenge, S['schwarz'])
-        bmesh.ops.rotate(objekt_uhr.bm, verts=[v for v in objekt_uhr.bm.verts if abs(v.co.y - hoehe_ - .001) < .0011 and abs(v.co.x) < breite_], cent=(0, 0, 0), matrix=Matrix.Rotation(winkel, 3, 'Y'))
-    drehkoerper(objekt_uhr, 0, 0, [(0, .006), (.007, .006), (.007, .015), (0, .015)], S['schwarz'], 16)
-    # Uhr auf die Wand stellen: Scheibe liegt in x/z mit Dicke in y → um 90° kippen, Vorderseite +z
-    bmesh.ops.transform(objekt_uhr.bm, matrix=Matrix.Translation((ux, uy, WAND_Z)) @ Matrix.Rotation(math.pi / 2, 4, 'X'), verts=objekt_uhr.bm.verts)
-    objekt(objekt_uhr, rechts)
     # Bild im Eichenrahmen
     kasten(t, 1.55, 2.05, 1.2, 1.88, WAND_Z, WAND_Z + .025, eiche, .003)
     def druck():
@@ -675,6 +732,10 @@ def buero():
         for l, uv in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))): l[t.uv].uv = uv
     t.setzen(t.neu(druck), kunst, uv=False)
     objekt(t, rechts)
+    modell(rechts, 'wall_clock', ux, uy - .16, WAND_Z + .025)
+    modell(rechts, 'potted_plant_04', x1 - .28, .765, WAND_Z + .23)
+    modell(rechts, 'ceramic_vase_02', x1 - .55, .765, WAND_Z + .2)
+    modell(rechts, 'modern_arm_chair_01', 2.55, 0, WAND_Z + .75, dreh=-30)
     return r
 
 def beton():
@@ -692,18 +753,21 @@ def beton():
     bx0, bx1 = -2.2, -0.9
     kasten(t, bx0, bx1, .4, .46, WAND_Z + .05, WAND_Z + .43, eiche, .006, 3)
     for x in (bx0 + .08, bx1 - .08): kasten(t, x - .006, x + .006, 0, .4, WAND_Z + .08, WAND_Z + .4, S['schwarz'], .002)
-    bogenhanf(t, S, -0.35, WAND_Z + .4, 1.15, .2, 11)
     objekt(t, links)
+    modell(links, 'potted_plant_02', -0.45, 0, WAND_Z + .45, dreh=60)
     # rechts: schwebendes Eichenregal, Keramik, Bücher, Betonhocker
     t = Teil('rechts-regal')
     kasten(t, .3, 1.5, 1.08, 1.12, WAND_Z, WAND_Z + .26, eiche, .004, 3)
-    drehkoerper(t, .55, WAND_Z + .13, [(0, 1.12), (.05, 1.12), (.08, 1.17), (.07, 1.28), (.03, 1.36), (.032, 1.38), (0, 1.38)], S['keramik'], 48)
-    drehkoerper(t, .78, WAND_Z + .12, [(0, 1.12), (.06, 1.12), (.065, 1.2), (0, 1.2)], S['beton_topf'], 48)
+
     for k, c in enumerate(('#2F3B40', '#BFB6A2', '#6E4B36', '#1E2124')):
         m = werkstoff('Buch ' + str(k), lin(c), 0.8)
         kasten(t, 1.05 + k * .035, 1.05 + k * .035 + .03, 1.12, 1.12 + .21 + (k % 2) * .02, WAND_Z + .03, WAND_Z + .23, m, .003)
     kasten(t, 1.2, 1.62, 0, .42, WAND_Z + .2, WAND_Z + .62, S['beton_topf'], .012, 3, skala=1.0)
     objekt(t, rechts)
+    modell(rechts, 'ceramic_vase_02', .55, 1.12, WAND_Z + .13)
+    modell(rechts, 'potted_plant_04', .8, 1.12, WAND_Z + .13)
+    modell(rechts, 'modern_arm_chair_01', 2.2, 0, WAND_Z + .75, dreh=-25)
+    modell(rechts, 'hanging_industrial_lamp', 2.15, H - 1.36, WAND_Z + .85)
     return r
 
 # ---------- 6. Schreiben ----------

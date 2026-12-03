@@ -19,7 +19,7 @@ test('Zubehör: eindeutige Kennungen und Kurzbuchstaben, jedes Foto liegt bereit
   for (const z of ZUBEHOER) {
     assert.match(z.kurz, /^[a-z]$/, z.id);
     const bild = zubehoerBild(z);
-    if (bild) assert.ok(fs.existsSync(new URL(`../public${bild}`, import.meta.url)), bild);
+    if (bild) assert.ok(fs.existsSync(new URL(`../public${bild.split("?")[0]}`, import.meta.url)), bild);
   }
   assert.equal(zubehoerBild(ZUBEHOER.find(z => z.id === 'ladeanschluss')), '', 'Ladeanschluss noch ohne Foto');
 });

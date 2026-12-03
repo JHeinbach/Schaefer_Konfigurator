@@ -28,7 +28,7 @@ export const ZUBEHOER = [
 export const ZUBEHOER_ID = Object.fromEntries(ZUBEHOER.map(z => [z.id, z]));
 export const ZUBEHOER_MAX = 99;
 /** Pfad des Fotos ('' = noch keins) */
-export const zubehoerBild = z => (z.bild ? `/assets/img/zubehoer/${z.bild}.webp` : '');
+export const zubehoerBild = z => (z.bild ? `/assets/img/zubehoer/${z.bild}.webp?v=2` : '');
 
 /* 2. Bereinigen: nur Katalogteile, Stückzahl 1–99; leer = null */
 /** @param {any} roh @returns {Record<string, number> | null} */

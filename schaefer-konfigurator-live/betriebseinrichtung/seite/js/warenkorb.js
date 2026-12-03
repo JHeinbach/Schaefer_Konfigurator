@@ -13,6 +13,8 @@
    (app.js) sendet alle Positionen an /api/anfrage – der Server legt je Position einen Vorgang an.
    ===================================================================== */
 const KEY = 'spind-warenkorb';
+const STIFT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>';
+const EIMER = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/></svg>';
 /** So viele Ausführungen gehen in eine Anfrage (wie WARENKORB_MAX in server/api/public.js) */
 export const MAX = 12;
 
@@ -63,13 +65,16 @@ export function createWarenkorb(o) {
     /** Liste für Seitenleiste und Schritt „Anfrage“ (code: Konfigurationscode zeigen)
         @param {{ bearbeitet?: string | null, gesperrt?: boolean, neu?: string | null, code?: boolean }} [a] */
     listeHtml({ bearbeitet = null, gesperrt = false, neu = null, code = true } = {}) {
-      const l = lesen(), e = o.esc;
+      const l = lesen(), e = o.esc, aus = gesperrt ? ' disabled' : '';
+      // Bild groß, Text knapp: Titel ohne Produktnamen (es sind alles Kleiderspinde), Merkmale ohne RAL-Nummern, höchstens zwei Zeilen
+      const titel = (/** @type {string} */ t) => String(t || '').replace(/^Kleiderspind BA26 · /, '').replace(/ · eigene Einteilung$/, '');
+      const kurz = (/** @type {string} */ t) => String(t || '').replace(/\s*\(RAL [^)]*\)/g, '').replace(/^\d+ mm · \d+ Abteile · /, '');
       return `<ul class="korb-liste">${l.map((x, i) => `<li class="korb-pos${x.id === bearbeitet ? ' bearbeitet' : ''}${x.id === neu ? ' neu' : ''}" data-korb="${e(x.id)}">
-        <figure>${/^data:image\//.test(x.bild) ? `<img src="${e(x.bild)}" alt="">` : ''}</figure>
-        <div class="korb-text"><small>Spind ${i + 1}${x.id === bearbeitet ? ' · in Bearbeitung' : ''}</small><b>${e(x.titel)}</b><p>${e(String(x.kurz || '').replace(/\s*\(RAL [^)]*\)/g, ''))}</p>${code && x.code ? `<p class="korb-code">Konfigurationscode <span>${e(x.code)}</span></p>` : ''}</div>
+        <figure>${/^data:image\//.test(x.bild) ? `<img src="${e(x.bild)}" alt="">` : ''}<span class="korb-nr" aria-label="Spind ${i + 1}">${i + 1}</span></figure>
+        <div class="korb-text">${x.id === bearbeitet ? '<small>In Bearbeitung</small>' : ''}<b>${e(titel(x.titel))}</b><p>${e(kurz(x.kurz))}</p>${code && x.code ? `<p class="korb-code">${e(x.code)}</p>` : ''}</div>
         <div class="korb-tun">
-          <div class="stepper klein" role="group" aria-label="Stückzahl Spind ${i + 1}"><button type="button" data-korb-menge="-1" aria-label="Eins weniger"${gesperrt ? ' disabled' : ''}>−</button><input type="number" min="1" max="999" inputmode="numeric" value="${menge(x.menge)}" aria-label="Stückzahl Spind ${i + 1}" data-korb-eingabe${gesperrt ? ' disabled' : ''}><button type="button" data-korb-menge="1" aria-label="Eins mehr"${gesperrt ? ' disabled' : ''}>+</button></div>
-          <div class="korb-knoepfe"><button type="button" class="korb-link" data-korb-bearbeiten${gesperrt ? ' disabled' : ''}>Bearbeiten</button><button type="button" class="korb-link weg" data-korb-weg aria-label="Spind ${i + 1} entfernen"${gesperrt ? ' disabled' : ''}>Entfernen</button></div>
+          <div class="stepper klein" role="group" aria-label="Stückzahl Spind ${i + 1}"><button type="button" data-korb-menge="-1" aria-label="Eins weniger"${aus}>−</button><input type="number" min="1" max="999" inputmode="numeric" value="${menge(x.menge)}" aria-label="Stückzahl Spind ${i + 1}" data-korb-eingabe${aus}><button type="button" data-korb-menge="1" aria-label="Eins mehr"${aus}>+</button></div>
+          <div class="korb-knoepfe"><button type="button" class="korb-ic" data-korb-bearbeiten aria-label="Spind ${i + 1} bearbeiten" title="Bearbeiten"${aus}>${STIFT}</button><button type="button" class="korb-ic weg" data-korb-weg aria-label="Spind ${i + 1} entfernen" title="Entfernen"${aus}>${EIMER}</button></div>
         </div></li>`).join('')}</ul>`;
     },
   };

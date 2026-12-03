@@ -16,7 +16,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
 const RAEUME = { umkleide: 'umkleide', werkstatt: 'werkstatt', buero: 'buero', beton: 'beton' };
-const url = name => `/assets/modelle/raeume/ba26-raum-${name}.glb?v=1`;
+const url = name => `/assets/modelle/raeume/ba26-raum-${name}.glb?v=2`;
 /** Höhe der Person in Metern (Durchschnitt Erwachsene in Deutschland, gerundet) */
 export const PERSON_HOEHE = 1.75;
 

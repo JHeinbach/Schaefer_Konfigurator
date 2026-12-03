@@ -318,17 +318,43 @@ const factTable = rows => tab(rows.filter(([, v]) => v).map(([k, v], i) => `
  */
 /** Vorgangsnummern kurz: „K26-00012“ oder „K26-00012 bis K26-00014“ @param {AnfragePosition[]} pos */
 const nummernText = pos => (pos.length === 1 ? pos[0].nummer : `${pos[0].nummer} bis ${pos[pos.length - 1].nummer}`);
+/** Zubehör-Zeilen aus dem Hinweis einer Position („Zubehör (…):“, dann „3 × Name (Schäfer Shop …)“) @param {string} t
+    @returns {Array<[number, string]>} */
+const zubehoerAus = t => {
+  const zeilen = String(t || '').split('\n'), i = zeilen.findIndex(z => /^Zubehör \(/.test(z.trim())); if (i < 0) return [];
+  const out = /** @type {Array<[number, string]>} */ ([]);
+  for (const z of zeilen.slice(i + 1)) { const m = /^(\d+) × (.+)$/.exec(z.trim()); if (!m) break; out.push([Number(m[1]), m[2]]); }
+  return out;
+};
+/** Innenausstattung oder Sonderausführung angepasst? (Kopfzeile des Klartexts aus spind-innen.js) */
+const angepasst = (/** @type {string} */ t) => /^Innenausstattung und Sonderausführung|^Sonderausführung \(/m.test(String(t || ''));
+/** Mehrere Ausführungen: kurze Übersicht oben (Nr., Stückzahl, Titel, Vorgang) – der Überblick vor den Einzelheiten @param {AnfragePosition[]} pos */
+const uebersicht = pos => tab(pos.map((x, i) => {
+  const linie = i ? `border-top:1px solid ${C.line};` : '';
+  return `<tr><td width="34" valign="middle" style="width:34px;padding:10px 0;${linie}"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" bgcolor="${C.brandSoft}" style="background-color:${C.brandSoft};border-radius:12px;width:24px;height:24px;${f(12, 24, 700, C.brandInk)}">${i + 1}</td></tr></table></td>
+    <td valign="middle" style="padding:10px 12px 10px 0;${linie}${f(14, 20, 600, C.ink)}">${esc(String(x.menge))} × ${esc(x.titel)}</td>
+    <td align="right" valign="middle" style="padding:10px 0;${linie}${f(13, 20, 400, C.ink3)};white-space:nowrap">${esc(x.nummer)}</td></tr>`;
+}).join(''), `border:1px solid ${C.line};border-radius:12px;padding:4px 16px`);
+/** Zubehör aller Ausführungen zusammen (je Spind × Stückzahl) – für Angebot und Bestellung @param {AnfragePosition[]} pos */
+function zubehoerGesamt(pos) {
+  const summe = new Map();
+  for (const x of pos) for (const [m, name] of zubehoerAus(x.hinweis)) summe.set(name, (summe.get(name) || 0) + m * (Number(x.menge) || 1));
+  return [...summe].map(([name, m]) => /** @type {[string, string]} */ ([name, `${m} Stück`]));
+}
 /** Ausführung als Karte: Bild links, Angaben rechts (Handy: untereinander), Codes und Hinweis darunter
     @param {AnfragePosition} x @param {number} i @param {number} n @param {boolean} intern */
 function positionKarte(x, i, n, intern) {
-  const zeilen = /** @type {Array<[string, string]>} */ ([['Stückzahl', String(x.menge)], ...x.auswahl.slice(0, intern ? 20 : 12), ['Preis', x.preis]]).filter(([, v]) => v);
+  // Kunde: dazu in einer Zeile, was angepasst ist und welches Zubehör dabei ist (der Vertrieb sieht den vollen Text unten)
+  const zub = zubehoerAus(x.hinweis).map(([m, n]) => `${m} × ${n.replace(/ \(Schäfer Shop \d+\)$/, '')}`).join(', ');
+  const extra = intern ? [] : [['Anpassungen', angepasst(x.hinweis) ? 'Innenausstattung / Sonderausführung' : ''], ['Zubehör', zub]];
+  const zeilen = /** @type {Array<[string, string]>} */ ([['Stückzahl', String(x.menge)], ...x.auswahl.slice(0, intern ? 20 : 12), ...extra, ['Preis', x.preis]]).filter(([, v]) => v);
   const liste = tab(zeilen.map(([k, v]) => `<tr><td valign="top" style="padding:3px 12px 3px 0;${f(13, 19, 400, C.ink3)};width:44%">${esc(k)}</td><td valign="top" style="padding:3px 0;${f(13, 19, 600, C.ink)}">${esc(v)}</td></tr>`).join(''));
   const angaben = `${kl(`Position ${i + 1} von ${n} · ${x.nummer}`, C.brandInk)}<div style="margin:0 0 12px;${f(16, 23, 600, C.ink)}">${esc(x.titel)}</div>${liste}`;
   const codes = /** @type {Array<[string, string]>} */ ([...(x.code ? [[x.code[0], x.code[1]]] : []), ...(x.typ ? [[intern ? 'Typenschlüssel (intern)' : 'Typenschlüssel', x.typ]] : [])]);
   const codeZeile = codes.length ? `<tr><td colspan="2" bgcolor="${C.fill}" style="background-color:${C.fill};border-top:1px solid ${C.line};padding:12px 18px">${tab(`<tr>${codes.map(([k, v], j) => `<td class="fakt" valign="top" style="padding:0 ${j < codes.length - 1 ? 16 : 0}px 0 0">${kl(k)}<div style="${f(13, 19, 700, C.ink, MONO)};word-break:break-word">${esc(v)}</div></td>`).join('')}</tr>`)}</td></tr>` : '';
   const hinweis = intern && x.hinweis ? `<tr><td colspan="2" bgcolor="${C.warnSoft}" style="background-color:${C.warnSoft};border-top:1px solid ${C.warnLine};padding:12px 18px">${kl('Zu dieser Ausführung', C.warn)}<div style="${f(13, 20, 400, C.ink)}">${esc(x.hinweis).replace(/\n/g, '<br>')}</div></td></tr>` : '';
   const kopf = x.bild
-    ? `<tr><td class="spalte spalte-bild" width="196" valign="top" style="width:196px;padding:16px 0 16px 16px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="${C.bild}" align="center" style="background-color:${C.bild};border-radius:8px;padding:8px"><img src="cid:${esc(x.bild)}" width="164" alt="${esc(x.titel)}" style="display:block;width:100%;max-width:164px;height:auto;margin:0 auto;border:0;outline:none;text-decoration:none"></td></tr></table></td><td class="spalte" valign="top" style="padding:16px 18px">${angaben}</td></tr>`
+    ? `<tr><td class="spalte spalte-bild" width="216" valign="top" style="width:216px;padding:16px 0 16px 16px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="${C.bild}" align="center" style="background-color:${C.bild};border-radius:8px;padding:8px"><img src="cid:${esc(x.bild)}" width="184" alt="${esc(x.titel)}" style="display:block;width:100%;max-width:184px;height:auto;margin:0 auto;border:0;outline:none;text-decoration:none"></td></tr></table></td><td class="spalte" valign="top" style="padding:16px 18px">${angaben}</td></tr>`
     : `<tr><td colspan="2" valign="top" style="padding:16px 18px">${angaben}</td></tr>`;
   return tab(`${kopf}${codeZeile}${hinweis}`, `border:1px solid ${C.line};border-radius:12px;overflow:hidden;margin:0 0 ${i < n - 1 ? 14 : 0}px`);
 }
@@ -354,6 +380,7 @@ export function requestReceived({ name, positionen: pos, kontakt, telefon, einga
     text: plain([
       helloText(name), '', `vielen Dank für Ihre Anfrage. ${n === 1 ? `Ihre Konfiguration „${eins.titel}“ ist` : `Ihre ${n} Ausführungen sind`} bei uns eingegangen und ${n === 1 ? 'liegt' : 'liegen'} unserem Vertrieb vor.`, '',
       `${n === 1 ? 'Vorgang' : 'Vorgänge'}: ${nummern}`, `Eingegangen: ${zeitpunkt(eingang)}`, ...(n > 1 ? [`Stückzahl gesamt: ${summe}`] : []),
+      ...(n > 1 ? [...abschnittText('Auf einen Blick'), ...pos.map((x, i) => `${i + 1}. ${x.menge} × ${x.titel} (${x.nummer})`)] : []),
       ...positionenText(pos, false),
       ...abschnittText('So geht es weiter'), ...steps.map(([t, s], i) => `${i + 1}. ${t}: ${s.replace(/<[^>]+>/g, '')}`),
       '', `Im Anhang finden Sie ${n === 1 ? 'Ihre Angebotsunterlagen (PDF)' : `die Angebotsunterlagen je Ausführung (${n} PDF-Dateien)`} mit allen Details.`, `Fragen vorab? Beratung: ${telefon}`]),
@@ -365,9 +392,12 @@ export function requestReceived({ name, positionen: pos, kontakt, telefon, einga
       abschnitte: [
         zeile(eckdaten([[n === 1 ? 'Vorgang' : 'Vorgänge', nummern], ['Eingegangen', zeitpunkt(eingang)], ['Stückzahl', n === 1 ? String(summe) : `${summe} gesamt`]]), { oben: 14 }),
         n === 1
-          ? zeile(h2('Ihre Ausführung') + werte([['Produkt', eins.produkt], ['Stückzahl', String(eins.menge)], ...eins.auswahl.slice(0, 12), ['Preis', eins.preis]]), { oben: 30 })
+          ? zeile(h2('Ihre Ausführung') + werte([['Produkt', eins.produkt], ['Stückzahl', String(eins.menge)], ...eins.auswahl.slice(0, 12),
+            ['Anpassungen', angepasst(eins.hinweis) ? 'Innenausstattung / Sonderausführung' : ''],
+            ['Zubehör', zubehoerAus(eins.hinweis).map(([m, n2]) => `${m} × ${n2.replace(/ \(Schäfer Shop \d+\)$/, '')}`).join(', ')], ['Preis', eins.preis]]), { oben: 30 })
             + (eins.code || eins.typ ? zeile(codeBox([...(eins.code ? [/** @type {[string, string, string]} */ ([eins.code[0], eins.code[1], eins.code[0] === 'Konfigurationscode' ? 'Damit öffnen Sie diese Ausführung jederzeit wieder im Konfigurator („Code eingeben“).' : ''])] : []), ['Typenschlüssel', eins.typ]]), { oben: 20 }) : '')
-          : zeile(h2(`Ihre ${n} Ausführungen`) + pos.map((x, i) => positionKarte(x, i, n, false)).join(''), { oben: 30 })
+          : zeile(h2(`Ihre ${n} Ausführungen auf einen Blick`) + uebersicht(pos), { oben: 30 })
+            + zeile(h2('Einzelheiten') + pos.map((x, i) => positionKarte(x, i, n, false)).join(''), { oben: 30 })
             + zeile(`<p style="margin:0;${f(13, 20, 400, C.ink3)}">Mit dem Konfigurationscode öffnen Sie jede Ausführung jederzeit wieder im Konfigurator („Code eingeben“).</p>`, { oben: 12 }),
         zeile(h2('So geht es weiter') + ablauf(steps), { oben: 34 }),
         zeile(h2('Im Anhang') + anhaenge(n === 1 ? [['PDF', 'Angebotsunterlagen mit Bildern und allen Einzelheiten Ihrer Ausführung']] : pos.map(x => /** @type {[string, string]} */ (['PDF', `Angebotsunterlagen ${x.nummer} – ${x.titel}`]))), { oben: 34 }),
@@ -384,12 +414,15 @@ export function requestToSales({ positionen: pos, kontakt, kommentar = '', page,
   const firma = (kontakt.find(([k]) => k === 'Firma') || [])[1] || (kontakt.find(([k]) => k === 'Name') || [])[1] || 'Neuer Kontakt';
   const nummern = nummernText(pos);
   const nachricht = n === 1 ? eins.hinweis : kommentar;
+  const gesamt = n > 1 ? zubehoerGesamt(pos) : [];
   return { art: 'anfrage-vertrieb', subject: n === 1 ? `Neue Anfrage ${eins.nummer}: ${eins.produkt} – ${firma}` : `Neue Anfrage ${nummern}: ${n} Ausführungen – ${firma}`,
     text: plain([
       'Guten Tag,', '', `über den Konfigurator ist eine neue Anfrage eingegangen (${n === 1 ? `Vorgang ${nummern}` : `${n} Ausführungen, Vorgänge ${nummern}`}). Bitte innerhalb von zwei Werktagen Kontakt aufnehmen.`, '',
       `Eingegangen: ${zeitpunkt(eingang)}`, `Stückzahl gesamt: ${summe}`,
       ...abschnittText('Kontakt'), ...kontakt.filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`),
       ...(nachricht ? [...abschnittText('Nachricht des Kunden'), nachricht] : []),
+      ...(n > 1 ? [...abschnittText('Auf einen Blick'), ...pos.map((x, i) => `${i + 1}. ${x.menge} × ${x.titel} (${x.nummer})`)] : []),
+      ...(gesamt.length ? [...abschnittText('Zubehör gesamt (je Spind × Stückzahl)'), ...gesamt.map(([k, v]) => `${v}: ${k}`)] : []),
       ...positionenText(n === 1 ? [{ ...eins, hinweis: '' }] : pos, true), '',
       `Bearbeiten: ${page} → „Konfigurationen“ (${n === 1 ? 'Vorgang' : 'Vorgänge'} ${nummern}). Unterlagen (PDF, Excel${n > 1 ? ' je Ausführung' : ''}) im Anhang.`]),
     html: rahmen({ preheader: n === 1 ? `${firma} – ${eins.menge} × ${eins.titel}${eins.typ ? ` (${eins.typ})` : ''}` : `${firma} – ${n} Ausführungen, ${summe} Stück`,
@@ -405,7 +438,9 @@ export function requestToSales({ positionen: pos, kontakt, kommentar = '', page,
         n === 1
           ? (eins.typ || eins.code ? zeile(codeBox([['Typenschlüssel (intern)', eins.typ, 'Produkt und Ausführung in einer Zeile'], ...(eins.code ? [/** @type {[string, string, string]} */ ([`${eins.code[0]} (Kunde)`, eins.code[1], ''])] : [])]), { oben: 30 }) : '')
             + zeile(h2('Ausführung') + werte([['Produkt', eins.produkt], ['Stückzahl', String(eins.menge)], ...eins.auswahl, ['Preis', eins.preis]]), { oben: 30 })
-          : zeile(h2(`${n} Ausführungen`) + pos.map((x, i) => positionKarte(x, i, n, true)).join(''), { oben: 30 }),
+          : zeile(h2(`${n} Ausführungen auf einen Blick`) + uebersicht(pos), { oben: 30 })
+            + (gesamt.length ? zeile(h2('Zubehör gesamt') + werte(gesamt) + `<p style="margin:8px 0 0;${f(12, 18, 400, C.ink3)}">Summe über alle Ausführungen (je Spind × Stückzahl), bitte mit anbieten.</p>`, { oben: 30 }) : '')
+            + zeile(h2('Einzelheiten') + pos.map((x, i) => positionKarte(x, i, n, true)).join(''), { oben: 30 }),
         zeile(h2('Im Anhang') + anhaenge(n === 1 ? [['PDF', 'Angebotsunterlagen'], ['XLSX', 'Stückliste mit Merkmalen']] : [['PDF', `Angebotsunterlagen je Ausführung (${n} Dateien)`], ['XLSX', `Stückliste mit Merkmalen je Ausführung (${n} Dateien)`]]), { oben: 34 }),
         zeile(kasten(`<div style="${f(14, 22)}">Bearbeiten: ${pageB(page)} → ${B('„Konfigurationen“')}, ${n === 1 ? 'Vorgang' : 'Vorgänge'} ${B(esc(nummern))}.</div>`), { oben: 26 }),
       ] }) };
