@@ -130,10 +130,11 @@ def schritt():
             if not A.offen_lassen:
                 bpy.ops.wm.quit_blender()
             return None
-        text, n = AUFTRAEGE.pop(0)
+        text, n = AUFTRAEGE[0]
         if text != LAGE["spind"]:
             spind_bauen(text)
             return 2.0                                    # Oberfläche kurz das neue Modell zeigen lassen
+        AUFTRAEGE.pop(0)
         az, hoehe, bw, zst, zl, abst = ans.ANSICHTEN[n]
         ans.zustand(LAGE["sp"], zst)
         datei = os.path.join(A.aus, f"{LAGE['name']}_{n}.png")
