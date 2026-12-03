@@ -170,7 +170,9 @@ export function createProductStage({ host = document.getElementById('stage'), la
 
   /* ---------- Bewegungen (Türen, Schubladen, Auszüge, Höhenverstellung) ----------
      Jede Bewegung des 3D-Baukastens (userData.anims: { id: { label, value, set(v), openWithView } })
-     läuft als gedämpfte Feder auf ihr Ziel zu (0 = zu, 1 = auf) – wie die Türphysik im Rack-Konfigurator. */
+     läuft als gedämpfte Feder auf ihr Ziel zu (0 = zu, 1 = auf) – wie die Türphysik im Rack-Konfigurator.
+     Eine Bewegung kann ihre eigene Feder mitbringen: feder { k, daempfung } (daempfung 1 = kritisch, ohne Nachwippen und
+     ohne Abprallen am Anschlag), z. B. die ruhigen Spindtüren der Betriebseinrichtung. */
   const Doors = adapter.doors || (() => {
     let list = [];
     return {
@@ -193,12 +195,12 @@ export function createProductStage({ host = document.getElementById('stage'), la
       toggle(d) { d.target = d.target > 0.01 ? 0 : d.max; },
       anyMoving: () => list.some(d => Math.abs(d.vel) > 1e-3 || Math.abs(d.target - d.ang) > 1e-3),
       step(dt) {
-        const k = 34, c = 2 * Math.sqrt(k) * 0.9;
         for (const d of list) {
+          const f = d.anim.feder, k = f?.k ?? 34, c = 2 * Math.sqrt(k) * (f?.daempfung ?? 0.9);
           if (Math.abs(d.target - d.ang) < 1e-4 && Math.abs(d.vel) < 1e-4) { if (d.ang !== d.target) { d.ang = d.target; d.vel = 0; d.anim.value = d.ang; try { d.set(d.ang); } catch (e) {} } continue; }
           const acc = k * (d.target - d.ang) - c * d.vel;
           let vel = d.vel + acc * dt, ang = d.ang + vel * dt;
-          if (ang > d.max) { ang = d.max; vel = -vel * 0.18; }
+          if (ang > d.max) { ang = d.max; vel = f ? 0 : -vel * 0.18; }
           if (ang < 0) { ang = 0; vel = 0; }
           d.vel = vel; d.ang = ang; d.anim.value = ang;
           try { d.set(ang); } catch (e) {}
