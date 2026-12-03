@@ -8,7 +8,7 @@
 #                  im CAD-Export sind die Löcher grobe Vielecke
 #   • kiemen       je 3 gepresste Lüftungskiemen oben und unten (Haube nach außen, Öffnung nach unten, runde Enden),
 #                  vermessen am Foto „Kleiderspind 2 Abteile“; ohne Etikettenfach (Jakob, 01.12.2026)
-#   • lochung      „gelocht“: senkrechter Lochstreifen (Rundloch versetzt), vermessen am Foto „Sockel 3 Abteile gelocht"
+#   • lochung      „gelocht“: senkrechter Lochstreifen (gerade Spalten, jede zweite versetzt), vermessen an den Fotos
 # Alles ist echte Geometrie (Lochwände, Haube, Lippe, Blechdicke), keine Textur – auch im Detailbild und in AR exakt.
 # Inhalt
 #   1. Aufruf und Maße  2. Koordinaten und Hilfen  3. Bereich ausschneiden und füllen  4. Muster (Rundloch, Kieme)
@@ -205,20 +205,22 @@ def muster_felder(muster, breite, hoehe):
             out.append(((mx - fw / 2, mx + fw / 2, yc - fh / 2, yc + fh / 2), ('kieme', kiemen, dict(laenge=0.012, hoehe=0.006, tiefe=0.0022, ende=0.0035, nu=8, nv=4))))
         return out
     if muster == 'lochung':
-        # „gelocht“ (Foto „Sockel 3 Abteile gelocht“): senkrechter Streifen aus Rundlöchern 6 mm, 60° versetzt, Teilung 11 mm,
-        # ≈ 37 % der Türbreite; oben 150 mm, unten 210 mm Abstand zum Rand (halbe Tür: 75 / 105 mm)
+        # „gelocht“ (Fotos „Sockel 3 Abteile gelocht“, Schäfer Shop 137089): senkrechter Streifen aus Rundlöchern 6 mm,
+        # Teilung 11 mm, gerade senkrechte Spalten (Seiten des Streifens sind eine Linie), jede zweite Spalte um eine halbe
+        # Teilung versetzt (oben und unten gezackt); ≈ 37 % der Türbreite; oben 150 mm, unten 210 mm Abstand zum Rand
+        # (halbe Tür: 75 / 105 mm)
         d, t = 0.006, 0.011
-        ty = t * math.sqrt(3) / 2
-        spalten = 9 if breite < 0.3 else 13
+        tx = t * math.sqrt(3) / 2
+        spalten = 10 if breite < 0.3 else 14
         oben, unten = (0.15, 0.21) if hoehe > 1.2 else (0.075, 0.105)
-        zeilen = int((hoehe - oben - unten) / ty) + 1
-        sw, sh = (spalten - 1) * t, (zeilen - 1) * ty
+        zeilen = int((hoehe - oben - unten - t / 2) / t) + 1
+        sw, sh = (spalten - 1) * tx, (zeilen - 1) * t + t / 2
         y0 = -hoehe / 2 + unten
         pts = []
-        for j in range(zeilen):
-            versatz = t / 2 if j % 2 else 0
-            for i in range(spalten - (1 if j % 2 else 0)):
-                pts.append((mx - sw / 2 + i * t + versatz, y0 + j * ty))
+        for i in range(spalten):
+            versatz = t / 2 if i % 2 else 0
+            for j in range(zeilen):
+                pts.append((mx - sw / 2 + i * tx, y0 + j * t + versatz))
         return [((mx - sw / 2 - d, mx + sw / 2 + d, y0 - d, y0 + sh + d), ('loch', pts, dict(d=d)))]
     return []
 

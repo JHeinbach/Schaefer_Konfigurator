@@ -14,8 +14,8 @@
    (tools/ba26-tuermuster.py, runde Löcher statt der Vielecke aus dem CAD); die S-Lochung lädt mit dem Bausatz, musterLaden() holt
    die übrigen nach. Unterbau schwarz (RAL 9005, Werkstoff „unterbau“) wie auf den SCHÄFER-Fotos: Sitzbank aus ba26-unterbau.glb,
    Füße konisch nur an den vier Ecken, Sockel als geschlossener Kasten bündig mit dem Korpus.
-   Aus Innenausstattung und Sonderausführung (spind-innen.js, Maße aus dem Schäfer Shop): Schuhboden (RAL 7021, Standard 250 mm
-   über dem Boden), Trennwand transluzent 1210 × 300 mm unter dem Hutboden, Schrägdachaufsatz 26° (H 230 mm) in Korpusfarbe.
+   Aus Innenausstattung und Sonderausführung (spind-innen.js, Maße aus dem Schäfer Shop): Trennwand transluzent 1210 × 300 mm
+   zum Einhängen an der Kleiderstange (Haken geschätzt), Schrägdachaufsatz 26° (H 230 mm) in Korpusfarbe.
    Zubehör zum Dazukaufen (spind-zubehoer.js) erscheint bewusst nicht in 3D.
    Türanschlag: je Tür zwei Gummipuffer am Korpus (Schließseite) und ein Öffnungsbegrenzer bei 100° – die Tür federt beim
    Aufschwingen am Anschlag sichtbar aus (Jakob, 03.12.2026; Puffergröße geschätzt).
@@ -33,7 +33,7 @@ const URL_BAUSATZ = '/assets/modelle/ba26-bausatz.glb?v=4';
 const URL_INHALT = '/assets/modelle/ba26-inhalt.glb?v=5';   // Poly Haven (CC0) und eigene Modelle (tools/ba26-inhalt.mjs)
 const URL_UNTERBAU = '/assets/modelle/ba26-unterbau.glb?v=1';
 /** Türlüftungen: Wert des Merkmals „tuermuster“ → Datei (S-Lochung steckt im Bausatz) */
-export const TUERMUSTER = { 's-lochung': '/assets/modelle/ba26-tuer-s-lochung.glb?v=3', kiemen: '/assets/modelle/ba26-tuer-kiemen.glb?v=3', lochung: '/assets/modelle/ba26-tuer-lochung.glb?v=3' };
+export const TUERMUSTER = { 's-lochung': '/assets/modelle/ba26-tuer-s-lochung.glb?v=3', kiemen: '/assets/modelle/ba26-tuer-kiemen.glb?v=3', lochung: '/assets/modelle/ba26-tuer-lochung.glb?v=4' };
 let laden = null;
 /** Knoten einer Datei als Bausatzteile: Name → { liste: [{ geo, mat }], extras } */
 function teileAus(scene, ziel) {
@@ -202,7 +202,7 @@ export const UNTERBAU_HOEHE = { bodenstehend: 0, sockel: 0.1, fuesse: 0.1 };
 const TREFFER = new THREE.MeshBasicMaterial({ name: 'Trefferkörper', visible: false });
 const SOCKEL = 0.1, TUER_WINKEL = THREE.MathUtils.degToRad(100), DACH_HOEHE = 0.23;   // Schrägdachaufsatz: H 230 mm, 26° (Schäfer Shop)
 /* Trennwand transluzent (C+P): Kunststoffplatte 1210 × 300 mm, Stärke geschätzt 3 mm */
-const WAND_MAT = new THREE.MeshPhysicalMaterial({ name: 'Trennwand Kunststoff transluzent', color: '#EEF3F5', roughness: 0.35, transparent: true, opacity: 0.42, depthWrite: false, side: THREE.DoubleSide });
+const WAND_MAT = new THREE.MeshPhysicalMaterial({ name: 'Trennwand Kunststoff transluzent', color: '#D5E2E8', roughness: 0.3, transmission: 0, transparent: true, opacity: 0.62, depthWrite: false, side: THREE.DoubleSide });
 /* Gummipuffer am Korpus: zylindrisch Ø 11 × 4 mm (geschätzt), Achse nach vorn */
 let pufferGeo = null;
 function puffer(x, y, z) {
@@ -279,21 +279,15 @@ export function aufbauen(B, a) {
     for (const hx of haken) g.add(teil(B, 'haken', farben, { x: hx * (w / B.extras.abteilbreite) }));
     return g;
   };
-  // Trennwand transluzent mittig im Abteil über einen Bereich; Stange daneben je Seite kurz, mit einem Haken
+  // Trennwand transluzent: Platte mittig im Abteil, hängt mit zwei Haken (vorn, hinten) an der Kleiderstange; Kante oben 30 mm unter der Stange
   const stangeZ0 = (stange.min[2] + stange.max[2]) / 2;
   const trennwand = (x, von, bis) => {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(0.003, bis - von, 0.3), WAND_MAT);
-    m.position.set(x, (von + bis) / 2, -0.02); m.name = 'trennwand'; m.receiveShadow = true; m.renderOrder = 2; m.userData.dispose = true;
-    return m;
-  };
-  const stangeMat = B.teile.kleiderstange.liste[0]?.mat || 'schwarz';
-  const geteilteStange = (x, y, w) => {
-    const g = new THREE.Group(); g.name = 'kleiderstange-geteilt';
-    const lang = w / 2 - 0.019 - 0.006;
-    for (const s of [-1, 1]) {
-      const r = new THREE.Mesh(new THREE.CylinderGeometry(0.0125, 0.0125, lang, 20), material(stangeMat, farben));
-      r.rotation.z = Math.PI / 2; r.position.set(x + s * (0.006 + lang / 2), y, stangeZ0); r.castShadow = true; r.userData.dispose = true; g.add(r);
-      g.add(teil(B, 'haken', farben, { x: x + s * (0.006 + lang / 2), y: y - stangeY }));
+    const g = new THREE.Group(); g.name = 'trennwand';
+    const top = bis - 0.03, m = new THREE.Mesh(new THREE.BoxGeometry(0.003, top - von, 0.3), WAND_MAT);
+    m.position.set(x, (von + top) / 2, stangeZ0); m.receiveShadow = true; m.renderOrder = 2; m.userData.dispose = true; g.add(m);
+    for (const dz of [-0.11, 0.11]) {
+      const h = new THREE.Mesh(new THREE.TorusGeometry(0.016, 0.0025, 8, 20, Math.PI * 1.3), WAND_MAT);
+      h.rotation.y = Math.PI / 2; h.rotation.x = -Math.PI * 0.15; h.position.set(x, bis, stangeZ0 + dz); h.userData.dispose = true; g.add(h);
     }
     return g;
   };
@@ -305,9 +299,7 @@ export function aufbauen(B, a) {
     if (frei) {
       const wd = frei[i].wand;
       for (const t of frei[i].teile) {
-        if (t.art === 'schuhboden') { const sb = teil(B, 'fachboden', { ...farben, gehaeuse: '7021' }, { x: mitte(i), y: innenY(t.h) - fachY, um: plus, werkstoff: 'gehaeuse' }); sb.name = 'schuhboden'; korpus.add(sb); }
-        else if (t.art === 'boden') korpus.add(teil(B, 'fachboden', farben, { x: mitte(i), y: innenY(t.h) - fachY, um: plus, werkstoff: t.fest ? 'gehaeuse' : null }));
-        else if (wd && t.h > wd.von - 20 && t.h < wd.bis + 60) korpus.add(geteilteStange(mitte(i), innenY(t.h), ws[i]));   // Trennwand im Weg: je Seite eine kurze Stange
+        if (t.art === 'boden') korpus.add(teil(B, 'fachboden', farben, { x: mitte(i), y: innenY(t.h) - fachY, um: plus, werkstoff: t.fest ? 'gehaeuse' : null }));
         else korpus.add(kleiderstange(mitte(i), innenY(t.h) - stangeY, i));
       }
       if (wd) korpus.add(trennwand(mitte(i), innenY(wd.von), innenY(wd.bis)));
@@ -381,10 +373,9 @@ export function aufbauen(B, a) {
        Schuhe auf den Boden bzw. die unterste freie Ablage, Helm oben, Handschuhe auf eine weitere Ablage – nichts ragt in Jacken oder Böden. */
     const JACKE = 767, SCHUH = 180, HELM = 200, HAND = 110;   // Fallhöhe der Jacke ab Stangenmitte bzw. nötige Höhe über der Ablage
     function bestuecken(ab, i, x, art, versatz) {
-      // Schuhboden ist eine weitere Ablage (Schuhe kommen darauf), die Trennwand teilt die Jacken
-      const t = ab.teile.map(y => (y.art === 'schuhboden' ? { ...y, art: 'boden', schuh: true } : y));
-      const wd = ab.wand, saeume = [], w = ws[i];
-      const geteilt = h => wd && h > wd.von - 20 && h < wd.bis + 60;
+      // Die Trennwand hängt an der Stange und teilt die Jacken: je Seite eine
+      const t = ab.teile, wd = ab.wand, saeume = [], w = ws[i];
+      const geteilt = h => wd && Math.abs(h - wd.bis) < 2;
       t.forEach((st, k) => {
         if (st.art !== 'stange') return;
         const unter = t.slice(0, k).reverse().find(y => y.art === 'boden'), platz = st.h - (unter ? unter.h + INNEN.dicke / 2 : 0);
@@ -406,9 +397,7 @@ export function aufbauen(B, a) {
       });
       const nimm = (min, vonOben, bis = Infinity) => { const l = (vonOben ? [...ablagen].reverse() : ablagen).find(a => !a.belegt && !a.halb && a.frei >= min && a.h < bis); if (l) l.belegt = true; return l; };
       const y = l => (l.h === 0 ? boden : innenY(l.h));
-      const aufBoden = ablagen.find(l => !l.belegt && t.some(y => y.schuh && Math.abs(l.h - (y.h + INNEN.dicke / 2)) < 1));
-      if (aufBoden) aufBoden.belegt = true;
-      const sch = aufBoden || nimm(SCHUH, false, 900); if (sch) setzen(schuhe(B), x, y(sch), 0.03, art === 1 ? -0.05 : 0.04);
+      const sch = nimm(SCHUH, false, 900); if (sch) setzen(schuhe(B), x, y(sch), 0.03, art === 1 ? -0.05 : 0.04);
       const oben = nimm(art === 1 ? HAND : HELM, true);
       if (oben) { if (art === 1) setzen(handschuhe(B), x, y(oben), 0.02, -0.15); else setzen(helm(B, i ? 1 : 0), x, y(oben), 0.03, drehHelm(i)); }
       const noch = nimm(art === 1 ? HELM : HAND, true);

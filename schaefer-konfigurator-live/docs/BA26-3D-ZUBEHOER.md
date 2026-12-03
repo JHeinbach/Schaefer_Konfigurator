@@ -1,7 +1,7 @@
 # Kleiderspind BA26 – 3D-Zubehör: Türmuster, schwarze Unterbauten, Räume
 
 Inhalt: was bereitliegt, wie die Dateien aufgebaut sind, wie sie eingebunden werden und wie man sie neu erzeugt.
-Stand 01.12.2026. **Türmotive und Unterbau sind eingebunden** (Merkmal „Türlüftung“, `bausatz.js`: `musterLaden()`, Werkstoff `unterbau`). **Seit 03.12.2026 auch die Räume** (`betriebseinrichtung/seite/js/szenen.js` statt `room-scenes.js`, mit Person 1,75 m zum Größenvergleich).
+Stand 01.12.2026. **Türmotive und Unterbau sind eingebunden** (Merkmal „Türlüftung“, `bausatz.js`: `musterLaden()`, Werkstoff `unterbau`). **Seit 03.12.2026 auch die Räume** (`betriebseinrichtung/seite/js/szenen.js` statt `room-scenes.js`; ohne Vergleichsperson).
 
 **Grundsatz: nichts erfinden.** Vorlage sind das CAD, die Fotos auf schaefer-betriebseinrichtungen.com (Betrieb → Kleiderspinde: Sockel 2/3/4 Abteile, Füße 3 Abteile, Sitzbank 3 Abteile, 2 Abteile, Sockel 3 Abteile gelocht) und – sobald vorhanden – der Katalog. Was aus Fotos geschätzt ist, steht als Schätzung im Code.
 
@@ -70,33 +70,33 @@ Damit entfällt die `RoundedBoxGeometry` im Zweig `a.unterbau === 'sockel'`. Kü
 
 ## 4. Räume
 
-Vier Räume passend zu den Umgebungen der Seite (`umkleide`, `werkstatt`, `buero`, `beton` in `room-scenes.js`). Echte Geometrie mit kachelbaren PBR-Karten (Farbe, Rauheit, Normalen), die `tools/ba26-raeume.py` selbst berechnet; Laminat und Estrich stammen aus `public/assets/materials/rooms` (Poly Haven, CC0).
+Vier gestaltete Räume passend zu den Umgebungen der Seite (`umkleide`, `werkstatt`, `buero`, `beton`). Nicht fotorealistisch, sondern wie ein ruhiges Interior-Rendering: wenige abgestimmte Farben je Raum, weiche Oberflächen, Designerstücke (Jakob, 03.12.2026). Alles ist Geometrie aus `tools/ba26-raeume.py`, die Texturen (Terrazzo, Fischgrät, Ziegel, Beton, Travertin, Bouclé, Kunstdrucke …) rechnet das Skript selbst – keine fremden Modelle. Die Stücke sind freie Formen in der Art bekannter Klassiker, keine Nachbauten bestimmter Produkte. Die gestaltete Ecke steht bis gut 1 m neben dem Spind, so viel zeigt der Bildausschnitt; weiter außen geht der Raum ruhiger weiter.
 
 | Raum | Ausstattung |
 |---|---|
-| Umkleide | Wandfliesen 60 × 30 cm bis 2,10 m mit Aluprofil, Sockelfliese, Bodenfliesen 30 × 30 cm R10; links Garderobenleiste mit 6 Haken, Sitzbank, Handtücher, Trinkflasche, Spiegel, Oberlicht; rechts Türschild, Treteimer, Bogenhanf, Bodenablauf |
-| Werkhalle | Epoxidboden mit gelber Gehwegmarkierung, Sockelanstrich bis 1,20 m, Trapezblech 35/207, Kabelrinne; links Stahlstütze mit Fußplatte und Anfahrschutz, Feuerlöscher mit Schild; rechts Werkbank mit Schubladenschrank, Lochwand mit Werkzeug, Schraubstock |
-| Personalraum | Eichenboden, Sockelleiste, Fenster in der Seitenwand; links Akustikpaneel (Filz + Eichenlamellen), Bistrotisch mit zwei Stühlen, Keramik; rechts Sideboard mit Büchern und Bogenhanf, Wanduhr, Bild im Eichenrahmen |
-| Sichtbeton | Sichtbeton mit Schalungsstößen und Ankerlöchern, geschliffener Estrich; links Stahlfenster, Eichenbank, großer Bogenhanf; rechts schwebendes Regal mit Keramik und Büchern, Betonhocker |
+| Umkleide | Terrazzo, schmale Wandfliesen Salbei bis 1,20 m mit Messingabschluss; links Eichenbank mit Korb und Handtüchern, Garderobenleiste mit zwei Jacken (aus der Beispielbestückung), Kugelleuchte, Bogenhanf; rechts Wandkonsole mit Braunglasflaschen und Eukalyptus, Bogenspiegel, Hocker, Paradiesvogelpflanze, Handtuchstange |
+| Werkhalle | polierter Estrich, Wand unten Petrol, oben weiß gestrichener Ziegel, schwarze Leitung; links Stütze in Ocker, Regal mit Stapelboxen, Bogenhanf; rechts Werkbank mit Schubladenschrank, Birken-Lochwand mit Werkzeug, zwei Emaille-Pendelleuchten, Drehhocker, runder Rollwagen |
+| Personalraum | Fischgrät-Eiche, Wand Greige, Fenster in der Seitenwand; links Akustikpaneel, Tulpentisch auf rundem Teppich, zwei Schalenstühle, Papierleuchte, Pampas; rechts Sideboard mit Rillenfronten, Pilzleuchte, Bücher, angelehnter Kunstdruck, Mondvase mit Eukalyptus, Bouclé-Sessel, Travertin-Beistelltisch, Bogenleuchte, Paradiesvogelpflanze |
+| Sichtbeton | glatter Sichtbeton mit Ankerlöchern, Mikrozement; links Stahlfenster, Eichenbank mit Keramik und Büchern, Bodenvase mit Pampas; rechts Eichenbord mit Keramik, Bouclé-Sessel, Travertin-Beistelltisch, großer Druck, Hocker, Paradiesvogelpflanze |
 
 Aufbau jeder Datei:
 
 ```
 raum-<name>      extras: wandZ (−0,30 = Vorderfläche der Rückwand), hoehe, spindTiefe, gespeichertFuerSpindbreite (0,9)
 ├─ feststehend   Boden und Rückwand (16 m breit), Sockelleiste – bleiben stehen
-├─ links         extras { anker: 'links',  abstand: 0.35 } – Ursprung = rechte Kante der Gruppe
-└─ rechts        extras { anker: 'rechts', abstand: 0.35 } – Ursprung = linke Kante der Gruppe
+├─ links         extras { anker: 'links',  abstand } – Ursprung = rechte Kante der Gruppe (abstand je Raum, 0,15–0,25 m)
+└─ rechts        extras { anker: 'rechts', abstand } – Ursprung = linke Kante der Gruppe
 ```
 
 Ursprung der Datei = Boden unter der Mitte der Spindrückseite; der Spind steht 48 mm vor der Wand (wie heute in `room-scenes.js`: `box.min.z − 0,045`). **Damit jede Spindbreite passt**, die Seitengruppen nach der Spindbreite `W` setzen:
 
 ```js
-raum.getObjectByName('links').position.x = -(W / 2 + 0.35);
-raum.getObjectByName('rechts').position.x = W / 2 + 0.35;
+raum.getObjectByName('links').position.x = -(W / 2 + links.userData.abstand);
+raum.getObjectByName('rechts').position.x = W / 2 + rechts.userData.abstand;
 raum.position.set(box.getCenter(v).x, 0, box.min.z + 0.252);   // Mitte des Spinds, Rückwand bei box.min.z − 0,048
 ```
 
-Vor dem Spind bleibt der Boden frei (Türen öffnen 100°, die Sitzbank ragt 55 cm vor). Die Räume haben keine Decke und kein eigenes Licht – Licht, Schatten und Nebel kommen weiter von der Bühne (`product-stage.js`). Rück- und Seitenwand sind einseitig (von außen unsichtbar), wie bisher.
+Vor dem Spind bleibt der Boden frei (Türen öffnen 100°): Wandmöbel bleiben flacher als der Spind, Stücke im Raum halten Abstand zur Türschwenkung. Die Räume haben keine Decke und kein eigenes Licht – Licht, Schatten und Nebel kommen weiter von der Bühne (`product-stage.js`). Rück- und Seitenwand sind einseitig (von außen unsichtbar), wie bisher.
 
 ## 5. Neu erzeugen
 

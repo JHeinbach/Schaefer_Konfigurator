@@ -2,7 +2,8 @@
    SCHÄFER Konfigurator Live – 3D-Zubehör für den Kleiderspind BA26 (Türmuster, schwarze Unterbauten, Räume)
    ---------------------------------------------------------------------
    Rahmen um die Blender-Skripte tools/ba26-tuermuster.py, tools/ba26-unterbau.py und tools/ba26-raeume.py:
-     • entpacken: Bausatz (meshopt) für Blender lesbar schreiben – die Türen und Unterbauten werden daraus abgeleitet
+     • entpacken: Bausatz und Beispielbestückung (meshopt) für Blender lesbar schreiben – Türen und Unterbauten werden aus dem
+                  Bausatz abgeleitet, die Garderobe der Umkleide trägt die Jacken der Beispielbestückung
      • packen:    Rohdateien aus Blender verlustfrei verdichten (meshopt wie der Bausatz, Texturen als WebP) und prüfen
    Ergebnis (nur Dateien, eingebunden wird später in betriebseinrichtung/seite/js/bausatz.js bzw. room-scenes.js):
      public/assets/modelle/ba26-tuer-<muster>.glb  je Muster (glatt, kiemen, kiemenfeld, lochung) vier Türen: 300/400 × durchgehend/halb
@@ -38,11 +39,14 @@ const MODELLE = 'public/assets/modelle';
 /* ---------- 2. Entpacken ---------- */
 if (befehl === 'entpacken') {
   fs.mkdirSync(ordner, { recursive: true });
-  const doc = await io.read(path.join(MODELLE, 'ba26-bausatz.glb'));
-  for (const e of doc.getRoot().listExtensionsUsed()) if (e.extensionName === 'EXT_meshopt_compression') e.dispose();
-  const ziel = path.join(ordner, 'bausatz-roh.glb');
-  await io.write(ziel, doc);
-  console.log('Bausatz entpackt:', ziel);
+  // Bausatz (Türen, Unterbauten) und Beispielbestückung (Jacken für die Garderobe der Umkleide)
+  for (const [datei, roh] of [['ba26-bausatz.glb', 'bausatz-roh.glb'], ['ba26-inhalt.glb', 'inhalt-roh.glb']]) {
+    const doc = await io.read(path.join(MODELLE, datei));
+    for (const e of doc.getRoot().listExtensionsUsed()) if (e.extensionName === 'EXT_meshopt_compression') e.dispose();
+    const ziel = path.join(ordner, roh);
+    await io.write(ziel, doc);
+    console.log('entpackt:', ziel);
+  }
 }
 
 /* ---------- 3. Packen und prüfen ---------- */

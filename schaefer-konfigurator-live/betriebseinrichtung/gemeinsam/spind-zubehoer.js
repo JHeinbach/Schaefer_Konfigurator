@@ -3,7 +3,7 @@
    ---------------------------------------------------------------------
    Ohne Oberfläche und ohne 3D: von Browser (Konfigurator, Warenkorb) und Tests gemeinsam genutzt.
    Zubehör sind lose Teile, die man zum Spind dazukauft (Jakob, 03.12.2026) – sie verändern den Spind nicht und erscheinen
-   deshalb nur als Foto und Stückzahl. Was den Spind selbst verändert (Schuhboden, Trennwand, Schrägdach, Türfarben),
+   deshalb nur als Foto und Stückzahl. Was den Spind selbst verändert (Böden, Trennwand, Schrägdach, Türfarben),
    steht in spind-innen.js und ist in 3D zu sehen.
    Vorlage: C+P-Zubehör für Stahlspinde im Schäfer Shop (Stand 12/2026; Seiten in produktwissen/quellen/roh/shop-spinde/seiten/,
    Fotos unter public/assets/img/zubehoer/). Ob ein Teil zum BA26 passt, bestätigt der Vertrieb mit dem Angebot – deshalb steht
@@ -28,7 +28,7 @@ export const ZUBEHOER = [
 export const ZUBEHOER_ID = Object.fromEntries(ZUBEHOER.map(z => [z.id, z]));
 export const ZUBEHOER_MAX = 99;
 /** Pfad des Fotos ('' = noch keins) */
-export const zubehoerBild = z => (z.bild ? `/assets/img/zubehoer/${z.bild}.webp` : '');
+export const zubehoerBild = z => (z.bild ? `/assets/img/zubehoer/${z.bild}.webp?v=2` : '');
 
 /* 2. Bereinigen: nur Katalogteile, Stückzahl 1–99; leer = null */
 /** @param {any} roh @returns {Record<string, number> | null} */
