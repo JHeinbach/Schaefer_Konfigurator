@@ -86,8 +86,9 @@ def _licht(name, ort, energie, groesse):
     ob.rotation_euler = richtung.to_track_quat("-Z", "Y").to_euler()
 
 
-def ansicht(datei, azimut=-30.0, hoehe=12.0, brennweite=50.0, rand=1.12, ziel=None, abstand=None):
-    """Rendert eine Ansicht. azimut 0° = genau von vorn (−Y), positiv = von rechts; hoehe = Blick von oben (Grad)."""
+def ansicht(datei, azimut=-30.0, hoehe=12.0, brennweite=50.0, rand=1.12, ziel=None, abstand=None, rendern=True):
+    """Rendert eine Ansicht. azimut 0° = genau von vorn (−Y), positiv = von rechts; hoehe = Blick von oben (Grad).
+    rendern=False: nur Kamera und Zieldatei setzen (z. B. für sichtbares Rendern in der Blender-Oberfläche)."""
     sc = bpy.context.scene
     lo, hi = export.huelle_mm()
     mitte = Vector([(lo[i] + hi[i]) / 2 * S for i in range(3)]) if ziel is None else Vector(ziel) * S
@@ -112,5 +113,6 @@ def ansicht(datei, azimut=-30.0, hoehe=12.0, brennweite=50.0, rand=1.12, ziel=No
     cam.rotation_euler = (-richtung).to_track_quat("-Z", "Y").to_euler()
     os.makedirs(os.path.dirname(datei), exist_ok=True)
     sc.render.filepath = datei
-    bpy.ops.render.render(write_still=True)
+    if rendern:
+        bpy.ops.render.render(write_still=True)
     return datei
