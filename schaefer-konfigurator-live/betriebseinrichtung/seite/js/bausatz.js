@@ -14,9 +14,9 @@
    (tools/ba26-tuermuster.py, runde Löcher statt der Vielecke aus dem CAD); die S-Lochung lädt mit dem Bausatz, musterLaden() holt
    die übrigen nach. Unterbau schwarz (RAL 9005, Werkstoff „unterbau“) wie auf den SCHÄFER-Fotos: Sitzbank aus ba26-unterbau.glb,
    Füße konisch nur an den vier Ecken, Sockel als geschlossener Kasten bündig mit dem Korpus.
-   Zubehör (betriebseinrichtung/gemeinsam/spind-zubehoer.js, Maße aus dem Schäfer Shop): Schrägdachaufsatz 26° (H 230 mm),
-   Schuhboden 250 mm über dem Boden (RAL 7021), Schuhschale 242 × 330 × 43 mm, Badelatschen- und Handtuchhalter an der
-   Türinnenseite, Trennwand transluzent 1210 × 300 mm unter dem Hutboden. Form der Halter geschätzt (keine Maßzeichnung).
+   Aus Innenausstattung und Sonderausführung (spind-innen.js, Maße aus dem Schäfer Shop): Schuhboden (RAL 7021, Standard 250 mm
+   über dem Boden), Trennwand transluzent 1210 × 300 mm unter dem Hutboden, Schrägdachaufsatz 26° (H 230 mm) in Korpusfarbe.
+   Zubehör zum Dazukaufen (spind-zubehoer.js) erscheint bewusst nicht in 3D.
    Türanschlag: je Tür zwei Gummipuffer am Korpus (Schließseite) und ein Öffnungsbegrenzer bei 100° – die Tür federt beim
    Aufschwingen am Anschlag sichtbar aus (Jakob, 03.12.2026; Puffergröße geschätzt).
    ===================================================================== */
@@ -27,7 +27,6 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { fensterAusschneiden, lochblech, lochspalten } from './sockellueftung.js';
 import { powder, woodMaterial, M, defineMaterials } from '/assets/js/kit.js';
 import { INNEN, innenAusKurz } from '/betriebseinrichtung/gemeinsam/spind-innen.js';
-import { zubehoerAusKurz } from '/betriebseinrichtung/gemeinsam/spind-zubehoer.js';
 
 /* ---------- 1. Bausatz laden ---------- */
 const URL_BAUSATZ = '/assets/modelle/ba26-bausatz.glb?v=4';
@@ -196,58 +195,14 @@ export const auswahlAus = (w = {}, inhalt = false) => {
     muster: w.tuermuster in TUERMUSTER ? w.tuermuster : 's-lochung',
     fach: w.fachhoehe === 'halb' ? 'halb' : 'durchgehend',
     gehaeuse: w.gehaeusefarbe || '7035', tuer: w.tuerfarbe || '7035', inhalt,
-    innen, zub: w._zub ? zubehoerAusKurz(w._zub, w.fachhoehe === 'halb' ? 'halb' : 'durchgehend') : null,
+    innen,
   };
 };
 export const UNTERBAU_HOEHE = { bodenstehend: 0, sockel: 0.1, fuesse: 0.1 };
 const TREFFER = new THREE.MeshBasicMaterial({ name: 'Trefferkörper', visible: false });
 const SOCKEL = 0.1, TUER_WINKEL = THREE.MathUtils.degToRad(100), DACH_HOEHE = 0.23;   // Schrägdachaufsatz: H 230 mm, 26° (Schäfer Shop)
-/* Zubehör: Werkstoffe (Halter Metall silber, Schuhschale schwarzer Kunststoff, Trennwand transluzent) */
-const ZUB_MAT = {
-  silber: new THREE.MeshStandardMaterial({ name: 'Halter Metall silber', color: '#C9CDD1', metalness: 0.85, roughness: 0.3 }),
-  schale: new THREE.MeshPhysicalMaterial({ name: 'Schuhschale Kunststoff', color: '#151618', roughness: 0.55, clearcoat: 0.1 }),
-  trennwand: new THREE.MeshPhysicalMaterial({ name: 'Trennwand Kunststoff transluzent', color: '#EEF3F5', roughness: 0.35, transparent: true, opacity: 0.42, depthWrite: false, side: THREE.DoubleSide }),
-};
-const zubNetz = (geo, mat, name) => { const m = new THREE.Mesh(geo, mat); m.name = name; m.castShadow = true; m.receiveShadow = true; m.userData.dispose = true; return m; };
-/** Stab zwischen zwei Punkten (Halter an der Tür) */
-function stab(a, b, r, mat) {
-  const v = new THREE.Vector3().subVectors(b, a), m = zubNetz(new THREE.CylinderGeometry(r, r, v.length(), 12), mat, 'halter');
-  m.position.copy(a).addScaledVector(v, 0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v.normalize());
-  return m;
-}
-/** Halter an der Türinnenseite (Koordinaten der Tür: x um die Türmitte, y um die Türmitte, z = Innenfläche). Form geschätzt. */
-function handtuchhalter(breit) {
-  const g = new THREE.Group(); g.name = 'Handtuchhalter';
-  const l = Math.min(0.24, breit * 0.72), a = 0.035, V = (x, y, z) => new THREE.Vector3(x, y, z);
-  g.add(stab(V(-l / 2, 0, 0), V(-l / 2, 0, -a), 0.004, ZUB_MAT.silber), stab(V(l / 2, 0, 0), V(l / 2, 0, -a), 0.004, ZUB_MAT.silber), stab(V(-l / 2, 0, -a), V(l / 2, 0, -a), 0.005, ZUB_MAT.silber));
-  return g;
-}
-function latschenhalter(breit) {
-  const g = new THREE.Group(); g.name = 'Badelatschenhalter';
-  const l = Math.min(0.22, breit * 0.66), V = (x, y, z) => new THREE.Vector3(x, y, z);
-  // zwei Bügel übereinander, in die die Latschen gesteckt werden
-  for (const [y, a] of [[0, 0.05], [-0.16, 0.05]]) {
-    g.add(stab(V(-l / 2, y, 0), V(-l / 2, y, -a), 0.003, ZUB_MAT.silber), stab(V(l / 2, y, 0), V(l / 2, y, -a), 0.003, ZUB_MAT.silber), stab(V(-l / 2, y, -a), V(l / 2, y, -a), 0.003, ZUB_MAT.silber));
-    g.add(stab(V(0, y, 0), V(0, y, -a), 0.003, ZUB_MAT.silber));
-  }
-  return g;
-}
-let schaleGeo = null;
-/** Schuhschale B 242 × T 330 × H 43 mm mit Rand, Boden innen 3 mm */
-function schuhschale() {
-  if (!schaleGeo) {
-    const b = 0.242, t = 0.33, h = 0.043, w = 0.003, form = new THREE.Shape();
-    form.moveTo(-b / 2, -t / 2); form.lineTo(b / 2, -t / 2); form.lineTo(b / 2, t / 2); form.lineTo(-b / 2, t / 2); form.closePath();
-    const loch = new THREE.Path(); loch.moveTo(-b / 2 + w, -t / 2 + w); loch.lineTo(-b / 2 + w, t / 2 - w); loch.lineTo(b / 2 - w, t / 2 - w); loch.lineTo(b / 2 - w, -t / 2 + w); loch.closePath();
-    form.holes.push(loch);
-    const rand = new THREE.ExtrudeGeometry(form, { depth: h, bevelEnabled: false }); rand.rotateX(-Math.PI / 2);
-    const boden = new THREE.BoxGeometry(b - 2 * w, w, t - 2 * w); boden.translate(0, w / 2, 0);
-    schaleGeo = [rand, boden]; for (const g of schaleGeo) g.userData.shared = true;
-  }
-  const g = new THREE.Group(); g.name = 'Schuhschale';
-  for (const geo of schaleGeo) { const m = new THREE.Mesh(geo, ZUB_MAT.schale); m.castShadow = true; m.receiveShadow = true; g.add(m); }
-  return g;
-}
+/* Trennwand transluzent (C+P): Kunststoffplatte 1210 × 300 mm, Stärke geschätzt 3 mm */
+const WAND_MAT = new THREE.MeshPhysicalMaterial({ name: 'Trennwand Kunststoff transluzent', color: '#EEF3F5', roughness: 0.35, transparent: true, opacity: 0.42, depthWrite: false, side: THREE.DoubleSide });
 /* Gummipuffer am Korpus: zylindrisch Ø 11 × 4 mm (geschätzt), Achse nach vorn */
 let pufferGeo = null;
 function puffer(x, y, z) {
@@ -324,11 +279,11 @@ export function aufbauen(B, a) {
     for (const hx of haken) g.add(teil(B, 'haken', farben, { x: hx * (w / B.extras.abteilbreite) }));
     return g;
   };
-  // Trennwand: Blech mittig im Abteil über einen Bereich; Stange daneben je Seite kurz, mit einem Haken
-  const tiefeV = fach.max[2] - 0.004, tiefeH = fach.min[2], stangeZ0 = (stange.min[2] + stange.max[2]) / 2;
+  // Trennwand transluzent mittig im Abteil über einen Bereich; Stange daneben je Seite kurz, mit einem Haken
+  const stangeZ0 = (stange.min[2] + stange.max[2]) / 2;
   const trennwand = (x, von, bis) => {
-    const m = new THREE.Mesh(new RoundedBoxGeometry(0.008, bis - von, tiefeV - tiefeH, 2, 0.002), material('gehaeuse', farben));
-    m.position.set(x, (von + bis) / 2, (tiefeV + tiefeH) / 2); m.name = 'trennwand'; m.castShadow = true; m.receiveShadow = true; m.userData.dispose = true;
+    const m = new THREE.Mesh(new THREE.BoxGeometry(0.003, bis - von, 0.3), WAND_MAT);
+    m.position.set(x, (von + bis) / 2, -0.02); m.name = 'trennwand'; m.receiveShadow = true; m.renderOrder = 2; m.userData.dispose = true;
     return m;
   };
   const stangeMat = B.teile.kleiderstange.liste[0]?.mat || 'schwarz';
@@ -350,7 +305,8 @@ export function aufbauen(B, a) {
     if (frei) {
       const wd = frei[i].wand;
       for (const t of frei[i].teile) {
-        if (t.art === 'boden') korpus.add(teil(B, 'fachboden', farben, { x: mitte(i), y: innenY(t.h) - fachY, um: plus, werkstoff: t.fest ? 'gehaeuse' : null }));
+        if (t.art === 'schuhboden') { const sb = teil(B, 'fachboden', { ...farben, gehaeuse: '7021' }, { x: mitte(i), y: innenY(t.h) - fachY, um: plus, werkstoff: 'gehaeuse' }); sb.name = 'schuhboden'; korpus.add(sb); }
+        else if (t.art === 'boden') korpus.add(teil(B, 'fachboden', farben, { x: mitte(i), y: innenY(t.h) - fachY, um: plus, werkstoff: t.fest ? 'gehaeuse' : null }));
         else if (wd && t.h > wd.von - 20 && t.h < wd.bis + 60) korpus.add(geteilteStange(mitte(i), innenY(t.h), ws[i]));   // Trennwand im Weg: je Seite eine kurze Stange
         else korpus.add(kleiderstange(mitte(i), innenY(t.h) - stangeY, i));
       }
@@ -362,26 +318,6 @@ export function aufbauen(B, a) {
       korpus.add(teil(B, 'fachboden', farben, { x: mitte(i), y: ZWISCHEN_Y - fachY, um: plus, werkstoff: 'gehaeuse' }));
       // Stange je Fach so dicht unter der Decke wie im CAD unter dem Hutboden
       for (const y of stangeHalb) korpus.add(kleiderstange(mitte(i), y - stangeY, i));
-    }
-  }
-
-  // Zubehör im Abteil (Schuhboden, Schuhschale, Trennwand transluzent); Höhen in mm über dem Innenboden
-  const zb = a.zub?.teile || {};
-  const SCHUHBODEN = 250;   // Einbauhöhe laut Schäfer Shop „250 mm über dem Spindboden“ (hier: Mitte des Bodens)
-  /** Trennwand: hängt unter dem Hutboden (unterster Boden über 1 m), 1210 mm hoch */
-  const trennBereich = i => {
-    const teile = frei ? frei[i].teile : [{ art: 'boden', h: INNEN.hutboden }];
-    const hut = teile.find(t => t.art === 'boden' && t.h > 1000), bis = (hut ? hut.h - INNEN.dicke / 2 : INNEN.hoehe) - 4;
-    return { von: Math.max(0, bis - 1210), bis };
-  };
-  const bodenOben = (B.teile['boden-mitte'].extras.max || [0, 0.07])[1];
-  for (let i = 0; i < n; i++) {
-    if (zb.schuhboden) { const sb = teil(B, 'fachboden', { ...farben, gehaeuse: '7021' }, { x: mitte(i), y: innenY(SCHUHBODEN) - fachY, um: plusVon(i), werkstoff: 'gehaeuse' }); sb.name = 'schuhboden'; korpus.add(sb); }
-    if (zb.schuhschale) { const sc = schuhschale(); sc.position.set(mitte(i), bodenOben, 0.03); korpus.add(sc); }
-    if (zb.trennwand && !halbIn(i)) {
-      const { von, bis } = trennBereich(i), h = (bis - von) / 1000;
-      const tw = zubNetz(new THREE.BoxGeometry(0.003, h, 0.3), ZUB_MAT.trennwand, 'trennwand-zubehoer');
-      tw.position.set(mitte(i), innenY(von) + h / 2, -0.02); tw.castShadow = false; tw.renderOrder = 2; korpus.add(tw);
     }
   }
 
@@ -410,10 +346,6 @@ export function aufbauen(B, a) {
       schloss.add(teil(B, 'schloss', farben));
       pivot.add(schloss);
       korpus.add(pivot);
-      // Halter an der Türinnenseite (nur durchgehende Türen)
-      const innenZ = (tv.min ? tv.min[2] : 0) - 0.001;
-      if (!halbI && zb.handtuch) { const h = handtuchhalter(tv.breite); h.position.set(tv.mitteX, 0.36, innenZ); pivot.add(h); }
-      if (!halbI && zb.latschen) { const h = latschenhalter(tv.breite); h.position.set(tv.mitteX, -0.36, innenZ); pivot.add(h); }
       // Türanschlag: zwei Gummipuffer am Korpus auf der Schließseite, oben und unten
       const xs = richtung > 0 ? links(i) + 0.012 : links(i) + ws[i] - 0.012;
       for (const dy of [tv.hoehe / 2 - 0.12, -tv.hoehe / 2 + 0.12]) korpus.add(puffer(xs, l.y + dy, KORPUS_VORN));
@@ -435,7 +367,7 @@ export function aufbauen(B, a) {
   }
 
   // Innenleben, Kabeltüllen: im abgespeckten 3D-Export nicht enthalten
-  korpus.traverse(o => { if (/^(fachboden|kleiderstange|stangenhalter|haken|kabeltuelle|tuerpuffer|Handtuchhalter|Badelatschenhalter)/.test(o.name)) o.userData.detail = true; });
+  korpus.traverse(o => { if (/^(fachboden|kleiderstange|stangenhalter|haken|kabeltuelle|tuerpuffer)/.test(o.name)) o.userData.detail = true; });
 
   // Beispielbestückung (abschaltbar): je Abteil Jacke und Schuhe, dazu Helm oder Handschuhe
   if (a.inhalt !== false) {
@@ -449,9 +381,9 @@ export function aufbauen(B, a) {
        Schuhe auf den Boden bzw. die unterste freie Ablage, Helm oben, Handschuhe auf eine weitere Ablage – nichts ragt in Jacken oder Böden. */
     const JACKE = 767, SCHUH = 180, HELM = 200, HAND = 110;   // Fallhöhe der Jacke ab Stangenmitte bzw. nötige Höhe über der Ablage
     function bestuecken(ab, i, x, art, versatz) {
-      // Zubehör: Schuhboden ist eine weitere Ablage (Schuhe kommen darauf), die Trennwand teilt die Jacken wie eine Trennwand aus Blech
-      const t = zb.schuhboden ? [...ab.teile, { art: 'boden', h: SCHUHBODEN, zub: true }].sort((p, q) => p.h - q.h) : ab.teile;
-      const wd = ab.wand || (zb.trennwand && !halbIn(i) ? trennBereich(i) : null), saeume = [], w = ws[i];
+      // Schuhboden ist eine weitere Ablage (Schuhe kommen darauf), die Trennwand teilt die Jacken
+      const t = ab.teile.map(y => (y.art === 'schuhboden' ? { ...y, art: 'boden', schuh: true } : y));
+      const wd = ab.wand, saeume = [], w = ws[i];
       const geteilt = h => wd && h > wd.von - 20 && h < wd.bis + 60;
       t.forEach((st, k) => {
         if (st.art !== 'stange') return;
@@ -474,9 +406,9 @@ export function aufbauen(B, a) {
       });
       const nimm = (min, vonOben, bis = Infinity) => { const l = (vonOben ? [...ablagen].reverse() : ablagen).find(a => !a.belegt && !a.halb && a.frei >= min && a.h < bis); if (l) l.belegt = true; return l; };
       const y = l => (l.h === 0 ? boden : innenY(l.h));
-      const aufBoden = zb.schuhboden && ablagen.find(l => !l.belegt && Math.abs(l.h - (SCHUHBODEN + INNEN.dicke / 2)) < 1);
+      const aufBoden = ablagen.find(l => !l.belegt && t.some(y => y.schuh && Math.abs(l.h - (y.h + INNEN.dicke / 2)) < 1));
       if (aufBoden) aufBoden.belegt = true;
-      const sch = aufBoden || nimm(SCHUH, false, 900); if (sch) setzen(schuhe(B), x, y(sch) + (sch.h === 0 && zb.schuhschale ? 0.004 : 0), 0.03, art === 1 ? -0.05 : 0.04);
+      const sch = aufBoden || nimm(SCHUH, false, 900); if (sch) setzen(schuhe(B), x, y(sch), 0.03, art === 1 ? -0.05 : 0.04);
       const oben = nimm(art === 1 ? HAND : HELM, true);
       if (oben) { if (art === 1) setzen(handschuhe(B), x, y(oben), 0.02, -0.15); else setzen(helm(B, i ? 1 : 0), x, y(oben), 0.03, drehHelm(i)); }
       const noch = nimm(art === 1 ? HELM : HAND, true);
@@ -486,18 +418,14 @@ export function aufbauen(B, a) {
       const x = mitte(i), art = i % 3, versatz = art === 2 ? -0.014 : 0.014, w = ws[i];   // Bügelhaken neben dem mittleren Garderobenhaken
       if (frei) { bestuecken(frei[i], i, x, art, versatz);
       } else if (!halb) {
-        if (zb.trennwand) {
-          // Trennwand: links Straßen-, rechts Arbeitskleidung, je eine schmale Jacke
-          const f = Math.min(1, (w / 2 - 0.03) / 0.24);
-          for (const [sx2, farbe] of [[-1, 'dunkel'], [1, 'warn']]) { const j = jacke(B, farbe, w, sx2 > 0, 0.92); if (j) { j.scale.x *= f; setzen(j, x + sx2 * w / 4, stangeY - HAKEN_HOCH * 0.92, stangeZ); } }
-        } else setzen(jacke(B, art === 1 ? 'dunkel' : 'warn', w, art === 2), x + versatz, stangeY - HAKEN_HOCH, stangeZ);
-        setzen(schuhe(B), x, zb.schuhboden ? innenY(SCHUHBODEN + INNEN.dicke / 2) : boden + (zb.schuhschale ? 0.004 : 0), 0.03, art === 1 ? -0.05 : 0.04);
+        setzen(jacke(B, art === 1 ? 'dunkel' : 'warn', w, art === 2), x + versatz, stangeY - HAKEN_HOCH, stangeZ);
+        setzen(schuhe(B), x, boden, 0.03, art === 1 ? -0.05 : 0.04);
         if (art === 1) setzen(handschuhe(B), x, ablage, 0.02, -0.15); else setzen(helm(B, i ? 1 : 0), x, ablage, 0.03, drehHelm(i));
       } else {
         // zwei Fächer: Jacke eine Nummer kleiner abwechselnd oben und unten, dazu Helm, Handschuhe, Schuhe
         const gr = 0.88, j = jacke(B, art === 1 ? 'dunkel' : 'warn', w, art === 2, gr);
         setzen(j, x + versatz, stangeHalb[art === 1 ? 0 : 1] - HAKEN_HOCH * gr, stangeZ);
-        if (art === 1) { setzen(helm(B, 0), x, ablage, 0.03, drehHelm(i)); } else setzen(schuhe(B), x, zb.schuhboden ? innenY(SCHUHBODEN + INNEN.dicke / 2) : boden + (zb.schuhschale ? 0.004 : 0), 0.03, 0.03);
+        if (art === 1) { setzen(helm(B, 0), x, ablage, 0.03, drehHelm(i)); } else setzen(schuhe(B), x, boden, 0.03, 0.03);
       }
     }
     korpus.add(inhalt);
@@ -526,7 +454,7 @@ export function aufbauen(B, a) {
   const box = new THREE.Box3();
   root.updateMatrixWorld(true);
   // Schrägdach (Sonderausführung): fällt nach vorn ab, damit nichts auf dem Spind abgelegt wird
-  const dachFarbe = a.zub?.dach || (sx.dach ? farben.gehaeuse : '');
+  const dachFarbe = sx.dach ? farben.gehaeuse : '';
   if (dachFarbe) {
     const vorn = 0.2478, hinten = -0.2522, hoch = DACH_HOEHE, form = new THREE.Shape();
     form.moveTo(vorn, 0); form.lineTo(hinten, 0); form.lineTo(hinten, hoch); form.closePath();

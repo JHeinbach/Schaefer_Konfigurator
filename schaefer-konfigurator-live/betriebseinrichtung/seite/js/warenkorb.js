@@ -8,7 +8,8 @@
      2. Positionen: hinzufügen, ersetzen (nach „Bearbeiten“), Stückzahl, entfernen, leeren; Zähler im Kopf
      3. Ansicht in der Seitenleiste und im Schritt „Anfrage“: Liste mit Bild, Kurzbeschreibung, Konfigurationscode, Stückzahl,
         Bearbeiten, Entfernen; die gerade hinzugefügte Position leuchtet kurz auf
-   Eine Position ist eine Ausführung (Merkmale samt Sonderausführung „_innen“) mit Bild und Stückzahl. Die Anfrage
+   Eine Position ist eine Ausführung (Merkmale samt Innenausstattung/Sonderausführung „_innen“ und Zubehör „_zub“) mit Bild
+   und Stückzahl. Einmal hineingelegt, ändert sie sich nur über „Ersetzen“ nach dem Bearbeiten. Die Anfrage
    (app.js) sendet alle Positionen an /api/anfrage – der Server legt je Position einen Vorgang an.
    ===================================================================== */
 const KEY = 'spind-warenkorb';
@@ -59,15 +60,16 @@ export function createWarenkorb(o) {
     leeren: () => schreiben([]),
 
     /* 3. Ansicht */
-    /** Liste für Seitenleiste und Schritt „Anfrage“ @param {{ bearbeitet?: string | null, gesperrt?: boolean, neu?: string | null }} [a] */
-    listeHtml({ bearbeitet = null, gesperrt = false, neu = null } = {}) {
+    /** Liste für Seitenleiste und Schritt „Anfrage“ (code: Konfigurationscode zeigen)
+        @param {{ bearbeitet?: string | null, gesperrt?: boolean, neu?: string | null, code?: boolean }} [a] */
+    listeHtml({ bearbeitet = null, gesperrt = false, neu = null, code = true } = {}) {
       const l = lesen(), e = o.esc;
       return `<ul class="korb-liste">${l.map((x, i) => `<li class="korb-pos${x.id === bearbeitet ? ' bearbeitet' : ''}${x.id === neu ? ' neu' : ''}" data-korb="${e(x.id)}">
         <figure>${/^data:image\//.test(x.bild) ? `<img src="${e(x.bild)}" alt="">` : ''}</figure>
-        <div class="korb-text"><small>Position ${i + 1}${x.id === bearbeitet ? ' · wird gerade bearbeitet' : ''}</small><b>${e(x.titel)}</b><p>${e(x.kurz)}</p>${x.code ? `<p class="korb-code">Konfigurationscode <span>${e(x.code)}</span></p>` : ''}</div>
+        <div class="korb-text"><small>Spind ${i + 1}${x.id === bearbeitet ? ' · in Bearbeitung' : ''}</small><b>${e(x.titel)}</b><p>${e(String(x.kurz || '').replace(/\s*\(RAL [^)]*\)/g, ''))}</p>${code && x.code ? `<p class="korb-code">Konfigurationscode <span>${e(x.code)}</span></p>` : ''}</div>
         <div class="korb-tun">
-          <div class="stepper klein" role="group" aria-label="Stückzahl Position ${i + 1}"><button type="button" data-korb-menge="-1" aria-label="Eins weniger"${gesperrt ? ' disabled' : ''}>−</button><input type="number" min="1" max="999" inputmode="numeric" value="${menge(x.menge)}" aria-label="Stückzahl Position ${i + 1}" data-korb-eingabe${gesperrt ? ' disabled' : ''}><button type="button" data-korb-menge="1" aria-label="Eins mehr"${gesperrt ? ' disabled' : ''}>+</button></div>
-          <div class="korb-knoepfe"><button type="button" class="korb-link" data-korb-bearbeiten${gesperrt ? ' disabled' : ''}>Bearbeiten</button><button type="button" class="korb-link weg" data-korb-weg aria-label="Position ${i + 1} entfernen"${gesperrt ? ' disabled' : ''}>Entfernen</button></div>
+          <div class="stepper klein" role="group" aria-label="Stückzahl Spind ${i + 1}"><button type="button" data-korb-menge="-1" aria-label="Eins weniger"${gesperrt ? ' disabled' : ''}>−</button><input type="number" min="1" max="999" inputmode="numeric" value="${menge(x.menge)}" aria-label="Stückzahl Spind ${i + 1}" data-korb-eingabe${gesperrt ? ' disabled' : ''}><button type="button" data-korb-menge="1" aria-label="Eins mehr"${gesperrt ? ' disabled' : ''}>+</button></div>
+          <div class="korb-knoepfe"><button type="button" class="korb-link" data-korb-bearbeiten${gesperrt ? ' disabled' : ''}>Bearbeiten</button><button type="button" class="korb-link weg" data-korb-weg aria-label="Spind ${i + 1} entfernen"${gesperrt ? ' disabled' : ''}>Entfernen</button></div>
         </div></li>`).join('')}</ul>`;
     },
   };

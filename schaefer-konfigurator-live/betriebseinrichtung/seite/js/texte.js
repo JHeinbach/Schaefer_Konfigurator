@@ -3,7 +3,7 @@
    ---------------------------------------------------------------------
    Namen von Merkmalen und Werten kommen aus dem Produkt (Mitarbeiterbereich); hier stehen nur die ergänzenden Sätze,
    zugeordnet über Merkmal- und Wert-IDs. Unbekannte IDs bleiben einfach ohne Zusatz. Nur belegte Eigenschaften nennen.
-   Inhalt: untertitel, schritte, merkmale, werte, farbwirkung, argumente, anfrage
+   Inhalt: untertitel, schritte, merkmale, werte, farbwirkung, anfrage
    ===================================================================== */
 export const TEXT = {
   untertitel: 'Ihr Garderobenschrank, in 3D abgestimmt auf Raum und Nutzung.',
@@ -41,11 +41,6 @@ export const TEXT = {
     9016: 'Klar und offen für helle Umkleideräume', 7021: 'Tiefes Grau mit ruhiger, markanter Wirkung', 5010: 'Kräftiges Blau für klare Akzente',
     3020: 'Deutlicher Akzent für schnelle Orientierung', 1023: 'Klares Gelb mit hoher Sichtbarkeit im Raum', 6027: 'Heller, frischer Grünton für freundliche Räume',
   },
-  argumente: [
-    { titel: 'Gut belüftet im Alltag', text: 'Lüftung in den Türen nach Wahl – Lochfeld, Kiemen oder durchgehend gelocht. Kleiderstange mit drei Haken und Drehverschluss gehören dazu.' },
-    { titel: 'Im Raum prüfen', text: 'In 3D drehen, in verschiedenen Räumen ansehen oder mit dem iPhone maßstäblich aufstellen.' },
-    { titel: 'Persönlich beraten', text: 'Unser Vertrieb meldet sich innerhalb von zwei Werktagen und erstellt Ihr Angebot – auf Wunsch mit Montage.' },
-  ],
   anfrage: {
     knopf: 'Unverbindlich anfragen',
     hinweis: 'Kostenlos und unverbindlich. Die Bestätigung mit Ihren Angebotsunterlagen kommt sofort per E-Mail.',
