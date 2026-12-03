@@ -1,0 +1,352 @@
+{
+ "cad": "KL 3-300 S-Loch Sitzbank BA26.glb",
+ "toleranz_mm": 0.5,
+ "gruppen": {
+  "Seitenwände": {
+   "cad_zu_modell": {
+    "punkte": 12000,
+    "median": 0.0,
+    "p95": 0.161,
+    "max": 19.45,
+    "in_toleranz": 0.9702
+   },
+   "modell_zu_cad": {
+    "punkte": 12000,
+    "median": 0.0,
+    "p95": 0.115,
+    "max": 17.382,
+    "in_toleranz": 0.9804
+   }
+  },
+  "Mittelwände": {
+   "cad_zu_modell": {
+    "punkte": 12000,
+    "median": 0.055,
+    "p95": 0.268,
+    "max": 17.95,
+    "in_toleranz": 0.9848
+   },
+   "modell_zu_cad": {
+    "punkte": 8424,
+    "median": 0.0,
+    "p95": 0.202,
+    "max": 34.914,
+    "in_toleranz": 0.9599
+   }
+  },
+  "Grundboden": {
+   "cad_zu_modell": {
+    "punkte": 6000,
+    "median": 0.0,
+    "p95": 0.234,
+    "max": 24.25,
+    "in_toleranz": 0.994
+   },
+   "modell_zu_cad": {
+    "punkte": 6000,
+    "median": 0.0,
+    "p95": 0.161,
+    "max": 18.45,
+    "in_toleranz": 0.992
+   }
+  },
+  "Deckel": {
+   "cad_zu_modell": {
+    "punkte": 6000,
+    "median": 0.0,
+    "p95": 0.17,
+    "max": 7.672,
+    "in_toleranz": 0.9835
+   },
+   "modell_zu_cad": {
+    "punkte": 6000,
+    "median": 0.0,
+    "p95": 0.006,
+    "max": 5.936,
+    "in_toleranz": 0.993
+   }
+  },
+  "Rückwand": {
+   "cad_zu_modell": {
+    "punkte": 5772,
+    "median": 0.0,
+    "p95": 0.108,
+    "max": 5.666,
+    "in_toleranz": 0.9979
+   },
+   "modell_zu_cad": {
+    "punkte": 4176,
+    "median": 0.015,
+    "p95": 0.05,
+    "max": 2.122,
+    "in_toleranz": 0.999
+   }
+  },
+  "Türen": {
+   "cad_zu_modell": {
+    "punkte": 18000,
+    "median": 0.0,
+    "p95": 0.459,
+    "max": 8.878,
+    "in_toleranz": 0.9505
+   },
+   "modell_zu_cad": {
+    "punkte": 18744,
+    "median": 0.0,
+    "p95": 0.139,
+    "max": 1.101,
+    "in_toleranz": 0.9966
+   }
+  },
+  "Hutböden": {
+   "cad_zu_modell": {
+    "punkte": 5040,
+    "median": 0.249,
+    "p95": 2.47,
+    "max": 3.209,
+    "in_toleranz": 0.5905
+   },
+   "modell_zu_cad": {
+    "punkte": 1140,
+    "median": 0.218,
+    "p95": 1.559,
+    "max": 2.157,
+    "in_toleranz": 0.7789
+   }
+  },
+  "Kleiderstangen": {
+   "cad_zu_modell": {
+    "punkte": 912,
+    "median": 0.34,
+    "p95": 1.441,
+    "max": 1.457,
+    "in_toleranz": 0.6447
+   },
+   "modell_zu_cad": {
+    "punkte": 960,
+    "median": 0.474,
+    "p95": 1.186,
+    "max": 1.409,
+    "in_toleranz": 0.5104
+   }
+  },
+  "Stangenhalter": {
+   "cad_zu_modell": {
+    "punkte": 15696,
+    "median": 0.436,
+    "p95": 7.714,
+    "max": 8.78,
+    "in_toleranz": 0.571
+   },
+   "modell_zu_cad": {
+    "punkte": 168,
+    "median": 1.318,
+    "p95": 5.833,
+    "max": 6.561,
+    "in_toleranz": 0.3631
+   }
+  },
+  "Haken": {
+   "cad_zu_modell": {
+    "punkte": 18360,
+    "median": 0.581,
+    "p95": 11.109,
+    "max": 15.246,
+    "in_toleranz": 0.4892
+   },
+   "modell_zu_cad": {
+    "punkte": 1440,
+    "median": 0.558,
+    "p95": 4.314,
+    "max": 7.426,
+    "in_toleranz": 0.4875
+   }
+  },
+  "Rosetten": {
+   "cad_zu_modell": {
+    "punkte": 17556,
+    "median": 1.7,
+    "p95": 6.031,
+    "max": 10.05,
+    "in_toleranz": 0.2473
+   },
+   "modell_zu_cad": {
+    "punkte": 1014,
+    "median": 5.187,
+    "p95": 6.843,
+    "max": 7.173,
+    "in_toleranz": 0.0533
+   }
+  },
+  "Knäufe": {
+   "cad_zu_modell": {
+    "punkte": 6540,
+    "median": 4.317,
+    "p95": 24.65,
+    "max": 24.65,
+    "in_toleranz": 0.0505
+   },
+   "modell_zu_cad": {
+    "punkte": 624,
+    "median": 0.757,
+    "p95": 6.591,
+    "max": 8.358,
+    "in_toleranz": 0.4663
+   }
+  },
+  "Vorreiber": {
+   "cad_zu_modell": {
+    "punkte": 2328,
+    "median": 0.0,
+    "p95": 1.5,
+    "max": 1.5,
+    "in_toleranz": 0.6997
+   },
+   "modell_zu_cad": {
+    "punkte": 228,
+    "median": 0.081,
+    "p95": 3.146,
+    "max": 3.245,
+    "in_toleranz": 0.6053
+   }
+  },
+  "Muttern Drehverschluss": {
+   "cad_zu_modell": {
+    "punkte": 7635,
+    "median": 0.741,
+    "p95": 2.45,
+    "max": 2.475,
+    "in_toleranz": 0.4381
+   },
+   "modell_zu_cad": {
+    "punkte": 84,
+    "median": 1.2,
+    "p95": 4.882,
+    "max": 4.882,
+    "in_toleranz": 0.1786
+   }
+  },
+  "Tüllen": {
+   "cad_zu_modell": {
+    "punkte": 7624,
+    "median": 0.5,
+    "p95": 2.752,
+    "max": 2.966,
+    "in_toleranz": 0.5063
+   },
+   "modell_zu_cad": {
+    "punkte": 392,
+    "median": 0.327,
+    "p95": 0.885,
+    "max": 4.5,
+    "in_toleranz": 0.6684
+   }
+  },
+  "Sitzbankgestell": {
+   "cad_zu_modell": {
+    "punkte": 12192,
+    "median": 0.05,
+    "p95": 0.95,
+    "max": 3.05,
+    "in_toleranz": 0.7587
+   },
+   "modell_zu_cad": {
+    "punkte": 400,
+    "median": 0.05,
+    "p95": 3.218,
+    "max": 23.95,
+    "in_toleranz": 0.67
+   }
+  },
+  "Gleiter": {
+   "cad_zu_modell": {
+    "punkte": 15656,
+    "median": 3.309,
+    "p95": 30.2,
+    "max": 30.325,
+    "in_toleranz": 0.1544
+   },
+   "modell_zu_cad": {
+    "punkte": 640,
+    "median": 1.99,
+    "p95": 6.926,
+    "max": 7.017,
+    "in_toleranz": 0.1875
+   }
+  },
+  "Sitzlatten": {
+   "cad_zu_modell": {
+    "punkte": 3456,
+    "median": 1.617,
+    "p95": 5.851,
+    "max": 5.851,
+    "in_toleranz": 0.4097
+   },
+   "modell_zu_cad": {
+    "punkte": 330,
+    "median": 2.551,
+    "p95": 3.17,
+    "max": 3.198,
+    "in_toleranz": 0.0545
+   }
+  },
+  "Schrauben Sitzbank": {
+   "cad_zu_modell": {
+    "punkte": 6916,
+    "median": 0.035,
+    "p95": 3.284,
+    "max": 3.645,
+    "in_toleranz": 0.8462
+   },
+   "modell_zu_cad": {
+    "punkte": 1072,
+    "median": 0.041,
+    "p95": 0.392,
+    "max": 3.0,
+    "in_toleranz": 0.9888
+   }
+  },
+  "Kappen Sitzbank": {
+   "cad_zu_modell": {
+    "punkte": 16120,
+    "median": 0.753,
+    "p95": 8.0,
+    "max": 8.0,
+    "in_toleranz": 0.362
+   },
+   "modell_zu_cad": {
+    "punkte": 296,
+    "median": 0.836,
+    "p95": 2.009,
+    "max": 2.01,
+    "in_toleranz": 0.3378
+   }
+  }
+ },
+ "nicht_modelliert": {
+  "Gewindeeinsätze Traversenenden": [
+   "Volumenkörper1.047",
+   "Volumenkörper1.048",
+   "Volumenkörper1.050",
+   "Volumenkörper1.051"
+  ],
+  "Klemmplatten Korpus/Sitzbank": [
+   "Volumenkörper1.052",
+   "Volumenkörper1.053",
+   "Volumenkörper1.054",
+   "Volumenkörper1.055"
+  ],
+  "Verbinder in den Fußrohren": [
+   "Volumenkörper1.056",
+   "Volumenkörper1.057",
+   "Volumenkörper1.058",
+   "Volumenkörper1.059"
+  ],
+  "Schrauben Korpus/Sitzbank": [
+   "Solid1.004",
+   "Solid1.005",
+   "Solid1.006",
+   "Solid1.007"
+  ]
+ }
+}

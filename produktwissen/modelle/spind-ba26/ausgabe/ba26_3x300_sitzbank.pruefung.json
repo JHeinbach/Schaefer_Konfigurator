@@ -1,0 +1,13 @@
+{
+ "vertrag_fehler": [],
+ "hinweise": [],
+ "netz": [],
+ "masse_ist": {
+  "breite": 900.0,
+  "tiefe": 799.7,
+  "hoehe": 2125.8
+ },
+ "masse_abweichung": {},
+ "kollisionen": {},
+ "ok": true
+}

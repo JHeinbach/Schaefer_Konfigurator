@@ -1,0 +1,1122 @@
+{
+ "produkt": {
+  "name": "Kleiderspind BA26",
+  "abteile": 3,
+  "abteilbreite": 300.0,
+  "unterbau": "sitzbank",
+  "korpus_ral": "7035",
+  "tuer_ral": "7035",
+  "quelle": "Hersteller-CAD KL 3-300 S-Loch Sitzbank BA26 (data/cad/ba26), Schnittauswertung 2026-12"
+ },
+ "vertrag": {
+  "einheit": "Meter",
+  "oben": "+Y",
+  "vorne": "+Z",
+  "ursprung": "Boden unter Mitte Grundfläche"
+ },
+ "masse_mm": {
+  "breite": 900.0,
+  "tiefe": 799.7,
+  "hoehe": 2125.8,
+  "huelle_blender_min": [
+   -450.0,
+   -549.7,
+   0.0
+  ],
+  "huelle_blender_max": [
+   450.0,
+   250.0,
+   2125.8
+  ]
+ },
+ "farbzonen": [
+  {
+   "material": "ZONE_BODY",
+   "ral_standard": "7035",
+   "ral_name": "Lichtgrau"
+  },
+  {
+   "material": "ZONE_DOOR",
+   "ral_standard": "7035",
+   "ral_name": "Lichtgrau"
+  }
+ ],
+ "model": {
+  "type": "glb",
+  "upAxis": "y",
+  "scale": 1,
+  "dimensions": {
+   "width": 900.0,
+   "height": 2125.8,
+   "depth": 799.7
+  },
+  "movements": [
+   {
+    "id": "tuer_1",
+    "label": "Tür Abteil 1",
+    "kind": "door",
+    "type": "rotate",
+    "axis": "y",
+    "name": "TUER_1_DREH",
+    "from": 0.0,
+    "to": 110.0,
+    "pivot": [
+     -183.0,
+     1256.45,
+     241.95
+    ]
+   },
+   {
+    "id": "schloss_1",
+    "label": "Drehverschluss Abteil 1",
+    "kind": "custom",
+    "type": "rotate",
+    "axis": "z",
+    "name": "SPS_1_DREH",
+    "from": 0.0,
+    "to": -90.0,
+    "pivot": [
+     -392.0,
+     1256.45,
+     249.45
+    ]
+   },
+   {
+    "id": "tuer_2",
+    "label": "Tür Abteil 2",
+    "kind": "door",
+    "type": "rotate",
+    "axis": "y",
+    "name": "TUER_2_DREH",
+    "from": 0.0,
+    "to": 110.0,
+    "pivot": [
+     117.0,
+     1256.45,
+     241.95
+    ]
+   },
+   {
+    "id": "schloss_2",
+    "label": "Drehverschluss Abteil 2",
+    "kind": "custom",
+    "type": "rotate",
+    "axis": "z",
+    "name": "SPS_2_DREH",
+    "from": 0.0,
+    "to": -90.0,
+    "pivot": [
+     -92.0,
+     1256.45,
+     249.45
+    ]
+   },
+   {
+    "id": "tuer_3",
+    "label": "Tür Abteil 3",
+    "kind": "door",
+    "type": "rotate",
+    "axis": "y",
+    "name": "TUER_3_DREH",
+    "from": 0.0,
+    "to": 110.0,
+    "pivot": [
+     417.0,
+     1256.45,
+     241.95
+    ]
+   },
+   {
+    "id": "schloss_3",
+    "label": "Drehverschluss Abteil 3",
+    "kind": "custom",
+    "type": "rotate",
+    "axis": "z",
+    "name": "SPS_3_DREH",
+    "from": 0.0,
+    "to": -90.0,
+    "pivot": [
+     208.0,
+     1256.45,
+     249.45
+    ]
+   }
+  ],
+  "animations": [
+   {
+    "id": "schloss_1_auf",
+    "clip": "schloss_1_auf",
+    "label": "Drehverschluss 1 öffnen",
+    "kind": "custom"
+   },
+   {
+    "id": "tuer_1_auf",
+    "clip": "tuer_1_auf",
+    "label": "Tür 1 öffnen",
+    "kind": "door"
+   },
+   {
+    "id": "schloss_2_auf",
+    "clip": "schloss_2_auf",
+    "label": "Drehverschluss 2 öffnen",
+    "kind": "custom"
+   },
+   {
+    "id": "tuer_2_auf",
+    "clip": "tuer_2_auf",
+    "label": "Tür 2 öffnen",
+    "kind": "door"
+   },
+   {
+    "id": "schloss_3_auf",
+    "clip": "schloss_3_auf",
+    "label": "Drehverschluss 3 öffnen",
+    "kind": "custom"
+   },
+   {
+    "id": "tuer_3_auf",
+    "clip": "tuer_3_auf",
+    "label": "Tür 3 öffnen",
+    "kind": "door"
+   }
+  ]
+ },
+ "funktionen": {
+  "bewegungen": [
+   {
+    "id": "tuer_1",
+    "label": "Tür Abteil 1",
+    "kind": "door",
+    "type": "rotate",
+    "axis": "y",
+    "name": "TUER_1_DREH",
+    "from": 0.0,
+    "to": 110.0,
+    "pivot": [
+     -183.0,
+     1256.45,
+     241.95
+    ],
+    "anschlag": "Öffnungswinkel im CAD nicht angegeben; 110° kollisionsfrei geprüft (D)",
+    "hinweis": "Zapfenband: Zapfen in Deckel und Grundboden, Achse 11 mm von der Türkante"
+   },
+   {
+    "id": "schloss_1",
+    "label": "Drehverschluss Abteil 1",
+    "kind": "custom",
+    "type": "rotate",
+    "axis": "z",
+    "name": "SPS_1_DREH",
+    "from": 0.0,
+    "to": -90.0,
+    "pivot": [
+     -392.0,
+     1256.45,
+     249.45
+    ],
+    "anschlag": "0° Vorreiber waagerecht hinter dem Profil (zu), 90° senkrecht (auf)",
+    "hinweis": ""
+   },
+   {
+    "id": "tuer_2",
+    "label": "Tür Abteil 2",
+    "kind": "door",
+    "type": "rotate",
+    "axis": "y",
+    "name": "TUER_2_DREH",
+    "from": 0.0,
+    "to": 110.0,
+    "pivot": [
+     117.0,
+     1256.45,
+     241.95
+    ],
+    "anschlag": "Öffnungswinkel im CAD nicht angegeben; 110° kollisionsfrei geprüft (D)",
+    "hinweis": "Zapfenband: Zapfen in Deckel und Grundboden, Achse 11 mm von der Türkante"
+   },
+   {
+    "id": "schloss_2",
+    "label": "Drehverschluss Abteil 2",
+    "kind": "custom",
+    "type": "rotate",
+    "axis": "z",
+    "name": "SPS_2_DREH",
+    "from": 0.0,
+    "to": -90.0,
+    "pivot": [
+     -92.0,
+     1256.45,
+     249.45
+    ],
+    "anschlag": "0° Vorreiber waagerecht hinter dem Profil (zu), 90° senkrecht (auf)",
+    "hinweis": ""
+   },
+   {
+    "id": "tuer_3",
+    "label": "Tür Abteil 3",
+    "kind": "door",
+    "type": "rotate",
+    "axis": "y",
+    "name": "TUER_3_DREH",
+    "from": 0.0,
+    "to": 110.0,
+    "pivot": [
+     417.0,
+     1256.45,
+     241.95
+    ],
+    "anschlag": "Öffnungswinkel im CAD nicht angegeben; 110° kollisionsfrei geprüft (D)",
+    "hinweis": "Zapfenband: Zapfen in Deckel und Grundboden, Achse 11 mm von der Türkante"
+   },
+   {
+    "id": "schloss_3",
+    "label": "Drehverschluss Abteil 3",
+    "kind": "custom",
+    "type": "rotate",
+    "axis": "z",
+    "name": "SPS_3_DREH",
+    "from": 0.0,
+    "to": -90.0,
+    "pivot": [
+     208.0,
+     1256.45,
+     249.45
+    ],
+    "anschlag": "0° Vorreiber waagerecht hinter dem Profil (zu), 90° senkrecht (auf)",
+    "hinweis": ""
+   }
+  ],
+  "bedingungen": [
+   {
+    "bewegung": "tuer_1",
+    "braucht": {
+     "bewegung": "schloss_1",
+     "wert": 90.0
+    },
+    "beschreibung": "Tür nur bei geöffnetem Drehverschluss"
+   },
+   {
+    "bewegung": "tuer_2",
+    "braucht": {
+     "bewegung": "schloss_2",
+     "wert": 90.0
+    },
+    "beschreibung": "Tür nur bei geöffnetem Drehverschluss"
+   },
+   {
+    "bewegung": "tuer_3",
+    "braucht": {
+     "bewegung": "schloss_3",
+     "wert": 90.0
+    },
+    "beschreibung": "Tür nur bei geöffnetem Drehverschluss"
+   }
+  ],
+  "anzeigen": []
+ },
+ "teile": [
+  {
+   "component_id": "BA26-DECKEL",
+   "component_name": "Deckel mit Lüftungslochung, Zapfenlager, Rückwand-Falz",
+   "part_group": "korpus",
+   "verification_level": "A",
+   "source_reference": "Hersteller-CAD KL 3-300 S-Loch Sitzbank BA26 (data/cad/ba26), Schnittauswertung 2026-12",
+   "material": "Stahlblech pulverbeschichtet",
+   "knoten": "DECKEL",
+   "material_slot": "ZONE_BODY",
+   "dreiecke": 12724
+  },
+  {
+   "component_id": "BA26-GLEITER",
+   "component_name": "Stellgleiter 30 × 30 mit M8",
+   "part_group": "sitzbank",
+   "verification_level": "A",
+   "source_reference": "Hersteller-CAD BA26 Sitzbank (Form C)",
+   "material": "Kunststoff/Stahl",
+   "knoten": "GLEITER_1",
+   "material_slot": "MAT_BLACK_PLASTIC",
+   "dreiecke": 168
+  },
+  {
+   "component_id": "BA26-GLEITER",
+   "component_name": "Stellgleiter 30 × 30 mit M8",
+   "part_group": "sitzbank",
+   "verification_level": "A",
+   "source_reference": "Hersteller-CAD BA26 Sitzbank (Form C)",
+   "material": "Kunststoff/Stahl",
+   "knoten": "GLEITER_2",
+   "material_slot": "MAT_BLACK_PLASTIC",
+   "dreiecke": 168
+  },
+  {
+   "component_id": "BA26-GLEITER",
+   "component_name": "Stellgleiter 30 × 30 mit M8",
+   "part_group": "sitzbank",
+   "verification_level": "A",
+   "source_reference": "Hersteller-CAD BA26 Sitzbank (Form C)",
+   "material": "Kunststoff/Stahl",
+   "knoten": "GLEITER_3",
+   "material_slot": "MAT_BLACK_PLASTIC",
+   "dreiecke": 168
+  },
+  {
+   "component_id": "BA26-GLEITER",
+   "component_name": "Stellgleiter 30 × 30 mit M8",
+   "part_group": "sitzbank",
+   "verification_level": "A",
+   "source_reference": "Hersteller-CAD BA26 Sitzbank (Form C)",
+   "material": "Kunststoff/Stahl",
+   "knoten": "GLEITER_4",
+   "material_slot": "MAT_BLACK_PLASTIC",
+   "dreiecke": 168
+  },
+  {
+   "component_id": "BA26-GRUNDBODEN",
+   "component_name": "Grundboden mit gelochter Sockelblende und Zapfenlager",
+   "part_group": "korpus",
+   "verification_level": "A",
+   "source_reference": "Hersteller-CAD KL 3-300 S-Loch Sitzbank BA26 (data/cad/ba26), Schnittauswertung 2026-12",
+   "material": "Stahlblech pulverbeschichtet",
+   "knoten": "GRUNDBODEN",
+   "material_slot": "ZONE_BODY",
+   "dreiecke": 24036
+  },
+  {
+   "component_id": "BA26-HAKEN",
+   "component_name": "Kleiderhaken verschiebbar",
+   "part_group": "innen",
+   "verification_level": "A",
+   "source_reference": "Hersteller-CAD KL 3-300 S-Loch Sitzbank BA26 (data/cad/ba26), Schnittauswertung 2026-12 (Hakenform C)",
+   "material": "Kunststoff schwarz",
+   "knoten": "HAKEN_1_1",
+   "material_slot": "MAT_BLACK_PLASTIC",
+   "dreiecke": 172
+  },
+  {
+   "component_id": "BA26-HAKEN",
+   "component_name": "Kleiderhaken verschiebbar",
+   "part_group": "innen",
+   "verification_level": "A",
+   "source_reference": "Hersteller-CAD KL 3-300 S-Loch Sitzbank BA26 (data/cad/ba26), Schnittauswertung 2026-12 (Hakenform C)",
+   "material": "Kunststoff schwarz",
+   "knoten": "HAKEN_1_2",
+   "material_slot": "MAT_BLACK_PLASTIC",
+   "dreiecke": 172
+  },
+  {
+   "component_id": "BA26-HAKEN",
+   "component_name": "Kleiderhaken verschiebbar",
+   "part_group": "innen",
+   "verification_level": "A",
+   "source_reference": "Hersteller-CAD KL 3-300 S-Loch Sitzbank BA26 (data/cad/ba26), Schnittauswertung 2026-12 (Hakenform C)",
+   "material": "Kunststoff schwarz",
+   "knoten": "HAKEN_1_3",
+   "material_slot": "MAT_BLACK_PLASTIC",
+   "dreiecke": 172
+  },
+  {
+   "component_id": "BA26-HAKEN",
+   "component_name": "Kleiderhaken verschiebbar",
+   "part_group": "innen",
+   "verification_level": "A",
+   "source_reference": "Hersteller-CAD KL 3-300 S-Loch Sitzbank BA26 (data/cad/ba26), Schnittauswertung 2026-12 (Hakenform C)",
+   "material": "Kunststoff schwarz",
+   "knoten": "HAKEN_2_1",
+   "material_slot": "MAT_BLACK_PLASTIC",
+   "dreiecke": 172
+  },
+  {
+   "component_id": "BA26-HAKEN",
+   "component_name": "Kleiderhaken verschiebbar",
+   "part_group": "innen",
+   "verification_level": "A",
+   "source_reference": "Hersteller-CAD KL 3-300 S-Loch Sitzbank BA26 (data/cad/ba26), Schnittauswertung 2026-12 (Hakenform C)",
+   "material": "Kunststoff schwarz",
+   "knoten": "HAKEN_2_2",
+   "material_slot": "MAT_BLACK_PLASTIC",
+   "dreiecke": 172
+  },
+  {
+   "component_id": "BA26-HAKEN",
+   "component_name": "Kleiderhaken verschiebbar",
+   "part_group": "innen",
+   "verification_level": "A",
+   "source_reference": "Hersteller-CAD KL 3-300 S-Loch Sitzbank BA26 (data/cad/ba26), Schnittauswertung 2026-12 (Hakenform C)",
+   "material": "Kunststoff schwarz",
+   "knoten": "HAKEN_2_3",
+   "material_slot": "MAT_BLACK_PLASTIC",
+   "dreiecke": 172
+  },
+  {
+   "component_id": "BA26-HAKEN",
+   "component_name": "Kleiderhaken verschiebbar",
+   "part_group": "innen",
+   "verification_level": "A",
+   "source_reference": "Hersteller-CAD KL 3-300 S-Loch Sitzbank BA26 (data/cad/ba26), Schnittauswertung 2026-12 (Hakenform C)",
+   "material": "Kunststoff schwarz",
+   "knoten": "HAKEN_3_1",
+   "material_slot": "MAT_BLACK_PLASTIC",
+   "dreiecke": 172
+  },
+  {
+   "component_id": "BA26-HAKEN",
+   "component_name": "Kleiderhaken verschiebbar",
+   "part_group": "innen",
+   "verification_level": "A",
+   "source_reference": "Hersteller-CAD KL 3-300 S-Loch Sitzbank BA26 (data/cad/ba26), Schnittauswertung 2026-12 (Hakenform C)",
+   "material": "Kunststoff schwarz",
+   "knoten": "HAKEN_3_2",
+   "material_slot": "MAT_BLACK_PLASTIC",
+   "dreiecke": 172
+  },
+  {
+   "component_id": "BA26-HAKEN",
+   "component_name": "Kleiderhaken verschiebbar",
+   "part_group": "innen",
+   "verification_level": "A",
+   "source_reference": "Hersteller-CAD KL 3-300 S-Loch Sitzbank BA26 (data/cad/ba26), Schnittauswertung 2026-12 (Hakenform C)",
+   "material": "Kunststoff schwarz",
+   "knoten": "HAKEN_3_3",
+   "material_slot": "MAT_BLACK_PLASTIC",
+   "dreiecke": 172
+  },
+  {
+   "component_id": "BA26-HUTBODEN",
+   "component_name": "Hutboden 298 × 460, Kantung 25",
+   "part_group": "innen",
+   "verification_level": "A",
+   "source_reference": "Hersteller-CAD KL 3-300 S-Loch Sitzbank BA26 (data/cad/ba26), Schnittauswertung 2026-12",
+   "material": "Stahlblech pulverbeschichtet",
+   "knoten": "HUTBODEN_1",
+   "material_slot": "ZONE_BODY",
+   "dreiecke": 300
+  },
+  {
+   "component_id": "BA26-HUTBODEN",
+   "component_name": "Hutboden 298 × 460, Kantung 25",
+   "part_group": "innen",
+   "verification_level": "A",
+   "source_reference": "Hersteller-CAD KL 3-300 S-Loch Sitzbank BA26 (data/cad/ba26), Schnittauswertung 2026-12",
+   "material": "Stahlblech pulverbeschichtet",
+   "knoten": "HUTBODEN_2",
+   "material_slot": "ZONE_BODY",
+   "dreiecke": 300
+  },
+  {
+   "component_id": "BA26-HUTBODEN",
+   "component_name": "Hutboden 298 × 460, Kantung 25",
+   "part_group": "innen",
+   "verification_level": "A",
+   "source_reference": "Hersteller-CAD KL 3-300 S-Loch Sitzbank BA26 (data/cad/ba26), Schnittauswertung 2026-12",
+   "material": "Stahlblech pulverbeschichtet",
+   "knoten": "HUTBODEN_3",
+   "material_slot": "ZONE_BODY",
+   "dreiecke": 300
+  },
+  {
+   "component_id": "BA26-STANGE",
+   "component_name": "Kleiderstange Ovalrohr 30 × 15",
+   "part_group": "innen",
+   "verification_level": "A",
+   "source_reference": "Hersteller-CAD KL 3-300 S-Loch Sitzbank BA26 (data/cad/ba26), Schnittauswertung 2026-12 (Wandstärke 1 C)",
+   "material": "Stahl verzinkt",
+   "knoten": "KLEIDERSTANGE_1",
+   "material_slot": "MAT_ZINC",
+   "dreiecke": 256
+  },
+  {
+   "component_id": "BA26-STANGE",
+   "component_name": "Kleiderstange Ovalrohr 30 × 15",
+   "part_group": "innen",
+   "verification_level": "A",
+   "source_reference": "Hersteller-CAD KL 3-300 S-Loch Sitzbank BA26 (data/cad/ba26), Schnittauswertung 2026-12 (Wandstärke 1 C)",
+   "material": "Stahl verzinkt",
+   "knoten": "KLEIDERSTANGE_2",
+   "material_slot": "MAT_ZINC",
+   "dreiecke": 256
+  },
+  {
+   "component_id": "BA26-STANGE",
+   "component_name": "Kleiderstange Ovalrohr 30 × 15",
+   "part_group": "innen",
+   "verification_level": "A",
+   "source_reference": "Hersteller-CAD KL 3-300 S-Loch Sitzbank BA26 (data/cad/ba26), Schnittauswertung 2026-12 (Wandstärke 1 C)",
+   "material": "Stahl verzinkt",
+   "knoten": "KLEIDERSTANGE_3",
+   "material_slot": "MAT_ZINC",
+   "dreiecke": 256
+  },
+  {
+   "component_id": "BA26-MITTELWAND",
+   "component_name": "Mittelwand mit Frontprofil 38 × 26",
+   "part_group": "korpus",
+   "verification_level": "A",
+   "source_reference": "Hersteller-CAD KL 3-300 S-Loch Sitzbank BA26 (data/cad/ba26), Schnittauswertung 2026-12",
+   "material": "Stahlblech pulverbeschichtet",
+   "knoten": "MITTELWAND_1",
+   "material_slot": "ZONE_BODY",
+   "dreiecke": 3504
+  },
+  {
+   "component_id": "BA26-MITTELWAND",
+   "component_name": "Mittelwand mit Frontprofil 38 × 26",
+   "part_group": "korpus",
+   "verification_level": "A",
+   "source_reference": "Hersteller-CAD KL 3-300 S-Loch Sitzbank BA26 (data/cad/ba26), Schnittauswertung 2026-12",
+   "material": "Stahlblech pulverbeschichtet",
+   "knoten": "MITTELWAND_2",
+   "material_slot": "ZONE_BODY",
+   "dreiecke": 3504
+  },
+  {
+   "component_id": "BA26-RUECKWAND",
+   "component_name": "Rückwand 0,6 mm, im Deckelfalz geführt",
+   "part_group": "korpus",
+   "verification_level": "A",
+   "source_reference": "Hersteller-CAD KL 3-300 S-Loch Sitzbank BA26 (data/cad/ba26), Schnittauswertung 2026-12",
+   "material": "Stahlblech pulverbeschichtet",
+   "knoten": "RUECKWAND",
+   "material_slot": "ZONE_BODY",
+   "dreiecke": 3392
+  },
+  {
+   "component_id": "BA26-SB-KAPPE",
+   "component_name": "Abdeckkappe Ø 19 Montageöffnung",
+   "part_group": "sitzbank",
+   "verification_level": "A",
+   "source_reference": "Hersteller-CAD BA26 Sitzbank",
+   "material": "Kunststoff",
+   "knoten": "SB_KAPPE_1",
+   "material_slot": "MAT_BLACK_PLASTIC",
+   "dreiecke": 92
+  },
+  {
+   "component_id": "BA26-SB-KAPPE",
+   "component_name": "Abdeckkappe Ø 19 Montageöffnung",
+   "part_group": "sitzbank",
+   "verification_level": "A",
+   "source_reference": "Hersteller-CAD BA26 Sitzbank",
+   "material": "Kunststoff",
+   "knoten": "SB_KAPPE_2",
+   "material_slot": "MAT_BLACK_PLASTIC",
+   "dreiecke": 92
+  },
+  {
+   "component_id": "BA26-SB-KAPPE",
+   "component_name": "Abdeckkappe Ø 19 Montageöffnung",
+   "part_group": "sitzbank",
+   "verification_level": "A",
+   "source_reference": "Hersteller-CAD BA26 Sitzbank",
+   "material": "Kunststoff",
+   "knoten": "SB_KAPPE_3",
+   "material_slot": "MAT_BLACK_PLASTIC",
+   "dreiecke": 92
+  },
+  {
+   "component_id": "BA26-SB-KAPPE",
+   "component_name": "Abdeckkappe Ø 19 Montageöffnung",
+   "part_group": "sitzbank",
+   "verification_level": "A",
+   "source_reference": "Hersteller-CAD BA26 Sitzbank",
+   "material": "Kunststoff",
+   "knoten": "SB_KAPPE_4",
+   "material_slot": "MAT_BLACK_PLASTIC",
+   "dreiecke": 92
+  },
+  {
+   "component_id": "ISO4762-M8x35",
+   "component_name": "Zylinderschraube ISO 4762 M8×35",
+   "part_group": "sitzbank",
+   "verification_level": "A",
+   "source_reference": "ISO 4762",
+   "material": "MAT_ZINC",
+   "knoten": "SB_SCHRAUBE_1",
+   "material_slot": "MAT_ZINC",
+   "dreiecke": 252
+  },
+  {
+   "component_id": "ISO4762-M8x35",
+   "component_name": "Zylinderschraube ISO 4762 M8×35",
+   "part_group": "sitzbank",
+   "verification_level": "A",
+   "source_reference": "ISO 4762",
+   "material": "MAT_ZINC",
+   "knoten": "SB_SCHRAUBE_2",
+   "material_slot": "MAT_ZINC",
+   "dreiecke": 252
+  },
+  {
+   "component_id": "ISO4762-M8x35",
+   "component_name": "Zylinderschraube ISO 4762 M8×35",
+   "part_group": "sitzbank",
+   "verification_level": "A",
+   "source_reference": "ISO 4762",
+   "material": "MAT_ZINC",
+   "knoten": "SB_SCHRAUBE_3",
+   "material_slot": "MAT_ZINC",
+   "dreiecke": 252
+  },
+  {
+   "component_id": "ISO4762-M8x35",
+   "component_name": "Zylinderschraube ISO 4762 M8×35",
+   "part_group": "sitzbank",
+   "verification_level": "A",
+   "source_reference": "ISO 4762",
+   "material": "MAT_ZINC",
+   "knoten": "SB_SCHRAUBE_4",
+   "material_slot": "MAT_ZINC",
+   "dreiecke": 252
+  },
+  {
+   "component_id": "BA26-SEITENWAND",
+   "component_name": "Seitenwand L mit Kastenprofil 19 × 28",
+   "part_group": "korpus",
+   "verification_level": "A",
+   "source_reference": "Hersteller-CAD KL 3-300 S-Loch Sitzbank BA26 (data/cad/ba26), Schnittauswertung 2026-12",
+   "material": "Stahlblech pulverbeschichtet",
+   "knoten": "SEITENWAND_L",
+   "material_slot": "ZONE_BODY",
+   "dreiecke": 5148
+  },
+  {
+   "component_id": "BA26-SEITENWAND",
+   "component_name": "Seitenwand R mit Kastenprofil 19 × 28",
+   "part_group": "korpus",
+   "verification_level": "A",
+   "source_reference": "Hersteller-CAD KL 3-300 S-Loch Sitzbank BA26 (data/cad/ba26), Schnittauswertung 2026-12",
+   "material": "Stahlblech pulverbeschichtet",
+   "knoten": "SEITENWAND_R",
+   "material_slot": "ZONE_BODY",
+   "dreiecke": 5148
+  },
+  {
+   "component_id": "BA26-SB-GESTELL",
+   "component_name": "Sitzbankgestell Quadratrohr 30 × 30 × 2",
+   "part_group": "sitzbank",
+   "verification_level": "A",
+   "source_reference": "Hersteller-CAD BA26 Sitzbank",
+   "material": "Stahl schwarz",
+   "knoten": "SITZBANK_GESTELL",
+   "material_slot": "MAT_STEEL_BLACK",
+   "dreiecke": 320
+  },
+  {
+   "component_id": "BA26-LATTE",
+   "component_name": "Sitzlatte 94,4 × 24",
+   "part_group": "sitzbank",
+   "verification_level": "A",
+   "source_reference": "Hersteller-CAD BA26 Sitzbank (Holzart B)",
+   "material": "Buche massiv, lackiert",
+   "knoten": "SITZLATTE_1",
+   "material_slot": "MAT_BEECH_SLAT",
+   "dreiecke": 108
+  },
+  {
+   "component_id": "BA26-LATTE",
+   "component_name": "Sitzlatte 94,4 × 24",
+   "part_group": "sitzbank",
+   "verification_level": "A",
+   "source_reference": "Hersteller-CAD BA26 Sitzbank (Holzart B)",
+   "material": "Buche massiv, lackiert",
+   "knoten": "SITZLATTE_2",
+   "material_slot": "MAT_BEECH_SLAT",
+   "dreiecke": 108
+  },
+  {
+   "component_id": "BA26-LATTE",
+   "component_name": "Sitzlatte 94,4 × 24",
+   "part_group": "sitzbank",
+   "verification_level": "A",
+   "source_reference": "Hersteller-CAD BA26 Sitzbank (Holzart B)",
+   "material": "Buche massiv, lackiert",
+   "knoten": "SITZLATTE_3",
+   "material_slot": "MAT_BEECH_SLAT",
+   "dreiecke": 108
+  },
+  {
+   "component_id": "SPS-KNAUF",
+   "component_name": "Drehknauf 22,2 × 22,3",
+   "part_group": "schloss",
+   "verification_level": "A",
+   "source_reference": "Hersteller-CAD KL 3-300 S-Loch Sitzbank BA26 (data/cad/ba26), Schnittauswertung 2026-12 (Griffform C)",
+   "material": "Kunststoff",
+   "knoten": "SPS_KNAUF_1",
+   "material_slot": "MAT_SPS_KNAUF",
+   "dreiecke": 292
+  },
+  {
+   "component_id": "SPS-KNAUF",
+   "component_name": "Drehknauf 22,2 × 22,3",
+   "part_group": "schloss",
+   "verification_level": "A",
+   "source_reference": "Hersteller-CAD KL 3-300 S-Loch Sitzbank BA26 (data/cad/ba26), Schnittauswertung 2026-12 (Griffform C)",
+   "material": "Kunststoff",
+   "knoten": "SPS_KNAUF_2",
+   "material_slot": "MAT_SPS_KNAUF",
+   "dreiecke": 292
+  },
+  {
+   "component_id": "SPS-KNAUF",
+   "component_name": "Drehknauf 22,2 × 22,3",
+   "part_group": "schloss",
+   "verification_level": "A",
+   "source_reference": "Hersteller-CAD KL 3-300 S-Loch Sitzbank BA26 (data/cad/ba26), Schnittauswertung 2026-12 (Griffform C)",
+   "material": "Kunststoff",
+   "knoten": "SPS_KNAUF_3",
+   "material_slot": "MAT_SPS_KNAUF",
+   "dreiecke": 292
+  },
+  {
+   "component_id": "SPS-MUTTER",
+   "component_name": "Befestigungsmutter Vorreiber",
+   "part_group": "schloss",
+   "verification_level": "A",
+   "source_reference": "Hersteller-CAD KL 3-300 S-Loch Sitzbank BA26 (data/cad/ba26), Schnittauswertung 2026-12",
+   "material": "Stahl verzinkt",
+   "knoten": "SPS_MUTTER_1",
+   "material_slot": "MAT_ZINC",
+   "dreiecke": 24
+  },
+  {
+   "component_id": "SPS-MUTTER",
+   "component_name": "Befestigungsmutter Vorreiber",
+   "part_group": "schloss",
+   "verification_level": "A",
+   "source_reference": "Hersteller-CAD KL 3-300 S-Loch Sitzbank BA26 (data/cad/ba26), Schnittauswertung 2026-12",
+   "material": "Stahl verzinkt",
+   "knoten": "SPS_MUTTER_2",
+   "material_slot": "MAT_ZINC",
+   "dreiecke": 24
+  },
+  {
+   "component_id": "SPS-MUTTER",
+   "component_name": "Befestigungsmutter Vorreiber",
+   "part_group": "schloss",
+   "verification_level": "A",
+   "source_reference": "Hersteller-CAD KL 3-300 S-Loch Sitzbank BA26 (data/cad/ba26), Schnittauswertung 2026-12",
+   "material": "Stahl verzinkt",
+   "knoten": "SPS_MUTTER_3",
+   "material_slot": "MAT_ZINC",
+   "dreiecke": 24
+  },
+  {
+   "component_id": "SPS-ROSETTE",
+   "component_name": "Drehverschluss: Rosette mit Mulde 25,6 × 46",
+   "part_group": "schloss",
+   "verification_level": "A",
+   "source_reference": "Hersteller-CAD KL 3-300 S-Loch Sitzbank BA26 (data/cad/ba26), Schnittauswertung 2026-12 (Innenform der Mulde C)",
+   "material": "Kunststoff",
+   "knoten": "SPS_ROSETTE_1",
+   "material_slot": "MAT_SPS_ROSETTE",
+   "dreiecke": 272
+  },
+  {
+   "component_id": "SPS-ROSETTE",
+   "component_name": "Drehverschluss: Rosette mit Mulde 25,6 × 46",
+   "part_group": "schloss",
+   "verification_level": "A",
+   "source_reference": "Hersteller-CAD KL 3-300 S-Loch Sitzbank BA26 (data/cad/ba26), Schnittauswertung 2026-12 (Innenform der Mulde C)",
+   "material": "Kunststoff",
+   "knoten": "SPS_ROSETTE_2",
+   "material_slot": "MAT_SPS_ROSETTE",
+   "dreiecke": 272
+  },
+  {
+   "component_id": "SPS-ROSETTE",
+   "component_name": "Drehverschluss: Rosette mit Mulde 25,6 × 46",
+   "part_group": "schloss",
+   "verification_level": "A",
+   "source_reference": "Hersteller-CAD KL 3-300 S-Loch Sitzbank BA26 (data/cad/ba26), Schnittauswertung 2026-12 (Innenform der Mulde C)",
+   "material": "Kunststoff",
+   "knoten": "SPS_ROSETTE_3",
+   "material_slot": "MAT_SPS_ROSETTE",
+   "dreiecke": 272
+  },
+  {
+   "component_id": "BURG-VORREIBER",
+   "component_name": "Vorreiber gekröpft 60,5",
+   "part_group": "schloss",
+   "verification_level": "A",
+   "source_reference": "Hersteller-CAD KL 3-300 S-Loch Sitzbank BA26 (data/cad/ba26), Schnittauswertung 2026-12 (Kröpfung +1,5 mm korrigiert, C)",
+   "material": "Stahl verzinkt",
+   "knoten": "SPS_VORREIBER_1",
+   "material_slot": "MAT_ZINC",
+   "dreiecke": 76
+  },
+  {
+   "component_id": "BURG-VORREIBER",
+   "component_name": "Vorreiber gekröpft 60,5",
+   "part_group": "schloss",
+   "verification_level": "A",
+   "source_reference": "Hersteller-CAD KL 3-300 S-Loch Sitzbank BA26 (data/cad/ba26), Schnittauswertung 2026-12 (Kröpfung +1,5 mm korrigiert, C)",
+   "material": "Stahl verzinkt",
+   "knoten": "SPS_VORREIBER_2",
+   "material_slot": "MAT_ZINC",
+   "dreiecke": 76
+  },
+  {
+   "component_id": "BURG-VORREIBER",
+   "component_name": "Vorreiber gekröpft 60,5",
+   "part_group": "schloss",
+   "verification_level": "A",
+   "source_reference": "Hersteller-CAD KL 3-300 S-Loch Sitzbank BA26 (data/cad/ba26), Schnittauswertung 2026-12 (Kröpfung +1,5 mm korrigiert, C)",
+   "material": "Stahl verzinkt",
+   "knoten": "SPS_VORREIBER_3",
+   "material_slot": "MAT_ZINC",
+   "dreiecke": 76
+  },
+  {
+   "component_id": "BA26-STANGENHALTER",
+   "component_name": "Stangenhalter 10 × 50 × 85",
+   "part_group": "innen",
+   "verification_level": "A",
+   "source_reference": "Hersteller-CAD KL 3-300 S-Loch Sitzbank BA26 (data/cad/ba26), Schnittauswertung 2026-12 (Hüllmaß A, Form C)",
+   "material": "Stahl verzinkt",
+   "knoten": "STANGENHALTER_1_1",
+   "material_slot": "MAT_ZINC",
+   "dreiecke": 24
+  },
+  {
+   "component_id": "BA26-STANGENHALTER",
+   "component_name": "Stangenhalter 10 × 50 × 85",
+   "part_group": "innen",
+   "verification_level": "A",
+   "source_reference": "Hersteller-CAD KL 3-300 S-Loch Sitzbank BA26 (data/cad/ba26), Schnittauswertung 2026-12 (Hüllmaß A, Form C)",
+   "material": "Stahl verzinkt",
+   "knoten": "STANGENHALTER_1_2",
+   "material_slot": "MAT_ZINC",
+   "dreiecke": 24
+  },
+  {
+   "component_id": "BA26-STANGENHALTER",
+   "component_name": "Stangenhalter 10 × 50 × 85",
+   "part_group": "innen",
+   "verification_level": "A",
+   "source_reference": "Hersteller-CAD KL 3-300 S-Loch Sitzbank BA26 (data/cad/ba26), Schnittauswertung 2026-12 (Hüllmaß A, Form C)",
+   "material": "Stahl verzinkt",
+   "knoten": "STANGENHALTER_2_1",
+   "material_slot": "MAT_ZINC",
+   "dreiecke": 24
+  },
+  {
+   "component_id": "BA26-STANGENHALTER",
+   "component_name": "Stangenhalter 10 × 50 × 85",
+   "part_group": "innen",
+   "verification_level": "A",
+   "source_reference": "Hersteller-CAD KL 3-300 S-Loch Sitzbank BA26 (data/cad/ba26), Schnittauswertung 2026-12 (Hüllmaß A, Form C)",
+   "material": "Stahl verzinkt",
+   "knoten": "STANGENHALTER_2_2",
+   "material_slot": "MAT_ZINC",
+   "dreiecke": 24
+  },
+  {
+   "component_id": "BA26-STANGENHALTER",
+   "component_name": "Stangenhalter 10 × 50 × 85",
+   "part_group": "innen",
+   "verification_level": "A",
+   "source_reference": "Hersteller-CAD KL 3-300 S-Loch Sitzbank BA26 (data/cad/ba26), Schnittauswertung 2026-12 (Hüllmaß A, Form C)",
+   "material": "Stahl verzinkt",
+   "knoten": "STANGENHALTER_3_1",
+   "material_slot": "MAT_ZINC",
+   "dreiecke": 24
+  },
+  {
+   "component_id": "BA26-STANGENHALTER",
+   "component_name": "Stangenhalter 10 × 50 × 85",
+   "part_group": "innen",
+   "verification_level": "A",
+   "source_reference": "Hersteller-CAD KL 3-300 S-Loch Sitzbank BA26 (data/cad/ba26), Schnittauswertung 2026-12 (Hüllmaß A, Form C)",
+   "material": "Stahl verzinkt",
+   "knoten": "STANGENHALTER_3_2",
+   "material_slot": "MAT_ZINC",
+   "dreiecke": 24
+  },
+  {
+   "component_id": "BA26-TUELLE",
+   "component_name": "Abdeckkappe Ø 21 (Deckelbohrung Ø 16)",
+   "part_group": "korpus",
+   "verification_level": "A",
+   "source_reference": "Hersteller-CAD KL 3-300 S-Loch Sitzbank BA26 (data/cad/ba26), Schnittauswertung 2026-12",
+   "material": "Kunststoff",
+   "knoten": "TUELLE_1",
+   "material_slot": "MAT_BLACK_PLASTIC",
+   "dreiecke": 248
+  },
+  {
+   "component_id": "BA26-TUELLE",
+   "component_name": "Abdeckkappe Ø 21 (Deckelbohrung Ø 16)",
+   "part_group": "korpus",
+   "verification_level": "A",
+   "source_reference": "Hersteller-CAD KL 3-300 S-Loch Sitzbank BA26 (data/cad/ba26), Schnittauswertung 2026-12",
+   "material": "Kunststoff",
+   "knoten": "TUELLE_2",
+   "material_slot": "MAT_BLACK_PLASTIC",
+   "dreiecke": 248
+  },
+  {
+   "component_id": "BA26-TUER-S",
+   "component_name": "Tür mit S-Lochung, Bandkasten 34 × 19",
+   "part_group": "tuer",
+   "verification_level": "A",
+   "source_reference": "Hersteller-CAD KL 3-300 S-Loch Sitzbank BA26 (data/cad/ba26), Schnittauswertung 2026-12",
+   "material": "Stahlblech pulverbeschichtet",
+   "knoten": "TUER_1",
+   "material_slot": "ZONE_DOOR",
+   "dreiecke": 14928
+  },
+  {
+   "component_id": "BA26-TUER-KANTUNG",
+   "component_name": "Tür Oberkantung 19",
+   "part_group": "tuer",
+   "verification_level": "A",
+   "source_reference": "Hersteller-CAD KL 3-300 S-Loch Sitzbank BA26 (data/cad/ba26), Schnittauswertung 2026-12",
+   "material": "Stahlblech pulverbeschichtet",
+   "knoten": "TUER_1_KANTUNG_O",
+   "material_slot": "ZONE_DOOR",
+   "dreiecke": 100
+  },
+  {
+   "component_id": "BA26-TUER-KANTUNG",
+   "component_name": "Tür Unterkantung 19",
+   "part_group": "tuer",
+   "verification_level": "A",
+   "source_reference": "Hersteller-CAD KL 3-300 S-Loch Sitzbank BA26 (data/cad/ba26), Schnittauswertung 2026-12",
+   "material": "Stahlblech pulverbeschichtet",
+   "knoten": "TUER_1_KANTUNG_U",
+   "material_slot": "ZONE_DOOR",
+   "dreiecke": 100
+  },
+  {
+   "component_id": "BA26-TUER-S",
+   "component_name": "Tür mit S-Lochung, Bandkasten 34 × 19",
+   "part_group": "tuer",
+   "verification_level": "A",
+   "source_reference": "Hersteller-CAD KL 3-300 S-Loch Sitzbank BA26 (data/cad/ba26), Schnittauswertung 2026-12",
+   "material": "Stahlblech pulverbeschichtet",
+   "knoten": "TUER_2",
+   "material_slot": "ZONE_DOOR",
+   "dreiecke": 14928
+  },
+  {
+   "component_id": "BA26-TUER-KANTUNG",
+   "component_name": "Tür Oberkantung 19",
+   "part_group": "tuer",
+   "verification_level": "A",
+   "source_reference": "Hersteller-CAD KL 3-300 S-Loch Sitzbank BA26 (data/cad/ba26), Schnittauswertung 2026-12",
+   "material": "Stahlblech pulverbeschichtet",
+   "knoten": "TUER_2_KANTUNG_O",
+   "material_slot": "ZONE_DOOR",
+   "dreiecke": 100
+  },
+  {
+   "component_id": "BA26-TUER-KANTUNG",
+   "component_name": "Tür Unterkantung 19",
+   "part_group": "tuer",
+   "verification_level": "A",
+   "source_reference": "Hersteller-CAD KL 3-300 S-Loch Sitzbank BA26 (data/cad/ba26), Schnittauswertung 2026-12",
+   "material": "Stahlblech pulverbeschichtet",
+   "knoten": "TUER_2_KANTUNG_U",
+   "material_slot": "ZONE_DOOR",
+   "dreiecke": 100
+  },
+  {
+   "component_id": "BA26-TUER-S",
+   "component_name": "Tür mit S-Lochung, Bandkasten 34 × 19",
+   "part_group": "tuer",
+   "verification_level": "A",
+   "source_reference": "Hersteller-CAD KL 3-300 S-Loch Sitzbank BA26 (data/cad/ba26), Schnittauswertung 2026-12",
+   "material": "Stahlblech pulverbeschichtet",
+   "knoten": "TUER_3",
+   "material_slot": "ZONE_DOOR",
+   "dreiecke": 14928
+  },
+  {
+   "component_id": "BA26-TUER-KANTUNG",
+   "component_name": "Tür Oberkantung 19",
+   "part_group": "tuer",
+   "verification_level": "A",
+   "source_reference": "Hersteller-CAD KL 3-300 S-Loch Sitzbank BA26 (data/cad/ba26), Schnittauswertung 2026-12",
+   "material": "Stahlblech pulverbeschichtet",
+   "knoten": "TUER_3_KANTUNG_O",
+   "material_slot": "ZONE_DOOR",
+   "dreiecke": 100
+  },
+  {
+   "component_id": "BA26-TUER-KANTUNG",
+   "component_name": "Tür Unterkantung 19",
+   "part_group": "tuer",
+   "verification_level": "A",
+   "source_reference": "Hersteller-CAD KL 3-300 S-Loch Sitzbank BA26 (data/cad/ba26), Schnittauswertung 2026-12",
+   "material": "Stahlblech pulverbeschichtet",
+   "knoten": "TUER_3_KANTUNG_U",
+   "material_slot": "ZONE_DOOR",
+   "dreiecke": 100
+  },
+  {
+   "component_id": "BA26-ZAPFEN",
+   "component_name": "Türzapfen Ø 5,8",
+   "part_group": "scharnier",
+   "verification_level": "C",
+   "source_reference": "Hersteller-CAD KL 3-300 S-Loch Sitzbank BA26 (data/cad/ba26), Schnittauswertung 2026-12 (Lage und Lochmaß Ø 6,1 A; Zapfen selbst nicht im CAD)",
+   "material": "Stahl verzinkt",
+   "knoten": "ZAPFEN_1_O",
+   "material_slot": "MAT_ZINC",
+   "dreiecke": 60
+  },
+  {
+   "component_id": "BA26-ZAPFEN",
+   "component_name": "Türzapfen Ø 5,8",
+   "part_group": "scharnier",
+   "verification_level": "C",
+   "source_reference": "Hersteller-CAD KL 3-300 S-Loch Sitzbank BA26 (data/cad/ba26), Schnittauswertung 2026-12 (Lage und Lochmaß Ø 6,1 A; Zapfen selbst nicht im CAD)",
+   "material": "Stahl verzinkt",
+   "knoten": "ZAPFEN_1_U",
+   "material_slot": "MAT_ZINC",
+   "dreiecke": 60
+  },
+  {
+   "component_id": "BA26-ZAPFEN",
+   "component_name": "Türzapfen Ø 5,8",
+   "part_group": "scharnier",
+   "verification_level": "C",
+   "source_reference": "Hersteller-CAD KL 3-300 S-Loch Sitzbank BA26 (data/cad/ba26), Schnittauswertung 2026-12 (Lage und Lochmaß Ø 6,1 A; Zapfen selbst nicht im CAD)",
+   "material": "Stahl verzinkt",
+   "knoten": "ZAPFEN_2_O",
+   "material_slot": "MAT_ZINC",
+   "dreiecke": 60
+  },
+  {
+   "component_id": "BA26-ZAPFEN",
+   "component_name": "Türzapfen Ø 5,8",
+   "part_group": "scharnier",
+   "verification_level": "C",
+   "source_reference": "Hersteller-CAD KL 3-300 S-Loch Sitzbank BA26 (data/cad/ba26), Schnittauswertung 2026-12 (Lage und Lochmaß Ø 6,1 A; Zapfen selbst nicht im CAD)",
+   "material": "Stahl verzinkt",
+   "knoten": "ZAPFEN_2_U",
+   "material_slot": "MAT_ZINC",
+   "dreiecke": 60
+  },
+  {
+   "component_id": "BA26-ZAPFEN",
+   "component_name": "Türzapfen Ø 5,8",
+   "part_group": "scharnier",
+   "verification_level": "C",
+   "source_reference": "Hersteller-CAD KL 3-300 S-Loch Sitzbank BA26 (data/cad/ba26), Schnittauswertung 2026-12 (Lage und Lochmaß Ø 6,1 A; Zapfen selbst nicht im CAD)",
+   "material": "Stahl verzinkt",
+   "knoten": "ZAPFEN_3_O",
+   "material_slot": "MAT_ZINC",
+   "dreiecke": 60
+  },
+  {
+   "component_id": "BA26-ZAPFEN",
+   "component_name": "Türzapfen Ø 5,8",
+   "part_group": "scharnier",
+   "verification_level": "C",
+   "source_reference": "Hersteller-CAD KL 3-300 S-Loch Sitzbank BA26 (data/cad/ba26), Schnittauswertung 2026-12 (Lage und Lochmaß Ø 6,1 A; Zapfen selbst nicht im CAD)",
+   "material": "Stahl verzinkt",
+   "knoten": "ZAPFEN_3_U",
+   "material_slot": "MAT_ZINC",
+   "dreiecke": 60
+  }
+ ]
+}
