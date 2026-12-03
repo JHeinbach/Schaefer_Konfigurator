@@ -1,7 +1,7 @@
 # Kleiderspind BA26 – 3D-Zubehör: Türmuster, schwarze Unterbauten, Räume
 
 Inhalt: was bereitliegt, wie die Dateien aufgebaut sind, wie sie eingebunden werden und wie man sie neu erzeugt.
-Stand 01.12.2026. **Türmotive und Unterbau sind eingebunden** (Merkmal „Türlüftung“, `bausatz.js`: `musterLaden()`, Werkstoff `unterbau`). **Die Räume noch nicht** – die Seite nutzt dafür weiter `room-scenes.js`.
+Stand 01.12.2026. **Türmotive und Unterbau sind eingebunden** (Merkmal „Türlüftung“, `bausatz.js`: `musterLaden()`, Werkstoff `unterbau`). **Seit 03.12.2026 auch die Räume** (`betriebseinrichtung/seite/js/szenen.js` statt `room-scenes.js`, mit Person 1,75 m zum Größenvergleich).
 
 **Grundsatz: nichts erfinden.** Vorlage sind das CAD, die Fotos auf schaefer-betriebseinrichtungen.com (Betrieb → Kleiderspinde: Sockel 2/3/4 Abteile, Füße 3 Abteile, Sitzbank 3 Abteile, 2 Abteile, Sockel 3 Abteile gelocht) und – sobald vorhanden – der Katalog. Was aus Fotos geschätzt ist, steht als Schätzung im Code.
 

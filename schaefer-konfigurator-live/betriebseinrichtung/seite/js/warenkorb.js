@@ -6,7 +6,8 @@
         notwendig für eine ausdrücklich gewählte Funktion – deshalb nicht „ks-…“ (das wäre Komfort und bräuchte Zustimmung,
         siehe public/assets/js/zugang-hinweis.js)
      2. Positionen: hinzufügen, ersetzen (nach „Bearbeiten“), Stückzahl, entfernen, leeren; Zähler im Kopf
-     3. Ansicht im Schritt „Anfrage“: Liste mit Bild, Kurzbeschreibung, Konfigurationscode, Stückzahl, Bearbeiten, Entfernen
+     3. Ansicht in der Seitenleiste und im Schritt „Anfrage“: Liste mit Bild, Kurzbeschreibung, Konfigurationscode, Stückzahl,
+        Bearbeiten, Entfernen; die gerade hinzugefügte Position leuchtet kurz auf
    Eine Position ist eine Ausführung (Merkmale samt Sonderausführung „_innen“) mit Bild und Stückzahl. Die Anfrage
    (app.js) sendet alle Positionen an /api/anfrage – der Server legt je Position einen Vorgang an.
    ===================================================================== */
@@ -58,10 +59,10 @@ export function createWarenkorb(o) {
     leeren: () => schreiben([]),
 
     /* 3. Ansicht */
-    /** Liste für den Schritt „Anfrage“ @param {{ bearbeitet?: string | null, gesperrt?: boolean }} [a] */
-    listeHtml({ bearbeitet = null, gesperrt = false } = {}) {
+    /** Liste für Seitenleiste und Schritt „Anfrage“ @param {{ bearbeitet?: string | null, gesperrt?: boolean, neu?: string | null }} [a] */
+    listeHtml({ bearbeitet = null, gesperrt = false, neu = null } = {}) {
       const l = lesen(), e = o.esc;
-      return `<ul class="korb-liste">${l.map((x, i) => `<li class="korb-pos${x.id === bearbeitet ? ' bearbeitet' : ''}" data-korb="${e(x.id)}">
+      return `<ul class="korb-liste">${l.map((x, i) => `<li class="korb-pos${x.id === bearbeitet ? ' bearbeitet' : ''}${x.id === neu ? ' neu' : ''}" data-korb="${e(x.id)}">
         <figure>${/^data:image\//.test(x.bild) ? `<img src="${e(x.bild)}" alt="">` : ''}</figure>
         <div class="korb-text"><small>Position ${i + 1}${x.id === bearbeitet ? ' · wird gerade bearbeitet' : ''}</small><b>${e(x.titel)}</b><p>${e(x.kurz)}</p>${x.code ? `<p class="korb-code">Konfigurationscode <span>${e(x.code)}</span></p>` : ''}</div>
         <div class="korb-tun">
