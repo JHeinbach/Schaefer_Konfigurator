@@ -11,9 +11,9 @@ Dieser Ordner ist **der** Konfigurator, der für SCHÄFER Betriebseinrichtungen 
 | Pfad | Was |
 |---|---|
 | `seite/index.html` | Die Seite |
-| `seite/js/` | Ablauf und Anfrage (`app.js`), 3D-Aufbau aus dem CAD-Bausatz (`bausatz.js`), Rückgängig und Merkliste (`extras.js`), Warenkorb als Seitenleiste für mehrere Ausführungen in einer Anfrage (`warenkorb.js`), Innenausstattung (`innenausstattung.js`), Sonderausführung mit Farben je Tür und Schrägdach (`sonder.js`), Zubehör zum Dazukaufen mit Fotos (`zukauf.js`), Räume im Maßstab mit Person 1,75 m (`szenen.js`), Texte (`texte.js`), Bildausschnitt, schwebendes Fenster, Vorschau, Bodenlochung |
+| `seite/js/` | Ablauf und Anfrage (`app.js`), 3D-Aufbau aus dem CAD-Bausatz (`bausatz.js`), Rückgängig und Merkliste (`extras.js`), Warenkorb als Seitenleiste für mehrere Ausführungen in einer Anfrage (`warenkorb.js`), Innenausstattung und Sonderausführung je Abteil (`innenausstattung.js`), Zubehör zum Dazukaufen mit Fotos (`zukauf.js`), gestaltete Räume im Maßstab (`szenen.js`), Texte (`texte.js`), Bildausschnitt, schwebendes Fenster, Vorschau, Bodenlochung |
 | `seite/css/` | Gestaltung (Desktop, Telefon) |
-| `gemeinsam/spind-innen.js` | Datenform von Innenausstattung und Sonderausführung (Böden, Stangen, Schuhboden, Trennwand je Abteil, Farben je Tür, Schrägdach …; Kurzform `innen=`) |
+| `gemeinsam/spind-innen.js` | Datenform von Innenausstattung und Sonderausführung (Böden im CAD-Raster, Stangen, Trennwand je Abteil, Farben je Tür, Schrägdach …; Kurzform `innen=`) |
 | `gemeinsam/spind-zubehoer.js` | Zubehör zum Dazukaufen (nicht in 3D): Katalog mit Fotos und Shop-Nummern, Stückzahlen, Kurzform `zub=`, Klartext für die Anfrage (Wunsch an den Vertrieb, kein Produktmerkmal) |
 
 Ausgeliefert wird statisch vom CDN: `npm run build` kopiert `seite/js`, `seite/css` und `gemeinsam/` nach `public/betriebseinrichtung/` und die Seite als `public/kleiderspind.html` (beides erzeugt, nicht im Repository). Der lokale Server liest direkt aus diesem Ordner.

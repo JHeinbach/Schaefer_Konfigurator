@@ -9,9 +9,9 @@
    Nur Kundenansicht, nur „Schritt für Schritt“, keine vorkonfigurierten Vorlagen (Jakob, 01./03.12.2026).
    Inhalt
      1. Grundlagen (Hilfen, Texte, Piktogramme)  2. Zustand und Adresse  3. 3D-Bühne (Ansichten, Türen, Szene mit Räumen im
-     Maßstab und Person zum Größenvergleich szenen.js, Maße, schwebendes Fenster, Rahmung; Rückgängig, Merkliste: extras.js)
-     4. Bilder und 3D-Modell herunterladen  5. Schritte und Auswahl (Schritte „Innenausstattung“ mit verstellbaren
-     Zwischenböden: innenausstattung.js, „Sonderausführung“: sonder.js, „Zubehör“ zum Dazukaufen: zukauf.js)  6. Zusammenfassung
+     Maßstab szenen.js, Maße, schwebendes Fenster, Rahmung; Rückgängig, Merkliste: extras.js)
+     4. Bilder und 3D-Modell herunterladen  5. Schritte und Auswahl (Schritt „Innenausstattung“ mit Einteilung und
+     Sonderausführung je Abteil: innenausstattung.js, „Zubehör“ zum Dazukaufen: zukauf.js)  6. Zusammenfassung
      7. Anfrage, Warenkorb für mehrere Ausführungen (warenkorb.js, Seitenleiste)  8. Leiste, Dialoge, Ansicht  9. Start
    ===================================================================== */
 import * as THREE from 'three';
@@ -30,7 +30,7 @@ import { zubehoerBereinigen, zubehoerKurz, zubehoerAusKurz, zubehoerListe, zubeh
 import { createWarenkorb } from './warenkorb.js';
 import { createInnenausstattung } from './innenausstattung.js';
 import { createZukauf } from './zukauf.js';
-import { createSzenen, PERSON_HOEHE } from './szenen.js';
+import { createSzenen } from './szenen.js';
 
 /* ---------- 1. Grundlagen ---------- */
 const PRODUKT = 'kleiderspind-ba26';
@@ -111,16 +111,14 @@ function speichern(blob, name) { const a = document.createElement('a'); a.href =
 const S = { def: null, werte: {}, ev: null, schritt: 0, schritte: [], tueren: false, bausatz: null, gesendet: null, bild: '', formular: {}, nummer: null, masse: null, innen: null, zub: null, skizze: '', korbId: null };
 /* Warenkorb (warenkorb.js): mehrere Ausführungen sammeln und zusammen anfragen; S.korbId = Position, die gerade bearbeitet wird */
 const Korb = createWarenkorb({ esc });
-const UI = { umgebung: LS.get('ks-umgebung') || 'studio', masse: false, inhalt: LS.get('ks-inhalt') !== '0', qualitaet: LS.get('ks-qualitaet') || 'high', person: LS.get('ks-person') || 'auto' };
-/** Person zum Größenvergleich: in Räumen von selbst, im Studio nur auf Wunsch (Schalter im Menü „Szene“) */
-const personZeigen = () => UI.person === 'an' || (UI.person === 'auto' && UI.umgebung !== 'studio');
+const UI = { umgebung: LS.get('ks-umgebung') || 'studio', masse: false, inhalt: LS.get('ks-inhalt') !== '0', qualitaet: LS.get('ks-qualitaet') || 'high' };
 function auswerten(eingabe, pinned) {
   const ev = evaluate(S.def, eingabe, pinned ? { pinned } : {});
   S.ev = ev; S.werte = { ...ev.values };
   return ev;
 }
 /* Innenausstattung und Sonderausführung (S.innen, betriebseinrichtung/gemeinsam/spind-innen.js): alles, was den Spind selbst
-   verändert (Böden, Stangen, Schuhboden, Trennwand, Farben je Tür, Schrägdach …), in Adresse, Merkliste, Verlauf und Warenkorb
+   verändert (Böden, Stangen, Trennwand, Farben je Tür, Schrägdach …), in Adresse, Merkliste, Verlauf und Warenkorb
    als „_innen“ (Kurzform); null = Standard laut Fachhöhe.
    Zubehör zum Dazukaufen (S.zub, spind-zubehoer.js, ohne 3D): „_zub“ (Kurzform); null = ohne. Beides geht als Text mit der
    Anfrage an den Vertrieb. */
@@ -196,19 +194,19 @@ let Stage = null, Float = null, bauNr = 0, ersterAufbau = true;
 const ANSICHTEN = [['hero', 'Perspektive', 'perspektive'], ['front', 'Front', 'front'], ['open', 'Innenraum', 'innen'], ['side', 'Seite', 'seite']];
 const UMGEBUNGEN = [
   { k: 'studio', t: 'Studio', bg: 'radial-gradient(circle at 50% 70%, #FAFBFC, #E2E5E8)' },
-  { k: 'umkleide', t: 'Umkleide', bg: 'linear-gradient(180deg, transparent 0 58%, #5F6567 58% 100%), repeating-linear-gradient(0deg, #F2F4F3 0 6px, #CDD2D1 6px 7px)' },
-  { k: 'werkstatt', t: 'Werkhalle', bg: 'linear-gradient(180deg, #D9DCDA 0 34%, #B5BAB8 34% 58%, #A7ACAB 58% 74%, #E3B126 74% 77%, #A7ACAB 77% 100%)' },
-  { k: 'buero', t: 'Personalraum', bg: 'linear-gradient(180deg, #F1EEE8 0 58%, #C6A57E 58% 100%)' },
-  { k: 'beton', t: 'Sichtbeton', bg: 'radial-gradient(circle at 30% 30%, rgba(255,255,255,.35), transparent 40%), linear-gradient(180deg, #B9BAB7 0 58%, #9FA19E 58% 100%)' },
+  { k: 'umkleide', t: 'Umkleide', bg: 'linear-gradient(180deg, #F2EFEA 0 36%, #C4A56E 36% 37%, transparent 37% 74%, #ECE8E1 74% 100%), repeating-linear-gradient(90deg, #A9B5A3 0 5px, #DCE0D8 5px 6px)' },
+  { k: 'werkstatt', t: 'Werkhalle', bg: 'linear-gradient(90deg, transparent 0 18%, #C99A45 18% 24%, transparent 24% 100%), linear-gradient(180deg, transparent 0 46%, #33525C 46% 74%, #C4C5C2 74% 100%), repeating-linear-gradient(0deg, #F1F0EC 0 6px, #D9D7D1 6px 7px)' },
+  { k: 'buero', t: 'Personalraum', bg: 'linear-gradient(90deg, transparent 0 62%, #D9BE96 62% 92%, transparent 92% 100%) 0 0 / 100% 74% no-repeat, linear-gradient(180deg, #E8E2D8 0 74%, #D2B48E 74% 100%)' },
+  { k: 'beton', t: 'Sichtbeton', bg: 'radial-gradient(circle at 70% 38%, #CC9C58 0 12%, transparent 13%), linear-gradient(180deg, #BDBBB6 0 74%, #D4CEC5 74% 100%)' },
 ];
 const QUALITAET = { standard: 'Standard', high: 'Hoch', ultra: 'Ultra' };
 let ansicht = 'hero';
 /* Rahmung: Der Spind steht in jeder Fensterform mittig in der freien Fläche über der Werkzeugleiste (rahmen.js).
    Eigene Drehung und eigener Zoom bleiben erhalten; nach Umbau, Türbewegung und Größenänderung wird neu eingepasst. */
 const R = { punkte: null, letzte: null, frei: false };
-const punkteFuer = offen => (R.punkte ? [...(offen ? R.punkte.offen : R.punkte.zu), ...Szenen.personPunkte()] : null);
-/* Räume im Maßstab und Person zum Größenvergleich (szenen.js) */
-const Szenen = createSzenen({ spindBreite: () => (S.masse ? S.masse.breite / 1000 : merkmalAnzahl() * (S.werte.abteilbreite === '400' ? 0.4 : 0.3)), person: () => personZeigen() });
+const punkteFuer = offen => (R.punkte ? (offen ? R.punkte.offen : R.punkte.zu) : null);
+/* Räume im Maßstab (szenen.js) */
+const Szenen = createSzenen({ spindBreite: () => (S.masse ? S.masse.breite / 1000 : merkmalAnzahl() * (S.werte.abteilbreite === '400' ? 0.4 : 0.3)) });
 /** Ränder der Bühne: gleichmäßig, unten die Werkzeugleiste, mit Bemaßung mehr Platz */
 function raender() {
   const w = $('#stageWrap'), b = $('#pillTools'), W = w.clientWidth || 1, H = $('#stage').clientHeight || 1;
@@ -343,12 +341,12 @@ function szeneZeichnen() {
   const inhalt = tab === 'laden'
     ? `<div class="ll">${ld('mappe', ICON.mappe, 'Bildermappe', 'Elf Ansichten als ZIP')}${ld('png4k', ICON.bild, 'Bild in 4K', 'Aktueller Blickwinkel')}${ld('png8k', ICON.bild, 'Bild in 8K', 'Für Druck und Großformat')}${ld('glb', ICON.wuerfel, '3D-Modell', 'GLB, vereinfacht')}${ld('usdz', ICON.ar, istIOS() ? 'In AR ansehen' : 'AR-Modell', istIOS() ? 'Im Raum aufstellen' : 'Für iPhone und iPad')}</div>`
     : `<div class="sz-gruppe"><div class="sz-l"><span>Hintergrund</span><b>${u.t}</b></div><div class="sz-bgs">${UMGEBUNGEN.map(x => `<button type="button" class="sz-bg" data-umgebung="${x.k}" aria-pressed="${UI.umgebung === x.k}" aria-label="${x.t}" title="${x.t}"><i style="background:${x.bg}"></i></button>`).join('')}</div></div>
-      ${schalter('person', `Person zum Größenvergleich (${String(PERSON_HOEHE).replace('.', ',')} m)`, personZeigen())}${schalter('masse', 'Bemaßung', UI.masse)}${schalter('inhalt', 'Beispielbestückung', UI.inhalt)}
+      ${schalter('masse', 'Bemaßung', UI.masse)}${schalter('inhalt', 'Beispielbestückung', UI.inhalt)}
       <div class="sz-zeile"><span>Qualität</span>${seg('qualitaet', Object.entries(QUALITAET), GFX.quality.level, 'Darstellungsqualität')}</div>`;
   // Neu zeichnen, ohne den Tastaturfokus zu verlieren
-  const akt = document.activeElement, merk = akt && akt.closest('#szene') ? ['tab', 'umgebung', 'qualitaet', 'masse', 'inhalt', 'person'].map(k => [k, akt.dataset[k]]).find(([, v]) => v !== undefined) : null;
+  const akt = document.activeElement, merk = akt && akt.closest('#szene') ? ['tab', 'umgebung', 'qualitaet', 'masse', 'inhalt'].map(k => [k, akt.dataset[k]]).find(([, v]) => v !== undefined) : null;
   $('#szene').innerHTML = `<div class="sz-kopf">${seg('tab', [['darstellung', 'Darstellung'], ['laden', 'Herunterladen']], tab, 'Bereich')}<button type="button" class="sz-zu" data-szene-zu aria-label="Schließen">${ICON.x}</button></div><div class="sz-inhalt">${inhalt}</div>`;
-  if (merk) $(['masse', 'inhalt', 'person'].includes(merk[0]) ? `#szene [data-${merk[0]}]` : `#szene [data-${merk[0]}="${merk[1]}"]`)?.focus({ preventScroll: true });
+  if (merk) $(['masse', 'inhalt'].includes(merk[0]) ? `#szene [data-${merk[0]}]` : `#szene [data-${merk[0]}="${merk[1]}"]`)?.focus({ preventScroll: true });
 }
 function szeneOffen(an, mitTaste = false) {
   const el = $('#szene'), b = $('#szeneKnopf'), auf = an ?? el.hidden;
@@ -369,10 +367,9 @@ function tuerUmschalten(id) {
 }
 function umgebungSetzen(k) {
   UI.umgebung = k; LS.set('ks-umgebung', k); Stage.setEnvironment(k);
-  if (k !== 'studio' && ansicht !== 'hero') zeigeAnsicht('hero'); else rahmen(700);   // Person rein oder raus: neu einpassen
+  if (k !== 'studio' && ansicht !== 'hero') zeigeAnsicht('hero'); else rahmen(700);
   szeneZeichnen();
 }
-function personSetzen(an) { UI.person = an ? 'an' : 'aus'; LS.set('ks-person', UI.person); Szenen.aktualisieren(); Stage.invalidate(true); rahmen(700); szeneZeichnen(); }
 function buehneStarten() {
   Stage = createProductStage({ host: $('#stage'), labelHost: $('#stageLabels'), GFX, getApp: () => APP, adapter: { shotPose, createScenery: Szenen } });
   Stage.applyQuality();
@@ -392,7 +389,6 @@ function buehneStarten() {
     if (t.hasAttribute('data-szene-zu')) { szeneOffen(false); return; }
     if (t.dataset.tab) { UI.tab = t.dataset.tab; szeneZeichnen(); }
     else if (t.dataset.umgebung) umgebungSetzen(t.dataset.umgebung);
-    else if (t.dataset.person !== undefined) personSetzen(t.dataset.person === '1');
     else if (t.dataset.masse !== undefined) { UI.masse = t.dataset.masse === '1'; masseZeichnen(); rahmen(500); szeneZeichnen(); }
     else if (t.dataset.inhalt !== undefined) { UI.inhalt = t.dataset.inhalt === '1'; LS.set('ks-inhalt', UI.inhalt ? '1' : '0'); if (UI.inhalt) inhaltNachladen(); else bauPlanen(); szeneZeichnen(); }
     else if (t.dataset.qualitaet) { GFX.quality.level = t.dataset.qualitaet; LS.set('ks-qualitaet', t.dataset.qualitaet); Stage.applyQuality(); szeneZeichnen(); }
