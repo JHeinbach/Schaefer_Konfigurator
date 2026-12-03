@@ -465,7 +465,7 @@ def main():
     ap.add_argument("--aus", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "ausgabe"))
     ap.add_argument("--render", action="store_true")
     ap.add_argument("--ohne-kollision", action="store_true")
-    a = ap.parse_args()
+    a = ap.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else None)   # auch: blender -b -P … -- …
     sp = Spind(a.abteile, a.breite, a.unterbau)
     sp.bauen(a.korpus, a.tuer)
     name = f"ba26_{a.abteile}x{int(a.breite)}_{a.unterbau}"

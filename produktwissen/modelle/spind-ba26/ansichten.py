@@ -76,7 +76,7 @@ def main():
     ap.add_argument("--proben", type=int, default=128)
     ap.add_argument("--gpu", action="store_true")
     ap.add_argument("--nur", default="")
-    a = ap.parse_args()
+    a = ap.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else None)   # auch: blender -b -P … -- …
     sp = gen.Spind(a.abteile, a.breite, a.unterbau)
     sp.bauen(a.korpus, a.tuer)
     name = f"ba26_{a.abteile}x{int(a.breite)}_{a.unterbau}_{a.korpus}_{a.tuer}"
