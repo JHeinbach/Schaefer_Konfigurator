@@ -8,7 +8,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import fs from 'node:fs';
-import { INNEN, standardInnen, innenBereinigen, innenKurz, innenAusKurz, innenHinweise, innenText, istStandard } from '../betriebseinrichtung/gemeinsam/spind-innen.js';
+import { INNEN, standardInnen, innenBereinigen, innenKurz, innenAusKurz, innenHinweise, innenText, istStandard, trennwandBereich, sonderAktiv, einteilungEigen, SCHUHBODEN_H } from '../betriebseinrichtung/gemeinsam/spind-innen.js';
 
 // Nachbau der Gemini-Schnittstelle auf festem Port – vor jedem Import setzen, sonst läse config.js den echten Schlüssel aus .env.local
 const PORT = 59871;
@@ -64,10 +64,29 @@ test('Innenleben: Hinweise bei engen Abständen, Klartext für den Vertrieb', ()
   assert.deepEqual(innenHinweise(innenBereinigen(standardInnen(2, 'durchgehend'), 2)), [], 'Standard ohne Hinweise');
   assert.deepEqual(innenHinweise(innenBereinigen(standardInnen(2, 'halb'), 2)), [], 'Standard mit zwei Türen ohne Hinweise');
   const t = innenText(innenBereinigen(standardInnen(3, 'halb'), 3));
-  assert.match(t, /^Sonderausführung \(Höhen/); assert.match(t, /Alle 3 Abteile: Zwei Türen – Kleiderstange 1600 mm, Trennboden 813 mm, Kleiderstange 745 mm/);
+  assert.match(t, /^Innenausstattung und Sonderausführung \(Höhen/); assert.match(t, /Alle 3 Abteile: Zwei Türen – Kleiderstange 1600 mm, Trennboden 813 mm, Kleiderstange 745 mm/);
   assert.match(innenText(innenBereinigen({ abteile: [{ tuer: 'eine', teile: [] }, { tuer: 'zwei', teile: [] }] }, 2)), /Abteil 1: Eine Tür – ohne Einbauten\nAbteil 2: Zwei Türen – Trennboden 813 mm/);
   const ex = innenText(innenBereinigen({ abteile: [{ tuer: 'zwei', teile: [], wand: { von: 0, bis: 800 }, farben: ['3020', '1023'] }], dach: true, sockel: '9005' }, 1));
-  assert.match(ex, /Trennwand mittig 0–800 mm/); assert.match(ex, /unten Verkehrsrot \(RAL 3020\), oben Verkehrsgelb \(RAL 1023\)/); assert.match(ex, /Extras: Schrägdach aufgesetzt; Sockel\/Unterbau in Tiefschwarz \(RAL 9005\)/);
+  assert.match(ex, /Trennwand transluzent mittig 0–800 mm/); assert.match(ex, /unten Verkehrsrot \(RAL 3020\), oben Verkehrsgelb \(RAL 1023\)/); assert.match(ex, /Extras: Schrägdach aufgesetzt; Sockel\/Unterbau in Tiefschwarz \(RAL 9005\)/);
+});
+
+test('Innenleben: Schuhboden (höchstens einer je Abteil) und Trennwand unter dem Hutboden', () => {
+  const a = innenBereinigen({ abteile: [{ tuer: 'eine', teile: [{ art: 'schuhboden', h: SCHUHBODEN_H }, { art: 'schuhboden', h: 400 }, { art: 'stange', h: 1300 }, { art: 'boden', h: 1370 }] }] }, 1);
+  assert.deepEqual(a.abteile[0].teile.map(t => t.art), ['schuhboden', 'stange', 'boden'], 'zweiter Schuhboden fällt weg');
+  const kurz = innenKurz(a);
+  assert.equal(kurz, 'e-u250-s1300-b1370');
+  assert.deepEqual(innenAusKurz(kurz, 1), a);
+  // Trennwand: 1210 mm unter dem Hutboden, endet auf einem Schuhboden darunter
+  assert.deepEqual(trennwandBereich({ teile: [{ art: 'stange', h: 1300 }, { art: 'boden', h: 1370 }] }), { von: 145, bis: 1355 });
+  assert.deepEqual(trennwandBereich(a.abteile[0]), { von: 265, bis: 1355 });
+  // Einteilung und Sonderausführung getrennt erkennen
+  const std = standardInnen(3, 'durchgehend');
+  assert.equal(einteilungEigen(std, 'durchgehend'), false); assert.equal(sonderAktiv(std), false);
+  assert.equal(einteilungEigen({ ...std, dach: true }, 'durchgehend'), false); assert.equal(sonderAktiv({ ...std, dach: true }), true);
+  const farbig = structuredClone(std); farbig.abteile[1].farben = ['3020'];
+  assert.equal(einteilungEigen(farbig, 'durchgehend'), false, 'Türfarbe ist keine Einteilung'); assert.equal(sonderAktiv(farbig), true);
+  const wand = structuredClone(std); wand.abteile[0].wand = { von: 145, bis: 1355 };
+  assert.equal(einteilungEigen(wand, 'durchgehend'), true); assert.equal(sonderAktiv(wand), false);
 });
 
 /* 4. KI: Spind-Code und Änderungen (ohne Netz) */

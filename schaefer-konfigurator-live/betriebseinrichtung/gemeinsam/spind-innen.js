@@ -1,16 +1,15 @@
 /* =====================================================================
-   Kleiderspind BA26 – Sonderausführung (Vertriebsansicht): Innenleben und Extras
+   Kleiderspind BA26 – Innenausstattung und Sonderausführung: alles, was den Spind selbst verändert (in 3D sichtbar)
    ---------------------------------------------------------------------
-   Ohne Oberfläche und ohne 3D: von Browser (Konfigurator, 3D-Aufbau), Server (KI) und Tests gemeinsam genutzt.
-     { abteile: [{ tuer: 'eine' | 'zwei', breite: 0 | 300 | 400, teile: [{ art: 'boden' | 'stange', h }], wand: null | { von, bis }, farben: [RAL | ''] }],
-       dach: boolean, sockel: RAL | '', korpus: RAL | '', tuerfarbe: RAL | '', schloss: '' | Schlüssel aus SCHLOESSER, wunsch: Text }
-   h, von, bis = Höhe über dem Innenboden in mm (Teilmitte; Maße aus dem CAD-Bausatz BA26, Korpus 1750 mm).
-   wand = senkrechte Trennwand mittig im Abteil über einen Bereich (z. B. Schwarz-Weiß-Trennung).
-   farben = Farbe je Tür von unten nach oben ('' = Türfarbe der Ausführung); dach = aufgesetztes Schrägdach;
-   sockel/korpus/tuerfarbe = Sonderfarben ('' = wie gewählt). Bei zwei Türen liegt ein fester Trennboden auf Höhe der Türteilung.
-   Auf Anfrage geht mehr als im Standardprogramm: 1–6 Abteile (die Liste der Abteile zählt, nicht das Merkmal), jede Abteilbreite
-   einzeln (breite 0 = wie gewählt), 400 mm auch bei vier und mehr Abteilen, eine andere Schlossart und freie Wünsche für den
-   Vertrieb (wunsch: Schubladen, Spiegel, Namensschild … – was der Bausatz nicht zeigen kann).
+   Ohne Oberfläche und ohne 3D: von Browser (Konfigurator, 3D-Aufbau), Server und Tests gemeinsam genutzt.
+     { abteile: [{ tuer: 'eine' | 'zwei', breite: 0 | 300 | 400, teile: [{ art: 'boden' | 'stange' | 'schuhboden', h }],
+                   wand: null | { von, bis }, farben: [RAL | ''] }],
+       dach: boolean, sockel/korpus/tuerfarbe: RAL | '', schloss: '' | Schlüssel aus SCHLOESSER, wunsch: Text }
+   h, von, bis = Höhe über dem Innenboden in mm (Teilmitte; CAD-Bausatz BA26, Korpus 1750 mm). Bei zwei Türen liegt ein fester
+   Trennboden auf Höhe der Türteilung. schuhboden = C+P „Schuhboden“ (RAL 7021, Standard 250 mm), höchstens einer je Abteil;
+   wand = C+P „Trennwand transluzent“ mittig (1210 mm unter dem Hutboden). farben = Farbe je Tür von unten ('' = wie gewählt),
+   dach = Schrägdach, sockel/korpus/tuerfarbe = Sonderfarben. Auf Anfrage: 1–6 Abteile, Breite je Abteil (0 = wie gewählt),
+   andere Schlossart, freie Wünsche für den Vertrieb.
    Inhalt
      1. Maße  2. Standard  3. Bereinigen  4. Kurzform für Adresse, Merkliste und KI  5. Hinweise  6. Klartext für Anfrage und Vertrieb
    ===================================================================== */
@@ -33,7 +32,12 @@ export const BREITEN = [300, 400];
 export const SCHLOESSER = { zylinder: 'Zylinderschloss', vorhaenge: 'Vorhängeschloss-Überfalle', zahlen: 'Zahlenschloss', pfand: 'Münzpfandschloss', elektronik: 'Elektronikschloss (RFID)' };
 const SCHLOSS_KURZ = { zylinder: 'z', vorhaenge: 'v', zahlen: 'c', pfand: 'p', elektronik: 'e' };
 export const abteileZahl = n => Math.min(INNEN.abteileMax, Math.max(INNEN.abteileMin, Math.round(Number(n)) || 3));
-export const ARTEN = { boden: 'Fachboden', stange: 'Kleiderstange' };
+export const ARTEN = { boden: 'Fachboden', stange: 'Kleiderstange', schuhboden: 'Schuhboden' };
+const ART_KURZ = { boden: 'b', stange: 's', schuhboden: 'u' };
+/** Böden (auch der Schuhboden) tragen; Stangen hängen */
+export const istBoden = art => art === 'boden' || art === 'schuhboden';
+/** Schuhboden: Einbauhöhe laut Schäfer Shop „250 mm über dem Spindboden“; Trennwand transluzent: H 1210 mm */
+export const SCHUHBODEN_H = 250, TRENNWAND_H = 1210;
 export const TUEREN = { eine: 'Eine Tür', zwei: 'Zwei Türen' };
 export const RAL = Object.keys(COLORS);
 export const farbName = c => (COLORS[c] ? `${COLORS[c].name} (RAL ${c})` : `RAL ${c}`);
@@ -73,6 +77,7 @@ export function innenBereinigen(roh, anzahl) {
     let teile = (Array.isArray(a?.teile) ? a.teile : [])
       .filter(t => t && ARTEN[t.art] && Number.isFinite(zahl(t.h)) && !t.fest)
       .map(t => ({ art: t.art, h: Math.min(INNEN.max, Math.max(INNEN.min, runden(zahl(t.h)))) }))
+      .filter((t, k, l) => t.art !== 'schuhboden' || l.findIndex(x => x.art === 'schuhboden') === k)
       .slice(0, 12);
     if (tuer === 'zwei') {
       // Trennboden steht fest; ein frei gesetzter Boden an fast derselben Stelle ist derselbe
@@ -95,20 +100,37 @@ export function innenBereinigen(roh, anzahl) {
 /** Standard = genau das, was die Merkmale ohne Anfrage ergeben (anzahl = Merkmal „Anzahl Abteile“, ohne Angabe nicht geprüft) */
 export const istStandard = (innen, fach, anzahl) => !innen || ((anzahl === undefined || innen.abteile.length === Number(anzahl))
   && innenKurz(innenBereinigen(innen)) === innenKurz(innenBereinigen(standardInnen(innen.abteile.length, fach))));
+/** Trennwand unter dem Hutboden (oberster Boden über 1 m), TRENNWAND_H hoch; steht ein Schuhboden im Weg, endet sie darauf
+    @param {{ teile: any[] }} a */
+export function trennwandBereich(a) {
+  const hut = [...(a?.teile || [])].reverse().find(t => istBoden(t.art) && t.h > 1000);
+  const bis = runden((hut ? hut.h - INNEN.dicke / 2 : INNEN.hoehe) - 5);
+  const schuh = (a?.teile || []).find(t => t.art === 'schuhboden' && t.h < bis - 100);
+  return { von: Math.max(0, bis - TRENNWAND_H, schuh ? runden(schuh.h + INNEN.dicke / 2) : 0), bis };
+}
+/** Sonderausführung im engeren Sinn (Farben, Schrägdach, Schloss, Wunsch) – ohne Einteilung */
+export const sonderAktiv = innen => !!innen && !!(innen.dach || innen.korpus || innen.tuerfarbe || innen.sockel || innen.schloss || innen.wunsch
+  || innen.abteile.some(a => (a.farben || []).some(Boolean)));
+/** Eigene Einteilung (Böden, Stangen, Schuhboden, Trennwand) gegenüber dem Standard der Fachhöhe */
+export function einteilungEigen(innen, fach) {
+  if (!innen) return false;
+  const nur = x => innenKurz({ abteile: innenBereinigen(x).abteile.map(a => ({ ...a, farben: [] })) });
+  return nur(innen) !== nur(standardInnen(innen.abteile.length, fach));
+}
 /** Gesamtbreite in mm (Abteile nebeneinander); grund = Abteilbreite laut Merkmal */
 export const innenBreiten = (innen, grund) => innen.abteile.map(a => a.breite || Number(grund) || 300);
 
-/* 4. Kurzform: Abteile mit „_“ getrennt, je Abteil Tür (e/z) und Teile: b = Fachboden, s = Kleiderstange (Höhe in mm),
+/* 4. Kurzform: Abteile mit „_“ getrennt, je Abteil Tür (e/z) und Teile: b = Fachboden, s = Kleiderstange, u = Schuhboden (Höhe in mm),
    w = Trennwand von.bis, f = Türfarben von unten (0 = Standard), a = eigene Abteilbreite; danach Extras: !d Schrägdach,
    !s Sockel-, !k Korpus-, !t Türfarbe, !l Schlossart (Buchstabe), !n Wunsch (URI-kodiert, „!“ als %21).
    Beispiel: e-a400-s1300-b1370-w0.1250-f5010_z-b325!d!s9005!lz!nSchubladen%20unten */
-const TEIL = '(?:-(?:[bs]\\d{1,4}|w\\d{1,4}\\.\\d{1,4}|f\\d{1,4}(?:\\.\\d{1,4})?|a\\d{3}))*';
+const TEIL = '(?:-(?:[bsu]\\d{1,4}|w\\d{1,4}\\.\\d{1,4}|f\\d{1,4}(?:\\.\\d{1,4})?|a\\d{3}))*';
 const KURZ = new RegExp(`^[ez]${TEIL}(_[ez]${TEIL}){0,${INNEN.abteileMax - 1}}(!(?:d|[skt]\\d{4}|l[a-z]|n[A-Za-z0-9%'()*._~-]{1,1600}))*$`);
 const wunschKodieren = t => encodeURIComponent(t).replace(/!/g, '%21');
 export function innenKurz(innen) {
   if (!innen) return '';
   const abteile = innen.abteile.map(a => [a.tuer === 'zwei' ? 'z' : 'e', ...(a.breite ? ['a' + a.breite] : []),
-    ...a.teile.filter(t => !t.fest).map(t => (t.art === 'boden' ? 'b' : 's') + Math.round(t.h)),
+    ...a.teile.filter(t => !t.fest).map(t => ART_KURZ[t.art] + Math.round(t.h)),
     ...(a.wand ? [`w${a.wand.von}.${a.wand.bis}`] : []),
     ...((a.farben || []).some(Boolean) ? ['f' + a.farben.map(c => c || '0').join('.')] : [])].join('-')).join('_');
   return abteile + (innen.dach ? '!d' : '') + (innen.sockel ? '!s' + innen.sockel : '') + (innen.korpus ? '!k' + innen.korpus : '') + (innen.tuerfarbe ? '!t' + innen.tuerfarbe : '')
@@ -124,7 +146,7 @@ export function innenAusKurz(s, anzahl) {
       if (r[0] === 'w') { const [von, bis] = r.slice(1).split('.').map(Number); a.wand = { von, bis }; }
       else if (r[0] === 'a') a.breite = Number(r.slice(1));
       else if (r[0] === 'f') a.farben = r.slice(1).split('.').map(c => (c === '0' ? '' : c));
-      else a.teile.push({ art: r[0] === 'b' ? 'boden' : 'stange', h: Number(r.slice(1)) });
+      else a.teile.push({ art: Object.keys(ART_KURZ).find(k => ART_KURZ[k] === r[0]) || 'boden', h: Number(r.slice(1)) });
     }
     return a;
   });
@@ -141,7 +163,7 @@ export function innenHinweise(innen) {
   innen?.abteile.forEach((a, i) => {
     const t = a.teile, sagen = text => out.push({ abteil: i, text });
     for (let k = 0; k < t.length; k++) {
-      const x = t[k], oben = t.slice(k + 1).find(y => y.art === 'boden'), unten = t.slice(0, k).reverse().find(y => y.art === 'boden');
+      const x = t[k], oben = t.slice(k + 1).find(y => istBoden(y.art)), unten = t.slice(0, k).reverse().find(y => istBoden(y.art));
       const naechster = t[k + 1];
       if (naechster && naechster.h - x.h < 60) sagen(`${ARTEN[x.art]} bei ${x.h} mm und ${ARTEN[naechster.art]} bei ${naechster.h} mm liegen sehr dicht beieinander.`);
       if (x.art === 'stange') {
@@ -163,7 +185,7 @@ export function innenText(innen, grund) {
   const gemischt = innen.abteile.some(a => a.breite && a.breite !== Number(grund));
   const zeilen = innen.abteile.map((a, i) => {
     const teile = [...a.teile].reverse().map(t => `${t.fest ? 'Trennboden' : ARTEN[t.art]} ${Math.round(t.h)} mm`).join(', ');
-    const wand = a.wand ? `; Trennwand mittig ${a.wand.von}–${a.wand.bis} mm` : '';
+    const wand = a.wand ? `; Trennwand transluzent mittig ${a.wand.von}–${a.wand.bis} mm` : '';
     const f = a.farben || [], farben = f.some(Boolean) ? `; Türfarbe ${a.tuer === 'zwei' ? `unten ${f[0] ? farbName(f[0]) : 'Standard'}, oben ${f[1] ? farbName(f[1]) : 'Standard'}` : farbName(f[0])}` : '';
     const breite = gemischt ? `, ${a.breite || Number(grund) || 300} mm breit` : '';
     return `Abteil ${i + 1}: ${TUEREN[a.tuer]}${breite}${teile ? ' – ' + teile : ' – ohne Einbauten'}${wand}${farben}`;
@@ -174,5 +196,5 @@ export function innenText(innen, grund) {
   const breiten = innenBreiten(innen, grund), gesamt = breiten.reduce((s, b) => s + b, 0);
   const kopf = `${innen.abteile.length} ${innen.abteile.length === 1 ? 'Abteil' : 'Abteile'}${new Set(breiten).size === 1 ? ` à ${breiten[0]} mm` : ''}, Korpusbreite ${gesamt.toLocaleString('de-DE')} mm`;
   const extras = [innen.dach ? 'Schrägdach aufgesetzt' : '', innen.schloss ? SCHLOESSER[innen.schloss] : '', innen.korpus ? `Korpus in Sonderfarbe ${farbName(innen.korpus)}` : '', innen.tuerfarbe ? `Türen in Sonderfarbe ${farbName(innen.tuerfarbe)}` : '', innen.sockel ? `Sockel/Unterbau in ${farbName(innen.sockel)}` : ''].filter(Boolean);
-  return ['Sonderausführung (Höhen = Mitte über Innenboden):', kopf, ...liste, ...(extras.length ? ['Extras: ' + extras.join('; ')] : []), ...(innen.wunsch ? ['Weitere Wünsche: ' + innen.wunsch] : [])].join('\n');
+  return ['Innenausstattung und Sonderausführung (Höhen = Mitte über Innenboden):', kopf, ...liste, ...(extras.length ? ['Extras: ' + extras.join('; ')] : []), ...(innen.wunsch ? ['Weitere Wünsche: ' + innen.wunsch] : [])].join('\n');
 }
