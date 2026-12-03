@@ -73,3 +73,7 @@ Große Rohdaten (PDF, Fotos, Seitenbilder) bleiben lokal und lassen sich über d
 | Datum, Zeit | Schritt | Stand |
 |---|---|---|
 | 01.12.2026 | Phase 0: Sichtung, Plan, Arbeitsweise, Werkzeuge | erledigt |
+| 02.12.2026 | Umzug auf Linux-VM (Blender 4.5.4 als Python-Modul), Kern lauffähig: Wabenlochung, dichte Lochbleche, Szene/Bewegungen/Clips, Export nach Modellvertrag, Prüfung, Render | erledigt |
+| 02.12.2026 | Phase 2 Wissen: FS, MS, AST31, Spinde (Betriebseinrichtung); Racks, Power/Monitoring/Security, Kühlung/Edge (IT) | erledigt (ohne Fotos, Proxy blockt SCHÄFER-Seiten) |
+| 03.12.2026 | Kern: `blech.kantteil` (mehrfach gekantete Profile mit Lochbild je Schenkel, wasserdicht), `vergleich` (Abstand Modell ↔ CAD), CAD-Schnittwerkzeuge `modelle/werkzeuge/cad/` | erledigt |
+| 03.12.2026 | Pilot Kleiderspind BA26: Generator aus Hersteller-CAD vermessen, Blechteile Median 0,00 / 95 % ≤ 0,46 mm gegen CAD, Tür + Drehverschluss funktionsfähig | erledigt, siehe `modelle/spind-ba26/README.md` |
