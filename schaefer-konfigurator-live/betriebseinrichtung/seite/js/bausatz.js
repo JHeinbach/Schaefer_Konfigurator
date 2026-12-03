@@ -210,9 +210,9 @@ function puffer(x, y, z) {
   const m = new THREE.Mesh(pufferGeo, M.rubber || M.plasticBlack); m.name = 'tuerpuffer'; m.position.set(x, y, z + 0.002); m.castShadow = true;
   return m;
 }
-/** Türfeder (Jakob, 03.12.2026: nicht so aggressiv, kein komisches Einrasten): kritisch gedämpft und langsam, die Tür
-    schwenkt ruhig auf 100° und kommt am Begrenzer ohne Nachfedern zur Ruhe; Schließen genauso */
-const TUER_FEDER = { k: 13, daempfung: 1 };
+/** Türfeder (Jakob, 03.12.2026: zügig öffnen, am Ende sanft anhalten, nicht springen): kritisch gedämpft – die Tür ist nach
+    gut einer halben Sekunde fast offen und läuft am Begrenzer (100°) weich aus, ohne Nachfedern; Schließen genauso */
+const TUER_FEDER = { k: 30, daempfung: 1 };
 const KORPUS_VORN = 0.2478, KORPUS_HINTEN = -0.2522;   // Vorder- und Rückfläche des Korpus (CAD)
 /* Fuß: 100 mm hoch (Schäfer Shop „Pure Kleiderspind … Füße“ H 1850 mm bei 1750 mm Korpus), Form nach dem SCHÄFER-Foto
    „Füße, 3 Abteile“: quadratisch, konisch, oben 55 × 55 mm, unten 33 × 33 mm – bis die Katalogmaße vorliegen */
