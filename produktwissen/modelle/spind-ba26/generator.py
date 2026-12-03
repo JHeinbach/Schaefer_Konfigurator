@@ -37,6 +37,9 @@ S_DM = [7, 7, 7, 7, 6, 5, 4, 3]          # S-Lochung, Reihe 1 = an der Türkante
 TUER_UK, TUER_H = 59.0, 1649.0           # über KU
 SCHLOSS_Z = 883.5                         # Achse Drehverschluss über KU
 SITZBANK_KU = 372.95
+MUSTER = {"s": "S-Lochung 2 × 8 Reihen, Ø 7/7/7/7/6/5/4/3 von der Kante, Teilung 15 (A)",
+          "glatt": "glatt ohne Lochung (Konfigurator-Doku, C)",
+          "lochstreifen": "Lochstreifen senkrecht, Ø 6, 60° versetzt, Teilung 11, 5 Spalten (Annahme D)"}
 SPS_GRAU, SPS_HELL = "#A5ADB1", "#F4F4F4"   # CAD-Farben Rosette/Knauf
 
 
@@ -54,8 +57,8 @@ def rechteck(su, sv, u, v):
 
 
 class Spind:
-    def __init__(self, abteile=3, breite=300.0, unterbau="sitzbank"):
-        self.n, self.b, self.unterbau = abteile, float(breite), unterbau
+    def __init__(self, abteile=3, breite=300.0, unterbau="sitzbank", muster="s"):
+        self.n, self.b, self.unterbau, self.muster = abteile, float(breite), unterbau, muster
         self.B = self.n * self.b
         self.ku = {"sitzbank": SITZBANK_KU, "fuesse": 150.0, "sockel": 100.0}[unterbau]
         self.kl = "A" if (abteile == 3 and breite == 300) else "C"
@@ -251,18 +254,28 @@ class Spind:
         ml = [(9.0, -230.725), (0.275, -230.725), (0.275, -249.175), (tb - 0.275, -249.175), (tb - 0.275, -230.725),
               (tb - 34.725, -230.725), (tb - 34.725, -248.525), (tb - 46.45, -248.525)]
         aus = [geo.abgerundetes_rechteck(21.5, 16.2, 2.0, 4, SCHLOSS_Z - TUER_UK, 35.725)]
-        c0 = tb / 2 - 82.61 - 0.275
-        for j, d_ in enumerate(S_DM):
-            for k in range(12):
-                v = c0 + 15 * k
-                aus.append(rund(float(d_), 100.0 + 15 * j, v))
-                aus.append(rund(float(d_), TUER_H - 100.0 - 15 * j, v))
+        felder = []
+        if self.muster == "s":                  # S-Lochung (A); 400er-Tür: 18 Spalten gleicher Teilung (C)
+            nsp = 12 if self.b == 300 else 12 + int((self.b - 300) // 15)
+            c0 = tb / 2 - (nsp - 1) * 7.5 - 0.11 - 0.275
+            for j, d_ in enumerate(S_DM):
+                for k in range(nsp):
+                    v = c0 + 15 * k
+                    aus.append(rund(float(d_), 100.0 + 15 * j, v))
+                    aus.append(rund(float(d_), TUER_H - 100.0 - 15 * j, v))
+        elif self.muster == "lochstreifen":     # senkrechtes Lochband, Ø 6, 60° versetzt, Teilung 11, 5 Spalten (D)
+            px, py = 11.0, 11.0 * math.sin(math.radians(60))     # px entlang der Höhe, py quer (Spaltenabstand)
+            nx = int((TUER_H - 2 * 100.0) // px)
+            felder.append(lochung.Feld(100.0, tb / 2 - 0.275 - 2.5 * py, nx, 5, px, py,
+                                       {"form": "rund", "d": 6.0}, versetzt=True, name="LOCHSTREIFEN"))
         bm = bmesh.new()
-        blech.kantteil(bm, ml, TB, TUER_H, loecher={2: {"ausschnitte": aus}},
+        blech.kantteil(bm, ml, TB, TUER_H, loecher={2: {"ausschnitte": aus, "felder": felder}},
                        matrix=blech.lage("X", "Y", "Z", (xl, 0, self.z(TUER_UK))))
         geo.objekt(f"TUER_{i + 1}", bm, self.m_tuer, eltern=tuer.knoten,
-                   extras=dict(ex("BA26-TUER-S", "Tür mit S-Lochung, Bandkasten 34 × 19", "tuer", self.kl_abteil),
-                               lochung="S-Lochung 2 × 8 × 12, Ø 7/7/7/7/6/5/4/3 von der Kante, Teilung 15"))
+                   extras=dict(ex(f"BA26-TUER-{self.muster.upper()}", f"Tür {MUSTER[self.muster]}, Bandkasten 34 × 19",
+                                  "tuer", self.kl_abteil if self.muster == "s" else ("C" if self.muster == "glatt"
+                                                                                       else "D")),
+                               lochung=MUSTER[self.muster]))
         # Ober-/Unterkantung (Zapfenloch 10 × 8,6, Durchgang 13 × 13 für Stangenschloss-Variante)
         for name, zz in (("U", TUER_UK + 0.275), ("O", TUER_UK + TUER_H - 0.275)):
             bm = bmesh.new()
@@ -470,7 +483,7 @@ def main():
     sp.bauen(a.korpus, a.tuer)
     name = f"ba26_{a.abteile}x{int(a.breite)}_{a.unterbau}"
     clips = clips_anlegen()
-    tiefe = 800.0 if a.unterbau == "sitzbank" else T
+    tiefe = 800.0 if a.unterbau == "sitzbank" else T + 16.1          # Drehverschluss-Rosette steht 16,1 vor KV
     soll = {"breite": sp.B, "tiefe": tiefe, "hoehe": sp.ku + (1752.85 if sp.n > 1 else 1751.0)}
     bericht = pruefung.alles(soll, erlaubt=["schloss", "scharnier"], kollision=not a.ohne_kollision)
     os.makedirs(a.aus, exist_ok=True)

@@ -70,6 +70,7 @@ def main():
     ap.add_argument("--unterbau", default="sitzbank", choices=["sitzbank", "fuesse", "sockel"])
     ap.add_argument("--korpus", default="7035")
     ap.add_argument("--tuer", default="7035")
+    ap.add_argument("--muster", default="s", choices=["s", "glatt", "lochstreifen"])
     ap.add_argument("--aus", default=os.path.join(HIER, "ausgabe", "ansichten"))
     ap.add_argument("--breite-px", type=int, default=1600)
     ap.add_argument("--hoehe-px", type=int, default=2000)
@@ -77,9 +78,9 @@ def main():
     ap.add_argument("--gpu", action="store_true")
     ap.add_argument("--nur", default="")
     a = ap.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else None)   # auch: blender -b -P … -- …
-    sp = gen.Spind(a.abteile, a.breite, a.unterbau)
+    sp = gen.Spind(a.abteile, a.breite, a.unterbau, a.muster)
     sp.bauen(a.korpus, a.tuer)
-    name = f"ba26_{a.abteile}x{int(a.breite)}_{a.unterbau}_{a.korpus}_{a.tuer}"
+    name = f"ba26_{a.abteile}x{int(a.breite)}_{a.unterbau}_{a.muster}_{a.korpus}_{a.tuer}"
     os.makedirs(a.aus, exist_ok=True)
     clips = gen.clips_anlegen()
     export.glb(os.path.join(a.aus, name + ".glb"))
