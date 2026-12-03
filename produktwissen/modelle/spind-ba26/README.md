@@ -10,6 +10,13 @@ abgelesen. Der Generator baut daraus beliebige Abteilzahlen und -breiten.
 ~/.venv-pw/bin/python cad_vergleich.py          # Abgleich 3 × 300 Sitzbank gegen das CAD
 ```
 
+Renderserie (14 Perspektiven, Details Schloss/Zapfen/Lochung/Sitzbank, speichert auch `.blend` und `.glb`):
+
+```bash
+~/.venv-pw/bin/python ansichten.py --gpu --proben 128            # Linux/macOS
+powershell -ExecutionPolicy Bypass -File windows_rendern.ps1      # Windows: richtet alles in E:\claude ein
+```
+
 Ausgabe in `ausgabe/`:
 - `<name>.glb`: Modellvertrag (Y oben, Vorderseite +Z, Farbzonen ZONE_BODY/ZONE_DOOR, Clips)
 - `<name>.modell.json`: Maße, Bewegungen, Bedingungen, Teileliste mit Belegklassen

@@ -12,10 +12,12 @@ from . import export, geo
 S = geo.S
 
 
-def einrichten(aufloesung=(900, 1200), proben=48, hintergrund=0.92):
+def einrichten(aufloesung=(900, 1200), proben=48, hintergrund=0.92, belichtung=-0.55, gpu=False):
     sc = bpy.context.scene
     sc.render.engine = "CYCLES"
     sc.cycles.device = "CPU"
+    if gpu:
+        sc.cycles.device = gpu_einschalten()
     sc.cycles.samples = proben
     sc.cycles.use_denoising = True
     sc.render.resolution_x, sc.render.resolution_y = aufloesung
@@ -23,6 +25,7 @@ def einrichten(aufloesung=(900, 1200), proben=48, hintergrund=0.92):
     sc.view_settings.view_transform = "AgX" if "AgX" in [i.identifier for i in
                                                         sc.view_settings.bl_rna.properties["view_transform"].enum_items] \
         else "Filmic"
+    sc.view_settings.exposure = belichtung     # RAL-Hellgrau (7035) soll grau, nicht weiß erscheinen
     welt = bpy.data.worlds.get("PRUEF_WELT") or bpy.data.worlds.new("PRUEF_WELT")
     welt.use_nodes = True
     bg = welt.node_tree.nodes.get("Background")
@@ -46,6 +49,28 @@ def einrichten(aufloesung=(900, 1200), proben=48, hintergrund=0.92):
         boden.data.materials.append(m)
         boden["rolle"] = "pruefhilfe"
     return mitte, groesse
+
+
+def gpu_einschalten():
+    """Schaltet die beste verfügbare GPU für Cycles ein (OPTIX > CUDA > HIP > METAL > ONEAPI); sonst CPU."""
+    try:
+        prefs = bpy.context.preferences.addons["cycles"].preferences
+    except KeyError:
+        return "CPU"
+    for typ in ("OPTIX", "CUDA", "HIP", "METAL", "ONEAPI"):
+        try:
+            prefs.compute_device_type = typ
+            prefs.get_devices()
+        except (TypeError, ValueError):
+            continue
+        geraete = [d for d in prefs.devices if d.type == typ]
+        if geraete:
+            for d in prefs.devices:
+                d.use = d.type == typ
+            print("Render-Gerät:", typ, [d.name for d in geraete])
+            return "GPU"
+    print("Keine GPU gefunden – Rendern auf der CPU")
+    return "CPU"
 
 
 def _licht(name, ort, energie, groesse):

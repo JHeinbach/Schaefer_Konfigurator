@@ -415,7 +415,7 @@ class Spind:
                 geo.objekt(f"SB_KAPPE_{k}", bm, self.m_schwarz, eltern=self.w,
                            extras=ex("BA26-SB-KAPPE", "Abdeckkappe Ø 19 Montageöffnung", "sitzbank", "A", q,
                                      "Kunststoff"))
-        m_holz = material.holz("MAT_BEECH_SLAT", massstab_m=0.9)
+        m_holz = material.holz("MAT_BEECH_SLAT", massstab_m=0.9, hell="#E6D0AA", dunkel="#D2B288", maserung=14.0)
         for j in range(3):
             y1 = -255.3 - j * 100.0
             bm = bmesh.new()
