@@ -17,8 +17,10 @@
    Aus Innenausstattung und Sonderausführung (spind-innen.js, Maße aus dem Schäfer Shop): Trennwand transluzent 1210 × 300 mm
    zum Einhängen an der Kleiderstange (Haken geschätzt), Schrägdachaufsatz 26° (H 230 mm) in Korpusfarbe.
    Zubehör zum Dazukaufen (spind-zubehoer.js) erscheint bewusst nicht in 3D.
-   Türanschlag: je Tür zwei Gummipuffer am Korpus (Schließseite) und ein Öffnungsbegrenzer bei 100° – die Tür schwenkt ruhig
-   und kommt dort ohne Nachfedern zur Ruhe (Jakob, 03.12.2026; Puffergröße geschätzt).
+   Türanschlag: je Tür zwei Gummipuffer am Korpus (Schließseite), Öffnungsbegrenzer bei 100° (Puffergröße geschätzt).
+   Drehachse = Scharnier: die Tür liegt bündig im Rahmen (CAD: Türvorderseite 0,5 mm hinter der Korpusvorderkante, 19 mm
+   tief), deshalb dreht sie um die Vorderkante ihrer Bandseite – um die Rückseite gedreht, schwenkte die Bandkante 19 mm in
+   den Rahmen (Jakob, 03.12.2026).
    ===================================================================== */
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -210,9 +212,6 @@ function puffer(x, y, z) {
   const m = new THREE.Mesh(pufferGeo, M.rubber || M.plasticBlack); m.name = 'tuerpuffer'; m.position.set(x, y, z + 0.002); m.castShadow = true;
   return m;
 }
-/** Türfeder (Jakob, 03.12.2026: zügig öffnen, am Ende sanft anhalten, nicht springen): kritisch gedämpft – die Tür ist nach
-    gut einer halben Sekunde fast offen und läuft am Begrenzer (100°) weich aus, ohne Nachfedern; Schließen genauso */
-const TUER_FEDER = { k: 30, daempfung: 1 };
 const KORPUS_VORN = 0.2478, KORPUS_HINTEN = -0.2522;   // Vorder- und Rückfläche des Korpus (CAD)
 /* Fuß: 100 mm hoch (Schäfer Shop „Pure Kleiderspind … Füße“ H 1850 mm bei 1750 mm Korpus), Form nach dem SCHÄFER-Foto
    „Füße, 3 Abteile“: quadratisch, konisch, oben 55 × 55 mm, unten 33 × 33 mm – bis die Katalogmaße vorliegen */
@@ -305,7 +304,7 @@ export function aufbauen(B, a) {
     }
   }
 
-  // Türen: Drehpunkt an der Bandseite, öffnen nach außen
+  // Türen: Drehachse an der Bandseite auf der Vorderfläche der Tür (Scharnier), öffnen nach außen
   const anims = {}, hotspots = [];
   const voll = B.teile[`tuer-${a.breite}`].extras;
   const unten = voll.unterkante, oben = voll.unterkante + voll.hoehe;
@@ -321,28 +320,31 @@ export function aufbauen(B, a) {
   for (let i = 0; i < n; i++) {
     const { variante, tv, halbI, lagen } = tuerVon(i);
     for (const l of lagen) {
+      // Bausatz: Ursprung der Tür = Bandkante, Rückseite (tv.z); die Achse liegt eine Türdicke weiter vorn, das Blatt hängt dahinter
+      const dicke = tv.max[2];
       const pivot = new THREE.Group(); pivot.name = `Tür ${i + 1}${l.n ? ' ' + l.n : ''}`;
-      pivot.position.set(mitte(i) - tv.mitteX, l.y, tv.z);
+      pivot.position.set(mitte(i) - tv.mitteX, l.y, tv.z + dicke);
+      const blatt = new THREE.Group(); blatt.name = 'Türblatt'; blatt.position.z = -dicke; pivot.add(blatt);
       const tf = frei?.[i]?.farben?.[lagen.indexOf(l)];   // Sonderfarbe dieser Tür
-      pivot.add(teil(B, variante, tf ? { ...farben, tuer: tf } : farben));
+      blatt.add(teil(B, variante, tf ? { ...farben, tuer: tf } : farben));
       const schloss = new THREE.Group(); schloss.name = 'Schloss';
       schloss.position.set(...(tv.schloss || [tv.mitteX * 1.7, 0, 0]));
       schloss.add(teil(B, 'schloss', farben));
-      pivot.add(schloss);
+      blatt.add(schloss);
       korpus.add(pivot);
       // Türanschlag: zwei Gummipuffer am Korpus auf der Schließseite, oben und unten
       const xs = richtung > 0 ? links(i) + 0.012 : links(i) + ws[i] - 0.012;
       for (const dy of [tv.hoehe / 2 - 0.12, -tv.hoehe / 2 + 0.12]) korpus.add(puffer(xs, l.y + dy, KORPUS_VORN));
       const id = `tuer${i + 1}${l.n}`;
       // Knopf zum Öffnen außen auf der Tür, zum Schließen innen auf der geöffneten Tür; ein Klick auf die Tür wirkt genauso
-      const knopfY = halbI ? 0 : 0.2, dicke = tv.max[2], hoehe = tv.hoehe, breit = tv.breite;
+      const knopfY = halbI ? 0 : 0.2, hoehe = tv.hoehe, breit = tv.breite;
       const treffer = new THREE.Mesh(new THREE.BoxGeometry(breit, hoehe, dicke), TREFFER); treffer.position.set(tv.mitteX, 0, dicke / 2);
-      treffer.layers.set(1); treffer.name = 'Trefferkörper'; treffer.userData = { keep: true, noFit: true, pick: { anim: id, label: pivot.name }, dispose: true, detail: true, treffer: true }; pivot.add(treffer);
-      hotspots.push({ anim: id, label: pivot.name, obj: pivot, at: new THREE.Vector3(tv.mitteX, knopfY, dicke + 0.004), n: new THREE.Vector3(0, 0, 1) },
-        { anim: id, label: pivot.name, obj: pivot, at: new THREE.Vector3(tv.mitteX, knopfY, -0.004), n: new THREE.Vector3(0, 0, -1), whenOpen: true });
-      anims[id] = { label: pivot.name, value: 0, door: true, group: 'tueren', groupLabel: 'Türen', feder: TUER_FEDER, set: v => {
-        schloss.rotation.z = -richtung * weich(anteil(v, 0, 0.18)) * Math.PI / 2;
-        pivot.rotation.y = richtung * anteil(v, 0.1, 1) * TUER_WINKEL;
+      treffer.layers.set(1); treffer.name = 'Trefferkörper'; treffer.userData = { keep: true, noFit: true, pick: { anim: id, label: pivot.name }, dispose: true, detail: true, treffer: true }; blatt.add(treffer);
+      hotspots.push({ anim: id, label: pivot.name, obj: blatt, at: new THREE.Vector3(tv.mitteX, knopfY, dicke + 0.004), n: new THREE.Vector3(0, 0, 1) },
+        { anim: id, label: pivot.name, obj: blatt, at: new THREE.Vector3(tv.mitteX, knopfY, -0.004), n: new THREE.Vector3(0, 0, -1), whenOpen: true });
+      anims[id] = { label: pivot.name, value: 0, door: true, group: 'tueren', groupLabel: 'Türen', set: v => {
+        schloss.rotation.z = -richtung * weich(anteil(v, 0, 0.22)) * Math.PI / 2;
+        pivot.rotation.y = richtung * weich(anteil(v, 0.16, 1)) * TUER_WINKEL;
       } };
     }
   }
