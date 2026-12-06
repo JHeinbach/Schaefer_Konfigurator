@@ -50,12 +50,14 @@ const dataUrlBlob = async url => (await fetch(url)).blob();
 
 /* ---------- 2. Zustand, Verlauf, Adresse ---------- */
 const S = { s: pruefen(grundzustand()), schritt: 0, zurueck: [], vor: [], deko: LS.get('ast31-deko') !== '0', licht: true, bild: '', schub: false };
-function setze(aenderung, { verlauf = true, bauen = true } = {}) {
+// rendern: false hält die Oberfläche stehen (während ein Regler oder ein Teil in der Zeichnung gezogen wird)
+function setze(aenderung, { verlauf = true, bauen = true, rendern = true } = {}) {
   const neu = pruefen({ ...S.s, ...aenderung });
-  if (JSON.stringify(neu) === JSON.stringify(S.s)) return;
+  if (JSON.stringify(neu) === JSON.stringify(S.s)) return false;
   if (verlauf) { S.zurueck.push(S.s); if (S.zurueck.length > 80) S.zurueck.shift(); S.vor = []; }
   S.s = neu; S.gesendet = false;
-  adresseSchreiben(); zeichnen(); if (bauen) bauPlanen(); knoepfe();
+  adresseSchreiben(); if (rendern) zeichnen(); if (bauen) bauPlanen(); knoepfe();
+  return true;
 }
 function knoepfe() { $('[data-akt="rueck"]').disabled = !S.zurueck.length; $('[data-akt="vor"]').disabled = !S.vor.length; }
 function rueck() { if (!S.zurueck.length) return; S.vor.push(S.s); S.s = S.zurueck.pop(); adresseSchreiben(); zeichnen(); bauPlanen(); knoepfe(); }
@@ -286,13 +288,27 @@ function anordnungSvg() {
     <text x="${-B / 2 - 30}" y="${y(0) + 30}">0</text><text x="${-B / 2 - 30}" y="${y(Hp) + 40}">${Hp}</text>
   </svg>`;
 }
-function anordnungAendern(pfad, wert) {
+function anordnungAendern(pfad, wert, { rendern = true } = {}) {
   const a = JSON.parse(JSON.stringify(anordnung(S.s)));
   const [teil, i, feld] = pfad.split('.');
   if (teil === 'lw') a.lw[Number(i)] = wert;
   else if (teil === 'boden') a.boden[Number(i)][feld] = wert;
   else if (teil === 'energie') a.energie = wert;
-  setze({ anordnung: a }, { verlauf: false });
+  setze({ anordnung: a }, { verlauf: false, rendern });
+  if (!rendern) svgAuffrischen();
+}
+// nur den Inhalt der Zeichnung tauschen – das <svg> selbst behält den Zeiger beim Ziehen
+function svgAuffrischen() {
+  const svg = $('#anSvg'); if (!svg) return;
+  const t = document.createElement('div'); t.innerHTML = anordnungSvg();
+  svg.innerHTML = t.firstElementChild.innerHTML;
+  if (zug) $(`[data-zieh="${zug.id}"]`, svg)?.classList.add('an');
+  // Regler in der Liste mitführen
+  const a = anordnung(S.s);
+  const setz = (pfad, v, e) => { const r = $(`[data-an="${pfad}"]`); if (r && r !== document.activeElement) { r.value = v; r.nextElementSibling.textContent = `${v} ${e}`; } };
+  a.lw.forEach((y, i) => setz(`lw.${i}`, y, 'mm'));
+  a.boden.forEach((b, i) => { setz(`boden.${i}.y`, b.y, 'mm'); setz(`boden.${i}.vor`, b.vor, 'mm'); setz(`boden.${i}.neig`, b.neig, '°'); });
+  if (a.energie != null) setz('energie', a.energie, 'mm');
 }
 let zug = null;
 function anordnungBinden() {
@@ -311,9 +327,9 @@ function anordnungBinden() {
     const neu = raster(zug.start - (zug.lies(e) - zug.y0));
     const pfad = zug.teil === 'lw' ? `lw.${zug.i}` : zug.teil === 'boden' ? `boden.${zug.i}.y` : 'energie';
     const a = anordnung(S.s), jetzt = zug.teil === 'lw' ? a.lw[zug.i] : zug.teil === 'boden' ? a.boden[zug.i].y : a.energie;
-    if (neu !== jetzt) { const id = zug.id; anordnungAendern(pfad, neu); $(`[data-zieh="${id}"]`)?.classList.add('an'); }
+    if (neu !== jetzt) anordnungAendern(pfad, neu, { rendern: false });
   });
-  const ende = () => { zug = null; };
+  const ende = () => { if (!zug) return; zug = null; zeichnen(); };
   svg.addEventListener('pointerup', ende); svg.addEventListener('pointercancel', ende);
 }
 
@@ -528,11 +544,12 @@ function bedienungBinden() {
   document.addEventListener('input', e => {
     const t = e.target;
     if (t.id === 'hoeheSchieber') { const h = Number(t.value); M?.setHoehe(h); Buehne?.masseZeichnen(); Buehne?.zeichnen(); hoeheAnzeigen(h); }
-    if (t.dataset.an) { t.nextElementSibling.textContent = `${t.value} ${t.dataset.an.endsWith('neig') ? '°' : 'mm'}`; anordnungAendern(t.dataset.an, Number(t.value)); }
+    if (t.dataset.an) { t.nextElementSibling.textContent = `${t.value} ${t.dataset.an.endsWith('neig') ? '°' : 'mm'}`; anordnungAendern(t.dataset.an, Number(t.value), { rendern: false }); }
   });
   document.addEventListener('change', e => {
     const t = e.target;
     if (t.id === 'hoeheSchieber') hoeheUebernehmen();
+    if (t.dataset.an) zeichnen();   // nach dem Loslassen: Hinweise und Werte neu (Lochwände schieben sich ggf. nach oben)
     if (t.dataset.ort) setze({ orte: { ...S.s.orte, [t.dataset.ort]: t.value } });
   });
   document.addEventListener('submit', e => { if (e.target.id === 'anfrage') senden(e); });

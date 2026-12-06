@@ -111,7 +111,7 @@ export function createBuehne(behaelter, schilder) {
     const b = hauptBox(), r = Math.max(1.2, b.getSize(new THREE.Vector3()).length() * 0.62);
     Object.assign(sonne.shadow.camera, { left: -r, right: r, top: r, bottom: -r }); sonne.shadow.camera.updateProjectionMatrix();
     sonne.target.position.copy(b.getCenter(new THREE.Vector3()));
-    if (m.licht) m.licht.intensity = m.licht.userData.an === false ? 0 : 9;
+    if (m.licht) m.licht.intensity = m.licht.userData.an === false ? 0 : 3;
     masseZeichnen(); zeichnen();
   }
   const ANSICHTEN = {
@@ -200,7 +200,7 @@ export function createBuehne(behaelter, schilder) {
     const schritt = () => { const k = Math.min(1, (performance.now() - t0) / dauer), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; modell.setSchubladen(s0 + (s1 - s0) * e); zeichnen(); if (k < 1) requestAnimationFrame(schritt); };
     schritt();
   }
-  function lichtAn(an) { if (modell?.licht) { modell.licht.userData.an = an; modell.licht.intensity = an ? 9 : 0; } modell?.wurzel.traverse(o => { if (o.name === 'LED-Diffusor' && o.material.emissive) o.material.emissiveIntensity = an ? 2.2 : 0; }); zeichnen(); }
+  function lichtAn(an) { if (modell?.licht) { modell.licht.userData.an = an; modell.licht.intensity = an ? 3 : 0; } modell?.wurzel.traverse(o => { if (o.name === 'LED-Diffusor' && o.material.emissive) o.material.emissiveIntensity = an ? 2.2 : 0; }); zeichnen(); }
 
   // Tasten am Bedienteil: gedrückt halten fährt, loslassen hält an
   const ray = new THREE.Raycaster(), maus = new THREE.Vector2();
@@ -214,7 +214,7 @@ export function createBuehne(behaelter, schilder) {
   renderer.domElement.addEventListener('pointermove', e => { renderer.domElement.style.cursor = treffer(e) ? 'pointer' : ''; });
   renderer.domElement.addEventListener('pointerdown', e => {
     const t = treffer(e); if (!t) return;
-    e.stopPropagation(); steuerung.enabled = false;
+    e.stopImmediatePropagation(); steuerung.enabled = false;
     for (const h of tastenHandler) h(t, true);
     const los = () => { steuerung.enabled = true; for (const h of tastenHandler) h(t, false); window.removeEventListener('pointerup', los); };
     window.addEventListener('pointerup', los);
