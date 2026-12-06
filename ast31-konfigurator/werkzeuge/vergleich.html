@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>AST31 – Foto gegen Modell</title>
+<!--
+  Prüfwerkzeug (nicht Teil der Seite): stellt ein Referenzfoto aus werkzeuge/referenz/ (nur lokal, nicht im Repository)
+  neben oder über das Modell aus derselben Blickrichtung. Die Kamera wird aus Azimut, Höhenwinkel und Brennweite gesetzt
+  und dann so verschoben und herangefahren, dass der Umriss des Modells den Umriss des Fotos deckt.
+  Aufruf: werkzeuge/vergleich.html?ref=SI_403881_C.jpg&az=0&el=8&fov=20&s={"antrieb":"manuell",...}&modus=neben|ueber|diff
+-->
+<script type="importmap">{ "imports": { "three": "../vendor/three/build/three.module.js", "three/addons/": "../vendor/three/examples/jsm/" } }</script>
+<style>
+  body { margin: 0; font: 13px system-ui, sans-serif; background: #fff; }
+  #leiste { padding: 6px 10px; border-bottom: 1px solid #ddd; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  #buehne { position: relative; display: flex; gap: 8px; padding: 8px; }
+  #buehne.ueber { display: block; }
+  #buehne > * { width: 640px; height: auto; display: block; }
+  #buehne.ueber > canvas { position: absolute; left: 8px; top: 8px; opacity: var(--op, 0.5); }
+  #buehne.diff > canvas { mix-blend-mode: difference; position: absolute; left: 8px; top: 8px; }
+  #buehne.diff { display: block; }
+  #info { color: #555; }
+</style>
+</head>
+<body>
+<div id="leiste"><b id="titel"></b><span id="info"></span></div>
+<div id="buehne"><img id="foto" alt=""><canvas id="c"></canvas></div>
+<script type="module">
+import * as THREE from 'three';
+import { modellBauen } from '../js/modell/index.js';
+import { pruefen, grundzustand } from '../js/regeln.js';
+
+const q = new URLSearchParams(location.search);
+const ref = q.get('ref'), az = +(q.get('az') ?? -30), el = +(q.get('el') ?? 15), fov = +(q.get('fov') ?? 25), modus = q.get('modus') || 'neben';
+const roll = +(q.get('roll') ?? 0);
+const s = pruefen({ ...grundzustand(), ...JSON.parse(q.get('s') || '{}') });
+document.getElementById('titel').textContent = `${ref} · az ${az}° · el ${el}° · fov ${fov}°`;
+const buehne = document.getElementById('buehne');
+buehne.className = modus;
+buehne.style.setProperty('--op', q.get('op') ?? 0.5);
+const foto = document.getElementById('foto');
+// ohne Foto: freie Kamera (cam=x,y,z,zielx,ziely,zielz in m), Bild 1200 × 800
+const ohneFoto = !ref;
+if (!ohneFoto) { foto.src = `referenz/${ref}`; await foto.decode(); } else foto.remove();
+const W = ohneFoto ? 1200 : foto.naturalWidth, H = ohneFoto ? 800 : foto.naturalHeight, breite = +(q.get('w') ?? 640);
+foto.style.width = breite + 'px';
+const canvas = document.getElementById('c');
+canvas.style.width = breite + 'px';
+
+// Umriss des Fotos: alles, was nicht (fast) weiß bzw. nicht schwarz hinterlegt ist
+function umriss(daten, w, h, hintergrund) {
+  let x0 = w, y0 = h, x1 = -1, y1 = -1;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = (y * w + x) * 4, r = daten[i], g = daten[i + 1], b = daten[i + 2], a = daten[i + 3];
+    const leer = a < 20 || (hintergrund === 'schwarz' ? r + g + b < 40 : r > 238 && g > 238 && b > 238);
+    if (!leer) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  }
+  return { x0, y0, x1, y1 };
+}
+const k2 = document.createElement('canvas'); k2.width = W; k2.height = H;
+const c2 = k2.getContext('2d', { willReadFrequently: true }); if (!ohneFoto) c2.drawImage(foto, 0, 0);
+const hg = q.get('hg') || 'weiss';
+const soll = q.get('box') ? (([x0, y0, x1, y1]) => ({ x0, y0, x1, y1 }))(q.get('box').split(',').map(Number)) : umriss(c2.getImageData(0, 0, W, H).data, W, H, hg);
+
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true, alpha: true });
+renderer.setSize(W, H, false); canvas.style.width = breite + 'px';
+renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = +(q.get('exp') ?? 1.0);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const szene = new THREE.Scene();
+const pm = new THREE.PMREMGenerator(renderer);
+{ // Studioumgebung wie in js/buehne.js
+  const sz = new THREE.Scene();
+  const raum = new THREE.Mesh(new THREE.BoxGeometry(20, 10, 20), new THREE.MeshBasicMaterial({ color: '#8E9296', side: THREE.BackSide }));
+  raum.position.y = 4.5; sz.add(raum);
+  const fl = (w, h, x, y, z, i, rx = 0, ry = 0) => { const k = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(i, i, i) })); k.position.set(x, y, z); k.rotation.set(rx, ry, 0); sz.add(k); };
+  fl(8, 4, 0, 9.4, 0, 6, Math.PI / 2); fl(3, 5, -9.8, 4, 2, 3.2, 0, Math.PI / 2); fl(3, 5, 9.8, 4, -3, 2.2, 0, -Math.PI / 2); fl(10, 3, 0, 3, 9.8, 1.6, 0, Math.PI);
+  szene.environment = pm.fromScene(sz, 0.04).texture;
+}
+// Licht wie in js/buehne.js (Sonne, Himmel, Umgebung 0,85), damit die Farben vergleichbar sind
+szene.environmentIntensity = 0.85;
+const sonne = new THREE.DirectionalLight('#FFFFFF', 1.6); sonne.position.set(-2.5, 6, 3.5); szene.add(sonne, sonne.target, new THREE.HemisphereLight('#FFFFFF', '#B8BCC0', 0.35));
+const m = modellBauen(s, { deko: q.get('deko') === '1', licht: false });
+szene.add(m.wurzel);
+if (q.get('h')) m.setHoehe(+q.get('h'));
+if (q.get('schub')) m.setSchubladen(+q.get('schub'));
+
+const kamera = new THREE.PerspectiveCamera(fov, W / H, 0.01, 50);
+const box = new THREE.Box3().setFromObject(m.wurzel), mitte = box.getCenter(new THREE.Vector3());
+// Masken in Viertelauflösung für die Einpassung
+const w4 = Math.round(W / 4), h4 = Math.round(H / 4);
+const k4 = document.createElement('canvas'); k4.width = w4; k4.height = h4;
+const c4 = k4.getContext('2d', { willReadFrequently: true }); if (!ohneFoto) c4.drawImage(foto, 0, 0, w4, h4);
+const fd = c4.getImageData(0, 0, w4, h4).data, fotoMaske = new Uint8Array(w4 * h4);
+for (let i = 0; i < w4 * h4; i++) { const r = fd[i * 4], g = fd[i * 4 + 1], b = fd[i * 4 + 2]; fotoMaske[i] = hg === 'schwarz' ? (r + g + b > 60 ? 1 : 0) : (r > 236 && g > 236 && b > 236 ? 0 : 1); }
+const rt = new THREE.WebGLRenderTarget(w4, h4), pix = new Uint8Array(w4 * h4 * 4);
+const sollK = { x0: soll.x0 / 4, x1: soll.x1 / 4, y0: soll.y0 / 4, y1: soll.y1 / 4 };
+let kam = { az, el, fov, roll, h: m.hoehe }, ziel = mitte.clone(), abst = 6;
+function stellen() {
+  if (m.hoehe !== kam.h) kam.h = m.setHoehe(kam.h);
+  const a = THREE.MathUtils.degToRad(kam.az), e = THREE.MathUtils.degToRad(kam.el);
+  const richtung = new THREE.Vector3(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e));
+  kamera.fov = kam.fov; kamera.position.copy(ziel).addScaledVector(richtung, abst);
+  const r = THREE.MathUtils.degToRad(kam.roll); kamera.up.set(Math.sin(r), Math.cos(r), 0); kamera.lookAt(ziel); kamera.updateProjectionMatrix();
+  return richtung;
+}
+function rendernKlein() {
+  renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(szene, kamera); renderer.setRenderTarget(null);
+  renderer.readRenderTargetPixels(rt, 0, 0, w4, h4, pix);
+}
+function umrissKlein() {
+  let x0 = w4, y0 = h4, x1 = -1, y1 = -1;
+  for (let y = 0; y < h4; y++) for (let x = 0; x < w4; x++) if (pix[(y * w4 + x) * 4 + 3] > 20) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  return { x0, x1, y0: h4 - 1 - y1, y1: h4 - 1 - y0 };
+}
+// Abstand und Ziel so wählen, dass der Umriss des Modells den des Fotos deckt
+function einpassen(n = 8) {
+  for (let i = 0; i < n; i++) {
+    const richtung = stellen(); rendernKlein(); const ist = umrissKlein();
+    if (ist.x1 < 0) { abst *= 1.5; continue; }
+    const fw = (ist.x1 - ist.x0) / (sollK.x1 - sollK.x0), fh = (ist.y1 - ist.y0) / (sollK.y1 - sollK.y0);
+    abst *= passung === 'breite' ? fw : passung === 'hoehe' ? fh : Math.max(fw, fh);
+    stellen(); rendernKlein(); const ist2 = umrissKlein();
+    const rechts = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), richtung).normalize(), oben = new THREE.Vector3().crossVectors(richtung, rechts);
+    const welt = 2 * abst * Math.tan(THREE.MathUtils.degToRad(kam.fov) / 2) / h4;
+    const dx = ((sollK.x0 + sollK.x1) - (ist2.x0 + ist2.x1)) / 2, dy = ((sollK.y0 + sollK.y1) - (ist2.y0 + ist2.y1)) / 2;
+    ziel.addScaledVector(rechts, -dx * welt).addScaledVector(oben, dy * welt);
+  }
+}
+function deckung() {
+  stellen(); rendernKlein();
+  let s = 0, v = 0;
+  for (let y = 0; y < h4; y++) for (let x = 0; x < w4; x++) {
+    const mo = pix[((h4 - 1 - y) * w4 + x) * 4 + 3] > 20 ? 1 : 0, fo = fotoMaske[y * w4 + x];
+    if (mo && fo) s++; if (mo || fo) v++;
+  }
+  return s / Math.max(1, v);
+}
+const passung = q.get('passung') || 'innen';
+let beste = 0;
+if (ohneFoto) {
+  const [x, y, z, tx, ty, tz] = (q.get('cam') || '-2,1.6,3,0,0.9,0').split(',').map(Number);
+  kamera.position.set(x, y, z); kamera.lookAt(tx, ty, tz); kamera.fov = fov; kamera.updateProjectionMatrix();
+  renderer.setClearColor(0xffffff, 1); renderer.render(szene, kamera);
+  document.getElementById('info').textContent = q.get('cam') || '';
+  window.fertig = true;
+  throw 0;   // Rest (Einpassen an ein Foto) überspringen
+}
+einpassen(10);
+beste = deckung();
+if (q.get('opt') === '1') {
+  // Koordinatensuche über Azimut, Höhenwinkel, Brennweite und Rollwinkel
+  for (const schritt of [4, 2, 1, 0.5, 0.25]) {
+    let besser = true;
+    while (besser) {
+      besser = false;
+      for (const k of (q.get('frei') || 'az,el,fov,h').split(',')) for (const d of [-1, 1]) {
+        const alt = { ...kam }, altZ = ziel.clone(), altA = abst;
+        kam[k] += d * schritt * (k === 'roll' ? 0.25 : k === 'h' ? 10 : 1);
+        if (kam.fov < 3) kam.fov = 3;
+        einpassen(4);
+        const w = deckung();
+        if (w > beste + 1e-4) { beste = w; besser = true; } else { kam = alt; ziel.copy(altZ); abst = altA; }
+      }
+    }
+  }
+}
+stellen();
+renderer.setClearColor(0xffffff, modus === 'neben' ? 1 : 0); renderer.render(szene, kamera);
+const f2 = v => Math.round(v * 100) / 100;
+document.getElementById('info').textContent = `Deckung ${(beste * 100).toFixed(1)} % · az ${f2(kam.az)} el ${f2(kam.el)} fov ${f2(kam.fov)} roll ${f2(kam.roll)} · Höhe ${kam.h} · Abstand ${abst.toFixed(2)} m`;
+window.fertig = true;
+window.dbg = { kam, ziel, abst, beste };
+// Für Versuche aus der Konsole: probe({ az, el, fov, h }) → Deckung; zeigen() rendert das Ergebnis groß
+window.probe = p => { Object.assign(kam, p); einpassen(10); return deckung(); };
+window.zeigen = () => { stellen(); renderer.setClearColor(0xffffff, modus === 'neben' ? 1 : 0); renderer.render(szene, kamera); document.getElementById('info').textContent = JSON.stringify(kam) + ' Deckung ' + (deckung() * 100).toFixed(1); stellen(); renderer.render(szene, kamera); };
+</script>
+</body>
+</html>

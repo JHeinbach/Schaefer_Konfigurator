@@ -41,13 +41,24 @@ export const lochMaske = () => einmal('loch', () => datentextur(38, 38, (x, y) =
   return im ? [0, 0, 0, 0] : [255, 255, 255, 255];
 }, { srgb: false }));
 
+// Vorderseite der Aufbausäule (60 mm breit, 1 px = 1 mm, Kachel = 5 Raster = 190 mm): zwei Reihen Quadratlöcher 9 × 9
+// bei ±19 mm, mittig ein Langloch 7 × 167 mit runden Enden (Foto Typenkatalog Portal H1000)
+export const saeulenTextur = () => einmal('saeule', () => datentextur(60, 190, (x, y) => {
+  const lack = [56, 62, 66], loch = [10, 11, 12];
+  const px = x + 0.5, py = y + 0.5;
+  for (let r = 0; r < 5; r++) { const cy = 19 + r * 38; if (Math.abs(py - cy) < 4.5 && (Math.abs(px - 11) < 4.5 || Math.abs(px - 49) < 4.5)) return loch; }
+  if (Math.abs(px - 30) < 3.5 && py > 15 && py < 175) return loch;
+  for (const cy of [15, 175]) if ((px - 30) ** 2 + (py - cy) ** 2 < 12.25) return loch;
+  return lack;
+}));
+
 /* ---------- Pulverlack (RAL) ---------- */
 export function lack(ral, { loch = false } = {}) {
   return einmal(`lack-${ral}-${loch}`, () => {
     const f = FARBEN[ral] || { hex: '#888888' };
     const m = new THREE.MeshPhysicalMaterial({
-      name: `Pulverlack ${f.ral || ral}${loch ? ' gelocht' : ''}`, color: f.hex,
-      roughness: f.metall ? 0.42 : 0.5, metalness: f.metall ? 0.55 : 0.05, clearcoat: 0.12, clearcoatRoughness: 0.5,
+      name: `Pulverlack ${f.ral || ral}${loch ? ' gelocht' : ''}`, color: f.render || f.hex,
+      roughness: f.metall ? 0.42 : 0.5, metalness: f.metall ? 0.35 : 0.05, clearcoat: 0.12, clearcoatRoughness: 0.5,
     });
     if (loch) { m.map = lochMaske(); m.alphaTest = 0.5; m.side = THREE.DoubleSide; m.alphaToCoverage = true; }
     return m;
@@ -61,7 +72,7 @@ const buchenTextur = () => einmal('buche', () => {
     const maser = n(x / 64, y / 4) * 0.6 + n(x / 16, y / 1.5) * 0.4, ring = Math.sin((y / 3 + maser * 9)) * 0.5 + 0.5;
     const pore = n(x / 1.3, y / 0.6) > 0.8 ? -14 : 0;
     const k = 0.86 + ring * 0.1 + maser * 0.06;
-    return [Math.min(255, 222 * k + pore), Math.min(255, 186 * k + pore), Math.min(255, 140 * k + pore)];
+    return [Math.min(255, 214 * k + pore), Math.min(255, 158 * k + pore), Math.min(255, 108 * k + pore)];
   });
 });
 const schichtTextur = () => einmal('schicht', () => {
@@ -69,8 +80,8 @@ const schichtTextur = () => einmal('schicht', () => {
   // Multiplex-Kante: 20 Furnierlagen auf 30 mm, abwechselnd Langholz/Querholz
   return datentextur(64, 200, (x, y) => {
     const lage = Math.floor(y / 10), quer = lage % 2 === 1, fuge = y % 10 === 0;
-    const k = (quer ? 0.88 : 0.97) + n(x / (quer ? 1 : 8), y / 3) * 0.08 - (fuge ? 0.22 : 0);
-    return [234 * k, 200 * k, 154 * k];
+    const k = (quer ? 0.86 : 0.97) + n(x / (quer ? 1 : 8), y / 3) * 0.08 - (fuge ? 0.25 : 0);
+    return [218 * k, 172 * k, 128 * k];
   });
 });
 const melaminTextur = () => einmal('melamin', () => {
@@ -87,6 +98,12 @@ export const plattenKante = typ => einmal(`kante-${typ}`, () => (typ === 'MP'
 /* ---------- Kunststoff, Metall, Gummi, Licht ---------- */
 export const W = {
   kunststoff: () => einmal('ks', () => new THREE.MeshStandardMaterial({ name: 'Kunststoff schwarz', color: '#1C1C1C', roughness: 0.55 })),
+  kunststoffMatt: () => einmal('ksm', () => new THREE.MeshStandardMaterial({ name: 'Kunststoff schwarz matt', color: '#262626', roughness: 0.85 })),
+  aluProfil: () => einmal('aluProfil', () => new THREE.MeshPhysicalMaterial({ name: 'Aluminium-Strangpressprofil', color: '#D3D6D8', metalness: 0.35, roughness: 0.4, clearcoat: 0.1 })),
+  aluNut: () => einmal('aluNut', () => new THREE.MeshStandardMaterial({ name: 'Profilnut', color: '#A3A7AA', metalness: 0.55, roughness: 0.45 })),
+  energie: () => einmal('energie', () => new THREE.MeshStandardMaterial({ name: 'Energieleiste weiß', color: '#E9EAE6', roughness: 0.4 })),
+  fuge: () => einmal('fuge', () => new THREE.MeshStandardMaterial({ name: 'Fuge', color: '#B8BAB6', roughness: 0.6 })),
+  mulde: () => einmal('mulde', () => new THREE.MeshStandardMaterial({ name: 'Steckdose Mulde', color: '#C9CBC7', roughness: 0.6 })),
   kunststoffGlanz: () => einmal('ksg', () => new THREE.MeshPhysicalMaterial({ name: 'Kunststoff glänzend', color: '#151515', roughness: 0.25, clearcoat: 0.6 })),
   gummi: () => einmal('gummi', () => new THREE.MeshStandardMaterial({ name: 'Gummi', color: '#202020', roughness: 0.92 })),
   zink: () => einmal('zink', () => new THREE.MeshStandardMaterial({ name: 'Stahl verzinkt', color: '#B9BEC2', metalness: 0.85, roughness: 0.32 })),
@@ -108,31 +125,43 @@ export const W = {
   kaffee: () => einmal('kaffee', () => new THREE.MeshStandardMaterial({ name: 'Kaffee', color: '#2B170C', roughness: 0.1 })),
 };
 
-/* ---------- Display des Bedienteils (AST31-EL) ---------- */
-// Siebensegment-Anzeige in cm mit einer Nachkommastelle – Anzeigeart nicht belegt (Annahme D, QUELLEN.md)
+/* ---------- Bedienteil AST31-EL: Frontfolie (Foto 403892_H) ---------- */
+// Schwarze Glasfront mit cyanfarbener Rahmenlinie: oben links Speichertasten 1–4, Mitte Anzeige in cm (zweistellig, „82“),
+// oben rechts ▲ ▼, unten links „SAVE“. Textur 4 px je mm (Front 130 × 30 mm); die Anzeige wird beim Fahren neu gezeichnet.
 const SEG = { 0: 'abcdef', 1: 'bc', 2: 'abdeg', 3: 'abcdg', 4: 'bcfg', 5: 'acdfg', 6: 'acdefg', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg', '-': 'g', ' ': '' };
 export function displayTextur() {
-  const w = 128, h = 48, d = new Uint8Array(w * h * 4);
+  const w = 520, h = 120, d = new Uint8Array(w * h * 4);
   const t = new THREE.DataTexture(d, w, h, THREE.RGBAFormat);
   t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearFilter;
+  const px = (x, y, [r, g, b]) => { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= w || y >= h) return; const i = ((h - 1 - y) * w + x) * 4; d[i] = r; d[i + 1] = g; d[i + 2] = b; d[i + 3] = 255; };
+  const rect = (x0, y0, x1, y1, f) => { for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) px(x, y, f); };
+  const linie = (x0, y0, x1, y1, f, s = 2) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)); for (let i = 0; i <= n; i++) rect(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, x0 + (x1 - x0) * i / n + s, y0 + (y1 - y0) * i / n + s, f); };
+  const rahmen = (x0, y0, x1, y1, r, f) => {
+    for (let a = 0; a < 360; a += 2) { const q = a * Math.PI / 180, cx = a < 90 || a >= 270 ? x1 - r : x0 + r, cy = a < 180 ? y1 - r : y0 + r; rect(cx + Math.cos(q) * r, cy + Math.sin(q) * r, cx + Math.cos(q) * r + 2, cy + Math.sin(q) * r + 2, f); }
+    linie(x0 + r, y0, x1 - r, y0, f); linie(x0 + r, y1, x1 - r, y1, f); linie(x0, y0 + r, x0, y1 - r, f); linie(x1, y0 + r, x1, y1 - r, f);
+  };
+  const ziffer = (c, X, Y, L, H, B, f) => {
+    const s = SEG[c] ?? '', on = k => s.includes(k), h2 = Math.round(H / 2);
+    if (on('a')) rect(X + B, Y, X + L - B, Y + B, f); if (on('b')) rect(X + L - B, Y + B, X + L, Y + h2, f); if (on('c')) rect(X + L - B, Y + h2, X + L, Y + H - B, f);
+    if (on('d')) rect(X + B, Y + H - B, X + L - B, Y + H, f); if (on('e')) rect(X, Y + h2, X + B, Y + H - B, f); if (on('f')) rect(X, Y + B, X + B, Y + h2, f); if (on('g')) rect(X + B, Y + h2 - B / 2, X + L - B, Y + h2 + B / 2, f);
+  };
+  const dreieck = (cx, cy, r, oben, f) => { for (let y = 0; y < r; y++) { const hw = (oben ? y : r - y) * 0.6; rect(cx - hw, cy - r / 2 + y, cx + hw + 1, cy - r / 2 + y + 1, f); } };
+  const CYAN = [60, 178, 200], WEISS = [205, 210, 214], GRAU = [120, 126, 130], LED = [215, 222, 255];
   const setze = text => {
-    for (let i = 0; i < d.length; i += 4) { d[i] = 14; d[i + 1] = 18; d[i + 2] = 20; d[i + 3] = 255; }
-    const px = (x, y, an) => { if (x < 0 || y < 0 || x >= w || y >= h) return; const i = ((h - 1 - y) * w + x) * 4; if (an) { d[i] = 255; d[i + 1] = 255; d[i + 2] = 255; } else { d[i] = 32; d[i + 1] = 38; d[i + 2] = 42; } };
-    const rect = (x0, y0, x1, y1, an) => { for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) px(x, y, an); };
-    const zeichen = [...String(text)];
-    let x = 10;
-    for (const c of zeichen) {
-      if (c === '.') { rect(x - 4, 38, x - 1, 41, true); continue; }
-      const s = SEG[c] ?? '';
-      const on = k => s.includes(k);
-      const L = 22, B = 4, X = x, Y = 6;   // Ziffer 22 × 36 px
-      rect(X + B, Y, X + L - B, Y + B, on('a')); rect(X + L - B, Y + B, X + L, Y + 17, on('b')); rect(X + L - B, Y + 19, X + L, Y + 32, on('c'));
-      rect(X + B, Y + 32, X + L - B, Y + 36, on('d')); rect(X, Y + 19, X + B, Y + 32, on('e')); rect(X, Y + B, X + B, Y + 17, on('f')); rect(X + B, Y + 16, X + L - B, Y + 20, on('g'));
-      x += L + 7;
-    }
+    for (let i = 0; i < d.length; i += 4) { d[i] = 10; d[i + 1] = 11; d[i + 2] = 13; d[i + 3] = 255; }
+    rahmen(6, 6, w - 8, h - 8, 16, CYAN);
+    linie(20, 82, 282, 82, CYAN); linie(372, 52, w - 24, 52, CYAN);       // Trennlinien links unten / rechts oben
+    rahmen(286, 30, 368, 92, 10, CYAN);                                    // Anzeigefeld
+    [...'1234'].forEach((c, i) => ziffer(c, 46 + i * 58, 40, 12, 28, 2, WEISS));
+    // „SAVE“ mit Winkel
+    rect(40, 96, 43, 108, GRAU); rect(40, 105, 50, 108, GRAU); rect(56, 98, 84, 106, GRAU);
+    dreieck(400, 34, 14, true, CYAN); dreieck(452, 32, 14, false, CYAN);
+    const z = String(text).trim().slice(-3);
+    [...z].forEach((c, i) => ziffer(c, 368 - 8 - (z.length - i) * 30, 42, 22, 38, 5, LED));
     t.needsUpdate = true;
   };
-  setze(' 72.5');
+  setze('82');
   return { textur: t, setze };
 }
-export const anzeigeText = mm => { const cm = (mm / 10).toFixed(1); return cm.length < 5 ? ` ${cm}` : cm; };
+// Anzeige in ganzen Zentimetern wie am Bedienteil (Foto: „82“)
+export const anzeigeText = mm => String(Math.round(mm / 10));

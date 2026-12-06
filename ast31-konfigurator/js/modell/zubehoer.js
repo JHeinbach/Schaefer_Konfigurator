@@ -7,10 +7,10 @@
    Schiebegriff, Lenk- und Bremsrollen.
    ===================================================================== */
 import * as THREE from 'three';
-import { PLATTEN, SCHUBLADENBLOCK, MASS } from '../daten.js';
+import { PLATTEN, SCHUBLADENBLOCK, ROLLWAGEN } from '../daten.js';
 import { anordnung, haltertListe } from '../regeln.js';
 import { lack, W } from './werkstoff.js';
-import { quader, rundQuader, zylinder, lochplatte, gruppe, netz, profil } from './teile.js';
+import { quader, rundQuader, zylinder, lochplatte, gruppe, netz, profil, schraube } from './teile.js';
 import { SAEULE_X, Z_VORN_SAEULE } from './aufbau.js';
 
 // Stab zwischen zwei Punkten (Rundprofil)
@@ -100,7 +100,8 @@ export function halterBauen(s, deko) {
   const liste = haltertListe(s); if (!liste.length) return null;
   const g = gruppe('Halter'), H = s.hoehe, t = PLATTEN[s.platte].dicke, a = anordnung(s), xs = SAEULE_X(s.breite);
   const zaehler = {};
-  const basisHoehe = { monitor: 560, monitorTast: 560, tablet: 430, handy: 300, becherOffen: 170, becherZu: 170 };
+  const basisHoehe = { monitor: 560, monitorTast: 400,   // mit Tastaturablage tiefer: Ablage knapp über der Energieleiste (Foto Q3 S. 8)
+    tablet: 430, handy: 300, becherOffen: 170, becherZu: 170 };
   const lwHoehe = a.lw.length ? a.lw[0] + 230 : 300;
   for (const h of liste) {
     const n = (zaehler[h.ort] = (zaehler[h.ort] || 0) + 1) - 1;
@@ -119,42 +120,51 @@ export function halterBauen(s, deko) {
   return g;
 }
 
-/* ---------- Schubladenblock 411 ---------- */
+/* ---------- Schubladenblock 411 ----------
+   Nach Shopfoto 404796 und Typenkatalog: Korpus mit aufgesetztem Deckel (Zylinderschloss vorn rechts im Deckel),
+   sichtbarer Frontrahmen (seitlich 14, unten 26 mm), zwei um 3 mm zurückgesetzte Schubladenfronten, je oben eine
+   durchgehende Alu-Griffleiste im D-Profil mit schwarzen Endkappen. Seitenverhältnis der Front 1,19 → H 340 bei B 411. */
 function block(s, sx, farbe) {
   const { breite: b, tiefe: d, hoehe: h } = SCHUBLADENBLOCK.masse, f = SCHUBLADENBLOCK.farben[farbe];
-  const H = s.hoehe, t = PLATTEN[s.platte].dicke, yt = H - t, zf = 345;
+  // manuell: unter der vorderen Querzarge, Front bündig mit ihr (Foto Q3 S. 4); EL: unter der Platte hinter dem Bedienteil
+  const el = s.antrieb === 'el', H = s.hoehe, t = PLATTEN[s.platte].dicke, yt = H - t - (el ? 0 : 40), zf = el ? 270 : 394;
   const k = lack(f.korpus), fr = lack(f.front), wand = 1.2;
   const x = sx * (s.breite / 2 - (s.antrieb === 'el' ? 360.5 : 295.5));
   const g = gruppe(`Schubladenblock ${sx < 0 ? 'links' : 'rechts'}`);
-  const x0 = x - b / 2, x1 = x + b / 2, zb = zf - d, yb = yt - h;
-  g.add(quader(x0, x0 + wand, yb, yt - 3, zb, zf, k, 'Korpus Seite'), quader(x1 - wand, x1, yb, yt - 3, zb, zf, k, 'Korpus Seite'),
-    quader(x0, x1, yb, yb + wand, zb, zf, k, 'Korpus Boden'), quader(x0, x1, yt - 3 - wand, yt - 3, zb, zf, k, 'Korpus Deckel'),
-    quader(x0, x1, yb, yt - 3, zb, zb + wand, k, 'Korpus Rückwand'), quader(x0, x1, yt - 24, yt - 3, zf - 18, zf, k, 'Blendenrahmen oben'));
+  const x0 = x - b / 2, x1 = x + b / 2, zb = zf - d, yb = yt - h, deckel = 20, rS = 14, rU = 26, spalt = 4;
+  g.add(quader(x0, x0 + wand, yb, yt - deckel, zb, zf, k, 'Korpus Seite'), quader(x1 - wand, x1, yb, yt - deckel, zb, zf, k, 'Korpus Seite'),
+    quader(x0, x1, yb, yb + wand, zb, zf, k, 'Korpus Boden'), quader(x0, x1, yb, yt - deckel, zb, zb + wand, k, 'Korpus Rückwand'),
+    rundQuader(x0 - 1, x1 + 1, yt - deckel, yt - 2, zb - 1, zf + 1, 1.5, k, 'Deckel'),
+    quader(x0, x0 + rS, yb, yt - deckel, zf - 1.5, zf, k, 'Frontrahmen'), quader(x1 - rS, x1, yb, yt - deckel, zf - 1.5, zf, k, 'Frontrahmen'),
+    quader(x0, x1, yb, yb + rU, zf - 1.5, zf, k, 'Frontrahmen unten'));
   // Tragschienen unter der Platte
-  for (const xx of [x0 + 30, x1 - 30]) g.add(quader(xx - 15, xx + 15, yt - 3, yt, zb + 20, zf - 20, W.zink(), 'Tragschiene'));
-  // Zylinderschloss (Zentralverschluss) oben rechts im Rahmen
-  const schloss = gruppe('Zylinderschloss', zylinder(10, 4, 'z', 0, 0, 2, W.chrom(), 'Schlossrosette', 24), zylinder(7, 2, 'z', 0, 0, 4.5, W.zink(), 'Zylinder', 24),
-    quader(-1, 1, -4, 4, 5, 6, W.kunststoff(), 'Schlüsselschlitz'));
-  const schluessel = gruppe('Schlüssel', quader(-1.2, 1.2, -4, 4, 6, 22, W.zink(), 'Schlüsselbart'), rundQuader(-3, 3, -11, 11, 22, 46, 3, W.kunststoff(), 'Schlüsselreide'));
+  for (const xx of [x0 + 30, x1 - 30]) g.add(quader(xx - 15, xx + 15, yt - 2, yt, zb + 20, zf - 20, W.zink(), 'Tragschiene'));
+  // Zylinderschloss (Zentralverschluss) vorn rechts im Deckel
+  const schloss = gruppe('Zylinderschloss', zylinder(8, 3, 'z', 0, 0, 1.5, W.chrom(), 'Schlossrosette', 24), zylinder(6, 2, 'z', 0, 0, 3.5, W.zink(), 'Zylinder', 24),
+    quader(-0.8, 0.8, -3.5, 3.5, 4, 5, W.kunststoff(), 'Schlüsselschlitz'));
+  const schluessel = gruppe('Schlüssel', quader(-1.2, 1.2, -4, 4, 5, 20, W.zink(), 'Schlüsselbart'), rundQuader(-3, 3, -10, 10, 20, 42, 3, W.chrom(), 'Schlüsselreide'));
   schloss.add(schluessel);
-  schloss.position.set(x1 - 34, yt - 13.5, zf);
+  schloss.position.set(x1 - 30, yt - deckel / 2 - 1, zf + 1);
   g.add(schloss);
   // Schübe
-  const fh = (h - 24 - 3 * 3) / 2, schuebe = [];
+  const fh = (h - deckel - rU - 3 * spalt) / 2, schuebe = [];
   for (let i = 0; i < 2; i++) {
-    const fy1 = yt - 24 - 3 - i * (fh + 3), fy0 = fy1 - fh;
+    const fy1 = yt - deckel - spalt - i * (fh + spalt), fy0 = fy1 - fh;
     const sch = gruppe(`Schublade ${i + 1}`);
-    const iw = b - 2 * 14, ix0 = x - iw / 2, ix1 = x + iw / 2, tiefe = d - 40, by0 = fy0 + 8, by1 = by0 + 100 - 15;
-    sch.add(quader(x0 + 2, x1 - 2, fy0, fy1, zf, zf + 18, fr, 'Schubladenblende'),
-      quader(x0 + 14, x1 - 14, fy1 - 16, fy1 - 2, zf + 18, zf + 20, W.alu(), 'Griffleiste'),
-      quader(x0 + 14, x1 - 14, fy1 - 18, fy1 - 16, zf + 4, zf + 20, W.alu(), 'Griffleiste Unterkante'),
-      rundQuader(x - 45, x + 45, fy0 + 30, fy0 + 58, zf + 18, zf + 20.5, 2, W.alu(), 'Schildhalter'),
-      quader(ix0, ix1, by0, by0 + wand, zf - tiefe, zf, k, 'Schubladenboden'),
-      quader(ix0, ix0 + wand, by0, by1, zf - tiefe, zf, k, 'Schubladenzarge'), quader(ix1 - wand, ix1, by0, by1, zf - tiefe, zf, k, 'Schubladenzarge'),
+    const iw = b - 2 * rS - 8, ix0 = x - iw / 2, ix1 = x + iw / 2, tiefe = d - 40, by0 = fy0 + 6, by1 = by0 + 100 - 10;
+    const zv = zf - 3;                                     // Front 3 mm zurückgesetzt
+    sch.add(quader(x0 + rS + 1, x1 - rS - 1, fy0, fy1, zv - 18, zv, fr, 'Schubladenblende'));
+    // Griffleiste: D-Profil (Halbrund) über die ganze Breite oben, schwarze Endkappen
+    const griff = netz(new THREE.CylinderGeometry(11, 11, iw + 4, 24, 1, false, -Math.PI / 2, Math.PI), W.alu(), 'Griffleiste');
+    griff.rotation.z = Math.PI / 2; griff.position.set(x, fy1 - 13, zv);   // Halbrund nach vorn
+    sch.add(griff, quader(x0 + rS + 3, x1 - rS - 3, fy1 - 24, fy1 - 2, zv - 1, zv + 2, W.alu(), 'Griffleiste Steg'));
+    for (const xe of [x0 + rS + 1, x1 - rS - 6]) sch.add(rundQuader(xe, xe + 5, fy1 - 25, fy1 - 1, zv - 1, zv + 13, 2, W.kunststoff(), 'Griffkappe'));
+    sch.add(quader(ix0, ix1, by0, by0 + wand, zf - tiefe, zv - 18, k, 'Schubladenboden'),
+      quader(ix0, ix0 + wand, by0, by1, zf - tiefe, zv - 18, k, 'Schubladenzarge'), quader(ix1 - wand, ix1, by0, by1, zf - tiefe, zv - 18, k, 'Schubladenzarge'),
       quader(ix0, ix1, by0, by1, zf - tiefe, zf - tiefe + wand, k, 'Schubladenrückwand'));
     // Einsatz: Sortimentskästen ABS rot H75
     if (s.einsatz > (sx < 0 ? i : (s.block === 'beide' ? 2 : 0) + i)) {
-      const kw = (iw - 10) / 4, kt = (tiefe - 10) / 3;
+      const kw = (iw - 10) / 4, kt = (tiefe - 30) / 3;
       for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) {
         const kx = ix0 + 5 + c * kw, kz = zf - tiefe + 5 + r * kt;
         sch.add(rundQuader(kx + 1, kx + kw - 1, by0 + wand, by0 + wand + 75, kz + 1, kz + kt - 1, 3, W.rot(), 'Sortimentskasten'));
@@ -183,39 +193,58 @@ export function bloeckeBauen(s) {
   return { g, schuebe, schloesser };
 }
 
-/* ---------- Rollwagen ---------- */
+/* ---------- Rollwagen ----------
+   Nach Typenkatalog (Rollwagen RAL 9006/7016): zwei geschlossene Stirnwände in Weißaluminium (vorn/hinten gekantet,
+   oben und unten je ein Lochfeld, Eckbleche), dazwischen drei Wannen RAL 7016 mit Aufkantung, Schiebegriff an einer
+   Stirnseite, vier Lenkrollen Ø 100, zwei davon mit Feststeller. */
 export function rollwagenBauen(s, deko) {
   if (s.rollwagen === 'kein') return null;
   const sx = s.rollwagen === 'links' ? -1 : 1;
-  const L = 750, T = 500, H = 1000, rahmen = lack('9006'), an = lack('7016');
+  const { breite: L, tiefe: T, hoehe: H } = ROLLWAGEN.masse, rahmen = lack('9006'), an = lack('7016');
   const g = gruppe('AST31 Rollwagen');
-  const yRad = 125;
-  // Pfosten 30 × 30
-  for (const px of [-L / 2 + 15, L / 2 - 15]) for (const pz of [-T / 2 + 15, T / 2 - 15]) g.add(quader(px - 15, px + 15, yRad, px > 0 ? H - 40 : H - 160, pz - 15, pz + 15, rahmen, 'Pfosten'));
-  // 3 Etagen mit Aufkantung
-  for (const ye of [yRad + 20, 520, 860 - 40]) {
-    g.add(quader(-L / 2, L / 2, ye, ye + 2, -T / 2, T / 2, an, 'Etage'));
-    for (const sz of [-1, 1]) g.add(quader(-L / 2 + 30, L / 2 - 30, ye, ye + 30, sz * (T / 2 - 1), sz * T / 2, an, 'Aufkantung'));
-    for (const sxx of [-1, 1]) g.add(quader(sxx * (L / 2 - 1), sxx * L / 2, ye, ye + 30, -T / 2 + 30, T / 2 - 30, an, 'Aufkantung'));
-    g.add(quader(-L / 2, L / 2, ye - 25, ye, -T / 2 + 2, -T / 2 + 20, rahmen, 'Etagenträger'), quader(-L / 2, L / 2, ye - 25, ye, T / 2 - 20, T / 2 - 2, rahmen, 'Etagenträger'));
+  const yR = 128, yO = H - 30;                       // Unterkante Stirnwand (über den Rollen), Oberkante
+  for (const ex of [-1, 1]) {
+    const x = ex * L / 2;
+    const wand = gruppe('Stirnwand');
+    // Blech in der ZY-Ebene mit Lochfeldern oben und unten (Sichtseite nach außen)
+    for (const [y0, y1, ny] of [[yR, yR + 200, 0], [yR + 200, yR + 430, 6], [yR + 430, yO - 300, 0], [yO - 300, yO - 60, 6], [yO - 60, yO, 0]]) {
+      const p = lochplatte(T - 4, y1 - y0, '9006', { nx: ny ? 10 : 0, ny, kant: 0, ohneLoch: !ny, name: 'Stirnwand Blech' });
+      p.rotation.y = ex * Math.PI / 2; p.position.set(x + ex * 0.75, (y0 + y1) / 2, 0);
+      wand.add(p);
+    }
+    // Kantungen vorn/hinten (wirken wie Pfosten), Eckbleche an den Wannen
+    for (const ez of [-1, 1]) {
+      wand.add(quader(Math.min(x, x - ex * 32), Math.max(x, x - ex * 32), yR, yO, ez * T / 2 - (ez > 0 ? 1.5 : 0), ez * T / 2 + (ez < 0 ? 1.5 : 0), rahmen, 'Kantung'));
+      // Eckbleche in der Vorder-/Rückebene zwischen Kantung und Wannenrand (oben und unten)
+      for (const [yy, auf] of [[yO, -1], [yR + 105, 1]]) {
+        const xi = x - ex * 32;
+        const ecke = profil([[xi, yy], [xi - ex * 75, yy], [xi, yy + auf * 75]], 1.5, rahmen, 'Eckblech');
+        ecke.position.z = ez > 0 ? T / 2 - 1.5 : -T / 2;
+        wand.add(ecke);
+      }
+      for (const yy of [yR + 30, yR + 330, yO - 30]) wand.add(schraube(x + ex * 1.5, yy, ez * (T / 2 - 14), 'x', W.zink()));
+    }
+    g.add(wand);
   }
-  // 2 Lochplatten an der Rückseite
-  for (const [y0, y1] of [[yRad + 60, 500], [560, 800]]) {
-    const lp = lochplatte(L - 70, y1 - y0, '7016', { rand: 10, kant: 10, name: 'Lochplatte Rollwagen' });
-    lp.position.set(0, (y0 + y1) / 2, -T / 2 + 2); g.add(lp);
+  // drei Wannen mit Aufkantung vorn/hinten (zwischen den Stirnwänden)
+  for (const ye of [yR + 105, yR + 440, yO - 70]) {
+    g.add(quader(-L / 2 + 2, L / 2 - 2, ye, ye + 1.5, -T / 2 + 4, T / 2 - 4, an, 'Wannenboden'));
+    for (const ez of [-1, 1]) g.add(quader(-L / 2 + 2, L / 2 - 2, ye, ye + 40, ez * (T / 2 - 4) - 0.75, ez * (T / 2 - 4) + 0.75, an, 'Wannenrand'), quader(-L / 2 + 2, L / 2 - 2, ye + 38.5, ye + 40, ez * (T / 2 - 4) - (ez > 0 ? 12 : 0), ez * (T / 2 - 4) + (ez < 0 ? 12 : 0), an, 'Wannenrand Umbug'));
   }
-  // Schiebegriff am Ende
-  g.add(zylinder(14, T - 30, 'z', L / 2 - 15, H - 20, 0, W.kunststoff(), 'Schiebegriff'), quader(L / 2 - 30, L / 2, H - 40, H - 5, -T / 2, -T / 2 + 30, rahmen, 'Griffhalter'), quader(L / 2 - 30, L / 2, H - 40, H - 5, T / 2 - 30, T / 2, rahmen, 'Griffhalter'));
-  // Lenkrollen Ø 100, zwei mit Feststeller
-  for (const px of [-L / 2 + 50, L / 2 - 50]) for (const pz of [-T / 2 + 50, T / 2 - 50]) {
-    g.add(quader(px - 40, px + 40, yRad - 6, yRad, pz - 40, pz + 40, W.zink(), 'Anschraubplatte'), zylinder(10, 12, 'y', px, yRad - 12, pz, W.zink(), 'Drehlager'));
-    g.add(quader(px - 22, px - 18, 45, yRad - 18, pz - 34, pz + 18, W.zink(), 'Gabel'), quader(px + 18, px + 22, 45, yRad - 18, pz - 34, pz + 18, W.zink(), 'Gabel'));
-    g.add(zylinder(50, 32, 'x', px, 50, pz - 8, W.gummi(), 'Rad', 32), zylinder(26, 34, 'x', px, 50, pz - 8, W.hellgrau(), 'Felge', 24));
-    if (px < 0) g.add(quader(px - 16, px + 16, 72, 80, pz + 14, pz + 46, W.rot(), 'Feststeller'));
+  // Schiebegriff an der Stirnseite +x: Rohr Ø 30 mit schwarzem Überzug auf zwei Haltern
+  for (const ez of [-1, 1]) g.add(quader(L / 2, L / 2 + 55, yO - 40, yO - 10, ez * (T / 2 - 40) - 10, ez * (T / 2 - 40) + 10, rahmen, 'Griffhalter'));
+  g.add(zylinder(15, T - 40, 'z', L / 2 + 50, yO - 25, 0, W.kunststoff(), 'Schiebegriff', 24));
+  // Lenkrollen Ø 100 unter den Stirnwänden, Feststeller an der Griffseite
+  for (const ex of [-1, 1]) for (const ez of [-1, 1]) {
+    const px = ex * (L / 2 - 40), pz = ez * (T / 2 - 55);
+    g.add(quader(px - 40, px + 40, yR - 4, yR, pz - 40, pz + 40, W.zink(), 'Anschraubplatte'), zylinder(12, 10, 'y', px, yR - 9, pz, W.zink(), 'Drehlager'));
+    g.add(quader(px - 21, px - 18, 50, yR - 14, pz - 36, pz + 16, W.zink(), 'Gabel'), quader(px + 18, px + 21, 50, yR - 14, pz - 36, pz + 16, W.zink(), 'Gabel'));
+    g.add(zylinder(50, 30, 'x', px, 50, pz - 10, W.gummi(), 'Rad', 32), zylinder(25, 32, 'x', px, 50, pz - 10, W.hellgrau(), 'Felge', 24));
+    if (ex > 0) g.add(quader(px - 14, px + 14, 78, 84, pz + 10, pz + 44, W.zink(), 'Feststeller'));
   }
   if (deko) {
-    g.add(rundQuader(-260, 120, 862 - 40 + 2, 862 - 40 + 140, -150, 150, 10, W.rot(), 'Werkzeugkoffer'), quader(-120, -40, 862 - 40 + 140, 862 - 40 + 160, -10, 10, W.kunststoff(), 'Koffergriff'));
-    for (let i = 0; i < 4; i++) g.add(rundQuader(-330 + i * 170, -180 + i * 170, 522, 522 + 125, -110, 120, 4, W.blau(), 'Sichtlagerkasten'));
+    g.add(rundQuader(-L / 2 + 60, L / 2 - 260, yO - 68, yO + 70, -150, 150, 10, W.rot(), 'Werkzeugkoffer'), quader(-60, 20, yO + 70, yO + 88, -10, 10, W.kunststoff(), 'Koffergriff'));
+    for (let i = 0; i < 4; i++) g.add(rundQuader(-L / 2 + 30 + i * (L - 60) / 4 + 4, -L / 2 + 30 + (i + 1) * (L - 60) / 4 - 4, yR + 442, yR + 442 + 125, -110, 120, 4, W.blau(), 'Sichtlagerkasten'));
   }
   g.rotation.y = Math.PI / 2;
   g.position.set(sx * (s.breite / 2 + 120 + T / 2), 0, 0);

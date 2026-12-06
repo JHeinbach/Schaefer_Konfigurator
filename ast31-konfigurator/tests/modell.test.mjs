@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import { modellBauen } from '../js/modell/index.js';
 import { pruefen } from '../js/regeln.js';
-import { VORLAGEN } from '../js/daten.js';
+import { VORLAGEN, portalUeberPlatte } from '../js/daten.js';
 
 const box = o => { o.updateWorldMatrix(true, true); return new THREE.Box3().setFromObject(o); };
 const finde = (wurzel, name) => { const l = []; wurzel.traverse(o => { if (o.name && o.name.startsWith(name)) l.push(o); }); return l; };
@@ -25,7 +25,7 @@ test('alle Grundkombinationen bauen ohne Fehler, Breite und Höhe stimmen', () =
     m.setHoehe(lo); assert.equal(mm(box(p).max.y), lo);
     const ganz = box(m.wurzel);
     assert.ok(ganz.min.y >= -0.0005, 'nichts unter dem Boden');
-    if (aufbau !== 'ohne') assert.ok(mm(ganz.max.y) >= lo + (aufbau === 'hoch' ? 1615 : 1035) - 1, 'Portal hoch genug');
+    if (aufbau !== 'ohne') assert.ok(mm(ganz.max.y) >= lo + portalUeberPlatte(aufbau, platte) - 1, 'Portal hoch genug');
   }
 });
 
@@ -34,7 +34,7 @@ test('Schubladenblock stößt nicht an Beine/Säulen, Schublade fährt voll aus'
     const s = pruefen({ antrieb, breite, block: breite === 750 ? 'rechts' : 'beide' });
     const m = modellBauen(s, { deko: false });
     const bloecke = finde(m.wurzel, 'Schubladenblock ').map(box);
-    const hindernisse = [...finde(m.wurzel, 'Außenrohr'), ...finde(m.wurzel, 'Innenrohr'), ...finde(m.wurzel, 'Hubsäule Stufe'), ...finde(m.wurzel, 'Konsole'), ...finde(m.wurzel, 'Quertraverse'), ...finde(m.wurzel, 'Traverse'), ...finde(m.wurzel, 'Steuerbox'), ...finde(m.wurzel, 'Motorkabel'), ...finde(m.wurzel, 'Spindelmotor'), ...finde(m.wurzel, 'Rückseitige')].map(box);
+    const hindernisse = ['Außenrohr', 'Innenrohr', 'Hubsäule', 'Konsole', 'Längsschiene', 'Längstraverse', 'Seitenzarge', 'Querzarge', 'Kabelwanne', 'Steuerbox', 'Rückseitige', 'Bedienteil'].flatMap(n => finde(m.wurzel, n)).map(box);
     for (const b of bloecke) for (const h of hindernisse) {
       const schnitt = b.clone().intersect(h);
       const vol = schnitt.isEmpty() ? 0 : (schnitt.max.x - schnitt.min.x) * (schnitt.max.y - schnitt.min.y) * (schnitt.max.z - schnitt.min.z);
@@ -57,7 +57,7 @@ test('Verstellboden: Neigung und Vorschub wirken', () => {
 
 test('EL-Display zeigt die Höhe, Tasten sind anklickbar', () => {
   const m = modellBauen(pruefen({ antrieb: 'el' }), { deko: false });
-  assert.equal(m.tasten.length, 4);
+  assert.equal(m.tasten.length, 2);
   m.setHoehe(1000);
 });
 

@@ -6,7 +6,7 @@
    ===================================================================== */
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { lack } from './werkstoff.js';
+import { lack, lochMaske, W } from './werkstoff.js';
 
 const geo = new Map();
 const g = (key, fn) => { if (!geo.has(key)) geo.set(key, fn()); return geo.get(key); };
@@ -67,19 +67,20 @@ function lochFeld(w, h, dicke) {
  * rand: glatter Rand bis zum ersten Loch, kant: Tiefe der umlaufenden Kantung nach hinten (0 = keine)
  * Für Platten in der ZY-Ebene (Seitenblende) die zurückgegebene Gruppe um Y drehen.
  */
-export function lochplatte(w, h, ral, { rand = 20, kant = 15, dicke = 1.5, name = 'Lochplatte', ohneLoch = false } = {}) {
+export function lochplatte(w, h, ral, { rand = 20, kant = 15, dicke = 1.5, name = 'Lochplatte', ohneLoch = false, nx = 0, ny = 0, mitte = [0, 0], mat = null } = {}) {
   const gr = gruppe(name);
-  const voll = lack(ral), loch = lack(ral, { loch: true });
-  // gelochtes Feld auf ganze Raster gekürzt und mittig – die Ränder werden gleich breit
-  const fw = Math.max(38, Math.floor((w - 2 * rand) / 38) * 38), fh = Math.max(38, Math.floor((h - 2 * rand) / 38) * 38);
+  const voll = mat || lack(ral), loch = mat ? lochMaterial(mat) : lack(ral, { loch: true });
+  // gelochtes Feld: nx × ny Raster (sonst so viele ganze Raster, wie mit Rand hineinpassen), Mitte des Feldes bei „mitte“
+  const fw = nx ? nx * 38 : Math.max(38, Math.floor((w - 2 * rand) / 38) * 38), fh = ny ? ny * 38 : Math.max(38, Math.floor((h - 2 * rand) / 38) * 38);
   if (ohneLoch) gr.add(quader(-w / 2, w / 2, -h / 2, h / 2, -dicke, 0, voll));
   else {
+    const [mx, my] = mitte;
     const feld = netz(lochFeld(fw, fh, dicke), loch, `${name} Lochfeld`);
-    feld.position.set(0, 0, -dicke / 2); feld.castShadow = true;
+    feld.position.set(mx, my, -dicke / 2); feld.castShadow = true;
     gr.add(feld);
-    const rx = (w - fw) / 2, ry = (h - fh) / 2;
-    gr.add(quader(-w / 2, -w / 2 + rx, -h / 2, h / 2, -dicke, 0, voll), quader(w / 2 - rx, w / 2, -h / 2, h / 2, -dicke, 0, voll),
-      quader(-w / 2 + rx, w / 2 - rx, -h / 2, -h / 2 + ry, -dicke, 0, voll), quader(-w / 2 + rx, w / 2 - rx, h / 2 - ry, h / 2, -dicke, 0, voll));
+    const fx0 = mx - fw / 2, fx1 = mx + fw / 2, fy0 = my - fh / 2, fy1 = my + fh / 2;
+    gr.add(quader(-w / 2, fx0, -h / 2, h / 2, -dicke, 0, voll), quader(fx1, w / 2, -h / 2, h / 2, -dicke, 0, voll),
+      quader(fx0, fx1, -h / 2, fy0, -dicke, 0, voll), quader(fx0, fx1, fy1, h / 2, -dicke, 0, voll));
   }
   if (kant > 0) {
     gr.add(quader(-w / 2, w / 2, h / 2 - dicke, h / 2, -kant, 0, voll), quader(-w / 2, w / 2, -h / 2, -h / 2 + dicke, -kant, 0, voll),
@@ -87,6 +88,41 @@ export function lochplatte(w, h, ral, { rand = 20, kant = 15, dicke = 1.5, name 
   }
   return gr;
 }
+const lochMaterialCache = new Map();
+function lochMaterial(m) {
+  if (!lochMaterialCache.has(m)) { const k = m.clone(); k.map = lochMaske(); k.alphaTest = 0.5; k.side = THREE.DoubleSide; k.alphaToCoverage = true; k.name = `${m.name} gelocht`; lochMaterialCache.set(m, k); }
+  return lochMaterialCache.get(m);
+}
+
+/**
+ * Blech nach Umriss mit echten Ausschnitten (für Teile mit unregelmäßigem Lochbild, z. B. Konsolblech EL).
+ * umriss: [[x, y], …] in der XY-Ebene; loecher: [{ x, y, w, h }] Rechtecke (Mitte, Größe) oder { x, y, r } Kreise;
+ * Dicke entlang +Z ab 0.
+ */
+export function blech(umriss, loecher, dicke, mat, name) {
+  const key = `bl${umriss.map(p => p.join(',')).join(';')}|${loecher.map(l => Object.values(l).join(',')).join(';')}|${dicke}`;
+  const geom = g(key, () => {
+    const s = new THREE.Shape(umriss.map(([x, y]) => new THREE.Vector2(x, y)));
+    for (const l of loecher) {
+      const p = new THREE.Path();
+      if (l.r) p.absarc(l.x, l.y, l.r, 0, Math.PI * 2, true);
+      else { const x0 = l.x - l.w / 2, x1 = l.x + l.w / 2, y0 = l.y - l.h / 2, y1 = l.y + l.h / 2; p.moveTo(x0, y0); p.lineTo(x0, y1); p.lineTo(x1, y1); p.lineTo(x1, y0); p.lineTo(x0, y0); }
+      s.holes.push(p);
+    }
+    return new THREE.ExtrudeGeometry(s, { depth: dicke, bevelEnabled: false, curveSegments: 16 });
+  });
+  return netz(geom, mat, name);
+}
+
+// Kabeldurchlass (Kunststoff schwarz): Ring mit Deckel, Mitte im Ursprung, Normale +Z, Blech dahinter
+export function kabeldurchlass(d = 72) {
+  const r = d / 2, gr = gruppe('Kabeldurchlass');
+  gr.add(zylinder(r, 3, 'z', 0, 0, 1.5, W_KS(), 'Kabeldurchlass Ring', 32));
+  gr.add(zylinder(r - 7, 2.5, 'z', 0, 0, 3.6, W_KS2(), 'Kabeldurchlass Deckel', 32));
+  gr.add(zylinder(r, 3, 'z', 0, 0, -3, W_KS(), 'Kabeldurchlass Ring innen', 32));
+  return gr;
+}
+const W_KS = () => W.kunststoff(), W_KS2 = () => W.kunststoffMatt();
 
 // Linsenkopfschraube mit Innensechskant (ISO 7380, M6): Kopf Ø10,5 × 3,3
 export function schraube(x, y, z, richtung = 'z', mat) {

@@ -58,7 +58,7 @@ Anordnung oder gewählten Halterorten folgt `~…` mit den Positionen. Der Link 
 | `js/buehne.js` | 3D-Bühne (three.js r169): Licht, Schatten, Kamera, Bemaßung, Animationen, Bild-/GLB-Export |
 | `js/app.js` | Ablauf und Oberfläche |
 | `modelle/` | fertige GLB (Meter, Y oben, Vorderseite +Z): Grundtische, Beispielkonfigurationen, Vollausstattung je Breite |
-| `werkzeuge/` | `glb-export.mjs` (GLB in Node erzeugen), `render.py` (Prüfrenderings mit Blender), `node-browser.mjs` |
+| `werkzeuge/` | `glb-export.mjs` (GLB in Node erzeugen), `render.py` (Prüfrenderings mit Blender), `vergleich.html` (Foto gegen Modell, siehe unten), `node-browser.mjs` |
 | `tests/` | Regeln, Code, Stückliste; Modelle (Maße, Hub, Kollisionen, Vollauszug, Neigung); Oberfläche (jsdom) |
 | `vendor/` | three.js, Open Sans (lokal) |
 
@@ -69,10 +69,26 @@ npm test                                                    # Regeln + 3D-Modell
 JSDOM_PFAD=/pfad/zu/node_modules/jsdom npm test             # zusätzlich die Oberfläche
 node --import ./tests/three-loader.mjs werkzeuge/glb-export.mjs [ordner] [--alle]   # GLB neu erzeugen
 python werkzeuge/render.py modelle/Beispiel_el-voll.glb bild.png 28 14 900 24        # Blender (bpy) Prüfbild
+/Applications/Blender.app/Contents/MacOS/Blender -b -P werkzeuge/render.py -- modelle/Beispiel_el-voll.glb bild.png 28 14
+```
+
+### Foto gegen Modell
+
+`werkzeuge/vergleich.html` stellt ein Referenzfoto aus `werkzeuge/referenz/` neben oder über das Modell (Kamera aus Azimut,
+Höhenwinkel und Brennweite, Abstand und Lage werden auf den Umriss des Fotos eingepasst; `opt=1` sucht die Kamera selbst).
+Die Fotos (SCHÄFER-Shop, Typenkatalog, Produktinformation, Beispielkonfigurationen) liegen nur lokal und sind nicht im
+Repository; `QUELLEN.md` §1 nennt sie. Beispiele bei laufendem Server (`python3 -m http.server 8031`):
+
+```text
+/werkzeuge/vergleich.html?ref=SI_403881_C.jpg&az=0&el=16&fov=20&s={"antrieb":"manuell","breite":1500,"hoehe":850}
+/werkzeuge/vergleich.html?ref=SI_403892_B_cut.png&az=-24&el=18&fov=20&modus=ueber&s={"antrieb":"el","platte":"MP"}
+/werkzeuge/vergleich.html?fov=30&cam=-0.35,0.45,0.95,-0.72,0.2,0.37&s={"antrieb":"manuell"}      # freie Kamera, ohne Foto
 ```
 
 ## Genauigkeit
 
-Hüllmaße, Höhenbereiche, Farben, Artikelnummern und Regeln sind Herstellerangaben. Profile, Lochbild und Teile ohne
-Maßzeichnung sind schlüssig rekonstruiert und in `QUELLEN.md` mit Belegklasse markiert; dort steht auch, welche Unterlagen
-SCHÄFER liefern müsste, damit jedes Teil maßgenau wird.
+Hüllmaße, Höhenbereiche, Farben, Artikelnummern und Regeln sind Herstellerangaben. Gestelle, Blenden, Portal, Lochwand,
+Verstellboden, Schubladenblock und Rollwagen sind nach den SCHÄFER-Fotos nachgebaut: Profile, Lochbilder und Lagen aus
+orthogonalen Shopansichten in Pixeln gemessen und über bekannte Maße (Breite, Tiefe, Plattendicke, Lochraster 38 mm)
+in Millimeter umgerechnet. `QUELLEN.md` §4 nennt für jedes Teil den Wert, das Foto und die Belegklasse; dort steht auch,
+welche Unterlagen SCHÄFER liefern müsste, damit jedes Teil auf den Millimeter stimmt.

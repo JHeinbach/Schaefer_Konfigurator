@@ -11,7 +11,7 @@
 // RAL-Farben (sRGB-Näherung der RAL-Werte) – Pulverlack seidenmatt
 export const FARBEN = {
   '7035': { name: 'Lichtgrau', ral: 'RAL 7035', hex: '#C5C7C4' },
-  '9006': { name: 'Weißaluminium', ral: 'RAL 9006', hex: '#A1A1A0', metall: true },
+  '9006': { name: 'Weißaluminium', ral: 'RAL 9006', hex: '#A1A1A0', metall: true, render: '#C6C8C9' },   // render: an die Shopfotos angeglichen
   '7016': { name: 'Anthrazitgrau', ral: 'RAL 7016', hex: '#383E42' },
   '5010': { name: 'Enzianblau', ral: 'RAL 5010', hex: '#0E4C8C' },
   '024': { name: 'Schwarz', ral: 'schwarz', hex: '#1E1E1E' },
@@ -136,34 +136,49 @@ export const SCHUBLADENBLOCK = {
     '211': { korpus: '9006', front: '5010', nr: ['B845220048211', 404797] },
   },
   preis: 369,
-  masse: { breite: 411, tiefe: 560, hoehe: 250 },   // Breite C (Typ „411“), Tiefe/Höhe D
+  masse: { breite: 411, tiefe: 560, hoehe: 340 },   // Breite C (Typ „411“); Höhe C (Front 1,19 : 1, Shopfoto 404796), Tiefe D
   einsatz: { name: 'Einrichtung Sortimentskästen 18x27E H75', nr: ['B845220050000', null] },
 };
 
 // Rollwagen AST31: 3 Etagen, 2 Lochplatten, Schiebegriff, bis 240 kg, RAL 9006/7016
-export const ROLLWAGEN = { nr: ['B845220049210', null], masse: { breite: 750, tiefe: 500, hoehe: 1000 } };   // Maße D
+export const ROLLWAGEN = { nr: ['B845220049210', null], masse: { breite: 880, tiefe: 500, hoehe: 1000 } };   // Länge C (Foto: Länge ≈ 0,9 × Höhe), Tiefe/Höhe D
 
 // Beispielkonfigurationen (Beispielkonfigurationen AST31, 08.07.2025) als Vorlagen
 export const VORLAGEN = [
   { id: 'montage', name: 'Montage hoch', text: 'Manuell, Aufbau hoch, Böden, Laufschienen, Licht',
-    s: { antrieb: 'manuell', breite: 1500, gestell: '9006', platte: 'D11', seitenblende: 'beide', blendeFarbe: '7016', aufbau: 'hoch', lochwaende: 1, lochwandFarbe: '9006', boeden: 2, bodenFarbe: '9006', laufschienen: 2, lightbar: true, halter: { becherZu: 1 } } },
+    s: { antrieb: 'manuell', breite: 1500, gestell: '9006', platte: 'D11', seitenblende: 'beide', blendeFarbe: '7016', aufbau: 'hoch', lochwaende: 1, lochwandFarbe: '9006', boeden: 2, bodenFarbe: '9006', laufschienen: 2, lightbar: true, halter: { becherZu: 1 },
+      anordnung: { lw: [418], boden: [{ y: 190, vor: 0, neig: 15 }, { y: 874, vor: 0, neig: 5 }], energie: null } } },   // Lage nach Foto Q3 S. 2
   { id: 'werkstatt', name: 'Werkstatt niedrig', text: 'Manuell, Lochwand, Schubladenblock, Energie',
-    s: { antrieb: 'manuell', breite: 1500, gestell: '7035', platte: 'MP', seitenblende: 'beide', blendeFarbe: '7016', aufbau: 'niedrig', lochwaende: 2, lochwandFarbe: '7035', boeden: 0, energie: false, block: 'rechts', blockFarbe: '120', halter: { becherOffen: 1 } } },
+    s: { antrieb: 'manuell', breite: 1500, gestell: '7035', platte: 'MP', seitenblende: 'beide', blendeFarbe: '7016', aufbau: 'niedrig', lochwaende: 2, lochwandFarbe: '7035', boeden: 0, energie: false, block: 'links', blockFarbe: '120', halter: { becherOffen: 1 } } },
   { id: 'el-pc', name: 'EL mit Monitor', text: 'Elektrisch, Aufbau hoch, Monitor, Licht',
-    s: { antrieb: 'el', breite: 1500, gestell: '9006', platte: 'D11', aufbau: 'hoch', lochwaende: 1, lochwandFarbe: '7035', boeden: 1, bodenFarbe: '9006', laufschienen: 2, lightbar: true, halter: { becherZu: 1, monitor: 1 } } },
+    s: { antrieb: 'el', breite: 1500, gestell: '9006', platte: 'D11', aufbau: 'hoch', lochwaende: 1, lochwandFarbe: '7035', boeden: 1, bodenFarbe: '9006', laufschienen: 2, lightbar: true, halter: { becherZu: 1, monitor: 1 },
+      anordnung: { lw: [266], boden: [{ y: 190, vor: 0, neig: 10 }], energie: null } } },   // Foto Q3 S. 6
   { id: 'el-voll', name: 'EL voll ausgestattet', text: 'Elektrisch, Lochwand, Block, Energie, Halter',
-    s: { antrieb: 'el', breite: 1500, gestell: '9006', platte: 'MP', aufbau: 'hoch', lochwaende: 2, lochwandFarbe: '9006', boeden: 1, bodenFarbe: '9006', laufschienen: 2, block: 'rechts', blockFarbe: '120', energie: true, lightbar: true, halter: { monitorTast: 1, handy: 1 } } },
+    s: { antrieb: 'el', breite: 1500, gestell: '9006', platte: 'MP', aufbau: 'hoch', lochwaende: 2, lochwandFarbe: '9006', boeden: 1, bodenFarbe: '9006', laufschienen: 2, block: 'links', blockFarbe: '120', energie: true, lightbar: true, halter: { monitorTast: 1, handy: 1 },
+      anordnung: { lw: [0, 380], boden: [{ y: 798, vor: 0, neig: 5 }], energie: 0 } } },   // Foto Q3 S. 8
 ];
 
 // Maße der Konstruktion in mm (Klasse C/D, siehe QUELLEN.md §4) – eine Stelle für 3D und Bemaßung
 export const MASS = {
-  zarge: { h: 60, b: 30, einzug: 20 },            // Rahmen unter der Platte
-  bein: { aussen: 60, innen: 50, fuss: 30, aussenOben: 700 },
-  rueckblende: { h: 300 }, seitenblende: { h: 300 },
-  traverse: { y: 180, h: 40, b: 30 },              // untere Längs-/Quertraversen (manuell)
-  el: { saeule: [[90, 60], [80, 50], [70, 40]], fuss: { l: 720, b: 80, h: 50 }, konsole: { l: 700, b: 60, h: 25 }, einzug: 120 },
-  portal: { saeule: { b: 50, t: 30 }, riegel: 50, raster: 38 },
+  // Gestell manuell (Shopfotos 403881 E/F/C/H/G, vermessen 06.12.2026): Außenrohr oben in Gestellfarbe, Innenrohr RAL 7016
+  // fährt unten heraus, Lochreihe zur Tischmitte; Zargen knapp unter der Platte, Längstraverse je Seite
+  bein: { aussen: 50, innen: 45, laengeAussen: 570, laengeInnen: 560, unten: 23, loch: { raster: 23, d: 7, ab: 90, n: 20 } },
+  zarge: { h: 32, b: 20, luft: 4 },                     // Seitenzarge; Querzarge vorn 36 hoch
+  traverse: { unterPlatte: 491, h: 36, b: 20 },         // Mitte der Längstraverse unter der Plattenunterkante
+  rueckblende: { h: 200, reihen: [35, 73, 111, 149], durchlass: { abRand: 142, unter: 127, d: 72 } },
+  seitenblende: { h: 560, spalten: 16, reihen: 12 },
+  // Gestell elektrisch (Shopfotos 403892 B/C/E/F/G/H/I): zweistufige Hubsäule (obere Stufe außen, fährt mit), T-Fuß,
+  // Konsolbleche mit 40°-Schräge, Längsschienen mit Endkappen, Kabelwanne hinter den Säulen
+  el: { saeuleRand: 103, oben: [66, 256], unten: [58, 228], obenLaenge: 642, untenLaenge: 560,
+    fuss: { l: 680, b: 80, y0: 14, y1: 44, gleiter: 300 }, konsole: { einzug: 51, h: 221, hinten: -351 },
+    schiene: { b: 40, h: 35 }, wanne: { unter: [352, 582], tiefe: 90 } },
+  // Aufbauportal (403895/403907/403908, Seiten- und Rückansichten): Säule 60 × 35 RAL 7016, hinter der Platte, reicht bis
+  // zur Unterkante der Rückblende (225 mm unter der Plattenunterkante); PORTALE.hoehe = ganze Säulenlänge.
+  // Hoch: senkrecht bis 170 mm unter dem oberen Ende, dann 30° nach vorn und 300 mm waagerechter Ausleger
+  portal: { saeule: { b: 60, t: 35 }, unterPlatte: 225, raster: 38, schraege: 30, ausleger: 300, knick: 170 },
   loch: { raster: 38, quadrat: 10 },
 };
+// Oberkante der Säulen über der Arbeitsplatte (mm)
+export const portalUeberPlatte = (aufbau, platte) => PORTALE[aufbau].hoehe - MASS.portal.unterPlatte - PLATTEN[platte].dicke;
 
 export const PREIS_HINWEIS = 'Listenpreise des SCHÄFER-Web-Konfigurators (Stand Archiv 10/2026), unverbindlich.';

@@ -1,17 +1,19 @@
 """Prüf-Renderings der exportierten GLB mit Blender (bpy, Cycles CPU): Studiolicht, heller Boden, Kamera eingepasst.
-Aufruf: ~/.venv-pw/bin/python werkzeuge/render.py modell.glb ausgabe.png [azimut] [hoehe] [breite] [proben]
+Aufruf: python werkzeuge/render.py modell.glb ausgabe.png [azimut] [hoehe] [breite] [proben]   (bpy als Modul)
+   oder: Blender -b -P werkzeuge/render.py -- modell.glb ausgabe.png [azimut] …                (Blender.app)
 Azimut 0 = von vorn (+Y in Blender), negativ = von links.
 """
 import math, sys
 import bpy
 from mathutils import Vector
 
-glb, ziel = sys.argv[1], sys.argv[2]
-az = float(sys.argv[3]) if len(sys.argv) > 3 else -32
-el = float(sys.argv[4]) if len(sys.argv) > 4 else 16
-breite = int(sys.argv[5]) if len(sys.argv) > 5 else 900
-proben = int(sys.argv[6]) if len(sys.argv) > 6 else 24
-nur = sys.argv[7] if len(sys.argv) > 7 else None   # Nahaufnahme: Objektname (Anfang), z. B. Bedienteil
+arg = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
+glb, ziel = arg[0], arg[1]
+az = float(arg[2]) if len(arg) > 2 else -32
+el = float(arg[3]) if len(arg) > 3 else 16
+breite = int(arg[4]) if len(arg) > 4 else 900
+proben = int(arg[5]) if len(arg) > 5 else 24
+nur = arg[6] if len(arg) > 6 else None   # Nahaufnahme: Objektname (Anfang), z. B. Bedienteil
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=glb)

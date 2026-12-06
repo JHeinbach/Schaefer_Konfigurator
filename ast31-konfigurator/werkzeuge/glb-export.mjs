@@ -2,12 +2,13 @@
 // Aufruf: node --import ./tests/three-loader.mjs werkzeuge/glb-export.mjs [ziel] [--alle]
 import './node-browser.mjs';
 import { writeFileSync, mkdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 import { modellBauen } from '../js/modell/index.js';
 import { pruefen, grundzustand, codeAus } from '../js/regeln.js';
 import { VORLAGEN, BREITEN, ANTRIEBE } from '../js/daten.js';
 
-const ziel = process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : new URL('../modelle/', import.meta.url).pathname;
+const ziel = process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : fileURLToPath(new URL('../modelle/', import.meta.url));   // fileURLToPath: Pfade mit Umlauten (Schäfer) nicht kodieren
 mkdirSync(ziel, { recursive: true });
 const liste = [];
 // Grundtische: Antrieb × Breite × Platte × Gestellfarbe (Typenkatalog S. 2/4)
@@ -22,7 +23,7 @@ for (const [name, eingabe, deko] of nur) {
   const s = pruefen(eingabe);
   const m = modellBauen(s, { deko });
   m.wurzel.userData = { konfigurationscode: codeAus(s), hersteller: 'SCHÄFER Betriebseinrichtungen', hinweis: 'Rekonstruktion aus Katalog-, Shop- und Webdaten (Belegklassen in QUELLEN.md)' };
-  const glb = await ex.parseAsync(m.wurzel, { binary: true, maxTextureSize: 512 });
+  const glb = await ex.parseAsync(m.wurzel, { binary: true, maxTextureSize: 1024 });
   writeFileSync(`${ziel}/${name}.glb`, Buffer.from(glb));
   console.log(`${name}.glb  ${(glb.byteLength / 1024).toFixed(0)} KB  ${codeAus(s)}`);
 }
