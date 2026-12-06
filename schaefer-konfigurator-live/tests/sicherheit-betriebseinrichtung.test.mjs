@@ -2,12 +2,12 @@
    Sicherheitstests Konfigurator Betriebseinrichtung (Startseite /, Ordner betriebseinrichtung/)
    ---------------------------------------------------------------------
    Prüft dauerhaft, was docs/SICHERHEIT-BETRIEBSEINRICHTUNG.md verspricht – jeder Angriff hier ist ein echter Aufruf
-   gegen den Server (PGlite im Speicher, E-Mails im Postausgang).
+   gegen den Server (PGlite im Speicher, E-Mails im Postausgang, KI ohne echten Schlüssel).
    Inhalt
      1. Seite: strenge CSP (gleich in vercel.json und Server, Prüfsumme passt), keine Inline-Skripte, keine Links nach außen;
         Zugangsseite ohne Inline-Skript (läuft auch unter der strengen CSP)
      2. Vorfilter: Grenzen, IPv6 als /64, Speicher begrenzt
-     3. KI ist ausgebaut
+     3. KI nur für Mitarbeiter
      4. Fremde Seiten (CSRF), Pfad- und Formattricks
      5. Kaputte und bösartige Eingaben: nie ein Serverfehler, keine Prototyp-Verschmutzung
      6. Drosseln: Konfigurationscode, Anfrage je E-Mail-Adresse, Vorfilter im laufenden Server
@@ -54,7 +54,7 @@ test('Seite: strenge CSP überall gleich, nur die Importmap als Inline-Skript, k
   assert.doesNotMatch(HTML, /\son[a-z]+=/i, 'keine Inline-Ereignisse (onclick=…)');
   assert.doesNotMatch(HTML, /href="\/(raum|rack|portal|intern|konfigurator)\b/, 'keine Links zu anderen Bereichen');
   const app = fs.readFileSync(new URL('../betriebseinrichtung/seite/js/app.js', import.meta.url), 'utf8');
-  assert.doesNotMatch(app, /\/raum\b|kopf-raum/, 'kein Weg in den Raumplaner (nur Kundenansicht)');
+  assert.match(app, /if \(vertrieb\(\)\) \$\('\.kopf-wege'\)/, 'Raumplaner nur in der Vertriebsansicht');
 });
 test('Zugangsseite läuft auch unter der strengen CSP von / (Middleware zeigt sie dort an)', () => {
   // Ohne Zugangs-Cookie zeigt die Middleware die Zugangsseite unter „/“ – dort gilt die strenge CSP oben.
@@ -93,9 +93,13 @@ test('Vorfilter: Grenzen je Adresse, IPv6 als ganzes /64-Netz', () => {
 });
 
 /* 3. KI */
-test('KI ist ausgebaut (Jakob, 01.12.2026): die Schnittstelle gibt es nicht mehr', async () => {
-  assert.equal((await gast.get('/api/spind/ki')).status, 404);
-  assert.equal((await staff.post('/api/spind/ki', { modus: 'neu', text: '3 Abteile' })).status, 404);
+test('KI kostet Geld: nur angemeldete Mitarbeiter, Gäste sehen sie nicht einmal', async () => {
+  assert.equal((await gast.get('/api/spind/ki')).j.ki, false);
+  const r = await gast.post('/api/spind/ki', { modus: 'neu', text: '3 Abteile' });
+  assert.equal(r.status, 401);
+  assert.equal((await staff.get('/api/spind/ki')).j.ki, true);
+  // Mitarbeiter ohne Eingabe: geprüft wird vor jedem KI-Aufruf
+  assert.equal((await staff.post('/api/spind/ki', { modus: 'neu' })).j.code, 'eingabe_fehlt');
 });
 
 /* 4. Fremde Seiten, Pfad- und Formattricks */
@@ -120,7 +124,7 @@ test('Kaputte und bösartige Eingaben: nie ein Serverfehler, keine Prototyp-Vers
     JSON.stringify({ productId: { $ne: 1 }, values: 'x'.repeat(60_000) }), JSON.stringify({ productId: 'kleiderspind-ba26', values: Object.fromEntries(Array.from({ length: 2000 }, (_, i) => ['k' + i, i])) }),
     JSON.stringify({ kontakt: { name: 'A'.repeat(100_000), email: 'a@b.example' }, einwilligung: true, productId: 'kleiderspind-ba26', values: werte, bilder: [{ bild: 'data:image/png;base64,' + 'A'.repeat(300_000) }] }),
     JSON.stringify({ modus: 'aendern', text: '\u0000‮<script>', innen: 'e'.repeat(5000), werte: { abteilbreite: { toString: 1 } } })];
-  for (const p of ['/api/nummer', '/api/anfrage']) {
+  for (const p of ['/api/nummer', '/api/anfrage', '/api/spind/ki']) {
     for (const b of boese) { const r = await roh(p, b); assert.ok(r.status < 500, `${p} ${b.slice(0, 40)} → ${r.status}`); }
     assert.ok((await roh(p, 'x', 'text/plain')).status < 500);
   }

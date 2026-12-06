@@ -113,14 +113,6 @@ export const config = {
     password: env.SMTP_PASSWORT || '',
     from: String(env.MAIL_ABSENDER || '').trim(),
     replyTo: String(env.MAIL_ANTWORT_AN || '').trim(),
-    /* Microsoft 365 (z. B. schaefer-werke.de): Anmeldung am SMTP-Server per OAuth statt Passwort – Microsoft lässt
-       SMTP mit Passwort nicht mehr zu. App-Registrierung in Entra ID mit „SMTP.SendAsApp“, Postfach = SMTP_BENUTZER.
-       Einrichtung: docs/VEROEFFENTLICHEN.md, Abschnitt „E-Mail über Microsoft 365“. */
-    m365: {
-      tenant: String(env.SMTP_M365_TENANT || '').trim(),
-      clientId: String(env.SMTP_M365_APP_ID || '').trim(),
-      secret: String(env.SMTP_M365_GEHEIMNIS || '').trim(),
-    },
   },
 
   /* Raumplaner: Grundriss per KI lesen (Gemini). Ohne Schlüssel bietet der Raumplaner nur das Nachzeichnen von Hand an. */
@@ -168,10 +160,6 @@ export function mailProblems() {
   }
   if (!m.from) out.push('MAIL_ABSENDER fehlt: z. B. „SCHÄFER Konfigurator <konfigurator@ihre-domain.de>“ (Adresse muss beim SMTP-Anbieter freigegeben sein).');
   if (!Number.isInteger(m.port) || m.port < 1 || m.port > 65535) out.push('SMTP_PORT ist ungültig (üblich: 587 oder 465).');
-  const o = m.m365, oauth = [o.tenant, o.clientId, o.secret].filter(Boolean).length;
-  if (oauth && oauth < 3) out.push('Microsoft 365 unvollständig: SMTP_M365_TENANT, SMTP_M365_APP_ID und SMTP_M365_GEHEIMNIS gehören zusammen.');
-  if (oauth && !/^[\w.-]+$/.test(o.tenant)) out.push('SMTP_M365_TENANT ist ungültig (Verzeichnis-ID aus Entra ID oder die Domain, z. B. schaefer-werke.de).');
-  if (oauth && !m.user) out.push('SMTP_BENUTZER fehlt: das Postfach, das sendet (z. B. jheinbach@schaefer-werke.de).');
-  if (!oauth && m.user && !m.password) out.push('SMTP_PASSWORT fehlt zum SMTP_BENUTZER.');
+  if (m.user && !m.password) out.push('SMTP_PASSWORT fehlt zum SMTP_BENUTZER.');
   return out;
 }

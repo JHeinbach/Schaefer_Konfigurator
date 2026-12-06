@@ -23,4 +23,3 @@ data/test-*/
 !.env.example
 
 .DS_Store
-data/mail-vorschau/

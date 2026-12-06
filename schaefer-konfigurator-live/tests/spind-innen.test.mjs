@@ -1,17 +1,21 @@
 /* =====================================================================
-   Tests Kleiderspind: Innenausstattung und Sonderausführung je Abteil (betriebseinrichtung/gemeinsam/spind-innen.js)
-   Fachböden nur in den 13 Einhängeschlitzen aus dem CAD, Kleiderstange unter einem Boden oder dem Deckel,
-   Trennwand hängt an der Kleiderstange, kein Schuhboden.
+   Tests Kleiderspind: Sonderausführung (betriebseinrichtung/gemeinsam/spind-innen.js) und Spind per KI (betriebseinrichtung/server/ki.js)
    Inhalt
-     1. Standard und Bereinigen  2. Bearbeiten (Boden versetzen, Stange an- und abhängen)  3. Trennwand
-     4. Kurzform mit Extras  5. Hinweise und Klartext
+     1. Standard, Bereinigen, Trennboden bei zwei Türen  2. Kurzform mit Extras (Trennwand, Türfarben, Schrägdach, Sonderfarben)
+     3. Hinweise und Klartext  4. KI: Spind-Code und Änderungen anwenden (neu / ändern)  5. Server mit Nachbau der Gemini-Schnittstelle
    ===================================================================== */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { INNEN, RASTER, standardInnen, innenBereinigen, innenKurz, innenAusKurz, innenHinweise, innenText, istStandard,
-  trennwandBereich, sonderAktiv, einteilungEigen, bodenSetzen, stangeUmschalten, freieSchlitze, tuerenWechseln } from '../betriebseinrichtung/gemeinsam/spind-innen.js';
+import http from 'node:http';
+import fs from 'node:fs';
+import { INNEN, standardInnen, innenBereinigen, innenKurz, innenAusKurz, innenHinweise, innenText, istStandard } from '../betriebseinrichtung/gemeinsam/spind-innen.js';
 
-/* 1. Standard und Bereinigen */
+// Nachbau der Gemini-Schnittstelle auf festem Port – vor jedem Import setzen, sonst läse config.js den echten Schlüssel aus .env.local
+const PORT = 59871;
+Object.assign(process.env, { GEMINI_API_KEY: 'test-schluessel', RAUM_KI_URL: `http://127.0.0.1:${PORT}` });
+const DEF = JSON.parse(fs.readFileSync(new URL('../data/seed/products/11-kleiderspind-ba26.json', import.meta.url), 'utf8'));
+
+/* 1. Bereinigen */
 test('Innenleben: Standard entspricht der Fachhöhe, bereinigt bleibt es gleich', () => {
   for (const fach of ['durchgehend', 'halb']) {
     const s = innenBereinigen(standardInnen(3, fach), 3);
@@ -19,91 +23,160 @@ test('Innenleben: Standard entspricht der Fachhöhe, bereinigt bleibt es gleich'
     assert.ok(istStandard(s, fach)); assert.ok(!istStandard(s, fach === 'halb' ? 'durchgehend' : 'halb'));
     assert.deepEqual(innenBereinigen(s, 3), s);
   }
-  assert.deepEqual(innenBereinigen(standardInnen(1, 'durchgehend'), 1).abteile[0].teile, [{ art: 'stange', h: 1302 }, { art: 'boden', h: 1369 }], 'Hutboden mit Stange darunter wie im CAD');
   const halb = innenBereinigen(standardInnen(2, 'halb'), 2).abteile[0];
-  assert.equal(halb.tuer, 'zwei');
-  assert.deepEqual(halb.teile, [{ art: 'stange', h: 746 }, { art: 'boden', h: INNEN.trenn, fest: true }, { art: 'stange', h: 1602 }]);
+  assert.equal(halb.tuer, 'zwei'); assert.deepEqual(halb.teile.filter(t => t.fest), [{ art: 'boden', h: INNEN.trenn, fest: true }]);
 });
-test('Innenleben: Böden nur in den Schlitzen, unbekannte Teile fallen weg, fehlende Abteile übernehmen das letzte', () => {
-  assert.equal(RASTER.length, 13);
-  const roh = { abteile: [{ tuer: 'zwei', teile: [{ art: 'stange', h: 1622 }, { art: 'boden', h: 5 }, { art: 'boden', h: 1000 }, { art: 'x', h: 500 }, { art: 'boden', h: 'abc' }, { art: 'schuhboden', h: 250 }, { art: 'boden', h: 813, fest: true }] }] };
+test('Innenleben: Grenzen, Raster, Reihenfolge, Trennboden, Anzahl der Abteile', () => {
+  const roh = { abteile: [{ tuer: 'zwei', teile: [{ art: 'stange', h: 1622 }, { art: 'boden', h: 5 }, { art: 'boden', h: 820 }, { art: 'x', h: 500 }, { art: 'boden', h: 'abc' }, { art: 'boden', h: 813, fest: true }] }] };
   const b = innenBereinigen(roh, 3);
-  assert.equal(b.abteile.length, 3);
-  assert.deepEqual(b.abteile[0].teile, [{ art: 'boden', h: 197 }, { art: 'boden', h: INNEN.trenn, fest: true }, { art: 'boden', h: 978 }, { art: 'stange', h: 1602 }]);
-  for (const t of b.abteile[0].teile.filter(x => x.art === 'boden' && !x.fest)) assert.ok(RASTER.includes(t.h), `${t.h} ist ein Schlitz`);
+  assert.equal(b.abteile.length, 3, 'fehlende Abteile übernehmen das letzte');
+  assert.deepEqual(b.abteile[0].teile, [{ art: 'boden', h: INNEN.min }, { art: 'boden', h: INNEN.trenn, fest: true }, { art: 'stange', h: INNEN.max }]);
   assert.deepEqual(b.abteile[2], b.abteile[0]);
+  assert.equal(innenBereinigen({ abteile: [{ tuer: 'eine', teile: [{ art: 'boden', h: 1003 }] }] }, 2).abteile[0].teile[0].h, 1005, 'auf 5 mm gerundet');
   assert.equal(innenBereinigen(null, 2).abteile.length, 2);
   // Wechsel auf eine Tür: der feste Trennboden fällt weg
   assert.equal(innenBereinigen({ abteile: [{ ...b.abteile[0], tuer: 'eine' }] }, 1).abteile[0].teile.some(t => t.fest), false);
-  // Stange ohne Boden darüber wandert unter den nächsten Boden oder den Deckel
-  const s = innenBereinigen({ abteile: [{ tuer: 'eine', teile: [{ art: 'boden', h: 1090 }, { art: 'stange', h: 1000 }] }] }, 1).abteile[0];
-  assert.deepEqual(s.teile, [{ art: 'stange', h: 1090 - INNEN.stangeUnter }, { art: 'boden', h: 1090 }]);
-});
-test('Innenleben: Türzahl wechseln setzt die übliche Einteilung, eigene bleibt', () => {
-  const a = innenBereinigen(standardInnen(1, 'durchgehend'), 1).abteile[0];
-  assert.deepEqual(innenBereinigen({ abteile: [tuerenWechseln(structuredClone(a), 'zwei')] }, 1).abteile[0].teile.map(t => t.h), [746, 813, 1602]);
-  const eigen = innenBereinigen({ abteile: [{ tuer: 'eine', teile: [{ art: 'boden', h: 532 }, { art: 'boden', h: 1229 }] }] }, 1).abteile[0];
-  assert.deepEqual(tuerenWechseln(structuredClone(eigen), 'zwei').teile.map(t => t.h), [532, 1229]);
 });
 
-/* 2. Bearbeiten */
-test('Innenleben: Boden versetzen springt in den nächsten freien Schlitz, die Stange zieht mit', () => {
-  const a = innenBereinigen(standardInnen(1, 'durchgehend'), 1).abteile[0];
-  bodenSetzen(a, 1, 1200);
-  assert.deepEqual(a.teile, [{ art: 'stange', h: 1162 }, { art: 'boden', h: 1229 }]);
-  assert.ok(!freieSchlitze(a).includes(1229), 'belegter Schlitz ist nicht frei');
-  stangeUmschalten(a, null); assert.ok(a.teile.some(t => t.art === 'stange' && t.h === INNEN.stangeOben), 'Stange unter dem Deckel');
-  stangeUmschalten(a, 1229); assert.ok(!a.teile.some(t => t.h === 1162), 'Stange unter dem Boden abgehängt');
-  const fest = innenBereinigen(standardInnen(1, 'halb'), 1).abteile[0];
-  assert.equal(bodenSetzen(fest, 1, 500).teile[1].h, INNEN.trenn, 'Trennboden bleibt fest');
-});
-
-/* 3. Trennwand */
-test('Innenleben: Trennwand hängt 1210 mm an der obersten Kleiderstange, sonst gibt es keine', () => {
-  assert.deepEqual(trennwandBereich({ teile: [{ art: 'stange', h: 1302 }, { art: 'boden', h: 1369 }] }), { von: 92, bis: 1302 });
-  assert.equal(trennwandBereich({ teile: [{ art: 'boden', h: 1369 }] }), null, 'ohne Stange keine Trennwand');
-  assert.equal(trennwandBereich({ teile: [{ art: 'boden', h: 532 }, { art: 'stange', h: 1302 }, { art: 'boden', h: 1369 }] }), null, 'Boden darunter im Weg');
-  const s = standardInnen(1, 'durchgehend'); s.abteile[0].wand = { von: 0, bis: 1 };
-  assert.deepEqual(innenBereinigen(s, 1).abteile[0].wand, { von: 92, bis: 1302 }, 'Lage wird aus der Stange berechnet');
-  assert.equal(innenBereinigen(standardInnen(1, 'halb'), 1).abteile[0].wand, null);
-});
-
-/* 4. Kurzform */
-test('Innenleben: Kurzform hin und zurück mit Extras, fremde Eingaben werden abgewiesen', () => {
-  const i = innenBereinigen({ abteile: [{ tuer: 'eine', teile: [{ art: 'stange', h: 1302 }, { art: 'boden', h: 1369 }], wand: true }, { tuer: 'zwei', teile: [{ art: 'boden', h: 392 }] }] }, 2);
-  assert.equal(innenKurz(i), 'e-s1302-b1369-w92.1302_z-b392');
-  const x = innenBereinigen({ ...i, abteile: [{ ...i.abteile[0], farben: ['5010'], breite: 400 }, { ...i.abteile[1], farben: ['', '3020'] }], dach: true, sockel: '9005', korpus: '7016', tuerfarbe: 'xyz', schloss: 'zahlen', wunsch: 'Namensschild!' }, 2);
-  assert.equal(innenKurz(x), 'e-a400-s1302-b1369-w92.1302-f5010_z-b392-f0.3020!d!s9005!k7016!lc!nNamensschild%21');
+/* 2. Kurzform */
+test('Innenleben: Kurzform hin und zurück, fremde Eingaben werden abgewiesen', () => {
+  const i = innenBereinigen({ abteile: [{ tuer: 'eine', teile: [{ art: 'stange', h: 1300 }] }, { tuer: 'zwei', teile: [{ art: 'boden', h: 325 }, { art: 'stange', h: 1600 }] }] }, 2);
+  const k = innenKurz(i);
+  assert.equal(k, 'e-s1300_z-b325-s1600');
+  // Extras: Trennwand, Türfarben (unten.oben, 0 = Standard), Schrägdach, Sockel-, Korpus-, Türfarbe
+  const x = innenBereinigen({ ...i, abteile: [{ ...i.abteile[0], wand: { von: 0, bis: 1250 }, farben: ['5010'] }, { ...i.abteile[1], farben: ['', '3020'] }], dach: true, sockel: '9005', korpus: '7016', tuerfarbe: 'xyz' }, 2);
+  assert.equal(innenKurz(x), 'e-s1300-w0.1250-f5010_z-b325-s1600-f0.3020!d!s9005!k7016');
   assert.deepEqual(innenAusKurz(innenKurz(x), 2), x);
   assert.equal(x.tuerfarbe, '', 'unbekannte Farbe fällt weg');
+  assert.equal(innenBereinigen({ abteile: [{ tuer: 'eine', teile: [], wand: { von: 500, bis: 540 } }] }, 1).abteile[0].wand, null, 'Trennwand unter 100 mm fällt weg');
   assert.deepEqual(innenBereinigen({ abteile: [{ tuer: 'zwei', teile: [], farben: ['1023'] }] }, 1).abteile[0].farben, ['1023', '1023'], 'eine Farbe gilt für beide Türen');
-  assert.deepEqual(innenAusKurz('e-u250-s1302-b1369', 1).abteile[0].teile, [{ art: 'stange', h: 1302 }, { art: 'boden', h: 1369 }], 'alter Schuhboden wird ignoriert');
-  assert.equal(innenAusKurz(innenKurz(i), 3).abteile.length, 3);
-  for (const s of ['', 'x', 'e-b', 'e-b1300;alert(1)', 'e_e_e_e_e_e_e_e_e', 'q-b100', 'e!x', 'e-w100', 'e!s12']) assert.equal(innenAusKurz(s, 2), null, s);
+  assert.deepEqual(innenAusKurz(k, 2), i);
+  assert.equal(innenAusKurz(k, 3).abteile.length, 3);
+  for (const x of ['', 'x', 'e-b', 'e-b1300;alert(1)', 'e_e_e_e_e_e_e_e_e', 'q-b100', 'e!x', 'e-w100', 'e!s12']) assert.equal(innenAusKurz(x, 2), null, x);
   assert.equal(innenKurz(null), '');
 });
-test('Innenleben: Einteilung und Sonderausführung getrennt erkennen', () => {
-  const std = standardInnen(3, 'durchgehend');
-  assert.equal(einteilungEigen(std, 'durchgehend'), false); assert.equal(sonderAktiv(std), false);
-  assert.equal(einteilungEigen({ ...std, dach: true }, 'durchgehend'), false); assert.equal(sonderAktiv({ ...std, dach: true }), true);
-  const farbig = structuredClone(std); farbig.abteile[1].farben = ['3020'];
-  assert.equal(einteilungEigen(farbig, 'durchgehend'), false, 'Türfarbe ist keine Einteilung'); assert.equal(sonderAktiv(farbig), true);
-  const wand = structuredClone(std); wand.abteile[0].wand = { von: 92, bis: 1302 };
-  assert.equal(einteilungEigen(wand, 'durchgehend'), true); assert.equal(sonderAktiv(wand), false);
-});
 
-/* 5. Hinweise und Klartext */
-test('Innenleben: Hinweise bei wenig Platz unter der Stange, Klartext für den Vertrieb', () => {
-  const eng = innenBereinigen({ abteile: [{ tuer: 'eine', teile: [{ art: 'boden', h: 532 }, { art: 'stange', h: 465 }] }] }, 1);
-  assert.match(innenHinweise(eng).map(x => x.text).join(' '), /600 mm/);
+/* 3. Hinweise und Klartext */
+test('Innenleben: Hinweise bei engen Abständen, Klartext für den Vertrieb', () => {
+  const eng = innenBereinigen({ abteile: [{ tuer: 'eine', teile: [{ art: 'stange', h: 500 }, { art: 'boden', h: 520 }] }] }, 1);
+  const h = innenHinweise(eng).map(x => x.text).join(' ');
+  assert.match(h, /sehr dicht/); assert.match(h, /Bügelhaken/); assert.match(h, /600 mm/);
   assert.deepEqual(innenHinweise(innenBereinigen(standardInnen(2, 'durchgehend'), 2)), [], 'Standard ohne Hinweise');
   assert.deepEqual(innenHinweise(innenBereinigen(standardInnen(2, 'halb'), 2)), [], 'Standard mit zwei Türen ohne Hinweise');
   const t = innenText(innenBereinigen(standardInnen(3, 'halb'), 3));
-  assert.match(t, /^Innenausstattung und Sonderausführung \(Höhen/);
-  assert.match(t, /3 Abteile à 300 mm, Korpusbreite 900 mm/);
-  assert.match(t, /Alle 3 Abteile: Zwei Türen – Kleiderstange 1602 mm, Trennboden 813 mm, Kleiderstange 746 mm/);
+  assert.match(t, /^Sonderausführung \(Höhen/); assert.match(t, /Alle 3 Abteile: Zwei Türen – Kleiderstange 1600 mm, Trennboden 813 mm, Kleiderstange 745 mm/);
   assert.match(innenText(innenBereinigen({ abteile: [{ tuer: 'eine', teile: [] }, { tuer: 'zwei', teile: [] }] }, 2)), /Abteil 1: Eine Tür – ohne Einbauten\nAbteil 2: Zwei Türen – Trennboden 813 mm/);
-  const ex = innenText(innenBereinigen({ abteile: [{ tuer: 'eine', teile: [{ art: 'stange', h: 1302 }, { art: 'boden', h: 1369 }], wand: true, farben: ['3020'] }], dach: true, sockel: '9005' }, 1));
-  assert.match(ex, /Trennwand transluzent an der Kleiderstange \(92–1302 mm\)/); assert.match(ex, /Türfarbe Verkehrsrot \(RAL 3020\)/);
-  assert.match(ex, /Extras: Schrägdach aufgesetzt; Sockel\/Unterbau in Tiefschwarz \(RAL 9005\)/);
+  const ex = innenText(innenBereinigen({ abteile: [{ tuer: 'zwei', teile: [], wand: { von: 0, bis: 800 }, farben: ['3020', '1023'] }], dach: true, sockel: '9005' }, 1));
+  assert.match(ex, /Trennwand mittig 0–800 mm/); assert.match(ex, /unten Verkehrsrot \(RAL 3020\), oben Verkehrsgelb \(RAL 1023\)/); assert.match(ex, /Extras: Schrägdach aufgesetzt; Sockel\/Unterbau in Tiefschwarz \(RAL 9005\)/);
+});
+
+/* 4. KI: Spind-Code und Änderungen (ohne Netz) */
+test('KI: Spind-Code ist knapp; Änderungen gelten nur für Genanntes, Farben außerhalb der Liste werden Sonderfarben', async () => {
+  const { spindCode, aenderungenAnwenden } = await import('../betriebseinrichtung/server/ki.js');
+  const werte = { abteilbreite: '300', 'anzahl-abteile': '3', unterbau: 'sockel', fachhoehe: 'durchgehend', gehaeusefarbe: '7035', tuerfarbe: '7035' };
+  const innen = innenBereinigen({ ...standardInnen(3, 'durchgehend'), abteile: [{ tuer: 'eine', teile: [{ art: 'stange', h: 1300 }, { art: 'boden', h: 1370 }], wand: { von: 0, bis: 1250 } }, standardInnen(1, 'halb').abteile[0], { tuer: 'eine', teile: [] }] }, 3);
+  const code = spindCode(werte, innen);
+  assert.equal(code, 'breite=300 anzahl=3 unterbau=sockel korpus=7035 tuer=7035 sockel=- dach=nein\nA1: T1 | S1300 B1370 | W0-1250\nA2: T2 | S745 B813* S1600\nA3: T1 | leer');
+  assert.ok(code.length < 160, 'wenige Tokens');
+  // Ändern: nur Abteil 2 und das Dach; Rest bleibt
+  const r = aenderungenAnwenden({ ok: true, dach: true, abteile: [{ nr: 2, farben: '3020,1023' }], info: '', offen: [] }, { werte, innen }, DEF);
+  assert.deepEqual(r.werte, werte);
+  assert.equal(r.innen.dach, true); assert.deepEqual(r.innen.abteile[1].farben, ['3020', '1023']);
+  assert.deepEqual(r.innen.abteile[0], innen.abteile[0]); assert.deepEqual(r.innen.abteile[2], innen.abteile[2]);
+  // Farben: Produktfarbe → Merkmal, andere RAL → Sonderfarbe, Unbekanntes → offen
+  const f = aenderungenAnwenden({ ok: true, korpus: '9005', tuer: 'RAL 5010', sockel: '1234', abteile: [{ nr: 7, tueren: 'zwei' }], offen: [] }, { werte, innen }, DEF);
+  assert.equal(f.werte.tuerfarbe, '5010'); assert.equal(f.innen.korpus, '9005'); assert.equal(f.innen.sockel, '');
+  assert.match(f.offen.join(' '), /Abteil 7 gibt es bei 3 Abteilen nicht/);
+  // Neu ab Grundmodell: einbau ersetzt, nr 0 = alle, gleiche Türen → Fachhöhe. 4 × 400 mm gibt es nur auf Anfrage:
+  // das Merkmal bleibt bei 3 (Regel), der Spind selbst behält 4 Abteile als Sonderausführung – kein Hinweis „geht nicht“
+  const basis = { werte: { ...werte, unterbau: 'bodenstehend' }, innen: innenBereinigen(standardInnen(3, 'durchgehend'), 3) };
+  const n = aenderungenAnwenden({ ok: true, breite: '400', anzahl: '4', abteile: [{ nr: 0, tueren: 'zwei', einbau: 'S1600 B325' }], offen: [] }, basis, DEF);
+  assert.equal(n.werte.abteilbreite, '400'); assert.equal(n.werte['anzahl-abteile'], '3'); assert.equal(n.werte.fachhoehe, 'halb');
+  assert.deepEqual(n.offen, []);
+  assert.equal(n.innen.abteile.length, 4); assert.deepEqual(n.innen.abteile[3].teile.map(t => t.h), [325, 813, 1600]);
+  assert.ok(n.innen.abteile.every(a => a.breite === 0), 'Breite wie Merkmal');
+  // Nichts Besonderes übrig → keine Sonderausführung
+  assert.equal(aenderungenAnwenden({ ok: true, unterbau: 'sitzbank', offen: [] }, basis, DEF).innen, null);
+});
+
+test('Auf Anfrage: mehr Abteile, Breite je Abteil, Schloss und freie Wünsche – in Kurzform, Klartext und per KI', async () => {
+  // Datenform: 5 Abteile, eines 400 mm, Pfandschloss, Wunsch mit Sonderzeichen; Kurzform hin und zurück ohne Anzahl
+  const i = innenBereinigen({ ...standardInnen(5, 'durchgehend'), schloss: 'pfand', wunsch: 'Schubladen unten! & Spiegel_innen-links' }, 5);
+  i.abteile[0].breite = 400;
+  const k = innenKurz(i);
+  assert.match(k, /^e-a400-/); assert.match(k, /!lp!nSchubladen%20unten%21/);
+  assert.deepEqual(innenAusKurz(k), i);
+  assert.equal(innenBereinigen(standardInnen(9, 'durchgehend')).abteile.length, INNEN.abteileMax, 'höchstens 6 Abteile');
+  assert.ok(istStandard(standardInnen(3, 'durchgehend'), 'durchgehend', 3));
+  assert.ok(!istStandard(standardInnen(5, 'durchgehend'), 'durchgehend', 4), 'andere Anzahl als das Merkmal = Sonderausführung');
+  const t = innenText(i, 300);
+  assert.match(t, /5 Abteile, Korpusbreite 1\.600 mm/); assert.match(t, /Abteil 1: Eine Tür, 400 mm breit/);
+  assert.match(t, /Münzpfandschloss/); assert.match(t, /Weitere Wünsche: Schubladen unten! & Spiegel_innen-links/);
+  // KI: ein Abteil mehr, rechts 400 mm, Schloss und Wunsch – nichts davon wird abgelehnt
+  const { aenderungenAnwenden, spindCode } = await import('../betriebseinrichtung/server/ki.js');
+  const werte = { abteilbreite: '300', 'anzahl-abteile': '4', unterbau: 'sitzbank', fachhoehe: 'durchgehend', gehaeusefarbe: '7035', tuerfarbe: '7035' };
+  const aus = { werte, innen: innenBereinigen(standardInnen(4, 'durchgehend'), 4) };
+  const r = aenderungenAnwenden({ ok: true, anzahl: 5, schloss: 'zylinder', wunsch: 'Schublade unten im rechten Abteil', abteile: [{ nr: 5, breite: '400' }], info: '', offen: [] }, aus, DEF);
+  assert.equal(r.werte['anzahl-abteile'], '4', 'Merkmal bleibt beim größten erlaubten Wert');
+  assert.equal(r.innen.abteile.length, 5); assert.equal(r.innen.abteile[4].breite, 400); assert.equal(r.innen.abteile[0].breite, 0);
+  assert.deepEqual(aenderungenAnwenden({ ok: true, abteile: [{ nr: 1, tueren: 'zwei' }], offen: [] }, aus, DEF).innen.abteile[0].teile.map(t => t.h), [745, 813, 1600], 'zwei Türen ohne Angabe: übliche Einteilung');
+  assert.equal(r.innen.schloss, 'zylinder'); assert.equal(r.innen.wunsch, 'Schublade unten im rechten Abteil'); assert.deepEqual(r.offen, []);
+  assert.match(spindCode(r.werte, r.innen), /anzahl=5 .*schloss=zylinder\nwunsch=Schublade.*\n.*A5: T1 N400/s);
+  // Mehr als 6: auf 6 begrenzt, mit Hinweis
+  assert.match(aenderungenAnwenden({ ok: true, anzahl: 9, offen: [] }, aus, DEF).offen.join(' '), /Mehr als 6 Abteile/);
+  // Zurück auf eine Anzahl, die das Merkmal kann: Merkmal folgt, ohne Weiteres keine Sonderausführung
+  const z = aenderungenAnwenden({ ok: true, anzahl: 2, offen: [] }, aus, DEF);
+  assert.equal(z.werte['anzahl-abteile'], '2'); assert.equal(z.innen, null);
+});
+
+test('Türzahl wechseln: übliche Einteilung folgt, eigene bleibt; Kürzel werden Klartext', async () => {
+  const { tuerenWechseln } = await import('../betriebseinrichtung/gemeinsam/spind-innen.js');
+  const ein = innenBereinigen(standardInnen(1, 'durchgehend'), 1).abteile[0];
+  assert.deepEqual(innenBereinigen({ abteile: [tuerenWechseln(structuredClone(ein), 'zwei')] }, 1).abteile[0].teile.map(t => t.h), [745, 813, 1600]);
+  const zwei = innenBereinigen(standardInnen(1, 'halb'), 1).abteile[0];
+  assert.deepEqual(innenBereinigen({ abteile: [tuerenWechseln(structuredClone(zwei), 'eine')] }, 1).abteile[0].teile.map(t => t.h), [1300, 1370]);
+  const eigen = innenBereinigen({ abteile: [{ tuer: 'eine', teile: [{ art: 'boden', h: 400 }, { art: 'stange', h: 1500 }] }] }, 1).abteile[0];
+  assert.deepEqual(innenBereinigen({ abteile: [tuerenWechseln(structuredClone(eigen), 'zwei')] }, 1).abteile[0].teile.map(t => t.h), [400, 813, 1500], 'eigene Einteilung bleibt');
+  const { klartext, aenderungenAnwenden } = await import('../betriebseinrichtung/server/ki.js');
+  assert.equal(klartext('Spiegel in A1 und A6, Papier DIN A4'), 'Spiegel in Abteil 1 und Abteil 6, Papier DIN A4');
+  const werte = { abteilbreite: '300', 'anzahl-abteile': '3', unterbau: 'sockel', fachhoehe: 'durchgehend', gehaeusefarbe: '7035', tuerfarbe: '7035' };
+  const r = aenderungenAnwenden({ ok: true, wunsch: 'Spiegel in A1', offen: ['A3 geschätzt'] }, { werte, innen: innenBereinigen(standardInnen(3, 'durchgehend'), 3) }, DEF);
+  assert.equal(r.innen.wunsch, 'Spiegel in Abteil 1'); assert.deepEqual(r.offen, ['Abteil 3 geschätzt']);
+});
+
+/* 5. Server */
+test('Server: Spind per KI – Ausgangsstand neu oder aktuell, Antwort nur Änderungen, Schlüssel nie in Meldungen', async () => {
+  const anfragen = []; let antwort;
+  const srv = http.createServer((req, res) => { let b = ''; req.on('data', c => { b += c; }); req.on('end', () => { anfragen.push({ url: req.url, key: req.headers['x-goog-api-key'], body: JSON.parse(b) }); const a = antwort(); res.writeHead(a.status, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(a.body)); }); });
+  await new Promise(r => srv.listen(PORT, '127.0.0.1', r));
+  const ki = a => ({ status: 200, body: { candidates: [{ content: { parts: [{ text: JSON.stringify(a) }] } }], usageMetadata: { promptTokenCount: 10, candidatesTokenCount: 5 } } });
+  try {
+    const { spindAuswerten, spindSchema } = await import('../betriebseinrichtung/server/ki.js');
+    const schema = spindSchema(DEF);
+    assert.deepEqual(schema.required, ['ok', 'info', 'offen'], 'alles andere optional');
+    assert.equal(schema.properties.anzahl.type, 'integer');
+    // Ändern: der aktuelle Stand geht als Spind-Code mit, die Antwort ändert nur das Dach
+    antwort = () => ki({ ok: true, dach: true, info: 'Schrägdach ergänzt', offen: [] });
+    const jetzt = { abteilbreite: '400', 'anzahl-abteile': '2', unterbau: 'sitzbank', fachhoehe: 'durchgehend', gehaeusefarbe: '7016', tuerfarbe: '5010' };
+    const r = await spindAuswerten({ modus: 'aendern', text: 'Schrägdach drauf', werte: jetzt, innen: 'e-s1300-b1370-w0.1250_e-s1300-b1370' }, DEF);
+    assert.deepEqual(r.werte, jetzt); assert.equal(r.innen.dach, true); assert.deepEqual(r.innen.abteile[0].wand, { von: 0, bis: 1250 });
+    assert.equal(r.zusammenfassung, 'Schrägdach ergänzt');
+    const a0 = anfragen[0], prompt = a0.body.contents[0].parts[0].text;
+    assert.match(prompt, /AUSGANGSSTAND \(aktueller Spind/); assert.match(prompt, /breite=400 anzahl=2 unterbau=sitzbank korpus=7016 tuer=5010/); assert.match(prompt, /A1: T1 \| S1300 B1370 \| W0-1250/);
+    assert.match(a0.url, /^\/models\/gemini-4-hydrogen:generateContent$/); assert.equal(a0.key, 'test-schluessel');
+    assert.equal(a0.body.generationConfig.thinkingConfig.thinkingLevel, 'LOW');
+    // Neu: Ausgangsstand ist das Grundmodell, der aktuelle Stand wird nicht mitgeschickt
+    antwort = () => ki({ ok: true, unterbau: 'sitzbank', info: '', offen: [] });
+    const n = await spindAuswerten({ modus: 'neu', bild: 'data:image/png;base64,iVBORw0KGgo=', werte: jetzt, innen: 'e-b500' }, DEF);
+    assert.equal(n.werte.abteilbreite, '300'); assert.equal(n.werte.unterbau, 'sitzbank'); assert.equal(n.innen, null);
+    assert.match(anfragen.at(-1).body.contents[0].parts[0].text, /AUSGANGSSTAND \(Grundmodell/);
+    assert.equal(anfragen.at(-1).body.contents[0].parts[1].inlineData.mimeType, 'image/png');
+    // Fehler: nichts erkannt, ungültige Eingaben, Zugang – ohne Schlüssel im Text
+    antwort = () => ki({ ok: false, info: '', offen: [] });
+    await assert.rejects(spindAuswerten({ text: 'Wetter morgen?' }, DEF), f => f.code === 'ki_kein_spind');
+    await assert.rejects(spindAuswerten({}, DEF), f => f.code === 'eingabe_fehlt');
+    await assert.rejects(spindAuswerten({ bild: 'data:text/html;base64,AAAA' }, DEF), f => f.code === 'bild_ungueltig');
+    antwort = () => ({ status: 403, body: { error: { message: 'API key not valid. key=test-schluessel' } } });
+    await assert.rejects(spindAuswerten({ text: 'Spind' }, DEF), f => f.code === 'ki_zugang' && !String(f.message + f.hinweis).includes('test-schluessel'));
+  } finally { srv.close(); }
 });

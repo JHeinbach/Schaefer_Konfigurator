@@ -10,8 +10,6 @@ Stand: 03.11.2026
 4. [Zurück auf einen früheren Stand](#4-zurück-auf-einen-früheren-stand)
 5. [Datenbank sichern und wiederherstellen](#5-datenbank-sichern-und-wiederherstellen)
 6. [Fehlermeldungen beim Veröffentlichen](#6-fehlermeldungen-beim-veröffentlichen)
-7. [GLB-Decoder vor einer Veröffentlichung prüfen](#7-glb-decoder-vor-einer-veröffentlichung-prüfen-17102026)
-8. [E-Mail über Microsoft 365](#8-e-mail-über-microsoft-365-absender-schaefer-werkede-01122026)
 
 ## 1. Einmalige Einrichtung
 
@@ -38,7 +36,6 @@ Reihenfolge einhalten – ohne Datenbank, Speicher und Zugangsschutz antwortet d
    | `SMTP_BENUTZER` / `SMTP_PASSWORT` | Zugangsdaten des Postfachs bzw. API-Schlüssel des Anbieters |
    | `MAIL_ABSENDER` | z. B. `SCHÄFER Konfigurator <konfigurator@hnbdev.de>` – die Adresse muss beim Anbieter freigegeben sein (SPF/DKIM) |
    | `MAIL_ANTWORT_AN` | optional: Antwortadresse, z. B. ein Vertriebspostfach |
-   | `SMTP_M365_TENANT` / `SMTP_M365_APP_ID` / `SMTP_M365_GEHEIMNIS` | nur Microsoft 365 (z. B. Absender `@schaefer-werke.de`): Anmeldung per OAuth statt Passwort – siehe Abschnitt 8. `SMTP_PASSWORT` bleibt dann leer |
 5. **Domain**: Projekt → Settings → Domains → `konfig.hnbdev.de` hinzufügen. Den von Vercel angezeigten DNS-Eintrag beim zuständigen DNS-Anbieter setzen; erst „Valid Configuration“ bestätigt die korrekte Zuordnung.
 6. **GitHub-Secrets** im Repository `JHeinbach/Schaefer_Konfigurator` (Settings → Secrets and variables → Actions):
    - `VERCEL_TOKEN`: unter vercel.com → Account Settings → Tokens; Bereich nur „jheinbach-7102's projects“, mit Ablaufdatum.
@@ -119,41 +116,3 @@ Der Draco-Decoder wird aus dem installierten Paket als WASM-Bytes geladen. `verc
 Vor Veröffentlichung `npm ci`, `npm test`, `npm run typecheck`, `npm run check` und `npm run build` ausführen. In der tatsächlichen Vercel-Vorschau anschließend ein unkomprimiertes und ein Draco-komprimiertes GLB hochladen und beide Varianten abrufen. Ein lokaler Erfolg bestätigt noch nicht den Inhalt des veröffentlichten Funktionspakets. Fehler `modell_werkzeuge` mit Referenz im Funktionsprotokoll prüfen; kein erneuter Export einer gültigen Datei als pauschale Lösung.
 
 Technischer Hintergrund: [Vercel: Dateien in Funktionen einschließen](https://vercel.com/kb/guide/how-can-i-use-files-in-serverless-functions).
-
-## 8. E-Mail über Microsoft 365 (Absender @schaefer-werke.de, 01.12.2026)
-
-schaefer-werke.de läuft über Microsoft 365 und ist streng abgesichert (SPF `-all`, DMARC `quarantine`). E-Mails mit Absender `…@schaefer-werke.de` kommen deshalb nur zuverlässig an, wenn sie **über Microsoft 365 selbst** verschickt werden – ein fremder Versanddienst (Resend, Brevo …) landet im Spam oder wird abgewiesen. Microsoft erlaubt SMTP nicht mehr mit einfachem Passwort; der Konfigurator meldet sich deshalb per OAuth an (App-Registrierung, Berechtigung `SMTP.SendAsApp`).
-
-**Was die IT von SCHÄFER einmalig einrichtet** (Microsoft-365-Verwaltung, braucht Administratorrechte):
-1. **Entra ID → App-Registrierungen → Neue Registrierung**, Name z. B. „SCHÄFER Konfigurator E-Mail“, nur dieses Verzeichnis. Notieren: **Anwendungs-ID (Client)** und **Verzeichnis-ID (Mandant)**.
-2. **Zertifikate & Geheimnisse → Neuer geheimer Clientschlüssel** (Ablauf z. B. 24 Monate, Termin vormerken). Den **Wert** sofort notieren – er wird nur einmal angezeigt.
-3. **API-Berechtigungen → Berechtigung hinzufügen → APIs, die meine Organisation verwendet → „Office 365 Exchange Online“ → Anwendungsberechtigungen → `SMTP.SendAsApp`**, danach **„Administratorzustimmung erteilen“**.
-4. In Exchange Online PowerShell die App als Dienstprinzipal anlegen und ihr **nur dieses eine Postfach** freigeben (die Objekt-ID steht unter **Unternehmensanwendungen** bei der App, nicht unter App-Registrierungen):
-   ```powershell
-   Connect-ExchangeOnline
-   New-ServicePrincipal -AppId <Anwendungs-ID> -ObjectId <Objekt-ID aus Unternehmensanwendungen> -DisplayName "SCHÄFER Konfigurator E-Mail"
-   Add-MailboxPermission -Identity "jheinbach@schaefer-werke.de" -User <Objekt-ID> -AccessRights FullAccess
-   Set-CASMailbox -Identity "jheinbach@schaefer-werke.de" -SmtpClientAuthenticationDisabled $false
-   ```
-   Die letzte Zeile schaltet das Senden per SMTP für genau dieses Postfach ein (ist es im ganzen Mandanten abgeschaltet, bleibt das so).
-
-**Was in Vercel eingetragen wird** (Projekt → Settings → Environment Variables, Production und Preview), danach neu veröffentlichen:
-
-| Variable | Wert |
-|---|---|
-| `SMTP_HOST` | `smtp.office365.com` |
-| `SMTP_PORT` | `587` |
-| `SMTP_BENUTZER` | `jheinbach@schaefer-werke.de` (das Postfach, das sendet) |
-| `MAIL_ABSENDER` | `SCHÄFER Konfigurator <jheinbach@schaefer-werke.de>` |
-| `SMTP_M365_TENANT` | Verzeichnis-ID (Mandant) oder `schaefer-werke.de` |
-| `SMTP_M365_APP_ID` | Anwendungs-ID (Client) |
-| `SMTP_M365_GEHEIMNIS` | Wert des geheimen Clientschlüssels (als „Sensitive“ markieren) |
-| `MAIL_ANTWORT_AN` | optional, z. B. ein Vertriebspostfach – sonst gehen Antworten von Kunden an den Absender |
-
-`SMTP_PASSWORT` bleibt leer. Die Werte nie ins Repository oder in Chats schreiben.
-
-**Prüfen:** lokal dieselben Werte in `.env.local` eintragen und `npm run mail:vorschau -- --senden eigene@adresse.de` ausführen – das sendet die Eingangsbestätigung mit drei Beispiel-Spinden wirklich. Online zeigt ein Fehlschlag einen Eintrag `mail-fehler` im Protokoll des Mitarbeiterbereichs (mit der Meldung von Microsoft). Häufige Meldungen: `AADSTS7000215` (Geheimnis falsch oder abgelaufen), `535 5.7.3` / `5.7.139` (SMTP für das Postfach abgeschaltet oder Schritt 4 fehlt), `554 5.2.252 SendAsDenied` (Absender in `MAIL_ABSENDER` ist ein anderes Postfach als `SMTP_BENUTZER`).
-
-**Empfehlung:** Statt des persönlichen Postfachs ein eigenes Postfach wie `konfigurator@schaefer-werke.de` (geteiltes Postfach, ohne Lizenz) verwenden – dann hängt der Versand nicht an einer Person. Es reicht, in Schritt 4 und in Vercel die Adresse zu tauschen.
-
-**Alle E-Mails ansehen:** `npm run mail:vorschau` schreibt jede Vorlage mit Beispieldaten nach `data/mail-vorschau/index.html` (auch in schmalem Fenster prüfen – so sieht es auf dem Handy aus).

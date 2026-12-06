@@ -21,7 +21,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SKIP = new Set(['node_modules', 'vendor', '.vercel', 'shared-build']);
 // Laufzeitdaten (lokale Datenbank, Uploads) liegen nur im Ordner data/ des Projektstamms; data/seed wird geprüft
-const SKIP_ROOT = new Set(['data/pglite', 'data/uploads', 'data/mail-vorschau']);
+const SKIP_ROOT = new Set(['data/pglite', 'data/uploads']);
 const GENERATED = new Set(['public/konfigurator.html', 'public/version.json']);
 const EXT = new Set(['.js', '.mjs', '.ts', '.html', '.css', '.json', '.md', '.yml', '.sql']);
 // Dateien, die einen Kopfkommentar mit Inhaltsverzeichnis haben müssen

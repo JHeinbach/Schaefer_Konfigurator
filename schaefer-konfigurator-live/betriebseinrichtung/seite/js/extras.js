@@ -1,19 +1,23 @@
 /* =====================================================================
-   Kleiderspind BA26 – Rückgängig, Merkliste und Weg in den Raumplaner
+   Kleiderspind BA26 – Rückgängig, Merkliste, Vorlagen und Weg in den Raumplaner
    ---------------------------------------------------------------------
-   Keine vorkonfigurierten Vorlagen mehr (Jakob, 03.12.2026): Jeder Spind entsteht Schritt für Schritt.
    Inhalt
      1. Rückgängig/Wiederholen  2. Merkliste (nur auf diesem Gerät, auf ausdrücklichen Klick)
-     3. Im Raum aufstellen, Rückkehr in einen Raum (raum-uebergabe.js)
+     3. Vorlagen mit Vorschaubild  4. Im Raum aufstellen, Rückkehr in einen Raum (raum-uebergabe.js)
    ===================================================================== */
 import { uebergabeLesen, uebergabeSpeichern } from '/assets/js/raum-uebergabe.js';
 import { produktKonfiguration } from '/shared/raum-produkte.js';
 
 const KEY = 'spind-merkliste', PFEIL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 const RAUM = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3z"/><path d="M11 4v7M11 15v5M11 11h4M19 11h2"/></svg>';
+export const VORLAGEN = [
+  { name: 'Klassiker', text: '3 Abteile auf Sockel', werte: { abteilbreite: '300', 'anzahl-abteile': '3', unterbau: 'sockel', fachhoehe: 'durchgehend', gehaeusefarbe: '7035', tuerfarbe: '5010' } },
+  { name: 'Umkleide', text: 'Mit Sitzbank', werte: { abteilbreite: '400', 'anzahl-abteile': '2', unterbau: 'sitzbank', fachhoehe: 'durchgehend', gehaeusefarbe: '7035', tuerfarbe: '7016' } },
+  { name: 'Platzsparend', text: '8 Fächer auf Füßen', werte: { abteilbreite: '300', 'anzahl-abteile': '4', unterbau: 'fuesse', fachhoehe: 'halb', gehaeusefarbe: '7016', tuerfarbe: '9016' } },
+];
 /**
  * @param {{ esc: (s: any) => string, toast: (t: string, art?: string) => void, dialog: (html: string, f?: Function) => HTMLDialogElement, werte: () => Record<string, string>, setzen: (w: Record<string, string>) => void,
- *   titel: () => string, bild: (w: Record<string, string>) => Promise<string>, masse: () => any, def: () => any }} o
+ *   titel: () => string, bild: (w: Record<string, string>) => Promise<string>, masse: () => any, def: () => any, fertig: () => Promise<void> }} o
  */
 export function createExtras(o) {
   /* 1. Verlauf */
@@ -50,7 +54,27 @@ export function createExtras(o) {
     });
   }
 
-  /* 3. Raum */
+  /* 3. Vorlagen */
+  const bilder = new Map(); let laufend = false;
+  const gueltig = v => { const d = o.def(); return Object.entries(v.werte).every(([c, x]) => d.characteristics.find(k => k.id === c)?.values.some(y => String(y.id) === x)); };
+  function vorlagenHtml() {
+    const l = VORLAGEN.map((v, i) => ({ v, i })).filter(x => gueltig(x.v)); if (!l.length) return '';
+    const w = o.werte();
+    return `<div class="vorlagen" role="group" aria-label="Vorlagen"><div class="gruppe-kopf"><h3>Schnell starten</h3></div><div class="vorlagen-zeile">${l.map(({ v, i }) => `<button type="button" class="vorlage" data-vorlage="${i}" aria-pressed="${Object.entries(v.werte).every(([c, x]) => String(w[c]) === x)}"><span class="vorlage-bild">${bilder.has(i) ? `<img src="${bilder.get(i)}" alt="">` : ''}</span><b>${o.esc(v.name)}</b><small>${o.esc(v.text)}</small></button>`).join('')}</div></div>`;
+  }
+  async function vorlagenBilder() {
+    if (laufend) return; laufend = true;
+    try {
+      for (const [i, v] of VORLAGEN.entries()) {
+        if (bilder.has(i) || !gueltig(v)) continue;
+        await o.fertig(); await new Promise(r => setTimeout(r, 60));
+        try { bilder.set(i, await o.bild(v.werte)); } catch { continue; }
+        const ort = document.querySelector(`[data-vorlage="${i}"] .vorlage-bild`); if (ort) { const img = new Image(); img.alt = ''; img.src = bilder.get(i); ort.replaceChildren(img); }
+      }
+    } finally { laufend = false; }
+  }
+
+  /* 4. Raum */
   const raumId = new URLSearchParams(location.search).get('raum'), paket = uebergabeLesen(raumId);
   const raumHtml = () => `<a class="raum-karte" href="/raum" data-akt="raum"><span class="rk-ic">${RAUM}</span><span><b>${paket ? 'In den Raum übernehmen' : 'Im Raum aufstellen'}</b><small>${paket ? 'Zurück zur Planung mit dieser Ausführung' : 'Grundriss hochladen, Spinde platzieren, ganze Reihen planen'}</small></span>${PFEIL}</a>`;
   function raum() {
@@ -64,5 +88,6 @@ export function createExtras(o) {
     } catch (e) { o.toast(e.message, 'fehler'); }
   }
   anzahl();
-  return { merken, zurueck: () => gehen(stapel, vor), vor: () => gehen(vor, stapel), speichern, liste, raumHtml, raum, ausRaum: paket };
+  return { merken, zurueck: () => gehen(stapel, vor), vor: () => gehen(vor, stapel), speichern, liste, vorlagenHtml, vorlagenBilder, raumHtml, raum, ausRaum: paket,
+    vorlage(i) { const v = VORLAGEN[i]; if (v) { const { _innen, ...w } = o.werte(); o.setzen({ ...w, ...v.werte }); } } };
 }

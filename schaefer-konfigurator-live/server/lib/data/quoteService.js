@@ -7,7 +7,7 @@
      2. Sichtbarkeit: Vertrieb eigene + Kunden + gemeinsamer Eingang; Verwaltung/Technik alles;
         Kunde nur eigene, ausdrücklich geteilte; Mitarbeiter nur im eigenen Bereich (Betriebseinrichtungen / IT Systems)
      3. Speichern: Engine neu rechnen → Endproduktnummer → save_quote_atomic (Kopf + Positionen +
-        Merkmalsbewertung in EINER Transaktion); Verlauf; saveMany: mehrere Vorgänge zusammen (Warenkorb)
+        Merkmalsbewertung in EINER Transaktion); Verlauf
      4. Kopfänderungen: Titel/Menge, Kunde, Status, teilen, Betreuung übernehmen, kopieren, löschen
      5. Verlauf (Nachrichten, Notizen, Statuswechsel)
      6. Listen und Kennzahlen – je Bereich (betrieb/rack, über das Produkt, Migration 0009)
@@ -163,11 +163,6 @@ export async function save(input) {
     else await addEvent(saved.id, actor, 'erstellt', status === 'uebermittelt' ? 'Anfrage an SCHÄFER gesendet' : (copiedFrom ? 'Als Kopie angelegt' : 'Konfiguration angelegt'));
     return saved;
   });
-}
-/** Mehrere neue Vorgänge auf einmal (Warenkorb): alle oder keiner – scheitert einer, wird nichts angelegt
-    @param {SaveInput[]} inputs @returns {Promise<QuoteRow[]>} */
-export async function saveMany(inputs) {
-  return tx(async () => { const out = []; for (const i of inputs) out.push(await save(i)); return out; });
 }
 /** Kurzbeschreibung der Änderung für den Verlauf („Abteilbreite: 300 mm → 400 mm“) @param {import('./domain.types.js').CalculationSnapshot} a @param {import('./domain.types.js').CalculationSnapshot} b */
 function changeText(a, b) {

@@ -3,7 +3,7 @@
    ---------------------------------------------------------------------
    Namen von Merkmalen und Werten kommen aus dem Produkt (Mitarbeiterbereich); hier stehen nur die ergänzenden Sätze,
    zugeordnet über Merkmal- und Wert-IDs. Unbekannte IDs bleiben einfach ohne Zusatz. Nur belegte Eigenschaften nennen.
-   Inhalt: untertitel, schritte, merkmale, werte, farbwirkung, anfrage
+   Inhalt: untertitel, schritte, merkmale, werte, farbwirkung, argumente, anfrage
    ===================================================================== */
 export const TEXT = {
   untertitel: 'Ihr Garderobenschrank, in 3D abgestimmt auf Raum und Nutzung.',
@@ -20,27 +20,28 @@ export const TEXT = {
     'anzahl-abteile': 'Richtet sich nach Teamgröße und Wandlänge.',
     fachhoehe: 'Durchgehend mit Hutboden für lange Kleidung, halb für doppelt so viele Fächer auf derselben Stellfläche.',
     unterbau: 'Boden oder Sockel für einen geschlossenen Abschluss, Füße für Bodenfreiheit, Sitzbank zum Umziehen.',
-    tuermuster: 'Wie die Kleidung im Spind belüftet wird: Lochfeld, gepresste Kiemen oder durchgehend gelocht.',
     gehaeusefarbe: 'Fünf ruhige Töne als neutrale Basis für helle und dunkle Raumkonzepte.',
     tuerfarbe: 'Ton in Ton mit dem Gehäuse oder als Akzent – hilfreich, um Bereiche klar zuzuordnen.',
   },
   werte: {
     durchgehend: 'ganze Höhe, mit Hutboden', halb: 'zwei Fächer übereinander',
     bodenstehend: 'direkt auf dem Boden', fuesse: 'auf Stellfüßen', sockel: 'geschlossen zum Boden', sitzbank: 'mit Buchenlatten',
-    's-lochung': 'Lochfeld oben und unten', kiemen: 'je drei oben und unten', lochung: 'senkrechter Lochstreifen',
   },
   werthilfe: {
     300: 'Nutzt die Wandfläche kompakt, bis zu vier Abteile nebeneinander.', 400: 'Spürbar mehr Platz für Jacken und Ausrüstung.',
     durchgehend: 'Ganze Höhe für lange Kleidung, oben ein Hutboden.', halb: 'Zwei getrennte Fächer übereinander: doppelt so viele Plätze auf derselben Stellfläche.',
     bodenstehend: 'Steht direkt auf dem Boden.', fuesse: 'Bodenfreiheit zum Wischen unter dem Spind.', sockel: 'Geschlossener Abschluss zum Boden.', sitzbank: 'Angebaute Bank mit Buchenlatten zum Umziehen.',
-    's-lochung': 'Lochfeld oben und unten in jeder Tür.', kiemen: 'Je drei gepresste Lüftungskiemen oben und unten.',
-    lochung: 'Senkrechter Lochstreifen über fast die ganze Türhöhe – viel Luft für feuchte Arbeitskleidung.',
   },
   farbwirkung: {
     7035: 'Hell, sachlich und vielseitig kombinierbar', 7016: 'Zurückhaltend dunkel mit klarem Kontrast', 9006: 'Kühler Silberton mit metallischem Schimmer',
     9016: 'Klar und offen für helle Umkleideräume', 7021: 'Tiefes Grau mit ruhiger, markanter Wirkung', 5010: 'Kräftiges Blau für klare Akzente',
     3020: 'Deutlicher Akzent für schnelle Orientierung', 1023: 'Klares Gelb mit hoher Sichtbarkeit im Raum', 6027: 'Heller, frischer Grünton für freundliche Räume',
   },
+  argumente: [
+    { titel: 'Gut belüftet im Alltag', text: 'Die S-Lochung in den Türen belüftet die Kleidung. Kleiderstange mit drei Haken und Drehverschluss gehören dazu.' },
+    { titel: 'Im Raum prüfen', text: 'In 3D drehen, in verschiedenen Räumen ansehen oder mit dem iPhone maßstäblich aufstellen.' },
+    { titel: 'Persönlich beraten', text: 'Unser Vertrieb meldet sich innerhalb von zwei Werktagen und erstellt Ihr Angebot – auf Wunsch mit Montage.' },
+  ],
   anfrage: {
     knopf: 'Unverbindlich anfragen',
     hinweis: 'Kostenlos und unverbindlich. Die Bestätigung mit Ihren Angebotsunterlagen kommt sofort per E-Mail.',
