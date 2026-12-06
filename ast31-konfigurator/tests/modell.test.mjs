@@ -64,3 +64,12 @@ test('EL-Display zeigt die Höhe, Tasten sind anklickbar', () => {
 test('Vorlagen mit Bestückung bauen', () => {
   for (const v of VORLAGEN) { const m = modellBauen(pruefen({ ...v.s, rollwagen: 'links' }), { deko: true }); assert.ok(box(m.wurzel).max.y > 1.5); }
 });
+
+test('Bildschirm am Monitorhalter stößt nicht an Verstellböden (automatische Anordnung)', () => {
+  for (const breite of [750, 1500, 2000]) for (const boeden of [1, 2]) {
+    const s = pruefen({ breite, aufbau: 'hoch', lochwaende: 1, boeden, halter: { monitor: 1, monitorTast: 1 } });
+    const m = modellBauen(s, { deko: true });
+    const schirme = finde(m.wurzel, 'Bildschirm 24').map(box), b = finde(m.wurzel, 'Boden (neig').map(box);
+    for (const x of schirme) for (const y of b) assert.ok(x.clone().intersect(y).isEmpty(), `${breite}/${boeden}: Bildschirm im Boden`);
+  }
+});

@@ -11,13 +11,14 @@ az = float(sys.argv[3]) if len(sys.argv) > 3 else -32
 el = float(sys.argv[4]) if len(sys.argv) > 4 else 16
 breite = int(sys.argv[5]) if len(sys.argv) > 5 else 900
 proben = int(sys.argv[6]) if len(sys.argv) > 6 else 24
+nur = sys.argv[7] if len(sys.argv) > 7 else None   # Nahaufnahme: Objektname (Anfang), z. B. Bedienteil
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=glb)
 sc = bpy.context.scene
 for o in list(sc.objects):
     if o.type == 'LIGHT': bpy.data.objects.remove(o)   # LightBar-Licht beim Prüfen aus
-pts = [o.matrix_world @ Vector(c) for o in sc.objects if o.type == 'MESH' for c in o.bound_box]
+pts = [o.matrix_world @ Vector(c) for o in sc.objects if o.type == 'MESH' and (not nur or any(p.name.startswith(nur) for p in [o, *([o.parent] if o.parent else []), *([o.parent.parent] if o.parent and o.parent.parent else [])])) for c in o.bound_box]
 lo = Vector((min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts)))
 hi = Vector((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts)))
 mitte, gr = (lo + hi) / 2, (hi - lo).length

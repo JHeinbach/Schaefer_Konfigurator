@@ -39,6 +39,14 @@ alle Ansichten, **3D-Modell als GLB**, Stückliste als CSV, Drucken. Fuß: „Sc
 Konfigurationscode: `AST31-XXXX-XXXX-XXXX-XXXX` (Mischbasis-Zahl über alle Merkmale, wie beim Web-Konfigurator); bei freier
 Anordnung oder gewählten Halterorten folgt `~…` mit den Positionen. Der Link `?c=<Code>` öffnet die Ausführung.
 
+## Vorschau (Blender-Renderings der exportierten GLB)
+
+| | |
+|---|---|
+| ![Beispiel Montage](vorschau/beispiel-montage.png) | ![Beispiel EL voll](vorschau/beispiel-el-voll.png) |
+| ![Beispiel Werkstatt](vorschau/beispiel-werkstatt.png) | ![Vollausstattung 1500](vorschau/vollausstattung-1500.png) |
+| ![Vollausstattung 2000 seitlich](vorschau/vollausstattung-2000-seite.png) | ![Bedienteil AST31-EL](vorschau/el-bedienteil.png) |
+
 ## Aufbau
 
 | Pfad | Inhalt |

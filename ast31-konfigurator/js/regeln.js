@@ -119,7 +119,11 @@ export function autoAnordnung(s) {
   const lw = [];
   let y = b.unten;
   for (let i = 0; i < s.lochwaende; i++) { lw.push(y); y += LOCHWAND.hoehe; }
-  const frei0 = lw.length ? y + R : b.unten + 4 * R;            // erster Boden über den Lochwänden
+  // erster Boden über den Lochwänden – und über dem Bildschirm, wenn ein Monitorhalter dabei ist (Oberkante ca. 800 mm)
+  const stapel = {};
+  for (const h of haltertListe(s)) if (h.typ.startsWith('monitor')) stapel[h.ort] = (stapel[h.ort] || 0) + 1;
+  const proSaeule = Math.max(0, ...Object.values(stapel));
+  const frei0 = Math.max(lw.length ? y + R : b.unten + 4 * R, proSaeule ? raster(MONITOR_FREI + 190 * (proSaeule - 1)) : 0);
   const platz = b.oben - 150 - frei0;
   const boden = [];
   for (let i = 0; i < s.boeden; i++) {
@@ -145,9 +149,12 @@ function bereinigeAnordnung(s, a) {
   return { lw, boden, energie };
 }
 export const anordnung = s => s.anordnung || autoAnordnung(s);
+// Bildschirm 24″ am Monitorhalter: Oberkante ca. 785 mm über der Platte; ein um 15° geneigter Boden (T 400) senkt die Vorderkante um ~105 mm
+const MONITOR_FREI = 950;
 // Hinweise zur freien Anordnung (Abstand der Böden zueinander)
 export function anordnungHinweise(s) {
   const a = anordnung(s), h = [];
+  if (s.halter.monitor + s.halter.monitorTast > 0 && a.boden.some(b => b.y < MONITOR_FREI - 40)) h.push('Ein Verstellboden hängt in Höhe des Bildschirms – Boden höher setzen oder Neigung verringern.');
   for (let i = 1; i < a.boden.length; i++) if (a.boden[i].y - a.boden[i - 1].y < 190) h.push(`Boden ${i} und ${i + 1} liegen nur ${a.boden[i].y - a.boden[i - 1].y} mm auseinander – darunter bleibt kaum Platz.`);
   return h;
 }
@@ -164,7 +171,7 @@ export function orteFuer(s, k) {
 export function haltertListe(s) {
   // jedes einzelne Halterstück mit Schlüssel und Ort (automatisch verteilt, wenn nicht gewählt)
   const liste = [];
-  const auto = { monitor: ['saeule-r', 'saeule-l'], monitorTast: ['saeule-r'], tablet: ['saeule-l', 'saeule-r'], handy: ['saeule-l', 'saeule-r'],
+  const auto = { monitor: ['saeule-r', 'saeule-l'], monitorTast: ['saeule-l', 'saeule-r'], tablet: ['saeule-l', 'saeule-r'], handy: ['saeule-l', 'saeule-r'],
     becherOffen: ['lochwand', 'gestell-r', 'gestell-l', 'saeule-r'], becherZu: ['lochwand', 'gestell-r', 'gestell-l', 'saeule-l'] };
   for (const k of HALTER_IDS) for (let i = 0; i < (s.halter[k] || 0); i++) {
     const key = `${k}-${i}`, erlaubt = orteFuer(s, k);
