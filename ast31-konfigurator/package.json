@@ -1,0 +1,6 @@
+{
+  "name": "ast31-konfigurator",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test tests/*.test.mjs" }
+}
