@@ -16,7 +16,7 @@ export function grundzustand() {
   return {
     antrieb: 'manuell', breite: 1500, gestell: '7035', platte: 'D11', hoehe: 900,
     seitenblende: 'keine', blendeFarbe: '7016',
-    aufbau: 'ohne', fuellung: '7035', lochwaende: 0, lochwandFarbe: '7035', boeden: 0, bodenFarbe: '7035',
+    aufbau: 'ohne', lochwaende: 0, lochwandFarbe: '7035', boeden: 0, bodenFarbe: '7035',
     laufschienen: 0, energie: false, lightbar: false,
     block: 'kein', blockFarbe: '020', einsatz: 0,
     ablage: 'kein', rollwagen: 'kein', spreiz: 0,
@@ -77,7 +77,7 @@ export function pruefen(eingabe) {
   s.platte = eins(s.platte, ['D11', 'MP'], 'D11');
   s.gestell = eins(String(s.gestell), ANTRIEBE[s.antrieb].farben, ANTRIEBE[s.antrieb].farben[0]);
   s.aufbau = eins(s.aufbau, ['ohne', 'niedrig', 'hoch'], 'ohne');
-  s.fuellung = eins(String(s.fuellung), ['7035', '9006'], '7035');
+  delete s.fuellung;
   s.lochwandFarbe = eins(String(s.lochwandFarbe), LOCHWAND.farben, '7035');
   s.bodenFarbe = eins(String(s.bodenFarbe), VERSTELLBODEN.farben, '7035');
   s.blendeFarbe = eins(String(s.blendeFarbe), SEITENBLENDE.farben, '7016');
@@ -192,8 +192,12 @@ export function stueckliste(s) {
     `${ANTRIEBE[s.antrieb].lang}, ${B} × 800 mm, ${hoehenBereich(s).join('–')} mm, Gestell ${FARBEN[s.gestell].ral}, ${PLATTEN[s.platte].text}; rückseitige Multifunktionsblende serienmäßig`,
     tischNr, tischNr, 1, t.preis[s.platte]);
   if (s.seitenblende !== 'keine') { const [sas, web] = SEITENBLENDE.nr[s.blendeFarbe]; add('Seitenblende PST AST31 SV', `${FARBEN[s.blendeFarbe].ral}, Lochraster 38 × 10 mm, ${s.seitenblende === 'beide' ? 'links und rechts' : s.seitenblende}`, sas, web, s.seitenblende === 'beide' ? 2 : 1, SEITENBLENDE.preis); }
-  if (s.aufbau !== 'ohne') { const p = PORTALE[s.aufbau]; add(`Aufbauportal ${p.typ} B${B}`, `${p.name}, H ${p.hoehe} mm, Säulen RAL 7016, Füllung ${FARBEN[s.fuellung].ral}`, p.nr[B][s.fuellung], p.web, 1, p.preis); }
-  if (s.lochwaende) { const [sas, web] = LOCHWAND.nr[B][s.lochwandFarbe]; add(`Lochwand PST AST-PL3 380x${B}`, `${FARBEN[s.lochwandFarbe].ral}, bis 150 kg`, sas, web, s.lochwaende, LOCHWAND.preis[B]); }
+  if (s.aufbau !== 'ohne') {
+    const p = PORTALE[s.aufbau], f = s.lochwandFarbe;
+    if (s.lochwaende > 0) add(`Aufbauportal ${p.typ} B${B} F${f}`, `${p.name}, H ${p.hoehe} mm, 2 Säulen RAL 7016, inkl. 1 Lochwand ${FARBEN[f].ral}`, p.nr[B][f], null, 1, p.preis + LOCHWAND.preis[B]);
+    else add(`Aufbauportal ${p.typ} B${B}`, `${p.name}, H ${p.hoehe} mm, 2 Säulen RAL 7016, ohne Lochwand`, null, p.web, 1, p.preis);
+  }
+  if (s.lochwaende > 1) { const [sas, web] = LOCHWAND.nr[B][s.lochwandFarbe]; add(`Lochwand PST AST-PL3 380x${B}`, `zusätzlich, ${FARBEN[s.lochwandFarbe].ral}, bis 150 kg`, sas, web, s.lochwaende - 1, LOCHWAND.preis[B]); }
   if (s.boeden) { const [sas, web] = VERSTELLBODEN.nr[B][s.bodenFarbe]; add(`Verstellboden B${B}`, `${FARBEN[s.bodenFarbe].ral}, T 400 mm, neig- und tiefenverstellbar, bis 30 kg`, sas, web, s.boeden, VERSTELLBODEN.preis[B]); }
   if (s.laufschienen) { const [sas, web] = LAUFSCHIENE.nr[B]; add(`Laufschienenset ${B} G7016`, 'RAL 7016, 30 × 30 mm, bis 25 kg', sas, web, s.laufschienen, LAUFSCHIENE.preis[B]); add('Zubehörset Laufschiene', '5-teilig, Stahl', LAUFSCHIENE.zubehoer[0], null, s.laufschienen, null); }
   if (s.energie) { const [sas, web] = ENERGIELEISTE.nr[B]; add(`Energieleiste ${B}`, `${ENERGIELEISTE.steckdosen[B]} Steckdosen, 1 Schalter, B ${ENERGIELEISTE.breite[B]} mm, anschlussfertig`, sas, web, 1, null); }
@@ -217,7 +221,7 @@ export function summe(s) {
 const FELDER = [
   ['antrieb', ['manuell', 'el']], ['breite', [750, 1500, 2000]], ['gestell', ['7035', '9006']], ['platte', ['D11', 'MP']],
   ['seitenblende', ['keine', 'links', 'rechts', 'beide']], ['blendeFarbe', ['7016', '7035', '9006', '5010']],
-  ['aufbau', ['ohne', 'niedrig', 'hoch']], ['fuellung', ['7035', '9006']], ['lochwaende', [0, 1, 2, 3]], ['lochwandFarbe', ['7035', '9006']],
+  ['aufbau', ['ohne', 'niedrig', 'hoch']], ['lochwaende', [0, 1, 2, 3]], ['lochwandFarbe', ['7035', '9006']],
   ['boeden', [0, 1, 2, 3, 4]], ['bodenFarbe', ['7035', '9006']], ['laufschienen', [0, 1, 2]], ['energie', [false, true]], ['lightbar', [false, true]],
   ['block', ['kein', 'links', 'rechts', 'beide']], ['blockFarbe', ['020', '023', '111', '120', '210', '211']], ['einsatz', [0, 1, 2, 3, 4]],
   ['ablage', ['kein', 'D11', 'MP']], ['rollwagen', ['kein', 'links', 'rechts']], ['spreiz', [...Array(10).keys()]],

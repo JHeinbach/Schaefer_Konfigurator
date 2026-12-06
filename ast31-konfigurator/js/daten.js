@@ -58,7 +58,9 @@ export const SEITENBLENDE = {
   preis: 49.99,
 };
 
-// Aufbauportal (Tischaufbau): Säulen RAL 7016, Füllung 7035/9006. Web-Konfigurator: niedrig 403808 / hoch 403809.
+// Aufbauportal (Tischaufbau): Säulen RAL 7016. Die Typenkatalog-Nummern (F7035/F9006) enthalten eine Lochwand als
+// Füllung (Shop: „2 × Aufbausäulen, 1 × Lochwand“, 139 € = Portal 89 € + Lochwand 49,99 €, Klasse C); der Web-Konfigurator
+// führt das Portal ohne Lochwand (niedrig 403808 / hoch 403809) und zählt alle Lochwände einzeln.
 export const PORTALE = {
   niedrig: { name: 'Aufbau niedrig', hoehe: 1035, typ: 'H1000', web: 403808, preis: 89,
     nr: { 750: { '7035': 403895, '9006': 403896 }, 1500: { '7035': 403899, '9006': 403900 }, 2000: { '7035': 403901, '9006': 403902 } },
@@ -144,13 +146,13 @@ export const ROLLWAGEN = { nr: ['B845220049210', null], masse: { breite: 750, ti
 // Beispielkonfigurationen (Beispielkonfigurationen AST31, 08.07.2025) als Vorlagen
 export const VORLAGEN = [
   { id: 'montage', name: 'Montage hoch', text: 'Manuell, Aufbau hoch, Böden, Laufschienen, Licht',
-    s: { antrieb: 'manuell', breite: 1500, gestell: '9006', platte: 'D11', seitenblende: 'beide', blendeFarbe: '7016', aufbau: 'hoch', fuellung: '9006', lochwaende: 0, boeden: 2, bodenFarbe: '9006', laufschienen: 2, lightbar: true, halter: { becherZu: 1 } } },
+    s: { antrieb: 'manuell', breite: 1500, gestell: '9006', platte: 'D11', seitenblende: 'beide', blendeFarbe: '7016', aufbau: 'hoch', lochwaende: 1, lochwandFarbe: '9006', boeden: 2, bodenFarbe: '9006', laufschienen: 2, lightbar: true, halter: { becherZu: 1 } } },
   { id: 'werkstatt', name: 'Werkstatt niedrig', text: 'Manuell, Lochwand, Schubladenblock, Energie',
-    s: { antrieb: 'manuell', breite: 1500, gestell: '7035', platte: 'MP', seitenblende: 'beide', blendeFarbe: '7016', aufbau: 'niedrig', fuellung: '7035', lochwaende: 1, lochwandFarbe: '7035', boeden: 0, block: 'rechts', blockFarbe: '120', halter: { becherOffen: 1 } } },
+    s: { antrieb: 'manuell', breite: 1500, gestell: '7035', platte: 'MP', seitenblende: 'beide', blendeFarbe: '7016', aufbau: 'niedrig', lochwaende: 2, lochwandFarbe: '7035', boeden: 0, energie: false, block: 'rechts', blockFarbe: '120', halter: { becherOffen: 1 } } },
   { id: 'el-pc', name: 'EL mit Monitor', text: 'Elektrisch, Aufbau hoch, Monitor, Licht',
-    s: { antrieb: 'el', breite: 1500, gestell: '9006', platte: 'D11', aufbau: 'hoch', fuellung: '7035', lochwaende: 1, lochwandFarbe: '9006', boeden: 1, bodenFarbe: '9006', laufschienen: 2, lightbar: true, halter: { becherZu: 1, monitor: 1 } } },
+    s: { antrieb: 'el', breite: 1500, gestell: '9006', platte: 'D11', aufbau: 'hoch', lochwaende: 1, lochwandFarbe: '7035', boeden: 1, bodenFarbe: '9006', laufschienen: 2, lightbar: true, halter: { becherZu: 1, monitor: 1 } } },
   { id: 'el-voll', name: 'EL voll ausgestattet', text: 'Elektrisch, Lochwand, Block, Energie, Halter',
-    s: { antrieb: 'el', breite: 1500, gestell: '9006', platte: 'MP', aufbau: 'hoch', fuellung: '7035', lochwaende: 1, lochwandFarbe: '9006', boeden: 1, bodenFarbe: '9006', laufschienen: 2, block: 'rechts', blockFarbe: '120', energie: true, lightbar: true, halter: { monitorTast: 1, handy: 1 } } },
+    s: { antrieb: 'el', breite: 1500, gestell: '9006', platte: 'MP', aufbau: 'hoch', lochwaende: 2, lochwandFarbe: '9006', boeden: 1, bodenFarbe: '9006', laufschienen: 2, block: 'rechts', blockFarbe: '120', energie: true, lightbar: true, halter: { monitorTast: 1, handy: 1 } } },
 ];
 
 // Maße der Konstruktion in mm (Klasse C/D, siehe QUELLEN.md §4) – eine Stelle für 3D und Bemaßung
@@ -159,7 +161,7 @@ export const MASS = {
   bein: { aussen: 60, innen: 50, fuss: 30, aussenOben: 700 },
   rueckblende: { h: 300 }, seitenblende: { h: 300 },
   traverse: { y: 180, h: 40, b: 30 },              // untere Längs-/Quertraversen (manuell)
-  el: { saeule: [[90, 60], [80, 50], [70, 40]], fuss: { l: 720, b: 80, h: 50 }, konsole: { l: 700, b: 60, h: 25 }, einzug: 140 },
+  el: { saeule: [[90, 60], [80, 50], [70, 40]], fuss: { l: 720, b: 80, h: 50 }, konsole: { l: 700, b: 60, h: 25 }, einzug: 120 },
   portal: { saeule: { b: 50, t: 30 }, riegel: 50, raster: 38 },
   loch: { raster: 38, quadrat: 10 },
 };
