@@ -123,8 +123,9 @@ export function autoAnordnung(s) {
   const platz = b.oben - 150 - frei0;
   const boden = [];
   for (let i = 0; i < s.boeden; i++) {
-    const t = s.boeden === 1 ? 0.35 : i / (s.boeden - 1);
-    boden.push({ y: raster(frei0 + t * Math.max(0, platz)), vor: 0, neig: s.boeden > 1 && i === s.boeden - 1 ? 0 : 15 });
+    // Abstand höchstens 380 mm (eine Lochwandhöhe) – oben bleibt Luft für Laufschienen und Leuchte
+    const abstand = s.boeden === 1 ? 0 : Math.min(380, Math.max(0, platz) / (s.boeden - 1));
+    boden.push({ y: raster(frei0 + i * abstand), vor: 0, neig: s.boeden > 1 && i === s.boeden - 1 ? 0 : 15 });
   }
   const energie = s.energie ? (lw.length ? lw[0] + 2 * R : b.unten + R) : null;
   return { lw, boden, energie };

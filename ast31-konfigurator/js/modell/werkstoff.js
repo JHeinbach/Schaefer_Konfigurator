@@ -47,7 +47,7 @@ export function lack(ral, { loch = false } = {}) {
     const f = FARBEN[ral] || { hex: '#888888' };
     const m = new THREE.MeshPhysicalMaterial({
       name: `Pulverlack ${f.ral || ral}${loch ? ' gelocht' : ''}`, color: f.hex,
-      roughness: f.metall ? 0.42 : 0.5, metalness: f.metall ? 0.55 : 0.05, clearcoat: 0.25, clearcoatRoughness: 0.45,
+      roughness: f.metall ? 0.42 : 0.5, metalness: f.metall ? 0.55 : 0.05, clearcoat: 0.12, clearcoatRoughness: 0.5,
     });
     if (loch) { m.map = lochMaske(); m.alphaTest = 0.5; m.side = THREE.DoubleSide; m.alphaToCoverage = true; }
     return m;

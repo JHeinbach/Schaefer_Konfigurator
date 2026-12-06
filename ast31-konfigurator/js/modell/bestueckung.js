@@ -17,7 +17,7 @@ function haken(x, y) {
 }
 function hammer(x, y) {
   return gruppe('Hammer', haken(x - 30, y), haken(x + 30, y),
-    zylinder(14, 300, 'y', x, y - 150 + 20, ZL + 40, W.holzStiel(), 'Hammerstiel', 16),
+    zylinder(14, 250, 'y', x, y - 105, ZL + 40, W.holzStiel(), 'Hammerstiel', 16),
     quader(x - 55, x + 55, y + 22, y + 52, ZL + 26, ZL + 56, W.zink(), 'Hammerkopf'));
 }
 function schraubendreher(x, y) {
@@ -57,13 +57,13 @@ export function bestueckungBauen(s, boeden) {
   if (s.aufbau === 'ohne') return g;
   const a = anordnung(s), H = s.hoehe, B = s.breite, iw = B - 2 * MASS.portal.saeule.b;
   a.lw.forEach((yu, i) => {
-    const y = H + yu, mitte = y + 220;
+    const y = H + yu, mitte = y + 300;   // Haken oben in der Lochwand, Werkzeug hängt innerhalb der 380 mm
     if (i === 0) {
       g.add(hammer(-iw / 2 + 110, mitte));
-      if (B >= 1500) { g.add(schraubendreher(-iw / 2 + 330, mitte + 40)); g.add(zange(0, mitte + 30)); g.add(schluessel(iw / 2 - 300, mitte + 70)); }
-      else { g.add(schraubendreher(60, mitte + 40)); g.add(zange(iw / 2 - 70, mitte + 30)); }
+      if (B >= 1500) { g.add(schraubendreher(-iw / 2 + 330, mitte - 40)); g.add(zange(0, mitte)); g.add(schluessel(iw / 2 - 300, mitte + 20)); }
+      else { g.add(schraubendreher(60, mitte - 40)); g.add(zange(iw / 2 - 70, mitte)); }
     } else {
-      g.add(schluessel(-iw / 2 + 60, mitte + 70));
+      g.add(schluessel(-iw / 2 + 60, mitte + 20));
       if (B >= 1500) g.add(hammer(iw / 2 - 160, mitte));
     }
   });
