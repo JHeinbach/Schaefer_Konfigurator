@@ -7,7 +7,7 @@
    Inhalt  1. Grundlagen  2. Zustand, Verlauf, Adresse  3. 3D  4. Piktogramme  5. Schritte und Auswahl
            6. Anordnung  7. Zusammenfassung  8. Anfrage  9. Leiste, Dialoge, Downloads  10. Start
    ===================================================================== */
-import { FARBEN, PLATTEN, ANTRIEBE, BREITEN, PORTALE, HALTER, SCHUBLADENBLOCK, ENERGIELEISTE, VORLAGEN, PREIS_HINWEIS, LOCHWAND, VERSTELLBODEN } from './daten.js';
+import { FARBEN, PLATTEN, ANTRIEBE, BREITEN, PORTALE, HALTER, SCHUBLADENBLOCK, ENERGIELEISTE, VORLAGEN, PREIS_HINWEIS, LOCHWAND, VERSTELLBODEN, portalUeberPlatte } from './daten.js';
 import { grundzustand, pruefen, sperren, grenzen, hoehenBereich, autoAnordnung, anordnung, anordnungHinweise, portalBereich, raster, haltertListe, orteFuer, ORTE,
   stueckliste, summe, codeAus, codeLesen, titel, aussenmasse, HALTER_IDS } from './regeln.js';
 import { createBuehne, HINTERGRUENDE, QUALITAET } from './buehne.js';
@@ -273,15 +273,15 @@ function regler(pfad, name, wert, min, max, schritt, einheit, gesperrt) {
   return `<label>${esc(name)}<input type="range" data-an="${pfad}" min="${min}" max="${max}" step="${schritt}" value="${wert}"${gesperrt ? ' disabled' : ''}><output>${wert} ${einheit}</output></label>`;
 }
 function anordnungSvg() {
-  const s = S.s, P0 = PORTALE[s.aufbau], a = anordnung(s), B = s.breite, Hp = P0.hoehe, w = B + 240, h = Hp + 160;
+  const s = S.s, a = anordnung(s), B = s.breite, Hp = portalUeberPlatte(s.aufbau, s.platte), w = B + 240, h = Hp + 160;
   const y = v => Hp + 60 - v;   // mm über Platte → SVG
   const raster = [...Array(Math.floor(Hp / 152)).keys()].map(i => `<path d="M${-B / 2} ${y(i * 152)}H${B / 2}"/>`).join('');
   const zieh = (id, inhalt, frei) => `<g class="${frei ? 'zieh' : ''}" data-zieh="${id}">${inhalt}</g>`;
   const frei = !!s.anordnung, iw = B - 100;
   return `<svg class="an-svg" viewBox="${-w / 2} 0 ${w} ${h}" id="anSvg" aria-label="Vorderansicht des Aufbaus">
     <g class="raster">${raster}</g>
-    <rect class="saeule" x="${-B / 2}" y="${y(Hp)}" width="50" height="${Hp + 40}"/><rect class="saeule" x="${B / 2 - 50}" y="${y(Hp)}" width="50" height="${Hp + 40}"/>
-    <rect class="riegel" x="${-B / 2}" y="${y(Hp)}" width="${B}" height="50"/><rect class="platte" x="${-B / 2 - 20}" y="${y(0)}" width="${B + 40}" height="40"/>
+    <rect class="saeule" x="${-B / 2}" y="${y(Hp)}" width="60" height="${Hp + 40}"/><rect class="saeule" x="${B / 2 - 60}" y="${y(Hp)}" width="60" height="${Hp + 40}"/>
+    <rect class="platte" x="${-B / 2 - 20}" y="${y(0)}" width="${B + 40}" height="40"/>
     ${a.lw.map((yy, i) => zieh(`lw-${i}`, `<rect class="lw f${s.lochwandFarbe}" x="${-iw / 2}" y="${y(yy + 380)}" width="${iw}" height="380"/>`, frei)).join('')}
     ${a.boden.map((d, i) => zieh(`boden-${i}`, `<rect class="boden" x="${-iw / 2}" y="${y(d.y + 120)}" width="${iw}" height="120" rx="6"/>`, frei)).join('')}
     ${a.energie != null ? zieh('energie', `<rect class="energie" x="${-ENERGIELEISTE.breite[B] / 2}" y="${y(a.energie + 100)}" width="${ENERGIELEISTE.breite[B]}" height="100" rx="10"/>`, frei) : ''}

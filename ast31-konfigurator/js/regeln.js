@@ -8,7 +8,7 @@
    Inhalt  1. Grundzustand  2. Prüfen  3. Anordnung am Aufbau  4. Stückliste  5. Code  6. Text
    ===================================================================== */
 import { ANTRIEBE, TISCHE, PLATTEN, SEITENBLENDE, PORTALE, LOCHWAND, VERSTELLBODEN, ABLAGEBODEN, LAUFSCHIENE, ENERGIELEISTE,
-  LIGHTBAR, HALTER, SPREIZMUTTER, SCHUBLADENBLOCK, ROLLWAGEN, FARBEN, MASS } from './daten.js';
+  LIGHTBAR, HALTER, SPREIZMUTTER, SCHUBLADENBLOCK, ROLLWAGEN, FARBEN, MASS, portalUeberPlatte } from './daten.js';
 
 /* ---------- 1. Grundzustand ---------- */
 export const HALTER_IDS = Object.keys(HALTER);
@@ -112,12 +112,16 @@ const R = MASS.portal.raster;
 export const raster = y => Math.round(y / R) * R;
 export function portalBereich(s) {
   const p = PORTALE[s.aufbau]; if (!p) return null;
-  return { unten: 38, oben: p.hoehe - MASS.portal.riegel - (s.aufbau === 'hoch' && (s.laufschienen || s.lightbar) ? 76 : 0) };
+  // oben: Ende der Lochreihen – beim hohen Portal unter dem Knick der Säule
+  return { unten: 0, oben: portalUeberPlatte(s.aufbau, s.platte) - (s.aufbau === 'hoch' ? MASS.portal.knick + 40 : 30) };
 }
 export function autoAnordnung(s) {
   const b = portalBereich(s); if (!b) return { lw: [], boden: [], energie: null };
   const lw = [];
-  let y = b.unten;
+  // eine Rasterteilung Luft über der Platte, wenn alle Lochwände dann noch unter das Ende der Lochreihen passen
+  // Mit Energieleiste beginnen die Lochwände auf der Platte, die Leiste steht davor (Beispielkonfigurationen 2 und 4);
+  // sonst eine Rasterteilung Luft, wenn alle Lochwände dann noch unter das Ende der Lochreihen passen
+  let y = !s.energie && s.lochwaende * LOCHWAND.hoehe + R <= b.oben ? R : b.unten;
   for (let i = 0; i < s.lochwaende; i++) { lw.push(y); y += LOCHWAND.hoehe; }
   // erster Boden über den Lochwänden – und über dem Bildschirm, wenn ein Monitorhalter dabei ist (Oberkante ca. 800 mm)
   const stapel = {};
@@ -131,12 +135,12 @@ export function autoAnordnung(s) {
     const abstand = s.boeden === 1 ? 0 : Math.min(380, Math.max(0, platz) / (s.boeden - 1));
     boden.push({ y: raster(frei0 + i * abstand), vor: 0, neig: s.boeden > 1 && i === s.boeden - 1 ? 0 : 15 });
   }
-  const energie = s.energie ? (lw.length ? lw[0] + 2 * R : b.unten + R) : null;
+  const energie = s.energie ? 0 : null;
   return { lw, boden, energie };
 }
 function bereinigeAnordnung(s, a) {
   const auto = autoAnordnung(s), b = portalBereich(s);
-  const klemm = (v, lo, hi) => Math.max(lo, Math.min(hi, raster(Number(v))));
+  const klemm = (v, lo, hi) => Math.max(Math.ceil(lo / R) * R, Math.min(Math.floor(hi / R) * R, raster(Number(v))));
   const lw = auto.lw.map((y, i) => klemm(a.lw?.[i] ?? y, b.unten, b.oben - LOCHWAND.hoehe)).sort((x, y) => x - y);
   for (let i = 1; i < lw.length; i++) if (lw[i] < lw[i - 1] + LOCHWAND.hoehe) lw[i] = lw[i - 1] + LOCHWAND.hoehe;   // nicht überlappen
   const boden = auto.boden.map((d, i) => {
@@ -169,9 +173,10 @@ export function orteFuer(s, k) {
   return o;
 }
 export function haltertListe(s) {
-  // jedes einzelne Halterstück mit Schlüssel und Ort (automatisch verteilt, wenn nicht gewählt)
+  // jedes einzelne Halterstück mit Schlüssel und Ort (automatisch verteilt, wenn nicht gewählt; Bildschirme wie in den
+  // Beispielkonfigurationen an der rechten Säule)
   const liste = [];
-  const auto = { monitor: ['saeule-r', 'saeule-l'], monitorTast: ['saeule-l', 'saeule-r'], tablet: ['saeule-l', 'saeule-r'], handy: ['saeule-l', 'saeule-r'],
+  const auto = { monitor: ['saeule-r', 'saeule-l'], monitorTast: ['saeule-r', 'saeule-l'], tablet: ['saeule-l', 'saeule-r'], handy: ['saeule-l', 'saeule-r'],
     becherOffen: ['lochwand', 'gestell-r', 'gestell-l', 'saeule-r'], becherZu: ['lochwand', 'gestell-r', 'gestell-l', 'saeule-l'] };
   for (const k of HALTER_IDS) for (let i = 0; i < (s.halter[k] || 0); i++) {
     const key = `${k}-${i}`, erlaubt = orteFuer(s, k);
@@ -284,7 +289,7 @@ function ub64(t) { const u = t.replace(/-/g, '+').replace(/_/g, '/'); return typ
 export function titel(s) { return `Arbeitstisch AST31${s.antrieb === 'el' ? '-EL' : ''} · ${s.breite} × 800 mm`; }
 export function aussenmasse(s) {
   const p = PORTALE[s.aufbau];
-  const h = s.hoehe + (p ? p.hoehe : 0);
+  const h = s.hoehe + (p ? portalUeberPlatte(s.aufbau, s.platte) : 0);
   return { breite: s.breite, tiefe: TIEFE_GESAMT(s), hoehe: h };
 }
-const TIEFE_GESAMT = s => 800 + (s.aufbau !== 'ohne' ? MASS.portal.saeule.t : 0);
+const TIEFE_GESAMT = s => 800 + (s.aufbau !== 'ohne' ? MASS.portal.saeule.t + 4 : 0);

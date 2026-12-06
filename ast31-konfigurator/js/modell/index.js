@@ -7,7 +7,7 @@
    Schubladen (Vollauszug, Mittelschiene halbe Strecke, Schlüssel dreht 90°).
    ===================================================================== */
 import * as THREE from 'three';
-import { ANTRIEBE, PORTALE } from '../daten.js';
+import { ANTRIEBE, PORTALE, portalUeberPlatte } from '../daten.js';
 import { hoehenBereich } from '../regeln.js';
 import { tischBauen, anzeigeText } from './tisch.js';
 import { aufbauBauen } from './aufbau.js';
@@ -57,6 +57,6 @@ export function modellBauen(s, { deko = true, licht = true } = {}) {
     wurzel, setHoehe, setSchubladen, tasten, licht: aufbau?.licht || null,
     get hoehe() { return hoeheJetzt; }, get schub() { return schubJetzt; },
     hatSchubladen: !!bloecke, bereich: [hmin, hmax],
-    masse: () => ({ breite: s.breite, tiefe: 800, hoehe: hoeheJetzt, gesamt: hoeheJetzt + (P ? P.hoehe : 0), last: ANTRIEBE[s.antrieb].last }),
+    masse: () => ({ breite: s.breite, tiefe: 800, hoehe: hoeheJetzt, gesamt: hoeheJetzt + (P ? portalUeberPlatte(s.aufbau, s.platte) : 0), last: ANTRIEBE[s.antrieb].last }),
   };
 }
