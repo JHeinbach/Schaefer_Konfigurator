@@ -1,5 +1,5 @@
 /* =====================================================================
-   SCHÄFER Konfigurator Live – 3D-Zubehör für den Kleiderspind BA26 (Türmuster, schwarze Unterbauten, Räume)
+   SCHÄFER Konfigurator Live – 3D-Zubehör für den Kleiderspind KL26 (Türmuster, schwarze Unterbauten, Räume)
    ---------------------------------------------------------------------
    Rahmen um die Blender-Skripte tools/ba26-tuermuster.py, tools/ba26-unterbau.py und tools/ba26-raeume.py:
      • entpacken: Bausatz und Beispielbestückung (meshopt) für Blender lesbar schreiben – Türen und Unterbauten werden aus dem

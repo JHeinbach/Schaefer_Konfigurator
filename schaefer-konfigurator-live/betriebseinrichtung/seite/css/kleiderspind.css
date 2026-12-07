@@ -1,5 +1,5 @@
 /* ===================================================================
-   Kleiderspind BA26 – Gestaltung „SCHÄFER-Linie“
+   Kleiderspind KL26 – Gestaltung „SCHÄFER-Linie“
    -------------------------------------------------------------------
    Werte wie im Rack-Konfigurator (rack/src/01-schaefer-linie.css), abgenommen von der SCHÄFER-Website:
      • Open Sans: Titel 300, Bezeichnungen 600, Laufweite +0,02 em; Text fast schwarz
@@ -202,8 +202,11 @@ html[data-schritt]:not([data-schritt="masse"]):not([data-schritt=""]) .unter { d
 .opt { position: relative; min-height: 42px; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 14px; border: 0; border-radius: var(--r); background: #fff; box-shadow: inset 0 0 0 1px var(--edge); color: var(--ink); font-size: var(--fs-md); line-height: 1.3; text-align: center; transition: box-shadow var(--t1), background-color var(--t1), color var(--t1); }
 .opt:hover:not([aria-disabled="true"]) { box-shadow: inset 0 0 0 1px var(--ink-2); }
 .opt[aria-checked="true"] { background: var(--sel); box-shadow: inset 0 0 0 1.5px var(--brand); font-weight: 600; }
+/* lange Wörter (Kiemenprägung, Zylinderschloss) in schmalen Kacheln trennen statt über den Rand laufen */
+.opt > span { min-width: 0; max-width: 100%; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; }
 .opt .zusatz { display: block; color: var(--ink-3); font-size: var(--fs-xs); font-weight: 400; }
-.opt.bild { flex-direction: column; padding: 8px 6px 9px; min-height: 96px; gap: 4px; }
+.opt.bild { flex-direction: column; justify-content: flex-start; padding: 10px 6px 9px; min-height: 96px; gap: 4px; }
+.opt.bild svg { flex: none; }
 .opt.bild svg { width: 64px; height: 52px; stroke-width: 1.5; color: var(--ink-2); }
 .opt.bild[aria-checked="true"] svg { color: var(--brand-ink); }
 /* Nicht wählbar: ruhig ausgegraut, ohne Wirkung; die Begründung hinter dem „i“ */
@@ -239,7 +242,7 @@ html[data-schritt]:not([data-schritt="masse"]):not([data-schritt=""]) .unter { d
 .zus-liste { margin: 0; padding: 4px 20px 8px; }
 .zus-liste > div { display: grid; grid-template-columns: minmax(120px, 40%) minmax(0, 1fr); gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line); font-size: var(--fs-md); }
 .zus-liste > div:last-child { border-bottom: 0; }
-.zus-liste dt { color: var(--ink-3); }
+.zus-liste dt { color: var(--ink-3); hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; }
 .zus-ral { white-space: nowrap; }
 .zus-liste dd > span { min-width: 0; }
 .zus-liste dd { margin: 0; display: flex; justify-content: space-between; gap: 12px; font-weight: 600; }
@@ -462,7 +465,7 @@ dialog.dlg::backdrop { background: rgba(20,24,28,.38); }
   .optionen:has(> :nth-child(4):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .af-konf { grid-template-columns: 96px minmax(0, 1fr); gap: 0 12px; }
   .af-konf figure { min-height: 96px; } .af-konf figure img { width: 96px; height: 96px; }
-  .zus-liste > div { grid-template-columns: minmax(0, 31%) minmax(0, 1fr); }
+  .zus-liste > div { grid-template-columns: minmax(0, 36%) minmax(0, 1fr); }
   .zus-kopf { grid-template-columns: 92px minmax(0, 1fr); } .zus-kopf img { width: 92px; height: 92px; }
   .af-danke { padding: 22px 18px; }
 }
@@ -617,7 +620,7 @@ html.korb-offen { overflow: hidden; }
 .kl-summe { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
 .kl-summe span { font-size: var(--fs-base); font-weight: 600; } .kl-summe small { color: var(--ink-3); font-size: var(--fs-sm); }
 .kl-knoepfe { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
-.kl-knoepfe .btn { height: 46px; justify-content: center; font-size: var(--fs-md); }
+.kl-knoepfe .btn { height: auto; min-height: 46px; min-width: 0; padding: 6px 14px; justify-content: center; font-size: var(--fs-md); line-height: 1.25; white-space: normal; text-align: center; }
 .korb-knopf.hupf .zahl { animation: korb-hupf .5s var(--ease); }
 @keyframes korb-hupf { 0% { transform: scale(1); } 35% { transform: scale(1.35); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .korb-leiste, .korb-schleier { transition: none; } .korb-pos.neu, .korb-knopf.hupf .zahl { animation: none; } }

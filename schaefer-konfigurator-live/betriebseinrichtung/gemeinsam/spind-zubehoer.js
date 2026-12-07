@@ -1,12 +1,12 @@
 /* =====================================================================
-   Kleiderspind BA26 – Zubehör zum Dazukaufen (nicht im 3D-Fenster)
+   Kleiderspind KL26 – Zubehör zum Dazukaufen (nicht im 3D-Fenster)
    ---------------------------------------------------------------------
    Ohne Oberfläche und ohne 3D: von Browser (Konfigurator, Warenkorb) und Tests gemeinsam genutzt.
    Zubehör sind lose Teile, die man zum Spind dazukauft (Jakob, 03.12.2026) – sie verändern den Spind nicht und erscheinen
    deshalb nur als Foto und Stückzahl. Was den Spind selbst verändert (Böden, Trennwand, Schrägdach, Türfarben),
    steht in spind-innen.js und ist in 3D zu sehen.
    Vorlage: C+P-Zubehör für Stahlspinde im Schäfer Shop (Stand 12/2026; Seiten in produktwissen/quellen/roh/shop-spinde/seiten/,
-   Fotos unter public/assets/img/zubehoer/). Ob ein Teil zum BA26 passt, bestätigt der Vertrieb mit dem Angebot – deshalb steht
+   Fotos unter public/assets/img/zubehoer/). Ob ein Teil zum KL26 passt, bestätigt der Vertrieb mit dem Angebot – deshalb steht
    das Zubehör als Wunsch in der Anfrage (Preise auf Anfrage). Handy-Ladeanschluss: noch ohne Quelle und Foto (Platzhalter).
      { [id]: Stückzahl }   (nur gewählte Teile; leer = ohne Zubehör)
    Inhalt
@@ -64,5 +64,5 @@ export const zubehoerListe = z => (z ? ZUBEHOER.filter(t => z[t.id]).map(t => ({
 /** Text für Anfrage und E-Mail an den Vertrieb */
 export function zubehoerText(z) {
   const l = zubehoerListe(z); if (!l.length) return '';
-  return ['Zubehör (bitte mit anbieten, Passung zum BA26 prüfen):', ...l.map(x => `${x.menge} × ${x.name}${ZUBEHOER_ID[x.id].shop ? ` (Schäfer Shop ${ZUBEHOER_ID[x.id].shop})` : ''}`)].join('\n');
+  return ['Zubehör (bitte mit anbieten, Passung zum KL26 prüfen):', ...l.map(x => `${x.menge} × ${x.name}${ZUBEHOER_ID[x.id].shop ? ` (Schäfer Shop ${ZUBEHOER_ID[x.id].shop})` : ''}`)].join('\n');
 }

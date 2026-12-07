@@ -1,5 +1,5 @@
 # =====================================================================
-# SCHÄFER Konfigurator Live – Arbeitsschuhe für die Beispielbestückung (Kleiderspind BA26)
+# SCHÄFER Konfigurator Live – Arbeitsschuhe für die Beispielbestückung (Kleiderspind KL26)
 # ---------------------------------------------------------------------
 # Eigenes Modell ohne fremde Vorlagen: halbhoher Sicherheitsschuh mit Überkappe, Profilsohle, gepolstertem Schaftrand,
 # Ösen, gekreuzten Schnürsenkeln und Nähten. Der Schaft entsteht aus Querschnitten (Leisten) als geschlossener Körper,

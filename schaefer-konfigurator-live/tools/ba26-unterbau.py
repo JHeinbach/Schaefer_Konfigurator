@@ -1,5 +1,5 @@
 # =====================================================================
-# SCHÄFER Konfigurator Live – Unterbauten in Schwarz für den Kleiderspind BA26
+# SCHÄFER Konfigurator Live – Unterbauten in Schwarz für den Kleiderspind KL26
 # ---------------------------------------------------------------------
 # Alle Unterbauten, die wir anbieten, in Tiefschwarz (RAL 9005, Werkstoff „unterbau“):
 #   • fuss      Fußrohr 30 × 30 mm mit Verstellgleiter aus dem CAD (150 mm), Rohr schwarz

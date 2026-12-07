@@ -1,5 +1,5 @@
 # =====================================================================
-# SCHÄFER Konfigurator Live – Türmuster für den Kleiderspind BA26
+# SCHÄFER Konfigurator Live – Türmuster für den Kleiderspind KL26
 # ---------------------------------------------------------------------
 # Aus den vier echten CAD-Türen des Bausatzes (300/400 mm, durchgehend/halb) entstehen die drei Türmotive, die
 # SCHÄFER zeigt (Fotos schaefer-betriebseinrichtungen.com, Stand 01.12.2026). Außenmaße, Abkantungen, Schlossloch,

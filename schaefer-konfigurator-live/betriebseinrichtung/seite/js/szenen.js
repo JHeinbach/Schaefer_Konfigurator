@@ -1,5 +1,5 @@
 /* =====================================================================
-   Kleiderspind BA26 – Szenen im echten Maßstab: Räume aus GLB
+   Kleiderspind KL26 – Szenen im echten Maßstab: Räume aus GLB
    ---------------------------------------------------------------------
    Ersetzt für diese Seite die gezeichneten Räume (public/assets/js/room-scenes.js) durch die vier modellierten Räume
    aus tools/ba26-raeume.py (public/assets/modelle/raeume/ba26-raum-*.glb; Aufbau: docs/BA26-3D-ZUBEHOER.md Abschnitt 4).

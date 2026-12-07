@@ -26,6 +26,7 @@
     "anteros:rack": "node tools/catalog/anteros-rack.mjs",
     "anteros": "node tools/anteros.mjs",
     "merkmal": "node tools/merkmal-uebernehmen.mjs",
+    "kl26": "node tools/kl26-umstellen.mjs",
     "mail:vorschau": "node tools/mail-vorschau.mjs"
   },
   "dependencies": {

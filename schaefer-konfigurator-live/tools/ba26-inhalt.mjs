@@ -1,5 +1,5 @@
 /* =====================================================================
-   SCHÄFER Konfigurator Live – Beispielbestückung für den Kleiderspind BA26
+   SCHÄFER Konfigurator Live – Beispielbestückung für den Kleiderspind KL26
    ---------------------------------------------------------------------
    Fasst die Beispielbestückung zu einer kompakten Datei zusammen: public/assets/modelle/ba26-inhalt.glb
      • Poly Haven (polyhaven.com, Lizenz CC0 – frei nutzbar, ohne Namensnennung): garden_gloves_01 (Arbeitshandschuhe) → „handschuhe“

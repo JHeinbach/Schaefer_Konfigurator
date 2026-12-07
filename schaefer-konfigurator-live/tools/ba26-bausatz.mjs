@@ -1,5 +1,5 @@
 /* =====================================================================
-   SCHÄFER Konfigurator Live – 3D-Bausatz für den Kleiderspind BA26 erzeugen
+   SCHÄFER Konfigurator Live – 3D-Bausatz für den Kleiderspind KL26 (früher BA26) erzeugen
    ---------------------------------------------------------------------
    Aus dem CAD-Export „KL 3-300 S-Loch Sitzbank BA26“ (3 Abteile à 300 mm, durchgehende Türen, Sitzbank)
    entsteht ein Bausatz, aus dem die Seite /kleiderspind jede Ausführung zusammensetzt:

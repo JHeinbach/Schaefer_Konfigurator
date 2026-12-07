@@ -1,5 +1,5 @@
 /* =====================================================================
-   Kleiderspind BA26 – schlanker Einzelprodukt-Konfigurator (Startseite)
+   Kleiderspind KL26 – schlanker Einzelprodukt-Konfigurator (Startseite)
    ---------------------------------------------------------------------
    Produktdaten (Merkmale, Werte, Regeln, Nummernkreis) kommen aus dem veröffentlichten Produkt „kleiderspind-ba26“
    (/api/produkt) – Namen und Farben pflegt der Mitarbeiterbereich. Regeln prüft dieselbe Engine wie der Server
@@ -7,6 +7,10 @@
    Bühne (product-stage.js). Die Anfrage geht über /api/anfrage: Vorgang im Mitarbeiterbereich, E-Mail an den Vertrieb
    und Eingangsbestätigung an den Kunden.
    Nur Kundenansicht, nur „Schritt für Schritt“, keine vorkonfigurierten Vorlagen (Jakob, 01./03.12.2026).
+   KL26 (Detlef Schilling, Typenübersicht 12/2026): erster Schritt sind die Produktgruppen (statt Bestseller), danach die
+   Merkmale von links nach rechts wie im Typenschlüssel „KL26-G 3/2 300 K DV 0 G7035 T7035“; der Typenschlüssel steht in
+   Zusammenfassung, Warenkorb und Anfrage und kennzeichnet jede Grundausführung eindeutig. Ältere Adressen und Merklisten
+   ohne Produktgruppe werden übernommen (alteWerte()).
    Inhalt
      1. Grundlagen (Hilfen, Texte, Piktogramme)  2. Zustand und Adresse  3. 3D-Bühne (Ansichten, Türen, Szene mit Räumen im
      Maßstab szenen.js, Maße, schwebendes Fenster, Rahmung; Rückgängig, Merkliste: extras.js)
@@ -25,7 +29,7 @@ import { umriss, pose, rand } from './rahmen.js';
 import { TEXT } from './texte.js';
 import { createVorschau } from './vorschau.js';
 import { createExtras } from './extras.js';
-import { innenBereinigen, innenKurz, innenAusKurz, innenText, istStandard, sonderAktiv, einteilungEigen, SCHLOESSER } from '/betriebseinrichtung/gemeinsam/spind-innen.js';
+import { innenBereinigen, innenKurz, innenAusKurz, innenText, istStandard, sonderAktiv, einteilungEigen, SCHLOESSER, abteilArt, istDoppel } from '/betriebseinrichtung/gemeinsam/spind-innen.js';
 import { zubehoerBereinigen, zubehoerKurz, zubehoerAusKurz, zubehoerListe, zubehoerText, zubehoerAnzahl } from '/betriebseinrichtung/gemeinsam/spind-zubehoer.js';
 import { createWarenkorb } from './warenkorb.js';
 import { createInnenausstattung } from './innenausstattung.js';
@@ -63,23 +67,41 @@ const ZUSATZ = TEXT.werte;
 // Piktogramme der Auswahl: schlichte Strichzeichnungen des Spinds
 function piktogramm(cid, vid, werte) {
   if (cid === 'tuermuster') return tuerPiktogramm(vid);
-  const n = cid === 'anzahl-abteile' ? Number(vid) : Number(werte['anzahl-abteile']) || 3;
-  const breit = cid === 'abteilbreite' ? vid === '400' : werte.abteilbreite === '400';
-  const halb = cid === 'fachhoehe' ? vid === 'halb' : werte.fachhoehe === 'halb';
+  if (cid === 'schloss') return schlossPiktogramm(vid);
+  const gruppe = cid === 'produktgruppe' ? vid : werte.produktgruppe || 'kl26';
+  const doppel = istDoppel(gruppe);
+  const n = cid === 'anzahl-abteile' ? Number(vid) : cid === 'produktgruppe' ? (doppel ? 2 : 3) : Number(werte['anzahl-abteile']) || 3;
+  const breit = cid === 'abteilbreite' ? vid === '400' : werte.abteilbreite === '400' && cid !== 'produktgruppe';
+  const halb = cid === 'fachhoehe' ? vid === 'halb' : cid === 'produktgruppe' ? vid === 'kl26-g' : werte.fachhoehe === 'halb';
   const unter = cid === 'unterbau' ? vid : 'bodenstehend';
-  const w = (breit ? 13 : 10) * n, x0 = 32 - w / 2, hoch = 36;
+  const w = (breit ? 13 : 10) * n * (cid === 'produktgruppe' && doppel ? 1.3 : 1), x0 = 32 - w / 2, hoch = 36;
   const sockel = { bodenstehend: 0, fuesse: 5, sockel: 5, sitzbank: 9 }[unter] || 0;
   const y0 = 46 - sockel - hoch;
   let p = `<rect x="${x0}" y="${y0}" width="${w}" height="${hoch}" rx="1"/>`;
   for (let i = 1; i < n; i++) p += `<path d="M${x0 + i * w / n} ${y0}v${hoch}"/>`;
   for (let i = 0; i < n; i++) {
-    const cx = x0 + (i + 0.5) * w / n;
-    if (halb) p += `<path d="M${x0 + i * w / n} ${y0 + hoch / 2}h${w / n}"/><path d="M${cx - 1.5} ${y0 + hoch * 0.25}h3M${cx - 1.5} ${y0 + hoch * 0.75}h3" stroke-width="1.6"/>`;
-    else p += `<path d="M${cx - 1.5} ${y0 + hoch / 2}h3" stroke-width="1.6"/>`;
+    const cx = x0 + (i + 0.5) * w / n, xl = x0 + i * w / n, wa = w / n;
+    // Schloss an der Schließseite; Doppel-Abteile gegenläufig (Schlösser zur Mitte des Paares)
+    const sx = doppel ? (i % 2 === 0 ? xl + wa - 2.4 : xl + 2.4) : cx;
+    if (halb) p += `<path d="M${xl} ${y0 + hoch / 2}h${wa}"/><path d="M${cx - 1.5} ${y0 + hoch * 0.25}h3M${cx - 1.5} ${y0 + hoch * 0.75}h3" stroke-width="1.6"/>`;
+    else p += `<path d="M${sx - 1.2} ${y0 + hoch / 2}h2.4" stroke-width="1.6"/>`;
+    // Einteilung der Produktgruppe: Hutboden und Kleiderstange oder 4 Fachböden; SW: Straße (getönt) und Arbeit
+    if (cid === 'produktgruppe') {
+      if (abteilArt(gruppe, i) === 'faecher') for (let k = 1; k <= 4; k++) p += `<path d="M${xl + 1.5} ${y0 + hoch * k / 5}h${wa - 3}" stroke-opacity=".55"/>`;
+      else if (!halb) p += `<path d="M${xl + 1.5} ${y0 + 7}h${wa - 3}M${xl + 2.5} ${y0 + 10}h${wa - 5}" stroke-opacity=".55"/>`;
+      if (gruppe === 'kl26-sw' && i % 2 === 0) p += `<rect x="${xl + 1.2}" y="${y0 + 12}" width="${wa - 2.4}" height="${hoch - 14}" fill="currentColor" fill-opacity=".18" stroke="none"/>`;
+    }
   }
   if (unter === 'fuesse') for (const x of [x0 + 1.5, x0 + w - 1.5]) p += `<path d="M${x} ${46 - sockel}v${sockel}"/>`;
   if (unter === 'sockel') p += `<rect x="${x0 + 1}" y="${46 - sockel}" width="${w - 2}" height="${sockel}"/>`;
   if (unter === 'sitzbank') p += `<path d="M${x0 - 3} ${46 - sockel + 2}h${w + 6}M${x0} ${46 - sockel + 2}v${sockel - 2}M${x0 + w} ${46 - sockel + 2}v${sockel - 2}"/>`;
+  p += '<path d="M6 46.5h52" stroke="currentColor" stroke-opacity=".35"/>';
+  return `<svg viewBox="0 0 64 52" aria-hidden="true">${p}</svg>`;
+}
+/** Schloss (Merkmal „schloss“): Drehverschluss mit Knauf bzw. Zylinderschloss mit Schlüsselschlitz, auf einer Türkante */
+function schlossPiktogramm(m) {
+  let p = '<rect x="22" y="5" width="20" height="40" rx="1"/>';
+  p += m === 'zs' ? '<circle cx="27" cy="25" r="2.6"/><path d="M27 23.6v2.8" stroke-width="1.2"/>' : '<circle cx="27" cy="25" r="2.6"/><path d="M27 21.6v6.8" stroke-width="2"/>';
   p += '<path d="M6 46.5h52" stroke="currentColor" stroke-opacity=".35"/>';
   return `<svg viewBox="0 0 64 52" aria-hidden="true">${p}</svg>`;
 }
@@ -94,7 +116,7 @@ function tuerPiktogramm(m) {
   return `<svg viewBox="0 0 64 52" aria-hidden="true">${p}</svg>`;
 }
 const istFarbe = ch => (ch.values || []).length > 0 && (ch.values || []).every(v => COLORS[String(v.id)]);
-const mitPiktogramm = ch => ['anzahl-abteile', 'abteilbreite', 'fachhoehe', 'unterbau', 'tuermuster'].includes(ch.id);
+const mitPiktogramm = ch => ['produktgruppe', 'anzahl-abteile', 'abteilbreite', 'fachhoehe', 'unterbau', 'tuermuster', 'schloss'].includes(ch.id);
 function toast(text, art = '') {
   const t = document.createElement('div'); t.className = 'toast ' + art; t.innerHTML = (art === 'fehler' ? ICON.info : ICON.haken) + `<span>${esc(text)}</span>`;
   $('#toasts').append(t); setTimeout(() => { t.style.transition = 'opacity .3s'; t.style.opacity = '0'; setTimeout(() => t.remove(), 320); }, art === 'fehler' ? 6500 : 3400);
@@ -126,8 +148,9 @@ const merkmalAnzahl = () => Math.min(4, Math.max(2, Number(S.werte['anzahl-abtei
 const anzahlJetzt = () => (S.innen ? S.innen.abteile.length : merkmalAnzahl());
 const fachJetzt = () => (S.werte.fachhoehe === 'halb' ? 'halb' : 'durchgehend');
 const zustand = (w = S.werte) => ({ ...w, ...(S.innen ? { _innen: innenKurz(S.innen) } : {}), ...(S.zub ? { _zub: zubehoerKurz(S.zub) } : {}) });
-const sonder = () => !!S.innen && !istStandard(S.innen, S.werte.fachhoehe, S.werte['anzahl-abteile']);
-const eigen = () => einteilungEigen(S.innen, fachJetzt());   // Einteilung geändert (Böden, Stangen, Türen, Trennwand)
+const gruppeJetzt = () => String(S.werte.produktgruppe || 'kl26');
+const sonder = () => !!S.innen && !istStandard(S.innen, S.werte.fachhoehe, S.werte['anzahl-abteile'], gruppeJetzt());
+const eigen = () => einteilungEigen(S.innen, fachJetzt(), gruppeJetzt());   // Einteilung geändert (Böden, Stangen, Türen, Trennwand)
 const sonderJa = () => sonderAktiv(S.innen);                  // Türfarben, Schrägdach, Schloss, Wünsche
 /** Innenausstattung in Stichworten (Auswahl, Zusammenfassung) */
 function innenStichworte() {
@@ -138,12 +161,20 @@ function innenStichworte() {
 /** Innenausstattung übernehmen: Standard wird zu null (dann folgt sie Fachhöhe und Anzahl wie gewohnt) */
 function innenSetzen(innen) {
   const x = innen ? innenBereinigen(innen, merkmalAnzahl()) : null;
-  S.innen = x && !istStandard(x, S.werte.fachhoehe, S.werte['anzahl-abteile']) ? x : null;
+  S.innen = x && !istStandard(x, S.werte.fachhoehe, S.werte['anzahl-abteile'], gruppeJetzt()) ? x : null;
+}
+/** Ältere Stände (Adresse, Merkliste, Warenkorb, Codes aus der Zeit vor KL26) übernehmen: ein Zylinderschloss aus der
+    Sonderausführung wird zum Merkmal „Schloss“. Die fehlende Produktgruppe ergänzt die Engine selbst (defaultWhen am Merkmal:
+    „Fachhöhe halb“ → KL26-G) – im Browser wie auf dem Server (Anfrage, Raumplaner, Code). */
+function alteWerte(w) {
+  const out = { ...w };
+  if (out._innen && /!lz(?=!|$)/.test(out._innen)) { out._innen = out._innen.replace(/!lz(?=!|$)/, ''); out.schloss ||= 'zs'; }
+  return out;
 }
 function zubSetzen(z) { S.zub = zubehoerBereinigen(z); }
 /** Werte übernehmen (Merkliste, Verlauf, Adresse, Warenkorb) samt Innenausstattung und Zubehör */
 function alleSetzen(w = {}) {
-  const { _innen, _zub, ...rest } = w;
+  const { _innen, _zub, ...rest } = alteWerte(w);
   auswerten(rest);
   innenSetzen(_innen ? innenAusKurz(_innen, merkmalAnzahl()) : null);
   zubSetzen(_zub ? zubehoerAusKurz(_zub) : null);
@@ -165,12 +196,14 @@ function adresseLesen() {
   if (q.get('zub')) out._zub = q.get('zub');
   return out;
 }
-const titelText = () => `Kleiderspind BA26 · ${S.werte['anzahl-abteile']} Abteile à ${S.werte.abteilbreite} mm`;
+/** Titel: Produktgruppe (Code des Typenschlüssels) und Größe, z. B. „Kleiderspind KL26-G · 3 Abteile à 400 mm“ */
+const gruppenCode = () => (S.def && charById(S.def, 'produktgruppe') ? (charById(S.def, 'produktgruppe').values.find(v => v.id === S.werte.produktgruppe)?.code || 'KL26') : 'KL26');
+const titelText = () => `Kleiderspind ${gruppenCode()} · ${S.werte['anzahl-abteile']} Abteile à ${S.werte.abteilbreite} mm`;
 /** Innenausstattung und Zubehör als Text (Zusammenfassung, Anfrage, Warenkorb, Bildermappe) */
 const innenHinweis = () => (sonder() ? innenText(S.innen, S.werte.abteilbreite) : '');
 const zubHinweis = () => zubehoerText(S.zub);
 const anfrageHinweis = () => [innenHinweis(), zubHinweis()].filter(Boolean).join('\n\n');
-const dateiname = endung => `SCHAEFER_Kleiderspind-BA26_${code() || 'Konfiguration'}${endung}`;
+const dateiname = endung => `SCHAEFER_Kleiderspind-KL26_${code() || 'Konfiguration'}${endung}`;
 // Werte für den 3D-Aufbau (Merkmal-IDs des Produkts → Bausatz)
 const aufbauWerte = (w = zustand()) => auswahlAus(w, UI.inhalt);
 
@@ -431,7 +464,9 @@ function vorschauStarten() {
       const titel = `${ch.name}: ${anzeigeWert(ch, vid)}`;
       if (!frei) return null;   // Begründung steht am „i“
       if (cid === 'tuermuster' && !musterBereit(S.bausatz, vid)) { musterLaden(S.bausatz, vid); return null; }   // erst nach dem Laden zeigen
-      const werte = zustand(evaluate(S.def, { ...S.werte, [cid]: vid }, { pinned: [cid] }).values), ausschnitt = AUSSCHNITT[cid] || 'ganz';
+      // Gruppenwechsel verwirft eine eigene Einteilung (wie beim Klick): Vorschau mit der Einteilung der neuen Gruppe
+      const neu = mitWahl(S.werte, cid, vid).values, ausschnitt = AUSSCHNITT[cid] || 'ganz';
+      const werte = ['produktgruppe', 'fachhoehe'].includes(cid) ? { ...neu, ...(S.zub ? { _zub: zubehoerKurz(S.zub) } : {}) } : zustand(neu);
       const text = istFarbe(ch) ? TEXT.farbwirkung[vid] : TEXT.werthilfe?.[vid] || TEXT.merkmale[cid] || '';
       return { titel, text: text || '', werte, ausschnitt, schluessel: JSON.stringify([aufbauWerte(werte), ausschnitt, !!S.bausatz.inhalt]) };
     },
@@ -440,7 +475,7 @@ function vorschauStarten() {
 
 /* Schritte „Innenausstattung“ samt Sonderausführung je Abteil (innenausstattung.js) und „Zubehör“ (zukauf.js) */
 const Innen = createInnenausstattung({
-  esc, innen: () => S.innen, anzahl: () => merkmalAnzahl(), breite: () => (S.werte.abteilbreite === '400' ? 400 : 300), fach: fachJetzt,
+  esc, innen: () => S.innen, anzahl: () => merkmalAnzahl(), breite: () => (S.werte.abteilbreite === '400' ? 400 : 300), fach: fachJetzt, gruppe: gruppeJetzt,
   tuerfarbe: () => S.werte.tuerfarbe,
   setzen(innen, { still = false, text = false } = {}) {
     if (sendet) return;
@@ -536,7 +571,7 @@ function exportGruppe() {
   for (const [d, a] of tueren) d.anim.set(a);
   const weg = []; c.traverse(o => { if (o.userData.detail) weg.push(o); });
   weg.forEach(o => o.parent && o.parent.remove(o));
-  c.name = `SCHÄFER Kleiderspind BA26 – ${code()}`;
+  c.name = `SCHÄFER Kleiderspind KL26 – ${code()}`;
   c.userData = { hersteller: 'SCHÄFER Betriebseinrichtungen', konfigurationscode: code(), typenschluessel: typ(), abmessungen_mm: S.masse ? `${S.masse.breite}x${S.masse.hoehe}x${S.masse.tiefe}` : '', einheiten: 'Meter, Y oben' };
   c.traverse(o => { if (o.isMesh && Array.isArray(o.material) === false && o.material) o.material = o.material.clone(); });
   return c;
@@ -603,7 +638,7 @@ async function laden(art) {
 }
 function beschreibung() {
   const zeilen = S.schritte.flatMap(s => s.merkmale).filter(sichtbar).map(ch => `${ch.name}: ${anzeigeWert(ch, S.werte[ch.id])}`);
-  return ['SCHÄFER Betriebseinrichtungen – Kleiderspind BA26', '', titelText(), `Konfigurationscode: ${code()}`,
+  return ['SCHÄFER Betriebseinrichtungen – Kleiderspind KL26', '', titelText(), `Typ: ${typ()}`, `Konfigurationscode: ${code()}`,
     S.masse ? `Außenmaße (B × H × T): ca. ${S.masse.breite} × ${S.masse.hoehe} × ${S.masse.tiefe} mm` : '', '', ...zeilen, ...(anfrageHinweis() ? ['', ...anfrageHinweis().split('\n')] : []), '', `Konfiguration öffnen: ${location.origin}/?${new URLSearchParams([...S.def.characteristics.map(ch => [ch.id, S.werte[ch.id]]), ...(S.innen ? [['innen', innenKurz(S.innen)]] : []), ...(S.zub ? [['zub', zubehoerKurz(S.zub)]] : [])])}`,
     '', 'Die Beispielbestückung (Jacke, Helm, Arbeitsschuhe, Handschuhe) dient nur der Darstellung.'].filter(z => z !== null).join('\r\n');
 }
@@ -619,7 +654,9 @@ function schritteBilden() {
   S.schritte = [...merkmalSchritte, { id: 'zusammenfassung', name: 'Zusammenfassung', merkmale: [] }, { id: 'anfrage', name: 'Anfrage', merkmale: [] }];
 }
 const zwei = n => String(n).padStart(2, '0');
-function sichtbar(ch) { const st = S.ev.state[ch.id]; return !(st && st.hidden); }
+/** Sichtbar: nicht von einer Regel ausgeblendet und nicht von einer Regel fest gesetzt (nur ein möglicher Wert, z. B. „Höhen“
+    folgt der Produktgruppe) – ohne eigene Darstellungsart, damit der Produkt-Assistent im Mitarbeiterbereich nichts überschreibt */
+function sichtbar(ch) { const st = S.ev.state[ch.id]; return !(st && st.hidden) && !(st && st.locked && Array.isArray(st.allowed) && st.allowed.length === 1); }
 const auswahlText = schritt => schritt.id === 'innen' ? (innenStichworte().join(' · ') || 'Standard')
   : schritt.id === 'zubehoer' ? (S.zub ? `${zubehoerAnzahl(S.zub)} ${zubehoerAnzahl(S.zub) === 1 ? 'Teil' : 'Teile'}` : 'Ohne')
   : schritt.merkmale.filter(sichtbar).map(ch => anzeigeWert(ch, S.werte[ch.id])).join(' · ');
@@ -665,8 +702,10 @@ function merkmalHtml(ch) {
     return `<div class="gruppe" data-merkmal="${esc(ch.id)}">${kopf}<div class="farben" role="radiogroup" aria-labelledby="m-${esc(ch.id)}">${knoepfe}</div></div>`;
   }
   const bild = mitPiktogramm(ch);
+  // Doppel-Abteile (SW, W4FB, W8FB): Anzahl auch als Doppel-Abteile nennen (Typenübersicht: „1 Doppel-Abteil“, „2 Doppel-Abteile“)
+  const doppelZusatz = v => (ch.id === 'anzahl-abteile' && istDoppel(S.werte.produktgruppe) && Number(v.id) % 2 === 0 ? `${Number(v.id) / 2} Doppel-Abteil${Number(v.id) > 2 ? 'e' : ''}` : '');
   const knoepfe = (ch.values || []).map(v => {
-    const name = ch.id === 'anzahl-abteile' ? `${v.name} Abteile` : v.name, zusatz = ZUSATZ[v.id];
+    const name = ch.id === 'anzahl-abteile' ? `${v.name} Abteile` : v.name, zusatz = doppelZusatz(v) || (ch.id === 'anzahl-abteile' ? '' : ZUSATZ[v.id]);
     return `<button type="button" role="radio" class="opt${bild ? ' bild' : ''}" data-m="${esc(ch.id)}" data-v="${esc(v.id)}" aria-checked="${String(v.id) === String(aktuell)}"${frei(v) ? '' : ' aria-disabled="true"'}>${bild ? piktogramm(ch.id, String(v.id), S.werte) : ''}<span>${esc(name)}${zusatz ? `<span class="zusatz">${esc(zusatz)}</span>` : ''}</span>${info(v)}</button>`;
   }).join('');
   return `<div class="gruppe" data-merkmal="${esc(ch.id)}">${kopf}<div class="optionen" role="radiogroup" aria-labelledby="m-${esc(ch.id)}">${knoepfe}</div></div>`;
@@ -712,23 +751,28 @@ function schrittWechseln(i) {
   if (['zusammenfassung', 'anfrage'].includes(S.schritte[i].id)) { codeRegistrieren(); if (Stage && ansicht === 'open') zeigeAnsicht('hero'); else if (S.tueren) { S.tueren = false; Stage?.doors('all', false); tuerKnopf(); } }
   if (S.schritte[i].id === 'innen' && Stage && S.gruppe && ansicht !== 'open') zeigeAnsicht('open');   // Innenausstattung bei offenen Türen
 }
+/** Auswahl cid = vid auf die Werte „vorher“ anwenden – dieselbe Rechnung für Klick und Vorschaublase. Musste ein Zahlenwert
+    weichen, den nächstgelegenen erlaubten nehmen (4 Abteile → 3, nicht 2; bei Gleichstand den größeren, 3 → 4 bei Doppel-Abteilen) */
+function mitWahl(vorher, cid, vid) {
+  const pins = [cid];
+  let ev = evaluate(S.def, { ...vorher, [cid]: vid }, { pinned: pins });
+  for (const c of S.def.characteristics) {
+    const alt = Number(vorher[c.id]), erlaubt = ev.state[c.id]?.allowed;
+    if (c.id === cid || String(vorher[c.id]) === String(ev.values[c.id]) || !erlaubt || !Number.isFinite(alt) || !erlaubt.every(a => Number.isFinite(Number(a)))) continue;
+    const best = [...erlaubt].sort((a, b) => Math.abs(a - alt) - Math.abs(b - alt) || b - a)[0];
+    if (best !== undefined && String(best) !== String(ev.values[c.id])) { pins.push(c.id); ev = evaluate(S.def, { ...ev.values, [c.id]: best }, { pinned: pins }); }
+  }
+  return ev;
+}
 function waehlen(cid, vid) {
   if (sendet) return;
   const ch = charById(S.def, cid); if (!ch) return;
   if (String(S.werte[cid]) === String(vid)) return;
-  const vorher = { ...S.werte };
-  auswerten({ ...S.werte, [cid]: vid }, [cid]); S.gesendet = null;
-  // Musste ein Zahlenwert weichen, den nächstgelegenen erlaubten nehmen (4 Abteile → 3, nicht 2)
-  const pins = [cid];
-  for (const c of S.def.characteristics) {
-    const alt = Number(vorher[c.id]), erlaubt = S.ev.state[c.id]?.allowed;
-    if (c.id === cid || String(vorher[c.id]) === String(S.werte[c.id]) || !erlaubt || !Number.isFinite(alt) || !erlaubt.every(a => Number.isFinite(Number(a)))) continue;
-    const best = [...erlaubt].sort((a, b) => Math.abs(a - alt) - Math.abs(b - alt) || b - a)[0];
-    if (best !== undefined && String(best) !== String(S.werte[c.id])) { pins.push(c.id); auswerten({ ...S.werte, [c.id]: best }, pins); }
-  }
+  const ev = mitWahl(S.werte, cid, vid);
+  S.ev = ev; S.werte = { ...ev.values }; S.gesendet = null;
   // Innenausstattung folgt Anzahl der Abteile; eine andere Fachhöhe beginnt mit deren Standardeinteilung
   if (S.innen) {
-    if (cid === 'fachhoehe') S.innen = null;
+    if (cid === 'fachhoehe' || cid === 'produktgruppe') S.innen = null;
     else { if (cid === 'abteilbreite') S.innen.abteile.forEach(a => { a.breite = 0; }); innenSetzen(S.innen); }
   }
   adresseSchreiben(); zeichnen({ fokus: { m: cid, v: vid } }); bauPlanen();
@@ -739,7 +783,7 @@ const masseText = () => S.masse ? `ca. ${S.masse.breite.toLocaleString('de-DE')}
 // Konfigurationscode: die beim Server vergebene Nummer (gleich wie in E-Mail und Vorgang), bis dahin die berechnete
 const schluessel = () => JSON.stringify(S.werte);
 const code = () => (S.nummer && S.nummer.key === schluessel() ? S.nummer.nr : (S.ev && S.ev.numbers && S.ev.numbers.configuredNumber)) || '';
-// Typenschlüssel: Produkt und Ausführung im Klartext der SAP-Codes (intern, z. B. „KLEID 400 3 SITZBA HALB 7035 3020“)
+// Typenschlüssel (Typ): Grundausführung nach SCHÄFER-Typenübersicht, z. B. „KL26-G 3/2 400 K DV SBU G7016 T5010“ – Vorlage numbering.typeKey
 const typ = () => (S.ev && S.ev.numbers && S.ev.numbers.typeKey) || '';
 function zusammenfassungHtml() {
   const zeile = (name, wert, si) => `<div><dt>${esc(name)}</dt><dd><span>${wert}</span><button type="button" data-geh="${si}" aria-label="${esc(name)} ändern">Ändern</button></dd></div>`;
@@ -752,8 +796,9 @@ function zusammenfassungHtml() {
   return `<div class="zus">
       <div class="zus-kopf"><figure><img id="zusBild" alt="Ihr Kleiderspind" ${S.bild ? `src="${S.bild}"` : ''}></figure><div class="zus-titel"><b>${esc(titelText())}</b><span id="zusMasse">${esc(masseText())}</span></div></div>
       <dl class="zus-liste">${zeilen}</dl>
+      <div class="code-feld typ-feld"><small>Typ</small><b id="zusTyp">${esc(typ())}</b><button class="mini" type="button" data-akt="typ-kopieren" aria-label="Typ kopieren">${ICON.kopie}</button></div>
       <div class="code-feld"><small>Konfigurationscode</small><b id="zusCode">${esc(code())}</b><button class="mini" type="button" data-akt="code-kopieren" aria-label="Konfigurationscode kopieren">${ICON.kopie}</button>
-        ${extra ? '<p class="code-hinweis">Gilt für die Grundausführung.</p>' : ''}</div>
+        ${extra ? '<p class="code-hinweis">Typ und Code gelten für die Grundausführung.</p>' : ''}</div>
     </div>
     ${korbHtml()}`;
 }
@@ -770,6 +815,7 @@ function zusammenfassungAktualisieren() {
   if ($('#zusCode') || $('#anfrageCode')) codeRegistrieren();
   if ($('#zusMasse')) $('#zusMasse').textContent = masseText();
   if ($('#zusCode')) $('#zusCode').textContent = code();
+  if ($('#zusTyp')) $('#zusTyp').textContent = typ();
   if ($('#anfrageCode')) $('#anfrageCode').textContent = code();
   bildAktualisieren();
 }
@@ -786,7 +832,7 @@ function codeRegistrieren() {
 /* ---------- 7. Anfrage (fünfter Schritt) und Warenkorb ---------- */
 /** Kurzbeschreibung für Warenkorb und Anfrage: Merkmale außer Anzahl und Breite (stehen im Titel), Farben ohne RAL-Nummer */
 function kurzText() {
-  const ms = S.schritte.flatMap(s => s.merkmale).filter(sichtbar).filter(ch => !['anzahl-abteile', 'abteilbreite'].includes(ch.id));
+  const ms = S.schritte.flatMap(s => s.merkmale).filter(sichtbar).filter(ch => !['produktgruppe', 'anzahl-abteile', 'abteilbreite'].includes(ch.id));
   const ohneRal = ch => anzeigeWert(ch, S.werte[ch.id]).replace(/\s*\(RAL [^)]*\)$/, '');
   const farben = [...new Set(ms.filter(istFarbe).map(ohneRal))].join(' / ');   // Korpus / Tür, gleiche Farbe nur einmal
   return [...ms.filter(ch => !istFarbe(ch)).map(ohneRal), ...(farben ? [farben] : []),
@@ -878,7 +924,7 @@ async function inKorb({ ersetzen = false } = {}) {
       try { bild = await produktbild(640, 480, { samples: 10, qualitaet: 0.82 }); if (bild.length > 70000) bild = await produktbild(480, 360, { samples: 8, qualitaet: 0.76 }); } catch { /* ohne Bild */ }
       if (bild.length > 70000) bild = '';
     }
-    const p = { zustand: zustand(), titel: titelText(), kurz: kurzText(), code: code(), hinweis: anfrageHinweis(), bild };
+    const p = { zustand: zustand(), titel: titelText(), kurz: kurzText(), code: code(), typ: typ(), hinweis: anfrageHinweis(), bild };
     const alt = ersetzen && S.korbId ? Korb.holen(S.korbId) : null;
     const ok = alt ? Korb.ersetzen(alt.id, p) : Korb.hinzufuegen({ ...p, menge: (S.korbId ? 1 : Number(S.formular.menge)) || 1 });
     if (!ok) { toast(Korb.anzahl() >= Korb.MAX ? `Höchstens ${Korb.MAX} Ausführungen je Anfrage – bitte zuerst diese anfragen.` : 'Der Speicher dieses Browsers ist voll oder gesperrt.', 'fehler'); return; }
@@ -911,7 +957,7 @@ function anfrageHtml() {
   const f = S.formular, korb = Korb.anzahl() > 0;
   const oben = korb ? korbTeilHtml() : `<div class="af-konf">
       <figure><img alt="Ihr Kleiderspind" ${S.bild ? `src="${S.bild}"` : ''} id="anfrageBild"></figure>
-      <div><b>${esc(titelText())}</b><p>${esc(kurzText())}</p><p class="af-code">Konfigurationscode <b id="anfrageCode">${esc(code())}</b></p></div>
+      <div><b>${esc(titelText())}</b><p>${esc(kurzText())}</p><p class="af-code">Typ <b>${esc(typ())}</b></p><p class="af-code">Konfigurationscode <b id="anfrageCode">${esc(code())}</b></p></div>
     </div>${korbHtml()}`;
   const menge = korb ? '' : `<div class="feld"><label for="fMenge">Stückzahl</label><div class="stepper"><button type="button" data-menge="-1" aria-label="Eins weniger">−</button><input id="fMenge" name="menge" type="number" min="1" max="999" inputmode="numeric" value="${esc(f.menge || 1)}"><button type="button" data-menge="1" aria-label="Eins mehr">+</button></div></div>`;
   return `<form class="af" id="anfrage" novalidate>
@@ -975,7 +1021,7 @@ async function senden() {
     r = await arbeiten(korb.length > 1 ? `Ihre Anfrage mit ${ausf(korb.length)} wird gesendet …` : 'Ihre Anfrage wird gesendet …', async p => {
       p(0.3);
       const antwort = await api('/api/anfrage', { method: 'POST', body: {
-        positionen: korb.map(x => { const { _innen, _zub, ...values } = x.zustand; return { productId: PRODUKT, values, title: x.titel, quantity: x.menge, thumb: x.bild || undefined, hinweis: x.hinweis }; }),
+        positionen: korb.map(x => { const { _innen, _zub, ...values } = alteWerte(x.zustand); return { productId: PRODUKT, values, title: x.titel, quantity: x.menge, thumb: x.bild || undefined, hinweis: x.hinweis }; }),
         anfrageId, kommentar: gemeinsam, kontakt, einwilligung: true, website } });
       p(1); return antwort;
     });
@@ -1036,7 +1082,7 @@ function codeDialog() {
     try {
       const r = await api('/api/nummer/' + encodeURIComponent(nr));
       if (r.productId !== PRODUKT) { feldFehler(input, 'Dieser Code gehört zu einem anderen Produkt.'); return false; }
-      auswerten(r.values); S.innen = null; S.zub = null; Innen.zuruecksetzen(); S.skizze = ''; adresseSchreiben(); S.gesendet = null; zeichnen(); bauPlanen();
+      auswerten(alteWerte(r.values)); S.innen = null; S.zub = null; Innen.zuruecksetzen(); S.skizze = ''; adresseSchreiben(); S.gesendet = null; zeichnen(); bauPlanen();   // ältere Codes (KLEID-…) ohne Produktgruppe übernehmen
     } catch (e) { feldFehler(input, e.message); return false; }
   });
 }
@@ -1098,6 +1144,7 @@ function bedienungBinden() {
     else if (akt === 'zusammenfassung' || akt === 'anfragen') schrittWechseln(S.schritte.findIndex(x => x.id === (akt === 'anfragen' ? 'anfrage' : 'zusammenfassung')));
     else if (akt === 'downloads') { UI.tab = 'laden'; $('#szene').hidden = true; szeneOffen(true); if (Float?.enabled) window.scrollTo({ top: 0, behavior: reduziert() ? 'auto' : 'smooth' }); }
     else if (akt === 'code-kopieren') navigator.clipboard?.writeText(code()).catch(() => {});
+    else if (akt === 'typ-kopieren') navigator.clipboard?.writeText(typ()).catch(() => {});
   });
   // Anfrageformular (Schritt 5): Eingaben merken, damit sie beim Wechseln der Schritte erhalten bleiben
   document.addEventListener('input', e => { if (e.target.closest('#anfrage')) formularLesen(); else Innen.eingabe(e); });
@@ -1126,7 +1173,7 @@ async function start() {
   bedienungBinden(); Korb.zaehler();
   let def;
   try { def = (await api(`/api/produkt/${PRODUKT}?bereich=betrieb`)).definition; }
-  catch (e) { fehlerSeite(e.status === 404 ? 'Der Kleiderspind BA26 ist gerade nicht verfügbar. Bitte versuchen Sie es später erneut.' : 'Die Produktdaten konnten nicht geladen werden. Bitte prüfen Sie Ihre Internetverbindung und laden Sie die Seite neu.'); return; }
+  catch (e) { fehlerSeite(e.status === 404 ? 'Der Kleiderspind KL26 ist gerade nicht verfügbar. Bitte versuchen Sie es später erneut.' : 'Die Produktdaten konnten nicht geladen werden. Bitte prüfen Sie Ihre Internetverbindung und laden Sie die Seite neu.'); return; }
   S.def = def;
   schritteBilden();
   // Start: Code aus der Adresse, sonst Werte aus der Adresse, sonst 3 Abteile wie im CAD-Modell

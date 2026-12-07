@@ -1,5 +1,5 @@
 /* =====================================================================
-   SCHÄFER Konfigurator Live – Test: Kleiderspind BA26 (Startseite)
+   SCHÄFER Konfigurator Live – Test: Kleiderspind KL26 (Startseite)
    ---------------------------------------------------------------------
    Inhalt
      1. 3D-Bausatz: alle Teile vorhanden, Türen maßhaltig (300/400 mm, durchgehend/halb), Sitzbank kürzbar,
@@ -55,11 +55,11 @@ test('3D-Bausatz enthält alle Teile, Türen sind maßhaltig, die Sitzbank läss
 test('Jede Ausführung bekommt ihren eigenen Konfigurationscode – Katalogartikel behalten die Artikelnummer', () => {
   const a = evaluate(def, {}), b = evaluate(def, { 'anzahl-abteile': '4' }), c = evaluate(def, { tuerfarbe: '5010' });
   assert.equal(a.numbers.isCatalogItem, false);
-  assert.match(a.numbers.endNumber, /^KLEID-[0-9A-Z]{8}-[0-9A-Z]$/);
+  assert.match(a.numbers.endNumber, /^KL26-[0-9A-Z]{8}-[0-9A-Z]$/);
   assert.notEqual(a.numbers.endNumber, b.numbers.endNumber);
   assert.notEqual(a.numbers.endNumber, c.numbers.endNumber);
   // Eine Artikelzeile, die die Auswahl eindeutig festlegt, ist weiterhin ein Katalogartikel
-  const fest = { ...def, rules: [], characteristics: def.characteristics.slice(0, 1),
+  const fest = { ...def, rules: [], characteristics: def.characteristics.filter(c => c.id === 'abteilbreite'),
     positions: [{ ...def.positions[0], keys: ['abteilbreite'], rows: [{ v: { abteilbreite: '300' }, sap: 'A300', price: null }, { v: { abteilbreite: '400' }, sap: 'A400', price: null }] }] };
   const k = evaluate(fest, { abteilbreite: '400' });
   assert.equal(k.numbers.isCatalogItem, true); assert.equal(k.numbers.endNumber, 'A400');
@@ -79,7 +79,7 @@ test('Kunden werden zur eigenen Seite geleitet, Mitarbeiter bleiben im allgemein
   const g = await gast.get('/api/produkt/kleiderspind-ba26?bereich=betrieb');
   assert.equal(g.status, 200, g.text);
   assert.equal(g.j.definition.externalUrl, '/kleiderspind');
-  assert.equal(g.j.definition.characteristics.length, 7);
+  assert.equal(g.j.definition.characteristics.length, 9);
   const m = await admin.get('/api/produkt/kleiderspind-ba26?bereich=betrieb');
   assert.equal(m.j.definition.externalUrl, undefined);
 });
@@ -87,11 +87,11 @@ test('Kunden werden zur eigenen Seite geleitet, Mitarbeiter bleiben im allgemein
 test('Anfrage vom Kleiderspind: Vorgang, E-Mails mit Bild, Konfigurationscode und Antwort an den Kunden', async () => {
   assert.equal((await admin.put('/api/intern/kundensicht', { vertriebEmail: 'vertrieb@schaefer.example' })).status, 200);
   const gast = await unlocked(srv.base);
-  const values = { abteilbreite: '400', 'anzahl-abteile': '3', unterbau: 'sitzbank', fachhoehe: 'halb', gehaeusefarbe: '7016', tuerfarbe: '5010' };
+  const values = { produktgruppe: 'kl26-g', abteilbreite: '400', 'anzahl-abteile': '3', unterbau: 'sitzbank', fachhoehe: 'halb', gehaeusefarbe: '7016', tuerfarbe: '5010' };
   const nr = await gast.post('/api/nummer', { productId: 'kleiderspind-ba26', values });
   assert.equal(nr.status, 200); assert.equal(nr.j.nummer, evaluate(def, values).numbers.endNumber);
   const bild = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
-  const r = await gast.post('/api/anfrage', { productId: 'kleiderspind-ba26', values, title: 'Kleiderspind BA26 · 3 Abteile à 400 mm', quantity: 2, thumb: bild, bilder: [{ titel: 'Front', bild }, { titel: 'kein Bild', bild: 'http://fremd.example/x.png' }],
+  const r = await gast.post('/api/anfrage', { productId: 'kleiderspind-ba26', values, title: 'Kleiderspind KL26-G · 3 Abteile à 400 mm', quantity: 2, thumb: bild, bilder: [{ titel: 'Front', bild }, { titel: 'kein Bild', bild: 'http://fremd.example/x.png' }],
     kontakt: { name: 'Klara Kunde', email: 'klara@example.org', unternehmen: 'Muster GmbH' }, einwilligung: true });
   assert.equal(r.status, 200, r.text); assert.match(r.j.vorgang, /^K\d{2}-\d{5}$/); assert.equal(r.j.nummer, nr.j.nummer);
 
@@ -107,9 +107,9 @@ test('Anfrage vom Kleiderspind: Vorgang, E-Mails mit Bild, Konfigurationscode un
   assert.equal(vertrieb.replyTo, 'klara@example.org');
   // Typenschlüssel (intern: Produkt und Ausführung) in beiden E-Mails
   const typ = evaluate(def, values).numbers.typeKey;
-  assert.ok(typ.includes('400') && typ.includes('5010'));
+  assert.equal(typ, 'KL26-G 3/2 400 K DV SBU G7016 T5010');
   assert.ok(vertrieb.text.includes(`Typenschlüssel: ${typ}`) && vertrieb.html.includes(typ) && kunde.text.includes(`Typenschlüssel: ${typ}`));
-  assert.match(vertrieb.text, /Abteilbreite: 400 mm/); assert.match(vertrieb.text, /Türfarbe: Enzianblau \(RAL 5010\)/);
+  assert.match(vertrieb.text, /Breite je Abteil: 400 mm/); assert.match(vertrieb.text, /Türfarbe: Enzianblau \(RAL 5010\)/);
   assert.match(vertrieb.html, /Mit „Antworten“ schreiben Sie direkt an den anfragenden Kunden/);
   assert.ok(vertrieb.files.some(f => f.filename.endsWith('.pdf')) && vertrieb.files.some(f => f.filename.endsWith('.xlsx')));
 
@@ -125,8 +125,8 @@ test('Türlüftung: jedes Muster hat alle vier Türen mit den Maßen der CAD-Tü
   const basis = Object.fromEntries((await io.read(fileURLToPath(new URL('../public/assets/modelle/ba26-bausatz.glb', import.meta.url)))).getRoot().listNodes().map(n => [n.getName(), n.getExtras()]));
   const ch = def.characteristics.find(c => c.id === 'tuermuster');
   assert.ok(ch && ch.sapName, 'Merkmal „tuermuster“ mit SAP-Namen');
-  assert.equal(ch.values[0].id, 's-lochung', 'Standard bleibt die S-Lochung');
-  assert.deepEqual(ch.values.map(v => v.id), ['s-lochung', 'kiemen', 'lochung'], 'nur die Türmotive, die SCHÄFER zeigt');
+  assert.equal(ch.values[0].id, 'kiemen', 'Standard ist die Kiemenprägung (alle Grundtypen der KL26-Typenübersicht)');
+  assert.deepEqual(ch.values.map(v => v.id), ['kiemen', 's-lochung', 'lochung'], 'nur die Türmotive, die SCHÄFER zeigt (K, S, L)');
   for (const v of ch.values) {
     const datei = fileURLToPath(new URL(`../public/assets/modelle/ba26-tuer-${v.id}.glb`, import.meta.url));
     const teile = Object.fromEntries((await io.read(datei)).getRoot().listNodes().map(n => [n.getName(), n.getExtras()]));
@@ -136,8 +136,8 @@ test('Türlüftung: jedes Muster hat alle vier Türen mit den Maßen der CAD-Tü
       for (const k of ['breite', 'hoehe', 'mitteX', 'unterkante', 'z']) assert.ok(Math.abs(e[k] - b[k]) < 1e-6, `tuer-${v.id}-${t}: ${k}`);
     }
   }
-  const typ = evaluate(def, { abteilbreite: '300', tuermuster: 'kiemen' }).numbers.typeKey;
-  assert.match(typ, /\bKIEMEN\b/);
+  const typ = evaluate(def, { abteilbreite: '300', tuermuster: 's-lochung' }).numbers.typeKey;
+  assert.match(typ, / 300 S DV /);
 });
 
 /* 6. Warenkorb: mehrere Ausführungen in einer Anfrage */
@@ -145,7 +145,7 @@ test('Warenkorb: je Ausführung ein Vorgang, EINE Bestätigung und EINE E-Mail a
   assert.equal((await admin.put('/api/intern/kundensicht', { vertriebEmail: 'vertrieb@schaefer.example' })).status, 200);
   const gast = await unlocked(srv.base);
   const bild = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
-  const a = { abteilbreite: '400', 'anzahl-abteile': '3', unterbau: 'sitzbank', fachhoehe: 'halb', gehaeusefarbe: '7016', tuerfarbe: '5010' };
+  const a = { produktgruppe: 'kl26-g', abteilbreite: '400', 'anzahl-abteile': '3', unterbau: 'sitzbank', fachhoehe: 'halb', gehaeusefarbe: '7016', tuerfarbe: '5010' };
   const b = { abteilbreite: '300', 'anzahl-abteile': '4', unterbau: 'sockel', fachhoehe: 'durchgehend', gehaeusefarbe: '7035', tuerfarbe: '7035' };
   const r = await gast.post('/api/anfrage', { positionen: [
     { productId: 'kleiderspind-ba26', values: a, title: 'Spind A', quantity: 4, thumb: bild },

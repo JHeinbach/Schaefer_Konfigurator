@@ -1,5 +1,5 @@
 /* =====================================================================
-   Kleiderspind BA26 – Warenkorb: mehrere Ausführungen sammeln und gemeinsam anfragen
+   Kleiderspind KL26 – Warenkorb: mehrere Ausführungen sammeln und gemeinsam anfragen
    ---------------------------------------------------------------------
    Inhalt
      1. Speicher: nur in diesem Browser (localStorage „spind-warenkorb“), höchstens MAX Positionen. Wie die Merkliste
@@ -19,7 +19,7 @@ const EIMER = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V
 export const MAX = 12;
 
 /**
- * @typedef {{ id: string, zustand: Record<string, string>, titel: string, kurz: string, code: string, hinweis: string, bild: string, menge: number, zeit: number }} Position
+ * @typedef {{ id: string, zustand: Record<string, string>, titel: string, kurz: string, code: string, typ?: string, hinweis: string, bild: string, menge: number, zeit: number }} Position
  *   zustand: Merkmale samt „_innen“ (Kurzform der Sonderausführung); hinweis: Innenleben als Text für den Vertrieb
  * @param {{ esc: (s: any) => string }} o
  */
@@ -67,11 +67,11 @@ export function createWarenkorb(o) {
     listeHtml({ bearbeitet = null, gesperrt = false, neu = null, code = true } = {}) {
       const l = lesen(), e = o.esc, aus = gesperrt ? ' disabled' : '';
       // Bild groß, Text knapp: Titel ohne Produktnamen (es sind alles Kleiderspinde), Merkmale ohne RAL-Nummern, höchstens zwei Zeilen
-      const titel = (/** @type {string} */ t) => String(t || '').replace(/^Kleiderspind BA26 · /, '').replace(/ · eigene Einteilung$/, '');
+      const titel = (/** @type {string} */ t) => String(t || '').replace(/^Kleiderspind BA26 · /, '').replace(/^Kleiderspind (KL26[-A-Z0-9]*) · /, '$1 · ').replace(/ · eigene Einteilung$/, '');
       const kurz = (/** @type {string} */ t) => String(t || '').replace(/\s*\(RAL [^)]*\)/g, '').replace(/^\d+ mm · \d+ Abteile · /, '');
       return `<ul class="korb-liste">${l.map((x, i) => `<li class="korb-pos${x.id === bearbeitet ? ' bearbeitet' : ''}${x.id === neu ? ' neu' : ''}" data-korb="${e(x.id)}">
         <figure>${/^data:image\//.test(x.bild) ? `<img src="${e(x.bild)}" alt="">` : ''}<span class="korb-nr" aria-label="Spind ${i + 1}">${i + 1}</span></figure>
-        <div class="korb-text">${x.id === bearbeitet ? '<small>In Bearbeitung</small>' : ''}<b>${e(titel(x.titel))}</b><p>${e(kurz(x.kurz))}</p>${code && x.code ? `<p class="korb-code">${e(x.code)}</p>` : ''}</div>
+        <div class="korb-text">${x.id === bearbeitet ? '<small>In Bearbeitung</small>' : ''}<b>${e(titel(x.titel))}</b><p>${e(kurz(x.kurz))}</p>${x.typ ? `<p class="korb-code">${e(x.typ)}</p>` : ''}${code && x.code ? `<p class="korb-code">${e(x.code)}</p>` : ''}</div>
         <div class="korb-tun">
           <div class="stepper klein" role="group" aria-label="Stückzahl Spind ${i + 1}"><button type="button" data-korb-menge="-1" aria-label="Eins weniger"${aus}>−</button><input type="number" min="1" max="999" inputmode="numeric" value="${menge(x.menge)}" aria-label="Stückzahl Spind ${i + 1}" data-korb-eingabe${aus}><button type="button" data-korb-menge="1" aria-label="Eins mehr"${aus}>+</button></div>
           <div class="korb-knoepfe"><button type="button" class="korb-ic" data-korb-bearbeiten aria-label="Spind ${i + 1} bearbeiten" title="Bearbeiten"${aus}>${STIFT}</button><button type="button" class="korb-ic weg" data-korb-weg aria-label="Spind ${i + 1} entfernen" title="Entfernen"${aus}>${EIMER}</button></div>

@@ -20,7 +20,7 @@ export function produktOeffnen(konfiguration, kontext) {
   const id = uebergabeSpeichern({ konfiguration: k, kontext });
   const bereich = k?.bereich || kontext.bereich;
   const p = k?.produktId || kontext.produktId;
-  // Der Kleiderspind BA26 hat eine eigene Seite (Startseite)
+  // Der Kleiderspind KL26 hat eine eigene Seite (Startseite)
   location.href = p === 'kleiderspind-ba26' ? `/kleiderspind?raum=${id}` : `${bereich === 'rack' ? '/rack' : '/konfigurator'}?p=${encodeURIComponent(p)}&raum=${id}`;
 }
 const ICON_RAUM = '<span class="ic" aria-hidden="true"><svg class="i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v16H3z"/><path d="M3 10h6v10"/><rect x="12" y="13" width="3" height="5"/><rect x="16" y="13" width="3" height="5"/></svg></span>';

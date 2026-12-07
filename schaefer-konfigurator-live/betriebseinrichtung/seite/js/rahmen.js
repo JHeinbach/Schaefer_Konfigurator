@@ -1,5 +1,5 @@
 /* =====================================================================
-   Kleiderspind BA26 – Bildausschnitt: Spind exakt mittig in der freien Fläche
+   Kleiderspind KL26 – Bildausschnitt: Spind exakt mittig in der freien Fläche
    ---------------------------------------------------------------------
    Die Kamera richtet sich nach dem sichtbaren Umriss (Eckpunkte aller Teile, perspektivisch abgebildet), nicht nach
    der Mitte eines Kastens: Abstand links/rechts und oben/unten sind damit in jeder Fensterform gleich. Ränder sind
