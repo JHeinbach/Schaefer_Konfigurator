@@ -620,7 +620,7 @@ html.korb-offen { overflow: hidden; }
 .kl-summe { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
 .kl-summe span { font-size: var(--fs-base); font-weight: 600; } .kl-summe small { color: var(--ink-3); font-size: var(--fs-sm); }
 .kl-knoepfe { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
-.kl-knoepfe .btn { height: 46px; justify-content: center; font-size: var(--fs-md); }
+.kl-knoepfe .btn { height: auto; min-height: 46px; min-width: 0; padding: 6px 14px; justify-content: center; font-size: var(--fs-md); line-height: 1.25; white-space: normal; text-align: center; }
 .korb-knopf.hupf .zahl { animation: korb-hupf .5s var(--ease); }
 @keyframes korb-hupf { 0% { transform: scale(1); } 35% { transform: scale(1.35); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .korb-leiste, .korb-schleier { transition: none; } .korb-pos.neu, .korb-knopf.hupf .zahl { animation: none; } }
