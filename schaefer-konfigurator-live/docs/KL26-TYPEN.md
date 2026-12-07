@@ -60,3 +60,13 @@ Zwei Schreibfehler der Excel-Liste sind berichtigt: Zeile 13 „KL26-SW 4/1 300 
    DATABASE_URL="…" npm run kl26 -- --ausfuehren
    ```
    Das legt eine neue Produktversion an (Name, Gruppen, Merkmale, Regeln, Nummernkreis). 3D-Modell, Artikelnummern, Bilder und Anordnung bleiben, wie im Mitarbeiterbereich gepflegt. Zweiter Lauf meldet „nichts zu tun“.
+
+## 6. Sichtprüfung (07.12.2026, Chrome auf dem Heim-PC)
+
+| | |
+|---|---|
+| ![Einstieg](bilder/kl26/01-start.png) Einstieg mit Produktgruppen | ![KL26](bilder/kl26/10-kl26-3x300-offen.png) KL26 3/1 300, offen |
+| ![KL26-G](bilder/kl26/11-kl26g-3x400-sitzbank-offen.png) KL26-G 3/2 400, Sitzbank | ![KL26-SW](bilder/kl26/12-sw-4x300-offen.png) KL26-SW 4/1 300: Straße links, Arbeit rechts |
+| ![KL26-W4FB](bilder/kl26/13-w4fb-4x300-offen.png) KL26-W4FB 4/1 300 | ![KL26-W8FB](bilder/kl26/22-w8fb-offen.png) KL26-W8FB 4/1 300 |
+| ![ZS](bilder/kl26/24-zs-makro.png) Zylinderschloss (geschätzt) | ![DV](bilder/kl26/25-dv-makro.png) Drehverschluss (CAD) |
+| ![Typ](bilder/kl26/27-zus-typ-unten.png) Zusammenfassung mit Typ | ![W8FB ZS](bilder/kl26/14-w8fb-2x300-zs-zu.png) KL26-W8FB 2/1 300 ZS, geschlossen |
