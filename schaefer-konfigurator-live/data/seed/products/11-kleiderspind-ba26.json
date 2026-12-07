@@ -101,22 +101,33 @@
           ]
         }
       ],
-      "then": [
+      "then": {
+        "c": "abteilbreite",
+        "only": [
+          "300"
+        ]
+      },
+      "message": "Doppel-Abteile gibt es nur mit 300 mm Abteilbreite."
+    },
+    {
+      "when": [
         {
-          "c": "abteilbreite",
-          "only": [
-            "300"
-          ]
-        },
-        {
-          "c": "anzahl-abteile",
-          "only": [
-            "2",
-            "4"
+          "c": "produktgruppe",
+          "in": [
+            "kl26-sw",
+            "kl26-w4fb",
+            "kl26-w8fb"
           ]
         }
       ],
-      "message": "Doppel-Abteile gibt es mit 300 mm Abteilbreite: 2 Abteile (ein Doppel-Abteil) oder 4 Abteile (zwei Doppel-Abteile)."
+      "then": {
+        "c": "anzahl-abteile",
+        "only": [
+          "2",
+          "4"
+        ]
+      },
+      "message": "Doppel-Abteile gibt es als 2 Abteile (ein Doppel-Abteil) oder 4 Abteile (zwei Doppel-Abteile)."
     },
     {
       "when": [

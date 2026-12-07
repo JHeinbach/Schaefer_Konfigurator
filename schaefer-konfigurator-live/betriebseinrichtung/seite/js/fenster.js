@@ -1,5 +1,5 @@
 /* =====================================================================
-   Kleiderspind BA26 – schwebendes 3D-Fenster (Telefon und schmale Fenster)
+   Kleiderspind KL26 – schwebendes 3D-Fenster (Telefon und schmale Fenster)
    ---------------------------------------------------------------------
    Scrollt die 3D-Ansicht aus dem Bild, löst sie sich als kleines Fenster mit leichtem Schatten und bleibt sichtbar.
    Links: Pfeil legt das Fenster an den linken Rand (Lasche holt es zurück). Rechts: groß anzeigen. Griff: verschieben.

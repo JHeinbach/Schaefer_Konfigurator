@@ -1,5 +1,5 @@
 # =====================================================================
-# SCHÄFER Konfigurator Live – Räume für den Kleiderspind BA26
+# SCHÄFER Konfigurator Live – Räume für den Kleiderspind KL26
 # ---------------------------------------------------------------------
 # Vier gestaltete Räume im echten Maßstab, passend zu den Umgebungen der Seite (szenen.js). Nicht fotorealistisch, sondern
 # wie ein ruhiges Interior-Rendering: wenige, abgestimmte Farben je Raum, weiche Oberflächen, Designerstücke statt Fundstücke

@@ -1,5 +1,5 @@
 /* =====================================================================
-   Kleiderspind BA26 – Schritt „Innenausstattung“: Einteilung und Sonderausführung je Abteil, dann der ganze Spind
+   Kleiderspind KL26 – Schritt „Innenausstattung“: Einteilung und Sonderausführung je Abteil, dann der ganze Spind
    ---------------------------------------------------------------------
    Ein Schritt, nach Abteilen geordnet (Jakob, 03.12.2026): oben „Alle gleich“ oder Abteil 1, 2, 3 …; je Abteil zuerst die
    Einteilung (Türen, Fachböden, Kleiderstangen, Trennwand), dann die Türfarbe. Darunter, was den ganzen Spind betrifft
@@ -7,6 +7,9 @@
    Regeln aus betriebseinrichtung/gemeinsam/spind-innen.js: Fachböden nur in den 13 Einhängeschlitzen (CAD), eine
    Kleiderstange hängt unter einem Boden oder dem Deckel und wandert mit ihm, die Trennwand hängt an der obersten Stange.
    Ziehen in der Zeichnung springt von Schlitz zu Schlitz; die 3D-Bühne folgt sofort.
+   Ausgangspunkt ist die Einteilung der Produktgruppe (o.gruppe): bei KL26-W4FB sind die Abteile verschieden (links Kleidung,
+   rechts 4 Fachböden) – dann beginnt der Schritt bei Abteil 1 statt bei „Alle gleich“. Zylinderschloss ist seit KL26 ein
+   eigenes Merkmal (Schritt „Tür, Schloss & Boden“) und steht hier nicht mehr zur Wahl.
    Inhalt
      1. Zeichnung des Abteils (SVG)  2. Bedienfeld  3. Ereignisse (Klicks, Texteingabe, Ziehen)
    ===================================================================== */
@@ -29,14 +32,14 @@ const hell = c => { const h = hex(c).slice(1); return (parseInt(h.slice(0, 2), 1
 
 /**
  * @param {{ esc: (s: any) => string, innen: () => any, anzahl: () => number, breite: () => number, fach: () => string,
- *   tuerfarbe: () => string, setzen: (innen: any, o?: { still?: boolean, text?: boolean }) => void, zuruecksetzen: () => void }} o
+ *   tuerfarbe: () => string, gruppe: () => string, setzen: (innen: any, o?: { still?: boolean, text?: boolean }) => void, zuruecksetzen: () => void }} o
  *   innen: aktuelle Ausführung oder null (= Standard laut Fachhöhe); tuerfarbe: Türfarbe aus dem Schritt „Farben“;
  *   setzen: still = während des Ziehens (nur 3D), text = Texteingabe (nicht neu zeichnen)
  */
 export function createInnenausstattung(o) {
   let aktiv = 0, gewaehlt = -1, gleich = true, tuerWahl = 0;
   /** Ausführung zum Bearbeiten: die aktuelle oder der Standard */
-  const arbeit = () => structuredClone(o.innen() || standardInnen(o.anzahl(), o.fach()));
+  const arbeit = () => structuredClone(o.innen() || standardInnen(o.anzahl(), o.fach(), o.gruppe()));
   const einteilung = a => JSON.stringify([a.tuer, a.teile, !!a.wand, a.farben]);
   const alleGleich = innen => innen.abteile.every(a => einteilung(a) === einteilung(innen.abteile[0]));
 
@@ -67,7 +70,7 @@ export function createInnenausstattung(o) {
   const schalter = (attr, an, sym, text, aus = '') => `<button type="button" class="ia-wahl" role="switch" ${attr} aria-checked="${an}"${aus ? ' disabled' : ''}><span class="ia-sym">${SYMBOL[sym]}</span><span>${text}${aus ? `<small>${aus}</small>` : ''}</span><i aria-hidden="true"></i></button>`;
   function html() {
     const esc = o.esc, innen = arbeit(), n = innen.abteile.length;
-    if (o.innen()) gleich = gleich && alleGleich(innen);
+    gleich = gleich && alleGleich(innen);
     aktiv = gleich ? 0 : Math.min(aktiv, n - 1);
     const a = innen.abteile[aktiv];
     tuerWahl = Math.min(tuerWahl, a.farben.length - 1);
@@ -95,7 +98,7 @@ export function createInnenausstattung(o) {
     const welche = a.farben.length > 1 ? `<div class="so-chips" role="group" aria-label="Tür">${['Untere Tür', 'Obere Tür'].map((x, k) => `<button type="button" class="so-chip" data-ia-tuerwahl="${k}" aria-pressed="${k === tuerWahl}"><i style="--c:${hex(a.farben[k] || grund)}" aria-hidden="true"></i>${x}</button>`).join('')}</div>` : '';
     const palette = [`<button type="button" role="radio" class="so-chip" data-ia-farbe="" aria-checked="${!c}"><i style="--c:${hex(grund)}" aria-hidden="true"></i>Wie gewählt</button>`,
       ...RAL.map(r => `<button type="button" role="radio" class="farbe klein" style="--c:${hex(r)};--haken:${hell(r) ? '#1A1A1A' : '#FFFFFF'}" data-ia-farbe="${r}" aria-checked="${c === r}" aria-label="${esc(farbName(r))}"></button>`)].join('');
-    const schloss = ['', ...Object.keys(SCHLOESSER)].map(k => `<button type="button" class="so-chip" data-ia-schloss="${k}" aria-pressed="${innen.schloss === k}">${esc(k ? SCHLOESSER[k] : 'Standard')}</button>`).join('');
+    const schloss = ['', ...Object.keys(SCHLOESSER).filter(k => k !== 'zylinder' || innen.schloss === k)].map(k => `<button type="button" class="so-chip" data-ia-schloss="${k}" aria-pressed="${innen.schloss === k}">${esc(k ? SCHLOESSER[k] : 'Wie gewählt')}</button>`).join('');
     const titel = gleich && n > 1 ? `Alle ${n} Abteile` : `Abteil ${aktiv + 1}`;
     return `<div class="ia">
       ${reiter}

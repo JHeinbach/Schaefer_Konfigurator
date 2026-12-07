@@ -25,13 +25,13 @@ const eingang = new Date('2026-12-01T13:05:00+01:00');
 
 /** @type {import('../server/lib/mail-vorlagen.js').AnfragePosition[]} */
 const POS = [
-  { nummer: 'K26-00012', produkt: 'Kleiderspind BA26', titel: 'Kleiderspind BA26 · 3 Abteile à 400 mm', menge: 4, preis: 'auf Anfrage', bild: 'konfiguration-1', hinweis: '',
+  { nummer: 'K26-00012', produkt: 'Kleiderspind KL26', titel: 'Kleiderspind KL26 · 3 Abteile à 400 mm', menge: 4, preis: 'auf Anfrage', bild: 'konfiguration-1', hinweis: '',
     auswahl: [['Abteilbreite', '400 mm'], ['Anzahl Abteile', '3 Abteile'], ['Unterbau', 'Sitzbank'], ['Fachhöhe', 'durchgehend'], ['Gehäusefarbe', 'Lichtgrau (RAL 7035)'], ['Türfarbe', 'Enzianblau (RAL 5010)']],
     code: ['Konfigurationscode', 'KS-7Q2M9X4A-3'], typ: 'KLEID 400 3 SITZBA DURCH 7035 5010' },
-  { nummer: 'K26-00013', produkt: 'Kleiderspind BA26', titel: 'Kleiderspind BA26 · 4 Abteile à 300 mm', menge: 2, preis: 'auf Anfrage', bild: 'konfiguration-2', hinweis: 'Sonderausführung: Abteil 2 mit Trennwand, Abteil 4 mit zwei Fachböden.',
+  { nummer: 'K26-00013', produkt: 'Kleiderspind KL26', titel: 'Kleiderspind KL26 · 4 Abteile à 300 mm', menge: 2, preis: 'auf Anfrage', bild: 'konfiguration-2', hinweis: 'Sonderausführung: Abteil 2 mit Trennwand, Abteil 4 mit zwei Fachböden.',
     auswahl: [['Abteilbreite', '300 mm'], ['Anzahl Abteile', '4 Abteile'], ['Unterbau', 'Sockel'], ['Fachhöhe', 'durchgehend'], ['Gehäusefarbe', 'Lichtgrau (RAL 7035)'], ['Türfarbe', 'Lichtgrau (RAL 7035)']],
     code: ['Konfigurationscode', 'KS-4F8K2P7R-6'], typ: 'KLEID 300 4 SOCKEL DURCH 7035 7035' },
-  { nummer: 'K26-00014', produkt: 'Kleiderspind BA26', titel: 'Kleiderspind BA26 · 2 Abteile à 400 mm', menge: 1, preis: 'auf Anfrage', bild: 'konfiguration-3', hinweis: '',
+  { nummer: 'K26-00014', produkt: 'Kleiderspind KL26', titel: 'Kleiderspind KL26 · 2 Abteile à 400 mm', menge: 1, preis: 'auf Anfrage', bild: 'konfiguration-3', hinweis: '',
     auswahl: [['Abteilbreite', '400 mm'], ['Anzahl Abteile', '2 Abteile'], ['Unterbau', 'Füße'], ['Fachhöhe', 'halb'], ['Gehäusefarbe', 'Anthrazitgrau (RAL 7016)'], ['Türfarbe', 'Verkehrsrot (RAL 3020)']],
     code: ['Konfigurationscode', 'KS-9B1D5H3T-2'], typ: 'KLEID 400 2 FUESSE HALB 7016 3020' },
 ];
@@ -48,7 +48,7 @@ const MAILS = {
   'passwort-vergessen': v.passwordForgot({ name: 'Klara Kunde', kind: 'kunde', code: '730155', page: 'konfig.hnbdev.de/portal', minutes: 30 }),
   'einladung': v.inviteCustomer({ name: 'Klara Kunde', firma: 'Muster Logistik GmbH', code: '615204', page: 'konfig.hnbdev.de/portal', email: 'klara@muster.example', days: 7, from: 'Max Vertrieb' }),
   'mitarbeiter-wartet': v.staffWaiting({ name: 'Mia Mitarbeiterin', email: 'mia@schaefer.example', phone: '', page: 'konfig.hnbdev.de/intern' }),
-  'raum-kunde': v.roomRequestReceived({ name: 'Klara Kunde', projekt: 'Umkleide Halle 3', variante: 'Variante A', vorgaenge: ['K26-00020', 'K26-00021'], zeilen: [['Produkt A (K26-00020)', '6 × Kleiderspind BA26'], ['Produkt B (K26-00021)', '2 × Kleiderspind BA26']], summe: [['Produkte gesamt', '8'], ['Abteile gesamt', '24']], kontakt: 'Max Vertrieb', telefon: '+49 2741 283-770', page: '' }),
+  'raum-kunde': v.roomRequestReceived({ name: 'Klara Kunde', projekt: 'Umkleide Halle 3', variante: 'Variante A', vorgaenge: ['K26-00020', 'K26-00021'], zeilen: [['Produkt A (K26-00020)', '6 × Kleiderspind KL26'], ['Produkt B (K26-00021)', '2 × Kleiderspind KL26']], summe: [['Produkte gesamt', '8'], ['Abteile gesamt', '24']], kontakt: 'Max Vertrieb', telefon: '+49 2741 283-770', page: '' }),
 };
 
 /** cid:-Bilder für den Browser einbetten @param {string} html */

@@ -1,5 +1,5 @@
 /* =====================================================================
-   Kleiderspind BA26 – Lüftungslochung in der Bodenblende, mittig unter jeder Tür
+   Kleiderspind KL26 – Lüftungslochung in der Bodenblende, mittig unter jeder Tür
    ---------------------------------------------------------------------
    Im CAD-Teil sitzt die Lochung fest und wandert beim Verbreitern aus der Mitte. Deshalb wird der gelochte Bereich
    einmalig aus der Blende ausgeschnitten und je Abteilbreite durch ein Blech mit passender Lochung ersetzt:

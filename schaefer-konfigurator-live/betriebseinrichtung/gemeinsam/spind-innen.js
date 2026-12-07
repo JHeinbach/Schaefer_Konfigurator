@@ -1,5 +1,5 @@
 /* =====================================================================
-   Kleiderspind BA26 – Innenausstattung und Sonderausführung je Abteil: alles, was den Spind selbst verändert (in 3D)
+   Kleiderspind KL26 – Innenausstattung und Sonderausführung je Abteil: alles, was den Spind selbst verändert (in 3D)
    ---------------------------------------------------------------------
    Ohne Oberfläche und ohne 3D: von Browser (Konfigurator, 3D-Aufbau), Server und Tests gemeinsam genutzt.
      { abteile: [{ tuer: 'eine' | 'zwei', breite: 0 | 300 | 400, teile: [{ art: 'boden' | 'stange', h }], wand: null | { von, bis },
@@ -10,7 +10,10 @@
    transluzent“ (1210 mm) zum Einhängen an der obersten Kleiderstange. farben = Farbe je Tür von unten ('' = wie gewählt),
    dach = Schrägdach. Auf Anfrage: 1–6 Abteile, Breite je Abteil, andere Schlossart, freie Wünsche für den Vertrieb.
    Inhalt
-     1. Maße  2. Standard  3. Bereinigen  4. Kurzform für Adresse, Merkliste und KI  5. Hinweise  6. Klartext für Anfrage und Vertrieb
+     1. Maße  2. Standard (je Produktgruppe)  3. Bereinigen  4. Kurzform für Adresse, Merkliste und KI  5. Hinweise  6. Klartext für Anfrage und Vertrieb
+   Produktgruppen (Typenübersicht KL26): KL26 und KL26-G mit Hutboden und Kleiderstange je Abteil (G: zwei Fächer übereinander);
+   KL26-SW, -W4FB, -W8FB bestehen aus Doppel-Abteilen (2 × 300 mm, Türen gegenläufig): SW links und rechts Hutboden und
+   Kleiderstange (Straßen- und Arbeitskleidung), W4FB links Hutboden und Kleiderstange, rechts 4 Fachböden, W8FB beidseitig 4 Fachböden.
    ===================================================================== */
 import { COLORS } from '../../shared/surface-library.js';
 
@@ -36,6 +39,16 @@ export const abteileZahl = n => Math.min(INNEN.abteileMax, Math.max(INNEN.abteil
     der Fachboden liegt 1,5 mm über der Schlitzmitte (Hutboden im CAD: 1369). Dazwischen geht kein Boden. */
 export const RASTER = [197, 253, 308, 392, 532, 643, 811, 978, 1090, 1229, 1313, 1369, 1424];
 export const ARTEN = { boden: 'Fachboden', stange: 'Kleiderstange' };
+/** 4 Fachböden (W4FB, W8FB): gleichmäßig über die lichte Höhe 1627 mm (Mitten 325, 651, 976, 1302) – die nächsten Schlitze
+    ergeben fünf Fächer von 296–310 mm lichter Höhe */
+export const VIER_FACHBOEDEN = [308, 643, 978, 1313];
+/** Produktgruppen mit Doppel-Abteilen (je zwei Abteile à 300 mm gehören zusammen, Türen gegenläufig) */
+export const DOPPEL = ['kl26-sw', 'kl26-w4fb', 'kl26-w8fb'];
+export const istDoppel = gruppe => DOPPEL.includes(String(gruppe || ''));
+/** Einteilung von Abteil i in der Produktgruppe: 'garderobe' (Hutboden und Kleiderstange) oder 'faecher' (4 Fachböden) */
+export const abteilArt = (gruppe, i) => (gruppe === 'kl26-w8fb' || (gruppe === 'kl26-w4fb' && i % 2 === 1) ? 'faecher' : 'garderobe');
+/** Bandseite der Tür von Abteil i: Doppel-Abteile gegenläufig (links Band links, rechts Band rechts); null = wie im CAD */
+export const bandSeite = (gruppe, i) => (istDoppel(gruppe) ? (i % 2 === 0 ? 'links' : 'rechts') : null);
 const ART_KURZ = { boden: 'b', stange: 's' };
 export const istBoden = art => art === 'boden';
 /** Trennwand transluzent (C+P): 1210 mm hoch, hängt an der Kleiderstange */
@@ -49,8 +62,10 @@ const runden = (v, r = 5) => Math.round(v / r) * r;
 const farbe = v => { const c = String(v ?? '').replace(/^RAL\s*/i, '').trim(); return COLORS[c] ? c : ''; };
 
 /* 2. Standard */
-/** Innenleben, das der Auswahl „Fachhöhe“ entspricht (Ausgangspunkt für die freie Einteilung) */
-export function standardAbteil(fach = 'durchgehend') {
+/** Innenleben, das der Auswahl „Fachhöhe“ bzw. der Produktgruppe entspricht (Ausgangspunkt für die freie Einteilung)
+    @param {string} [fach] @param {'garderobe' | 'faecher'} [art] */
+export function standardAbteil(fach = 'durchgehend', art = 'garderobe') {
+  if (art === 'faecher' && fach !== 'halb') return { tuer: 'eine', breite: 0, teile: VIER_FACHBOEDEN.map(h => ({ art: 'boden', h })), wand: null, farben: [''] };
   return fach === 'halb'
     ? { tuer: 'zwei', breite: 0, teile: [{ art: 'stange', h: INNEN.stangeUnten }, { art: 'boden', h: INNEN.trenn, fest: true }, { art: 'stange', h: INNEN.stangeOben }], wand: null, farben: ['', ''] }
     : { tuer: 'eine', breite: 0, teile: [{ art: 'stange', h: INNEN.stange }, { art: 'boden', h: INNEN.hutboden }], wand: null, farben: [''] };
@@ -65,7 +80,8 @@ export function tuerenWechseln(a, tuer) {
   a.tuer = tuer;
   return a;
 }
-export const standardInnen = (anzahl, fach) => ({ abteile: Array.from({ length: abteileZahl(anzahl) }, () => standardAbteil(fach)), dach: false, sockel: '', korpus: '', tuerfarbe: '', schloss: '', wunsch: '' });
+/** @param {number | string} anzahl @param {string} [fach] @param {string} [gruppe] Produktgruppe (kl26, kl26-g, kl26-sw, kl26-w4fb, kl26-w8fb) */
+export const standardInnen = (anzahl, fach, gruppe = '') => ({ abteile: Array.from({ length: abteileZahl(anzahl) }, (_, i) => standardAbteil(fach, abteilArt(gruppe, i))), dach: false, sockel: '', korpus: '', tuerfarbe: '', schloss: '', wunsch: '' });
 const wunschText = v => String(v ?? '').replace(/[\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, INNEN.wunschMax);
 
 /* 3. Bereinigen: Böden in die Schlitze, Stangen unter einen Boden oder den Deckel; bei zwei Türen genau ein fester Trennboden */
@@ -143,16 +159,16 @@ export function stangeUmschalten(a, h) {
 }
 
 /** Standard = genau das, was die Merkmale ohne Anfrage ergeben (anzahl = Merkmal „Anzahl Abteile“, ohne Angabe nicht geprüft) */
-export const istStandard = (innen, fach, anzahl) => !innen || ((anzahl === undefined || innen.abteile.length === Number(anzahl))
-  && innenKurz(innenBereinigen(innen)) === innenKurz(innenBereinigen(standardInnen(innen.abteile.length, fach))));
+export const istStandard = (innen, fach, anzahl, gruppe = '') => !innen || ((anzahl === undefined || innen.abteile.length === Number(anzahl))
+  && innenKurz(innenBereinigen(innen)) === innenKurz(innenBereinigen(standardInnen(innen.abteile.length, fach, gruppe))));
 /** Sonderausführung im engeren Sinn (Farben, Schrägdach, Schloss, Wunsch) – ohne Einteilung */
 export const sonderAktiv = innen => !!innen && !!(innen.dach || innen.korpus || innen.tuerfarbe || innen.sockel || innen.schloss || innen.wunsch
   || innen.abteile.some(a => (a.farben || []).some(Boolean)));
 /** Eigene Einteilung (Böden, Stangen, Trennwand) gegenüber dem Standard der Fachhöhe */
-export function einteilungEigen(innen, fach) {
+export function einteilungEigen(innen, fach, gruppe = '') {
   if (!innen) return false;
   const nur = x => innenKurz({ abteile: innenBereinigen(x).abteile.map(a => ({ ...a, farben: [] })) });
-  return nur(innen) !== nur(standardInnen(innen.abteile.length, fach));
+  return nur(innen) !== nur(standardInnen(innen.abteile.length, fach, gruppe));
 }
 /** Gesamtbreite in mm (Abteile nebeneinander); grund = Abteilbreite laut Merkmal */
 export const innenBreiten = (innen, grund) => innen.abteile.map(a => a.breite || Number(grund) || 300);

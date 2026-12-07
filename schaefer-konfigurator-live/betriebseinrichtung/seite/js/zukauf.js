@@ -1,5 +1,5 @@
 /* =====================================================================
-   Kleiderspind BA26 – Schritt „Zubehör“: Teile zum Dazukaufen, mit Foto und Stückzahl
+   Kleiderspind KL26 – Schritt „Zubehör“: Teile zum Dazukaufen, mit Foto und Stückzahl
    ---------------------------------------------------------------------
    Zubehör verändert den Spind nicht und erscheint deshalb nicht im 3D-Fenster (Jakob, 03.12.2026). Katalog, Kurzform und
    Text für den Vertrieb: betriebseinrichtung/gemeinsam/spind-zubehoer.js. Hinzufügen schlägt bei Teilen „je Abteil“ so viele

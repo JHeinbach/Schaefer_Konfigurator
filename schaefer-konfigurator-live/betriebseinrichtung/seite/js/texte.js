@@ -1,5 +1,5 @@
 /* =====================================================================
-   Kleiderspind BA26 – Texte der Oberfläche (Verkauf, Entscheidungshilfen, Anfrage)
+   Kleiderspind KL26 – Texte der Oberfläche (Verkauf, Entscheidungshilfen, Anfrage)
    ---------------------------------------------------------------------
    Namen von Merkmalen und Werten kommen aus dem Produkt (Mitarbeiterbereich); hier stehen nur die ergänzenden Sätze,
    zugeordnet über Merkmal- und Wert-IDs. Unbekannte IDs bleiben einfach ohne Zusatz. Nur belegte Eigenschaften nennen.
@@ -25,11 +25,18 @@ export const TEXT = {
     tuerfarbe: 'Ton in Ton mit dem Gehäuse oder als Akzent – hilfreich, um Bereiche klar zuzuordnen.',
   },
   werte: {
+    kl26: 'Hutboden und Kleiderstange', 'kl26-g': 'zwei Fächer je Abteil', 'kl26-sw': 'Straße und Arbeit getrennt',
+    'kl26-w4fb': 'links Kleidung, rechts Fächer', 'kl26-w8fb': 'Fächer links und rechts',
+    dv: 'mit Knauf', zs: 'mit Schlüssel',
     durchgehend: 'ganze Höhe, mit Hutboden', halb: 'zwei Fächer übereinander',
     bodenstehend: 'direkt auf dem Boden', fuesse: 'auf Stellfüßen', sockel: 'geschlossen zum Boden', sitzbank: 'mit Buchenlatten',
     's-lochung': 'Lochfeld oben und unten', kiemen: 'je drei oben und unten', lochung: 'senkrechter Lochstreifen',
   },
   werthilfe: {
+    kl26: 'Je Abteil eine durchgehende Tür, innen Hutboden, Kleiderstange und drei Haken.', 'kl26-g': 'Zwei Türen übereinander: doppelt so viele Fächer auf derselben Stellfläche.',
+    'kl26-sw': 'Doppel-Abteil für eine Person: links Straßen-, rechts Arbeitskleidung, durch die Mittelwand getrennt.',
+    'kl26-w4fb': 'Doppel-Abteil: links Hutboden und Kleiderstange, rechts vier Fachböden.', 'kl26-w8fb': 'Doppel-Abteil mit je vier Fachböden links und rechts.',
+    dv: 'Drehverschluss mit Knauf.', zs: 'Zylinderschloss mit Schlüssel.',
     300: 'Nutzt die Wandfläche kompakt, bis zu vier Abteile nebeneinander.', 400: 'Spürbar mehr Platz für Jacken und Ausrüstung.',
     durchgehend: 'Ganze Höhe für lange Kleidung, oben ein Hutboden.', halb: 'Zwei getrennte Fächer übereinander: doppelt so viele Plätze auf derselben Stellfläche.',
     bodenstehend: 'Steht direkt auf dem Boden.', fuesse: 'Bodenfreiheit zum Wischen unter dem Spind.', sockel: 'Geschlossener Abschluss zum Boden.', sitzbank: 'Angebaute Bank mit Buchenlatten zum Umziehen.',

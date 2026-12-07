@@ -1,5 +1,5 @@
 /* =====================================================================
-   Kleiderspind BA26 – 3D-Aufbau aus dem CAD-Bausatz
+   Kleiderspind KL26 – 3D-Aufbau aus dem CAD-Bausatz
    ---------------------------------------------------------------------
    Der Bausatz (/assets/modelle/ba26-bausatz.glb, erzeugt von tools/ba26-bausatz.mjs) enthält echte CAD-Teile:
    Abteilstücke von Boden, Deckel und Rückwand, Seiten- und Mittelwände, vier Türvarianten (300/400 mm,
@@ -18,6 +18,12 @@
    zum Einhängen an der Kleiderstange (Haken geschätzt), Schrägdachaufsatz 26° (H 230 mm) in Korpusfarbe.
    Zubehör zum Dazukaufen (spind-zubehoer.js) erscheint bewusst nicht in 3D.
    Türanschlag: je Tür zwei Gummipuffer am Korpus (Schließseite), Öffnungsbegrenzer bei 100° (Puffergröße geschätzt).
+   Produktgruppen (Typenübersicht KL26, gemeinsam/spind-innen.js): KL26-G = zwei Türen übereinander (CAD-Türen „halb“);
+   KL26-SW, -W4FB, -W8FB = Doppel-Abteile aus je zwei Abteilen à 300 mm mit Mittelwand, die Türen gegenläufig (linke Tür mit
+   Band links, gespiegelte CAD-Tür) – Anordnung der Bänder und je ein Schloss pro Tür sind GESCHÄTZT, bis Zeichnung oder Foto
+   vorliegen. W4FB/W8FB: 4 Fachböden in den CAD-Schlitzen 308/643/978/1313 mm.
+   Schloss (Merkmal „schloss“): DV = Drehverschluss aus dem CAD („KL BA26 SPS Drehverschluss“); ZS = Zylinderschloss,
+   Form und Maße GESCHÄTZT (Rosette Ø 23 mm, Kern Ø 17 mm wie übliche Möbel-Hebelschlösser), sitzt im selben Türloch.
    Drehachse = Scharnier: die Tür liegt bündig im Rahmen (CAD: Türvorderseite 0,5 mm hinter der Korpusvorderkante, 19 mm
    tief), deshalb dreht sie um die Vorderkante ihrer Bandseite – um die Rückseite gedreht, schwenkte die Bandkante 19 mm in
    den Rahmen (Jakob, 03.12.2026).
@@ -28,7 +34,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { fensterAusschneiden, lochblech, lochspalten } from './sockellueftung.js';
 import { powder, woodMaterial, M, defineMaterials } from '/assets/js/kit.js';
-import { INNEN, innenAusKurz } from '/betriebseinrichtung/gemeinsam/spind-innen.js';
+import { INNEN, innenAusKurz, standardInnen, abteilArt, bandSeite, istDoppel } from '/betriebseinrichtung/gemeinsam/spind-innen.js';
 
 /* ---------- 1. Bausatz laden ---------- */
 const URL_BAUSATZ = '/assets/modelle/ba26-bausatz.glb?v=4';
@@ -188,10 +194,15 @@ function jacke(B, art, w, gespiegelt, groesse = 1) {
 /* ---------- 4. Aufbau ---------- */
 /** Merkmale des Produkts „kleiderspind-ba26“ → Auswahl für aufbauen(); w._innen = frei eingeteiltes Innenleben (Kurzform) */
 export const auswahlAus = (w = {}, inhalt = false) => {
-  const innen = w._innen ? innenAusKurz(w._innen) : null;
+  const gruppe = String(w.produktgruppe || (w.fachhoehe === 'halb' ? 'kl26-g' : 'kl26'));
+  const fach = w.fachhoehe === 'halb' ? 'halb' : 'durchgehend';
+  let innen = w._innen ? innenAusKurz(w._innen) : null;
   // Sonderausführung: die Abteile der Einteilung zählen (auf Anfrage 1–6), sonst das Merkmal (2–4)
   const anzahl = innen ? innen.abteile.length : Math.min(4, Math.max(2, Number(w['anzahl-abteile']) || 3));
+  // Fachböden der Produktgruppe (W4FB, W8FB): Standard-Einteilung als frei eingeteiltes Innenleben aufbauen
+  if (!innen && Array.from({ length: anzahl }, (_, i) => abteilArt(gruppe, i)).includes('faecher')) innen = standardInnen(anzahl, fach, gruppe);
   return {
+    gruppe, schloss: w.schloss === 'zs' ? 'zs' : 'dv',
     breite: w.abteilbreite === '400' ? 400 : 300, anzahl,
     unterbau: ['bodenstehend', 'fuesse', 'sockel', 'sitzbank'].includes(w.unterbau) ? w.unterbau : 'bodenstehend',
     muster: w.tuermuster in TUERMUSTER ? w.tuermuster : 's-lochung',
@@ -225,6 +236,27 @@ function fuss(farben, x, z) {
   const m = new THREE.Mesh(fussGeo, material('unterbau', farben)); m.name = 'fuss'; m.position.set(x, 0, z); m.castShadow = true; m.receiveShadow = true;
   return m;
 }
+/* Zylinderschloss (ZS), GESCHÄTZT bis CAD vorliegt: verchromte Rosette Ø 23 × 3 mm vor der Tür, Kern Ø 17 mm mit Schlüsselschlitz,
+   dahinter Schlossgehäuse 30 × 40 × 18 mm und Riegel 40 × 18 × 3 mm (wie übliche Möbel-Hebelschlösser). Ursprung = Achse, z = Türinnenseite. */
+let zsGeo = null;
+function zylinderschloss(dicke) {
+  zsGeo ||= {
+    rosette: new THREE.CylinderGeometry(0.0115, 0.0115, 0.003, 40).rotateX(Math.PI / 2),
+    kern: new THREE.CylinderGeometry(0.0085, 0.0085, 0.0012, 36).rotateX(Math.PI / 2),
+    schlitz: new THREE.BoxGeometry(0.0018, 0.0095, 0.0006),
+    gehaeuse: new THREE.BoxGeometry(0.03, 0.04, 0.018),
+    riegel: new THREE.BoxGeometry(0.04, 0.018, 0.003),
+  };
+  for (const g of Object.values(zsGeo)) g.userData.shared = true;
+  const g = new THREE.Group(); g.name = 'Zylinderschloss';
+  const teilZ = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; g.add(m); return m; };
+  teilZ(zsGeo.rosette, M.chrome || M.steel, 0, 0, dicke + 0.0015);
+  teilZ(zsGeo.kern, M.chrome || M.steel, 0, 0, dicke + 0.0036);
+  teilZ(zsGeo.schlitz, M.plasticBlack, 0, 0, dicke + 0.0042);
+  teilZ(zsGeo.gehaeuse, M.zinc, 0, 0, -0.009).userData.detail = true;
+  teilZ(zsGeo.riegel, M.zinc, 0.02, 0, -0.02).userData.detail = true;
+  return g;
+}
 /**
  * @param {{ teile: Record<string, any>, extras: any }} B geladener Bausatz
  * @param {{ breite: number, anzahl: number, unterbau: string, fach: string, gehaeuse: string, tuer: string, inhalt?: boolean }} a Auswahl (Breite in mm; inhalt = Beispielbestückung)
@@ -242,7 +274,7 @@ export function aufbauen(B, a) {
   const plusVon = i => ws[i] - B.extras.abteilbreite;
   const bank = B.teile.sitzbank.extras;
   const y0 = a.unterbau === 'sitzbank' ? bank.hoehe : (UNTERBAU_HOEHE[a.unterbau] || 0);
-  const root = new THREE.Group(); root.name = 'Kleiderspind BA26';
+  const root = new THREE.Group(); root.name = 'Kleiderspind KL26';
   const korpus = new THREE.Group(); korpus.name = 'Korpus'; korpus.position.y = y0; root.add(korpus);
   const mitte = i => links(i) + ws[i] / 2;
 
@@ -319,32 +351,39 @@ export function aufbauen(B, a) {
   const weich = t => t * t * (3 - 2 * t), anteil = (v, a, b) => Math.min(1, Math.max(0, (v - a) / (b - a)));
   for (let i = 0; i < n; i++) {
     const { variante, tv, halbI, lagen } = tuerVon(i);
+    // Doppel-Abteile: Türen gegenläufig – weicht die Bandseite vom CAD ab, wird die CAD-Tür gespiegelt (Schloss wandert mit zur Mitte)
+    const soll = bandSeite(a.gruppe, i), spiegel = !!soll && soll !== voll.band, r = spiegel ? -richtung : richtung;
     for (const l of lagen) {
       // Bausatz: Ursprung der Tür = Bandkante, Rückseite (tv.z); die Achse liegt eine Türdicke weiter vorn, das Blatt hängt dahinter
       const dicke = tv.max[2];
       const pivot = new THREE.Group(); pivot.name = `Tür ${i + 1}${l.n ? ' ' + l.n : ''}`;
-      pivot.position.set(mitte(i) - tv.mitteX, l.y, tv.z + dicke);
+      pivot.position.set(mitte(i) + (spiegel ? tv.mitteX : -tv.mitteX), l.y, tv.z + dicke);
       const blatt = new THREE.Group(); blatt.name = 'Türblatt'; blatt.position.z = -dicke; pivot.add(blatt);
       const tf = frei?.[i]?.farben?.[lagen.indexOf(l)];   // Sonderfarbe dieser Tür
-      blatt.add(teil(B, variante, tf ? { ...farben, tuer: tf } : farben));
+      const flaeche = teil(B, variante, tf ? { ...farben, tuer: tf } : farben);
+      if (spiegel) { flaeche.scale.x = -1; flaeche.position.x = 0; }
+      blatt.add(flaeche);
       const schloss = new THREE.Group(); schloss.name = 'Schloss';
-      schloss.position.set(...(tv.schloss || [tv.mitteX * 1.7, 0, 0]));
-      schloss.add(teil(B, 'schloss', farben));
+      const sp = tv.schloss || [tv.mitteX * 1.7, 0, 0];
+      schloss.position.set(spiegel ? -sp[0] : sp[0], sp[1], sp[2]);
+      schloss.add(a.schloss === 'zs' ? zylinderschloss(dicke) : teil(B, 'schloss', farben));
+      if (spiegel && a.schloss !== 'zs') schloss.scale.x = -1;
       blatt.add(schloss);
       korpus.add(pivot);
       // Türanschlag: zwei Gummipuffer am Korpus auf der Schließseite, oben und unten
-      const xs = richtung > 0 ? links(i) + 0.012 : links(i) + ws[i] - 0.012;
+      const xs = r > 0 ? links(i) + 0.012 : links(i) + ws[i] - 0.012;
       for (const dy of [tv.hoehe / 2 - 0.12, -tv.hoehe / 2 + 0.12]) korpus.add(puffer(xs, l.y + dy, KORPUS_VORN));
       const id = `tuer${i + 1}${l.n}`;
       // Knopf zum Öffnen außen auf der Tür, zum Schließen innen auf der geöffneten Tür; ein Klick auf die Tür wirkt genauso
       const knopfY = halbI ? 0 : 0.2, hoehe = tv.hoehe, breit = tv.breite;
-      const treffer = new THREE.Mesh(new THREE.BoxGeometry(breit, hoehe, dicke), TREFFER); treffer.position.set(tv.mitteX, 0, dicke / 2);
+      const mx = spiegel ? -tv.mitteX : tv.mitteX;
+      const treffer = new THREE.Mesh(new THREE.BoxGeometry(breit, hoehe, dicke), TREFFER); treffer.position.set(mx, 0, dicke / 2);
       treffer.layers.set(1); treffer.name = 'Trefferkörper'; treffer.userData = { keep: true, noFit: true, pick: { anim: id, label: pivot.name }, dispose: true, detail: true, treffer: true }; blatt.add(treffer);
-      hotspots.push({ anim: id, label: pivot.name, obj: blatt, at: new THREE.Vector3(tv.mitteX, knopfY, dicke + 0.004), n: new THREE.Vector3(0, 0, 1) },
-        { anim: id, label: pivot.name, obj: blatt, at: new THREE.Vector3(tv.mitteX, knopfY, -0.004), n: new THREE.Vector3(0, 0, -1), whenOpen: true });
+      hotspots.push({ anim: id, label: pivot.name, obj: blatt, at: new THREE.Vector3(mx, knopfY, dicke + 0.004), n: new THREE.Vector3(0, 0, 1) },
+        { anim: id, label: pivot.name, obj: blatt, at: new THREE.Vector3(mx, knopfY, -0.004), n: new THREE.Vector3(0, 0, -1), whenOpen: true });
       anims[id] = { label: pivot.name, value: 0, door: true, group: 'tueren', groupLabel: 'Türen', set: v => {
         schloss.rotation.z = -richtung * weich(anteil(v, 0, 0.22)) * Math.PI / 2;
-        pivot.rotation.y = richtung * weich(anteil(v, 0.16, 1)) * TUER_WINKEL;
+        pivot.rotation.y = r * weich(anteil(v, 0.16, 1)) * TUER_WINKEL;
       } };
     }
   }
@@ -398,7 +437,9 @@ export function aufbauen(B, a) {
       const x = mitte(i), art = i % 3, versatz = art === 2 ? -0.014 : 0.014, w = ws[i];   // Bügelhaken neben dem mittleren Garderobenhaken
       if (frei) { bestuecken(frei[i], i, x, art, versatz);
       } else if (!halb) {
-        setzen(jacke(B, art === 1 ? 'dunkel' : 'warn', w, art === 2), x + versatz, stangeY - HAKEN_HOCH, stangeZ);
+        // Schwarz-Weiß-Trennung: links Straßenkleidung (dunkle Jacke), rechts Arbeitskleidung (Warnjacke)
+        const dunkel = istDoppel(a.gruppe) ? i % 2 === 0 : art === 1;
+        setzen(jacke(B, dunkel ? 'dunkel' : 'warn', w, art === 2), x + versatz, stangeY - HAKEN_HOCH, stangeZ);
         setzen(schuhe(B), x, boden, 0.03, art === 1 ? -0.05 : 0.04);
         if (art === 1) setzen(handschuhe(B), x, ablage, 0.02, -0.15); else setzen(helm(B, i ? 1 : 0), x, ablage, 0.03, drehHelm(i));
       } else {

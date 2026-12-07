@@ -1,5 +1,5 @@
 /* =====================================================================
-   Kleiderspind BA26 – Rückgängig, Merkliste und Weg in den Raumplaner
+   Kleiderspind KL26 – Rückgängig, Merkliste und Weg in den Raumplaner
    ---------------------------------------------------------------------
    Keine vorkonfigurierten Vorlagen mehr (Jakob, 03.12.2026): Jeder Spind entsteht Schritt für Schritt.
    Inhalt
