@@ -370,6 +370,8 @@ Das gilt für **beide Konfiguratoren**: IT-Racks (`/rack`) und Betriebseinrichtu
 
 ## 18. Kleiderspind: Kunden- und Vertriebsansicht, Sonderausführung, Spind per KI (26.11.2026)
 
+> **Stand 07.12.2026 – Kleiderspind KL26** (früher BA26): Der erste Schritt ist die **Produktgruppe** (KL26, KL26-G zwei Türen übereinander, KL26-SW Schwarz-Weiß-Trennung, KL26-W4FB Kleidung und 4 Fachböden, KL26-W8FB 8 Fachböden). Danach folgen Abteile & Breite, Tür, Schloss & Boden, Farben – in der Reihenfolge des Typenschlüssels. Zusammenfassung, Warenkorb und Anfrage zeigen den **Typ** (z. B. „KL26-G 3/2 400 L ZS SBU G7016 T5010“) und den Konfigurationscode. Aufbau des Schlüssels, Regeln und offene Punkte: `docs/KL26-TYPEN.md`.
+
 > **Stand 01.12.2026:** Die Seite hat nur noch die Kundenansicht und „Schritt für Schritt“. Vertriebsansicht, Sonderausführung, Spind per KI und der Weg in den Raumplaner sind ausgebaut; die folgenden Absätze dazu beschreiben den früheren Stand.
 
 **Kunden- oder Vertriebsansicht** (Fuß der Seite, „Arbeitsweise“; gemerkt im Browser, Standard: Kundenansicht). Die **Kundenansicht** ist die schlanke Auswahl: Abteile & Maße, Ausstattung, Farben, Zusammenfassung, Anfrage. Die **Vertriebsansicht** ergänzt den Schritt **„Sonderausführung“** und **„Spind mit KI“**. Eine Sonderausführung aus einem geteilten Link bleibt auch in der Kundenansicht sichtbar; dort lässt sie sich in der Zusammenfassung auf „Standard“ zurücksetzen. Die **KI** nutzen nur angemeldete Mitarbeiter (sie kostet je Aufruf; ohne Anmeldung steht dort nur ein Hinweis). In der Kundenansicht gibt es keinen Raumplaner und keine Links zu anderen Bereichen. Sicherheit: `docs/SICHERHEIT-BETRIEBSEINRICHTUNG.md`.
