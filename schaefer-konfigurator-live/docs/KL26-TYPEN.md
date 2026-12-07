@@ -19,6 +19,8 @@ KL26-G 3/2 400 L ZS SBU G7016 T5010
 └─ Produktgruppe:  KL26 · KL26-G · KL26-SW · KL26-W4FB · KL26-W8FB
 ```
 
+Ältere Stände ohne Produktgruppe (Links, Merklisten, Warenkörbe, Raumplaner-Projekte, Codes `KLEID-…`) ordnet die Engine selbst zu: Das Merkmal „Produktgruppe“ hat `defaultWhen` – fehlt die Gruppe und ist die Fachhöhe „halb“, gilt KL26-G, sonst KL26. Das wirkt im Browser und auf dem Server gleich.
+
 Gebaut wird er in der Regel-Engine aus der Vorlage `numbering.typeKey` des Produkts (`data/seed/products/11-kleiderspind-ba26.json`), aus den Codes der gewählten Werte. Codes und Reihenfolge der Stellen folgen der Tabelle von Detlef Schilling.
 
 **Konfigurationscode** (z. B. `KL26-S067JZSD-W`): zusätzlich je Konfiguration, mit Prüfzeichen; er deckt auch Sonderausführungen ab (Innenausstattung, Sonderfarben, Wünsche), die der Typenschlüssel nicht abbildet. Codes von vor KL26 (`KLEID-…`) bleiben gültig.

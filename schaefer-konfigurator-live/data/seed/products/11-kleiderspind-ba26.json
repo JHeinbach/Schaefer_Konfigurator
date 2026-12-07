@@ -210,6 +210,19 @@
       "group": "typ",
       "sapName": "KLEID_PRODUKTGRUPPE",
       "display": "buttons",
+      "defaultWhen": [
+        {
+          "when": [
+            {
+              "c": "fachhoehe",
+              "in": [
+                "halb"
+              ]
+            }
+          ],
+          "value": "kl26-g"
+        }
+      ],
       "values": [
         {
           "id": "kl26",
@@ -271,15 +284,15 @@
         {
           "id": "durchgehend",
           "code": "1",
-          "name": "Eine Tür je Abteil"
+          "name": "1 – eine Tür je Abteil"
         },
         {
           "id": "halb",
           "code": "2",
-          "name": "Zwei Türen übereinander"
+          "name": "2 – zwei Türen je Abteil"
         }
       ],
-      "display": "hidden"
+      "display": "buttons"
     },
     {
       "id": "abteilbreite",

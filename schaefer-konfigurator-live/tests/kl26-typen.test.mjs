@@ -10,11 +10,14 @@
      2. Jede Stelle des Schlüssels hat die Codes aus der Tabelle von Detlef Schilling, in seiner Reihenfolge
      3. Regeln: G → zwei Türen übereinander, Doppel-Abteile nur 300 mm und 2 oder 4 Abteile, 400 mm höchstens 3 Abteile
      4. Eindeutigkeit: alle erlaubten Kombinationen haben verschiedene Typenschlüssel und Konfigurationscodes
+     5. Einteilung je Produktgruppe (Fachböden in CAD-Schlitzen, Doppel-Abteile gegenläufig)
+     6. Ältere Stände ohne Produktgruppe (defaultWhen am Merkmal)
    ===================================================================== */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { evaluate } from '../shared/engine.js';
+import { standardInnen, istStandard, einteilungEigen, abteilArt, bandSeite, istDoppel, RASTER, VIER_FACHBOEDEN, INNEN } from '../betriebseinrichtung/gemeinsam/spind-innen.js';
 
 const def = JSON.parse(fs.readFileSync(new URL('../data/seed/products/11-kleiderspind-ba26.json', import.meta.url), 'utf8'));
 const GRUPPE = { KL26: 'kl26', 'KL26-G': 'kl26-g', 'KL26-SW': 'kl26-sw', 'KL26-W4FB': 'kl26-w4fb', 'KL26-W8FB': 'kl26-w8fb' };
@@ -94,4 +97,31 @@ test('Alle erlaubten Kombinationen haben verschiedene Typenschlüssel und Konfig
   // KL26 und KL26-G: 300 mm × 2–4 + 400 mm × 2–3 = 5 Größen; Doppel-Abteile: 2 Größen (2 oder 4 Abteile à 300 mm)
   assert.equal(n, (2 * 5 + 3 * 2) * 3 * 2 * 4 * 5 * 9);
   assert.equal(codes.size, n);
+});
+
+/* 5. Einteilung je Produktgruppe */
+test('Einteilung je Produktgruppe: Fachböden in CAD-Schlitzen, Doppel-Abteile gegenläufig, Standard bleibt Standard', () => {
+  for (const h of VIER_FACHBOEDEN) assert.ok(RASTER.includes(h), `Fachboden ${h} mm liegt in keinem Einhängeschlitz`);
+  // fünf Fächer mit fast gleicher lichter Höhe (Abweichung höchstens 15 mm)
+  const grenzen = [0, ...VIER_FACHBOEDEN.flatMap(h => [h - INNEN.dicke / 2, h + INNEN.dicke / 2]), INNEN.hoehe];
+  const faecher = []; for (let k = 0; k < grenzen.length; k += 2) faecher.push(grenzen[k + 1] - grenzen[k]);
+  assert.equal(faecher.length, 5); assert.ok(Math.max(...faecher) - Math.min(...faecher) <= 15, JSON.stringify(faecher));
+  assert.deepEqual([0, 1, 2, 3].map(i => abteilArt('kl26-w4fb', i)), ['garderobe', 'faecher', 'garderobe', 'faecher']);
+  assert.deepEqual([0, 1].map(i => abteilArt('kl26-w8fb', i)), ['faecher', 'faecher']);
+  assert.deepEqual([0, 1].map(i => abteilArt('kl26-sw', i)), ['garderobe', 'garderobe']);
+  assert.deepEqual([0, 1, 2, 3].map(i => bandSeite('kl26-sw', i)), ['links', 'rechts', 'links', 'rechts']);
+  assert.equal(bandSeite('kl26', 0), null); assert.equal(istDoppel('kl26-g'), false); assert.equal(istDoppel('__proto__'), false);
+  const w4 = standardInnen(4, 'durchgehend', 'kl26-w4fb');
+  assert.deepEqual(w4.abteile[1].teile.map(t => [t.art, t.h]), VIER_FACHBOEDEN.map(h => ['boden', h]));
+  assert.ok(istStandard(w4, 'durchgehend', 4, 'kl26-w4fb'), 'Standard der Gruppe gilt nicht als Sonderausführung');
+  assert.equal(einteilungEigen(w4, 'durchgehend', 'kl26-w4fb'), false);
+  assert.ok(!istStandard(w4, 'durchgehend', 4, 'kl26'), 'dieselbe Einteilung ist bei KL26 eine eigene Einteilung');
+});
+
+/* 6. Ältere Stände */
+test('Ältere Stände ohne Produktgruppe: „Fachhöhe halb“ wird KL26-G, eine gewählte Gruppe hat Vorrang', () => {
+  assert.equal(evaluate(def, { fachhoehe: 'halb', 'anzahl-abteile': '3', abteilbreite: '400' }).numbers.typeKey, 'KL26-G 3/2 400 K DV 0 G7035 T7035');
+  assert.equal(evaluate(def, { fachhoehe: 'durchgehend' }).values.produktgruppe, 'kl26');
+  assert.equal(evaluate(def, { produktgruppe: 'kl26-sw', fachhoehe: 'halb' }).values.produktgruppe, 'kl26-sw');
+  assert.equal(evaluate(def, { produktgruppe: '<b>', fachhoehe: 'halb' }).values.produktgruppe, 'kl26-g');
 });

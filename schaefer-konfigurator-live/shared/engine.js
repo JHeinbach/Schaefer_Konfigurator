@@ -39,6 +39,14 @@ export function charById(def, id) { return (def.characteristics || []).find(c =>
 export function valueOf(char, id) { return char && char.values ? char.values.find(v => String(v.id) === String(id)) || null : null; }
 
 /** Standardwert eines Merkmals (für Mengen eine Zahl, sonst die Wert-ID als Text) */
+/** Startwert, wenn die Eingabe für ein Auswahl-Merkmal fehlt oder ungültig ist: zuerst „defaultWhen“ (Liste von
+    { when: [Bedingungen auf die übrigen Eingaben], value }) – z. B. ältere Stände ohne neues Merkmal übernehmen –, sonst defaultOf() */
+export function defaultFor(char, input = {}) {
+  for (const d of Array.isArray(char && char.defaultWhen) ? char.defaultWhen : []) {
+    if (d && Array.isArray(d.when) && d.when.length && condsHold(d.when, input || {}) && valueOf(char, d.value)) return String(d.value);
+  }
+  return defaultOf(char);
+}
 export function defaultOf(char) {
   if (!char) return '';
   if (char.type === 'quantity') return isNum(char.default) ? char.default : (isNum(char.min) ? char.min : 0);
@@ -180,7 +188,7 @@ export function evaluate(def, input = {}, opts = {}) {
     } else if (ch.type === 'text') {
       v = str(v ?? defaultOf(ch)).slice(0, ch.maxLength || 200);
     } else {
-      v = (v !== undefined && valueOf(ch, v)) ? String(v) : defaultOf(ch);
+      v = (v !== undefined && valueOf(ch, v)) ? String(v) : defaultFor(ch, input);
     }
     values[ch.id] = v;
   }

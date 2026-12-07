@@ -237,9 +237,10 @@ function fuss(farben, x, z) {
   return m;
 }
 /* Zylinderschloss (ZS), GESCHÄTZT bis CAD vorliegt: verchromte Rosette Ø 23 × 3 mm vor der Tür, Kern Ø 17 mm mit Schlüsselschlitz,
-   dahinter Schlossgehäuse 30 × 40 × 18 mm und Riegel 40 × 18 × 3 mm (wie übliche Möbel-Hebelschlösser). Ursprung = Achse, z = Türinnenseite. */
+   dahinter Schlossgehäuse 30 × 40 × 18 mm und Riegel 40 × 18 × 3 mm (wie übliche Möbel-Hebelschlösser). Ursprung = Achse, z = Türinnenseite.
+   seite = Richtung zur Schließkante der Tür (−1 links, +1 rechts, in Koordinaten der ungespiegelten CAD-Tür): dorthin greift der Riegel. */
 let zsGeo = null;
-function zylinderschloss(dicke) {
+function zylinderschloss(dicke, seite) {
   zsGeo ||= {
     rosette: new THREE.CylinderGeometry(0.0115, 0.0115, 0.003, 40).rotateX(Math.PI / 2),
     kern: new THREE.CylinderGeometry(0.0085, 0.0085, 0.0012, 36).rotateX(Math.PI / 2),
@@ -254,7 +255,7 @@ function zylinderschloss(dicke) {
   teilZ(zsGeo.kern, M.chrome || M.steel, 0, 0, dicke + 0.0036);
   teilZ(zsGeo.schlitz, M.plasticBlack, 0, 0, dicke + 0.0042);
   teilZ(zsGeo.gehaeuse, M.zinc, 0, 0, -0.009).userData.detail = true;
-  teilZ(zsGeo.riegel, M.zinc, 0.02, 0, -0.02).userData.detail = true;
+  teilZ(zsGeo.riegel, M.zinc, seite * 0.02, 0, -0.02).userData.detail = true;
   return g;
 }
 /**
@@ -366,8 +367,9 @@ export function aufbauen(B, a) {
       const schloss = new THREE.Group(); schloss.name = 'Schloss';
       const sp = tv.schloss || [tv.mitteX * 1.7, 0, 0];
       schloss.position.set(spiegel ? -sp[0] : sp[0], sp[1], sp[2]);
-      schloss.add(a.schloss === 'zs' ? zylinderschloss(dicke) : teil(B, 'schloss', farben));
-      if (spiegel && a.schloss !== 'zs') schloss.scale.x = -1;
+      // Schließkante liegt vom Band aus gesehen hinter dem Schloss: gleiche Richtung wie das Schloss vom Drehpunkt
+      schloss.add(a.schloss === 'zs' ? zylinderschloss(dicke, Math.sign(sp[0]) || -1) : teil(B, 'schloss', farben));
+      if (spiegel) schloss.scale.x = -1;   // gespiegelte Tür: Schloss und Riegel spiegelbildlich
       blatt.add(schloss);
       korpus.add(pivot);
       // Türanschlag: zwei Gummipuffer am Korpus auf der Schließseite, oben und unten
@@ -382,7 +384,8 @@ export function aufbauen(B, a) {
       hotspots.push({ anim: id, label: pivot.name, obj: blatt, at: new THREE.Vector3(mx, knopfY, dicke + 0.004), n: new THREE.Vector3(0, 0, 1) },
         { anim: id, label: pivot.name, obj: blatt, at: new THREE.Vector3(mx, knopfY, -0.004), n: new THREE.Vector3(0, 0, -1), whenOpen: true });
       anims[id] = { label: pivot.name, value: 0, door: true, group: 'tueren', groupLabel: 'Türen', set: v => {
-        schloss.rotation.z = -richtung * weich(anteil(v, 0, 0.22)) * Math.PI / 2;
+        // gespiegelte Tür: Knauf dreht spiegelbildlich (r statt richtung)
+        schloss.rotation.z = -r * weich(anteil(v, 0, 0.22)) * Math.PI / 2;
         pivot.rotation.y = r * weich(anteil(v, 0.16, 1)) * TUER_WINKEL;
       } };
     }
@@ -440,6 +443,8 @@ export function aufbauen(B, a) {
         // Schwarz-Weiß-Trennung: links Straßenkleidung (dunkle Jacke), rechts Arbeitskleidung (Warnjacke)
         const dunkel = istDoppel(a.gruppe) ? i % 2 === 0 : art === 1;
         setzen(jacke(B, dunkel ? 'dunkel' : 'warn', w, art === 2), x + versatz, stangeY - HAKEN_HOCH, stangeZ);
+        // Straßenseite der Schwarz-Weiß-Trennung: nur die eigene Jacke – Helm, Handschuhe und Arbeitsschuhe gehören auf die Arbeitsseite
+        if (a.gruppe === 'kl26-sw' && i % 2 === 0) continue;
         setzen(schuhe(B), x, boden, 0.03, art === 1 ? -0.05 : 0.04);
         if (art === 1) setzen(handschuhe(B), x, ablage, 0.02, -0.15); else setzen(helm(B, i ? 1 : 0), x, ablage, 0.03, drehHelm(i));
       } else {

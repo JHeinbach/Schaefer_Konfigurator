@@ -8,14 +8,17 @@
 export const TEXT = {
   untertitel: 'Ihr Garderobenschrank, in 3D abgestimmt auf Raum und Nutzung.',
   schritte: {
-    masse: 'Planen Sie Stellfläche und Stauraum je Person: Breite, Anzahl der Abteile und ob jedes Abteil durchgehend oder in zwei Fächer geteilt ist.',
-    ausstattung: 'Entscheiden Sie, wie der Spind in Ihrem Umkleideraum steht – passend zu Boden, Reinigung und täglichem Umziehen.',
+    typ: 'Wählen Sie die Bauart: durchgehende Abteile, zwei Fächer übereinander, Schwarz-Weiß-Trennung oder Abteile mit Fachböden.',
+    masse: 'Planen Sie Stellfläche und Stauraum je Person: Anzahl der Abteile und Breite je Abteil.',
+    ausstattung: 'Türlüftung, Schloss und wie der Spind im Umkleideraum steht – passend zu Boden, Reinigung und täglichem Umziehen.',
     farbe: 'Kombinieren Sie Gehäuse und Türen passend zu Ihrer Architektur – einheitlich ruhig oder mit gezieltem Kontrast.',
     innenleben: 'Teilen Sie jedes Abteil selbst ein: Fachböden und Kleiderstangen auf Ihrer Wunschhöhe, eine oder zwei Türen. Oder beschreiben Sie Ihren Wunsch – die KI stellt den Spind zusammen.',
     zusammenfassung: 'Prüfen Sie Ihre Ausführung, bevor Sie anfragen. Jede Angabe lässt sich hier noch ändern.',
     anfrage: 'Nennen Sie uns Ihre Kontaktdaten und die gewünschte Stückzahl. Sie erhalten ein unverbindliches Angebot für genau diese Ausführung.',
   },
   merkmale: {
+    produktgruppe: 'Die Bauart des Spinds – sie bestimmt Türen und Einteilung jedes Abteils.',
+    schloss: 'Drehverschluss mit Knauf oder Zylinderschloss mit Schlüssel.',
     abteilbreite: '300 mm nutzt die Wandfläche kompakt, 400 mm bietet spürbar mehr Platz für Jacken und Ausrüstung.',
     'anzahl-abteile': 'Richtet sich nach Teamgröße und Wandlänge.',
     fachhoehe: 'Durchgehend mit Hutboden für lange Kleidung, halb für doppelt so viele Fächer auf derselben Stellfläche.',

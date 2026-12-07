@@ -163,11 +163,11 @@ function innenSetzen(innen) {
   const x = innen ? innenBereinigen(innen, merkmalAnzahl()) : null;
   S.innen = x && !istStandard(x, S.werte.fachhoehe, S.werte['anzahl-abteile'], gruppeJetzt()) ? x : null;
 }
-/** Ältere Stände (Adresse, Merkliste, Warenkorb aus der Zeit vor KL26) übernehmen: ohne Produktgruppe ergibt „Fachhöhe halb“
-    KL26-G, sonst KL26; ein Zylinderschloss aus der Sonderausführung wird zum Merkmal „Schloss“ */
+/** Ältere Stände (Adresse, Merkliste, Warenkorb, Codes aus der Zeit vor KL26) übernehmen: ein Zylinderschloss aus der
+    Sonderausführung wird zum Merkmal „Schloss“. Die fehlende Produktgruppe ergänzt die Engine selbst (defaultWhen am Merkmal:
+    „Fachhöhe halb“ → KL26-G) – im Browser wie auf dem Server (Anfrage, Raumplaner, Code). */
 function alteWerte(w) {
   const out = { ...w };
-  if (!out.produktgruppe && S.def?.characteristics.some(c => c.id === 'produktgruppe')) out.produktgruppe = out.fachhoehe === 'halb' ? 'kl26-g' : 'kl26';
   if (out._innen && /!lz(?=!|$)/.test(out._innen)) { out._innen = out._innen.replace(/!lz(?=!|$)/, ''); out.schloss ||= 'zs'; }
   return out;
 }
@@ -464,7 +464,9 @@ function vorschauStarten() {
       const titel = `${ch.name}: ${anzeigeWert(ch, vid)}`;
       if (!frei) return null;   // Begründung steht am „i“
       if (cid === 'tuermuster' && !musterBereit(S.bausatz, vid)) { musterLaden(S.bausatz, vid); return null; }   // erst nach dem Laden zeigen
-      const werte = zustand(evaluate(S.def, { ...S.werte, [cid]: vid }, { pinned: [cid] }).values), ausschnitt = AUSSCHNITT[cid] || 'ganz';
+      // Gruppenwechsel verwirft eine eigene Einteilung (wie beim Klick): Vorschau mit der Einteilung der neuen Gruppe
+      const neu = mitWahl(S.werte, cid, vid).values, ausschnitt = AUSSCHNITT[cid] || 'ganz';
+      const werte = ['produktgruppe', 'fachhoehe'].includes(cid) ? { ...neu, ...(S.zub ? { _zub: zubehoerKurz(S.zub) } : {}) } : zustand(neu);
       const text = istFarbe(ch) ? TEXT.farbwirkung[vid] : TEXT.werthilfe?.[vid] || TEXT.merkmale[cid] || '';
       return { titel, text: text || '', werte, ausschnitt, schluessel: JSON.stringify([aufbauWerte(werte), ausschnitt, !!S.bausatz.inhalt]) };
     },
@@ -652,8 +654,9 @@ function schritteBilden() {
   S.schritte = [...merkmalSchritte, { id: 'zusammenfassung', name: 'Zusammenfassung', merkmale: [] }, { id: 'anfrage', name: 'Anfrage', merkmale: [] }];
 }
 const zwei = n => String(n).padStart(2, '0');
-/** Sichtbar: nicht von einer Regel ausgeblendet und nicht nur abgeleitet (display „hidden“, z. B. „Höhen“ folgt der Produktgruppe) */
-function sichtbar(ch) { const st = S.ev.state[ch.id]; return !(st && st.hidden) && ch.display !== 'hidden'; }
+/** Sichtbar: nicht von einer Regel ausgeblendet und nicht von einer Regel fest gesetzt (nur ein möglicher Wert, z. B. „Höhen“
+    folgt der Produktgruppe) – ohne eigene Darstellungsart, damit der Produkt-Assistent im Mitarbeiterbereich nichts überschreibt */
+function sichtbar(ch) { const st = S.ev.state[ch.id]; return !(st && st.hidden) && !(st && st.locked && Array.isArray(st.allowed) && st.allowed.length === 1); }
 const auswahlText = schritt => schritt.id === 'innen' ? (innenStichworte().join(' · ') || 'Standard')
   : schritt.id === 'zubehoer' ? (S.zub ? `${zubehoerAnzahl(S.zub)} ${zubehoerAnzahl(S.zub) === 1 ? 'Teil' : 'Teile'}` : 'Ohne')
   : schritt.merkmale.filter(sichtbar).map(ch => anzeigeWert(ch, S.werte[ch.id])).join(' · ');
@@ -699,8 +702,10 @@ function merkmalHtml(ch) {
     return `<div class="gruppe" data-merkmal="${esc(ch.id)}">${kopf}<div class="farben" role="radiogroup" aria-labelledby="m-${esc(ch.id)}">${knoepfe}</div></div>`;
   }
   const bild = mitPiktogramm(ch);
+  // Doppel-Abteile (SW, W4FB, W8FB): Anzahl auch als Doppel-Abteile nennen (Typenübersicht: „1 Doppel-Abteil“, „2 Doppel-Abteile“)
+  const doppelZusatz = v => (ch.id === 'anzahl-abteile' && istDoppel(S.werte.produktgruppe) && Number(v.id) % 2 === 0 ? `${Number(v.id) / 2} Doppel-Abteil${Number(v.id) > 2 ? 'e' : ''}` : '');
   const knoepfe = (ch.values || []).map(v => {
-    const name = ch.id === 'anzahl-abteile' ? `${v.name} Abteile` : v.name, zusatz = ZUSATZ[v.id];
+    const name = ch.id === 'anzahl-abteile' ? `${v.name} Abteile` : v.name, zusatz = doppelZusatz(v) || (ch.id === 'anzahl-abteile' ? '' : ZUSATZ[v.id]);
     return `<button type="button" role="radio" class="opt${bild ? ' bild' : ''}" data-m="${esc(ch.id)}" data-v="${esc(v.id)}" aria-checked="${String(v.id) === String(aktuell)}"${frei(v) ? '' : ' aria-disabled="true"'}>${bild ? piktogramm(ch.id, String(v.id), S.werte) : ''}<span>${esc(name)}${zusatz ? `<span class="zusatz">${esc(zusatz)}</span>` : ''}</span>${info(v)}</button>`;
   }).join('');
   return `<div class="gruppe" data-merkmal="${esc(ch.id)}">${kopf}<div class="optionen" role="radiogroup" aria-labelledby="m-${esc(ch.id)}">${knoepfe}</div></div>`;
@@ -746,20 +751,25 @@ function schrittWechseln(i) {
   if (['zusammenfassung', 'anfrage'].includes(S.schritte[i].id)) { codeRegistrieren(); if (Stage && ansicht === 'open') zeigeAnsicht('hero'); else if (S.tueren) { S.tueren = false; Stage?.doors('all', false); tuerKnopf(); } }
   if (S.schritte[i].id === 'innen' && Stage && S.gruppe && ansicht !== 'open') zeigeAnsicht('open');   // Innenausstattung bei offenen Türen
 }
+/** Auswahl cid = vid auf die Werte „vorher“ anwenden – dieselbe Rechnung für Klick und Vorschaublase. Musste ein Zahlenwert
+    weichen, den nächstgelegenen erlaubten nehmen (4 Abteile → 3, nicht 2; bei Gleichstand den größeren, 3 → 4 bei Doppel-Abteilen) */
+function mitWahl(vorher, cid, vid) {
+  const pins = [cid];
+  let ev = evaluate(S.def, { ...vorher, [cid]: vid }, { pinned: pins });
+  for (const c of S.def.characteristics) {
+    const alt = Number(vorher[c.id]), erlaubt = ev.state[c.id]?.allowed;
+    if (c.id === cid || String(vorher[c.id]) === String(ev.values[c.id]) || !erlaubt || !Number.isFinite(alt) || !erlaubt.every(a => Number.isFinite(Number(a)))) continue;
+    const best = [...erlaubt].sort((a, b) => Math.abs(a - alt) - Math.abs(b - alt) || b - a)[0];
+    if (best !== undefined && String(best) !== String(ev.values[c.id])) { pins.push(c.id); ev = evaluate(S.def, { ...ev.values, [c.id]: best }, { pinned: pins }); }
+  }
+  return ev;
+}
 function waehlen(cid, vid) {
   if (sendet) return;
   const ch = charById(S.def, cid); if (!ch) return;
   if (String(S.werte[cid]) === String(vid)) return;
-  const vorher = { ...S.werte };
-  auswerten({ ...S.werte, [cid]: vid }, [cid]); S.gesendet = null;
-  // Musste ein Zahlenwert weichen, den nächstgelegenen erlaubten nehmen (4 Abteile → 3, nicht 2)
-  const pins = [cid];
-  for (const c of S.def.characteristics) {
-    const alt = Number(vorher[c.id]), erlaubt = S.ev.state[c.id]?.allowed;
-    if (c.id === cid || String(vorher[c.id]) === String(S.werte[c.id]) || !erlaubt || !Number.isFinite(alt) || !erlaubt.every(a => Number.isFinite(Number(a)))) continue;
-    const best = [...erlaubt].sort((a, b) => Math.abs(a - alt) - Math.abs(b - alt) || b - a)[0];
-    if (best !== undefined && String(best) !== String(S.werte[c.id])) { pins.push(c.id); auswerten({ ...S.werte, [c.id]: best }, pins); }
-  }
+  const ev = mitWahl(S.werte, cid, vid);
+  S.ev = ev; S.werte = { ...ev.values }; S.gesendet = null;
   // Innenausstattung folgt Anzahl der Abteile; eine andere Fachhöhe beginnt mit deren Standardeinteilung
   if (S.innen) {
     if (cid === 'fachhoehe' || cid === 'produktgruppe') S.innen = null;
@@ -788,7 +798,7 @@ function zusammenfassungHtml() {
       <dl class="zus-liste">${zeilen}</dl>
       <div class="code-feld typ-feld"><small>Typ</small><b id="zusTyp">${esc(typ())}</b><button class="mini" type="button" data-akt="typ-kopieren" aria-label="Typ kopieren">${ICON.kopie}</button></div>
       <div class="code-feld"><small>Konfigurationscode</small><b id="zusCode">${esc(code())}</b><button class="mini" type="button" data-akt="code-kopieren" aria-label="Konfigurationscode kopieren">${ICON.kopie}</button>
-        ${extra ? '<p class="code-hinweis">Gilt für die Grundausführung.</p>' : ''}</div>
+        ${extra ? '<p class="code-hinweis">Typ und Code gelten für die Grundausführung.</p>' : ''}</div>
     </div>
     ${korbHtml()}`;
 }
@@ -1072,7 +1082,7 @@ function codeDialog() {
     try {
       const r = await api('/api/nummer/' + encodeURIComponent(nr));
       if (r.productId !== PRODUKT) { feldFehler(input, 'Dieser Code gehört zu einem anderen Produkt.'); return false; }
-      auswerten(r.values); S.innen = null; S.zub = null; Innen.zuruecksetzen(); S.skizze = ''; adresseSchreiben(); S.gesendet = null; zeichnen(); bauPlanen();
+      auswerten(alteWerte(r.values)); S.innen = null; S.zub = null; Innen.zuruecksetzen(); S.skizze = ''; adresseSchreiben(); S.gesendet = null; zeichnen(); bauPlanen();   // ältere Codes (KLEID-…) ohne Produktgruppe übernehmen
     } catch (e) { feldFehler(input, e.message); return false; }
   });
 }
