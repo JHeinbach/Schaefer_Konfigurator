@@ -19,7 +19,7 @@ export const MODELLE = [
   'mid_century_lounge_chair', 'modern_ceiling_lamp_01', 'modern_wooden_cabinet', 'steel_frame_shelves_01', 'steel_frame_shelves_02',
   'wall_clock', 'standing_picture_frame_01', 'hanging_picture_frame_01', 'wicker_basket_01', 'coffee_table_round_01',
   'screwdrivers_02', 'pliers', 'combination_wrench', 'cross_pein_hammer', 'measuring_tape_01', 'Drill_01', 'rollershutter_door', 'cardboard_box_01',
-  'fern_02', 'planter_pot_clay',
+  'fern_02', 'planter_pot_clay', 'modern_arm_chair_01',
 ];
 export const TEXTUREN = {
   '2k': ['concrete_floor_01', 'laminate_floor_02', 'herringbone_parquet', 'garage_floor', 'plastered_wall', 'concrete_wall_004', 'painted_brick'],
