@@ -17,11 +17,14 @@
    Aus Innenausstattung und Sonderausführung (spind-innen.js, Maße aus dem Schäfer Shop): Trennwand transluzent 1210 × 300 mm
    zum Einhängen an der Kleiderstange (Haken geschätzt), Schrägdachaufsatz 26° (H 230 mm) in Korpusfarbe.
    Zubehör zum Dazukaufen (spind-zubehoer.js) erscheint bewusst nicht in 3D.
-   Türanschlag: je Tür zwei Gummipuffer am Korpus (Schließseite), Öffnungsbegrenzer bei 100° (Puffergröße geschätzt).
-   Produktgruppen (Typenübersicht KL26, gemeinsam/spind-innen.js): KL26-G = zwei Türen übereinander (CAD-Türen „halb“);
-   KL26-SW, -W4FB, -W8FB = Doppel-Abteile aus je zwei Abteilen à 300 mm mit Mittelwand, die Türen gegenläufig (linke Tür mit
-   Band links, gespiegelte CAD-Tür) – Anordnung der Bänder und je ein Schloss pro Tür sind GESCHÄTZT, bis Zeichnung oder Foto
-   vorliegen. W4FB/W8FB: 4 Fachböden in den CAD-Schlitzen 308/643/978/1313 mm.
+   Türanschlag: je Tür zwei Gummipuffer am Korpus (Schließseite; Puffergröße geschätzt). Öffnungswinkel 100° (Hersteller
+   100–110°); hängen zwei gegenläufige Türen an derselben Mittelwand (Doppel-Abteile 4/1: Tür 2 und 3), öffnen beide höchstens
+   90° (Begrenzer wie bei C+P) – bei 100° schwenkten ihre freien Kanten um je 44 mm ineinander. Bauplan: docs/KL26-3D-PLAN.md.
+   Produktgruppen (Typenübersicht KL26, gemeinsam/spind-innen.js): KL26-G = zwei Türen übereinander (CAD-Türen „halb“, jede mit
+   eigenem Schloss); KL26-SW, -W4FB, -W8FB = Doppel-Abteile aus je zwei Abteilen à 300 mm mit Mittelwand, die Türen schlagen
+   zueinander (C+P, HOLEX, Wolf, Select übereinstimmend): rechte Tür = CAD-Tür mit Schloss an der Mittelfuge, linke Tür
+   gespiegelt OHNE Schloss und Schlossloch (Türvariante „…-ohne“ aus tools/ba26-tuermuster.py, lädt nur für Doppel-Abteile).
+   W4FB/W8FB: 4 Fachböden in den CAD-Schlitzen 308/643/978/1369 mm, der oberste fluchtet mit dem Hutboden (Select).
    Schloss (Merkmal „schloss“): DV = Drehverschluss aus dem CAD („KL BA26 SPS Drehverschluss“); ZS = Zylinderschloss,
    Form und Maße GESCHÄTZT (Rosette Ø 23 mm, Kern Ø 17 mm wie übliche Möbel-Hebelschlösser), sitzt im selben Türloch.
    Drehachse = Scharnier: die Tür liegt bündig im Rahmen (CAD: Türvorderseite 0,5 mm hinter der Korpusvorderkante, 19 mm
@@ -34,14 +37,16 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { fensterAusschneiden, lochblech, lochspalten } from './sockellueftung.js';
 import { powder, woodMaterial, M, defineMaterials } from '/assets/js/kit.js';
-import { INNEN, innenAusKurz, standardInnen, abteilArt, bandSeite, istDoppel } from '/betriebseinrichtung/gemeinsam/spind-innen.js';
+import { INNEN, innenAusKurz, standardInnen, abteilArt, bandSeite, istDoppel, tuerWinkel } from '/betriebseinrichtung/gemeinsam/spind-innen.js';
 
 /* ---------- 1. Bausatz laden ---------- */
 const URL_BAUSATZ = '/assets/modelle/ba26-bausatz.glb?v=4';
 const URL_INHALT = '/assets/modelle/ba26-inhalt.glb?v=5';   // Poly Haven (CC0) und eigene Modelle (tools/ba26-inhalt.mjs)
 const URL_UNTERBAU = '/assets/modelle/ba26-unterbau.glb?v=1';
 /** Türlüftungen: Wert des Merkmals „tuermuster“ → Datei (S-Lochung steckt im Bausatz) */
-export const TUERMUSTER = { 's-lochung': '/assets/modelle/ba26-tuer-s-lochung.glb?v=3', kiemen: '/assets/modelle/ba26-tuer-kiemen.glb?v=3', lochung: '/assets/modelle/ba26-tuer-lochung.glb?v=4' };
+export const TUERMUSTER = { 's-lochung': '/assets/modelle/ba26-tuer-s-lochung.glb?v=3', kiemen: '/assets/modelle/ba26-tuer-kiemen.glb?v=4', lochung: '/assets/modelle/ba26-tuer-lochung.glb?v=4' };
+/** Türen ohne Schloss und Schlossloch (linke Tür der Doppel-Abteile, nur 300 mm): Muster → Datei */
+export const TUERMUSTER_OHNE = { 's-lochung': '/assets/modelle/ba26-tuer-s-lochung-ohne.glb?v=1', kiemen: '/assets/modelle/ba26-tuer-kiemen-ohne.glb?v=1', lochung: '/assets/modelle/ba26-tuer-lochung-ohne.glb?v=1' };
 let laden = null;
 /** Knoten einer Datei als Bausatzteile: Name → { liste: [{ geo, mat }], extras } */
 function teileAus(scene, ziel) {
@@ -79,16 +84,24 @@ export function bausatzLaden(onProgress) {
 }
 
 /** Türen eines Lüftungsmusters nachladen (einmal je Muster); danach baut aufbauen() sie ein. Fehler: es bleibt bei der S-Lochung.
-    @param {any} B geladener Bausatz @param {string} muster Wert des Merkmals „tuermuster“ @returns {Promise<boolean>} true, wenn bereit */
-export function musterLaden(B, muster) {
-  const url = TUERMUSTER[muster];
-  if (!url) return Promise.resolve(true);
-  B.muster[muster] ||= B.loader.loadAsync(url).then(g => { teileAus(g.scene, B.teile); return true; })
-    .catch(e => { delete B.muster[muster]; console.warn('Türmuster nicht geladen', muster, e); return false; });
-  return B.muster[muster];
+    ohne = auch die Türen ohne Schloss (Doppel-Abteile); fehlen sie, bekommt die linke Tür die normale Tür ohne Schloss.
+    @param {any} B geladener Bausatz @param {string} muster Wert des Merkmals „tuermuster“ @param {boolean} [ohne]
+    @returns {Promise<boolean>} true, wenn bereit */
+export function musterLaden(B, muster, ohne = false) {
+  const datei = (url, schluessel) => {
+    if (!url) return Promise.resolve(true);
+    B.muster[schluessel] ||= B.loader.loadAsync(url).then(g => { teileAus(g.scene, B.teile); return true; })
+      .catch(e => { delete B.muster[schluessel]; console.warn('Türmuster nicht geladen', schluessel, e); return false; });
+    return B.muster[schluessel];
+  };
+  const m = muster in TUERMUSTER ? muster : 's-lochung';
+  return Promise.all([datei(TUERMUSTER[m], m), ohne ? datei(TUERMUSTER_OHNE[m], m + '-ohne') : true]).then(r => r.every(Boolean));
 }
 /** Ist das Muster schon geladen? (Vorschau baut nur mit geladenen Türen) */
-export const musterBereit = (B, muster) => !TUERMUSTER[muster] || !!B.teile[`tuer-${muster}-300`];
+export const musterBereit = (B, muster, ohne = false) => {
+  const m = muster in TUERMUSTER ? muster : 's-lochung';
+  return !!B.teile[`tuer-${m}-300`] && (!ohne || !!B.teile[`tuer-${m}-300-ohne`]);
+};
 
 /* ---------- 2. Materialien ---------- */
 const holz = () => woodMaterial('buche');
@@ -213,7 +226,7 @@ export const auswahlAus = (w = {}, inhalt = false) => {
 };
 export const UNTERBAU_HOEHE = { bodenstehend: 0, sockel: 0.1, fuesse: 0.1 };
 const TREFFER = new THREE.MeshBasicMaterial({ name: 'Trefferkörper', visible: false });
-const SOCKEL = 0.1, TUER_WINKEL = THREE.MathUtils.degToRad(100), DACH_HOEHE = 0.23;   // Schrägdachaufsatz: H 230 mm, 26° (Schäfer Shop)
+const SOCKEL = 0.1, DACH_HOEHE = 0.23;   // Schrägdachaufsatz: H 230 mm, 26° (Schäfer Shop)
 /* Trennwand transluzent (C+P): Kunststoffplatte 1210 × 300 mm, Stärke geschätzt 3 mm */
 const WAND_MAT = new THREE.MeshPhysicalMaterial({ name: 'Trennwand Kunststoff transluzent', color: '#D5E2E8', roughness: 0.3, transmission: 0, transparent: true, opacity: 0.62, depthWrite: false, side: THREE.DoubleSide });
 /* Gummipuffer am Korpus: zylindrisch Ø 11 × 4 mm (geschätzt), Achse nach vorn */
@@ -339,21 +352,32 @@ export function aufbauen(B, a) {
 
   // Türen: Drehachse an der Bandseite auf der Vorderfläche der Tür (Scharnier), öffnen nach außen
   const anims = {}, hotspots = [];
+  /* Beispielbestückung je Abteil nur bei offener Tür zeigen: Hinter der geschlossenen Tür ist es dunkel, die Bühne beleuchtet
+     den Innenraum aber mit unverdecktem Umgebungslicht – sonst leuchten Jacken durch die 3-mm-Fugen (z. B. orange in der
+     Frontansicht von KL26-G). Gefüllt unten bei der Beispielbestückung. */
+  const bestueckung = [], offeneTueren = Array.from({ length: n }, () => new Set());
   const voll = B.teile[`tuer-${a.breite}`].extras;
   const unten = voll.unterkante, oben = voll.unterkante + voll.hoehe;
   // Türlüftung: gewähltes Muster, solange es noch lädt die S-Lochung (gleiche Maße, Drehpunkt und Schloss)
-  const musterName = (b, h) => { const m = `tuer-${a.muster || 's-lochung'}-${b}${h ? '-halb' : ''}`, std = `tuer-s-lochung-${b}${h ? '-halb' : ''}`; return B.teile[m] ? m : B.teile[std] ? std : `tuer-${b}${h ? '-halb' : ''}`; };
-  const tuerVon = i => {
+  // ohne: Tür ohne Schloss und Schlossloch (linke Tür eines Doppel-Abteils); fehlt sie, die normale Tür
+  const musterName = (b, h, ohne = false) => {
+    const m = `tuer-${a.muster || 's-lochung'}-${b}${h ? '-halb' : ''}`, std = `tuer-s-lochung-${b}${h ? '-halb' : ''}`;
+    if (ohne && B.teile[m + '-ohne']) return m + '-ohne';
+    return B.teile[m] ? m : B.teile[std] ? std : `tuer-${b}${h ? '-halb' : ''}`;
+  };
+  const tuerVon = (i, ohne = false) => {
     const h = halbIn(i), b = breiten[i], tv = B.teile[`tuer-${b}${h ? '-halb' : ''}`].extras;
-    return { variante: musterName(b, h), tv, halbI: h, lagen: h ? [{ y: unten + tv.hoehe / 2, n: 'unten' }, { y: oben - tv.hoehe / 2, n: 'oben' }] : [{ y: unten + voll.hoehe / 2, n: '' }] };
+    return { variante: musterName(b, h, ohne), tv, halbI: h, lagen: h ? [{ y: unten + tv.hoehe / 2, n: 'unten' }, { y: oben - tv.hoehe / 2, n: 'oben' }] : [{ y: unten + voll.hoehe / 2, n: '' }] };
   };
   const tv = voll, richtung = voll.band === 'rechts' ? 1 : -1;
   // Öffnen in zwei Zügen wie von Hand: erst das Schloss eine Vierteldrehung, dann schwenkt die Tür auf
   const weich = t => t * t * (3 - 2 * t), anteil = (v, a, b) => Math.min(1, Math.max(0, (v - a) / (b - a)));
   for (let i = 0; i < n; i++) {
-    const { variante, tv, halbI, lagen } = tuerVon(i);
-    // Doppel-Abteile: Türen gegenläufig – weicht die Bandseite vom CAD ab, wird die CAD-Tür gespiegelt (Schloss wandert mit zur Mitte)
+    // Doppel-Abteile: Türen schlagen zueinander – die linke Tür ist die gespiegelte CAD-Tür ohne Schloss, die rechte schließt
+    // mit ihrem Schloss an der Mittelfuge (Vorreiber hinter der Mittelwand)
     const soll = bandSeite(a.gruppe, i), spiegel = !!soll && soll !== voll.band, r = spiegel ? -richtung : richtung;
+    const { variante, tv, halbI, lagen } = tuerVon(i, spiegel);
+    const winkel = THREE.MathUtils.degToRad(tuerWinkel(a.gruppe, i, n));   // 100°, gegenläufig an derselben Mittelwand 90°
     for (const l of lagen) {
       // Bausatz: Ursprung der Tür = Bandkante, Rückseite (tv.z); die Achse liegt eine Türdicke weiter vorn, das Blatt hängt dahinter
       const dicke = tv.max[2];
@@ -367,10 +391,9 @@ export function aufbauen(B, a) {
       const schloss = new THREE.Group(); schloss.name = 'Schloss';
       const sp = tv.schloss || [tv.mitteX * 1.7, 0, 0];
       schloss.position.set(spiegel ? -sp[0] : sp[0], sp[1], sp[2]);
-      // Schließkante liegt vom Band aus gesehen hinter dem Schloss: gleiche Richtung wie das Schloss vom Drehpunkt
-      schloss.add(a.schloss === 'zs' ? zylinderschloss(dicke, Math.sign(sp[0]) || -1) : teil(B, 'schloss', farben));
-      if (spiegel) schloss.scale.x = -1;   // gespiegelte Tür: Schloss und Riegel spiegelbildlich
-      blatt.add(schloss);
+      // Schließkante liegt vom Band aus gesehen hinter dem Schloss: gleiche Richtung wie das Schloss vom Drehpunkt.
+      // Gespiegelte Tür (linke Tür im Doppel-Abteil): kein Schloss – die rechte Tür hält sie geschlossen
+      if (!spiegel) { schloss.add(a.schloss === 'zs' ? zylinderschloss(dicke, Math.sign(sp[0]) || -1) : teil(B, 'schloss', farben)); blatt.add(schloss); }
       korpus.add(pivot);
       // Türanschlag: zwei Gummipuffer am Korpus auf der Schließseite, oben und unten
       const xs = r > 0 ? links(i) + 0.012 : links(i) + ws[i] - 0.012;
@@ -386,7 +409,9 @@ export function aufbauen(B, a) {
       anims[id] = { label: pivot.name, value: 0, door: true, group: 'tueren', groupLabel: 'Türen', set: v => {
         // gespiegelte Tür: Knauf dreht spiegelbildlich (r statt richtung)
         schloss.rotation.z = -r * weich(anteil(v, 0, 0.22)) * Math.PI / 2;
-        pivot.rotation.y = r * weich(anteil(v, 0.16, 1)) * TUER_WINKEL;
+        pivot.rotation.y = r * weich(anteil(v, 0.16, 1)) * winkel;
+        if (v > 0) offeneTueren[i].add(id); else offeneTueren[i].delete(id);
+        if (bestueckung[i]) bestueckung[i].visible = offeneTueren[i].size > 0;
       } };
     }
   }
@@ -399,7 +424,8 @@ export function aufbauen(B, a) {
     const inhalt = new THREE.Group(); inhalt.name = 'Beispielbestückung'; inhalt.userData.detail = true; inhalt.userData.beispiel = true;
     const boden = (B.teile['boden-mitte'].extras.max || [0, 0.07])[1];
     const ablage = halb ? ZWISCHEN_Y + FACH_DICKE / 2 : fach.max[1];   // Hutboden bzw. Zwischenboden
-    const setzen = (o, x, y, z, dreh = 0) => { if (o) { o.position.set(x, y, z); o.rotation.y = dreh; inhalt.add(o); } };
+    let ziel = inhalt;   // Gruppe des Abteils, das gerade bestückt wird
+    const setzen = (o, x, y, z, dreh = 0) => { if (o) { o.position.set(x, y, z); o.rotation.y = dreh; ziel.add(o); } };
     const drehHelm = i => (i % 3 === 2 ? -0.28 : 0.24), stangeZ = -0.0116;
     /* Frei eingeteiltes Abteil sinnvoll bestücken (Maße in mm über dem Innenboden):
        Jacke an jede Stange mit genug Platz darunter (Größe nach Platz; Trennwand: je Seite eine schmale Jacke, links Straße, rechts Arbeit),
@@ -438,6 +464,7 @@ export function aufbauen(B, a) {
     }
     for (let i = 0; i < n; i++) {
       const x = mitte(i), art = i % 3, versatz = art === 2 ? -0.014 : 0.014, w = ws[i];   // Bügelhaken neben dem mittleren Garderobenhaken
+      ziel = bestueckung[i] = new THREE.Group(); ziel.name = `Bestückung Abteil ${i + 1}`; ziel.visible = offeneTueren[i].size > 0; inhalt.add(ziel);
       if (frei) { bestuecken(frei[i], i, x, art, versatz);
       } else if (!halb) {
         // Schwarz-Weiß-Trennung: links Straßenkleidung (dunkle Jacke), rechts Arbeitskleidung (Warnjacke)

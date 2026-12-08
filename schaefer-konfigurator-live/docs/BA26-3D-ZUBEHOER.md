@@ -12,6 +12,7 @@ Stand 01.12.2026. **Türmotive und Unterbau sind eingebunden** (Merkmal „Türl
 | `public/assets/modelle/ba26-tuer-s-lochung.glb` | Lochfeld oben und unten wie im CAD, runde Löcher (Standard, lädt mit dem Bausatz) | 1,04 MB |
 | `public/assets/modelle/ba26-tuer-kiemen.glb` | je 3 breite gepresste Lüftungskiemen oben und unten | 0,37 MB |
 | `public/assets/modelle/ba26-tuer-lochung.glb` | „gelocht“: senkrechter Lochstreifen | 4,28 MB |
+| `public/assets/modelle/ba26-tuer-<muster>-ohne.glb` | je Muster 300 mm durchgehend/halb **ohne Schloss und Schlossloch**: linke Tür der Doppel-Abteile (KL26-SW, -W4FB, -W8FB), lädt nur dort | 0,15–1,77 MB |
 | `public/assets/modelle/ba26-unterbau.glb` | `sitzbank` in Schwarz (RAL 9005); `fuss` und `sockel` daraus werden nicht mehr genutzt (Füße und Sockel baut `bausatz.js` nach den Fotos) | 0,54 MB |
 | `public/assets/modelle/raeume/ba26-raum-umkleide.glb` | Umkleide | 0,42 MB |
 | `public/assets/modelle/raeume/ba26-raum-werkstatt.glb` | Werkhalle | 0,48 MB |
@@ -24,14 +25,14 @@ Alle Dateien: glTF 2.0, Y oben, Vorderseite +Z, Meter, Geometrie mit `EXT_meshop
 
 Abgeleitet aus den vier echten CAD-Türen des Bausatzes. Außenmaße, Abkantungen, Schlossloch und Drehpunkt sind **identisch** mit `tuer-300`, `tuer-400`, `tuer-300-halb`, `tuer-400-halb` – nur das Türblatt im Musterbereich ist neu (echte Geometrie mit Blechdicke 0,55 mm, Lochwänden, Hauben).
 
-- Knotennamen: `tuer-<muster>-<300|400>[-halb]`, z. B. `tuer-kiemen-400-halb`
+- Knotennamen: `tuer-<muster>-<300|400>[-halb]`, z. B. `tuer-kiemen-400-halb`; ohne Schloss `tuer-<muster>-300[-halb]-ohne` (extras zusätzlich `ohneSchloss: true`, Schlossloch eben geschlossen)
 - `extras` wie im Bausatz: `breite`, `hoehe`, `mitteX`, `unterkante`, `z`, `band`, `schloss`, `min`, `max` – dazu `muster`
 - Werkstoff `tuer` (folgt also der gewählten Türfarbe)
 
 | Muster | Ausführung |
 |---|---|
 | `s-lochung` | Lochfeld aus dem CAD: Mitten und Durchmesser (3–7 mm, nach unten kleiner) aus den CAD-Löchern gelesen, als echte Kreise (24 Segmente) neu gebaut; 192 Löcher (300 mm) bzw. 288 (400 mm) in zwei Feldern |
-| `kiemen` | Foto „2 Abteile“ (Türhöhe als Maßstab): je Feld 3 Kiemen, Teilung 46 mm, Länge 43 % des Türblatts (110 / 153 mm), Haube 16 mm hoch, 7 mm Vorstand, runde Enden, Öffnung nach unten; Mitte der obersten Kieme 80 mm unter der Oberkante, der untersten 118 mm über der Unterkante. Ohne Etikettenfach (das Foto zeigt eins; Jakob: ohne) |
+| `kiemen` | Select-Fotos 26760C/137222D (gleiches Muster wie das SCHÄFER-Foto „2 Abteile“): je Feld 3 Kiemen, Teilung 45 mm, Länge 43 % des Türblatts (110 / 153 mm), Haube 16 mm hoch, 5 mm Vorstand, runde Enden, Öffnung nach unten; Mitte der obersten Kieme 95 mm unter der Oberkante, der untersten 107 mm über der Unterkante (seit 08.12.2026, vorher 80/118 mm, 7 mm). Ohne Etikettenfach (das Foto zeigt eins; Jakob: ohne) |
 | `lochung` | Foto „Sockel 3 Abteile gelocht“: Rundloch 6 mm, 60° versetzt, Teilung 11 mm; Streifen 9 bzw. 13 Lochreihen breit (≈ 94 / 138 mm), 150 mm von oben, 210 mm von unten (halbe Tür 75 / 105 mm). Ohne Etikettenfach |
 
 Die CAD-Türen im Bausatz (`tuer-300` …, Löcher als grobe Vielecke) dienen nur noch als Rückfall, solange die Musterdatei lädt.
