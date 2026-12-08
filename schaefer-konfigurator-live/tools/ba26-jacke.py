@@ -1,5 +1,5 @@
 # =====================================================================
-# SCHÄFER Konfigurator Live – Arbeitsjacke und Schutzhelm für die Beispielbestückung (Kleiderspind BA26)
+# SCHÄFER Konfigurator Live – Arbeitsjacke und Schutzhelm für die Beispielbestückung (Kleiderspind KL26)
 # ---------------------------------------------------------------------
 # Eigene Modelle ohne fremde Vorlagen: Die Jacke wird als Schnitt (Vorder- und Rückenteil) genäht und in Blender
 # als Stoff simuliert – ordentlich auf einem Kleiderbügel, schräg zwischen den Seitenwänden eines 300-mm-Abteils.

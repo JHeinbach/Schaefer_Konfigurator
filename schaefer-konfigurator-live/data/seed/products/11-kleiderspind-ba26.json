@@ -1,9 +1,20 @@
 {
   "_seedStatus": "live",
   "_herkunft": "echt",
+  "_umstellung": {
+    "kennung": "kl26",
+    "felder": [
+      "name",
+      "groups",
+      "characteristics",
+      "rules",
+      "numbering"
+    ],
+    "notiz": "Umstellung auf KL26: Produktgruppen, Schloss, Typenschlüssel nach SCHÄFER-Typenübersicht"
+  },
   "_sort": 10,
   "id": "kleiderspind-ba26",
-  "name": "Kleiderspind BA26",
+  "name": "Kleiderspind KL26",
   "brand": "SCHÄFER Betriebseinrichtungen",
   "facts": [],
   "model": {
@@ -58,13 +69,78 @@
   },
   "rules": [
     {
+      "when": [
+        {
+          "c": "produktgruppe",
+          "in": [
+            "kl26-g"
+          ]
+        }
+      ],
+      "then": {
+        "c": "fachhoehe",
+        "set": "halb"
+      },
+      "message": "KL26-G hat zwei Türen übereinander in jedem Abteil."
+    },
+    {
+      "when": [
+        {
+          "c": "produktgruppe",
+          "in": [
+            "kl26",
+            "kl26-sw",
+            "kl26-w4fb",
+            "kl26-w8fb"
+          ]
+        }
+      ],
+      "then": {
+        "c": "fachhoehe",
+        "set": "durchgehend"
+      },
+      "message": "Diese Produktgruppe hat durchgehende Türen."
+    },
+    {
+      "when": [
+        {
+          "c": "produktgruppe",
+          "in": [
+            "kl26-sw",
+            "kl26-w4fb",
+            "kl26-w8fb"
+          ]
+        }
+      ],
+      "then": {
+        "c": "abteilbreite",
+        "only": [
+          "300"
+        ]
+      },
+      "message": "Doppel-Abteile gibt es nur mit 300 mm Abteilbreite."
+    },
+    {
+      "when": [
+        {
+          "c": "produktgruppe",
+          "in": [
+            "kl26-sw",
+            "kl26-w4fb",
+            "kl26-w8fb"
+          ]
+        }
+      ],
       "then": {
         "c": "anzahl-abteile",
         "only": [
           "2",
-          "3"
+          "4"
         ]
       },
+      "message": "Doppel-Abteile gibt es als 2 Abteile (ein Doppel-Abteil) oder 4 Abteile (zwei Doppel-Abteile)."
+    },
+    {
       "when": [
         {
           "c": "abteilbreite",
@@ -73,18 +149,29 @@
           ]
         }
       ],
-      "message": "Geht nicht"
+      "then": {
+        "c": "anzahl-abteile",
+        "only": [
+          "2",
+          "3"
+        ]
+      },
+      "message": "Mit 400 mm Abteilbreite gibt es 2 oder 3 Abteile."
     }
   ],
   "family": "betrieb",
   "groups": [
     {
+      "id": "typ",
+      "name": "Produktgruppe"
+    },
+    {
       "id": "masse",
-      "name": "Abteile & Maße"
+      "name": "Abteile & Breite"
     },
     {
       "id": "ausstattung",
-      "name": "Ausstattung"
+      "name": "Tür, Schloss & Boden"
     },
     {
       "id": "farbe",
@@ -103,7 +190,8 @@
   "tagline": "",
   "category": "Spinde",
   "numbering": {
-    "prefix": "KLEID"
+    "prefix": "KL26",
+    "typeKey": "{produktgruppe.code} {anzahl-abteile}/{fachhoehe.code} {abteilbreite} {tuermuster.code} {schloss.code} {unterbau.code} {gehaeusefarbe.code} {tuerfarbe.code}"
   },
   "positions": [
     {
@@ -127,27 +215,56 @@
   "description": "",
   "characteristics": [
     {
-      "id": "abteilbreite",
-      "name": "Abteilbreite",
+      "id": "produktgruppe",
+      "name": "Produktgruppe",
       "type": "choice",
-      "group": "masse",
-      "values": [
+      "group": "typ",
+      "sapName": "KLEID_PRODUKTGRUPPE",
+      "display": "buttons",
+      "defaultWhen": [
         {
-          "id": "300",
-          "code": "300",
-          "name": "300 mm"
-        },
-        {
-          "id": "400",
-          "code": "400",
-          "name": "400 mm"
+          "when": [
+            {
+              "c": "fachhoehe",
+              "in": [
+                "halb"
+              ]
+            }
+          ],
+          "value": "kl26-g"
         }
       ],
-      "display": "buttons"
+      "values": [
+        {
+          "id": "kl26",
+          "code": "KL26",
+          "name": "Kleiderspind"
+        },
+        {
+          "id": "kl26-g",
+          "code": "KL26-G",
+          "name": "Zwei Türen übereinander"
+        },
+        {
+          "id": "kl26-sw",
+          "code": "KL26-SW",
+          "name": "Schwarz-Weiß-Trennung"
+        },
+        {
+          "id": "kl26-w4fb",
+          "code": "KL26-W4FB",
+          "name": "Kleidung und 4 Fachböden"
+        },
+        {
+          "id": "kl26-w8fb",
+          "code": "KL26-W8FB",
+          "name": "8 Fachböden"
+        }
+      ]
     },
     {
       "id": "anzahl-abteile",
-      "name": "Anzahl Abteile",
+      "name": "Abteile",
       "type": "choice",
       "group": "masse",
       "values": [
@@ -170,49 +287,113 @@
       "display": "buttons"
     },
     {
-      "id": "unterbau",
-      "name": "Unterbau",
-      "type": "choice",
-      "group": "ausstattung",
-      "values": [
-        {
-          "id": "bodenstehend",
-          "code": "BODENS",
-          "name": "Bodenstehend"
-        },
-        {
-          "id": "fuesse",
-          "code": "FUESSE",
-          "name": "Füße"
-        },
-        {
-          "id": "sockel",
-          "code": "SOCKEL",
-          "name": "Sockel"
-        },
-        {
-          "id": "sitzbank",
-          "code": "SITZBA",
-          "name": "Sitzbank"
-        }
-      ],
-      "display": "buttons"
-    },
-    {
       "id": "fachhoehe",
-      "name": "Fachhöhe",
+      "name": "Höhen",
       "type": "choice",
       "group": "masse",
       "values": [
         {
           "id": "durchgehend",
-          "code": "DURCHG",
-          "name": "Durchgehend"
+          "code": "1",
+          "name": "1 – eine Tür je Abteil"
         },
         {
           "id": "halb",
-          "code": "HALB",
-          "name": "Halb"
+          "code": "2",
+          "name": "2 – zwei Türen je Abteil"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "abteilbreite",
+      "name": "Breite je Abteil",
+      "type": "choice",
+      "group": "masse",
+      "values": [
+        {
+          "id": "300",
+          "code": "300",
+          "name": "300 mm"
+        },
+        {
+          "id": "400",
+          "code": "400",
+          "name": "400 mm"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "tuermuster",
+      "name": "Türausführung",
+      "type": "choice",
+      "group": "ausstattung",
+      "sapName": "KLEID_TUERLUEFTUNG",
+      "values": [
+        {
+          "id": "kiemen",
+          "code": "K",
+          "name": "Kiemenprägung"
+        },
+        {
+          "id": "s-lochung",
+          "code": "S",
+          "name": "S-Lochung"
+        },
+        {
+          "id": "lochung",
+          "code": "L",
+          "name": "Lochung durchgehend"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
+      "id": "schloss",
+      "name": "Schloss",
+      "type": "choice",
+      "group": "ausstattung",
+      "sapName": "KLEID_SCHLOSS",
+      "display": "buttons",
+      "values": [
+        {
+          "id": "dv",
+          "code": "DV",
+          "name": "Drehverschluss"
+        },
+        {
+          "id": "zs",
+          "code": "ZS",
+          "name": "Zylinderschloss"
+        }
+      ]
+    },
+    {
+      "id": "unterbau",
+      "name": "Bodenausführung",
+      "type": "choice",
+      "group": "ausstattung",
+      "values": [
+        {
+          "id": "bodenstehend",
+          "code": "0",
+          "name": "Bodenstehend"
+        },
+        {
+          "id": "fuesse",
+          "code": "F",
+          "name": "Füße"
+        },
+        {
+          "id": "sockel",
+          "code": "S",
+          "name": "Sockel"
+        },
+        {
+          "id": "sitzbank",
+          "code": "SBU",
+          "name": "Sitzbank"
         }
       ],
       "display": "buttons"
@@ -225,28 +406,28 @@
       "values": [
         {
           "id": "7035",
-          "code": "7035",
+          "code": "G7035",
           "name": "Lichtgrau (RAL 7035)"
         },
         {
-          "id": "7016",
-          "code": "7016",
-          "name": "Anthrazitgrau (RAL 7016)"
-        },
-        {
           "id": "9006",
-          "code": "9006",
+          "code": "G9006",
           "name": "Weißaluminium (RAL 9006)"
         },
         {
+          "id": "7021",
+          "code": "G7021",
+          "name": "Schwarzgrau (RAL 7021)"
+        },
+        {
           "id": "9016",
-          "code": "9016",
+          "code": "G9016",
           "name": "Verkehrsweiß (RAL 9016)"
         },
         {
-          "id": "7021",
-          "code": "7021",
-          "name": "Schwarzgrau (RAL 7021)"
+          "id": "7016",
+          "code": "G7016",
+          "name": "Anthrazitgrau (RAL 7016)"
         }
       ],
       "display": "buttons"
@@ -259,48 +440,48 @@
       "values": [
         {
           "id": "7035",
-          "code": "7035",
+          "code": "T7035",
           "name": "Lichtgrau (RAL 7035)"
         },
         {
           "id": "7016",
-          "code": "7016",
+          "code": "T7016",
           "name": "Anthrazitgrau (RAL 7016)"
         },
         {
           "id": "9006",
-          "code": "9006",
+          "code": "T9006",
           "name": "Weißaluminium (RAL 9006)"
         },
         {
-          "id": "9016",
-          "code": "9016",
-          "name": "Verkehrsweiß (RAL 9016)"
-        },
-        {
           "id": "7021",
-          "code": "7021",
+          "code": "T7021",
           "name": "Schwarzgrau (RAL 7021)"
         },
         {
-          "id": "5010",
-          "code": "5010",
-          "name": "Enzianblau (RAL 5010)"
+          "id": "9016",
+          "code": "T9016",
+          "name": "Verkehrsweiß (RAL 9016)"
         },
         {
           "id": "3020",
-          "code": "3020",
+          "code": "T3020",
           "name": "Verkehrsrot (RAL 3020)"
         },
         {
           "id": "1023",
-          "code": "1023",
+          "code": "T1023",
           "name": "Verkehrsgelb (RAL 1023)"
         },
         {
           "id": "6027",
-          "code": "6027",
+          "code": "T6027",
           "name": "Lichtgrün (RAL 6027)"
+        },
+        {
+          "id": "5010",
+          "code": "T5010",
+          "name": "Enzianblau (RAL 5010)"
         }
       ],
       "display": "buttons"

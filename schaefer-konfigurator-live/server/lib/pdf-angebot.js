@@ -223,7 +223,7 @@ export async function angebotPdf(p, { image = null, bilder = [], beschreibung = 
   const heldH = beschreibung ? 232 : 262;
   if (heldImg) { bildIn(heldImg, M, y, CW, heldH, 20, held.grund); y += heldH + 22; } else y += 12;
   const name = p.produkt.name, titel = p.vorgang.titel && p.vorgang.titel !== name ? p.vorgang.titel : '';
-  // „Kleiderspind BA26 · 3 Abteile à 400 mm“ → Produkt groß, Ausführung darunter
+  // „Kleiderspind KL26 · 3 Abteile à 400 mm“ → Produkt groß, Ausführung darunter
   const zusatz = titel.startsWith(name) ? titel.slice(name.length).replace(/^[\s·–-]+/, '') : titel;
   for (const l of doc.wrap(name, CW, 27, 'light')) { T(M, y, l, { size: 27, weight: 'light', color: C.ink }); y += 34; }
   for (const l of doc.wrap(zusatz || 'Ihre Konfiguration', CW, 12.5, 'light')) { T(M, y, l, { size: 12.5, weight: 'light', color: C.ink2 }); y += 18; }

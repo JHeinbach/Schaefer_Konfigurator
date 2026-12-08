@@ -1,6 +1,0 @@
-{
-  "name": "ast31-konfigurator",
-  "private": true,
-  "type": "module",
-  "scripts": { "test": "node --import ./tests/three-loader.mjs --test tests/*.test.mjs" }
-}

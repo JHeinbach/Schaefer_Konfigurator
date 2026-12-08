@@ -1,5 +1,5 @@
 /* =====================================================================
-   Kleiderspind BA26 – Vorschaublase: So sieht die Auswahl an der aktuellen Konfiguration aus
+   Kleiderspind KL26 – Vorschaublase: So sieht die Auswahl an der aktuellen Konfiguration aus
    ---------------------------------------------------------------------
    Verweilt die Maus kurz auf einer Auswahl, erscheint eine kleine Blase mit Bild (klein gerechnet, eigener Ausschnitt je
    Merkmal) und Entscheidungshilfe. Gerechnet wird mit demselben Renderer wie die Bühne in ein eigenes kleines Bild –

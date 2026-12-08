@@ -8,7 +8,8 @@
      3. Entwurf speichern – mit Konfliktschutz (Revision); die Anordnung (shared/anordnung.js) wird dabei bereinigt
      4. Prüfen und veröffentlichen (Versionen unveränderlich); Status, Titelbild (Migration 0010), verwerfen, zurückholen
      5. Katalog-Projektion (components, Merkmale, Regeln, Artikeltabellen) über catalog_sync_projection()
-     6. Erstbefüllung aus data/seed/products/*.json (fehlende Produkte, nie überschreiben)
+     6. Erstbefüllung aus data/seed/products/*.json (fehlende Produkte, nie überschreiben); einmalige Umstellung
+        bestehender Produkte nur, wenn die Startdatei sie ausdrücklich verlangt („_umstellung“, seedUmstellen())
      7. Endproduktnummern registrieren und nachschlagen
      8. Abfragen für Mitarbeiter: Materialstamm, Regeln, Datenqualität
      9. Bereiche (Migration 0009): betrieb = Betriebseinrichtung, rack = IT-Racks. Rack-Produkte haben eine
@@ -374,14 +375,21 @@ export async function syncAllProjections() {
    6. Erstbefüllung
    --------------------------------------------------------------------- */
 export const SEED_DIR = path.join(ROOT, 'data', 'seed', 'products');
-/** Seed-Dateien lesen: [{ file, def, status: 'live'|'offline'|'entwurf', sort, herkunft: 'echt'|'generiert' (_herkunft) }] */
+/** @typedef {{ kennung: string, felder: string[], notiz?: string }} Umstellung */
+/** Seed-Dateien lesen: [{ file, def, status: 'live'|'offline'|'entwurf', sort, herkunft: 'echt'|'generiert' (_herkunft),
+    umstellung: Umstellung | null (_umstellung) }]. Mit Umstellung trägt die Definition deren Kennung („umstellung“), damit
+    ein neu angelegtes Produkt nicht noch einmal umgestellt wird. */
 export function seedProducts() {
   return fs.readdirSync(SEED_DIR).filter(f => f.endsWith('.json')).sort().map(file => {
     /** @type {ProductDefinition} */
     const def = JSON.parse(fs.readFileSync(path.join(SEED_DIR, file), 'utf8'));
     const status = def._seedStatus || 'offline', sort = Number(def._sort) || 100, herkunft = def._herkunft === 'echt' ? 'echt' : 'generiert';
-    delete def._seedStatus; delete def._sort; delete def._herkunft;
-    return { file, def, status, sort, herkunft };
+    const u = /** @type {any} */ (def)._umstellung;
+    /** @type {Umstellung | null} */
+    const umstellung = u && typeof u.kennung === 'string' && u.kennung && Array.isArray(u.felder) && u.felder.length ? { kennung: u.kennung, felder: u.felder.map(String), notiz: String(u.notiz || '') } : null;
+    delete def._seedStatus; delete def._sort; delete def._herkunft; delete /** @type {any} */ (def)._umstellung;
+    if (umstellung) /** @type {any} */ (def).umstellung = umstellung.kennung;
+    return { file, def, status, sort, herkunft, umstellung };
   });
 }
 /** @type {Promise<string[]> | null} */
@@ -409,9 +417,56 @@ export function ensureSeed() {
         added.push(def.id);
       });
     }
+    // Einmalige Umstellungen bestehender Produkte: darf die Seite nie aufhalten – Fehler nur protokollieren
+    try {
+      for (const r of await seedUmstellen()) if (r.stand === 'umgestellt' || r.stand.startsWith('übersprungen')) console.log(`Umstellung ${r.kennung} für ${r.id}: ${r.stand}${r.version ? ` (Version ${r.version})` : ''}`);
+    } catch (e) { console.error('Umstellung bestehender Produkte fehlgeschlagen:', /** @type {Error} */ (e).message); }
     return added;
   })().catch(e => { seeded = null; throw e; });
   return seeded;
+}
+
+/**
+ * Einmalige Umstellung bestehender, veröffentlichter Produkte nach der Startdatei (z. B. Kleiderspind BA26 → KL26). Nur für
+ * Startdateien mit „_umstellung“: { kennung, felder, notiz }. Übernommen werden ausschließlich die genannten Felder; alles
+ * andere (3D-Modell, Artikelnummern, Bilder, Anordnung) bleibt, wie es im Mitarbeiterbereich gepflegt ist. Wie dort:
+ * Entwurf speichern → prüfen → neue Version veröffentlichen. Die Kennung wird in der Version gespeichert – danach passiert
+ * nichts mehr, auch wenn die Felder später im Mitarbeiterbereich geändert werden. Offener Entwurf → übersprungen.
+ * Starten mehrere Instanzen gleichzeitig, gewinnt eine; die anderen scheitern am Revisionsschutz und überspringen.
+ * Zurück: im Mitarbeiterbereich unter „Versionen“ die vorige Version als Entwurf holen und veröffentlichen.
+ * @param {{ anzeigen?: boolean }} [o] anzeigen = nur melden, was geschähe
+ * @returns {Promise<Array<{ id: string, kennung: string, stand: string, felder?: string[], version?: number }>>}
+ */
+export async function seedUmstellen({ anzeigen = false } = {}) {
+  const out = [];
+  for (const { def, umstellung } of seedProducts()) {
+    if (!umstellung) continue;
+    const id = def.id, kennung = umstellung.kennung;
+    const row = await productRow(id);
+    if (!row || !row.published_version) continue;   // nie veröffentlicht: die Erstbefüllung legt es mit Kennung an
+    const alt = /** @type {any} */ (await publishedDefinition(id, row.published_version));
+    if (!alt) continue;
+    if (alt.umstellung === kennung) { out.push({ id, kennung, stand: 'schon umgestellt' }); continue; }
+    if (row.draft) { out.push({ id, kennung, stand: 'übersprungen: offener Entwurf im Mitarbeiterbereich' }); continue; }
+    const { _draft, _version, _publishedAt, ...rest } = alt;
+    /** @type {any} */ const neu = { ...rest, umstellung: kennung };
+    const felder = umstellung.felder.filter(f => /** @type {any} */ (def)[f] !== undefined);
+    for (const f of felder) neu[f] = /** @type {any} */ (def)[f];
+    const fehler = blocking(checkDefinition(neu));
+    if (fehler.length) { out.push({ id, kennung, stand: 'übersprungen: Prüfung meldet ' + fehler.map(e => e.message).join(' | ') }); continue; }
+    if (anzeigen) { out.push({ id, kennung, stand: 'würde umstellen', felder }); continue; }
+    const actor = { name: `Umstellung ${kennung}`, email: 'system@konfigurator' };
+    try {
+      const { revision } = await saveDraft(id, neu, actor, row.draft_revision);
+      const { version } = await publishProduct(id, actor, umstellung.notiz || `Umstellung ${kennung}`, revision);
+      out.push({ id, kennung, stand: 'umgestellt', felder, version });
+    } catch (e) {
+      // Revisionskonflikt: eine andere Instanz stellt gerade um (oder jemand speichert) – dann nicht dazwischenfunken
+      if (/** @type {any} */ (e).code === 'veraltet') { out.push({ id, kennung, stand: 'übersprungen: gleichzeitig geändert' }); continue; }
+      throw e;
+    }
+  }
+  return out;
 }
 
 /** Datenherkunft eines Produkts festlegen (echt = aus echten Unterlagen, generiert = Beispieldaten)

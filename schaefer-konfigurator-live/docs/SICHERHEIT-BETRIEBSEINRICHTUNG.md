@@ -15,7 +15,7 @@ Der Konfigurator ist mehrschichtig abgesichert. Jede Schicht fängt etwas andere
    - Drosseln je Vorgang, atomar in der Datenbank gezählt
    - Prüfung aller Eingaben
    - Fehlermeldungen ohne interne Details
-5. **Kostenrisiken:** Die KI nutzen nur angemeldete Mitarbeiter, mit einem Gesamtdeckel. Anfrage-E-Mails sind je Empfängeradresse gedeckelt.
+5. **Kostenrisiken:** Die KI ist ausgebaut (01.12.2026), `/api/spind/ki` gibt es nicht mehr. Anfrage-E-Mails sind je Empfängeradresse gedeckelt.
 
 **Was das nicht leisten kann:** Gegen einen großen verteilten Angriff aus tausenden Adressen hilft nur der Schutz vor dem Server: heute Vercel, später der DDoS-Schutz bei rease plus Reverse-Proxy, siehe Abschnitte 5 und 7. Kein System ist „bombensicher“. Ziel und Stand sind: Kein bekannter Angriffsweg führt zu Datenabfluss, Absturz oder unkontrollierten Kosten.
 
@@ -23,7 +23,7 @@ Der Konfigurator ist mehrschichtig abgesichert. Jede Schicht fängt etwas andere
 
 | Schicht | Maßnahme | Wo |
 |---|---|---|
-| Abschottung | Eigener Ordner. Keine Links zu Raumplaner, IT-Racks, Portal, Mitarbeiterbereich oder allgemeinem Konfigurator; diese Bereiche sind nur per Direktlink erreichbar. Raumplaner und KI gibt es nur in der Vertriebsansicht. | `betriebseinrichtung/` |
+| Abschottung | Eigener Ordner. Keine Links zu Raumplaner, IT-Racks, Portal, Mitarbeiterbereich oder allgemeinem Konfigurator; diese Bereiche sind nur per Direktlink erreichbar. Raumplaner, KI und Vertriebsansicht sind ausgebaut (nur Kundenansicht, 01.12.2026). | `betriebseinrichtung/` |
 | Seite | CSP nur für diese Seite. `script-src 'self'` plus Prüfsumme der Importmap, **keine** Inline-Skripte; `connect-src 'self'` (keine Daten an fremde Server); `object-src 'none'`; `frame-ancestors 'self'`; `base-uri`/`form-action 'self'`. Das Kopfskript liegt deshalb in einer eigenen Datei (`seite/js/vorab.js`). | `betriebseinrichtung/server/csp.js`, `vercel.json`, `server/local.js` |
 | Seite | Alle Texte aus Adresse, KI und Eingaben werden maskiert (`esc`). Kaputte Sonderausführungen aus der Adresse werden abgewiesen, Werte fallen auf gültige zurück. | `seite/js/*.js`, `gemeinsam/spind-innen.js` |
 | Plattform | HSTS, nosniff, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener/Resource-Policy` | `vercel.json`, `server/lib/http.js` |

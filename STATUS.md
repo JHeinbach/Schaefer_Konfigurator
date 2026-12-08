@@ -1,3 +1,11 @@
+<!-- claude:kl26-typen-20261207:start -->
+## Kleiderspind KL26: Produktgruppen, Typenschlüssel, Doppel-Abteile in 3D – 07.12.2026, Claude Code
+
+- **Auftrag (Jakob):** Typenübersicht „KL-Typen_Übersicht.xlsx“ und die Tabelle von Detlef Schilling umsetzen: Produktgruppen als Einstieg statt Bestseller, Auswahl von links nach rechts, Nummernsystem zur eindeutigen Kennzeichnung jedes Spinds, 3D maßstabsgetreu auf Basis des bestehenden Spinds, Name KL statt BA26.
+- **Umsetzung:** `docs/KL26-TYPEN.md`; Produkt `data/seed/products/11-kleiderspind-ba26.json` (Merkmale Produktgruppe und Schloss, Codes je Stelle, Vorlage `numbering.typeKey`, Regeln), 3D `betriebseinrichtung/seite/js/bausatz.js` (Doppel-Abteile mit gegenläufigen Türen, 4 Fachböden in den CAD-Schlitzen, Zylinderschloss geschätzt), `gemeinsam/spind-innen.js` (Einteilung je Produktgruppe), `seite/js/app.js` (Schritt Produktgruppe, Typ in Zusammenfassung/Warenkorb/Anfrage, ältere Links übernehmen), Werkzeug `npm run kl26` (Cloud-Datenbank umstellen), Test `tests/kl26-typen.test.mjs` (alle 16 Excel-Typen wörtlich, 17.280 Kombinationen eindeutig). Sichtprüfung im echten Chrome auf dem Heim-PC.
+- **Stand:** PR #93, am 07.12.2026 nach `main` gemergt (Produktions-Deployment erfolgreich, Prüfung grün). Die Cloud-Datenbank stellt sich seit PR #95 beim ersten Aufruf nach dem Deployment selbst um (`seedUmstellen()`, einmalig, Kennung `kl26`). Offen mit Detlef Schilling: 1 Abteil und 600 mm aus seiner Tabelle, Türen/Schlösser der Doppel-Abteile, CAD des Zylinderschlosses, SAP-Materialnummern je Typ.
+<!-- claude:kl26-typen-20261207:end -->
+
 <!-- claude:spind-vertrieb-20261126:start -->
 ## Kleiderspind: Kunden-/Vertriebsansicht, Sonderausführung erweitert, KI neu/ändern – 26.11.2026, Claude Code
 
