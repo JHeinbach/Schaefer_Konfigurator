@@ -75,11 +75,15 @@ if (befehl === 'packen') {
     for (const n of knoten) {
       if (namen.has(n.getName())) throw new Error(`${quelle}: Name doppelt: ${n.getName()}`);
       namen.add(n.getName());
-      if (/^tuer-/.test(n.getName())) for (const k of ['breite', 'hoehe', 'mitteX', 'unterkante', 'z', 'band', 'schloss', 'muster'])
+      if (/^tuermuster/.test(quelle) && /^tuer-/.test(n.getName())) for (const k of ['breite', 'hoehe', 'mitteX', 'unterkante', 'z', 'band', 'schloss', 'muster'])
         if (!(k in n.getExtras())) throw new Error(`${quelle}: ${n.getName()} ohne extras.${k}`);
     }
+    // Räume: große Flächen (Boden, Wände, Decke) 1024 px, Möbel und Deko 512 px – sonst würden die Dateien zu groß
+    const raum = /^raum-/.test(quelle), gross = /^(concrete|plastered|white_plaster|laminate|herringbone|garage|painted_brick|aussen)/;
     await doc.transform(prune(), dedup({ keepUniqueNames: true }), weld(), reorder({ encoder: MeshoptEncoder, target: 'performance' }),
-      textureCompress({ encoder: sharp, targetFormat: 'webp', quality: 88 }));
+      ...(raum ? [textureCompress({ encoder: sharp, targetFormat: 'webp', quality: 80, resize: [1024, 1024], pattern: gross }),
+        textureCompress({ encoder: sharp, targetFormat: 'webp', quality: 78, resize: [512, 512], pattern: new RegExp(`^(?!${gross.source.slice(1)})`) })]
+        : [textureCompress({ encoder: sharp, targetFormat: 'webp', quality: 88 })]));
     doc.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.QUANTIZE });
     fs.mkdirSync(path.dirname(ziel), { recursive: true });
     await io.write(ziel, doc);
