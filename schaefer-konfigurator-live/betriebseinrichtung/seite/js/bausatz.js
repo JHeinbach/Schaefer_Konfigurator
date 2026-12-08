@@ -465,6 +465,24 @@ export function aufbauen(B, a) {
       } };
     }
   }
+  /* Doppel-Abteil: die linke Tür hat kein Schloss und wird von der rechten gehalten – beide gehen nur zusammen auf.
+     Eine gemeinsame Bewegung je Türpaar: die rechte (Gangtür) beginnt mit dem Riegel und schwenkt einen Tick früher auf,
+     die linke (Standflügel) folgt; beim Schließen umgekehrt. Ein Klick auf eine der beiden Türen bewegt beide. */
+  if (istDoppel(a.gruppe)) {
+    const neueId = {};
+    for (let i = 0; i + 1 < n; i += 2) {
+      for (const lage of ['', 'unten', 'oben']) {
+        const l = anims[`tuer${i + 1}${lage}`], r = anims[`tuer${i + 2}${lage}`];
+        if (!l || !r) continue;
+        const id = `tuer${i + 1}-${i + 2}${lage}`, label = `Türen ${i + 1} und ${i + 2}${lage ? ' ' + lage : ''}`;
+        delete anims[`tuer${i + 1}${lage}`]; delete anims[`tuer${i + 2}${lage}`];
+        neueId[`tuer${i + 1}${lage}`] = neueId[`tuer${i + 2}${lage}`] = { id, label };
+        anims[id] = { label, value: 0, door: true, group: 'tueren', groupLabel: 'Türen', set: v => { r.set(anteil(v, 0, 0.88)); l.set(anteil(v, 0.12, 1)); } };
+      }
+    }
+    for (const h of hotspots) if (neueId[h.anim]) { h.label = neueId[h.anim].label; h.anim = neueId[h.anim].id; }
+    korpus.traverse(o => { const p = o.userData.pick; if (p && neueId[p.anim]) { p.label = neueId[p.anim].label; p.anim = neueId[p.anim].id; } });
+  }
 
   // Innenleben, Kabeltüllen: im abgespeckten 3D-Export nicht enthalten
   korpus.traverse(o => { if (/^(fachboden|kleiderstange|stangenhalter|haken|kabeltuelle|tuerpuffer)/.test(o.name)) o.userData.detail = true; });
