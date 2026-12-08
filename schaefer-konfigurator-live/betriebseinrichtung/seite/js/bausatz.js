@@ -149,7 +149,9 @@ function holzUV(geo) {
   return geo;
 }
 
-/* Bandverzinkter Stahl (Fachböden, Hutboden, Kleinteile): neutral silbergrau, seidenmatt, mit feinen Zinkblumen (Zellen 1–3 cm,
+/* Fachböden und Hutboden: pulverbeschichtet in Korpusfarbe (Standard RAL 7035 Lichtgrau), nicht verzinkt (Jakob, 08.12.2026) */
+const FACHBODEN = 'gehaeuse';
+/* Bandverzinkter Stahl (Kleinteile): neutral silbergrau, seidenmatt, mit feinen Zinkblumen (Zellen 1–3 cm,
    leicht unterschiedlich hell und glänzend) – wie auf den Fotos der verzinkten Böden (Schäfer Shop Select 137015B) */
 let verzinktMat = null;
 function verzinkt() {
@@ -459,15 +461,15 @@ export function aufbauen(B, a) {
     if (frei) {
       const wd = frei[i].wand;
       for (const t of frei[i].teile) {
-        if (t.art === 'boden') korpus.add(teil(B, 'fachboden', farben, { x: mitte(i), y: innenY(t.h) - fachY, um: plus, werkstoff: t.fest ? 'gehaeuse' : null }));
+        if (t.art === 'boden') korpus.add(teil(B, 'fachboden', farben, { x: mitte(i), y: innenY(t.h) - fachY, um: plus, werkstoff: FACHBODEN }));
         else korpus.add(kleiderstange(mitte(i), innenY(t.h) - stangeY, i, !!(wd && Math.abs(t.h - wd.bis) < 2)));
       }
       if (wd) korpus.add(trennwand(mitte(i), innenY(wd.von), innenY(wd.bis)));
     } else if (!halb) {
-      korpus.add(teil(B, 'fachboden', farben, { x: mitte(i), um: plus }), kleiderstange(mitte(i), 0, i));
+      korpus.add(teil(B, 'fachboden', farben, { x: mitte(i), um: plus, werkstoff: FACHBODEN }), kleiderstange(mitte(i), 0, i));
     } else {
       // Zwischenboden auf halber Höhe, je Fach eine Kleiderstange
-      korpus.add(teil(B, 'fachboden', farben, { x: mitte(i), y: ZWISCHEN_Y - fachY, um: plus, werkstoff: 'gehaeuse' }));
+      korpus.add(teil(B, 'fachboden', farben, { x: mitte(i), y: ZWISCHEN_Y - fachY, um: plus, werkstoff: FACHBODEN }));
       // Stange je Fach so dicht unter der Decke wie im CAD unter dem Hutboden
       for (const y of stangeHalb) korpus.add(kleiderstange(mitte(i), y - stangeY, i));
     }
