@@ -43,7 +43,7 @@ Inhalt: 1. Korpus · 2. Türen · 3. Schloss · 4. Innenleben · 5. Doppel-Abtei
 | Bauteil | Maß (mm) | Quelle | Klasse |
 |---|---|---|---|
 | Hutboden | 298 × 460 × 25, Oberkante 1451 über Korpusunterkante (Mitte 1369 über Innenboden) | CAD | CAD |
-| Hutboden, Fachböden: Werkstoff | pulverbeschichtet in Korpusfarbe (Standard RAL 7035), nicht verzinkt | Jakob, 08.12.2026 | Entscheidung |
+| Hutboden, Fachböden: Werkstoff | immer pulverbeschichtet RAL 7035 Lichtgrau, unabhängig von der Korpusfarbe, nicht verzinkt | Jakob, 08.12.2026 | Entscheidung |
 | Kleiderstange | 296 lang, Mitte ≈ 1376 über Korpusunterkante, 3 Haken | CAD | CAD |
 | 4 Fachböden (W4FB, W8FB) | Schlitze 308 / 643 / 978 / **1369**: der oberste fluchtet mit dem Hutboden → Fächer 296 / 310 / 310 / 366 / 246 lichte Höhe | Select 137015B (oberster Fachboden auf Hutbodenhöhe), Excel-Skizze der Typenübersicht | Foto |
 | KL26-G Trennboden | Mitte 813 über Innenboden, auf Höhe der Türfuge, je Fach eine Kleiderstange, kein Hutboden | Select 137146B, C+P | Foto |
@@ -56,6 +56,7 @@ Zwei 300er-Abteile, die Türen schlagen zueinander und **treffen sich mit 3 mm F
 - **Linke Tür**: gespiegelt, Band links, **ohne Schloss und ohne Schlossloch** (Türvariante `tuer-<muster>-300[-halb]-ohne` aus `tools/ba26-tuermuster.py`, eigene Datei `ba26-tuer-<muster>-ohne.glb`, lädt nur für Doppel-Abteile).
 - **Türbreite**: beide Türen um 20,5 mm verbreitert (halbe Stegbreite 19 mm + 3 mm Luft − 1,5 mm halbe Fuge). Gedehnt wird in einem ebenen Streifen zwischen Schlossbereich und Lüftung, den `bausatz.js` je Türvariante aus den Ecken sucht – Löcher, Kiemen und Schlossabstand (36 mm zur Fuge; Vorbilder 30–40 mm) bleiben exakt. **Geschätzt** (kein CAD der Paartür).
 - **Mittelwand im Paar**: 32 mm zurückgesetzt hinter die Türen (Türanschlag, C+P: „zurückgesetzter Mittelpfosten“), 14 mm Luft für Lasche und Riegel. **Geschätzt**.
+- **Fachböden im Paar** (auch Hut- und Zwischenboden): vorn um 4 mm gekürzt, bündig mit der zurückgesetzten Mittelwand (Jakob, 08.12.2026).
 - **Öffnen**: beide Türen eines Paares nur gemeinsam (eine Bewegung je Paar, „Türen 1 und 2“); die rechte (Gangtür, mit Riegel) dreht zuerst den Riegel und schwenkt einen Tick früher auf, die linke (Standflügel) folgt – beim Schließen umgekehrt (Jakob, 08.12.2026).
 - **Anschlaglasche** (Jakob, 08.12.2026): Blechstreifen innen an der Schließkante der linken Tür, 1,5 mm, 20 mm auf der eigenen Tür und 15 mm über die Fuge hinter die rechte, oben und unten 45 mm kürzer als das Blatt. Solange die rechte Tür zu ist, hält sie die linke zurück; der Riegel der rechten Tür greift hinter die Lasche. Von außen unsichtbar, sichtbar beim Öffnen. Maße **geschätzt**.
 

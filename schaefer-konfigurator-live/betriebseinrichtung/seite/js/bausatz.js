@@ -127,6 +127,7 @@ function material(name, farben) {
     case 'gehaeuse': return powder(farben.gehaeuse);
     case 'tuer': return powder(farben.tuer);
     case 'unterbau': return powder(farben.unterbau || '9005');
+    case 'fachboden': return powder('7035');   // Fachböden und Hutboden immer RAL 7035, unabhängig von der Korpusfarbe
     case 'zink': return verzinkt();
     case 'schwarz': return M.plasticBlack;
     case 'gummi': return M.rubber;
@@ -149,8 +150,8 @@ function holzUV(geo) {
   return geo;
 }
 
-/* Fachböden und Hutboden: pulverbeschichtet in Korpusfarbe (Standard RAL 7035 Lichtgrau), nicht verzinkt (Jakob, 08.12.2026) */
-const FACHBODEN = 'gehaeuse';
+/* Fachböden und Hutboden: immer pulverbeschichtet in RAL 7035 Lichtgrau – auch bei anderer Korpusfarbe, nicht verzinkt (Jakob, 08.12.2026) */
+const FACHBODEN = 'fachboden';
 /* Bandverzinkter Stahl (Kleinteile): neutral silbergrau, seidenmatt, mit feinen Zinkblumen (Zellen 1–3 cm,
    leicht unterschiedlich hell und glänzend) – wie auf den Fotos der verzinkten Böden (Schäfer Shop Select 137015B) */
 let verzinktMat = null;
@@ -342,6 +343,18 @@ function anschlagLasche(kante, hoehe, mat) {
   m.castShadow = true; m.receiveShadow = true; m.userData.dispose = true;
   return m;
 }
+/** Fachboden im Doppel-Abteil vorn kürzen, bis er bündig mit der zurückgesetzten Mittelwand ist (Jakob, 08.12.2026: stand
+    sonst 4 mm über): nur die Ecken der vorderen Kantung (letzte 30 mm) rücken nach hinten, die Kantung behält ihre Form */
+const gekuerzt = new Map();
+function vorneKuerzen(geo, um) {
+  const k = geo.uuid + '|' + um.toFixed(5);
+  if (gekuerzt.has(k)) return gekuerzt.get(k);
+  const g = geo.clone(), p = g.attributes.position;
+  let vorn = -Infinity; for (let i = 0; i < p.count; i++) vorn = Math.max(vorn, p.getZ(i));
+  for (let i = 0; i < p.count; i++) if (p.getZ(i) > vorn - 0.03) p.setZ(i, p.getZ(i) - um);
+  p.needsUpdate = true; g.computeBoundingBox(); g.computeBoundingSphere(); g.userData.shared = true;
+  gekuerzt.set(k, g); return g;
+}
 function tuerVerbreitern(flaeche, name, um) {
   flaeche.children.forEach((m, k) => { if (m.isMesh) m.geometry = dehnen(m.geometry, tuerEbene(m.geometry), um, 0, `${name}#${k}`); });
 }
@@ -454,6 +467,15 @@ export function aufbauen(B, a) {
     return g;
   };
   const fachY = (fach.min[1] + fach.max[1]) / 2;
+  // Doppel-Abteil: Fachböden (auch Hut- und Zwischenboden) enden bündig mit der zurückgesetzten Mittelwand
+  const mwVorn = B.teile.mittelwand.extras.max?.[2] ?? KORPUS_VORN - 0.0016;
+  const kuerzen = Math.max(0, fach.max[2] - (mwVorn - MITTELWAND_ZURUECK));
+  const imDoppel = i => istDoppel(a.gruppe) && (imPaar(i) || (i + 1 < n && imPaar(i + 1)));
+  const boden = (i, opt) => {
+    const t = teil(B, 'fachboden', farben, { ...opt, werkstoff: FACHBODEN });
+    if (kuerzen && imDoppel(i)) for (const m of t.children) if (m.isMesh) m.geometry = vorneKuerzen(m.geometry, kuerzen);
+    return t;
+  };
   const FACH_DICKE = fach.max[1] - fach.min[1], STANGE_ABSTAND = fach.min[1] - stangeY, DECKE = B.teile['deckel-mitte'].extras.min[1] + 0.03;
   const ZWISCHEN_Y = 0.883, stangeHalb = [ZWISCHEN_Y - FACH_DICKE / 2, DECKE].map(d => d - STANGE_ABSTAND);   // unten, oben
   for (let i = 0; i < n; i++) {
@@ -461,15 +483,15 @@ export function aufbauen(B, a) {
     if (frei) {
       const wd = frei[i].wand;
       for (const t of frei[i].teile) {
-        if (t.art === 'boden') korpus.add(teil(B, 'fachboden', farben, { x: mitte(i), y: innenY(t.h) - fachY, um: plus, werkstoff: FACHBODEN }));
+        if (t.art === 'boden') korpus.add(boden(i, { x: mitte(i), y: innenY(t.h) - fachY, um: plus }));
         else korpus.add(kleiderstange(mitte(i), innenY(t.h) - stangeY, i, !!(wd && Math.abs(t.h - wd.bis) < 2)));
       }
       if (wd) korpus.add(trennwand(mitte(i), innenY(wd.von), innenY(wd.bis)));
     } else if (!halb) {
-      korpus.add(teil(B, 'fachboden', farben, { x: mitte(i), um: plus, werkstoff: FACHBODEN }), kleiderstange(mitte(i), 0, i));
+      korpus.add(boden(i, { x: mitte(i), um: plus }), kleiderstange(mitte(i), 0, i));
     } else {
       // Zwischenboden auf halber Höhe, je Fach eine Kleiderstange
-      korpus.add(teil(B, 'fachboden', farben, { x: mitte(i), y: ZWISCHEN_Y - fachY, um: plus, werkstoff: FACHBODEN }));
+      korpus.add(boden(i, { x: mitte(i), y: ZWISCHEN_Y - fachY, um: plus }));
       // Stange je Fach so dicht unter der Decke wie im CAD unter dem Hutboden
       for (const y of stangeHalb) korpus.add(kleiderstange(mitte(i), y - stangeY, i));
     }
