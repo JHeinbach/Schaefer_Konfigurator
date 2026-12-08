@@ -133,7 +133,8 @@ function speichern(blob, name) { const a = document.createElement('a'); a.href =
 const S = { def: null, werte: {}, ev: null, schritt: 0, schritte: [], tueren: false, bausatz: null, gesendet: null, bild: '', formular: {}, nummer: null, masse: null, innen: null, zub: null, skizze: '', korbId: null };
 /* Warenkorb (warenkorb.js): mehrere Ausführungen sammeln und zusammen anfragen; S.korbId = Position, die gerade bearbeitet wird */
 const Korb = createWarenkorb({ esc, api, onExtern: () => korbGeaendert(), onHinweis: t => toast(t) });
-const UI = { umgebung: LS.get('ks-umgebung') || 'studio', masse: false, inhalt: LS.get('ks-inhalt') !== '0', qualitaet: LS.get('ks-qualitaet') || 'high' };
+// Erster Start im Raum statt im leeren Studio (Jakob, 08.12.2026: im Raum wirkt der Spind besser); gewählt bleibt gewählt
+const UI = { umgebung: LS.get('ks-umgebung') || 'umkleide', masse: false, inhalt: LS.get('ks-inhalt') !== '0', qualitaet: LS.get('ks-qualitaet') || 'high' };
 function auswerten(eingabe, pinned) {
   const ev = evaluate(S.def, eingabe, pinned ? { pinned } : {});
   S.ev = ev; S.werte = { ...ev.values };
@@ -227,10 +228,10 @@ let Stage = null, Float = null, bauNr = 0, ersterAufbau = true;
 const ANSICHTEN = [['hero', 'Perspektive', 'perspektive'], ['front', 'Front', 'front'], ['open', 'Innenraum', 'innen'], ['side', 'Seite', 'seite']];
 const UMGEBUNGEN = [
   { k: 'studio', t: 'Studio', bg: 'radial-gradient(circle at 50% 70%, #FAFBFC, #E2E5E8)' },
-  { k: 'umkleide', t: 'Umkleide', bg: 'linear-gradient(180deg, #F2EFEA 0 36%, #C4A56E 36% 37%, transparent 37% 74%, #ECE8E1 74% 100%), repeating-linear-gradient(90deg, #A9B5A3 0 5px, #DCE0D8 5px 6px)' },
+  { k: 'umkleide', t: 'Umkleide', bg: 'radial-gradient(ellipse 14% 6% at 68% 38%, #009FE3 0 98%, transparent 100%), repeating-linear-gradient(90deg, #B48B60 0 3px, #9C774F 3px 4px) 58% 0 / 24% 74% no-repeat, linear-gradient(180deg, #DAD7D1 0 74%, #A3A19C 74% 100%)' },
   { k: 'werkstatt', t: 'Werkhalle', bg: 'linear-gradient(90deg, transparent 0 18%, #C99A45 18% 24%, transparent 24% 100%), linear-gradient(180deg, transparent 0 46%, #33525C 46% 74%, #C4C5C2 74% 100%), repeating-linear-gradient(0deg, #F1F0EC 0 6px, #D9D7D1 6px 7px)' },
-  { k: 'buero', t: 'Personalraum', bg: 'linear-gradient(90deg, transparent 0 62%, #D9BE96 62% 92%, transparent 92% 100%) 0 0 / 100% 74% no-repeat, linear-gradient(180deg, #E8E2D8 0 74%, #D2B48E 74% 100%)' },
-  { k: 'beton', t: 'Sichtbeton', bg: 'radial-gradient(circle at 70% 38%, #CC9C58 0 12%, transparent 13%), linear-gradient(180deg, #BDBBB6 0 74%, #D4CEC5 74% 100%)' },
+  { k: 'buero', t: 'Personalraum', bg: 'radial-gradient(circle at 70% 36%, #3B3F43 0 10%, transparent 11%), linear-gradient(180deg, #E3E0DA 0 74%, #C9B497 74% 100%)' },
+  { k: 'beton', t: 'Sichtbeton', bg: 'radial-gradient(ellipse 14% 6% at 70% 40%, #009FE3 0 98%, transparent 100%), linear-gradient(180deg, #BDBBB6 0 74%, #C7AE8E 74% 100%)' },
 ];
 const QUALITAET = { standard: 'Standard', high: 'Hoch', ultra: 'Ultra' };
 let ansicht = 'hero';

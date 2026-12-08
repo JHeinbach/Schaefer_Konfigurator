@@ -50,8 +50,16 @@ SPIND_HALB = 0.45         # gebaut für 900 mm Spindbreite
 def P(x, h, z): return Vector((x, -z, h))
 GRUPPEN = {'fest': [], 'links': [], 'rechts': []}
 AKT = ['fest']
+# Befestigung (Sichtregel): woran ein Teil hängt – 'links', 'rechts', 'hinten' (Wände) oder 'decke'. Ist diese Fläche aus der
+# Kamera nicht zu sehen, fiele das Teil herunter – die Seite blendet es dann aus. Auf dem Boden stehende Teile bekommen nichts.
+HAENGT = [None]
+class haengt:
+    def __init__(self, an): self.an = an
+    def __enter__(self): self.alt = HAENGT[0]; HAENGT[0] = self.an
+    def __exit__(self, *a): HAENGT[0] = self.alt
 def merken(o, schatten=True):
     if not schatten: o['schatten'] = False
+    if HAENGT[0] and 'sicht' not in o: o['sicht'] = HAENGT[0]
     GRUPPEN[AKT[0]].append(o); return o
 
 def lebt(o):
@@ -63,7 +71,7 @@ def flaeche(name, ecken, mat, innen, kachel=None, schatten=False):
     bm = bmesh.new(); f = bm.faces.new([bm.verts.new(P(*e)) for e in ecken]); f.normal_update()
     if f.normal.dot(P(*innen)) < 0: f.normal_flip()
     o = neu_obj(name, bm, mat)
-    if kachel: uv_welt(o, kachel)
+    if kachel: uv_welt(o, kachel); o['kachel'] = list(kachel)
     return merken(o, schatten)
 
 def neu_obj(name, bm, mat):
@@ -108,7 +116,7 @@ def kasten(name, x0, x1, h0, h1, z0, z1, mat, r=0.0, seg=3, kachel=None, schatte
         bv = o.modifiers.new('rund', 'BEVEL'); bv.width = min(r, (x1 - x0) / 2.05, (h1 - h0) / 2.05, (z1 - z0) / 2.05); bv.segments = seg; bv.limit_method = 'ANGLE'
         anwenden(o)
     glaetten(o)
-    if kachel: uv_welt(o, kachel)
+    if kachel: uv_welt(o, kachel); o['kachel'] = list(kachel)
     return merken(o, schatten)
 
 def zylinder(name, x, h0, z, r, hoehe, mat, seg=40, r_oben=None, kachel=None, schatten=True, rund=0.0):
@@ -171,7 +179,7 @@ def zusammen(name, objs):
     objs = [o for o in objs if o and lebt(o)]
     if len(objs) < 2: return objs[0] if objs else None
     gruppe = next(k for k, v in GRUPPEN.items() if objs[0] in v)
-    schatten = objs[0].get('schatten', True)
+    schatten = objs[0].get('schatten', True); sicht = objs[0].get('sicht')
     bpy.ops.object.select_all(action='DESELECT')
     for o in objs: o.select_set(True)
     bpy.context.view_layer.objects.active = objs[0]
@@ -180,6 +188,7 @@ def zusammen(name, objs):
     for k in GRUPPEN: GRUPPEN[k] = [x for x in GRUPPEN[k] if lebt(x) and x != o]
     GRUPPEN[gruppe].append(o)
     if not schatten: o['schatten'] = False
+    if sicht: o['sicht'] = sicht
     return o
 
 # ---------- 3. Werkstoffe ----------
@@ -501,6 +510,7 @@ def fenster_wand(name, x0, x1, h0, h1, zwand, rahmen, glas, aussen, sprossen=(4,
     """Stahlfenster in der Rückwand: Laibung, Rahmen mit Sprossen, Glas, heller Außenraum dahinter; Rückwand hat dort ein Loch"""
     teile, rahmenteile = [], []
     z_r = zwand - laibung + 0.06
+    HAENGT_ALT = HAENGT[0]; HAENGT[0] = 'hinten'   # Fenster sitzt in der Rückwand
     # Laibung (Wandstärke), Fensterbank
     if laibung_mat:
         teile.append(kasten(name + '-laibung-l', x0 - 0.01, x0, h0, h1, zwand - laibung, zwand, laibung_mat, schatten=False))
@@ -523,8 +533,10 @@ def fenster_wand(name, x0, x1, h0, h1, zwand, rahmen, glas, aussen, sprossen=(4,
     # verschwindet, wenn die Kamera über der Decke oder hinter der Rückwand ist (Sichtregel „aussen“)
     oben = min(h1 + 0.5, RAUM.get('H', 9) - 0.12)
     a = flaeche(name + '-aussen', [(x0 - 0.6, max(0.02, h0 - 0.5), za), (x1 + 0.6, max(0.02, h0 - 0.5), za), (x1 + 0.6, oben, za), (x0 - 0.6, oben, za)], aussen, (0, 0, 1))
-    a['aussen'] = True
-    return zusammen(name + '-laibung', teile), zusammen(name + '-rahmen', rahmenteile), g, a
+    a['aussen'] = True; a['sicht'] = 'aussen'
+    erg = zusammen(name + '-laibung', teile), zusammen(name + '-rahmen', rahmenteile), g, a
+    HAENGT[0] = HAENGT_ALT
+    return erg
 
 def vorhang(name, x0, x1, h0, h1, z, mat, falten=9, tiefe=0.05):
     """Gardine in Falten (Wellen), zartes Leinen, durchscheinend"""
@@ -664,6 +676,8 @@ LOGO_FARBEN = {   # Schriftzug: Farbe, Rauheit, Metall; Band: Helligkeit des Ori
     'farbig': (('#009FE3', 0.32, 0.0), None),
     'silber': (('#D3D6D9', 0.3, 1.0), (0.42, 0.92)),
     'schwarz': (('#1C1D1F', 0.5, 0.0), (0.05, 0.42)),
+    'edelstahl': (('#CDD1D4', 0.3, 1.0), (0.38, 0.9)),    # gebürsteter Edelstahl
+    'anthrazit': (('#4A4F54', 0.38, 0.55), (0.26, 0.62)),  # Anthrazit mit leichtem Metallglanz (nicht tiefschwarz)
     'weiss': (('#F2F1EE', 0.55, 0.0), (0.62, 0.98)),
 }
 def logo_band_bild(art):
@@ -701,9 +715,10 @@ def svg_kurve(datei):
     if o.name not in bpy.context.scene.collection.objects: bpy.context.scene.collection.objects.link(o)
     return o
 
-def logo(name, x, h, z, breite, art, tiefe=0.014, abstand=0.012, ebene='wand'):
+def logo(name, x, h, z, breite, art, tiefe=0.014, abstand=0.012, ebene='wand', nur_band=False):
     """3D-Logo: Mitte des Logos auf (x, h), Rückseite abstand vor der Wandfläche z (ebene 'wand': Rückwand, Blick nach +z;
-    'links'/'rechts': an der Seitenwand bei x, Blick in den Raum); breite = ganze Logobreite (Schriftzug und Band) in m"""
+    'links'/'rechts': an der Seitenwand bei x, Blick in den Raum); breite = ganze Logobreite (Schriftzug und Band) in m.
+    nur_band: nur das Band-Emblem (die „Coils“), breite = Breite des Bands"""
     import addon_utils
     addon_utils.enable('io_curve_svg', default_set=False)
     lage = json.load(open(os.path.join(VORLAGEN, 'schaefer-logo.json')))
@@ -712,14 +727,20 @@ def logo(name, x, h, z, breite, art, tiefe=0.014, abstand=0.012, ebene='wand'):
     # SVG-Einheiten → Bildpixel über die bekannte Lage des Schriftzugs im Bild
     bb = [w.matrix_world @ Vector(c) for c in w.bound_box]
     wx0, wx1, wy1 = min(v.x for v in bb), max(v.x for v in bb), max(v.y for v in bb)
-    px0, py0, px1, _ = lage['wort']; s = (wx1 - wx0) / (px1 - px0); f = breite / (bw * s)
-    # Bildpixel (px, py) → Logo-Ebene in m, Mitte des Bildes = 0
-    M = Matrix.Scale(f, 4) @ Matrix.Translation(Vector((-(wx0 + (bw / 2 - px0) * s), -(wy1 - (bh / 2 - py0) * s), 0)))
+    px0, py0, px1, _ = lage['wort']; s = (wx1 - wx0) / (px1 - px0)
+    # Mitte (Bildpixel) und Breite: ganzes Logo oder nur das Band
+    if nur_band:
+        bx0, by0, bx1, by1 = lage['band']; cx, cy = (bx0 + bx1) / 2, (by0 + by1) / 2; f = breite / ((bx1 - bx0) * s)
+        bpy.data.objects.remove(w); w = None
+    else: cx, cy = bw / 2, bh / 2; f = breite / (bw * s)
+    # Bildpixel (px, py) → Logo-Ebene in m, Mitte = 0
+    M = Matrix.Scale(f, 4) @ Matrix.Translation(Vector((-(wx0 + (cx - px0) * s), -(wy1 - (cy - py0) * s), 0)))
     teile = []
     farbe, rau, metall = LOGO_FARBEN[art][0]
     wort_mat = werkstoff(f'Logo Schriftzug {art}', farbe, rau, metall)
-    band_mat = werkstoff(f'Logo Band {art}', '#9FB6C8', 0.3 if art != 'schwarz' else 0.45, 0.0 if art in ('farbig', 'schwarz', 'weiss') else 1.0, bild=logo_band_bild(art))
+    band_mat = werkstoff(f'Logo Band {art}', '#9FB6C8', rau, 0.0 if art in ('farbig', 'schwarz', 'weiss') else metall, bild=logo_band_bild(art))
     for o, mat in ((w, wort_mat), (b, band_mat)):
+        if o is None: continue
         o.data.transform(M)
         o.data.dimensions = '2D'; o.data.fill_mode = 'BOTH'; o.data.extrude = tiefe / 2
         # feine Kante (0,4 mm): die Fugen um die Punkte des Ä sind im Logo nur 2 Bildpunkte breit und blieben sonst zu
@@ -734,7 +755,7 @@ def logo(name, x, h, z, breite, art, tiefe=0.014, abstand=0.012, ebene='wand'):
         for p in o.data.polygons:
             for li in p.loop_indices:
                 co = o.data.vertices[o.data.loops[li].vertex_index].co
-                uv.data[li].uv = (co.x / (f * s * bw) + 0.5, co.y / (f * s * bh) + 0.5)
+                uv.data[li].uv = ((cx + co.x / (f * s)) / bw, 1 - (cy - co.y / (f * s)) / bh)
         # an die Wand: Logo-Ebene (x, y, Tiefe z) → Blender (x, −z, y), Tiefe zum Betrachter
         o.data.transform(Matrix.Rotation(math.radians(90), 4, 'X'))
         if ebene == 'links': o.data.transform(Matrix.Rotation(math.radians(90), 4, 'Z'))
@@ -750,28 +771,36 @@ def logo(name, x, h, z, breite, art, tiefe=0.014, abstand=0.012, ebene='wand'):
 # ---------- 6. Raumhülle ----------
 def huelle(name, hoehe, links_x, rechts_x, tiefe, boden, wand, decke, wand_links=None, wand_rechts=None, sockel=None, sockel_h=0.06,
            fenster_loch=None):
-    """Boden, Rückwand, Seitenwände, Decke. links_x/rechts_x = Innenflächen der Seitenwände (gebaut für 900 mm Spind);
-    die Seitenwände gehören zu den Gruppen links/rechts und rücken mit der Spindbreite. fenster_loch: (x0, x1, h0, h1) in der Rückwand"""
+    """Boden, Rückwand, Seitenwände, Decke – genau so groß wie der Raum (Jakob, 08.12.2026: nichts ragt über die Wände hinaus).
+    links_x/rechts_x = Innenflächen der Seitenwände (gebaut für 900 mm Spind); die Seitenwände gehören zu den Gruppen links/rechts
+    und rücken mit der Spindbreite, Boden, Rückwand und Decke tragen extras.dehnen: Die Seite zieht ihre Ecken links und rechts
+    des Spinds mit (Texturkoordinaten mit, also ohne Verzerren). fenster_loch: (x0, x1, h0, h1) in der Rückwand – rückt mit nach links"""
     AKT[0] = 'fest'; RAUM.update(H=hoehe, L=links_x, R=rechts_x, T=tiefe)
-    b = flaeche('boden', [(-8, 0, WAND_Z), (8, 0, WAND_Z), (8, 0, tiefe), (-8, 0, tiefe)], boden, (0, 1, 0), kachel_of(boden))
+    L, R = links_x, rechts_x
+    b = flaeche('boden', [(L, 0, WAND_Z), (R, 0, WAND_Z), (R, 0, tiefe), (L, 0, tiefe)], boden, (0, 1, 0), kachel_of(boden))
     if fenster_loch:
         x0, x1, h0, h1 = fenster_loch
         ws = [flaeche(f'rueckwand{k}', [(a, c, WAND_Z), (b_, c, WAND_Z), (b_, d, WAND_Z), (a, d, WAND_Z)], wand, (0, 0, 1), kachel_of(wand))
-              for k, (a, b_, c, d) in enumerate([(-8, x0, 0, hoehe), (x1, 8, 0, hoehe), (x0, x1, 0, h0), (x0, x1, h1, hoehe)])]
-        zusammen('rueckwand', ws)
+              for k, (a, b_, c, d) in enumerate([(L, x0, 0, hoehe), (x1, R, 0, hoehe), (x0, x1, 0, h0), (x0, x1, h1, hoehe)])]
+        rw = zusammen('rueckwand', ws); rw['kachel'] = list(kachel_of(wand))
     else:
-        flaeche('rueckwand', [(-8, 0, WAND_Z), (8, 0, WAND_Z), (8, hoehe, WAND_Z), (-8, hoehe, WAND_Z)], wand, (0, 0, 1), kachel_of(wand))
-    flaeche('decke', [(-8, hoehe, WAND_Z), (8, hoehe, WAND_Z), (8, hoehe, tiefe), (-8, hoehe, tiefe)], decke, (0, -1, 0), kachel_of(decke))
+        rw = flaeche('rueckwand', [(L, 0, WAND_Z), (R, 0, WAND_Z), (R, hoehe, WAND_Z), (L, hoehe, WAND_Z)], wand, (0, 0, 1), kachel_of(wand))
+    de = flaeche('decke', [(L, hoehe, WAND_Z), (R, hoehe, WAND_Z), (R, hoehe, tiefe), (L, hoehe, tiefe)], decke, (0, -1, 0), kachel_of(decke))
+    for o in (b, rw, de): o['dehnen'] = True
     AKT[0] = 'links'
     wl = wand_links or wand
-    flaeche('wand-links', [(links_x, 0, WAND_Z), (links_x, 0, tiefe), (links_x, hoehe, tiefe), (links_x, hoehe, WAND_Z)], wl, (1, 0, 0), kachel_of(wl))
-    if sockel: sockelleiste('sockel-links', [(links_x, WAND_Z), (links_x, tiefe)], sockel_h, sockel)
-    if sockel: sockelleiste('sockel-hinten-l', [(links_x, WAND_Z), (-SPIND_HALB - 0.01, WAND_Z)], sockel_h, sockel)
+    flaeche('wand-links', [(L, 0, WAND_Z), (L, 0, tiefe), (L, hoehe, tiefe), (L, hoehe, WAND_Z)], wl, (1, 0, 0), kachel_of(wl))
+    with haengt('links'):
+        if sockel: sockelleiste('sockel-links', [(L, WAND_Z), (L, tiefe)], sockel_h, sockel)
+    with haengt('hinten'):
+        if sockel: sockelleiste('sockel-hinten-l', [(L, WAND_Z), (-SPIND_HALB - 0.01, WAND_Z)], sockel_h, sockel)
     AKT[0] = 'rechts'
     wr = wand_rechts or wand
-    flaeche('wand-rechts', [(rechts_x, 0, WAND_Z), (rechts_x, 0, tiefe), (rechts_x, hoehe, tiefe), (rechts_x, hoehe, WAND_Z)], wr, (-1, 0, 0), kachel_of(wr))
-    if sockel: sockelleiste('sockel-rechts', [(rechts_x, WAND_Z), (rechts_x, tiefe)], sockel_h, sockel)
-    if sockel: sockelleiste('sockel-hinten-r', [(SPIND_HALB + 0.01, WAND_Z), (rechts_x, WAND_Z)], sockel_h, sockel)
+    flaeche('wand-rechts', [(R, 0, WAND_Z), (R, 0, tiefe), (R, hoehe, tiefe), (R, hoehe, WAND_Z)], wr, (-1, 0, 0), kachel_of(wr))
+    with haengt('rechts'):
+        if sockel: sockelleiste('sockel-rechts', [(R, WAND_Z), (R, tiefe)], sockel_h, sockel)
+    with haengt('hinten'):
+        if sockel: sockelleiste('sockel-hinten-r', [(SPIND_HALB + 0.01, WAND_Z), (R, WAND_Z)], sockel_h, sockel)
     AKT[0] = 'fest'
     for o in bpy.context.scene.objects:
         if o.name.split('.')[0] in ('boden', 'rueckwand', 'decke', 'wand-links', 'wand-rechts') or o.name.startswith('rueckwand'): o['huelle'] = True
@@ -785,64 +814,70 @@ def mit_kachel(mat, tex, faktor=1.0):
     k = kachel(tex); KACHELN[mat.name] = (k[0] * faktor, k[1] * faktor); return mat
 
 # ---------- 7. Räume ----------
+# Farben schlicht und modern (Jakob, 08.12.2026), damit das blaue SCHÄFER-Logo überall passt: helle Grau- und Weißtöne, Holz,
+# Anthrazit; Akzente nur noch in gedämpftem Blaugrau.
 def umkleide():
     H, L, R, T = 2.9, -3.3, 3.3, 5.2
     boden = mit_kachel(werkstoff('Boden Vinyl grau gesprenkelt', tex='concrete_floor_01', ton='#9D9B97', kontrast=0.4, rau_faktor=0.8, normal=0.3), 'concrete_floor_01', 0.45)
-    wand = mit_kachel(werkstoff('Putz altrosa', tex='plastered_wall', ton='#CDBBB0', kontrast=0.35, normal=0.5, rau_plus=0.1), 'plastered_wall')
+    wand = mit_kachel(werkstoff('Putz hellgrau', tex='plastered_wall', ton='#DAD7D1', kontrast=0.3, normal=0.5, rau_plus=0.1), 'plastered_wall')
     decke = mit_kachel(werkstoff('Decke weiß', tex='white_plaster_02', ton='#EEECE8', kontrast=0.3, normal=0.3, leuchten=('#F4F2EE', 0.35)), 'white_plaster_02')
-    sockel = werkstoff('Sockelleiste grau', '#8F8A86', 0.5)
-    filz = mit_kachel(werkstoff('Filz senfgelb', tex='rough_linen', ton='#C9B65F', kontrast=0.5, normal=0.8), 'rough_linen', 0.5)
+    sockel = werkstoff('Sockelleiste grau', '#A7A49F', 0.5)
+    filz = mit_kachel(werkstoff('Filz hellgrau', tex='rough_linen', ton='#BDBFBF', kontrast=0.5, normal=0.8), 'rough_linen', 0.5)
     ahorn = mit_kachel(werkstoff('Ahorn hell', tex='white_maple_veneer', ton='#D9C4A3', kontrast=0.9, erhalt=0.3, normal=0.5), 'white_maple_veneer')
-    lamelle = werkstoff('Lamellen dunkelrot', tex='natural_walnut_veneer', ton='#6B2B25', kontrast=0.8, normal=0.5, rau_faktor=0.8)
-    samt = werkstoff('Samt terrakotta', tex='velour_velvet', ton='#C47A62', kontrast=0.6, normal=0.6)
+    lamelle = werkstoff('Lamellen Eiche', tex='oak_veneer_01', ton='#B48B60', kontrast=0.9, erhalt=0.35, normal=0.5)
+    samt = werkstoff('Samt blaugrau', tex='velour_velvet', ton='#5F6B75', kontrast=0.6, normal=0.6)
     eiche = werkstoff('Eiche Füße', tex='oak_veneer_01', ton='#8C6A48', kontrast=0.8, erhalt=0.3)
     frottee_w = werkstoff('Frottee weiß', tex='terry_cloth', ton='#EDEBE6', kontrast=0.6, normal=1.0)
-    frottee_s = werkstoff('Frottee salbei', tex='terry_cloth', ton='#A9B6A1', kontrast=0.6, normal=1.0)
-    stahl_s = werkstoff('Stahl schwarz', '#232527', 0.45, 0.6)
+    frottee_g = werkstoff('Frottee hellgrau', tex='terry_cloth', ton='#C3C6C6', kontrast=0.6, normal=1.0)
+    stahl_s = werkstoff('Stahl anthrazit', '#2E3236', 0.45, 0.6)
     weiss = werkstoff('Tür weiß', '#F1F0EC', 0.35)
     zarge = werkstoff('Zarge grau', '#B9B7B3', 0.4, 0.3)
     edel = werkstoff('Edelstahl', '#C8CCCF', 0.25, 1.0)
     licht = werkstoff('Licht warm', '#FFF4E2', 0.5, leuchten=('#FFF1DC', 6.0))
     ring = werkstoff('Leuchtenring', '#F2F1EE', 0.4)
+    keramik = mit_kachel(werkstoff('Keramik weiß matt', tex='white_plaster_02', ton='#E9E7E2', kontrast=0.2, normal=0.2, rau_plus=0.15), 'white_plaster_02', 0.3)
     huelle('umkleide', H, L, R, T, boden, wand, decke, sockel=sockel, sockel_h=0.06)
     # Decke: Einbauleuchten im Raster
-    for ix, x in enumerate((-2.2, -0.9, 0.0, 0.9, 2.2)):
-        for z in (0.5, 1.9, 3.3):
-            AKT[0] = 'fest'; einbauleuchte(f'downlight{ix}{z}', x, z, H, licht, ring)
+    with haengt('decke'):
+        for ix, x in enumerate((-2.2, -0.9, 0.0, 0.9, 2.2)):
+            for z in (0.5, 1.9, 3.3):
+                AKT[0] = 'fest'; einbauleuchte(f'downlight{ix}{z}', x, z, H, licht, ring)
     # ---- links: Bank mit Korb, Filzpaneele, Pflanztrog, Tür, Schuhregal
     AKT[0] = 'links'
     bank('bank', -2.15, -0.85, WAND_Z + 0.01, 0.38, 0.45, ahorn)
     ph('wicker_basket_01', -1.15, 0.0, WAND_Z + 0.2, dreh=4, skala=1.0)
-    for k, (dx, f) in enumerate([(-0.06, frottee_w), (0.06, frottee_s), (0.0, frottee_w)]):
+    for k, (dx, f) in enumerate([(-0.06, frottee_w), (0.06, frottee_g), (0.0, frottee_w)]):
         handtuch_rolle(f'handtuch{k}', -1.15 + dx, 0.05 + (0.055 if k == 2 else 0), WAND_Z + 0.2, 0.032, 0.24, f, dreh=88)
-    gefaltet('handtuch-gefaltet', -1.75, 0.45, WAND_Z + 0.2, 0.30, 0.22, 0.045, frottee_s)
+    gefaltet('handtuch-gefaltet', -1.75, 0.45, WAND_Z + 0.2, 0.30, 0.22, 0.045, frottee_g)
     gefaltet('handtuch-gefaltet2', -1.75, 0.495, WAND_Z + 0.2, 0.29, 0.21, 0.04, frottee_w)
-    # Filz-Akustikpaneele wie in der Vorlage: zwei Pillen übereinander, daneben eine halbrunde
-    for k, (x0, h0, w, lr, rr) in enumerate([(-2.45, 1.5, 1.15, False, True), (-2.45, 0.93, 1.0, False, True), (-1.27, 1.5, 0.44, True, False)]):
-        umriss_platte(f'filz{k}', pille(w, 0.44, lr, rr), 0.04, filz, 'wand', (x0, h0, WAND_Z + 0.012), r=0.012, kachel=kachel_of(filz))
-    # Pflanztrog aus Ahorn mit Pflanzen
+    # Filz-Akustikpaneele wie in der Vorlage: zwei Pillen übereinander, daneben eine halbrunde – in Hellgrau
+    with haengt('hinten'):
+        for k, (x0, h0, w, lr, rr) in enumerate([(-2.45, 1.5, 1.15, False, True), (-2.45, 0.93, 1.0, False, True), (-1.27, 1.5, 0.44, True, False)]):
+            umriss_platte(f'filz{k}', pille(w, 0.44, lr, rr), 0.04, filz, 'wand', (x0, h0, WAND_Z + 0.012), r=0.012, kachel=kachel_of(filz))
+    # Pflanztrog aus Ahorn mit Pflanzen direkt in der Erde
     hoch = pflanztrog('trog', -3.28, -2.32, 0.62, WAND_Z + 0.01, WAND_Z + 0.53, ahorn, kachel=(0.6, 2.4))
     pflanze('potted_plant_02', -2.98, hoch, WAND_Z + 0.24, dreh=20, skala=0.8, im_trog=True)
     pflanze('potted_plant_01', -2.6, hoch, WAND_Z + 0.27, dreh=-30, skala=0.72, im_trog=True)
-    # Tür in der linken Wand und Schuhregal daneben
-    tuer('zimmertuer', L, 2.3, 1.01, 2.11, weiss, zarge, edel, seite=1)
+    # Tür in der linken Wand und Schuhregal (steht auf dem Boden) davor
+    with haengt('links'):
+        tuer('zimmertuer', L, 2.3, 1.01, 2.11, weiss, zarge, edel, seite=1)
     regal = [kasten(f'schuhregal{k}', L, L + 0.32, 0.12 + k * 0.28, 0.14 + k * 0.28, 1.0, 2.0, stahl_s, r=0.003) for k in range(3)]
     regal += [kasten(f'schuhregal-w{k}', L, L + 0.32, 0.0, 0.7, zz, zz + 0.02, stahl_s, r=0.003) for k, zz in enumerate((1.0, 1.98))]
     zusammen('schuhregal', regal)
     for k, zz in enumerate((1.25, 1.7)):
         inhalt('schuhe', L + 0.17, 0.42, zz, dreh=90 - (k * 6), skala=1.0)
-    # ---- rechts: Lamellenwand, Sessel mit Pouf und Marmortisch, Pflanze, Filzpaneel an der Seitenwand
+    # ---- rechts: Lamellenwand aus Eiche mit dem SCHÄFER-Logo, Sessel mit Pouf und Tisch, Pflanze, Filzpaneele an der Seitenwand
     AKT[0] = 'rechts'
-    latten('lamellen', 0.95, 2.25, 0.0, H - 0.01, WAND_Z + 0.001, 0.045, 0.035, 0.018, lamelle)
+    with haengt('hinten'):
+        latten('lamellen', 0.95, 2.25, 0.0, H - 0.01, WAND_Z + 0.001, 0.045, 0.035, 0.018, lamelle)
+        logo('logo', 1.6, 1.78, WAND_Z + 0.036, 1.05, 'farbig', tiefe=0.014, abstand=0.012)
     sessel_samt('sessel', 1.55, 0.75, -24, samt, eiche)
     pouf('pouf', 2.45, 0.9, 0.24, 0.42, samt)
     ph('coffee_table_round_01', 1.95, 0.0, 1.45, skala_xyz=(0.46, 0.92, 0.46))
-    keramik = mit_kachel(werkstoff('Keramik sand matt', tex='white_plaster_02', ton='#DDD3C6', kontrast=0.25, normal=0.2, rau_plus=0.15), 'white_plaster_02', 0.3)
     pflanze('potted_plant_01', 2.85, 0.0, WAND_Z + 0.42, dreh=60, skala=1.05, topf_mat=keramik, form='zylinder', topf_r=0.2, topf_h=0.44)
-    # SCHÄFER-Logo silbern auf der dunkelroten Lamellenwand (über dem Sessel)
-    logo('logo', 1.6, 1.78, WAND_Z + 0.036, 1.0, 'silber', tiefe=0.012, abstand=0.01)
-    for k, (z0, h0, w, lr, rr) in enumerate([(1.4, 1.3, 1.1, True, False), (1.4, 0.75, 0.8, True, True)]):
-        umriss_platte(f'filz-seite{k}', pille(w, 0.44, lr, rr), 0.04, filz, 'seite', (R - 0.012, h0, z0, -1), r=0.012, kachel=kachel_of(filz))
+    with haengt('rechts'):
+        for k, (z0, h0, w, lr, rr) in enumerate([(1.4, 1.3, 1.1, True, False), (1.4, 0.75, 0.8, True, True)]):
+            umriss_platte(f'filz-seite{k}', pille(w, 0.44, lr, rr), 0.04, filz, 'seite', (R - 0.012, h0, z0, -1), r=0.012, kachel=kachel_of(filz))
 
 def werkstatt():
     H, L, R, T = 4.0, -3.6, 3.6, 5.6
@@ -851,7 +886,7 @@ def werkstatt():
     decke = mit_kachel(werkstoff('Decke Beton hell', tex='concrete_slab_wall', ton='#D7D6D2', kontrast=0.4, normal=0.4), 'concrete_slab_wall')
     sockel = werkstoff('Sockel anthrazit', '#3B3F43', 0.6)
     anthrazit = werkstoff('Werkzeugwand anthrazit', '#2B2E31', 0.7)
-    schwarz = werkstoff('Schrank schwarz matt', '#1E2022', 0.55, 0.2)
+    schwarz = werkstoff('Schrank anthrazit matt', '#272A2D', 0.55, 0.2)
     alu = werkstoff('Griff Aluminium', '#B8BCBF', 0.3, 1.0)
     buche = mit_kachel(werkstoff('Buche Massivholz', tex='kitchen_wood', ton='#C99D6B', kontrast=0.9, erhalt=0.4, normal=0.6), 'kitchen_wood', 0.5)
     led = werkstoff('LED-Leiste', '#FFFFFF', 0.5, leuchten=('#F4F7FF', 8.0))
@@ -861,18 +896,22 @@ def werkstatt():
     kasten_grau = werkstoff('Lagerkasten grau', '#8A8F93', 0.5)
     gelb = werkstoff('Markierung gelb', '#E3B31C', 0.5)
     huelle('werkstatt', H, L, R, T, boden, wand, decke, sockel=sockel, sockel_h=0.1)
-    # Wandsockel dunkel gestrichen bis 1,1 m (Ziegel bleibt sichtbar)
+    # Wandsockel dunkel gestrichen bis 1,1 m (Ziegel bleibt sichtbar) – gehört zur jeweiligen Wand
     unten = mit_kachel(werkstoff('Ziegel anthrazit gestrichen', tex='painted_brick', ton='#3C4347', kontrast=0.5, normal=0.9), 'painted_brick', 1.0)
-    AKT[0] = 'fest'; flaeche('anstrich-hinten', [(-8, 0, WAND_Z + 0.001), (8, 0, WAND_Z + 0.001), (8, 1.1, WAND_Z + 0.001), (-8, 1.1, WAND_Z + 0.001)], unten, (0, 0, 1), kachel_of(unten))
-    AKT[0] = 'links'; flaeche('anstrich-links', [(L + 0.001, 0, WAND_Z), (L + 0.001, 0, T), (L + 0.001, 1.1, T), (L + 0.001, 1.1, WAND_Z)], unten, (1, 0, 0), kachel_of(unten))
-    AKT[0] = 'rechts'; flaeche('anstrich-rechts', [(R - 0.001, 0, WAND_Z), (R - 0.001, 0, T), (R - 0.001, 1.1, T), (R - 0.001, 1.1, WAND_Z)], unten, (-1, 0, 0), kachel_of(unten))
-    # SCHÄFER-Logo farbig, groß auf dem weiß gestrichenen Ziegel über dem Spind (wie ein Firmenschild in der Halle): Unterkante
-    # 2,44 m über dem höchsten Spind (Sitzbank und Schrägdach ≈ 2,38 m), rechts 20 cm Luft zu den Hängeschränken (ab x 0,95)
-    AKT[0] = 'fest'; logo('logo', -0.1, 2.62, WAND_Z, 1.8, 'farbig', tiefe=0.02, abstand=0.02)
+    AKT[0] = 'fest'
+    with haengt('hinten'):
+        a = flaeche('anstrich-hinten', [(L, 0, WAND_Z + 0.001), (R, 0, WAND_Z + 0.001), (R, 1.1, WAND_Z + 0.001), (L, 1.1, WAND_Z + 0.001)], unten, (0, 0, 1), kachel_of(unten)); a['dehnen'] = True
+        # SCHÄFER-Logo farbig, groß auf dem weiß gestrichenen Ziegel über dem Spind (wie ein Firmenschild in der Halle): Unterkante
+        # 2,44 m über dem höchsten Spind (Sitzbank und Schrägdach ≈ 2,38 m), rechts 20 cm Luft zu den Hängeschränken (ab x 0,95)
+        logo('logo', -0.1, 2.62, WAND_Z, 1.8, 'farbig', tiefe=0.02, abstand=0.02)
+    AKT[0] = 'links'
+    with haengt('links'): flaeche('anstrich-links', [(L + 0.001, 0, WAND_Z), (L + 0.001, 0, T), (L + 0.001, 1.1, T), (L + 0.001, 1.1, WAND_Z)], unten, (1, 0, 0), kachel_of(unten))
+    AKT[0] = 'rechts'
+    with haengt('rechts'): flaeche('anstrich-rechts', [(R - 0.001, 0, WAND_Z), (R - 0.001, 0, T), (R - 0.001, 1.1, T), (R - 0.001, 1.1, WAND_Z)], unten, (-1, 0, 0), kachel_of(unten))
     # Bodenmarkierung vor dem Rolltor
     AKT[0] = 'links'
     kasten('markierung', L + 0.02, L + 0.08, 0.0, 0.0015, 1.4, 4.6, gelb, schatten=False)
-    # ---- rechts: Werkbank mit Werkzeugwand und Hängeschränken (Vorlage)
+    # ---- rechts: Werkbank (steht) mit Werkzeugwand und Hängeschränken (hängen an der Rückwand)
     AKT[0] = 'rechts'
     x0, x1, zt = 0.95, 3.15, WAND_Z + 0.70
     kasten('werkbank-platte', x0, x1, 0.86, 0.90, WAND_Z + 0.005, zt, buche, r=0.004, kachel=kachel_of(buche))
@@ -880,6 +919,7 @@ def werkstatt():
         schrank(f'unterschrank{k}', a, b, 0.04, 0.86, WAND_Z + 0.02, zt - 0.04, schwarz, schwarz, alu, schubladen=5)
         kasten(f'sockel-uk{k}', a + 0.02, b - 0.02, 0.0, 0.04, WAND_Z + 0.05, zt - 0.1, schwarz)
     kasten('werkbank-ablage', x0 + 0.62, x1 - 0.62, 0.18, 0.2, WAND_Z + 0.05, zt - 0.08, schwarz)
+    HAENGT[0] = 'hinten'
     kasten('werkzeugwand', x0, x1, 0.9, 1.9, WAND_Z + 0.001, WAND_Z + 0.02, anthrazit, r=0.003)
     leisten = [kasten(f'leiste{k}', x0 + 0.05, x1 - 0.05, h, h + 0.03, WAND_Z + 0.02, WAND_Z + 0.045, schwarz, r=0.003) for k, h in enumerate((1.45, 1.8))]
     zusammen('werkzeugleisten', leisten)
@@ -905,13 +945,15 @@ def werkstatt():
     for k in range(9): an_wand('combination_wrench', 1.62 + k * 0.075, reihe2, 0.62 + 0.06 * k)
     for k in range(4): an_wand('pliers', 2.38 + k * 0.09, reihe2, 1.05)
     an_wand('cross_pein_hammer', 2.86, reihe2 + 0.02, 1.0)
+    ph('wall_clock', 3.0, 2.85, WAND_Z + 0.024, skala=1.0, ohne=('glass',))
+    HAENGT[0] = None
     ph('Drill_01', 2.55, 0.9, WAND_Z + 0.42, dreh=-30)
     ph('measuring_tape_01', 1.35, 0.9, WAND_Z + 0.5, dreh=70)
     # Pendelleuchten über der Werkbank
-    for k, x in enumerate((1.5, 2.6)):
-        pendel(f'pendel{k}', x, WAND_Z + 0.9, H, 2.75, 0.2, schwarz, kabel, leucht, 'kuppel', 0.2)
-    ph('wall_clock', 3.0, 2.85, WAND_Z + 0.024, skala=1.0, ohne=('glass',))
-    # ---- links: Stahlregale mit Lagerkästen, Rolltor
+    with haengt('decke'):
+        for k, x in enumerate((1.5, 2.6)):
+            pendel(f'pendel{k}', x, WAND_Z + 0.9, H, 2.75, 0.2, schwarz, kabel, leucht, 'kuppel', 0.2)
+    # ---- links: Stahlregale mit Lagerkästen (stehen), Rolltor (in der linken Wand)
     AKT[0] = 'links'
     boeden = []
     for k, x in enumerate((-1.05, -1.7)):
@@ -922,86 +964,87 @@ def werkstatt():
             for i in range(2):
                 euro_kasten(f'kasten{k}{j}{i}', x - 0.14 + i * 0.28, h, WAND_Z + 0.27, 0.25, 0.4, 0.16, kasten_blau if (k + j + i) % 3 else kasten_grau)
     if len(boeden) > 4: ph('cardboard_box_01', -1.05, boeden[4], WAND_Z + 0.27, skala=0.75, dreh=90)
-    ph('rollershutter_door', L + 0.16, 0.0, 3.0, dreh=90, skala=1.0, ohne=('graffiti',))
+    with haengt('links'):
+        ph('rollershutter_door', L + 0.16, 0.0, 3.0, dreh=90, skala=1.0, ohne=('graffiti',))
 
 def buero():
     H, L, R, T = 2.9, -3.4, 3.4, 5.2
     boden = mit_kachel(werkstoff('Eiche hell Dielen', tex='laminate_floor_02', ton='#C2AE95', kontrast=0.85, erhalt=0.25, normal=0.6), 'laminate_floor_02')
-    wand = mit_kachel(werkstoff('Putz salbei', tex='plastered_wall', ton='#A9B5A0', kontrast=0.35, normal=0.5, rau_plus=0.1), 'plastered_wall')
+    wand = mit_kachel(werkstoff('Putz warmweiß', tex='plastered_wall', ton='#E3E0DA', kontrast=0.3, normal=0.5, rau_plus=0.1), 'plastered_wall')
     decke = mit_kachel(werkstoff('Decke weiß', tex='white_plaster_02', ton='#EFEFEB', kontrast=0.3, normal=0.3, leuchten=('#F2F3EF', 0.35)), 'white_plaster_02')
-    sockel = werkstoff('Sockelleiste salbei', '#94A08B', 0.5)
+    sockel = werkstoff('Sockelleiste hellgrau', '#C9C5BE', 0.5)
     weiss = werkstoff('HPL weiß', '#F2F2EE', 0.35)
     gestell = werkstoff('Rohr weiß', '#ECECE8', 0.3, 0.2)
-    salbei = werkstoff('Kunststoff salbei', '#9FAC96', 0.42)
-    filz = mit_kachel(werkstoff('Filz dunkelgrün', tex='knitted_fleece', ton='#4E6847', kontrast=0.7, normal=1.0), 'knitted_fleece', 0.5)
-    eiche = mit_kachel(werkstoff('Eiche Rahmen', tex='oak_veneer_01', ton='#B48A5E', kontrast=0.9, erhalt=0.4), 'oak_veneer_01')
-    schwarz = werkstoff('Stoffschirm schwarz', '#1E1F1F', 0.85)
+    stuhlgrau = werkstoff('Kunststoff hellgrau', '#BEC2C4', 0.42)
+    schwarz = werkstoff('Stoffschirm anthrazit', '#2A2C2E', 0.85)
     kabel = werkstoff('Kabel', '#111111', 0.5)
     leucht = werkstoff('Licht warm', '#FFF4E2', 0.5, leuchten=('#FFF1DC', 5.0))
     rahmen = werkstoff('Fensterrahmen weiß', '#F4F4F1', 0.4)
     glas = werkstoff('Glas', '#DDE6E6', 0.05, alpha=0.18)
     aussen = werkstoff('Außen hell', '#FFFFFF', 1.0, leuchten=('#FFFFFF', 1.6), bild=aussenbild('aussen-buero'))
-    gardine = mit_kachel(werkstoff('Gardine Leinen', tex='rough_linen', ton='#DCE3D3', kontrast=0.4, normal=0.6, beidseitig=True, alpha=0.62), 'rough_linen', 0.5)
-    huelle('buero', H, L, R, T, boden, wand, decke, sockel=sockel, sockel_h=0.07)
-    # ---- links: Fenster in der Seitenwand mit Gardinen, Sideboard mit Deko, Pflanze
-    AKT[0] = 'links'
-    # Fenster als Rahmen vor der Wand mit hellem Außenbild (die Seitenwand bleibt geschlossen)
-    zf0, zf1, hf0, hf1 = 1.2, 3.0, 0.85, 2.55
-    flaeche('fenster-aussen', [(L + 0.002, hf0, zf0), (L + 0.002, hf0, zf1), (L + 0.002, hf1, zf1), (L + 0.002, hf1, zf0)], aussen, (1, 0, 0))
-    rt = [kasten('fr-u', L, L + 0.07, hf0 - 0.06, hf0, zf0 - 0.06, zf1 + 0.06, rahmen, r=0.004), kasten('fr-o', L, L + 0.07, hf1, hf1 + 0.06, zf0 - 0.06, zf1 + 0.06, rahmen, r=0.004),
-          kasten('fr-v', L, L + 0.07, hf0, hf1, zf0 - 0.06, zf0, rahmen, r=0.004), kasten('fr-h', L, L + 0.07, hf0, hf1, zf1, zf1 + 0.06, rahmen, r=0.004),
-          kasten('fr-m', L, L + 0.06, hf0, hf1, (zf0 + zf1) / 2 - 0.03, (zf0 + zf1) / 2 + 0.03, rahmen, r=0.004),
-          kasten('fensterbank', L, L + 0.2, hf0 - 0.09, hf0 - 0.06, zf0 - 0.1, zf1 + 0.1, weiss, r=0.004)]
-    zusammen('fensterrahmen', rt)
-    kasten('fensterglas', L + 0.03, L + 0.032, hf0, hf1, zf0, zf1, glas, schatten=False)
-    rohr('gardinenstange', [(L + 0.14, H - 0.12, zf0 - 0.45), (L + 0.14, H - 0.12, zf1 + 0.45)], 0.012, kabel)
-    for k, (a, b) in enumerate([(zf0 - 0.42, zf0 + 0.2), (zf1 - 0.2, zf1 + 0.42)]):
-        o = vorhang(f'gardine{k}', 0, b - a, 0.02, H - 0.13, 0, gardine, falten=6, tiefe=0.06)
-        o.data.transform(Matrix.Rotation(math.radians(-90), 4, 'Z')); o.data.transform(Matrix.Translation(P(L + 0.12, 0, a)))
+    gardine = mit_kachel(werkstoff('Gardine Leinen', tex='rough_linen', ton='#E2DFD8', kontrast=0.4, normal=0.6, beidseitig=True, alpha=0.62), 'rough_linen', 0.5)
     keramik = mit_kachel(werkstoff('Keramik weiß matt', tex='white_plaster_02', ton='#EEEDE8', kontrast=0.2, normal=0.2, rau_plus=0.15), 'white_plaster_02', 0.3)
-    s = ph('modern_wooden_cabinet', -1.75, 0.0, WAND_Z + 0.27, skala_xyz=(0.62, 1.0, 0.9))
+    huelle('buero', H, L, R, T, boden, wand, decke, sockel=sockel, sockel_h=0.07)
+    # ---- links: Fenster in der Seitenwand mit Gardinen (alles hängt an der linken Wand), Sideboard mit Deko, Pflanze
+    AKT[0] = 'links'
+    zf0, zf1, hf0, hf1 = 1.2, 3.0, 0.85, 2.55
+    with haengt('links'):
+        flaeche('fenster-aussen', [(L + 0.002, hf0, zf0), (L + 0.002, hf0, zf1), (L + 0.002, hf1, zf1), (L + 0.002, hf1, zf0)], aussen, (1, 0, 0))
+        rt = [kasten('fr-u', L, L + 0.07, hf0 - 0.06, hf0, zf0 - 0.06, zf1 + 0.06, rahmen, r=0.004), kasten('fr-o', L, L + 0.07, hf1, hf1 + 0.06, zf0 - 0.06, zf1 + 0.06, rahmen, r=0.004),
+              kasten('fr-v', L, L + 0.07, hf0, hf1, zf0 - 0.06, zf0, rahmen, r=0.004), kasten('fr-h', L, L + 0.07, hf0, hf1, zf1, zf1 + 0.06, rahmen, r=0.004),
+              kasten('fr-m', L, L + 0.06, hf0, hf1, (zf0 + zf1) / 2 - 0.03, (zf0 + zf1) / 2 + 0.03, rahmen, r=0.004),
+              kasten('fensterbank', L, L + 0.2, hf0 - 0.09, hf0 - 0.06, zf0 - 0.1, zf1 + 0.1, weiss, r=0.004)]
+        zusammen('fensterrahmen', rt)
+        kasten('fensterglas', L + 0.03, L + 0.032, hf0, hf1, zf0, zf1, glas, schatten=False)
+        rohr('gardinenstange', [(L + 0.14, H - 0.12, zf0 - 0.45), (L + 0.14, H - 0.12, zf1 + 0.45)], 0.012, kabel)
+        for k, (a, b) in enumerate([(zf0 - 0.42, zf0 + 0.2), (zf1 - 0.2, zf1 + 0.42)]):
+            o = vorhang(f'gardine{k}', 0, b - a, 0.02, H - 0.13, 0, gardine, falten=6, tiefe=0.06)
+            o.data.transform(Matrix.Rotation(math.radians(-90), 4, 'Z')); o.data.transform(Matrix.Translation(P(L + 0.12, 0, a)))
+    ph('modern_wooden_cabinet', -1.75, 0.0, WAND_Z + 0.27, skala_xyz=(0.62, 1.0, 0.9))
     ph('ceramic_vase_02', -2.3, 0.68, WAND_Z + 0.25, skala=0.9)
     ph('ceramic_vase_03', -2.12, 0.68, WAND_Z + 0.2, skala=0.85)
     ph('standing_picture_frame_01', -1.5, 0.68, WAND_Z + 0.18, skala=1.3, dreh=-8, ohne=('glass',))
     pflanze('potted_plant_04', -1.15, 0.68, WAND_Z + 0.25, skala=1.2, topf_mat=keramik, form='zylinder', topf_r=0.075, topf_h=0.13)
-    # SCHÄFER-Logo schwarz über dem Sideboard (statt Bild und Deckenleuchte, die davor hing)
-    logo('logo', -1.75, 1.55, WAND_Z, 1.0, 'schwarz', tiefe=0.012, abstand=0.012)
+    with haengt('hinten'):
+        ph('hanging_picture_frame_01', -1.75, 1.25, WAND_Z + 0.008, skala=1.0, ohne=('glass',))
     pflanze('potted_plant_01', -2.95, 0.0, 0.5, dreh=10, skala=1.15, topf_mat=keramik, form='zylinder', topf_r=0.21, topf_h=0.46)
-    # ---- rechts: Pflanztrog mit Filzpaneel darüber, runder Tisch mit Schalenstühlen, Trommelleuchte
+    # ---- rechts: Pflanztrog, darüber (wo das grüne Filzpaneel hing) die SCHÄFER-Coils in gebürstetem Edelstahl, runder Tisch
+    # mit Schalenstühlen, Trommelleuchte hoch genug, dass sie die Coils aus der Perspektive nicht verdeckt
     AKT[0] = 'rechts'
     hoch = pflanztrog('trog', 0.95, 2.35, 0.66, WAND_Z + 0.01, WAND_Z + 0.4, weiss)
     for k, (x, s, d) in enumerate([(1.22, 0.95, 0), (1.65, 0.8, 70), (2.08, 1.0, 140)]):
         pflanze('potted_plant_02', x, hoch, WAND_Z + 0.21, dreh=d, skala=s, im_trog=True)
-    kasten('filzpaneel-rahmen', 0.95, 2.35, 1.0, 2.25, WAND_Z + 0.001, WAND_Z + 0.04, eiche, r=0.004, kachel=kachel_of(eiche))
-    kasten('filzpaneel', 0.99, 2.31, 1.04, 2.21, WAND_Z + 0.001, WAND_Z + 0.048, filz, r=0.008, kachel=kachel_of(filz))
+    with haengt('hinten'):
+        logo('coils', 1.65, 1.72, WAND_Z, 0.74, 'edelstahl', tiefe=0.018, abstand=0.02, nur_band=True)
     tisch_rund('tisch', 1.75, 1.35, 0.45, 0.74, weiss, gestell, beine=4, spreiz=0.05)
     for k, d in enumerate((-60, 60, 180)):
-        a = math.radians(d); schalenstuhl(f'stuhl{k}', 1.75 + math.sin(a) * 0.62, 1.35 + math.cos(a) * 0.62, d + 180, salbei, gestell)
-    pendel('trommel', 1.75, 1.35, H, 1.75, 0.3, schwarz, kabel, leucht, 'trommel', 0.26)
+        a = math.radians(d); schalenstuhl(f'stuhl{k}', 1.75 + math.sin(a) * 0.62, 1.35 + math.cos(a) * 0.62, d + 180, stuhlgrau, gestell)
+    with haengt('decke'):
+        pendel('trommel', 1.75, 1.35, H, 2.3, 0.26, schwarz, kabel, leucht, 'trommel', 0.22)
 
 def beton():
     H, L, R, T = 3.3, -3.6, 3.6, 5.6
     boden = mit_kachel(werkstoff('Fischgrät Eiche', tex='herringbone_parquet', ton='#B09272', kontrast=0.9, erhalt=0.35, normal=0.6), 'herringbone_parquet')
     wand = mit_kachel(werkstoff('Sichtbeton', tex='concrete_wall_004', ton='#B4B1AB', kontrast=0.55, normal=0.7), 'concrete_wall_004')
     decke = mit_kachel(werkstoff('Betondecke', tex='concrete_slab_wall', ton='#ACA9A3', kontrast=0.5, normal=0.6), 'concrete_slab_wall')
-    stahl = werkstoff('Stahl schwarz', '#1C1D1E', 0.5, 0.6)
+    stahl = werkstoff('Stahl anthrazit', '#25272A', 0.5, 0.6)
     glas = werkstoff('Glas', '#DDE6E6', 0.05, alpha=0.15)
     aussen = werkstoff('Außen hell', '#FFFFFF', 1.0, leuchten=('#FFFFFF', 1.8), bild=aussenbild('aussen-beton', '#F2F1EC', '#A3B39A'))
     boucle = mit_kachel(werkstoff('Bouclé hell', tex='wool_boucle', ton='#D9D3C7', kontrast=0.7, normal=1.0), 'wool_boucle', 0.4)
-    teppich = mit_kachel(werkstoff('Teppich Wolle', tex='poly_wool_herringbone', ton='#BDB2A2', kontrast=0.6, normal=0.8), 'poly_wool_herringbone', 0.5)
+    teppich = mit_kachel(werkstoff('Teppich Wolle', tex='poly_wool_herringbone', ton='#C2BBB0', kontrast=0.6, normal=0.8), 'poly_wool_herringbone', 0.5)
     papier = werkstoff('Papierleuchte', '#F5F1E8', 0.9, leuchten=('#FFEBD0', 1.2))
-    holz = werkstoff('Eiche dunkel', tex='oak_veneer_01', ton='#7A5B40', kontrast=0.9, erhalt=0.4)
-    buch = [werkstoff(f'Buch{k}', c, 0.7) for k, c in enumerate(('#C9B79B', '#4B5A57', '#B5503C', '#E7E1D4', '#2F3438'))]
+    buch = [werkstoff(f'Buch{k}', c, 0.7) for k, c in enumerate(('#C9B79B', '#4B5A57', '#8E9AA3', '#E7E1D4', '#2F3438'))]
+    faserzement = mit_kachel(werkstoff('Faserzement anthrazit', tex='concrete_slab_wall', ton='#4B4D4F', kontrast=0.45, normal=0.5, rau_plus=0.1), 'concrete_slab_wall', 0.4)
+    keramik_g = werkstoff('Keramik grau matt', '#8E9194', 0.7)
     huelle('beton', H, L, R, T, boden, wand, decke, sockel=None, fenster_loch=(-3.25, -1.05, 0.55, 2.85))
-    # Unterzug quer durch den Raum
-    kasten('unterzug', -8, 8, H - 0.42, H, 2.0, 2.4, decke, kachel=kachel_of(decke), schatten=False)
-    # ---- links: großes Stahlfenster (Rückwand), Pflanzen, Sofa an der Seitenwand
+    # Unterzug quer durch den Raum (hängt an der Decke, genau so breit wie der Raum)
+    with haengt('decke'):
+        u = kasten('unterzug', L, R, H - 0.42, H, 2.0, 2.4, decke, kachel=kachel_of(decke), schatten=False); u['dehnen'] = True
+    # ---- links: großes Stahlfenster (Rückwand), Pflanzen, Sofa an der Seitenwand (steht)
     AKT[0] = 'links'
     fenster_wand('fenster', -3.25, -1.05, 0.55, 2.85, WAND_Z, stahl, glas, aussen, sprossen=(4, 4), laibung=0.22, laibung_mat=wand, bank_mat=wand)
-    faserzement = mit_kachel(werkstoff('Faserzement anthrazit', tex='concrete_slab_wall', ton='#4B4D4F', kontrast=0.45, normal=0.5, rau_plus=0.1), 'concrete_slab_wall', 0.4)
     pflanze('potted_plant_01', -1.45, 0.0, WAND_Z + 0.38, dreh=-20, skala=1.3, topf_mat=faserzement, form='konisch', topf_r=0.27, topf_h=0.5)
     pflanze('potted_plant_02', -2.7, 0.0, WAND_Z + 0.38, dreh=40, skala=1.2, topf_mat=faserzement, form='schale', topf_r=0.3, topf_h=0.3)
-    # Sofa (Bouclé) an der linken Wand
     sofa = [kasten('sofa-sitz', L + 0.1, L + 0.95, 0.12, 0.42, 1.3, 3.4, boucle, r=0.08, seg=5),
             kasten('sofa-lehne', L + 0.05, L + 0.3, 0.12, 0.82, 1.25, 3.45, boucle, r=0.1, seg=6),
             kasten('sofa-arm1', L + 0.05, L + 0.95, 0.12, 0.62, 1.2, 1.42, boucle, r=0.09, seg=6),
@@ -1011,55 +1054,42 @@ def beton():
     for o in sofa: uv_welt(o, kachel_of(boucle))
     zusammen('sofa', sofa)
     kasten('sofa-sockel', L + 0.12, L + 0.9, 0.0, 0.12, 1.3, 3.4, stahl, r=0.01)
-    # ---- rechts: Sideboard mit Büchern und Vasen, Bild, Ledersessel auf Teppich, Papier-Stehleuchte
+    # ---- rechts: Sideboard mit Büchern und Vasen, darüber das SCHÄFER-Logo farbig; Sitzgruppe statt des einzelnen Sessels
     AKT[0] = 'rechts'
     ph('modern_wooden_cabinet', 1.9, 0.0, WAND_Z + 0.27, skala_xyz=(0.78, 1.0, 0.9))
     zusammen('buecher', buecher('buch', 1.0, 0.68, WAND_Z + 0.2, 7, buch, seed=4))
     zusammen('buecher-liegend', buecher('buchl', 2.35, 0.68, WAND_Z + 0.22, 3, buch[2:], liegend=True, seed=6))
     ph('ceramic_vase_01', 1.75, 0.68, WAND_Z + 0.22, skala=0.9)
     ph('ceramic_vase_04', 2.05, 0.68, WAND_Z + 0.25, skala=0.8)
-    # SCHÄFER-Logo schwarz wie die Stahlfenster auf dem Sichtbeton über dem Sideboard (statt des Bildes; Silber hätte auf dem
-    # grauen Beton zu wenig Kontrast)
-    logo('logo', 1.9, 1.5, WAND_Z, 1.15, 'schwarz', tiefe=0.014, abstand=0.014)
-    # Leseecke an der rechten Wand: Sessel auf dem Teppich, schräg zum Raum gedreht (nicht mehr vor dem Sideboard),
-    # Papier-Stehleuchte daneben in der Ecke
-    kasten('teppich', 2.0, 3.45, 0.0, 0.012, 0.95, 2.65, teppich, r=0.004, kachel=kachel_of(teppich))
-    ph('mid_century_lounge_chair', 2.8, 0.012, 1.78, dreh=-62, skala=0.92)
-    zylinder('stehleuchte', 3.28, 0.03, 0.95, 0.17, 1.15, papier, 48)
-    zylinder('stehleuchte-fuss', 3.28, 0.0, 0.95, 0.12, 0.03, stahl, 32)
-    schwarz_matt = werkstoff('Keramik schwarz matt', '#232425', 0.7)
-    pflanze('potted_plant_04', 2.62, 0.68, WAND_Z + 0.22, skala=1.1, topf_mat=schwarz_matt, form='zylinder', topf_r=0.075, topf_h=0.13)
+    pflanze('potted_plant_04', 2.62, 0.68, WAND_Z + 0.22, skala=1.1, topf_mat=keramik_g, form='zylinder', topf_r=0.075, topf_h=0.13)
+    with haengt('hinten'):
+        logo('logo', 1.9, 1.5, WAND_Z, 1.15, 'farbig', tiefe=0.016, abstand=0.016)
+    # Sitzgruppe (Jakob, 08.12.2026: der einzelne Sessel stand „herrenlos“): zwei Sessel mit Eichengestell und Lederpolster
+    # einander zugewandt um einen niedrigen runden Tisch auf dem Teppich, Papier-Stehleuchte in der Ecke, Bücher auf dem Tisch
+    kasten('teppich', 1.35, 3.4, 0.0, 0.012, 1.0, 2.85, teppich, r=0.004, kachel=kachel_of(teppich))
+    t = ph('coffee_table_round_01', 2.4, 0.012, 2.0, skala_xyz=(0.72, 0.62, 0.72))
+    oben = max(v.co.z for v in t.data.vertices)
+    ph('modern_arm_chair_01', 1.62, 0.012, 1.32, dreh=48, skala=0.92)
+    ph('modern_arm_chair_01', 3.16, 0.012, 1.32, dreh=-48, skala=0.92)
+    zusammen('tischbuecher', buecher('tbuch', 2.34, oben, 2.04, 2, buch[:2], liegend=True, seed=9))
+    zylinder('stehleuchte', 3.34, 0.03, 0.5, 0.17, 1.15, papier, 48)
+    zylinder('stehleuchte-fuss', 3.34, 0.0, 0.5, 0.12, 0.03, stahl, 32)
 
 # ---------- 8. Schreiben ----------
-# Sichtregeln (Jakob, 08.12.2026): Schaut man von der Seite oder von oben in den Raum, verschwinden die Teile, die dann vor dem
-# Spind stünden – was an der nahen Seitenwand hängt oder steht (Tür, Paneele, Fenster, Regal), was von der Decke hängt
-# (Leuchten, Unterzug) und der Außenraum hinter Fenstern. Jedes Teil bekommt dafür extras.sicht (Leerzeichen-getrennt):
-#   links / rechts  berührt die linke bzw. rechte Seitenwand oder liegt ganz im Meter davor → weg, wenn die Kamera außerhalb
-#                   dieser Wand ist (Fenster in der Rückwand bleiben: ohne Rahmen wirkte der Außenraum wie eine lose Wand)
-#   decke           hängt von der Decke                                         → weg, sobald die Kamera seitlich, oben oder hinten ist
-#   hinten          hängt an der Rückwand                                        → weg, wenn die Kamera hinter der Rückwand ist
-#   aussen          Außenraum hinter einem Fenster                               → weg, wenn die Kamera über der Decke oder hinten ist
-# Die Seite (betriebseinrichtung/seite/js/szenen.js) blendet sie weich aus und ein.
+# Sichtregeln (Jakob, 08.12.2026): Was an einer Wand oder an der Decke hängt, fiele herunter, sobald diese Fläche aus der Kamera
+# nicht zu sehen ist (Wände und Decke sind nur von innen sichtbar) – solche Teile blendet die Seite dann aus. Auf dem Boden
+# stehende Teile bleiben; sie verschwinden nur, wenn sie viel vom Spind oder vom Bild verdecken (Regel in szenen.js).
+# extras.sicht je Teil (aus haengt(…) beim Bauen):
+#   links / rechts  hängt an der linken bzw. rechten Seitenwand (Tür, Fenster, Gardinen, Paneele, Rolltor, Sockelleiste)
+#   hinten          hängt an der Rückwand (Bilder, Logo, Paneele, Lamellen, Werkzeugwand, Hängeschränke, Fenster)
+#   decke           hängt an der Decke (Leuchten, Unterzug)
+#   aussen          Außenraum hinter einem Fenster der Rückwand (weg, wenn die Kamera hinter der Rückwand oder über der Decke ist)
 def sicht_markieren():
-    H, L, R = RAUM['H'], RAUM['L'], RAUM['R']
     n = {}
     for objs in GRUPPEN.values():
         for o in objs:
-            if not lebt(o) or o.type != 'MESH' or o.get('huelle'): continue
-            mw = o.matrix_world; vs = [mw @ v.co for v in o.data.vertices]
-            if not vs: continue
-            x0, x1 = min(v.x for v in vs), max(v.x for v in vs); h0, h1 = min(v.z for v in vs), max(v.z for v in vs); z1 = -min(v.y for v in vs)
-            an = []
-            # an der Seitenwand: berührt sie oder liegt ganz im Meter davor (lange Teile an der Rückwand wie eine Werkbank bleiben)
-            if not o.name.startswith('sockel-hinten'):
-                if x0 < L + 0.05 or x1 < L + 1.0: an.append('links')
-                if x1 > R - 0.05 or x0 > R - 1.0: an.append('rechts')
-            if h1 > H - 0.03 and h0 > 1.2: an.append('decke')
-            if z1 < WAND_Z + 0.15 and h0 > 0.2: an.append('hinten')
-            if o.get('aussen'): an = ['aussen']
-            if an:
-                o['sicht'] = ' '.join(an)
-                for a_ in an: n[a_] = n.get(a_, 0) + 1
+            if not lebt(o) or o.type != 'MESH': continue
+            if o.get('sicht'): n[o['sicht']] = n.get(o['sicht'], 0) + 1
     print('  Sichtregeln:', n)
 
 EINSTELLUNG = {   # Abstand der Gruppen links/rechts von der Spindkante (m)
