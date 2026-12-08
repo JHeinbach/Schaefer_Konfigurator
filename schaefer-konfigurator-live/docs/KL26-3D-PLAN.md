@@ -54,9 +54,9 @@ Zwei 300er-Abteile, die Türen schlagen zueinander und **treffen sich mit 3 mm F
 - **Rechte Tür**: CAD-Tür, Band rechts, das eine Schloss an der Mittelfuge auf halber Höhe.
 - **Linke Tür**: gespiegelt, Band links, **ohne Schloss und ohne Schlossloch** (Türvariante `tuer-<muster>-300[-halb]-ohne` aus `tools/ba26-tuermuster.py`, eigene Datei `ba26-tuer-<muster>-ohne.glb`, lädt nur für Doppel-Abteile).
 - **Türbreite**: beide Türen um 20,5 mm verbreitert (halbe Stegbreite 19 mm + 3 mm Luft − 1,5 mm halbe Fuge). Gedehnt wird in einem ebenen Streifen zwischen Schlossbereich und Lüftung, den `bausatz.js` je Türvariante aus den Ecken sucht – Löcher, Kiemen und Schlossabstand (36 mm zur Fuge; Vorbilder 30–40 mm) bleiben exakt. **Geschätzt** (kein CAD der Paartür).
-- **Mittelwand im Paar**: 22 mm zurückgesetzt hinter die Türen (Türanschlag, C+P: „zurückgesetzter Mittelpfosten“). **Geschätzt**.
+- **Mittelwand im Paar**: 32 mm zurückgesetzt hinter die Türen (Türanschlag, C+P: „zurückgesetzter Mittelpfosten“), 14 mm Luft für Lasche und Riegel. **Geschätzt**.
 - **Öffnen**: beide Türen eines Paares nur gemeinsam (eine Bewegung je Paar, „Türen 1 und 2“); die rechte (Gangtür, mit Riegel) dreht zuerst den Riegel und schwenkt einen Tick früher auf, die linke (Standflügel) folgt – beim Schließen umgekehrt (Jakob, 08.12.2026).
-- Wie die linke Tür innen gehalten wird (Lasche, Treibstange), ist offen; im 3D nicht dargestellt.
+- **Anschlaglasche** (Jakob, 08.12.2026): Blechstreifen innen an der Schließkante der linken Tür, 1,5 mm, 20 mm auf der eigenen Tür und 15 mm über die Fuge hinter die rechte, oben und unten 45 mm kürzer als das Blatt. Solange die rechte Tür zu ist, hält sie die linke zurück; der Riegel der rechten Tür greift hinter die Lasche. Von außen unsichtbar, sichtbar beim Öffnen. Maße **geschätzt**.
 
 ## 6. Öffnen ohne Überschneidung
 
@@ -69,6 +69,6 @@ Jacken, Helme und Schuhe eines Abteils erscheinen erst, wenn eine seiner Türen 
 ## 7. Offene Punkte (Zeichnung oder Foto von SCHÄFER)
 
 1. Fuge der halben Türen (16 mm geschätzt) und ob ein Mittelriegel davor sitzt.
-2. Halterung der schlosslosen linken Tür im Doppel-Abteil (Lasche, Überschlag, Treibstange).
+2. Maße der Anschlaglasche im Doppel-Abteil (Breite, Länge, ob durchgehend oder zwei kurze Laschen).
 3. Zylinderschloss: CAD-Teil oder Datenblatt.
 4. KL26-SW: Mittelwand je Paar (so gebaut) oder durchgehender Hutboden mit ABS-Trennwand wie bei Select.

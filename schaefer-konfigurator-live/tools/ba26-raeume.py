@@ -476,7 +476,7 @@ def pendel(name, x, z, decke, unten, r, schirm, kabel, leucht, form='kuppel', ho
         o = neu_obj(name + '-schirm', bm, schirm); sol = o.modifiers.new('d', 'SOLIDIFY'); sol.thickness = 0.0015; anwenden(o); glaetten(o, 50); merken(o)
         teile.append(o)
         teile.append(zylinder(name + '-licht', x, unten + hoehe * 0.55, z, r * 0.5, 0.002, leucht, 32, schatten=False))
-    return teile
+    return zusammen(name, teile)   # eine Leuchte = ein Teil (blendet als Ganzes aus, Sichtregel „decke“)
 
 def einbauleuchte(name, x, z, decke, licht, ring):
     return [zylinder(name + '-ring', x, decke - 0.004, z, 0.065, 0.004, ring, 40, schatten=False),
@@ -519,7 +519,11 @@ def fenster_wand(name, x0, x1, h0, h1, zwand, rahmen, glas, aussen, sprossen=(4,
         yy = h0 + (h1 - h0) * k / ny; rahmenteile.append(kasten(name + f'-sy{k}', x0, x1, yy - 0.014, yy + 0.014, z_r - 0.035, z_r, rahmen, r=0.002))
     g = kasten(name + '-glas', x0, x1, h0, h1, z_r - 0.022, z_r - 0.02, glas, schatten=False)
     za = zwand - laibung - 0.8
-    a = flaeche(name + '-aussen', [(x0 - 0.6, h0 - 0.5, za), (x1 + 0.6, h0 - 0.5, za), (x1 + 0.6, h1 + 0.5, za), (x0 - 0.6, h1 + 0.5, za)], aussen, (0, 0, 1))
+    # Außenraum: Bild hinter dem Fenster, nie höher als die Decke (sonst ragt es von oben gesehen als lose Wand über den Raum);
+    # verschwindet, wenn die Kamera über der Decke oder hinter der Rückwand ist (Sichtregel „aussen“)
+    oben = min(h1 + 0.5, RAUM.get('H', 9) - 0.12)
+    a = flaeche(name + '-aussen', [(x0 - 0.6, max(0.02, h0 - 0.5), za), (x1 + 0.6, max(0.02, h0 - 0.5), za), (x1 + 0.6, oben, za), (x0 - 0.6, oben, za)], aussen, (0, 0, 1))
+    a['aussen'] = True
     return zusammen(name + '-laibung', teile), zusammen(name + '-rahmen', rahmenteile), g, a
 
 def vorhang(name, x0, x1, h0, h1, z, mat, falten=9, tiefe=0.05):
@@ -562,12 +566,193 @@ def aussenbild(name, hell='#EEF2F0', gruen='#9DB59A'):
     img = himmel * (1 - baum[..., None] * 0.55) + srgb(gruen)[None, None, :] * baum[..., None] * 0.55
     return bild_neu(name, img)
 
+# ---------- 5a. Pflanzen in modernen Töpfen ----------
+# Jakob, 08.12.2026: moderne Töpfe statt Terrakotta, aber mit Erde. Die Poly-Haven-Pflanzen kommen ohne ihren Topf (samt Erde,
+# Kieseln, Boden); dafür baut das Skript einen schlichten Topf (Zylinder, konisch oder flache Schale; matte Keramik, Faserzement)
+# mit Erde. In Pflanztrögen stehen die Pflanzen ohne Topf direkt in der Erde des Trogs.
+def pflanztrog(name, x0, x1, hoehe, z0, z1, mat, wand=0.022, kachel=None):
+    """Pflanztrog: vier Wände und Boden aus Platten, innen Erde 3 cm unter dem Rand; gibt die Höhe der Erde zurück"""
+    teile = [kasten(name + '-v', x0, x1, 0, hoehe, z1 - wand, z1, mat, r=0.004, kachel=kachel), kasten(name + '-h', x0, x1, 0, hoehe, z0, z0 + wand, mat, r=0.004, kachel=kachel),
+             kasten(name + '-l', x0, x0 + wand, 0, hoehe, z0, z1, mat, r=0.004, kachel=kachel), kasten(name + '-r', x1 - wand, x1, 0, hoehe, z0, z1, mat, r=0.004, kachel=kachel)]
+    zusammen(name, teile)
+    erde = hoehe - 0.03
+    e = kasten(name + '-erde', x0 + wand, x1 - wand, erde - 0.2, erde, z0 + wand, z1 - wand, erde_werkstoff(), schatten=False); uv_welt(e, (0.3, 0.3))
+    return erde
+
+def erde_werkstoff():
+    """Blumenerde: dunkelbraun, feine Krümel, einzelne Rindenstücke und Perlite (Bild selbst erzeugt, kachelbar)"""
+    if 'Erde' in bpy.data.materials: return bpy.data.materials['Erde']
+    n = 512; rnd = np.random.default_rng(11)
+    def weich(a, k):
+        for ax in (0, 1): a = sum(np.roll(a, s, axis=ax) for s in range(-k, k + 1)) / (2 * k + 1)
+        return a
+    grob = weich(rnd.random((n, n)).astype(np.float32), 7); fein = weich(rnd.random((n, n)).astype(np.float32), 1)
+    hell = (grob - grob.mean()) * 3.0 + (fein - fein.mean()) * 1.6
+    img = srgb('#3A2B20')[None, None, :] * np.clip(1 + hell[..., None], 0.45, 1.8)
+    rinde = weich((rnd.random((n, n)) > 0.9965).astype(np.float32), 3) > 0.07
+    img[rinde] = srgb('#5C4030') * (0.8 + 0.4 * rnd.random((int(rinde.sum()), 1)).astype(np.float32))
+    perlit = weich((rnd.random((n, n)) > 0.9988).astype(np.float32), 1) > 0.2
+    img[perlit] = srgb('#D9D4CA')
+    return werkstoff('Erde', '#3A2B20', 0.96, bild=bild_neu('erde', img))
+
+def topf(name, x, h0, z, r, hoehe, mat, form='zylinder', wand=0.012, erde_unter=0.025):
+    """Moderner Topf als Drehkörper (Wand mit Rand, innen hohl bis zur Erde) und Erde; Mitte unten auf (x, h0, z).
+    form: zylinder (gerade, kleine Fase unten), konisch (oben weiter) oder schale (niedrig, gerundet)"""
+    if form == 'konisch': aussen = [(r * 0.70, 0.0), (r * 0.735, 0.004), (r * 0.995, hoehe - 0.004), (r, hoehe)]
+    elif form == 'schale': aussen = [(r * 0.55, 0.0), (r * 0.62, 0.003)] + [(r * (0.62 + 0.38 * math.sin(t * math.pi / 2)), hoehe * t) for t in (0.2, 0.4, 0.6, 0.8, 1.0)]
+    else: aussen = [(r * 0.955, 0.0), (r * 0.985, 0.004), (r, 0.014), (r, hoehe)]
+    ri = aussen[-1][0] - wand; boden = hoehe - erde_unter - 0.02
+    profil = [(0.0, 0.0)] + aussen + [(aussen[-1][0] - wand * 0.5, hoehe + 0.0015), (ri, hoehe), (ri * 0.985, boden), (0.0, boden)]
+    bm = bmesh.new(); seg = 64; ringe = []
+    for rr, hh in profil:
+        if rr < 1e-6: ringe.append([bm.verts.new(P(x, h0 + hh, z))])
+        else: ringe.append([bm.verts.new(P(x + rr * math.cos(2 * math.pi * k / seg), h0 + hh, z + rr * math.sin(2 * math.pi * k / seg))) for k in range(seg)])
+    for a, b in zip(ringe, ringe[1:]):
+        if len(a) == 1: [bm.faces.new((a[0], b[(k + 1) % seg], b[k])) for k in range(seg)]
+        elif len(b) == 1: [bm.faces.new((a[k], a[(k + 1) % seg], b[0])) for k in range(seg)]
+        else: [bm.faces.new((a[k], a[(k + 1) % seg], b[(k + 1) % seg], b[k])) for k in range(seg)]
+    bm.normal_update(); bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    o = neu_obj(name, bm, mat); glaetten(o, 28); uv_welt(o, (0.4, 0.4)); merken(o)
+    e = zylinder(name + '-erde', x, h0 + hoehe - erde_unter - 0.004, z, ri * 0.995, 0.004, erde_werkstoff(), 48, r_oben=ri * 0.9, schatten=False)
+    uv_welt(e, (0.3, 0.3))
+    return o, h0 + hoehe - erde_unter   # Höhe der Erdoberfläche
+
+def pflanze(id, x, h, z, dreh=0.0, skala=1.0, topf_mat=None, form='zylinder', topf_r=None, topf_h=None, im_trog=False):
+    """Poly-Haven-Topfpflanze ohne ihren Topf: im modernen Topf (Unterkante auf h) oder direkt in einem Trog (im_trog: h = Erde)"""
+    vor = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=glob.glob(os.path.join(PH, 'modelle', id, '*.gltf'))[0])
+    neu = [o for o in bpy.data.objects if o not in vor]
+    meshes = [o for o in neu if o.type == 'MESH']
+    for o in meshes:
+        mw = o.matrix_world.copy(); o.parent = None; o.matrix_parent_inverse.identity(); o.matrix_world = mw
+    for o in neu:
+        if o.type != 'MESH': bpy.data.objects.remove(o)
+    alt = [o for o in meshes if o.name.split('.')[0].endswith('_pot')]
+    weg = [o for o in meshes if any(o.name.split('.')[0].endswith(s) for s in ('_pot', '_dirt', '_pebbles', '_ground'))]
+    vs = [o.matrix_world @ v.co for o in alt for v in o.data.vertices]
+    rand_h = max(v.z for v in vs); rr = max(max(v.x for v in vs) - min(v.x for v in vs), max(v.y for v in vs) - min(v.y for v in vs)) / 2
+    cx, cy = (max(v.x for v in vs) + min(v.x for v in vs)) / 2, (max(v.y for v in vs) + min(v.y for v in vs)) / 2
+    for o in weg: bpy.data.objects.remove(o)
+    rest = [o for o in meshes if lebt(o)]
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in rest: o.select_set(True)
+    bpy.context.view_layer.objects.active = rest[0]
+    if len(rest) > 1: bpy.ops.object.join()
+    o = bpy.context.view_layer.objects.active; o.name = id
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    # Ursprung = Mitte des alten Topfrands (dort beginnt die Erde); drehen, skalieren, vereinfachen
+    o.data.transform(Matrix.Translation(Vector((-cx, -cy, -rand_h))))
+    o.data.transform(Matrix.Rotation(math.radians(dreh), 4, 'Z')); o.data.transform(Matrix.Scale(skala, 4))
+    tris = sum(len(p.vertices) - 2 for p in o.data.polygons)
+    if tris > 16000:
+        d = o.modifiers.new('weniger', 'DECIMATE'); d.ratio = 16000 / tris; anwenden(o)
+    if im_trog: erde = h
+    else:
+        r = topf_r or rr * skala * 0.92; th = topf_h or rand_h * skala * 0.86
+        _, erde = topf(id + '-topf', x, h, z, r, th, topf_mat, form)
+    o.data.transform(Matrix.Translation(P(x, erde + 0.004, z)))
+    print(f'  Pflanze {id:18s} Erde {erde:.2f}  Topf {"Trog" if im_trog else form}')
+    return merken(o)
+
+# ---------- 5b. SCHÄFER-Logo in 3D ----------
+# Jakob, 08.12.2026: in jedem Raum das SCHÄFER-Logo, je nach Raum farbig, silbern, schwarz oder weiß, damit es sich nicht mit der
+# Einrichtung beißt, und dreidimensional. Umrisse aus tools/schaefer-logo-vektor.py (Schriftzug und Band getrennt), als
+# Buchstaben mit Tiefe und Abstand zur Wand (Schattenfuge); das Band trägt vorn das Originalbild (farbig) bzw. dessen Helligkeit
+# (silbern, schwarz, weiß), so bleibt seine Drehung lesbar.
+VORLAGEN = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'vorlagen')
+LOGO_FARBEN = {   # Schriftzug: Farbe, Rauheit, Metall; Band: Helligkeit des Originals von … bis
+    'farbig': (('#009FE3', 0.32, 0.0), None),
+    'silber': (('#D3D6D9', 0.3, 1.0), (0.42, 0.92)),
+    'schwarz': (('#1C1D1F', 0.5, 0.0), (0.05, 0.42)),
+    'weiss': (('#F2F1EE', 0.55, 0.0), (0.62, 0.98)),
+}
+def logo_band_bild(art):
+    name = f'logo-band-{art}'
+    if name in BILDER: return BILDER[name]
+    src = pixel(bild_laden(os.path.join(os.path.dirname(VORLAGEN), '..', 'public', 'welt', 'bilder', 'schaefer-logo.png')))
+    rgb, a = src[..., :3].copy(), src[..., 3]
+    # Farben über den Rand hinaus fortsetzen: Kanten nehmen keine Hintergrundfarbe an
+    voll = a > 0.5
+    for _ in range(12):
+        nb = np.zeros_like(rgb); cnt = np.zeros(a.shape, np.float32)
+        for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            m = np.roll(voll, (dy, dx), (0, 1)); nb += np.roll(rgb, (dy, dx), (0, 1)) * m[..., None]; cnt += m
+        neu_ = (~voll) & (cnt > 0); rgb[neu_] = nb[neu_] / cnt[neu_][:, None]; voll = voll | neu_
+    if LOGO_FARBEN[art][1]:
+        lo, hi = LOGO_FARBEN[art][1]
+        L = rgb @ np.array([0.2126, 0.7152, 0.0722], dtype=np.float32)
+        L = (L - L[a > 0.5].min()) / max(1e-4, L[a > 0.5].max() - L[a > 0.5].min())
+        rgb = np.repeat((lo + (hi - lo) * np.clip(L, 0, 1))[..., None], 3, axis=2)
+    img = bild_neu(name, rgb); BILDER[name] = img
+    return img
+
+def svg_kurve(datei):
+    vor = set(bpy.data.objects)
+    bpy.ops.import_curve.svg(filepath=datei)
+    neu = [o for o in bpy.data.objects if o not in vor and o.type == 'CURVE']
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in neu: o.select_set(True)
+    bpy.context.view_layer.objects.active = neu[0]
+    if len(neu) > 1: bpy.ops.object.join()
+    o = bpy.context.view_layer.objects.active
+    o.data.transform(o.matrix_world); o.matrix_world = Matrix.Identity(4)   # 2D-Kurven lassen sich nicht per transform_apply festschreiben
+    for c in list(o.users_collection):
+        if c != bpy.context.scene.collection: c.objects.unlink(o)
+    if o.name not in bpy.context.scene.collection.objects: bpy.context.scene.collection.objects.link(o)
+    return o
+
+def logo(name, x, h, z, breite, art, tiefe=0.014, abstand=0.012, ebene='wand'):
+    """3D-Logo: Mitte des Logos auf (x, h), Rückseite abstand vor der Wandfläche z (ebene 'wand': Rückwand, Blick nach +z;
+    'links'/'rechts': an der Seitenwand bei x, Blick in den Raum); breite = ganze Logobreite (Schriftzug und Band) in m"""
+    import addon_utils
+    addon_utils.enable('io_curve_svg', default_set=False)
+    lage = json.load(open(os.path.join(VORLAGEN, 'schaefer-logo.json')))
+    bw, bh = lage['bild']
+    w = svg_kurve(os.path.join(VORLAGEN, 'schaefer-logo-wort.svg')); b = svg_kurve(os.path.join(VORLAGEN, 'schaefer-logo-band.svg'))
+    # SVG-Einheiten → Bildpixel über die bekannte Lage des Schriftzugs im Bild
+    bb = [w.matrix_world @ Vector(c) for c in w.bound_box]
+    wx0, wx1, wy1 = min(v.x for v in bb), max(v.x for v in bb), max(v.y for v in bb)
+    px0, py0, px1, _ = lage['wort']; s = (wx1 - wx0) / (px1 - px0); f = breite / (bw * s)
+    # Bildpixel (px, py) → Logo-Ebene in m, Mitte des Bildes = 0
+    M = Matrix.Scale(f, 4) @ Matrix.Translation(Vector((-(wx0 + (bw / 2 - px0) * s), -(wy1 - (bh / 2 - py0) * s), 0)))
+    teile = []
+    farbe, rau, metall = LOGO_FARBEN[art][0]
+    wort_mat = werkstoff(f'Logo Schriftzug {art}', farbe, rau, metall)
+    band_mat = werkstoff(f'Logo Band {art}', '#9FB6C8', 0.3 if art != 'schwarz' else 0.45, 0.0 if art in ('farbig', 'schwarz', 'weiss') else 1.0, bild=logo_band_bild(art))
+    for o, mat in ((w, wort_mat), (b, band_mat)):
+        o.data.transform(M)
+        o.data.dimensions = '2D'; o.data.fill_mode = 'BOTH'; o.data.extrude = tiefe / 2
+        # feine Kante (0,4 mm): die Fugen um die Punkte des Ä sind im Logo nur 2 Bildpunkte breit und blieben sonst zu
+        o.data.bevel_depth = 0.0004; o.data.bevel_resolution = 1; o.data.resolution_u = 8
+        bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o
+        bpy.ops.object.convert(target='MESH')
+        o = bpy.context.view_layer.objects.active; o.name = f'{name}-{"band" if mat is band_mat else "wort"}'
+        o.data.materials.clear(); o.data.materials.append(mat)
+        # Bildkoordinaten: Logo-Ebene → Bildpixel (vor dem Drehen an die Wand)
+        for l in list(o.data.uv_layers): o.data.uv_layers.remove(l)
+        uv = o.data.uv_layers.new(name='UV')
+        for p in o.data.polygons:
+            for li in p.loop_indices:
+                co = o.data.vertices[o.data.loops[li].vertex_index].co
+                uv.data[li].uv = (co.x / (f * s * bw) + 0.5, co.y / (f * s * bh) + 0.5)
+        # an die Wand: Logo-Ebene (x, y, Tiefe z) → Blender (x, −z, y), Tiefe zum Betrachter
+        o.data.transform(Matrix.Rotation(math.radians(90), 4, 'X'))
+        if ebene == 'links': o.data.transform(Matrix.Rotation(math.radians(90), 4, 'Z'))
+        if ebene == 'rechts': o.data.transform(Matrix.Rotation(math.radians(-90), 4, 'Z'))
+        vor = abstand + tiefe / 2
+        ort = P(x, h, z + vor) if ebene == 'wand' else P(x + vor, h, z) if ebene == 'links' else P(x - vor, h, z)
+        o.data.transform(Matrix.Translation(ort))
+        glaetten(o, 30); merken(o); teile.append(o)
+    vs = [v.co for o in teile for v in o.data.vertices]
+    print(f'  Logo {art:8s} x {min(v.x for v in vs):6.2f}…{max(v.x for v in vs):6.2f}  h {min(v.z for v in vs):5.2f}…{max(v.z for v in vs):5.2f}')
+    return teile
+
 # ---------- 6. Raumhülle ----------
 def huelle(name, hoehe, links_x, rechts_x, tiefe, boden, wand, decke, wand_links=None, wand_rechts=None, sockel=None, sockel_h=0.06,
            fenster_loch=None):
     """Boden, Rückwand, Seitenwände, Decke. links_x/rechts_x = Innenflächen der Seitenwände (gebaut für 900 mm Spind);
     die Seitenwände gehören zu den Gruppen links/rechts und rücken mit der Spindbreite. fenster_loch: (x0, x1, h0, h1) in der Rückwand"""
-    AKT[0] = 'fest'
+    AKT[0] = 'fest'; RAUM.update(H=hoehe, L=links_x, R=rechts_x, T=tiefe)
     b = flaeche('boden', [(-8, 0, WAND_Z), (8, 0, WAND_Z), (8, 0, tiefe), (-8, 0, tiefe)], boden, (0, 1, 0), kachel_of(boden))
     if fenster_loch:
         x0, x1, h0, h1 = fenster_loch
@@ -588,9 +773,12 @@ def huelle(name, hoehe, links_x, rechts_x, tiefe, boden, wand, decke, wand_links
     if sockel: sockelleiste('sockel-rechts', [(rechts_x, WAND_Z), (rechts_x, tiefe)], sockel_h, sockel)
     if sockel: sockelleiste('sockel-hinten-r', [(SPIND_HALB + 0.01, WAND_Z), (rechts_x, WAND_Z)], sockel_h, sockel)
     AKT[0] = 'fest'
+    for o in bpy.context.scene.objects:
+        if o.name.split('.')[0] in ('boden', 'rueckwand', 'decke', 'wand-links', 'wand-rechts') or o.name.startswith('rueckwand'): o['huelle'] = True
     return b
 
 KACHELN = {}
+RAUM = {}   # Maße des gerade gebauten Raums (Höhe, Innenflächen links/rechts, Tiefe) für die Sichtregeln
 def kachel_of(mat):
     return KACHELN.get(mat.name, (2.0, 2.0)) if mat else (2.0, 2.0)
 def mit_kachel(mat, tex, faktor=1.0):
@@ -611,7 +799,6 @@ def umkleide():
     frottee_w = werkstoff('Frottee weiß', tex='terry_cloth', ton='#EDEBE6', kontrast=0.6, normal=1.0)
     frottee_s = werkstoff('Frottee salbei', tex='terry_cloth', ton='#A9B6A1', kontrast=0.6, normal=1.0)
     stahl_s = werkstoff('Stahl schwarz', '#232527', 0.45, 0.6)
-    erde = werkstoff('Erde', '#3A2E25', 0.95)
     weiss = werkstoff('Tür weiß', '#F1F0EC', 0.35)
     zarge = werkstoff('Zarge grau', '#B9B7B3', 0.4, 0.3)
     edel = werkstoff('Edelstahl', '#C8CCCF', 0.25, 1.0)
@@ -634,10 +821,9 @@ def umkleide():
     for k, (x0, h0, w, lr, rr) in enumerate([(-2.45, 1.5, 1.15, False, True), (-2.45, 0.93, 1.0, False, True), (-1.27, 1.5, 0.44, True, False)]):
         umriss_platte(f'filz{k}', pille(w, 0.44, lr, rr), 0.04, filz, 'wand', (x0, h0, WAND_Z + 0.012), r=0.012, kachel=kachel_of(filz))
     # Pflanztrog aus Ahorn mit Pflanzen
-    kasten('trog', -3.28, -2.32, 0, 0.62, WAND_Z + 0.01, WAND_Z + 0.53, ahorn, r=0.008, kachel=(0.6, 2.4))
-    kasten('trog-erde', -3.25, -2.35, 0.62, 0.628, WAND_Z + 0.04, WAND_Z + 0.5, erde, schatten=False)
-    ph('potted_plant_02', -2.98, 0.3, WAND_Z + 0.24, dreh=20, skala=0.8)
-    ph('potted_plant_01', -2.62, 0.38, WAND_Z + 0.25, dreh=-30, skala=0.72)
+    hoch = pflanztrog('trog', -3.28, -2.32, 0.62, WAND_Z + 0.01, WAND_Z + 0.53, ahorn, kachel=(0.6, 2.4))
+    pflanze('potted_plant_02', -2.98, hoch, WAND_Z + 0.24, dreh=20, skala=0.8, im_trog=True)
+    pflanze('potted_plant_01', -2.6, hoch, WAND_Z + 0.27, dreh=-30, skala=0.72, im_trog=True)
     # Tür in der linken Wand und Schuhregal daneben
     tuer('zimmertuer', L, 2.3, 1.01, 2.11, weiss, zarge, edel, seite=1)
     regal = [kasten(f'schuhregal{k}', L, L + 0.32, 0.12 + k * 0.28, 0.14 + k * 0.28, 1.0, 2.0, stahl_s, r=0.003) for k in range(3)]
@@ -651,7 +837,10 @@ def umkleide():
     sessel_samt('sessel', 1.55, 0.75, -24, samt, eiche)
     pouf('pouf', 2.45, 0.9, 0.24, 0.42, samt)
     ph('coffee_table_round_01', 1.95, 0.0, 1.45, skala_xyz=(0.46, 0.92, 0.46))
-    ph('potted_plant_01', 2.85, 0.0, WAND_Z + 0.4, dreh=60, skala=1.05)
+    keramik = mit_kachel(werkstoff('Keramik sand matt', tex='white_plaster_02', ton='#DDD3C6', kontrast=0.25, normal=0.2, rau_plus=0.15), 'white_plaster_02', 0.3)
+    pflanze('potted_plant_01', 2.85, 0.0, WAND_Z + 0.42, dreh=60, skala=1.05, topf_mat=keramik, form='zylinder', topf_r=0.2, topf_h=0.44)
+    # SCHÄFER-Logo silbern auf der dunkelroten Lamellenwand (über dem Sessel)
+    logo('logo', 1.6, 1.78, WAND_Z + 0.036, 1.0, 'silber', tiefe=0.012, abstand=0.01)
     for k, (z0, h0, w, lr, rr) in enumerate([(1.4, 1.3, 1.1, True, False), (1.4, 0.75, 0.8, True, True)]):
         umriss_platte(f'filz-seite{k}', pille(w, 0.44, lr, rr), 0.04, filz, 'seite', (R - 0.012, h0, z0, -1), r=0.012, kachel=kachel_of(filz))
 
@@ -677,6 +866,9 @@ def werkstatt():
     AKT[0] = 'fest'; flaeche('anstrich-hinten', [(-8, 0, WAND_Z + 0.001), (8, 0, WAND_Z + 0.001), (8, 1.1, WAND_Z + 0.001), (-8, 1.1, WAND_Z + 0.001)], unten, (0, 0, 1), kachel_of(unten))
     AKT[0] = 'links'; flaeche('anstrich-links', [(L + 0.001, 0, WAND_Z), (L + 0.001, 0, T), (L + 0.001, 1.1, T), (L + 0.001, 1.1, WAND_Z)], unten, (1, 0, 0), kachel_of(unten))
     AKT[0] = 'rechts'; flaeche('anstrich-rechts', [(R - 0.001, 0, WAND_Z), (R - 0.001, 0, T), (R - 0.001, 1.1, T), (R - 0.001, 1.1, WAND_Z)], unten, (-1, 0, 0), kachel_of(unten))
+    # SCHÄFER-Logo farbig, groß auf dem weiß gestrichenen Ziegel über dem Spind (wie ein Firmenschild in der Halle): Unterkante
+    # 2,44 m über dem höchsten Spind (Sitzbank und Schrägdach ≈ 2,38 m), rechts 20 cm Luft zu den Hängeschränken (ab x 0,95)
+    AKT[0] = 'fest'; logo('logo', -0.1, 2.62, WAND_Z, 1.8, 'farbig', tiefe=0.02, abstand=0.02)
     # Bodenmarkierung vor dem Rolltor
     AKT[0] = 'links'
     kasten('markierung', L + 0.02, L + 0.08, 0.0, 0.0015, 1.4, 4.6, gelb, schatten=False)
@@ -766,26 +958,26 @@ def buero():
     for k, (a, b) in enumerate([(zf0 - 0.42, zf0 + 0.2), (zf1 - 0.2, zf1 + 0.42)]):
         o = vorhang(f'gardine{k}', 0, b - a, 0.02, H - 0.13, 0, gardine, falten=6, tiefe=0.06)
         o.data.transform(Matrix.Rotation(math.radians(-90), 4, 'Z')); o.data.transform(Matrix.Translation(P(L + 0.12, 0, a)))
+    keramik = mit_kachel(werkstoff('Keramik weiß matt', tex='white_plaster_02', ton='#EEEDE8', kontrast=0.2, normal=0.2, rau_plus=0.15), 'white_plaster_02', 0.3)
     s = ph('modern_wooden_cabinet', -1.75, 0.0, WAND_Z + 0.27, skala_xyz=(0.62, 1.0, 0.9))
     ph('ceramic_vase_02', -2.3, 0.68, WAND_Z + 0.25, skala=0.9)
     ph('ceramic_vase_03', -2.12, 0.68, WAND_Z + 0.2, skala=0.85)
     ph('standing_picture_frame_01', -1.5, 0.68, WAND_Z + 0.18, skala=1.3, dreh=-8, ohne=('glass',))
-    ph('potted_plant_04', -1.15, 0.68, WAND_Z + 0.25, skala=1.2)
-    ph('hanging_picture_frame_01', -1.75, 1.25, WAND_Z + 0.008, skala=1.0, ohne=('glass',))
-    ph('potted_plant_01', -2.95, 0.0, 0.5, dreh=10, skala=1.15)
+    pflanze('potted_plant_04', -1.15, 0.68, WAND_Z + 0.25, skala=1.2, topf_mat=keramik, form='zylinder', topf_r=0.075, topf_h=0.13)
+    # SCHÄFER-Logo schwarz über dem Sideboard (statt Bild und Deckenleuchte, die davor hing)
+    logo('logo', -1.75, 1.55, WAND_Z, 1.0, 'schwarz', tiefe=0.012, abstand=0.012)
+    pflanze('potted_plant_01', -2.95, 0.0, 0.5, dreh=10, skala=1.15, topf_mat=keramik, form='zylinder', topf_r=0.21, topf_h=0.46)
     # ---- rechts: Pflanztrog mit Filzpaneel darüber, runder Tisch mit Schalenstühlen, Trommelleuchte
     AKT[0] = 'rechts'
-    kasten('trog', 0.95, 2.35, 0, 0.66, WAND_Z + 0.01, WAND_Z + 0.4, weiss, r=0.006)
-    for k, (x, s, d) in enumerate([(1.2, 0.95, 0), (1.65, 0.8, 70), (2.1, 1.0, 140)]):
-        ph('potted_plant_02', x, 0.36, WAND_Z + 0.21, dreh=d, skala=s)
+    hoch = pflanztrog('trog', 0.95, 2.35, 0.66, WAND_Z + 0.01, WAND_Z + 0.4, weiss)
+    for k, (x, s, d) in enumerate([(1.22, 0.95, 0), (1.65, 0.8, 70), (2.08, 1.0, 140)]):
+        pflanze('potted_plant_02', x, hoch, WAND_Z + 0.21, dreh=d, skala=s, im_trog=True)
     kasten('filzpaneel-rahmen', 0.95, 2.35, 1.0, 2.25, WAND_Z + 0.001, WAND_Z + 0.04, eiche, r=0.004, kachel=kachel_of(eiche))
     kasten('filzpaneel', 0.99, 2.31, 1.04, 2.21, WAND_Z + 0.001, WAND_Z + 0.048, filz, r=0.008, kachel=kachel_of(filz))
     tisch_rund('tisch', 1.75, 1.35, 0.45, 0.74, weiss, gestell, beine=4, spreiz=0.05)
     for k, d in enumerate((-60, 60, 180)):
         a = math.radians(d); schalenstuhl(f'stuhl{k}', 1.75 + math.sin(a) * 0.62, 1.35 + math.cos(a) * 0.62, d + 180, salbei, gestell)
     pendel('trommel', 1.75, 1.35, H, 1.75, 0.3, schwarz, kabel, leucht, 'trommel', 0.26)
-    AKT[0] = 'links'
-    ph('modern_ceiling_lamp_01', -1.75, H - 0.952, WAND_Z + 0.55, skala=1.0, ohne=('glass',))
 
 def beton():
     H, L, R, T = 3.3, -3.6, 3.6, 5.6
@@ -806,8 +998,9 @@ def beton():
     # ---- links: großes Stahlfenster (Rückwand), Pflanzen, Sofa an der Seitenwand
     AKT[0] = 'links'
     fenster_wand('fenster', -3.25, -1.05, 0.55, 2.85, WAND_Z, stahl, glas, aussen, sprossen=(4, 4), laibung=0.22, laibung_mat=wand, bank_mat=wand)
-    ph('potted_plant_01', -1.45, 0.0, WAND_Z + 0.35, dreh=-20, skala=1.3)
-    ph('potted_plant_02', -2.7, 0.0, WAND_Z + 0.35, dreh=40, skala=1.2)
+    faserzement = mit_kachel(werkstoff('Faserzement anthrazit', tex='concrete_slab_wall', ton='#4B4D4F', kontrast=0.45, normal=0.5, rau_plus=0.1), 'concrete_slab_wall', 0.4)
+    pflanze('potted_plant_01', -1.45, 0.0, WAND_Z + 0.38, dreh=-20, skala=1.3, topf_mat=faserzement, form='konisch', topf_r=0.27, topf_h=0.5)
+    pflanze('potted_plant_02', -2.7, 0.0, WAND_Z + 0.38, dreh=40, skala=1.2, topf_mat=faserzement, form='schale', topf_r=0.3, topf_h=0.3)
     # Sofa (Bouclé) an der linken Wand
     sofa = [kasten('sofa-sitz', L + 0.1, L + 0.95, 0.12, 0.42, 1.3, 3.4, boucle, r=0.08, seg=5),
             kasten('sofa-lehne', L + 0.05, L + 0.3, 0.12, 0.82, 1.25, 3.45, boucle, r=0.1, seg=6),
@@ -825,14 +1018,50 @@ def beton():
     zusammen('buecher-liegend', buecher('buchl', 2.35, 0.68, WAND_Z + 0.22, 3, buch[2:], liegend=True, seed=6))
     ph('ceramic_vase_01', 1.75, 0.68, WAND_Z + 0.22, skala=0.9)
     ph('ceramic_vase_04', 2.05, 0.68, WAND_Z + 0.25, skala=0.8)
-    ph('hanging_picture_frame_01', 1.9, 1.15, WAND_Z + 0.008, skala=1.35, ohne=('glass',))
-    kasten('teppich', 1.2, 3.3, 0.0, 0.012, 0.6, 2.3, teppich, r=0.004, kachel=kachel_of(teppich))
-    ph('mid_century_lounge_chair', 2.35, 0.012, 1.4, dreh=-35, skala=0.92)
-    zylinder('stehleuchte', 3.25, 0.03, 0.15, 0.17, 1.15, papier, 48)
-    zylinder('stehleuchte-fuss', 3.25, 0.0, 0.15, 0.12, 0.03, stahl, 32)
-    ph('potted_plant_04', 2.65, 0.68, WAND_Z + 0.22, skala=1.1)
+    # SCHÄFER-Logo schwarz wie die Stahlfenster auf dem Sichtbeton über dem Sideboard (statt des Bildes; Silber hätte auf dem
+    # grauen Beton zu wenig Kontrast)
+    logo('logo', 1.9, 1.5, WAND_Z, 1.15, 'schwarz', tiefe=0.014, abstand=0.014)
+    # Leseecke an der rechten Wand: Sessel auf dem Teppich, schräg zum Raum gedreht (nicht mehr vor dem Sideboard),
+    # Papier-Stehleuchte daneben in der Ecke
+    kasten('teppich', 2.0, 3.45, 0.0, 0.012, 0.95, 2.65, teppich, r=0.004, kachel=kachel_of(teppich))
+    ph('mid_century_lounge_chair', 2.8, 0.012, 1.78, dreh=-62, skala=0.92)
+    zylinder('stehleuchte', 3.28, 0.03, 0.95, 0.17, 1.15, papier, 48)
+    zylinder('stehleuchte-fuss', 3.28, 0.0, 0.95, 0.12, 0.03, stahl, 32)
+    schwarz_matt = werkstoff('Keramik schwarz matt', '#232425', 0.7)
+    pflanze('potted_plant_04', 2.62, 0.68, WAND_Z + 0.22, skala=1.1, topf_mat=schwarz_matt, form='zylinder', topf_r=0.075, topf_h=0.13)
 
 # ---------- 8. Schreiben ----------
+# Sichtregeln (Jakob, 08.12.2026): Schaut man von der Seite oder von oben in den Raum, verschwinden die Teile, die dann vor dem
+# Spind stünden – was an der nahen Seitenwand hängt oder steht (Tür, Paneele, Fenster, Regal), was von der Decke hängt
+# (Leuchten, Unterzug) und der Außenraum hinter Fenstern. Jedes Teil bekommt dafür extras.sicht (Leerzeichen-getrennt):
+#   links / rechts  berührt die linke bzw. rechte Seitenwand oder liegt ganz im Meter davor → weg, wenn die Kamera außerhalb
+#                   dieser Wand ist (Fenster in der Rückwand bleiben: ohne Rahmen wirkte der Außenraum wie eine lose Wand)
+#   decke           hängt von der Decke                                         → weg, sobald die Kamera seitlich, oben oder hinten ist
+#   hinten          hängt an der Rückwand                                        → weg, wenn die Kamera hinter der Rückwand ist
+#   aussen          Außenraum hinter einem Fenster                               → weg, wenn die Kamera über der Decke oder hinten ist
+# Die Seite (betriebseinrichtung/seite/js/szenen.js) blendet sie weich aus und ein.
+def sicht_markieren():
+    H, L, R = RAUM['H'], RAUM['L'], RAUM['R']
+    n = {}
+    for objs in GRUPPEN.values():
+        for o in objs:
+            if not lebt(o) or o.type != 'MESH' or o.get('huelle'): continue
+            mw = o.matrix_world; vs = [mw @ v.co for v in o.data.vertices]
+            if not vs: continue
+            x0, x1 = min(v.x for v in vs), max(v.x for v in vs); h0, h1 = min(v.z for v in vs), max(v.z for v in vs); z1 = -min(v.y for v in vs)
+            an = []
+            # an der Seitenwand: berührt sie oder liegt ganz im Meter davor (lange Teile an der Rückwand wie eine Werkbank bleiben)
+            if not o.name.startswith('sockel-hinten'):
+                if x0 < L + 0.05 or x1 < L + 1.0: an.append('links')
+                if x1 > R - 0.05 or x0 > R - 1.0: an.append('rechts')
+            if h1 > H - 0.03 and h0 > 1.2: an.append('decke')
+            if z1 < WAND_Z + 0.15 and h0 > 0.2: an.append('hinten')
+            if o.get('aussen'): an = ['aussen']
+            if an:
+                o['sicht'] = ' '.join(an)
+                for a_ in an: n[a_] = n.get(a_, 0) + 1
+    print('  Sichtregeln:', n)
+
 EINSTELLUNG = {   # Abstand der Gruppen links/rechts von der Spindkante (m)
     'umkleide': (0.25, 0.25), 'werkstatt': (0.25, 0.25), 'buero': (0.25, 0.25), 'beton': (0.25, 0.25),
 }
@@ -842,6 +1071,8 @@ def schreiben(name):
     abstand_l, abstand_r = EINSTELLUNG[name]
     wurzel = bpy.data.objects.new('raum-' + name, None); bpy.context.scene.collection.objects.link(wurzel)
     wurzel['wandZ'] = WAND_Z; wurzel['hoehe'] = HOEHE[name]; wurzel['spindTiefe'] = 0.5; wurzel['gespeichertFuerSpindbreite'] = 0.9
+    wurzel['links'] = RAUM['L']; wurzel['rechts'] = RAUM['R']   # Innenflächen der Seitenwände (gebaut für 900 mm)
+    sicht_markieren()
     gruppen = {}
     for k, anker, x in (('fest', None, 0.0), ('links', 'links', -(SPIND_HALB + abstand_l)), ('rechts', 'rechts', SPIND_HALB + abstand_r)):
         e = bpy.data.objects.new({'fest': 'feststehend', 'links': 'links', 'rechts': 'rechts'}[k], None); bpy.context.scene.collection.objects.link(e)
@@ -867,7 +1098,7 @@ def schreiben(name):
 BAU = {'umkleide': umkleide, 'werkstatt': werkstatt, 'buero': buero, 'beton': beton}
 for name in RAEUME:
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    BILDER.clear(); KACHELN.clear()
+    BILDER.clear(); KACHELN.clear(); RAUM.clear()
     for k in GRUPPEN: GRUPPEN[k] = []
     AKT[0] = 'fest'; random.seed(7)
     BAU[name]()

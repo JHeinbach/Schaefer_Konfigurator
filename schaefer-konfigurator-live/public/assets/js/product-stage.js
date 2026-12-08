@@ -437,15 +437,30 @@ export function createProductStage({ host = document.getElementById('stage'), la
   });
 
   /* ---------- Größe & Loop ---------- */
-  function resize() {
-    W = Math.max(1, host.clientWidth); H = Math.max(1, host.clientHeight);   // Layoutgröße – unabhängig von Einblend-Animationen (transform)
+  /* Fenster schmaler oder breiter ziehen: Modell und Blick bleiben, nur das Format ändert sich. Eine neue Leinwandgröße
+     leert die Leinwand – deshalb wird das neue Bild noch in derselben Bildschirmaktualisierung gezeichnet (ResizeObserver
+     läuft nach dem Layout und vor dem Malen), sonst blitzt bei jedem Schritt ein leeres Bild auf. Gleiche Größe: nichts tun
+     (canvas.width neu setzen leert die Leinwand auch ohne Änderung). Das Standbild folgt wie sonst, sobald das Ziehen ruht.
+     adapter.onResize: Bildausschnitt der Seite neu einpassen, bevor gezeichnet wird. */
+  function resize(force = false) {
+    const w = Math.max(1, host.clientWidth), h = Math.max(1, host.clientHeight);   // Layoutgröße – unabhängig von Einblend-Animationen (transform)
+    if (!force && w === W && h === H && liveComp) return false;
+    W = w; H = h;
     renderer.setSize(W, H, false); labels.setSize(W, H);
     camera.aspect = W / H;
     camera.clearViewOffset(); camera.updateProjectionMatrix();
     sizeComposers();
     dirty = true; acc = 0;
+    if (liveComp) { try { adapter.onResize?.({ width: W, height: H }); } catch (e) { console.warn(e); } drawNow(); }
+    return true;
   }
-  new ResizeObserver(resize).observe(host);
+  // Sofort ein Live-Bild zeichnen (außerhalb der Schleife), wenn die Bühne gerade überhaupt zeichnet
+  function drawNow() {
+    if (!liveComp || paused || !live || document.hidden || ctxLost || exporting) return;
+    dirty = true;
+    try { frame(performance.now()); } catch (e) { recoverFrame(e); }
+  }
+  new ResizeObserver(() => resize()).observe(host);
   resize(); buildComposer();
 
   /* ---------- Schattenkarte: Ausschnitt folgt dem Zoom ----------
@@ -620,6 +635,8 @@ export function createProductStage({ host = document.getElementById('stage'), la
     if (Doors.anyMoving()) { Doors.step(dt); renderer.shadowMap.needsUpdate = true; CS.mark(); moving = true; }
     if (stepAisle(dt)) { renderer.shadowMap.needsUpdate = true; CS.mark(); moving = true; }
     if (hoverEvt) { onHover(pick(hoverEvt), hoverEvt); hoverEvt = null; }
+    // Kulisse mit Sichtregeln (z. B. Räume des Kleiderspinds): Teile vor dem Produkt weich aus- und einblenden
+    if (Scenery.blick) { const s = Scenery.blick(camera, dt * 1000); if (s) { moving = true; if (s > 1) { renderer.shadowMap.needsUpdate = true; CS.mark(); } } }
     if (moving) { invalidate(); if (!camMoving) { camMoving = true; camEvt('move'); } }
     if (dirty) {
       dirty = false; acc = 0;
@@ -797,6 +814,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
           }
           camera.aspect = w / h; camera.zoom = 1; camera.position.copy(pose.position); controls.target.copy(pose.target); camera.lookAt(pose.target);
           camera.near = THREE.MathUtils.clamp(camera.position.distanceTo(pose.target) * .012, .0015, .05); camera.updateProjectionMatrix();
+          Scenery.blick?.(camera, Infinity);
           if (doorsChange || i === 0 || editorial) renderer.shadowMap.needsUpdate = true;
           fitShadow(pose.position, pose.target);
           const comp = cachedComposer(w, h); aoFor(comp, pose.position.distanceTo(pose.target));
@@ -821,7 +839,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
           scene.background = prev.bg; scene.fog = fog; scene.environmentIntensity = prev.environment; renderer.toneMappingExposure = prev.exposure; hemi.intensity = prev.hemi;
           key.intensity = prev.key; key.color.copy(prev.keyColor); rim.intensity = prev.rim; rim.color.copy(prev.rimColor); fill.intensity = prev.fill; SUN.copy(prev.sun);
           if (doorsChange) Doors.list.forEach((d,k) => { if (!prev.doors[k]) return; [d.ang,d.target,d.vel] = prev.doors[k]; d.anim.value = d.ang; try { d.set(d.ang); } catch (_) {} });
-          camera.position.copy(prev.pos); controls.target.copy(prev.tgt); controls.pivot.copy(prev.pivot); camera.aspect = prev.aspect; camera.zoom = prev.zoom; camera.near = prev.near; controls.orient(); camera.updateProjectionMatrix(); camera.updateMatrixWorld(); root.updateMatrixWorld(true);
+          camera.position.copy(prev.pos); controls.target.copy(prev.tgt); controls.pivot.copy(prev.pivot); camera.aspect = prev.aspect; camera.zoom = prev.zoom; camera.near = prev.near; controls.orient(); camera.updateProjectionMatrix(); camera.updateMatrixWorld(); root.updateMatrixWorld(true); Scenery.blick?.(camera, Infinity);
           if (editorial) shadowKey = ''; fitShadow(); if (editorial || doorsChange) renderer.shadowMap.needsUpdate = true;
         }
       }
@@ -1018,6 +1036,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
       if (view) { tween = null; fit(view, 0, true); }
       if (pose) { tween = null; camera.position.copy(pose.position); controls.target.copy(pose.target); camera.lookAt(pose.target); }
       camera.near = THREE.MathUtils.clamp(camera.position.distanceTo(controls.target) * 0.012, 0.0015, 0.05); camera.updateProjectionMatrix();
+      Scenery.blick?.(camera, Infinity);
       fitShadow(); renderer.shadowMap.needsUpdate = true; CS.mark(); CS.render();
       hideForAlpha.forEach(o => { o.visible = false; });
       if (transparent) { scene.background = new THREE.Color(0x000000); scene.fog = null; }
@@ -1045,7 +1064,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
       if (maskTmp) { maskTmp.dispose(); maskMat.dispose(); }
       hideForAlpha.forEach(o => { o.visible = true; });
       scene.background = prev.bg; scene.fog = fog; helpers.visible = hid;
-      camera.position.copy(prev.pos); controls.target.copy(prev.tgt); controls.pivot.copy(prev.pivot); camera.aspect = prev.aspect; camera.zoom = prev.zoom; camera.near = prev.near; controls.orient(); camera.updateProjectionMatrix(); camera.updateMatrixWorld(); root.updateMatrixWorld(true); fitShadow();
+      camera.position.copy(prev.pos); controls.target.copy(prev.tgt); controls.pivot.copy(prev.pivot); camera.aspect = prev.aspect; camera.zoom = prev.zoom; camera.near = prev.near; controls.orient(); camera.updateProjectionMatrix(); camera.updateMatrixWorld(); root.updateMatrixWorld(true); Scenery.blick?.(camera, Infinity); fitShadow();
       tween = prev.tween; current = prev.current;
       // Das sichtbare Bild bleibt gültig (eigene Puffer) – nur Schatten für die nächste Live-Ansicht neu berechnen, nicht neu verfeinern
       renderer.shadowMap.needsUpdate = true; CS.mark();
@@ -1095,6 +1114,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
       if (pose) { tween = null; camera.position.copy(pose.position); controls.target.copy(pose.target); camera.lookAt(pose.target); }
       const dist = camera.position.distanceTo(controls.target);
       camera.near = THREE.MathUtils.clamp(dist * 0.012, 0.0015, 0.05); camera.updateProjectionMatrix();
+      Scenery.blick?.(camera, Infinity);
       fitShadow(); renderer.shadowMap.needsUpdate = true; CS.mark(); CS.render();
       hideForAlpha.forEach(o => { o.visible = false; });
       if (transparent) { scene.background = new THREE.Color(0x000000); scene.fog = null; }
@@ -1156,7 +1176,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
       [out, mask, maskTmp].forEach(t => t && t.dispose()); if (maskMat) maskMat.dispose();
       hideForAlpha.forEach(o => { o.visible = true; });
       scene.background = prev.bg; scene.fog = fog; helpers.visible = hid; controls.enabled = prev.ctl;
-      camera.position.copy(prev.pos); controls.target.copy(prev.tgt); controls.pivot.copy(prev.pivot); camera.aspect = prev.aspect; camera.zoom = prev.zoom; camera.near = prev.near; controls.orient(); camera.updateProjectionMatrix(); camera.updateMatrixWorld(); root.updateMatrixWorld(true);
+      camera.position.copy(prev.pos); controls.target.copy(prev.tgt); controls.pivot.copy(prev.pivot); camera.aspect = prev.aspect; camera.zoom = prev.zoom; camera.near = prev.near; controls.orient(); camera.updateProjectionMatrix(); camera.updateMatrixWorld(); root.updateMatrixWorld(true); Scenery.blick?.(camera, Infinity);
       tween = prev.tween; current = prev.current;
       for (const [l, auto] of lods) l.autoUpdate = auto;
       if (!key.shadow.mapSize.equals(shadowSize)) { key.shadow.mapSize.copy(shadowSize); key.shadow.map?.dispose(); key.shadow.map = null; }

@@ -81,6 +81,10 @@ Vier **geschlossene Räume** (Rückwand, Seitenwände, Decke, Sockelleisten), je
 | Personalraum | AJ Products „Quiet & Natural“ (Pausenraum) | helle Eichendielen, salbeigrüne Wände, dunkelgrünes Filzpaneel im Eichenrahmen, Pflanztrog, weißer runder Tisch mit Schalenstühlen, schwarze Trommelleuchte, Fenster mit zartgrünen Gardinen, Sideboard mit Deko |
 | Sichtbeton | Loft St John's Street (Emil Eve Architects) | Sichtbeton mit Fugen, Betondecke mit Unterzug, großes schwarzes Stahlfenster, Fischgrätparkett, große Pflanzen, Nussbaum-Sideboard mit Büchern und Vasen, Ledersessel auf Teppich, Papier-Stehleuchte, Bouclé-Sofa |
 
+**Überarbeitung 08.12.2026 (Jakob):** Pflanzen ohne Terrakotta-Topf – in modernen Töpfen (Zylinder, konisch, flache Schale; matte Keramik bzw. Faserzement) mit Erde, in Pflanztrögen direkt in der Erde (Trog hohl, Erde 3 cm unter dem Rand; Erde als selbst erzeugte Textur). SCHÄFER-Logo in 3D in jedem Raum (`logo()`; Umrisse aus `tools/schaefer-logo-vektor.py` → `tools/vorlagen/`, Schriftzug und Band getrennt extrudiert, das Band trägt vorn das Originalbild bzw. dessen Helligkeit): Umkleide silbern auf der Lamellenwand, Werkhalle farbig über dem Spind, Personalraum schwarz über dem Sideboard (Bild und Deckenleuchte davor entfallen), Sichtbeton schwarz statt des Bildes. Sichtbeton: Sessel als Leseecke an der rechten Wand, zum Raum gedreht, Stehleuchte daneben; Außenraum hinter dem Fenster nie höher als die Decke. Hängeleuchten sind je ein Teil.
+
+**Sichtregeln:** Jedes Teil trägt `extras.sicht` (`links`, `rechts`, `decke`, `hinten`, `aussen`; `tools/ba26-raeume.py` Abschnitt 8), die Wurzel `extras.links`/`rechts` (Innenflächen der Seitenwände). `szenen.js` blendet die Teile weich aus, sobald die Kamera außerhalb der jeweiligen Wand, über der Decke oder hinter der Rückwand steht; die Bühne ruft dafür je Bild `blick()` auf (auch bei Renderings).
+
 **Werkstoffe:** Texturen von Poly Haven (CC0; Farbe, Normalen, Rauheit), in der Farbe an die Vorlage angepasst – der Helligkeitsverlauf der Textur bleibt, der Farbton kommt aus dem Skript (`getoent()`). Kachelgröße aus der Poly-Haven-Angabe in cm, also im echten Maßstab. **Modelle von Poly Haven (CC0):** Topfpflanzen (vereinfacht auf ≤ 16 000 Dreiecke, ausgerichtet am Topf), Vasen, Ledersessel, Sideboard, Pendelleuchte, Stahlregale, Wanduhr, Bilderrahmen, Korb, Werkzeug, Rolltor, Karton. Glas dieser Modelle wird weggelassen (es erschiene schwarz). Klare, moderne Stücke (Filzpaneele, Lamellen, Bänke, Tische, Schalenstühle, Schränke, Werkzeugwand, Fenster, Tür, Gardinen, Pouf) baut `tools/ba26-raeume.py` selbst; Schuhe im Schuhregal kommen aus der Beispielbestückung.
 
 Aufbau jeder Datei:
@@ -94,7 +98,7 @@ raum-<name>      extras: wandZ (−0,30 = Vorderfläche der Rückwand), hoehe, s
 
 Wände, Decke und Boden sind **einseitige Flächen** (nur von innen sichtbar, die Kamera sieht von außen hindurch) und tragen `extras.schatten = false` – `szenen.js` lässt sie keinen Schatten werfen. Die Seitenwände gehören zu den Gruppen links/rechts und rücken mit der Spindbreite mit. Vor dem Spind bleibt der Boden frei (Türen öffnen bis 100°).
 
-Größe (gepackt, Texturen WebP: Flächen 1024 px, Möbel 512 px): Umkleide 4,9 MB, Werkhalle 3,2 MB, Personalraum 4,0 MB, Sichtbeton 3,1 MB – geladen erst, wenn der Raum gewählt wird.
+Größe (gepackt, Texturen WebP: Flächen und Logo 1024 px, Möbel 512 px): Umkleide 5,6 MB, Werkhalle 4,1 MB, Personalraum 4,2 MB, Sichtbeton 3,6 MB – geladen erst, wenn der Raum gewählt wird.
 
 ## 5. Neu erzeugen
 
@@ -105,6 +109,7 @@ node tools/ba26-zubehoer.mjs entpacken /tmp/ba26
 Blender -b --python tools/ba26-tuermuster.py -- /tmp/ba26/bausatz-roh.glb /tmp/ba26/tuermuster-roh.glb
 Blender -b --python tools/ba26-unterbau.py -- /tmp/ba26/bausatz-roh.glb /tmp/ba26/unterbau-roh.glb
 node tools/ba26-polyhaven.mjs /tmp/ba26          # Poly-Haven-Texturen und -Modelle (CC0) für die Räume
+python3 tools/schaefer-logo-vektor.py             # nur wenn sich das Logo ändert (braucht Pillow und potrace)
 Blender -b --python tools/ba26-raeume.py -- /tmp/ba26
 Blender -b --python tools/ba26-ablage.py -- /tmp/ba26/ablage-roh.glb
 node tools/ba26-zubehoer.mjs packen /tmp/ba26

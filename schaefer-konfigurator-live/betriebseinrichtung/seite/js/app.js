@@ -244,7 +244,13 @@ const Szenen = createSzenen({ spindBreite: () => (S.masse ? S.masse.breite / 100
 function raender() {
   const w = $('#stageWrap'), b = $('#pillTools'), W = w.clientWidth || 1, H = $('#stage').clientHeight || 1;
   const m = Math.max(16, Math.min(W, H) * 0.055), mass = UI.masse && Float?.state !== 'schwebt', q = mass ? Math.max(92, W * 0.14) : m, v = mass ? Math.max(30, H * 0.07) : m;   // q/v: Rand quer/oben (Bemaßung braucht Platz)
-  const leiste = b && b.offsetParent && b.style.visibility !== 'hidden' ? b.offsetHeight + (parseFloat(getComputedStyle(b).bottom) || 0) : 0;
+  const da = b && b.offsetParent && b.style.visibility !== 'hidden', cs = da ? getComputedStyle(b) : null;
+  // Telefon: Leiste hochkant am linken Rand → Platz links statt unten
+  if (cs && cs.flexDirection === 'column') {
+    const breit = b.offsetWidth + (parseFloat(cs.left) || 0) + Math.max(8, m * 0.4);
+    return { links: Math.min(0.4, Math.max(q, breit) / W), rechts: Math.min(0.3, q / W), oben: Math.min(0.3, v / H), unten: Math.min(0.3, (mass ? 34 : Math.max(12, m * 0.7)) / H) };
+  }
+  const leiste = da ? b.offsetHeight + (parseFloat(cs.bottom) || 0) : 0;
   return { links: Math.min(0.3, q / W), rechts: Math.min(0.3, q / W), oben: Math.min(0.3, v / H), unten: Math.min(0.42, (leiste + (mass ? 34 : Math.max(14, m * 0.8))) / H) };
 }
 function posieren(dir, { offen = S.tueren, aspect = null, ra = null } = {}) {
@@ -405,7 +411,10 @@ function umgebungSetzen(k) {
   szeneZeichnen();
 }
 function buehneStarten() {
-  Stage = createProductStage({ host: $('#stage'), labelHost: $('#stageLabels'), GFX, getApp: () => APP, adapter: { shotPose, createScenery: Szenen } });
+  // Fenster, Spaltenbreite, Vollbild: die Bühne meldet die neue Größe und zeichnet gleich danach – hier nur neu einpassen
+  // (kein eigenes Zeichnen, kein Kamera-Flug: Modell und Blick bleiben, nur das Format ändert sich)
+  const groesseNeu = () => { if (!Stage) return; if (rendert) { groesseGeaendert = true; return; } rahmen(0); masseZeichnen(); };
+  Stage = createProductStage({ host: $('#stage'), labelHost: $('#stageLabels'), GFX, getApp: () => APP, adapter: { shotPose, createScenery: Szenen, onResize: groesseNeu } });
   Stage.applyQuality();
   Stage.setEnvironment(UMGEBUNGEN.some(u => u.k === UI.umgebung) ? UI.umgebung : 'studio');
   ansichtenZeichnen();
@@ -415,8 +424,6 @@ function buehneStarten() {
   Stage.onHotspot(h => tuerUmschalten(h.anim));
   Stage.onPick(h => { if (h && h.info && h.info.anim) tuerUmschalten(h.info.anim); });
   Stage.onHover?.(h => Stage.hoverHotspot(h && h.info ? h.info.anim : null));
-  // Fenster, Spaltenbreite, Vollbild: sofort neu einpassen
-  let groesse = ''; new ResizeObserver(() => { const g = $('#stage').clientWidth + 'x' + $('#stage').clientHeight; if (g === groesse) return; groesse = g; if (rendert) { groesseGeaendert = true; return; } Stage.resize(); rahmen(0); masseZeichnen(); }).observe($('#stage'));
   $('#szeneKnopf').addEventListener('click', e => szeneOffen(undefined, e.detail === 0));
   $('#szene').addEventListener('click', e => {
     const t = e.target.closest('button'); if (!t) return;
@@ -542,7 +549,7 @@ const nacheinander = fn => {
     rendert++;
     const lauf = fn(); aktuell = lauf.catch(() => {});
     try { return await lauf; }
-    finally { rendert--; if (!rendert && groesseGeaendert) { groesseGeaendert = false; Stage.resize(); rahmen(0); masseZeichnen(); } }
+    finally { rendert--; if (!rendert && groesseGeaendert) { groesseGeaendert = false; Stage.resize(true); } }
   });
   renderKette = job.catch(() => {}); return job;
 };

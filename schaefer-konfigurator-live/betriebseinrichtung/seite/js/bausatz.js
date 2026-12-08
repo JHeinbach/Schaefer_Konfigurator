@@ -24,7 +24,7 @@
    eigenem Schloss); KL26-SW, -W4FB, -W8FB = Doppel-Abteile aus je zwei Abteilen à 300 mm mit Mittelwand, die Türen schlagen
    zueinander und treffen sich mit 3 mm Fuge ohne Steg (Schäfer Shop Select „Kleiderspind, 4 Türen, Drehriegel“, SCHÄFER-Gruppe;
    ebenso C+P, HOLEX, Wolf): beide Türen um die halbe Stegbreite verbreitert (gedehnt in einem ebenen Streifen zwischen Schloss
-   und Lüftung, Löcher und Kiemen bleiben exakt), die Mittelwand des Paares sitzt zurückgesetzt hinter den Türen als Anschlag.
+   und Lüftung, Löcher und Kiemen bleiben exakt), die Mittelwand des Paares sitzt zurückgesetzt hinter den Türen als Anschlag; die linke Tür trägt innen eine Anschlaglasche hinter die rechte (geht erst auf, wenn die rechte offen ist).
    Rechte Tür = CAD-Tür mit dem einen Schloss an der Fuge, linke Tür gespiegelt OHNE Schloss und Schlossloch (Türvariante „…-ohne“
    aus tools/ba26-tuermuster.py, lädt nur für Doppel-Abteile). Zwischen zwei Paaren bleibt der normale Mittelwand-Steg.
    W4FB/W8FB: 4 Fachböden in den CAD-Schlitzen 308/643/978/1369 mm, der oberste fluchtet mit dem Hutboden (Select).
@@ -299,8 +299,9 @@ function puffer(x, y, z) {
 }
 const KORPUS_VORN = 0.2478, KORPUS_HINTEN = -0.2522;   // Vorder- und Rückfläche des Korpus (CAD)
 /* Doppel-Abteil: Fuge zwischen den zueinanderschlagenden Türen (Vorbilder 2–4 mm) und Rücksprung der Mittelwand im Paar
-   (CAD: Mittelwand-Front 246,2 mm, Türrückseite 228,3 mm → 22 mm zurück, 4 mm Luft hinter der Tür) */
-const MITTELFUGE = 0.003, MITTELWAND_ZURUECK = 0.022;
+   (CAD: Mittelwand-Front 246,2 mm, Türrückseite 228,3 mm). 32 mm zurück → 14 mm Luft hinter den Türen: Platz für die
+   Anschlaglasche der linken Tür und den Riegel der rechten, der hinter die Lasche greift (GESCHÄTZT, ohne Zeichnung) */
+const MITTELFUGE = 0.003, MITTELWAND_ZURUECK = 0.032;
 /** Tür im Doppel-Abteil verbreitern: Ecken jenseits eines ebenen Streifens (ohne Löcher, Kiemen, Schlossloch) zwischen Schloss
     und Lüftung verschieben – der Streifen wird je Türvariante aus den Ecken gesucht (größte Lücke bei x −235 … −170 mm) */
 function tuerEbene(geo) {
@@ -324,6 +325,21 @@ function vorneStauchen(geo, um) {
   p.needsUpdate = true; g.computeBoundingBox(); g.computeBoundingSphere(); g.userData.shared = true;
   gestaucht.set(geo, g); return g;
 }
+/* Anschlaglasche der linken Tür im Doppel-Abteil (Jakob, 08.12.2026): ein Blechstreifen innen an der Schließkante des
+   Standflügels, der über die Fuge hinter die rechte Tür (Gangflügel) greift. Solange die rechte Tür zu ist, hält er die linke
+   zurück – sie kann erst aufgehen, wenn die rechte offen ist; beim Schließen umgekehrt. Der Riegel der rechten Tür greift
+   hinter die Lasche. Von außen unsichtbar (die Fuge bleibt wie auf dem Select-Foto). Maße GESCHÄTZT bis eine Zeichnung
+   vorliegt: Blech 1,5 mm in Türfarbe, 20 mm auf der eigenen Tür, 15 mm hinter der rechten, oben und unten 45 mm kürzer
+   als das Türblatt; liegt in der 4-mm-Luft zwischen Türrückseite und zurückgesetzter Mittelwand. */
+const LASCHE = { eigen: 0.02, ueber: 0.015, dicke: 0.0015, kuerzer: 0.045, luft: 0.0003 };
+function anschlagLasche(kante, hoehe, mat) {
+  const breit = LASCHE.eigen + MITTELFUGE + LASCHE.ueber;
+  const geo = new RoundedBoxGeometry(breit, hoehe - 2 * LASCHE.kuerzer, LASCHE.dicke, 2, LASCHE.dicke * 0.45);
+  const m = new THREE.Mesh(geo, mat); m.name = 'anschlaglasche';
+  m.position.set(kante - LASCHE.eigen + breit / 2, 0, -LASCHE.luft - LASCHE.dicke / 2);
+  m.castShadow = true; m.receiveShadow = true; m.userData.dispose = true;
+  return m;
+}
 function tuerVerbreitern(flaeche, name, um) {
   flaeche.children.forEach((m, k) => { if (m.isMesh) m.geometry = dehnen(m.geometry, tuerEbene(m.geometry), um, 0, `${name}#${k}`); });
 }
@@ -343,7 +359,7 @@ function fuss(farben, x, z) {
    dahinter Schlossgehäuse 30 × 40 × 18 mm und Riegel 40 × 18 × 3 mm (wie übliche Möbel-Hebelschlösser). Ursprung = Achse, z = Türinnenseite.
    seite = Richtung zur Schließkante der Tür (−1 links, +1 rechts, in Koordinaten der ungespiegelten CAD-Tür): dorthin greift der Riegel. */
 let zsGeo = null;
-function zylinderschloss(dicke, seite) {
+function zylinderschloss(dicke, seite, riegelZ = -0.02) {
   zsGeo ||= {
     rosette: new THREE.CylinderGeometry(0.0115, 0.0115, 0.003, 40).rotateX(Math.PI / 2),
     kern: new THREE.CylinderGeometry(0.0085, 0.0085, 0.0012, 36).rotateX(Math.PI / 2),
@@ -358,7 +374,7 @@ function zylinderschloss(dicke, seite) {
   teilZ(zsGeo.kern, M.chrome || M.steel, 0, 0, dicke + 0.0036);
   teilZ(zsGeo.schlitz, M.plasticBlack, 0, 0, dicke + 0.0042);
   teilZ(zsGeo.gehaeuse, M.zinc, 0, 0, -0.009).userData.detail = true;
-  teilZ(zsGeo.riegel, M.zinc, seite * 0.02, 0, -0.02).userData.detail = true;
+  teilZ(zsGeo.riegel, M.zinc, seite * 0.02, 0, riegelZ).userData.detail = true;
   return g;
 }
 /**
@@ -504,7 +520,22 @@ export function aufbauen(B, a) {
       schloss.position.set(spiegel ? -(sp[0] - um) : sp[0] - um, sp[1], sp[2]);   // verbreitert: Schloss bleibt an der Schließkante
       // Schließkante liegt vom Band aus gesehen hinter dem Schloss: gleiche Richtung wie das Schloss vom Drehpunkt.
       // Gespiegelte Tür (linke Tür im Doppel-Abteil): kein Schloss – die rechte Tür hält sie geschlossen
-      if (!spiegel) { schloss.add(a.schloss === 'zs' ? zylinderschloss(dicke, Math.sign(sp[0]) || -1) : teil(B, 'schloss', farben)); blatt.add(schloss); }
+      // Rechte Tür im Paar: der Riegel greift hinter die Anschlaglasche der linken Tür (statt hinter die Rahmenfront)
+      const hinterLasche = -(LASCHE.luft + LASCHE.dicke + 0.0013);
+      if (!spiegel) {
+        if (a.schloss === 'zs') schloss.add(zylinderschloss(dicke, Math.sign(sp[0]) || -1, paar ? hinterLasche - 0.0015 : -0.02));
+        else {
+          const dv = teil(B, 'schloss', farben); schloss.add(dv);
+          // CAD-Vorreiber: das Teil ganz hinter der Tür (bis 1 mm hinter der Rückseite) – im Paar hinter die Lasche rücken
+          if (paar) for (const m of dv.children) if (m.isMesh) {
+            m.geometry.computeBoundingBox(); const bb = m.geometry.boundingBox.clone().applyMatrix4(m.matrix);
+            if (bb.max.z + sp[2] < 0.0002) m.position.z += hinterLasche - (bb.max.z + sp[2]);
+          }
+        }
+        blatt.add(schloss);
+      }
+      // Linke Tür im Paar: Anschlaglasche an der Schließkante (Bandkante bei x = 0, Schließkante bei x = Breite)
+      else if (paar) blatt.add(anschlagLasche(tv.breite + um, tv.hoehe, material('tuer', tf ? { ...farben, tuer: tf } : farben)));
       korpus.add(pivot);
       // Türanschlag: zwei Gummipuffer am Korpus auf der Schließseite, oben und unten
       // Doppel-Abteil: an der Mittelfuge schlagen die Türen auf die zurückgesetzte Mittelwand – dort keine Puffer am Rahmen
