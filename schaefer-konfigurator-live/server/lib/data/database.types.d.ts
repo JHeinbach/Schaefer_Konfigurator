@@ -171,6 +171,10 @@ export interface Tables {
   configuration_drafts: {
     id: Uuid; customer_id: Uuid | null; profile_id: Uuid | null; product_id: string; area: ProductArea; name: string; data: Record<string, unknown>; version: number; finished: boolean; created_at: Timestamp; updated_at: Timestamp;
   };
+  /** Geteilte Warenkörbe des Kleiderspind-Konfigurators (Migration 0020; 0019 ist auf feat/zufaellige-vorgangsnummern vergeben) */
+  shared_carts: {
+    id: Uuid; key_hash: string; number: number; items: Record<string, unknown>[]; version: number; created_at: Timestamp; updated_at: Timestamp; opened_at: Timestamp;
+  };
   room_projects: {
     id: Uuid; name: string; customer_id: Uuid | null; sales_user_id: Uuid | null; data: Record<string, unknown>; version: number;
     status: RoomStatus; submitted_at: Timestamp | null; submitted_variant: string; quote_numbers: string[]; contact: GuestContact | null;

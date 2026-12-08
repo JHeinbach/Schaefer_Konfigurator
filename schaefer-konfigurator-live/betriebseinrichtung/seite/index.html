@@ -18,12 +18,12 @@
 <link rel="preload" href="/assets/modelle/ba26-unterbau.glb?v=1" as="fetch" crossorigin>
 <link rel="stylesheet" href="/vendor/fonts/open-sans.css">
 <link rel="stylesheet" href="/assets/css/model-buttons.css">
-<link rel="stylesheet" href="/betriebseinrichtung/css/kleiderspind.css?v=16">
+<link rel="stylesheet" href="/betriebseinrichtung/css/kleiderspind.css?v=17">
 <link rel="stylesheet" href="/betriebseinrichtung/css/kleiderspind-mobil.css?v=12">
 <script src="/assets/js/zugang-hinweis.js" defer></script>
 <script src="/betriebseinrichtung/js/vorab.js"></script>
 <script type="importmap">{ "imports": { "three": "/vendor/three/build/three.module.js", "three/addons/": "/vendor/three/examples/jsm/" } }</script>
-<script type="module" src="/betriebseinrichtung/js/app.js?v=16"></script>
+<script type="module" src="/betriebseinrichtung/js/app.js?v=17"></script>
 </head>
 <body data-cookie-ecke="links">
 <a class="skip" href="#auswahl">Zur Auswahl springen</a>
@@ -107,7 +107,7 @@
 
 <div class="korb-schleier" id="korbSchleier" hidden></div>
 <aside class="korb-leiste" id="korbLeiste" role="dialog" aria-modal="true" aria-labelledby="korbTitel" hidden>
-  <div class="kl-kopf"><h2 id="korbTitel">Warenkorb <span id="korbZahl"></span></h2><button class="kl-zu" type="button" data-korb-zu aria-label="Warenkorb schließen" title="Schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="kl-kopf"><h2 id="korbTitel">Warenkorb <span id="korbZahl"></span><em class="korb-nr-kopf" id="korbNr" hidden></em></h2><button class="kl-zu" type="button" data-korb-zu aria-label="Warenkorb schließen" title="Schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div class="kl-inhalt" id="korbInhalt"></div>
   <div class="kl-fuss" id="korbFuss"></div>
 </aside>

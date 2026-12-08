@@ -8,11 +8,15 @@
      2. Positionen: hinzufügen, ersetzen (nach „Bearbeiten“), Stückzahl, entfernen, leeren; Zähler im Kopf
      3. Ansicht in der Seitenleiste und im Schritt „Anfrage“: Liste mit Bild, Kurzbeschreibung, Konfigurationscode, Stückzahl,
         Bearbeiten, Entfernen; die gerade hinzugefügte Position leuchtet kurz auf
+     4. Schlüssel (ohne Konto): Warenkorb unter einem Schlüssel speichern (erzeugt oder selbst ausgedacht) und auf jedem Gerät
+        öffnen (/api/warenkorb/*, server/lib/data/warenkorbService.js). Verbunden: jede Änderung wird kurz danach gespeichert,
+        beim Zurückkehren zur Seite der neueste Stand geholt. Beim Öffnen wird der Warenkorb dieses Geräts dazugelegt.
+        Verbindung in localStorage „spind-warenkorb-schluessel“ (notwendig für die gewählte Funktion, wie der Warenkorb)
    Eine Position ist eine Ausführung (Merkmale samt Innenausstattung/Sonderausführung „_innen“ und Zubehör „_zub“) mit Bild
    und Stückzahl. Einmal hineingelegt, ändert sie sich nur über „Ersetzen“ nach dem Bearbeiten. Die Anfrage
    (app.js) sendet alle Positionen an /api/anfrage – der Server legt je Position einen Vorgang an.
    ===================================================================== */
-const KEY = 'spind-warenkorb';
+const KEY = 'spind-warenkorb', VERB = 'spind-warenkorb-schluessel';
 const STIFT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>';
 const EIMER = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/></svg>';
 /** So viele Ausführungen gehen in eine Anfrage (wie WARENKORB_MAX in server/api/public.js) */
@@ -21,14 +25,15 @@ export const MAX = 12;
 /**
  * @typedef {{ id: string, zustand: Record<string, string>, titel: string, kurz: string, code: string, typ?: string, hinweis: string, bild: string, menge: number, zeit: number }} Position
  *   zustand: Merkmale samt „_innen“ (Kurzform der Sonderausführung); hinweis: Innenleben als Text für den Vertrieb
- * @param {{ esc: (s: any) => string }} o
+ * @param {{ esc: (s: any) => string, api?: (url: string, opt?: any) => Promise<any>, onExtern?: () => void, onHinweis?: (t: string) => void }} o
+ *   api: Aufruf des Servers (app.js); onExtern: Warenkorb wurde von außen geändert (anderes Gerät) – neu zeichnen
  */
 export function createWarenkorb(o) {
   /* 1. Speicher */
   /** @returns {Position[]} */
   const lesen = () => { try { const l = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(l) ? l.filter(x => x && x.id && x.zustand) : []; } catch { return []; } };
   /** @param {Position[]} l */
-  const schreiben = l => { try { localStorage.setItem(KEY, JSON.stringify(l.slice(0, MAX))); } catch { return false; } zaehler(); return true; };
+  const schreiben = (l, abgleichen = true) => { try { localStorage.setItem(KEY, JSON.stringify(l.slice(0, MAX))); } catch { return false; } zaehler(); if (abgleichen && verbindung()) planen(); return true; };
   const schluessel = (/** @type {Record<string, string>} */ z) => JSON.stringify(Object.keys(z).sort().map(k => [k, z[k]]));
   function zaehler() {
     const n = lesen().length;
@@ -37,6 +42,38 @@ export function createWarenkorb(o) {
       b.setAttribute('aria-label', n ? `Warenkorb, ${n} ${n === 1 ? 'Ausführung' : 'Ausführungen'}` : 'Warenkorb, leer');
     }
   }
+
+  /* 4. Schlüssel (Teil 1: Abgleich) */
+  /** @returns {{ schluessel: string, nummer: number, eigen?: boolean } | null} */
+  const verbindung = () => { try { const v = JSON.parse(localStorage.getItem(VERB) || 'null'); return v && v.schluessel ? v : null; } catch { return null; } };
+  const verbSetzen = (/** @type {any} */ v) => { try { if (v) localStorage.setItem(VERB, JSON.stringify(v)); else localStorage.removeItem(VERB); } catch { /* privat */ } };
+  let uhr = 0, laedt = false;
+  const planen = () => { clearTimeout(uhr); uhr = setTimeout(hochladen, 600); };
+  async function hochladen() {
+    uhr = 0; const v = verbindung(); if (!v || !o.api) return;
+    try { const r = await o.api('/api/warenkorb/speichern', { method: 'POST', body: { schluessel: v.schluessel, positionen: lesen() } }); verbSetzen({ ...v, nummer: r.nummer }); }
+    catch (e) { if (/** @type {any} */ (e).code === 'warenkorb_fehlt') { verbSetzen(null); o.onHinweis?.('Der gespeicherte Warenkorb wurde nicht gefunden – die Verbindung ist aufgehoben.'); o.onExtern?.(); } }
+  }
+  /** Server-Stand und Warenkorb dieses Geräts zusammenführen: Server zuerst, dazu was hier neu ist (gleiche Ausführung nur einmal) */
+  const zusammen = (/** @type {Position[]} */ server, /** @type {Position[]} */ hier) => {
+    const l = [...server], da = new Set(server.map(x => schluessel(x.zustand))); let dazu = 0;
+    for (const x of hier) if (!da.has(schluessel(x.zustand)) && l.length < MAX) { l.push(x); da.add(schluessel(x.zustand)); dazu++; }
+    return { l, dazu };
+  };
+  /** Neuesten Stand holen (beim Start und beim Zurückkehren zur Seite) – nicht, solange eine eigene Änderung unterwegs ist */
+  async function aktualisieren() {
+    const v = verbindung(); if (!v || !o.api || uhr || laedt) return;
+    laedt = true;
+    try {
+      const r = await o.api('/api/warenkorb/oeffnen', { method: 'POST', body: { schluessel: v.schluessel } });
+      if (uhr) return;
+      const alt = JSON.stringify(lesen()); verbSetzen({ ...v, nummer: r.nummer });
+      if (JSON.stringify(r.positionen) !== alt) { schreiben(r.positionen, false); o.onExtern?.(); }
+    } catch (e) { if (/** @type {any} */ (e).code === 'warenkorb_fehlt') { verbSetzen(null); o.onExtern?.(); } }
+    finally { laedt = false; }
+  }
+  addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') aktualisieren(); });
+  addEventListener('pageshow', e => { if (/** @type {PageTransitionEvent} */ (e).persisted) aktualisieren(); });
 
   /* 2. Positionen */
   const menge = (/** @type {unknown} */ n) => Math.max(1, Math.min(999, Math.round(Number(n)) || 1));
@@ -60,6 +97,25 @@ export function createWarenkorb(o) {
     setzeMenge(/** @type {string} */ id, /** @type {unknown} */ n) { const l = lesen(), x = l.find(q => q.id === id); if (!x) return 0; x.menge = menge(n); schreiben(l); return x.menge; },
     entfernen: (/** @type {string} */ id) => schreiben(lesen().filter(x => x.id !== id)),
     leeren: () => schreiben([]),
+
+    /* 4. Schlüssel (Teil 2: Bedienung) */
+    verbindung, aktualisieren,
+    /** Warenkorb unter einem Schlüssel speichern; eigen leer = Schlüssel erzeugen lassen @param {string} [eigen] */
+    async anlegen(eigen = '') {
+      const r = await /** @type {any} */ (o.api)('/api/warenkorb/anlegen', { method: 'POST', body: { schluessel: eigen, positionen: lesen() } });
+      verbSetzen({ schluessel: r.schluessel, nummer: r.nummer, eigen: !!eigen }); zaehler();
+      return r;
+    },
+    /** Warenkorb mit Schlüssel öffnen – der Warenkorb dieses Geräts wird dazugelegt @param {string} s @returns {Promise<{ nummer: number, dazu: number, anzahl: number }>} */
+    async verbinden(s) {
+      const r = await /** @type {any} */ (o.api)('/api/warenkorb/oeffnen', { method: 'POST', body: { schluessel: s } });
+      const { l, dazu } = zusammen(r.positionen, lesen());
+      verbSetzen({ schluessel: r.schluessel, nummer: r.nummer, eigen: !/^[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/.test(r.schluessel) });
+      schreiben(l, false); if (dazu) await hochladen();
+      return { nummer: r.nummer, dazu, anzahl: l.length };
+    },
+    /** Verbindung lösen – der Warenkorb bleibt auf diesem Gerät und gespeichert */
+    trennen() { clearTimeout(uhr); uhr = 0; verbSetzen(null); zaehler(); },
 
     /* 3. Ansicht */
     /** Liste für Seitenleiste und Schritt „Anfrage“ (code: Konfigurationscode zeigen)
