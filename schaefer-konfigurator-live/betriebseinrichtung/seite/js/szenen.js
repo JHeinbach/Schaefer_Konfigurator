@@ -6,7 +6,8 @@
    mit der Spindbreite mit (Gruppen „links“/„rechts“); Boden, Rückwand, Decke sind genau raumgroß und ziehen ihre Ecken mit
    (extras.dehnen, Texturkoordinaten gehen mit) – das Fensterloch bleibt deckungsgleich mit dem Fenster.
    Sichtregeln (Jakob, 08.12.2026), weich ein- und ausgeblendet: Was an einer Wand oder der Decke hängt (extras.sicht), fällt weg,
-   sobald diese Fläche aus der Kamera nicht zu sehen ist; Stehendes nur, wenn es den Spind stark verdeckt; Außenraum hinter
+   sobald diese Fläche aus der Kamera nicht zu sehen ist; Stehendes über 1,2 m nur, wenn es den Spind stark verdeckt (Sessel,
+   Tische, Sofas bleiben immer); Außenraum hinter
    Fenstern, wenn die Kamera hinter der Rückwand oder über der Decke ist.
    Schnittstelle wie room-scenes.js (adapter.createScenery): set(name), fit(box), blick(kamera, ms) je Bild.
    Inhalt
@@ -17,7 +18,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
 const RAEUME = { umkleide: 'umkleide', werkstatt: 'werkstatt', buero: 'buero', beton: 'beton' };
-const url = name => `/assets/modelle/raeume/ba26-raum-${name}.glb?v=10`;
+const url = name => `/assets/modelle/raeume/ba26-raum-${name}.glb?v=11`;
 const BLENDE_MS = 240;   // Dauer des Aus- und Einblendens
 
 /**
@@ -83,6 +84,8 @@ export function createSzenen(o) {
       },
       fit(b) { box = b ? b.clone() : null; zeigen(); },
       aktualisieren: zeigen,
+      /** Wartet, bis ein Raum geladen ist (für Renderings in diesem Raum) */
+      bereit: name => Promise.resolve(RAEUME[name] ? raum(name) : null),
       /** Sichtregeln je Bild anwenden; ms = vergangene Zeit (Infinity: sofort, z. B. für Renderings).
           @returns 0 nichts geändert, 1 blendet gerade, 2 ein Teil ist erschienen oder verschwunden (Schatten neu) */
       blick(kamera, ms = 16) {
@@ -114,6 +117,7 @@ export function createSzenen(o) {
     return api;
   };
   fabrik.aktualisieren = () => api?.aktualisieren();
+  fabrik.bereit = name => api?.bereit(name) || Promise.resolve(null);
   return fabrik;
 }
 
@@ -135,7 +139,7 @@ function sichtTeile(g) {
     });
     if (!netze.length) continue;
     const box = new THREE.Box3().setFromObject(o), groesse = box.getSize(new THREE.Vector3());
-    teile.push({ o, an: String(s).split(/\s+/).filter(Boolean), a: 1, netze, box, flach: groesse.y < 0.1, verdeckt: false });
+    teile.push({ o, an: String(s).split(/\s+/).filter(Boolean), a: 1, netze, box, flach: groesse.y < 0.1, niedrig: groesse.y < 1.2 && box.min.y < 0.2, verdeckt: false });
   }
   return teile;
 }
@@ -157,6 +161,7 @@ const flaecheVon = q => Math.max(0, q.x1 - q.x0) * Math.max(0, q.y1 - q.y0);
 function verdeckt(t, spind, kamera) {
   const q = bildRechteck(t.box, kamera);
   if (q.tiefe >= spind.tiefe) return false;           // steht hinter dem Spind
+  if (t.niedrig && !q.hinter) return false;           // Sessel, Tische, Sofas, Bänke: man sieht darüber hinweg – bleiben stehen
   if (q.hinter) return true;                          // Kamera steckt darin oder dicht davor
   const schnitt = { x0: Math.max(q.x0, spind.x0), x1: Math.min(q.x1, spind.x1), y0: Math.max(q.y0, spind.y0), y1: Math.min(q.y1, spind.y1) };
   const anteil = flaecheVon(schnitt) / Math.max(1e-6, flaecheVon(spind)), gross = flaecheVon(q) / 4;
