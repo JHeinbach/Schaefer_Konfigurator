@@ -39,9 +39,10 @@ export const abteileZahl = n => Math.min(INNEN.abteileMax, Math.max(INNEN.abteil
     der Fachboden liegt 1,5 mm über der Schlitzmitte (Hutboden im CAD: 1369). Dazwischen geht kein Boden. */
 export const RASTER = [197, 253, 308, 392, 532, 643, 811, 978, 1090, 1229, 1313, 1369, 1424];
 export const ARTEN = { boden: 'Fachboden', stange: 'Kleiderstange' };
-/** 4 Fachböden (W4FB, W8FB): gleichmäßig über die lichte Höhe 1627 mm (Mitten 325, 651, 976, 1302) – die nächsten Schlitze
-    ergeben fünf Fächer von 296–310 mm lichter Höhe */
-export const VIER_FACHBOEDEN = [308, 643, 978, 1313];
+/** 4 Fachböden (W4FB, W8FB): der oberste fluchtet mit dem Hutboden (Schlitz 1369) wie bei Schäfer Shop „Select“ (Foto 137015B:
+    oberster Fachboden auf Hutbodenhöhe) und in der Skizze der Typenübersicht; die übrigen drei in den Schlitzen 308/643/978 →
+    fünf Fächer mit 296 / 310 / 310 / 366 / 246 mm lichter Höhe (docs/KL26-3D-PLAN.md § 4) */
+export const VIER_FACHBOEDEN = [308, 643, 978, INNEN.hutboden];
 /** Produktgruppen mit Doppel-Abteilen (je zwei Abteile à 300 mm gehören zusammen, Türen gegenläufig) */
 export const DOPPEL = ['kl26-sw', 'kl26-w4fb', 'kl26-w8fb'];
 export const istDoppel = gruppe => DOPPEL.includes(String(gruppe || ''));
@@ -49,6 +50,14 @@ export const istDoppel = gruppe => DOPPEL.includes(String(gruppe || ''));
 export const abteilArt = (gruppe, i) => (gruppe === 'kl26-w8fb' || (gruppe === 'kl26-w4fb' && i % 2 === 1) ? 'faecher' : 'garderobe');
 /** Bandseite der Tür von Abteil i: Doppel-Abteile gegenläufig (links Band links, rechts Band rechts); null = wie im CAD */
 export const bandSeite = (gruppe, i) => (istDoppel(gruppe) ? (i % 2 === 0 ? 'links' : 'rechts') : null);
+/** Öffnungswinkel (Grad) der Tür von Abteil i bei n Abteilen: 100° (Hersteller 100–110°); hängen zwei gegenläufige Türen an
+    derselben Mittelwand (Doppel-Abteile 4/1: Tür 2 und 3), höchstens 90° – sonst schwenken ihre freien Kanten ineinander.
+    CAD-Tür: Band rechts. @param {string} gruppe @param {number} i @param {number} n */
+export function tuerWinkel(gruppe, i, n) {
+  const band = k => bandSeite(gruppe, k) || 'rechts';
+  const begrenzt = (band(i) === 'rechts' && i + 1 < n && band(i + 1) === 'links') || (band(i) === 'links' && i > 0 && band(i - 1) === 'rechts');
+  return begrenzt ? 90 : 100;
+}
 const ART_KURZ = { boden: 'b', stange: 's' };
 export const istBoden = art => art === 'boden';
 /** Trennwand transluzent (C+P): 1210 mm hoch, hängt an der Kleiderstange */

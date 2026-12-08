@@ -6,7 +6,9 @@
                   Bausatz abgeleitet, die Garderobe der Umkleide trägt die Jacken der Beispielbestückung
      • packen:    Rohdateien aus Blender verlustfrei verdichten (meshopt wie der Bausatz, Texturen als WebP) und prüfen
    Ergebnis (nur Dateien, eingebunden wird später in betriebseinrichtung/seite/js/bausatz.js bzw. room-scenes.js):
-     public/assets/modelle/ba26-tuer-<muster>.glb  je Muster (glatt, kiemen, kiemenfeld, lochung) vier Türen: 300/400 × durchgehend/halb
+     public/assets/modelle/ba26-tuer-<muster>.glb  je Muster (s-lochung, kiemen, lochung) vier Türen: 300/400 × durchgehend/halb
+     public/assets/modelle/ba26-tuer-<muster>-ohne.glb  je Muster 300 mm durchgehend/halb ohne Schloss und Schlossloch
+                  (linke Tür der Doppel-Abteile, lädt nur dort)
      public/assets/modelle/ba26-unterbau.glb       fuss, sitzbank, sockel – schwarz (Werkstoff „unterbau“, RAL 9005)
      public/assets/modelle/raeume/ba26-raum-*.glb  umkleide, werkstatt, buero, beton
    Inhalt
@@ -54,7 +56,8 @@ if (befehl === 'packen') {
   // Türen je Muster in eine eigene Datei: die Seite lädt nur das gewählte Muster
   const MUSTER = ['s-lochung', 'kiemen', 'lochung'];
   const auftraege = [
-    ...MUSTER.map(m => ['tuermuster-roh.glb', path.join(MODELLE, `ba26-tuer-${m}.glb`), new RegExp(`^tuer-${m}-`)]),
+    ...MUSTER.map(m => ['tuermuster-roh.glb', path.join(MODELLE, `ba26-tuer-${m}.glb`), new RegExp(`^tuer-${m}-(?!.*-ohne$)`)]),
+    ...MUSTER.map(m => ['tuermuster-roh.glb', path.join(MODELLE, `ba26-tuer-${m}-ohne.glb`), new RegExp(`^tuer-${m}-.*-ohne$`)]),
     ['unterbau-roh.glb', path.join(MODELLE, 'ba26-unterbau.glb')],
     ...['umkleide', 'werkstatt', 'buero', 'beton'].map(r => [`raum-${r}-roh.glb`, path.join(MODELLE, 'raeume', `ba26-raum-${r}.glb`)]),
   ];

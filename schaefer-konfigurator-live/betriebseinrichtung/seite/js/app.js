@@ -281,7 +281,8 @@ const aufbauFertig = async () => { while (bauTimer || bauLaeuft) await new Promi
 async function umbauen() {
   if (!Stage || !S.bausatz) return;
   const nr = ++bauNr;
-  await musterLaden(S.bausatz, S.werte.tuermuster);   // gewählte Türlüftung nachladen (S-Lochung steckt im Bausatz)
+  // gewählte Türlüftung nachladen (S-Lochung steckt im Bausatz); Doppel-Abteile auch die linke Tür ohne Schloss
+  await musterLaden(S.bausatz, S.werte.tuermuster, istDoppel(S.werte.produktgruppe));
   if (nr !== bauNr) return;
   let gruppe;
   try { gruppe = aufbauen(S.bausatz, aufbauWerte()); }
@@ -463,9 +464,11 @@ function vorschauStarten() {
       const frei = wertFrei(ch, vid);
       const titel = `${ch.name}: ${anzeigeWert(ch, vid)}`;
       if (!frei) return null;   // Begründung steht am „i“
-      if (cid === 'tuermuster' && !musterBereit(S.bausatz, vid)) { musterLaden(S.bausatz, vid); return null; }   // erst nach dem Laden zeigen
       // Gruppenwechsel verwirft eine eigene Einteilung (wie beim Klick): Vorschau mit der Einteilung der neuen Gruppe
       const neu = mitWahl(S.werte, cid, vid).values, ausschnitt = AUSSCHNITT[cid] || 'ganz';
+      // Türen erst nach dem Laden zeigen (Muster bzw. linke Tür ohne Schloss bei Doppel-Abteilen)
+      const doppel = istDoppel(neu.produktgruppe);
+      if (!musterBereit(S.bausatz, neu.tuermuster, doppel)) { musterLaden(S.bausatz, neu.tuermuster, doppel); return null; }
       const werte = ['produktgruppe', 'fachhoehe'].includes(cid) ? { ...neu, ...(S.zub ? { _zub: zubehoerKurz(S.zub) } : {}) } : zustand(neu);
       const text = istFarbe(ch) ? TEXT.farbwirkung[vid] : TEXT.werthilfe?.[vid] || TEXT.merkmale[cid] || '';
       return { titel, text: text || '', werte, ausschnitt, schluessel: JSON.stringify([aufbauWerte(werte), ausschnitt, !!S.bausatz.inhalt]) };
