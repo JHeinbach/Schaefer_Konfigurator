@@ -1,22 +1,14 @@
 /* =====================================================================
    Kleiderspind KL26 – Szenen im echten Maßstab: Räume aus GLB
    ---------------------------------------------------------------------
-   Ersetzt für diese Seite die gezeichneten Räume (public/assets/js/room-scenes.js) durch die vier modellierten Räume
-   aus tools/ba26-raeume.py (public/assets/modelle/raeume/ba26-raum-*.glb; Aufbau: docs/BA26-3D-ZUBEHOER.md Abschnitt 4):
-   geschlossene Räume mit Seitenwänden und Decke, je nach einem Referenzraum, Texturen und Modelle teils von Poly Haven (CC0).
-   Alles in Metern wie der Spind (Sitzbank 45 cm, Tisch 74 cm, Raumhöhe 2,9–4,0 m): So wirkt die Größe des Spinds wie im
-   echten Raum, ohne Maßstabsfigur (Jakob, 03.12.2026). Wände, Decke und Boden werfen keinen Schatten (extras.schatten = false).
-   Die Ausstattung links und rechts rückt mit der Spindbreite mit (Gruppen „links“/„rechts“ mit Anker und Abstand),
-   Boden und Rückwand bleiben stehen; vor dem Spind bleibt der Boden frei (Türen öffnen 100°, Sitzbank ragt vor).
-   Raumgröße (Jakob, 08.12.2026): Boden, Rückwand und Decke sind genau so groß wie der Raum. Mit der Spindbreite rücken die
-   Seitenwände; dabei ziehen diese Flächen ihre Ecken links und rechts des Spinds mit (extras.dehnen), die Texturkoordinaten
-   gehen mit – nichts verzieht sich, das Fenster und sein Loch in der Rückwand bleiben deckungsgleich.
-   Sichtregeln (Jakob, 08.12.2026), weich aus- und eingeblendet:
-     • Was an einer Wand oder an der Decke hängt (extras.sicht = links, rechts, hinten, decke), verschwindet, sobald diese Fläche
-       aus der Kamera nicht zu sehen ist (Wände und Decke sind nur von innen sichtbar) – es fiele sonst „in der Luft“.
-     • Was auf dem Boden steht, bleibt – außer es verdeckt viel vom Spind oder füllt einen großen Teil des Bildes vor dem Spind.
-     • Außenraum hinter Fenstern (aussen) verschwindet, wenn die Kamera hinter der Rückwand oder über der Decke ist.
-   Schnittstelle wie room-scenes.js (adapter.createScenery der Bühne): set(name), fit(box); dazu blick(kamera, ms) je Bild.
+   Vier modellierte, geschlossene Räume aus tools/ba26-raeume.py (ba26-raum-*.glb, docs/BA26-3D-ZUBEHOER.md Abschnitt 4), alles in
+   Metern wie der Spind, ohne Maßstabsfigur. Wände, Decke, Boden werfen keinen Schatten. Die Ausstattung links und rechts rückt
+   mit der Spindbreite mit (Gruppen „links“/„rechts“); Boden, Rückwand, Decke sind genau raumgroß und ziehen ihre Ecken mit
+   (extras.dehnen, Texturkoordinaten gehen mit) – das Fensterloch bleibt deckungsgleich mit dem Fenster.
+   Sichtregeln (Jakob, 08.12.2026), weich ein- und ausgeblendet: Was an einer Wand oder der Decke hängt (extras.sicht), fällt weg,
+   sobald diese Fläche aus der Kamera nicht zu sehen ist; Stehendes nur, wenn es den Spind stark verdeckt; Außenraum hinter
+   Fenstern, wenn die Kamera hinter der Rückwand oder über der Decke ist.
+   Schnittstelle wie room-scenes.js (adapter.createScenery): set(name), fit(box), blick(kamera, ms) je Bild.
    Inhalt
      1. Laden der Räume  2. Studio-Boden  3. Szene setzen und einpassen  4. Sichtregeln  5. Raumgröße
    ===================================================================== */
