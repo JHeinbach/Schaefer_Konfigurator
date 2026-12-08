@@ -55,6 +55,7 @@ Zwei 300er-Abteile, die Türen schlagen zueinander und **treffen sich mit 3 mm F
 - **Linke Tür**: gespiegelt, Band links, **ohne Schloss und ohne Schlossloch** (Türvariante `tuer-<muster>-300[-halb]-ohne` aus `tools/ba26-tuermuster.py`, eigene Datei `ba26-tuer-<muster>-ohne.glb`, lädt nur für Doppel-Abteile).
 - **Türbreite**: beide Türen um 20,5 mm verbreitert (halbe Stegbreite 19 mm + 3 mm Luft − 1,5 mm halbe Fuge). Gedehnt wird in einem ebenen Streifen zwischen Schlossbereich und Lüftung, den `bausatz.js` je Türvariante aus den Ecken sucht – Löcher, Kiemen und Schlossabstand (36 mm zur Fuge; Vorbilder 30–40 mm) bleiben exakt. **Geschätzt** (kein CAD der Paartür).
 - **Mittelwand im Paar**: 22 mm zurückgesetzt hinter die Türen (Türanschlag, C+P: „zurückgesetzter Mittelpfosten“). **Geschätzt**.
+- **Öffnen**: beide Türen eines Paares nur gemeinsam (eine Bewegung je Paar, „Türen 1 und 2“); die rechte (Gangtür, mit Riegel) dreht zuerst den Riegel und schwenkt einen Tick früher auf, die linke (Standflügel) folgt – beim Schließen umgekehrt (Jakob, 08.12.2026).
 - Wie die linke Tür innen gehalten wird (Lasche, Treibstange), ist offen; im 3D nicht dargestellt.
 
 ## 6. Öffnen ohne Überschneidung
