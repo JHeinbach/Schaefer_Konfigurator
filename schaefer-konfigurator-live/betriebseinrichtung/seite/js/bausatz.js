@@ -43,6 +43,7 @@ import { INNEN, innenAusKurz, standardInnen, abteilArt, bandSeite, istDoppel, tu
 const URL_BAUSATZ = '/assets/modelle/ba26-bausatz.glb?v=4';
 const URL_INHALT = '/assets/modelle/ba26-inhalt.glb?v=5';   // Poly Haven (CC0) und eigene Modelle (tools/ba26-inhalt.mjs)
 const URL_UNTERBAU = '/assets/modelle/ba26-unterbau.glb?v=1';
+const URL_ABLAGE = '/assets/modelle/ba26-ablage.glb?v=1';   // eigene Modelle für die Fachböden (tools/ba26-ablage.py)
 /** Türlüftungen: Wert des Merkmals „tuermuster“ → Datei (S-Lochung steckt im Bausatz) */
 export const TUERMUSTER = { 's-lochung': '/assets/modelle/ba26-tuer-s-lochung.glb?v=3', kiemen: '/assets/modelle/ba26-tuer-kiemen.glb?v=4', lochung: '/assets/modelle/ba26-tuer-lochung.glb?v=4' };
 /** Türen ohne Schloss und Schlossloch (linke Tür der Doppel-Abteile, nur 300 mm): Muster → Datei */
@@ -70,9 +71,10 @@ export function bausatzLaden(onProgress) {
     // Bodenblende: feste Lochung herausschneiden, aufbauen() setzt je Abteil eine mittige ein
     for (const n of ['boden-links', 'boden-mitte', 'boden-rechts']) out.teile[n].liste[0] = { ...out.teile[n].liste[0], geo: fensterAusschneiden(out.teile[n].liste[0].geo) };
     // Beispielbestückung erst nach dem Spind laden – sie darf das erste Bild nicht aufhalten
-    out.inhaltLaden = () => out.inhaltVersprechen ||= loader.loadAsync(URL_INHALT).then(inh => {
+    out.inhaltLaden = () => out.inhaltVersprechen ||= Promise.all([loader.loadAsync(URL_INHALT),
+      loader.loadAsync(URL_ABLAGE).catch(e => { console.warn('Ablage der Fachböden nicht geladen', e); return null; })]).then(([inh, ablage]) => {
       const alle = {};
-      for (const node of inh.scene.children) {
+      for (const node of [...inh.scene.children, ...(ablage ? ablage.scene.children : [])]) {
         node.traverse(o => { if (o.isMesh) { o.geometry.userData.shared = true; o.castShadow = true; o.receiveShadow = true; if (o.material.map) o.material.map.anisotropy = 8; } });
         alle[node.name] = node;
       }
@@ -193,16 +195,37 @@ function helm(B, i) {
   g.traverse(o => { if (o.isMesh) o.material = helmMat.get(/band/i.test(o.name + (o.parent ? o.parent.name : '')) ? 'band' : farbe); });
   return g;
 }
-/** Arbeitsjacke auf dem Kleiderbügel; Nullpunkt = Nacken, der Haken liegt HAKEN_HOCH darüber auf der Stange */
-const HAKEN_HOCH = 0.0745;
+/* Bügelhaken um die Kleiderstange. Die CAD-Stange ist ein stehendes Ovalrohr 30 × 15 mm (oben Halbrund, Radius 7,5 mm).
+   Der Haken steht quer zur Stange wie ein drehbarer Drahthaken: vorn hoch, im Bogen über die Stange (die Innenseite liegt
+   oben auf) und hinten ein Stück herunter. Draht Ø 3,4 mm, Bogen Radius 9,5 mm (Mittellinie). Er bleibt in Originalgröße,
+   auch wenn die Jacke kleiner gesetzt wird. Nullpunkt = Nacken des Bügels; Stange: Mitte z = 0, Oberkante HAKEN_HOCH darüber. */
+const HAKEN_HOCH = 0.075, STANGE_RUND = 0.0075;
+let hakenGeo = null;
+function buegelhaken() {
+  if (!hakenGeo) {
+    const r = 0.0095, cy = HAKEN_HOCH - STANGE_RUND, p = [[0.002, 0], [0.02, 0.0004], [0.033, 0.0028], [0.042, 0.0072], [cy - 0.012, r], [cy - 0.004, r]];
+    for (let k = 0; k <= 12; k++) { const a = (k / 12) * Math.PI; p.push([cy + Math.sin(a) * r, Math.cos(a) * r]); }
+    p.push([cy - 0.006, -r], [cy - 0.012, -r + 0.0006], [cy - 0.0155, -r + 0.0022]);
+    const kurve = new THREE.CatmullRomCurve3(p.map(([y, z]) => new THREE.Vector3(0, y, z)), false, 'centripetal');
+    hakenGeo = new THREE.TubeGeometry(kurve, 72, 0.0017, 10, false); hakenGeo.userData.shared = true;
+  }
+  const m = new THREE.Mesh(hakenGeo, M.steel); m.name = 'Bügelhaken'; m.castShadow = true;
+  return m;
+}
 const buegelMat = new THREE.MeshStandardMaterial({ name: 'Kleiderbügel', color: '#1C1E21', roughness: 0.55 });
+/** Arbeitsjacke auf dem Kleiderbügel mit Haken; Nullpunkt = Nacken, die Stange liegt mit ihrer Oberkante HAKEN_HOCH darüber */
 function jacke(B, art, w, gespiegelt, groesse = 1) {
   const q = B.inhalt && B.inhalt['jacke-' + art]; if (!q) return null;
   const g = new THREE.Group(); g.name = 'Arbeitsjacke';
-  for (const n of [q, B.inhalt.buegel, B.inhalt.haken]) if (n) { const k = klon(n); k.position.set(0, 0, 0); if (n !== q) k.traverse(o => { if (o.isMesh) o.material = /haken/.test(n.name) ? M.steel : buegelMat; }); g.add(k); }
-  g.scale.set((gespiegelt ? -1 : 1) * groesse, groesse, groesse);
+  const k = new THREE.Group(); k.scale.set((gespiegelt ? -1 : 1) * groesse, groesse, groesse); g.add(k, buegelhaken());
+  for (const n of [q, B.inhalt.buegel]) if (n) { const c = klon(n); c.position.set(0, 0, 0); if (n !== q) c.traverse(o => { if (o.isMesh) o.material = buegelMat; }); k.add(c); }
   return g;
 }
+
+/* Ablage auf Fachböden (tools/ba26-ablage.py): Kleidungsstapel, Handtücher, Brotdose mit Thermoskanne; Nullpunkt = Mitte unten */
+function ablageTeil(B, name) { const q = B.inhalt && B.inhalt[name]; if (!q) return null; const g = klon(q); g.name = name; g.position.set(0, 0, 0); return g; }
+/** Teile für freie Fächer in wechselnder Reihenfolge: [Name, nötige Höhe über der Ablage in mm] */
+const ABLAGE = [['stapel-arbeit', 120], ['handtuecher', 100], ['pause', 245], ['stapel-dunkel', 120]];
 
 /* ---------- 4. Aufbau ---------- */
 /** Merkmale des Produkts „kleiderspind-ba26“ → Auswahl für aufbauen(); w._innen = frei eingeteiltes Innenleben (Kurzform) */
@@ -307,7 +330,7 @@ export function aufbauen(B, a) {
   const halbIn = i => (frei ? frei[i].tuer === 'zwei' : halb);
   const innenY = h => (INNEN.boden + h) / 1000;
   const fach = B.teile.fachboden.extras, stange = B.teile.kleiderstange.extras;
-  const stangeY = (stange.min[1] + stange.max[1]) / 2;
+  const stangeY = (stange.min[1] + stange.max[1]) / 2, STANGE_HALB = (stange.max[1] - stange.min[1]) / 2;   // Ovalrohr 30 mm hoch
   const haken = B.teile.haken.extras.abstaende || [-0.06, 0, 0.06];
   const kleiderstange = (x, dy, i) => {
     const plus = plusVon(i), w = ws[i];
@@ -439,7 +462,7 @@ export function aufbauen(B, a) {
         if (st.art !== 'stange') return;
         const unter = t.slice(0, k).reverse().find(y => y.art === 'boden'), platz = st.h - (unter ? unter.h + INNEN.dicke / 2 : 0);
         const gr = platz >= 800 ? 1 : platz >= 700 ? 0.88 : 0; if (!gr) return;
-        const y = innenY(st.h) - HAKEN_HOCH * gr;
+        const y = innenY(st.h) + STANGE_HALB - HAKEN_HOCH;
         if (geteilt(st.h)) {
           const f = Math.min(1, (w / 2 - 0.03) / 0.24);
           for (const [s, farbe] of [[-1, 'dunkel'], [1, 'warn']]) { const j = jacke(B, farbe, w, s > 0, gr); if (j) { j.scale.x *= f; setzen(j, x + s * w / 4, y, stangeZ); } }
@@ -461,6 +484,23 @@ export function aufbauen(B, a) {
       if (oben) { if (art === 1) setzen(handschuhe(B), x, y(oben), 0.02, -0.15); else setzen(helm(B, i ? 1 : 0), x, y(oben), 0.03, drehHelm(i)); }
       const noch = nimm(art === 1 ? HELM : HAND, true);
       if (noch) { if (art === 1) setzen(helm(B, i + 1), x, y(noch), 0.03, drehHelm(i + 1)); else setzen(handschuhe(B), x, y(noch), 0.02, -0.15); }
+      // Kein Fachboden bleibt leer: übrige Ablagen (nicht der Innenboden) im Wechsel mit Kleidung, Handtüchern oder Pausenbrot
+      let k = i * 2 + art;
+      for (const l of ablagen) {
+        if (l.belegt || l.halb || l.h === 0) continue;
+        for (let t = 0; t < ABLAGE.length; t++) {
+          const [name, hoch] = ABLAGE[(k + t) % ABLAGE.length];
+          // Brotdose allein, wenn die Thermoskanne nicht ins Fach passt
+          const nurDose = name === 'pause' && l.frei < hoch && l.frei >= 80;
+          if (l.frei < hoch && !nurDose) continue;
+          const dreh = ((i * 7 + k) % 5 - 2) * 0.02;
+          if (name === 'pause') {
+            setzen(ablageTeil(B, 'brotdose'), x - (nurDose ? 0 : 0.035) * w / 0.3, y(l), 0.06, dreh);
+            if (!nurDose) setzen(ablageTeil(B, 'thermo'), x + 0.075 * w / 0.3, y(l), -0.07);
+          } else setzen(ablageTeil(B, name), x, y(l), 0.012, dreh);
+          l.belegt = true; k += t + 1; break;
+        }
+      }
     }
     for (let i = 0; i < n; i++) {
       const x = mitte(i), art = i % 3, versatz = art === 2 ? -0.014 : 0.014, w = ws[i];   // Bügelhaken neben dem mittleren Garderobenhaken
@@ -469,7 +509,7 @@ export function aufbauen(B, a) {
       } else if (!halb) {
         // Schwarz-Weiß-Trennung: links Straßenkleidung (dunkle Jacke), rechts Arbeitskleidung (Warnjacke)
         const dunkel = istDoppel(a.gruppe) ? i % 2 === 0 : art === 1;
-        setzen(jacke(B, dunkel ? 'dunkel' : 'warn', w, art === 2), x + versatz, stangeY - HAKEN_HOCH, stangeZ);
+        setzen(jacke(B, dunkel ? 'dunkel' : 'warn', w, art === 2), x + versatz, stangeY + STANGE_HALB - HAKEN_HOCH, stangeZ);
         // Straßenseite der Schwarz-Weiß-Trennung: nur die eigene Jacke – Helm, Handschuhe und Arbeitsschuhe gehören auf die Arbeitsseite
         if (a.gruppe === 'kl26-sw' && i % 2 === 0) continue;
         setzen(schuhe(B), x, boden, 0.03, art === 1 ? -0.05 : 0.04);
@@ -477,7 +517,7 @@ export function aufbauen(B, a) {
       } else {
         // zwei Fächer: Jacke eine Nummer kleiner abwechselnd oben und unten, dazu Helm, Handschuhe, Schuhe
         const gr = 0.88, j = jacke(B, art === 1 ? 'dunkel' : 'warn', w, art === 2, gr);
-        setzen(j, x + versatz, stangeHalb[art === 1 ? 0 : 1] - HAKEN_HOCH * gr, stangeZ);
+        setzen(j, x + versatz, stangeHalb[art === 1 ? 0 : 1] + STANGE_HALB - HAKEN_HOCH, stangeZ);
         if (art === 1) { setzen(helm(B, 0), x, ablage, 0.03, drehHelm(i)); } else setzen(schuhe(B), x, boden, 0.03, 0.03);
       }
     }

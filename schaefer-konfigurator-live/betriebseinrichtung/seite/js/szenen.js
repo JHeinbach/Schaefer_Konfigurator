@@ -2,9 +2,10 @@
    Kleiderspind KL26 – Szenen im echten Maßstab: Räume aus GLB
    ---------------------------------------------------------------------
    Ersetzt für diese Seite die gezeichneten Räume (public/assets/js/room-scenes.js) durch die vier modellierten Räume
-   aus tools/ba26-raeume.py (public/assets/modelle/raeume/ba26-raum-*.glb; Aufbau: docs/BA26-3D-ZUBEHOER.md Abschnitt 4).
-   Alles in Metern wie der Spind (Sitzbank 45 cm, Tisch 75 cm, Raumhöhe 3,0–4,5 m), eingerichtet mit Designerstücken:
-   So wirkt die Größe des Spinds wie im echten Raum, ohne Maßstabsfigur (Jakob, 03.12.2026).
+   aus tools/ba26-raeume.py (public/assets/modelle/raeume/ba26-raum-*.glb; Aufbau: docs/BA26-3D-ZUBEHOER.md Abschnitt 4):
+   geschlossene Räume mit Seitenwänden und Decke, je nach einem Referenzraum, Texturen und Modelle teils von Poly Haven (CC0).
+   Alles in Metern wie der Spind (Sitzbank 45 cm, Tisch 74 cm, Raumhöhe 2,9–4,0 m): So wirkt die Größe des Spinds wie im
+   echten Raum, ohne Maßstabsfigur (Jakob, 03.12.2026). Wände, Decke und Boden werfen keinen Schatten (extras.schatten = false).
    Die Ausstattung links und rechts rückt mit der Spindbreite mit (Gruppen „links“/„rechts“ mit Anker und Abstand),
    Boden und Rückwand bleiben stehen; vor dem Spind bleibt der Boden frei (Türen öffnen 100°, Sitzbank ragt vor).
    Schnittstelle wie room-scenes.js (adapter.createScenery der Bühne): set(name), fit(box).
@@ -16,7 +17,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
 const RAEUME = { umkleide: 'umkleide', werkstatt: 'werkstatt', buero: 'buero', beton: 'beton' };
-const url = name => `/assets/modelle/raeume/ba26-raum-${name}.glb?v=5`;
+const url = name => `/assets/modelle/raeume/ba26-raum-${name}.glb?v=6`;
 
 /**
  * @param {{ spindBreite: () => number }} o spindBreite in Metern (Korpus)
@@ -36,7 +37,8 @@ export function createSzenen(o) {
         const g = gltf.scene.children[0] || gltf.scene; g.name = 'Raum ' + name;
         g.traverse(x => {
           if (!x.isMesh) return;
-          x.castShadow = true; x.receiveShadow = true;
+          // Wände, Decke, Boden werfen keinen Schatten (extras.schatten = false) – sonst lägen Raum und Spind im Dunkeln
+          x.castShadow = x.userData?.schatten !== false; x.receiveShadow = true;
           for (const m of [].concat(x.material)) { if (m.map) m.map.anisotropy = maxAnisotropy(); m.envMapIntensity = Math.min(m.envMapIntensity ?? 1, 0.55); }
         });
         // Der Boden empfängt den Schatten über die Schattenebene der Bühne – sonst läge er doppelt

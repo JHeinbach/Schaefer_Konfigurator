@@ -452,7 +452,8 @@ const Extras = createExtras({
   bild: async w => { if (!Vorschau) throw new Error('noch nicht bereit'); const c = Vorschau.rechnen({ ...evaluate(S.def, w).values, ...(w._innen ? { _innen: w._innen } : {}), ...(w._zub ? { _zub: w._zub } : {}) }, 'ganz'), k = document.createElement('canvas'); k.width = 260; k.height = 195; k.getContext('2d').drawImage(c, 0, 0, 260, 195); return k.toDataURL('image/jpeg', 0.82); },
 });
 /* Vorschaublase: aktuelle Konfiguration mit der überstrichenen Auswahl (vorschau.js) */
-const AUSSCHNITT = { unterbau: 'unten', fachhoehe: 'innen' };
+// Ausschnitt der Vorschaublase je Merkmal; Produktgruppe: die ersten zwei Türen offen, damit Hutboden, Fachböden und Doppel-Abteil zu sehen sind
+const AUSSCHNITT = { unterbau: 'unten', fachhoehe: 'innen', produktgruppe: 'teiloffen' };
 let Vorschau = null;
 function vorschauStarten() {
   Vorschau = createVorschau({
@@ -1195,6 +1196,8 @@ async function start() {
     await neuAufbauen();
     vorschauStarten();
     if (UI.inhalt) inhaltNachladen();
+    // linke Tür ohne Schloss vorab laden: die Vorschau der Produktgruppen zeigt Doppel-Abteile sonst erst beim zweiten Mal
+    setTimeout(() => musterLaden(S.bausatz, S.werte.tuermuster, true), 1500);
   } catch (e) {
     console.error(e);
     $('#ladeText').textContent = 'Das 3D-Modell konnte nicht geladen werden. Ihre Auswahl funktioniert trotzdem – bitte die Seite später neu laden.';

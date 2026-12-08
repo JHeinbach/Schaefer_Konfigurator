@@ -2,7 +2,7 @@
    Kleiderspind KL26 – Vorschaublase: So sieht die Auswahl an der aktuellen Konfiguration aus
    ---------------------------------------------------------------------
    Verweilt die Maus kurz auf einer Auswahl, erscheint eine kleine Blase mit Bild (klein gerechnet, eigener Ausschnitt je
-   Merkmal) und Entscheidungshilfe. Gerechnet wird mit demselben Renderer wie die Bühne in ein eigenes kleines Bild –
+   Merkmal; Produktgruppe mit offenen Türen der ersten zwei Abteile) und Entscheidungshilfe. Gerechnet wird mit demselben Renderer wie die Bühne in ein eigenes kleines Bild –
    die Bühne selbst bleibt unberührt. Bilder werden gemerkt.
    Inhalt
      1. Kleines Bild rechnen  2. Blase zeigen, platzieren, schließen
@@ -34,10 +34,13 @@ export function createVorschau({ stage, bauen, darf, inhalt }) {
   function rechnen(werte, ausschnitt) {
     const S = stage(), r = S.renderer, t = aufbauen(), g = bauen(werte); if (!g) return null;
     const offen = ausschnitt === 'innen'; if (offen) for (const a of Object.values(g.userData.anims)) a.set(1);
+    // teiloffen (Produktgruppe): Türen der ersten zwei Abteile offen, die übrigen zu – Einteilung und geschlossene Front zugleich
+    const teil = ausschnitt === 'teiloffen'; if (teil) for (const [id, a] of Object.entries(g.userData.anims)) if (/^tuer[12](\D|$)/.test(id)) a.set(1);
     t.scene.environment = S.scene.environment; t.scene.environmentIntensity = 0.82;
     t.scene.add(g); g.updateMatrixWorld(true);
     let p = umriss(g), dir = new THREE.Vector3(0.62, 0.2, 1.4);
     if (offen) dir = new THREE.Vector3(0.06, 0.1, 1);
+    if (teil) dir = new THREE.Vector3(-0.2, 0.14, 1);
     if (ausschnitt === 'unten') { dir = new THREE.Vector3(0.62, 0.3, 1.3); p = p.filter(v => v.y < 0.95); for (const v of [...p]) if (v.y < 0.1) p.push(v.clone().setY(0.9)); }
     const k = pose(p, dir, { fov: t.cam.fov, aspect: B / H, raender: { links: 0.06, rechts: 0.06, oben: 0.06, unten: 0.07 } });
     t.cam.position.copy(k.position); t.cam.lookAt(k.target); t.cam.updateMatrixWorld();
