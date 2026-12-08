@@ -24,7 +24,8 @@ export const MODELLE = [
 export const TEXTUREN = {
   '2k': ['concrete_floor_01', 'laminate_floor_02', 'herringbone_parquet', 'garage_floor', 'plastered_wall', 'concrete_wall_004', 'painted_brick'],
   '1k': ['white_plaster_02', 'concrete_slab_wall', 'terrazzo_tiles', 'rough_linen', 'velour_velvet', 'wool_boucle', 'terry_cloth', 'white_maple_veneer',
-    'natural_walnut_veneer', 'oak_veneer_01', 'kitchen_wood', 'poly_wool_herringbone', 'knitted_fleece', 'leather_white', 'ash_veneer'],
+    'natural_walnut_veneer', 'oak_veneer_01', 'kitchen_wood', 'poly_wool_herringbone', 'knitted_fleece', 'leather_white', 'ash_veneer',
+    'cotton_jersey', 'denim_fabric'],
 };
 const KARTEN = { diff: 'Diffuse', nor: 'nor_gl', rough: 'Rough' };
 
