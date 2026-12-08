@@ -1,7 +1,8 @@
 /* ===================================================================
    Kleiderspind KL26 – Telefon und schmale Fenster
    -------------------------------------------------------------------
-   Wird nach kleiderspind.css eingebunden. Das Verhalten des schwebenden 3D-Fensters steht in js/fenster.js.
+   Wird nach kleiderspind.css eingebunden. Telefon: 3D-Ansicht fest oben, Werkzeugleiste hochkant links (Abschnitt 3);
+   Großansicht in js/fenster.js.
    Inhalt
      1. Schwebendes Fenster (Bedienung, Schatten, Lasche, groß)  2. Kopfleiste  3. Bühne und Auswahl  4. Telefon: App-Gefühl
    =================================================================== */
@@ -37,15 +38,27 @@ html.stage-locked, html.stage-locked body { overflow: hidden; overscroll-behavio
 
 @media (max-width: 759px) {
   /* ---------- 2. Kopfleiste ---------- */
-  :root { --kopf-o: 56px; --kopf-u: 54px; }
+  :root { --kopf-o: 52px; --kopf-u: 50px; }
   .logo img { height: 33px; }
   .kopf-unten .btn { height: 40px; padding: 0 18px; font-size: var(--fs-md); }
 
   /* ---------- 3. Bühne und Auswahl ---------- */
   .arbeit { grid-template-columns: minmax(0, 1fr); }
-  .buehne-spalte { position: static; height: auto; min-height: 0; padding: 12px 0 0; }
-  .stage-wrap:not(.schwebt):not(.stage-full) { height: min(52vh, 460px); min-height: 320px; border-radius: 18px; }
-  .pill-tools { bottom: 10px; }
+  /* Telefon: 3D-Ansicht fest oben unter der Kopfleiste (wie ein App-Fenster), die Seiten scrollen darunter – nichts springt.
+     Beim Anfrageformular scrollt sie mit, damit das Formular den ganzen Platz hat. */
+  .buehne-spalte { position: sticky; top: var(--kopf-h); z-index: 30; height: auto; min-height: 0; padding: 8px 0 10px; background: #fff; }
+  html[data-schritt="anfrage"] .buehne-spalte { position: static; }
+  /* Werkzeugleiste hochkant am linken Rand (Jakob, 08.12.2026): Das Fenster kann niedriger sein, der hochkante Spind steht
+     trotzdem größer daneben, und unter der 3D-Ansicht bleibt mehr Platz für die Auswahl. Großansicht: Leiste wieder unten. */
+  .stage-wrap:not(.schwebt):not(.stage-full) { height: clamp(272px, 33svh, 330px); min-height: 0; border-radius: 16px; }
+  .stage-wrap:not(.stage-full) .pill-tools { --pt-h: 32px; left: 8px; top: 50%; bottom: auto; transform: translateY(-50%); flex-direction: column; gap: 1px; max-width: none; max-height: calc(100% - 16px); padding: 4px; border-radius: 22px; }
+  .stage-wrap:not(.stage-full) .pt-gruppe { flex-direction: column; gap: 1px; }
+  .stage-wrap:not(.stage-full) .pt { width: var(--pt-h); padding: 0; }
+  .stage-wrap:not(.stage-full) .pt span { display: none; }
+  .stage-wrap:not(.stage-full) .pt-gruppe .pt svg { display: block; }
+  .stage-wrap:not(.stage-full) .pt-trenner { width: 18px; height: 1px; margin: 2px 0; }
+  .stage-wrap:not(.stage-full) .szene { left: 56px; top: 8px; bottom: 8px; width: auto; right: 8px; max-height: none; transform-origin: 0 50%; }
+  .stage-wrap:not(.stage-full) .dreh-hinweis { inset: 0 0 0 48px; }
   .auswahl { padding-top: 18px; min-height: 0; }
   .titel { font-size: 26px; }
   [data-design="schaefer"] .schritte { position: static; margin-top: 10px; }

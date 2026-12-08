@@ -102,10 +102,11 @@ test('Alle erlaubten Kombinationen haben verschiedene Typenschlüssel und Konfig
 /* 5. Einteilung je Produktgruppe */
 test('Einteilung je Produktgruppe: Fachböden in CAD-Schlitzen, Doppel-Abteile gegenläufig, Standard bleibt Standard', () => {
   for (const h of VIER_FACHBOEDEN) assert.ok(RASTER.includes(h), `Fachboden ${h} mm liegt in keinem Einhängeschlitz`);
-  // fünf Fächer mit fast gleicher lichter Höhe (Abweichung höchstens 15 mm)
+  // der oberste Fachboden fluchtet mit dem Hutboden (Select, Skizze der Typenübersicht); fünf Fächer 296/310/310/366/246 mm
+  assert.equal(VIER_FACHBOEDEN.at(-1), INNEN.hutboden);
   const grenzen = [0, ...VIER_FACHBOEDEN.flatMap(h => [h - INNEN.dicke / 2, h + INNEN.dicke / 2]), INNEN.hoehe];
-  const faecher = []; for (let k = 0; k < grenzen.length; k += 2) faecher.push(grenzen[k + 1] - grenzen[k]);
-  assert.equal(faecher.length, 5); assert.ok(Math.max(...faecher) - Math.min(...faecher) <= 15, JSON.stringify(faecher));
+  const faecher = []; for (let k = 0; k < grenzen.length; k += 2) faecher.push(Math.round(grenzen[k + 1] - grenzen[k]));
+  assert.deepEqual(faecher, [296, 310, 310, 366, 246]);
   assert.deepEqual([0, 1, 2, 3].map(i => abteilArt('kl26-w4fb', i)), ['garderobe', 'faecher', 'garderobe', 'faecher']);
   assert.deepEqual([0, 1].map(i => abteilArt('kl26-w8fb', i)), ['faecher', 'faecher']);
   assert.deepEqual([0, 1].map(i => abteilArt('kl26-sw', i)), ['garderobe', 'garderobe']);

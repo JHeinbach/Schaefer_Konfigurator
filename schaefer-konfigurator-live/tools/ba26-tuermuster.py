@@ -7,12 +7,15 @@
 #   • s-lochung    Lochfeld oben und unten genau wie im CAD (gleiche Mitten und Durchmesser), aber echte Kreise –
 #                  im CAD-Export sind die Löcher grobe Vielecke
 #   • kiemen       je 3 gepresste Lüftungskiemen oben und unten (Haube nach außen, Öffnung nach unten, runde Enden),
-#                  vermessen am Foto „Kleiderspind 2 Abteile“; ohne Etikettenfach (Jakob, 01.12.2026)
+#                  vermessen an den Select-Fotos (Schäfer Shop, Hersteller SCHÄFER-Gruppe, gleiches Muster wie das
+#                  SCHÄFER-Foto „Kleiderspind 2 Abteile“); ohne Etikettenfach (Jakob, 01.12.2026)
 #   • lochung      „gelocht“: senkrechter Lochstreifen (gerade Spalten, jede zweite versetzt), vermessen an den Fotos
 # Alles ist echte Geometrie (Lochwände, Haube, Lippe, Blechdicke), keine Textur – auch im Detailbild und in AR exakt.
+# Je Muster zusätzlich „…-ohne“ (300 mm, durchgehend und halb): Tür ohne Schloss und ohne Schlossloch – die linke Tür eines
+# Doppel-Abteils (KL26-SW, -W4FB, -W8FB) schlägt der rechten entgegen und hat kein eigenes Schloss (docs/KL26-3D-PLAN.md § 5).
 # Inhalt
 #   1. Aufruf und Maße  2. Koordinaten und Hilfen  3. Bereich ausschneiden und füllen  4. Muster (Rundloch, Kieme)
-#   5. Türen erzeugen  6. Schreiben
+#   5. Türen erzeugen (auch „…-ohne“)  6. Schreiben
 # Aufruf: Blender -b --python tools/ba26-tuermuster.py -- <bausatz-entpackt.glb> <ziel.glb>
 #   (entpackter Bausatz: node tools/ba26-zubehoer.mjs entpacken; danach node tools/ba26-zubehoer.mjs packen)
 # =====================================================================
@@ -167,27 +170,30 @@ for n, o in list(quelle.items()):
     if not n.startswith('tuer-'): bpy.data.objects.remove(o)
 quelle = {n: o for n, o in quelle.items() if n.startswith('tuer-')}
 
-def rohling_felder(bm, breite, hoehe):
+def rohling_felder(bm, breite, hoehe, ohne=False):
     """Türblatt ohne Schlossbereich in drei Rechtecken neu aufbauen: oberhalb und unterhalb des Schlosslochs über die
     ganze Breite, daneben ein Band bis zur Bandseite. Entfernt die S-Lochung und die Nahtstellen der 400er-Türen
-    (eingesetzte Lochreihen); Abkantungen (8 mm seitlich, 20 mm oben/unten) und das Schlossloch bleiben aus dem CAD."""
+    (eingesetzte Lochreihen); Abkantungen (8 mm seitlich, 20 mm oben/unten) und das Schlossloch bleiben aus dem CAD.
+    ohne: das Band läuft über die ganze Breite – das Schlossloch wird eben geschlossen (Tür ohne Schloss)."""
     sl = [v for v in bm.verts if gz(v) > INNEN - 2e-5 and abs(gy(v)) < 0.02 and -breite + 0.02 < gx(v) < -breite / 2]
     lx1 = max(gx(v) for v in sl); ly0 = min(gy(v) for v in sl); ly1 = max(gy(v) for v in sl)
     rx, ry = 0.008, 0.020
     return [(-breite + rx, -rx, ly1 + 0.012, hoehe / 2 - ry), (-breite + rx, -rx, -hoehe / 2 + ry, ly0 - 0.012),
-            (lx1 + 0.008, -rx, ly0 - 0.012, ly1 + 0.012)]
+            ((-breite + rx) if ohne else (lx1 + 0.008), -rx, ly0 - 0.012, ly1 + 0.012)]
 
 def muster_felder(muster, breite, hoehe):
     """Musterbereiche (x0, x1, y0, y1) und Inhalt je Muster; Tür liegt bei x ∈ [−breite, 0], y mittig"""
     mx = -breite / 2
     if muster == 'kiemen':
-        # Foto „Kleiderspind 2 Abteile“ (Türhöhe 1649 mm als Maßstab): je Feld 3 Kiemen, mittig, Länge 43 % des Türblatts
-        # (110 / 153 mm), Teilung 46 mm; Mitte der obersten Kieme 80 mm unter der Oberkante, der untersten 118 mm über der
-        # Unterkante. Haube 16 mm hoch, 7 mm Vorstand – deutlich wie beim Pressteil
-        n, teil, h, d = 3, 0.046, 0.016, 0.007
+        # Select-Fotos 26760C (frontal, Türhöhe als Maßstab) und 137222D, gleiches Muster wie das SCHÄFER-Foto „Kleiderspind
+        # 2 Abteile“: je Feld 3 Kiemen, mittig, Länge 43 % des Türblatts (110 / 153 mm; Fotos 111–118 mm), Teilung 45 mm;
+        # Schattenkanten oben 102/147/192 mm unter der Oberkante, unten 101/145/190 mm über der Unterkante → Mitte der
+        # obersten Kieme 95 mm unter der Oberkante, der untersten 107 mm über der Unterkante (je Halbtür dieselben Maße).
+        # Haube 16 mm hoch (Fotos 15–18 mm), Vorstand 5 mm wie bei C+P und Wolf üblich (08.12.2026; vorher 80/118 mm, 7 mm)
+        n, teil, h, d = 3, 0.045, 0.016, 0.005
         L = round(breite * 0.43, 3)
         out = []
-        for s, mitte_rand in ((1, 0.080), (-1, 0.118)):
+        for s, mitte_rand in ((1, 0.095), (-1, 0.107)):
             y_aussen = s * (hoehe / 2 - mitte_rand)                       # Mitte der äußersten Kieme
             kiemen = [(mx, y_aussen - s * k * teil) for k in range(n)]
             ys = [y for _, y in kiemen]
@@ -282,7 +288,7 @@ def kanten_schaerfen(bm, winkel=math.radians(35)):
         if len(lf) != 2: e.smooth = False; continue
         e.smooth = not (e.calc_face_angle(math.pi) > winkel or eben(lf[0]) != eben(lf[1]))
 
-def tuer(name, muster):
+def tuer(name, muster, ohne=False):
     src = quelle[name]
     me = src.data.copy()
     bm = bmesh.new(); bm.from_mesh(me)
@@ -290,8 +296,8 @@ def tuer(name, muster):
     xs = [gx(v) for v in bm.verts]; ys = [gy(v) for v in bm.verts]
     breite, hoehe = -min(xs), max(ys) - min(ys)
     felder = cad_lochung(bm, breite, hoehe) if muster == 's-lochung' else muster_felder(muster, breite, hoehe)
-    # 1. Rohling: Türblatt glatt und dicht (S-Lochung und Nahtstellen entfernt)
-    for x0, x1, y0, y1 in rohling_felder(bm, breite, hoehe):
+    # 1. Rohling: Türblatt glatt und dicht (S-Lochung und Nahtstellen entfernt; „ohne“ auch das Schlossloch)
+    for x0, x1, y0, y1 in rohling_felder(bm, breite, hoehe, ohne):
         a, i = ausschneiden(bm, x0, x1, y0, y1)
         fuellen(bm, a, [], True); fuellen(bm, i, [], False)
     # 2. neues Muster einsetzen
@@ -314,16 +320,19 @@ def tuer(name, muster):
     neu.materials.clear()
     for m in src.data.materials: neu.materials.append(m)
     teile = name.split('-')                                  # tuer-300[-halb]
-    o = bpy.data.objects.new('-'.join([teile[0], muster] + teile[1:]), neu)
+    o = bpy.data.objects.new('-'.join([teile[0], muster] + teile[1:] + (['ohne'] if ohne else [])), neu)
     for k in src.keys():
         if k not in ('_RNA_UI',): o[k] = src[k]
     o['muster'] = muster
+    if ohne: o['ohneSchloss'] = True
     bpy.context.scene.collection.objects.link(o)
     print(f'{o.name:28s} Ecken {len(neu.vertices):7d}  Flächen {len(neu.polygons):7d}  {breite*1000:.1f} × {hoehe*1000:.1f} mm')
     return o
 
 MUSTER = ['s-lochung', 'kiemen', 'lochung']
 neue = [tuer(n, m) for m in MUSTER for n in ('tuer-300', 'tuer-400', 'tuer-300-halb', 'tuer-400-halb')]
+# Doppel-Abteile gibt es nur mit 300 mm: linke Tür ohne Schloss
+neue += [tuer(n, m, ohne=True) for m in MUSTER for n in ('tuer-300', 'tuer-300-halb')]
 for o in quelle.values(): bpy.data.objects.remove(o)
 
 # ---------- 6. Schreiben ----------

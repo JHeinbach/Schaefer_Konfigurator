@@ -132,8 +132,9 @@ function speichern(blob, name) { const a = document.createElement('a'); a.href =
 /* ---------- 2. Zustand und Adresse ---------- */
 const S = { def: null, werte: {}, ev: null, schritt: 0, schritte: [], tueren: false, bausatz: null, gesendet: null, bild: '', formular: {}, nummer: null, masse: null, innen: null, zub: null, skizze: '', korbId: null };
 /* Warenkorb (warenkorb.js): mehrere Ausführungen sammeln und zusammen anfragen; S.korbId = Position, die gerade bearbeitet wird */
-const Korb = createWarenkorb({ esc });
-const UI = { umgebung: LS.get('ks-umgebung') || 'studio', masse: false, inhalt: LS.get('ks-inhalt') !== '0', qualitaet: LS.get('ks-qualitaet') || 'high' };
+const Korb = createWarenkorb({ esc, api, onExtern: () => korbGeaendert(), onHinweis: t => toast(t) });
+// Erster Start im Raum statt im leeren Studio (Jakob, 08.12.2026: im Raum wirkt der Spind besser); gewählt bleibt gewählt
+const UI = { umgebung: LS.get('ks-umgebung') || 'umkleide', masse: false, inhalt: LS.get('ks-inhalt') !== '0', qualitaet: LS.get('ks-qualitaet') || 'high' };
 function auswerten(eingabe, pinned) {
   const ev = evaluate(S.def, eingabe, pinned ? { pinned } : {});
   S.ev = ev; S.werte = { ...ev.values };
@@ -227,10 +228,10 @@ let Stage = null, Float = null, bauNr = 0, ersterAufbau = true;
 const ANSICHTEN = [['hero', 'Perspektive', 'perspektive'], ['front', 'Front', 'front'], ['open', 'Innenraum', 'innen'], ['side', 'Seite', 'seite']];
 const UMGEBUNGEN = [
   { k: 'studio', t: 'Studio', bg: 'radial-gradient(circle at 50% 70%, #FAFBFC, #E2E5E8)' },
-  { k: 'umkleide', t: 'Umkleide', bg: 'linear-gradient(180deg, #F2EFEA 0 36%, #C4A56E 36% 37%, transparent 37% 74%, #ECE8E1 74% 100%), repeating-linear-gradient(90deg, #A9B5A3 0 5px, #DCE0D8 5px 6px)' },
+  { k: 'umkleide', t: 'Umkleide', bg: 'radial-gradient(ellipse 14% 6% at 68% 38%, #009FE3 0 98%, transparent 100%), repeating-linear-gradient(90deg, #B48B60 0 3px, #9C774F 3px 4px) 58% 0 / 24% 74% no-repeat, linear-gradient(180deg, #DAD7D1 0 74%, #A3A19C 74% 100%)' },
   { k: 'werkstatt', t: 'Werkhalle', bg: 'linear-gradient(90deg, transparent 0 18%, #C99A45 18% 24%, transparent 24% 100%), linear-gradient(180deg, transparent 0 46%, #33525C 46% 74%, #C4C5C2 74% 100%), repeating-linear-gradient(0deg, #F1F0EC 0 6px, #D9D7D1 6px 7px)' },
-  { k: 'buero', t: 'Personalraum', bg: 'linear-gradient(90deg, transparent 0 62%, #D9BE96 62% 92%, transparent 92% 100%) 0 0 / 100% 74% no-repeat, linear-gradient(180deg, #E8E2D8 0 74%, #D2B48E 74% 100%)' },
-  { k: 'beton', t: 'Sichtbeton', bg: 'radial-gradient(circle at 70% 38%, #CC9C58 0 12%, transparent 13%), linear-gradient(180deg, #BDBBB6 0 74%, #D4CEC5 74% 100%)' },
+  { k: 'buero', t: 'Personalraum', bg: 'radial-gradient(circle at 70% 36%, #3B3F43 0 10%, transparent 11%), linear-gradient(180deg, #E3E0DA 0 74%, #C9B497 74% 100%)' },
+  { k: 'beton', t: 'Sichtbeton', bg: 'radial-gradient(ellipse 14% 6% at 70% 40%, #009FE3 0 98%, transparent 100%), linear-gradient(180deg, #BDBBB6 0 74%, #C7AE8E 74% 100%)' },
 ];
 const QUALITAET = { standard: 'Standard', high: 'Hoch', ultra: 'Ultra' };
 let ansicht = 'hero';
@@ -244,7 +245,13 @@ const Szenen = createSzenen({ spindBreite: () => (S.masse ? S.masse.breite / 100
 function raender() {
   const w = $('#stageWrap'), b = $('#pillTools'), W = w.clientWidth || 1, H = $('#stage').clientHeight || 1;
   const m = Math.max(16, Math.min(W, H) * 0.055), mass = UI.masse && Float?.state !== 'schwebt', q = mass ? Math.max(92, W * 0.14) : m, v = mass ? Math.max(30, H * 0.07) : m;   // q/v: Rand quer/oben (Bemaßung braucht Platz)
-  const leiste = b && b.offsetParent && b.style.visibility !== 'hidden' ? b.offsetHeight + (parseFloat(getComputedStyle(b).bottom) || 0) : 0;
+  const da = b && b.offsetParent && b.style.visibility !== 'hidden', cs = da ? getComputedStyle(b) : null;
+  // Telefon: Leiste hochkant am linken Rand → Platz links statt unten
+  if (cs && cs.flexDirection === 'column') {
+    const breit = b.offsetWidth + (parseFloat(cs.left) || 0) + Math.max(8, m * 0.4);
+    return { links: Math.min(0.4, Math.max(q, breit) / W), rechts: Math.min(0.3, q / W), oben: Math.min(0.3, v / H), unten: Math.min(0.3, (mass ? 34 : Math.max(12, m * 0.7)) / H) };
+  }
+  const leiste = da ? b.offsetHeight + (parseFloat(cs.bottom) || 0) : 0;
   return { links: Math.min(0.3, q / W), rechts: Math.min(0.3, q / W), oben: Math.min(0.3, v / H), unten: Math.min(0.42, (leiste + (mass ? 34 : Math.max(14, m * 0.8))) / H) };
 }
 function posieren(dir, { offen = S.tueren, aspect = null, ra = null } = {}) {
@@ -281,7 +288,8 @@ const aufbauFertig = async () => { while (bauTimer || bauLaeuft) await new Promi
 async function umbauen() {
   if (!Stage || !S.bausatz) return;
   const nr = ++bauNr;
-  await musterLaden(S.bausatz, S.werte.tuermuster);   // gewählte Türlüftung nachladen (S-Lochung steckt im Bausatz)
+  // gewählte Türlüftung nachladen (S-Lochung steckt im Bausatz); Doppel-Abteile auch die linke Tür ohne Schloss
+  await musterLaden(S.bausatz, S.werte.tuermuster, istDoppel(S.werte.produktgruppe));
   if (nr !== bauNr) return;
   let gruppe;
   try { gruppe = aufbauen(S.bausatz, aufbauWerte()); }
@@ -404,7 +412,10 @@ function umgebungSetzen(k) {
   szeneZeichnen();
 }
 function buehneStarten() {
-  Stage = createProductStage({ host: $('#stage'), labelHost: $('#stageLabels'), GFX, getApp: () => APP, adapter: { shotPose, createScenery: Szenen } });
+  // Fenster, Spaltenbreite, Vollbild: die Bühne meldet die neue Größe und zeichnet gleich danach – hier nur neu einpassen
+  // (kein eigenes Zeichnen, kein Kamera-Flug: Modell und Blick bleiben, nur das Format ändert sich)
+  const groesseNeu = () => { if (!Stage) return; if (rendert) { groesseGeaendert = true; return; } rahmen(0); masseZeichnen(); };
+  Stage = createProductStage({ host: $('#stage'), labelHost: $('#stageLabels'), GFX, getApp: () => APP, adapter: { shotPose, createScenery: Szenen, onResize: groesseNeu } });
   Stage.applyQuality();
   Stage.setEnvironment(UMGEBUNGEN.some(u => u.k === UI.umgebung) ? UI.umgebung : 'studio');
   ansichtenZeichnen();
@@ -414,8 +425,6 @@ function buehneStarten() {
   Stage.onHotspot(h => tuerUmschalten(h.anim));
   Stage.onPick(h => { if (h && h.info && h.info.anim) tuerUmschalten(h.info.anim); });
   Stage.onHover?.(h => Stage.hoverHotspot(h && h.info ? h.info.anim : null));
-  // Fenster, Spaltenbreite, Vollbild: sofort neu einpassen
-  let groesse = ''; new ResizeObserver(() => { const g = $('#stage').clientWidth + 'x' + $('#stage').clientHeight; if (g === groesse) return; groesse = g; if (rendert) { groesseGeaendert = true; return; } Stage.resize(); rahmen(0); masseZeichnen(); }).observe($('#stage'));
   $('#szeneKnopf').addEventListener('click', e => szeneOffen(undefined, e.detail === 0));
   $('#szene').addEventListener('click', e => {
     const t = e.target.closest('button'); if (!t) return;
@@ -451,7 +460,8 @@ const Extras = createExtras({
   bild: async w => { if (!Vorschau) throw new Error('noch nicht bereit'); const c = Vorschau.rechnen({ ...evaluate(S.def, w).values, ...(w._innen ? { _innen: w._innen } : {}), ...(w._zub ? { _zub: w._zub } : {}) }, 'ganz'), k = document.createElement('canvas'); k.width = 260; k.height = 195; k.getContext('2d').drawImage(c, 0, 0, 260, 195); return k.toDataURL('image/jpeg', 0.82); },
 });
 /* Vorschaublase: aktuelle Konfiguration mit der überstrichenen Auswahl (vorschau.js) */
-const AUSSCHNITT = { unterbau: 'unten', fachhoehe: 'innen' };
+// Ausschnitt der Vorschaublase je Merkmal; Produktgruppe: die ersten zwei Türen offen, damit Hutboden, Fachböden und Doppel-Abteil zu sehen sind
+const AUSSCHNITT = { unterbau: 'unten', fachhoehe: 'innen', produktgruppe: 'teiloffen' };
 let Vorschau = null;
 function vorschauStarten() {
   Vorschau = createVorschau({
@@ -463,9 +473,11 @@ function vorschauStarten() {
       const frei = wertFrei(ch, vid);
       const titel = `${ch.name}: ${anzeigeWert(ch, vid)}`;
       if (!frei) return null;   // Begründung steht am „i“
-      if (cid === 'tuermuster' && !musterBereit(S.bausatz, vid)) { musterLaden(S.bausatz, vid); return null; }   // erst nach dem Laden zeigen
       // Gruppenwechsel verwirft eine eigene Einteilung (wie beim Klick): Vorschau mit der Einteilung der neuen Gruppe
       const neu = mitWahl(S.werte, cid, vid).values, ausschnitt = AUSSCHNITT[cid] || 'ganz';
+      // Türen erst nach dem Laden zeigen (Muster bzw. linke Tür ohne Schloss bei Doppel-Abteilen)
+      const doppel = istDoppel(neu.produktgruppe);
+      if (!musterBereit(S.bausatz, neu.tuermuster, doppel)) { musterLaden(S.bausatz, neu.tuermuster, doppel); return null; }
       const werte = ['produktgruppe', 'fachhoehe'].includes(cid) ? { ...neu, ...(S.zub ? { _zub: zubehoerKurz(S.zub) } : {}) } : zustand(neu);
       const text = istFarbe(ch) ? TEXT.farbwirkung[vid] : TEXT.werthilfe?.[vid] || TEXT.merkmale[cid] || '';
       return { titel, text: text || '', werte, ausschnitt, schluessel: JSON.stringify([aufbauWerte(werte), ausschnitt, !!S.bausatz.inhalt]) };
@@ -538,7 +550,7 @@ const nacheinander = fn => {
     rendert++;
     const lauf = fn(); aktuell = lauf.catch(() => {});
     try { return await lauf; }
-    finally { rendert--; if (!rendert && groesseGeaendert) { groesseGeaendert = false; Stage.resize(); rahmen(0); masseZeichnen(); } }
+    finally { rendert--; if (!rendert && groesseGeaendert) { groesseGeaendert = false; Stage.resize(true); } }
   });
   renderKette = job.catch(() => {}); return job;
 };
@@ -883,11 +895,13 @@ function korbLeisteZeichnen() {
   const leiste = $('#korbLeiste'); if (!leiste || leiste.hidden) return;
   const n = Korb.anzahl(), b = bearbeitetePos(), drin = Korb.finden(zustand());
   $('#korbZahl').textContent = n ? ausf(n) : '';
+  const v = Korb.verbindung(), nr = $('#korbNr'); if (nr) { nr.textContent = v ? `Nr. ${v.nummer}` : ''; nr.hidden = !v; }
   const aktuell = drin || (!b && n >= Korb.MAX) ? '' : `<div class="kl-aktuell"><img alt="" ${S.bild ? `src="${S.bild}"` : ''} data-bild-aktuell><div><small>${b ? `Spind ${b.nr} geändert` : 'Aktuelle Konfiguration'}</small><b>${esc(titelText())}</b>
       <div class="korb-hinweis-knoepfe">${b ? ersetzenKnoepfe() : `<button class="btn ${n ? 'rand' : 'voll'}" type="button" data-akt="korb-rein">${KORB} In den Warenkorb</button>`}</div></div></div>`;
-  $('#korbInhalt').innerHTML = n
+  $('#korbInhalt').innerHTML = (n
     ? `${Korb.listeHtml({ bearbeitet: S.korbId, gesperrt: sendet, neu: korbNeu, code: false })}${aktuell}`
-    : `<div class="kl-leer"><span class="kl-leer-ic">${KORB}</span><b>Ihr Warenkorb ist leer</b></div>${aktuell}`;
+    : `<div class="kl-leer"><span class="kl-leer-ic">${KORB}</span><b>Ihr Warenkorb ist leer</b></div>${aktuell}`) + korbSchluesselHtml();
+  if (korbSchl.fokus) { $('#ksEingabe')?.focus(); korbSchl.fokus = false; }
   $('#korbFuss').innerHTML = n ? `<div class="kl-summe"><span id="korbFussSumme">${esc(`${ausf(n)} · ${Korb.stueck()} Stück`)}</span><small>Preise auf Anfrage</small></div>
     <div class="kl-knoepfe">${n < Korb.MAX ? '<button class="btn rand" type="button" data-akt="korb-weiter">Weiteren Spind konfigurieren</button>' : ''}<button class="btn voll" type="button" data-akt="korb-anfragen">${n > 1 ? `${ausf(n)} anfragen` : 'Unverbindlich anfragen'}</button></div>` : '';
   korbNeu = null;
@@ -908,6 +922,50 @@ function korbOffen(an, { neu = null } = {}) {
     if (korbFokus && document.contains(korbFokus)) korbFokus.focus({ preventScroll: true });
     korbFokus = null;
   }
+}
+/* Warenkorb mit Schlüssel (ohne Konto) – warenkorb.js Abschnitt 4: speichern, auf anderen Geräten öffnen, Nummer im Kopf */
+const SCHLUESSEL = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="m11 12 8.5-8.5M16 7l2.5 2.5M18.5 4.5 21 7"/></svg>';
+const korbSchl = { modus: '', art: 'auto', wert: '', fehler: '', hinweis: '', zeigen: false, laeuft: false, fokus: false };
+function korbSchluesselHtml() {
+  const v = Korb.verbindung(), k = korbSchl, aus = k.laeuft ? ' disabled' : '';
+  const fehler = k.fehler ? `<p class="ks-fehler" role="alert"><b>${esc(k.fehler)}</b>${k.hinweis ? ` ${esc(k.hinweis)}` : ''}</p>` : '';
+  if (v) return `<section class="ks-karte an" aria-label="Gespeicherter Warenkorb"><div class="ks-kopf">${SCHLUESSEL}<div><b>Gespeichert als Warenkorb ${v.nummer}</b><small>Mit diesem Schlüssel öffnen Sie ihn auf jedem Gerät. Änderungen werden automatisch gespeichert.</small></div></div>
+    <div class="ks-schluessel"><code>${v.eigen && !k.zeigen ? '•'.repeat(Math.min(16, v.schluessel.length)) : esc(v.schluessel)}</code>${v.eigen ? `<button type="button" class="ks-link" data-akt="korb-schl-zeigen">${k.zeigen ? 'Verbergen' : 'Anzeigen'}</button>` : ''}<button type="button" class="btn rand" data-akt="korb-schl-kopieren">Kopieren</button></div>
+    <p class="ks-klein">Wer den Schlüssel kennt, kann diesen Warenkorb sehen und ändern. <button type="button" class="ks-link" data-akt="korb-schl-trennen">Auf diesem Gerät trennen</button></p></section>`;
+  if (!k.modus) return `<section class="ks-karte" aria-label="Warenkorb speichern"><div class="ks-kopf">${SCHLUESSEL}<div><b>Auf einem anderen Gerät weitermachen</b><small>Warenkorb mit einem Schlüssel speichern – ganz ohne Konto.</small></div></div>
+    <div class="ks-knoepfe">${Korb.anzahl() ? '<button type="button" class="btn rand" data-akt="korb-schl-modus" data-modus="anlegen">Schlüssel anlegen</button>' : ''}<button type="button" class="ks-link" data-akt="korb-schl-modus" data-modus="oeffnen">Ich habe schon einen Schlüssel</button></div></section>`;
+  if (k.modus === 'oeffnen') return `<section class="ks-karte offen" aria-label="Warenkorb öffnen"><div class="ks-kopf">${SCHLUESSEL}<div><b>Warenkorb öffnen</b><small>${Korb.anzahl() ? 'Was hier schon im Warenkorb liegt, wird dazugelegt.' : 'Schlüssel eingeben, so wie er angelegt wurde.'}</small></div></div>
+    <input class="ks-eingabe" id="ksEingabe" data-ks-eingabe type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="64" placeholder="z. B. K7QM-4TZP-9WXC" value="${esc(k.wert)}" aria-label="Schlüssel">${fehler}
+    <div class="ks-knoepfe"><button type="button" class="btn voll" data-akt="korb-schl-oeffnen"${aus}>Öffnen</button><button type="button" class="ks-link" data-akt="korb-schl-abbrechen">Abbrechen</button></div></section>`;
+  const eigen = k.art === 'eigen';
+  return `<section class="ks-karte offen" aria-label="Schlüssel anlegen"><div class="ks-kopf">${SCHLUESSEL}<div><b>Schlüssel anlegen</b><small>Damit öffnen Sie diesen Warenkorb auf jedem Gerät – auch zusammen mit unserem Vertrieb.</small></div></div>
+    <div class="ks-art" role="radiogroup" aria-label="Art des Schlüssels"><button type="button" role="radio" aria-checked="${!eigen}" data-akt="korb-schl-art" data-art="auto">Erzeugen lassen</button><button type="button" role="radio" aria-checked="${eigen}" data-akt="korb-schl-art" data-art="eigen">Selbst ausdenken</button></div>
+    ${eigen ? `<input class="ks-eingabe" id="ksEingabe" data-ks-eingabe type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="64" placeholder="Ihr Schlüssel" value="${esc(k.wert)}" aria-label="Eigener Schlüssel" aria-describedby="ksRegel"><p class="ks-klein" id="ksRegel">Mindestens 8 Zeichen mit Buchstaben und Zahl. Groß- und Kleinschreibung zählt.</p>`
+      : '<p class="ks-klein">Sie bekommen einen Schlüssel wie <code>K7QM-4TZP-9WXC</code> – sicher und leicht abzuschreiben.</p>'}${fehler}
+    <div class="ks-knoepfe"><button type="button" class="btn voll" data-akt="korb-schl-anlegen"${aus}>Speichern</button><button type="button" class="ks-link" data-akt="korb-schl-abbrechen">Abbrechen</button></div></section>`;
+}
+async function korbSchluesselTun(akt, el) {
+  const k = korbSchl, wert = () => ($('#ksEingabe')?.value || k.wert || '').trim();
+  if (akt === 'korb-schl-modus') Object.assign(k, { modus: el.dataset.modus, fehler: '', hinweis: '', wert: '', fokus: el.dataset.modus === 'oeffnen' });
+  else if (akt === 'korb-schl-art') Object.assign(k, { art: el.dataset.art, fehler: '', hinweis: '', fokus: el.dataset.art === 'eigen' });
+  else if (akt === 'korb-schl-abbrechen') Object.assign(k, { modus: '', fehler: '', hinweis: '', wert: '' });
+  else if (akt === 'korb-schl-zeigen') k.zeigen = !k.zeigen;
+  else if (akt === 'korb-schl-trennen') { Korb.trennen(); Object.assign(k, { modus: '', zeigen: false }); toast('Getrennt – der Warenkorb bleibt unter dem Schlüssel gespeichert.'); }
+  else if (akt === 'korb-schl-kopieren') { const v = Korb.verbindung(); if (v) { try { await navigator.clipboard.writeText(v.schluessel); toast('Schlüssel kopiert'); } catch { k.zeigen = true; toast('Bitte den Schlüssel abschreiben.'); } } }
+  else if (akt === 'korb-schl-anlegen' || akt === 'korb-schl-oeffnen') {
+    if (k.laeuft) return;
+    k.wert = wert();
+    if (akt === 'korb-schl-oeffnen' && !k.wert) { Object.assign(k, { fehler: 'Bitte den Schlüssel eingeben.', hinweis: '', fokus: true }); korbLeisteZeichnen(); return; }
+    k.laeuft = true; korbLeisteZeichnen();
+    try {
+      if (akt === 'korb-schl-anlegen') { const r = await Korb.anlegen(k.art === 'eigen' ? k.wert : ''); toast(`Gespeichert als Warenkorb ${r.nummer}`); Object.assign(k, { zeigen: true }); }
+      else { const r = await Korb.verbinden(k.wert); toast(`Warenkorb ${r.nummer} geöffnet${r.dazu ? ` – ${r.dazu === 1 ? 'ein Spind' : `${r.dazu} Spinde`} von diesem Gerät dazugelegt` : ''}`); }
+      Object.assign(k, { modus: '', wert: '', fehler: '', hinweis: '' });
+      Korb.zaehler(); zeichnen();
+    } catch (e) { Object.assign(k, { fehler: e.message, hinweis: e.hinweis || '', fokus: true }); }
+    finally { k.laeuft = false; }
+  }
+  korbLeisteZeichnen();
 }
 /** Nach jeder Änderung am Warenkorb: Zähler, Schritt und Seitenleiste */
 function korbGeaendert() { Korb.zaehler(); zeichnen(); korbLeisteZeichnen(); }
@@ -1123,6 +1181,7 @@ function bedienungBinden() {
     if (kp && e.target.closest('[data-korb-bearbeiten]')) { korbBearbeiten(kp.dataset.korb); return; }
     if (kp && e.target.closest('[data-korb-weg]')) { formularLesen(); Korb.entfernen(kp.dataset.korb); if (S.korbId === kp.dataset.korb) S.korbId = null; korbGeaendert(); return; }
     if (e.target.closest('[data-korb-zu]') || e.target.id === 'korbSchleier') { korbOffen(false); return; }
+    const ks = e.target.closest('[data-akt^="korb-schl-"]'); if (ks) { korbSchluesselTun(ks.dataset.akt, ks); return; }
     // Innenausstattung und Zubehör (innenausstattung.js)
     if (Innen.klick(e) || Zukauf.klick(e)) return;
     const m = e.target.closest('[data-menge]');
@@ -1170,7 +1229,10 @@ if (['localhost', '127.0.0.1'].includes(location.hostname)) window.__ks = { S, U
 function fehlerSeite(text) { if (text) $('#fehlerText').textContent = text; $('#fehlerSeite').hidden = false; }
 async function start() {
   if (!window.__ksWebGL) { fehlerSeite(); return; }
-  bedienungBinden(); Korb.zaehler();
+  bedienungBinden(); Korb.zaehler(); Korb.aktualisieren();
+  // Schlüsselfeld: Eingabe merken, Enter = Öffnen bzw. Speichern
+  document.addEventListener('input', e => { if (e.target.matches?.('[data-ks-eingabe]')) korbSchl.wert = e.target.value; });
+  document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches?.('[data-ks-eingabe]')) { e.preventDefault(); korbSchluesselTun(korbSchl.modus === 'oeffnen' ? 'korb-schl-oeffnen' : 'korb-schl-anlegen', e.target); } });
   let def;
   try { def = (await api(`/api/produkt/${PRODUKT}?bereich=betrieb`)).definition; }
   catch (e) { fehlerSeite(e.status === 404 ? 'Der Kleiderspind KL26 ist gerade nicht verfügbar. Bitte versuchen Sie es später erneut.' : 'Die Produktdaten konnten nicht geladen werden. Bitte prüfen Sie Ihre Internetverbindung und laden Sie die Seite neu.'); return; }
@@ -1192,6 +1254,8 @@ async function start() {
     await neuAufbauen();
     vorschauStarten();
     if (UI.inhalt) inhaltNachladen();
+    // linke Tür ohne Schloss vorab laden: die Vorschau der Produktgruppen zeigt Doppel-Abteile sonst erst beim zweiten Mal
+    setTimeout(() => musterLaden(S.bausatz, S.werte.tuermuster, true), 1500);
   } catch (e) {
     console.error(e);
     $('#ladeText').textContent = 'Das 3D-Modell konnte nicht geladen werden. Ihre Auswahl funktioniert trotzdem – bitte die Seite später neu laden.';

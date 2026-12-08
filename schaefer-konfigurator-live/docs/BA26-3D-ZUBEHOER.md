@@ -12,11 +12,13 @@ Stand 01.12.2026. **Türmotive und Unterbau sind eingebunden** (Merkmal „Türl
 | `public/assets/modelle/ba26-tuer-s-lochung.glb` | Lochfeld oben und unten wie im CAD, runde Löcher (Standard, lädt mit dem Bausatz) | 1,04 MB |
 | `public/assets/modelle/ba26-tuer-kiemen.glb` | je 3 breite gepresste Lüftungskiemen oben und unten | 0,37 MB |
 | `public/assets/modelle/ba26-tuer-lochung.glb` | „gelocht“: senkrechter Lochstreifen | 4,28 MB |
+| `public/assets/modelle/ba26-tuer-<muster>-ohne.glb` | je Muster 300 mm durchgehend/halb **ohne Schloss und Schlossloch**: linke Tür der Doppel-Abteile (KL26-SW, -W4FB, -W8FB), lädt nur dort | 0,15–1,77 MB |
+| `public/assets/modelle/ba26-ablage.glb` | Beispielbestückung der Fachböden (`tools/ba26-ablage.py`): Kleidungsstapel (zwei Farbsätze), Frotteehandtücher, Brotdose, Thermoskanne – Stoffe mit gerechneter Gewebe- bzw. Frotteestruktur; lädt mit der Beispielbestückung, füllt jedes freie Fach | 1,01 MB |
 | `public/assets/modelle/ba26-unterbau.glb` | `sitzbank` in Schwarz (RAL 9005); `fuss` und `sockel` daraus werden nicht mehr genutzt (Füße und Sockel baut `bausatz.js` nach den Fotos) | 0,54 MB |
-| `public/assets/modelle/raeume/ba26-raum-umkleide.glb` | Umkleide | 0,42 MB |
-| `public/assets/modelle/raeume/ba26-raum-werkstatt.glb` | Werkhalle | 0,48 MB |
-| `public/assets/modelle/raeume/ba26-raum-buero.glb` | Personalraum | 0,80 MB |
-| `public/assets/modelle/raeume/ba26-raum-beton.glb` | Sichtbeton | 0,78 MB |
+| `public/assets/modelle/raeume/ba26-raum-umkleide.glb` | Umkleide (Abschnitt 4) | 4,9 MB |
+| `public/assets/modelle/raeume/ba26-raum-werkstatt.glb` | Werkhalle | 3,2 MB |
+| `public/assets/modelle/raeume/ba26-raum-buero.glb` | Personalraum | 4,0 MB |
+| `public/assets/modelle/raeume/ba26-raum-beton.glb` | Sichtbeton | 3,1 MB |
 
 Alle Dateien: glTF 2.0, Y oben, Vorderseite +Z, Meter, Geometrie mit `EXT_meshopt_compression` (wie der Bausatz, `MeshoptDecoder` ist im Lader schon gesetzt), Texturen als WebP. Geprüft mit dem `GLTFLoader` der Seite.
 
@@ -24,14 +26,14 @@ Alle Dateien: glTF 2.0, Y oben, Vorderseite +Z, Meter, Geometrie mit `EXT_meshop
 
 Abgeleitet aus den vier echten CAD-Türen des Bausatzes. Außenmaße, Abkantungen, Schlossloch und Drehpunkt sind **identisch** mit `tuer-300`, `tuer-400`, `tuer-300-halb`, `tuer-400-halb` – nur das Türblatt im Musterbereich ist neu (echte Geometrie mit Blechdicke 0,55 mm, Lochwänden, Hauben).
 
-- Knotennamen: `tuer-<muster>-<300|400>[-halb]`, z. B. `tuer-kiemen-400-halb`
+- Knotennamen: `tuer-<muster>-<300|400>[-halb]`, z. B. `tuer-kiemen-400-halb`; ohne Schloss `tuer-<muster>-300[-halb]-ohne` (extras zusätzlich `ohneSchloss: true`, Schlossloch eben geschlossen)
 - `extras` wie im Bausatz: `breite`, `hoehe`, `mitteX`, `unterkante`, `z`, `band`, `schloss`, `min`, `max` – dazu `muster`
 - Werkstoff `tuer` (folgt also der gewählten Türfarbe)
 
 | Muster | Ausführung |
 |---|---|
 | `s-lochung` | Lochfeld aus dem CAD: Mitten und Durchmesser (3–7 mm, nach unten kleiner) aus den CAD-Löchern gelesen, als echte Kreise (24 Segmente) neu gebaut; 192 Löcher (300 mm) bzw. 288 (400 mm) in zwei Feldern |
-| `kiemen` | Foto „2 Abteile“ (Türhöhe als Maßstab): je Feld 3 Kiemen, Teilung 46 mm, Länge 43 % des Türblatts (110 / 153 mm), Haube 16 mm hoch, 7 mm Vorstand, runde Enden, Öffnung nach unten; Mitte der obersten Kieme 80 mm unter der Oberkante, der untersten 118 mm über der Unterkante. Ohne Etikettenfach (das Foto zeigt eins; Jakob: ohne) |
+| `kiemen` | Select-Fotos 26760C/137222D (gleiches Muster wie das SCHÄFER-Foto „2 Abteile“): je Feld 3 Kiemen, Teilung 45 mm, Länge 43 % des Türblatts (110 / 153 mm), Haube 16 mm hoch, 5 mm Vorstand, runde Enden, Öffnung nach unten; Mitte der obersten Kieme 95 mm unter der Oberkante, der untersten 107 mm über der Unterkante (seit 08.12.2026, vorher 80/118 mm, 7 mm). Ohne Etikettenfach (das Foto zeigt eins; Jakob: ohne) |
 | `lochung` | Foto „Sockel 3 Abteile gelocht“: Rundloch 6 mm, 60° versetzt, Teilung 11 mm; Streifen 9 bzw. 13 Lochreihen breit (≈ 94 / 138 mm), 150 mm von oben, 210 mm von unten (halbe Tür 75 / 105 mm). Ohne Etikettenfach |
 
 Die CAD-Türen im Bausatz (`tuer-300` …, Löcher als grobe Vielecke) dienen nur noch als Rückfall, solange die Musterdatei lädt.
@@ -68,35 +70,37 @@ root.add(teil(B, 'sockel', farben, { um: W - 0.9, symmetrisch: true }));
 
 Damit entfällt die `RoundedBoxGeometry` im Zweig `a.unterbau === 'sockel'`. Kürzen geht bis 600 mm Korpus (Spiel 772 mm), verlängern beliebig.
 
-## 4. Räume
+## 4. Räume (neu seit 08.12.2026)
 
-Vier gestaltete Räume passend zu den Umgebungen der Seite (`umkleide`, `werkstatt`, `buero`, `beton`). Nicht fotorealistisch, sondern wie ein ruhiges Interior-Rendering: wenige abgestimmte Farben je Raum, weiche Oberflächen, Designerstücke (Jakob, 03.12.2026). Alles ist Geometrie aus `tools/ba26-raeume.py`, die Texturen (Terrazzo, Fischgrät, Ziegel, Beton, Travertin, Bouclé, Kunstdrucke …) rechnet das Skript selbst – keine fremden Modelle. Die Stücke sind freie Formen in der Art bekannter Klassiker, keine Nachbauten bestimmter Produkte. Die gestaltete Ecke steht bis gut 1 m neben dem Spind, so viel zeigt der Bildausschnitt; weiter außen geht der Raum ruhiger weiter.
+Vier **geschlossene Räume** (Rückwand, Seitenwände, Decke, Sockelleisten), je nach einem Referenzraum nachgebaut (Jakob, 08.12.2026: Referenzräume suchen und 1:1 nachbauen, stimmig und ohne Fehler, nicht ultrarealistisch):
 
-| Raum | Ausstattung |
-|---|---|
-| Umkleide | Terrazzo, schmale Wandfliesen Salbei bis 1,20 m mit Messingabschluss; links Eichenbank mit Korb und Handtüchern, Garderobenleiste mit zwei Jacken (aus der Beispielbestückung), Kugelleuchte, Bogenhanf; rechts Wandkonsole mit Braunglasflaschen und Eukalyptus, Bogenspiegel, Hocker, Paradiesvogelpflanze, Handtuchstange |
-| Werkhalle | polierter Estrich, Wand unten Petrol, oben weiß gestrichener Ziegel, schwarze Leitung; links Stütze in Ocker, Regal mit Stapelboxen, Bogenhanf; rechts Werkbank mit Schubladenschrank, Birken-Lochwand mit Werkzeug, zwei Emaille-Pendelleuchten, Drehhocker, runder Rollwagen |
-| Personalraum | Fischgrät-Eiche, Wand Greige, Fenster in der Seitenwand; links Akustikpaneel, Tulpentisch auf rundem Teppich, zwei Schalenstühle, Papierleuchte, Pampas; rechts Sideboard mit Rillenfronten, Pilzleuchte, Bücher, angelehnter Kunstdruck, Mondvase mit Eukalyptus, Bouclé-Sessel, Travertin-Beistelltisch, Bogenleuchte, Paradiesvogelpflanze |
-| Sichtbeton | glatter Sichtbeton mit Ankerlöchern, Mikrozement; links Stahlfenster, Eichenbank mit Keramik und Büchern, Bodenvase mit Pampas; rechts Eichenbord mit Keramik, Bouclé-Sessel, Travertin-Beistelltisch, großer Druck, Hocker, Paradiesvogelpflanze |
+| Raum | Vorlage | Ausstattung |
+|---|---|---|
+| Umkleide | AJ Products „Warm & Vibrant“ (Umkleide für Mitarbeiter) | altrosa-beiger Putz, senfgelbe Filz-Akustikpaneele in Pillenform, helle Ahornbank mit Korb und Handtüchern, Pflanztrog, dunkelrote Lamellenwand, Samtsessel mit Pouf und Marmortisch, grau gesprenkelter Boden, Tür und Schuhregal am Eingang, Einbauleuchten |
+| Werkhalle | Werkstatt von Dave Rome (Escape Collective, „Dream workshop“) | anthrazitfarbene Werkzeugwand mit Werkzeug in Reihen, Arbeitsplatte Buche massiv, schwarze Schubladen- und Hängeschränke mit LED-Leiste, Stahlregale mit Lagerkästen, Epoxid-Boden, weiß gestrichener Ziegel mit dunklem Sockel, Rolltor, Pendelleuchten |
+| Personalraum | AJ Products „Quiet & Natural“ (Pausenraum) | helle Eichendielen, salbeigrüne Wände, dunkelgrünes Filzpaneel im Eichenrahmen, Pflanztrog, weißer runder Tisch mit Schalenstühlen, schwarze Trommelleuchte, Fenster mit zartgrünen Gardinen, Sideboard mit Deko |
+| Sichtbeton | Loft St John's Street (Emil Eve Architects) | Sichtbeton mit Fugen, Betondecke mit Unterzug, großes schwarzes Stahlfenster, Fischgrätparkett, große Pflanzen, Nussbaum-Sideboard mit Büchern und Vasen, Ledersessel auf Teppich, Papier-Stehleuchte, Bouclé-Sofa |
+
+**Überarbeitung 08.12.2026 (Jakob):** Farben schlicht und modern, damit das blaue SCHÄFER-Logo überall passt (Umkleide hellgrauer Putz, hellgraue Filzpaneele, Eichenlamellen, blaugrauer Samtsessel; Personalraum warmweiß mit hellgrauen Stühlen; kein Tiefschwarz). SCHÄFER-Logo in 3D (`logo()`; Umrisse aus `tools/schaefer-logo-vektor.py` → `tools/vorlagen/`, Schriftzug und Band getrennt extrudiert, das Band trägt vorn das Originalbild bzw. dessen Helligkeit): Umkleide farbig auf der Lamellenwand, Werkhalle farbig über dem Spind, Sichtbeton farbig über dem Sideboard, Personalraum nur die Coils (`nur_band`) in gebürstetem Edelstahl, wo das grüne Filzpaneel hing. Pflanzen ohne Terrakotta-Topf – in modernen Töpfen (Zylinder, konisch, Schale) mit Erde, in Pflanztrögen direkt in der Erde. Sichtbeton: Sitzgruppe aus zwei Sesseln (Poly Haven „Modern Arm Chair 01“) um einen runden Tisch auf dem Teppich, Stehleuchte in der Ecke. Personalraum: Trommelleuchte höher (verdeckt die Coils nicht). Hängeleuchten sind je ein Teil.
+
+**Raumgröße:** Boden, Rückwand, Decke, Unterzug und Wandanstrich reichen genau von Seitenwand zu Seitenwand (vorher ±8 m). Sie tragen `extras.dehnen` und `extras.kachel`; `szenen.js` zieht ihre Ecken links und rechts des Spinds mit den Seitenwänden mit und führt die Texturkoordinaten nach (kein Verzerren). Das Fensterloch in der Rückwand rückt so mit dem Fensterrahmen (Gruppe „links“) – vorher klaffte bei breiten Spinden ein Spalt.
+
+**Sichtregeln:** Was an einer Wand oder an der Decke hängt, trägt `extras.sicht` = `links`, `rechts`, `hinten` oder `decke` (im Skript `with haengt(…)`), der Außenraum hinter Fenstern `aussen`. `szenen.js` blendet ein Teil weich aus, sobald seine Wand bzw. Decke aus der Kamera nicht zu sehen ist (es fiele sonst „in der Luft“). Auf dem Boden stehende Teile bleiben, außer sie verdecken ≥ 28 % des Spinds oder füllen vor ihm ≥ 40 % des Bildes. Die Bühne ruft dafür je Bild `blick()` auf (auch bei Renderings).
+
+**Werkstoffe:** Texturen von Poly Haven (CC0; Farbe, Normalen, Rauheit), in der Farbe an die Vorlage angepasst – der Helligkeitsverlauf der Textur bleibt, der Farbton kommt aus dem Skript (`getoent()`). Kachelgröße aus der Poly-Haven-Angabe in cm, also im echten Maßstab. **Modelle von Poly Haven (CC0):** Topfpflanzen (vereinfacht auf ≤ 16 000 Dreiecke, ausgerichtet am Topf), Vasen, Ledersessel, Sideboard, Pendelleuchte, Stahlregale, Wanduhr, Bilderrahmen, Korb, Werkzeug, Rolltor, Karton. Glas dieser Modelle wird weggelassen (es erschiene schwarz). Klare, moderne Stücke (Filzpaneele, Lamellen, Bänke, Tische, Schalenstühle, Schränke, Werkzeugwand, Fenster, Tür, Gardinen, Pouf) baut `tools/ba26-raeume.py` selbst; Schuhe im Schuhregal kommen aus der Beispielbestückung.
 
 Aufbau jeder Datei:
 
 ```
 raum-<name>      extras: wandZ (−0,30 = Vorderfläche der Rückwand), hoehe, spindTiefe, gespeichertFuerSpindbreite (0,9)
-├─ feststehend   Boden und Rückwand (16 m breit), Sockelleiste – bleiben stehen
-├─ links         extras { anker: 'links',  abstand } – Ursprung = rechte Kante der Gruppe (abstand je Raum, 0,15–0,25 m)
-└─ rechts        extras { anker: 'rechts', abstand } – Ursprung = linke Kante der Gruppe
+├─ feststehend   Boden („boden“), Rückwand, Decke – bleiben stehen
+├─ links         Seitenwand und Ausstattung links; extras { anker: 'links', abstand } – Ursprung = rechte Kante der Gruppe
+└─ rechts        Seitenwand und Ausstattung rechts; extras { anker: 'rechts', abstand } – Ursprung = linke Kante der Gruppe
 ```
 
-Ursprung der Datei = Boden unter der Mitte der Spindrückseite; der Spind steht 48 mm vor der Wand (wie heute in `room-scenes.js`: `box.min.z − 0,045`). **Damit jede Spindbreite passt**, die Seitengruppen nach der Spindbreite `W` setzen:
+Wände, Decke und Boden sind **einseitige Flächen** (nur von innen sichtbar, die Kamera sieht von außen hindurch) und tragen `extras.schatten = false` – `szenen.js` lässt sie keinen Schatten werfen. Die Seitenwände gehören zu den Gruppen links/rechts und rücken mit der Spindbreite mit. Vor dem Spind bleibt der Boden frei (Türen öffnen bis 100°).
 
-```js
-raum.getObjectByName('links').position.x = -(W / 2 + links.userData.abstand);
-raum.getObjectByName('rechts').position.x = W / 2 + rechts.userData.abstand;
-raum.position.set(box.getCenter(v).x, 0, box.min.z + 0.252);   // Mitte des Spinds, Rückwand bei box.min.z − 0,048
-```
-
-Vor dem Spind bleibt der Boden frei (Türen öffnen 100°): Wandmöbel bleiben flacher als der Spind, Stücke im Raum halten Abstand zur Türschwenkung. Die Räume haben keine Decke und kein eigenes Licht – Licht, Schatten und Nebel kommen weiter von der Bühne (`product-stage.js`). Rück- und Seitenwand sind einseitig (von außen unsichtbar), wie bisher.
+Größe (gepackt, Texturen WebP: Flächen und Logo 1024 px, Möbel 512 px): Umkleide 5,6 MB, Werkhalle 4,1 MB, Personalraum 4,2 MB, Sichtbeton 3,6 MB – geladen erst, wenn der Raum gewählt wird.
 
 ## 5. Neu erzeugen
 
@@ -106,7 +110,10 @@ Voraussetzungen: Blender 4.5, `npm install`. Arbeitsordner frei wählbar.
 node tools/ba26-zubehoer.mjs entpacken /tmp/ba26
 Blender -b --python tools/ba26-tuermuster.py -- /tmp/ba26/bausatz-roh.glb /tmp/ba26/tuermuster-roh.glb
 Blender -b --python tools/ba26-unterbau.py -- /tmp/ba26/bausatz-roh.glb /tmp/ba26/unterbau-roh.glb
+node tools/ba26-polyhaven.mjs /tmp/ba26          # Poly-Haven-Texturen und -Modelle (CC0) für die Räume
+python3 tools/schaefer-logo-vektor.py             # nur wenn sich das Logo ändert (braucht Pillow und potrace)
 Blender -b --python tools/ba26-raeume.py -- /tmp/ba26
+Blender -b --python tools/ba26-ablage.py -- /tmp/ba26/ablage-roh.glb
 node tools/ba26-zubehoer.mjs packen /tmp/ba26
 ```
 

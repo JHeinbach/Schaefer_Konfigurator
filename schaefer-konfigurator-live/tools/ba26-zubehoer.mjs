@@ -6,8 +6,11 @@
                   Bausatz abgeleitet, die Garderobe der Umkleide trägt die Jacken der Beispielbestückung
      • packen:    Rohdateien aus Blender verlustfrei verdichten (meshopt wie der Bausatz, Texturen als WebP) und prüfen
    Ergebnis (nur Dateien, eingebunden wird später in betriebseinrichtung/seite/js/bausatz.js bzw. room-scenes.js):
-     public/assets/modelle/ba26-tuer-<muster>.glb  je Muster (glatt, kiemen, kiemenfeld, lochung) vier Türen: 300/400 × durchgehend/halb
+     public/assets/modelle/ba26-tuer-<muster>.glb  je Muster (s-lochung, kiemen, lochung) vier Türen: 300/400 × durchgehend/halb
+     public/assets/modelle/ba26-tuer-<muster>-ohne.glb  je Muster 300 mm durchgehend/halb ohne Schloss und Schlossloch
+                  (linke Tür der Doppel-Abteile, lädt nur dort)
      public/assets/modelle/ba26-unterbau.glb       fuss, sitzbank, sockel – schwarz (Werkstoff „unterbau“, RAL 9005)
+     public/assets/modelle/ba26-ablage.glb         Beispielbestückung der Fachböden (tools/ba26-ablage.py): Kleidungsstapel, Handtücher, Brotdose, Thermoskanne
      public/assets/modelle/raeume/ba26-raum-*.glb  umkleide, werkstatt, buero, beton
    Inhalt
      1. Aufruf  2. Entpacken  3. Packen und prüfen
@@ -16,6 +19,7 @@
      Blender -b --python tools/ba26-tuermuster.py -- /tmp/ba26/bausatz-roh.glb /tmp/ba26/tuermuster-roh.glb
      Blender -b --python tools/ba26-unterbau.py -- /tmp/ba26/bausatz-roh.glb /tmp/ba26/unterbau-roh.glb
      Blender -b --python tools/ba26-raeume.py -- /tmp/ba26
+     Blender -b --python tools/ba26-ablage.py -- /tmp/ba26/ablage-roh.glb
      node tools/ba26-zubehoer.mjs packen /tmp/ba26
    ===================================================================== */
 import fs from 'node:fs';
@@ -54,8 +58,10 @@ if (befehl === 'packen') {
   // Türen je Muster in eine eigene Datei: die Seite lädt nur das gewählte Muster
   const MUSTER = ['s-lochung', 'kiemen', 'lochung'];
   const auftraege = [
-    ...MUSTER.map(m => ['tuermuster-roh.glb', path.join(MODELLE, `ba26-tuer-${m}.glb`), new RegExp(`^tuer-${m}-`)]),
+    ...MUSTER.map(m => ['tuermuster-roh.glb', path.join(MODELLE, `ba26-tuer-${m}.glb`), new RegExp(`^tuer-${m}-(?!.*-ohne$)`)]),
+    ...MUSTER.map(m => ['tuermuster-roh.glb', path.join(MODELLE, `ba26-tuer-${m}-ohne.glb`), new RegExp(`^tuer-${m}-.*-ohne$`)]),
     ['unterbau-roh.glb', path.join(MODELLE, 'ba26-unterbau.glb')],
+    ['ablage-roh.glb', path.join(MODELLE, 'ba26-ablage.glb')],
     ...['umkleide', 'werkstatt', 'buero', 'beton'].map(r => [`raum-${r}-roh.glb`, path.join(MODELLE, 'raeume', `ba26-raum-${r}.glb`)]),
   ];
   for (const [quelle, ziel, nur] of auftraege) {
@@ -69,11 +75,15 @@ if (befehl === 'packen') {
     for (const n of knoten) {
       if (namen.has(n.getName())) throw new Error(`${quelle}: Name doppelt: ${n.getName()}`);
       namen.add(n.getName());
-      if (/^tuer-/.test(n.getName())) for (const k of ['breite', 'hoehe', 'mitteX', 'unterkante', 'z', 'band', 'schloss', 'muster'])
+      if (/^tuermuster/.test(quelle) && /^tuer-/.test(n.getName())) for (const k of ['breite', 'hoehe', 'mitteX', 'unterkante', 'z', 'band', 'schloss', 'muster'])
         if (!(k in n.getExtras())) throw new Error(`${quelle}: ${n.getName()} ohne extras.${k}`);
     }
+    // Räume: große Flächen (Boden, Wände, Decke) 1024 px, Möbel und Deko 512 px – sonst würden die Dateien zu groß
+    const raum = /^raum-/.test(quelle), gross = /^(concrete|plastered|white_plaster|laminate|herringbone|garage|painted_brick|aussen|logo)/;   // logo: SCHÄFER-Logo bleibt scharf
     await doc.transform(prune(), dedup({ keepUniqueNames: true }), weld(), reorder({ encoder: MeshoptEncoder, target: 'performance' }),
-      textureCompress({ encoder: sharp, targetFormat: 'webp', quality: 88 }));
+      ...(raum ? [textureCompress({ encoder: sharp, targetFormat: 'webp', quality: 80, resize: [1024, 1024], pattern: gross }),
+        textureCompress({ encoder: sharp, targetFormat: 'webp', quality: 78, resize: [512, 512], pattern: new RegExp(`^(?!${gross.source.slice(1)})`) })]
+        : [textureCompress({ encoder: sharp, targetFormat: 'webp', quality: 88, ...(/^ablage/.test(quelle) ? { resize: [512, 512] } : {}) })]));   // Ablage: kleine Stapel, 512 px genügen
     doc.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.QUANTIZE });
     fs.mkdirSync(path.dirname(ziel), { recursive: true });
     await io.write(ziel, doc);
