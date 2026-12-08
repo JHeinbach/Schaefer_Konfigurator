@@ -1,6 +1,17 @@
 {
   "_seedStatus": "live",
   "_herkunft": "echt",
+  "_umstellung": {
+    "kennung": "kl26",
+    "felder": [
+      "name",
+      "groups",
+      "characteristics",
+      "rules",
+      "numbering"
+    ],
+    "notiz": "Umstellung auf KL26: Produktgruppen, Schloss, Typenschlüssel nach SCHÄFER-Typenübersicht"
+  },
   "_sort": 10,
   "id": "kleiderspind-ba26",
   "name": "Kleiderspind KL26",

@@ -55,13 +55,13 @@ Zwei Schreibfehler der Excel-Liste sind berichtigt: Zeile 13 „KL26-SW 4/1 300 
 
 ## 5. Live schalten
 
-1. Pull Request nach `main` mergen (Seite, 3D, Texte). Die neue Seite funktioniert auch mit dem alten Produkt in der Datenbank.
-2. Produkt in der Cloud-Datenbank umstellen – zuerst ansehen, dann ausführen:
-   ```bash
-   DATABASE_URL="…" npm run kl26
-   DATABASE_URL="…" npm run kl26 -- --ausfuehren
-   ```
-   Das legt eine neue Produktversion an (Name, Gruppen, Merkmale, Regeln, Nummernkreis). 3D-Modell, Artikelnummern, Bilder und Anordnung bleiben, wie im Mitarbeiterbereich gepflegt. Zweiter Lauf meldet „nichts zu tun“.
+Geht **automatisch**: Beim ersten Aufruf nach dem Deployment stellt die App das veröffentlichte Produkt selbst um (`catalogService.seedUmstellen()`, ausgelöst von „_umstellung“ in der Startdatei). Sie übernimmt Name, Gruppen, Merkmale, Regeln und Nummernkreis als neue Produktversion (Notiz „Umstellung auf KL26 …“, veröffentlicht von „Umstellung kl26“). 3D-Modell, Artikelnummern, Bilder und Anordnung bleiben, wie im Mitarbeiterbereich gepflegt.
+
+- Läuft genau einmal (Kennung `umstellung: "kl26"` in der Version); spätere Änderungen im Mitarbeiterbereich werden nicht überschrieben.
+- Gibt es gerade einen offenen Entwurf, wartet die Umstellung bis zum nächsten Start nach dem Veröffentlichen oder Verwerfen.
+- Ein Fehler lässt die Seite nie ausfallen (nur Eintrag im Funktionsprotokoll).
+- Zurück: Mitarbeiterbereich → Produkt → Versionen → vorige Version als Entwurf holen und veröffentlichen.
+- Von Hand ansehen oder auslösen: `DATABASE_URL="…" npm run kl26` bzw. `… -- --ausfuehren`.
 
 ## 6. Sichtprüfung (07.12.2026, Chrome auf dem Heim-PC)
 
