@@ -1,7 +1,7 @@
 /* ===================================================================
    Kleiderspind KL26 – Telefon und schmale Fenster
    -------------------------------------------------------------------
-   Wird nach kleiderspind.css eingebunden. Das Verhalten des schwebenden 3D-Fensters steht in js/fenster.js.
+   Wird nach kleiderspind.css eingebunden. Telefon: 3D-Ansicht fest oben (Abschnitt 3); Großansicht in js/fenster.js.
    Inhalt
      1. Schwebendes Fenster (Bedienung, Schatten, Lasche, groß)  2. Kopfleiste  3. Bühne und Auswahl  4. Telefon: App-Gefühl
    =================================================================== */
@@ -37,14 +37,17 @@ html.stage-locked, html.stage-locked body { overflow: hidden; overscroll-behavio
 
 @media (max-width: 759px) {
   /* ---------- 2. Kopfleiste ---------- */
-  :root { --kopf-o: 56px; --kopf-u: 54px; }
+  :root { --kopf-o: 52px; --kopf-u: 50px; }
   .logo img { height: 33px; }
   .kopf-unten .btn { height: 40px; padding: 0 18px; font-size: var(--fs-md); }
 
   /* ---------- 3. Bühne und Auswahl ---------- */
   .arbeit { grid-template-columns: minmax(0, 1fr); }
-  .buehne-spalte { position: static; height: auto; min-height: 0; padding: 12px 0 0; }
-  .stage-wrap:not(.schwebt):not(.stage-full) { height: min(52vh, 460px); min-height: 320px; border-radius: 18px; }
+  /* Telefon: 3D-Ansicht fest oben unter der Kopfleiste (wie ein App-Fenster), die Seiten scrollen darunter – nichts springt.
+     Beim Anfrageformular scrollt sie mit, damit das Formular den ganzen Platz hat. */
+  .buehne-spalte { position: sticky; top: var(--kopf-h); z-index: 30; height: auto; min-height: 0; padding: 8px 0 10px; background: #fff; }
+  html[data-schritt="anfrage"] .buehne-spalte { position: static; }
+  .stage-wrap:not(.schwebt):not(.stage-full) { height: clamp(190px, 36svh, 340px); min-height: 0; border-radius: 16px; }
   .pill-tools { bottom: 10px; }
   .auswahl { padding-top: 18px; min-height: 0; }
   .titel { font-size: 26px; }
