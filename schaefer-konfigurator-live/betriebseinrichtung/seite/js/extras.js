@@ -26,9 +26,11 @@ export function createExtras(o) {
   const lesen = () => { try { const l = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(l) ? l : []; } catch { return []; } };
   const schreiben = l => { try { localStorage.setItem(KEY, JSON.stringify(l.slice(0, 24))); return true; } catch { return false; } };
   const anzahl = () => { const b = document.querySelector('[data-akt="merkliste"] .zahl'), n = lesen().length; if (b) { b.textContent = n ? String(n) : ''; b.hidden = !n; } };
-  async function speichern() {
+  // still: aus dem Dialog „Speichern“ – schon Gemerktes nicht noch einmal anlegen und keine Liste öffnen
+  const gemerkt = () => { const s = JSON.stringify({ ...o.werte() }); return lesen().some(x => JSON.stringify(x.werte) === s); };
+  async function speichern({ still = false } = {}) {
     const w = { ...o.werte() }, l = lesen(), s = JSON.stringify(w);
-    if (l.some(x => JSON.stringify(x.werte) === s)) { liste(); return; }
+    if (l.some(x => JSON.stringify(x.werte) === s)) { if (!still) liste(); return; }
     const eintrag = { id: crypto.randomUUID?.() || String(Date.now()), titel: o.titel(), werte: w, zeit: Date.now(), bild: '' };
     try { eintrag.bild = await o.bild(w); } catch { /* ohne Bild */ }
     if (!schreiben([eintrag, ...l])) { o.toast('Der Speicher dieses Browsers ist voll oder gesperrt.', 'fehler'); return; }
@@ -64,5 +66,5 @@ export function createExtras(o) {
     } catch (e) { o.toast(e.message, 'fehler'); }
   }
   anzahl();
-  return { merken, zurueck: () => gehen(stapel, vor), vor: () => gehen(vor, stapel), speichern, liste, raumHtml, raum, ausRaum: paket };
+  return { merken, zurueck: () => gehen(stapel, vor), vor: () => gehen(vor, stapel), speichern, gemerkt, liste, raumHtml, raum, ausRaum: paket };
 }

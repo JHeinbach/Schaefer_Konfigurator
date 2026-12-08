@@ -346,7 +346,7 @@ function zubehoerGesamt(pos) {
 function positionKarte(x, i, n, intern) {
   // Kunde: dazu in einer Zeile, was angepasst ist und welches Zubehör dabei ist (der Vertrieb sieht den vollen Text unten)
   const zub = zubehoerAus(x.hinweis).map(([m, n]) => `${m} × ${n.replace(/ \(Schäfer Shop \d+\)$/, '')}`).join(', ');
-  const extra = intern ? [] : [['Anpassungen', angepasst(x.hinweis) ? 'Innenausstattung / Sonderausführung' : ''], ['Zubehör', zub]];
+  const extra = intern ? [] : [['Anpassungen', angepasst(x.hinweis) ? 'Sonderwunsch (Machbarkeit wird geprüft)' : ''], ['Zubehör', zub]];
   const zeilen = /** @type {Array<[string, string]>} */ ([['Stückzahl', String(x.menge)], ...x.auswahl.slice(0, intern ? 20 : 12), ...extra, ['Preis', x.preis]]).filter(([, v]) => v);
   const liste = tab(zeilen.map(([k, v]) => `<tr><td valign="top" style="padding:3px 12px 3px 0;${f(13, 19, 400, C.ink3)};width:44%">${esc(k)}</td><td valign="top" style="padding:3px 0;${f(13, 19, 600, C.ink)}">${esc(v)}</td></tr>`).join(''));
   const angaben = `${kl(`Position ${i + 1} von ${n} · ${x.nummer}`, C.brandInk)}<div style="margin:0 0 12px;${f(16, 23, 600, C.ink)}">${esc(x.titel)}</div>${liste}`;
@@ -393,7 +393,7 @@ export function requestReceived({ name, positionen: pos, kontakt, telefon, einga
         zeile(eckdaten([[n === 1 ? 'Vorgang' : 'Vorgänge', nummern], ['Eingegangen', zeitpunkt(eingang)], ['Stückzahl', n === 1 ? String(summe) : `${summe} gesamt`]]), { oben: 14 }),
         n === 1
           ? zeile(h2('Ihre Ausführung') + werte([['Produkt', eins.produkt], ['Stückzahl', String(eins.menge)], ...eins.auswahl.slice(0, 12),
-            ['Anpassungen', angepasst(eins.hinweis) ? 'Innenausstattung / Sonderausführung' : ''],
+            ['Anpassungen', angepasst(eins.hinweis) ? 'Sonderwunsch (Machbarkeit wird geprüft)' : ''],
             ['Zubehör', zubehoerAus(eins.hinweis).map(([m, n2]) => `${m} × ${n2.replace(/ \(Schäfer Shop \d+\)$/, '')}`).join(', ')], ['Preis', eins.preis]]), { oben: 30 })
             + (eins.code || eins.typ ? zeile(codeBox([...(eins.code ? [/** @type {[string, string, string]} */ ([eins.code[0], eins.code[1], eins.code[0] === 'Konfigurationscode' ? 'Damit öffnen Sie diese Ausführung jederzeit wieder im Konfigurator („Code eingeben“).' : ''])] : []), ['Typenschlüssel', eins.typ]]), { oben: 20 }) : '')
           : zeile(h2(`Ihre ${n} Ausführungen auf einen Blick`) + uebersicht(pos), { oben: 30 })

@@ -700,6 +700,28 @@ def logo_band_bild(art):
     img = bild_neu(name, rgb); BILDER[name] = img
     return img
 
+def abstandhalter(name, teile, z, abstand, r=0.006):
+    """Zwei Abstandhalter (Ø 12 mm) zwischen Wand (z) und Logo-Rückseite: Kandidaten im Raster über dem Logo, gültig nur, wo ein
+    Strahl von vorn das Logo trifft; davon der linkeste und der rechteste in mittlerer Höhe"""
+    from mathutils.bvhtree import BVHTree
+    dg = bpy.context.evaluated_depsgraph_get()
+    baeume = [BVHTree.FromObject(o, dg) for o in teile]
+    vs = [v.co for o in teile for v in o.data.vertices]
+    x0, x1, h0, h1 = min(v.x for v in vs), max(v.x for v in vs), min(v.z for v in vs), max(v.z for v in vs)
+    gueltig = []
+    for i in range(1, 24):
+        for j in range(1, 10):
+            px, ph_ = x0 + (x1 - x0) * i / 24, h0 + (h1 - h0) * j / 10
+            start = P(px, ph_, z + 1.0)
+            if any(b.ray_cast(start, Vector((0, 1, 0)), 2.0)[0] is not None for b in baeume):   # Blickrichtung −z (glTF) = +y (Blender)
+                gueltig.append((px, ph_, abs(ph_ - (h0 + h1) / 2)))
+    if len(gueltig) < 2: return
+    links = min(gueltig, key=lambda g: g[0] + g[2] * 0.6); rechts = max(gueltig, key=lambda g: g[0] - g[2] * 0.6)
+    mat = werkstoff('Abstandhalter Edelstahl', '#C3C7CB', 0.28, 1.0)
+    for k, (px, ph_, _) in enumerate((links, rechts)):
+        hl = zylinder(f'{name}-halter{k}', 0, -abstand / 2, 0, r, abstand, mat, 24)
+        hl.data.transform(Matrix.Rotation(math.radians(90), 4, 'X')); hl.data.transform(Matrix.Translation(P(px, ph_, z + abstand / 2)))
+
 def svg_kurve(datei):
     vor = set(bpy.data.objects)
     bpy.ops.import_curve.svg(filepath=datei)
@@ -715,10 +737,12 @@ def svg_kurve(datei):
     if o.name not in bpy.context.scene.collection.objects: bpy.context.scene.collection.objects.link(o)
     return o
 
-def logo(name, x, h, z, breite, art, tiefe=0.014, abstand=0.012, ebene='wand', nur_band=False):
+def logo(name, x, h, z, breite, art, tiefe=0.01, abstand=0.025, ebene='wand', nur_band=False, nur_wort=False, halter=True):
     """3D-Logo: Mitte des Logos auf (x, h), Rückseite abstand vor der Wandfläche z (ebene 'wand': Rückwand, Blick nach +z;
     'links'/'rechts': an der Seitenwand bei x, Blick in den Raum); breite = ganze Logobreite (Schriftzug und Band) in m.
-    nur_band: nur das Band-Emblem (die „Coils“), breite = Breite des Bands"""
+    nur_band: nur das Band-Emblem (die „Coils“), breite = Breite des Bands; nur_wort: nur der Schriftzug, breite = seine Breite.
+    Standard (Jakob, 08.12.2026): freistehend ausgeschnitten, 1 cm dick, 2,5 cm vor der Wand auf zwei kleinen Abstandhaltern
+    aus Edelstahl (halter) – sie sitzen nur dort, wo hinter ihnen Logo ist (Strahltest), möglichst weit auseinander"""
     import addon_utils
     addon_utils.enable('io_curve_svg', default_set=False)
     lage = json.load(open(os.path.join(VORLAGEN, 'schaefer-logo.json')))
@@ -732,6 +756,9 @@ def logo(name, x, h, z, breite, art, tiefe=0.014, abstand=0.012, ebene='wand', n
     if nur_band:
         bx0, by0, bx1, by1 = lage['band']; cx, cy = (bx0 + bx1) / 2, (by0 + by1) / 2; f = breite / ((bx1 - bx0) * s)
         bpy.data.objects.remove(w); w = None
+    elif nur_wort:
+        cx, cy = (px0 + px1) / 2, (py0 + lage['wort'][3]) / 2; f = breite / ((px1 - px0) * s)
+        bpy.data.objects.remove(b); b = None
     else: cx, cy = bw / 2, bh / 2; f = breite / (bw * s)
     # Bildpixel (px, py) → Logo-Ebene in m, Mitte = 0
     M = Matrix.Scale(f, 4) @ Matrix.Translation(Vector((-(wx0 + (cx - px0) * s), -(wy1 - (cy - py0) * s), 0)))
@@ -764,9 +791,100 @@ def logo(name, x, h, z, breite, art, tiefe=0.014, abstand=0.012, ebene='wand', n
         ort = P(x, h, z + vor) if ebene == 'wand' else P(x + vor, h, z) if ebene == 'links' else P(x - vor, h, z)
         o.data.transform(Matrix.Translation(ort))
         glaetten(o, 30); merken(o); teile.append(o)
+    if halter and ebene == 'wand' and abstand > 0.004: abstandhalter(name, teile, z, abstand)
     vs = [v.co for o in teile for v in o.data.vertices]
     print(f'  Logo {art:8s} x {min(v.x for v in vs):6.2f}…{max(v.x for v in vs):6.2f}  h {min(v.z for v in vs):5.2f}…{max(v.z for v in vs):5.2f}')
     return teile
+
+# ---------- 5c. SCHÄFER-Coils als echter 3D-Aufsteller ----------
+# Jakob, 08.12.2026: auf einem Sideboard das Band-Emblem „wirklich 3D, so dass die Coils ineinander haken“. Zwei gerollte
+# Blechbänder (Zylinderschalen) mit parallelen Achsen, Mitten um 1,1 Radien versetzt: Jedes Band hat dort eine Lücke, wo das
+# andere hindurchläuft – so greifen beide ineinander wie im Logo, ohne sich zu schneiden. Die Enden laufen schräg spitz aus.
+# Farbe entlang des Bands von Silber nach SCHÄFER-Blau (wie im Logo), Rückseite heller. Steht auf einem runden Sockel.
+def coil_band(name, mitte, r, w0, w1, a0, a1, mat, dicke=0.0016, n=96):
+    """Gerolltes Band: Zylinderschale um die z-Achse (Logo-Ebene x/y), Winkel a0…a1 (Grad), Breite längs z von w0 bis w1;
+    an beiden Enden schräg spitz (Breite läuft auf 15 % aus, versetzt). UV: u längs des Bands (0 … 1)"""
+    bm = bmesh.new(); reihen = []
+    for k in range(n + 1):
+        t = k / n; a = math.radians(a0 + (a1 - a0) * t)
+        # Spitzen: auf den letzten 18 % schräg auslaufen (eine Kante bleibt, die andere läuft zu)
+        sp0 = min(1.0, t / 0.18); sp1 = min(1.0, (1 - t) / 0.18)
+        lo = w0 + (w1 - w0) * (1 - sp0) * 0.85
+        hi = w1 - (w1 - w0) * (1 - sp1) * 0.85
+        reihe = []
+        for rr in (r, r - dicke):
+            px, py = mitte[0] + rr * math.cos(a), mitte[1] + rr * math.sin(a)
+            reihe.append((bm.verts.new((px, py, lo)), bm.verts.new((px, py, hi))))
+        reihen.append(reihe)
+    innen = set()   # Innenseite der Rolle: im Bild die obere Hälfte (hell), Außenseite unten (blau)
+    for k in range(n):
+        (ao_lo, ao_hi), (ai_lo, ai_hi) = reihen[k]; (bo_lo, bo_hi), (bi_lo, bi_hi) = reihen[k + 1]
+        bm.faces.new((ao_lo, bo_lo, bo_hi, ao_hi)); innen.add(bm.faces.new((ai_hi, bi_hi, bi_lo, ai_lo)))
+        bm.faces.new((ao_hi, bo_hi, bi_hi, ai_hi)); bm.faces.new((ai_lo, bi_lo, bo_lo, ao_lo))
+    (a_lo, a_hi), (i_lo, i_hi) = reihen[0]; bm.faces.new((a_lo, a_hi, i_hi, i_lo))
+    (a_lo, a_hi), (i_lo, i_hi) = reihen[-1]; bm.faces.new((i_lo, i_hi, a_hi, a_lo))
+    bm.normal_update(); bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    lay = bm.loops.layers.uv.new('UV')
+    for f in bm.faces:
+        for l in f.loops:
+            # u längs des Bands aus dem Winkel des Eckpunkts
+            ang = math.degrees(math.atan2(l.vert.co.y - mitte[1], l.vert.co.x - mitte[0]))
+            while ang < a0 - 1: ang += 360
+            while ang > a1 + 1: ang -= 360
+            l[lay].uv = ((ang - a0) / (a1 - a0), 0.75 if f in innen else 0.25)
+    o = neu_obj(name, bm, mat); glaetten(o, 50)
+    return o
+
+def coils_bild():
+    """Verlauf längs des Bands: Silber → SCHÄFER-Blau (wie das Band im Logo)"""
+    if 'coils-verlauf' in BILDER: return BILDER['coils-verlauf']
+    # Außenseite (untere Bildhälfte): von hellem Blau an der Spitze zu SCHÄFER-Blau; Innenseite (obere Hälfte): Silber
+    n = 256; t = np.linspace(0, 1, n, dtype=np.float32)[None, :, None]
+    k = np.clip(t / 0.45, 0, 1) ** 0.7
+    aussen = srgb('#9AD3F2')[None, None, :] * (1 - k) + srgb('#0077C2')[None, None, :] * k
+    innen = srgb('#F4F6F8')[None, None, :] * (1 - k * 0.6) + srgb('#9DB4C4')[None, None, :] * (k * 0.6)
+    img = np.concatenate([np.repeat(aussen, 8, axis=0), np.repeat(innen, 8, axis=0)], axis=0)   # Zeile 0 = unten (v = 0)
+    BILDER['coils-verlauf'] = bild_neu('coils-verlauf', img); return BILDER['coils-verlauf']
+
+def coils_aufsteller(name, x, h, z, hoehe=0.3, dreh=38.0, neigung=-24.0, sockel_mat=None):
+    """3D-Aufsteller (Jakob, 08.12.2026): zwei ineinandergreifende Coils, geneigt wie das Emblem im Logo, stehen auf der Spitze
+    des unteren Bands auf einem flachen runden Sockel. Unterkante Sockel auf (x, h, z); hoehe = Höhe der Coils; dreh = Drehung
+    um die Hochachse, so dass das Emblem dem üblichen Blick auf den Spind (Perspektive von rechts vorn) zugewandt ist."""
+    mat = werkstoff('Coils Metall', '#5BB8E6', 0.3, 0.25, bild=coils_bild(), beidseitig=True)
+    r = 1.0   # Einheitsgröße, danach skaliert; Mitten 0,9 r versetzt, Lücken dort, wo das andere Band hindurchläuft
+    teile = [coil_band(name + '-oben', (0.0, 0.45 * r), r, -0.6, 0.6, 16.0, 292.0, mat, dicke=0.05, n=200),
+             coil_band(name + '-unten', (0.0, -0.45 * r), r, -0.6, 0.6, 196.0, 472.0, mat, dicke=0.05, n=200)]
+    o = zusammen(name, [merken(t) for t in teile])
+    # Logo-Ebene (x, y): wie im Logo geneigt, dann aufstellen (y nach oben, Bandbreite zum Betrachter), leicht eingedreht
+    o.data.transform(Matrix.Rotation(math.radians(neigung), 4, 'Z'))
+    o.data.transform(Matrix.Rotation(math.radians(90), 4, 'X'))
+    o.data.transform(Matrix.Rotation(math.radians(16), 4, 'Z'))
+    vs = [v.co for v in o.data.vertices]
+    o.data.transform(Matrix.Scale(hoehe / (max(v.z for v in vs) - min(v.z for v in vs)), 4))
+    # auf die Spitze stellen: tiefster Punkt = Auflage
+    tief = min((v.co for v in o.data.vertices), key=lambda c: c.z).copy()
+    o.data.transform(Matrix.Translation(-tief))
+    o.data.transform(Matrix.Rotation(math.radians(dreh), 4, 'Z'))
+    d = 0.006   # Sockel
+    o.data.transform(Matrix.Translation(P(x, h + d, z)))
+    glaetten(o, 60)
+    sm = sockel_mat or werkstoff('Sockel Edelstahl', '#C9CDD1', 0.3, 1.0)
+    zylinder(name + '-sockel', x, h, z, 0.045, d, sm, 64, rund=0.0015)
+    return o
+
+def logo_scheibe(name, x, h, z, d=0.85, abstand=0.025, dicke=0.01):
+    """Rundes Logo-Schild (Jakob, 08.12.2026): flache Scheibe 1 cm dick, mit Abstand vor der Wand (verdeckter Abstandshalter),
+    darauf die Coils und darunter der Schriftzug im Original-Blau, je 3 mm erhaben. Mitte auf (x, h), Wandfläche bei z"""
+    schild = werkstoff('Schild weiß satiniert', '#F3F2EF', 0.5)
+    halter = werkstoff('Abstandshalter', '#6E7378', 0.4, 0.6)
+    vorn = z + abstand + dicke
+    s = zylinder(name + '-scheibe', 0, -dicke / 2, 0, d / 2, dicke, schild, 96, rund=0.0025)
+    s.data.transform(Matrix.Rotation(math.radians(90), 4, 'X')); s.data.transform(Matrix.Translation(P(x, h, z + abstand + dicke / 2)))
+    hl = zylinder(name + '-halter', 0, -abstand / 2, 0, 0.09, abstand, halter, 32)
+    hl.data.transform(Matrix.Rotation(math.radians(90), 4, 'X')); hl.data.transform(Matrix.Translation(P(x, h, z + abstand / 2)))
+    logo(name + '-coils', x, h + 0.1 * d, vorn, 0.36 * d, 'farbig', tiefe=0.003, abstand=0.0, nur_band=True)
+    logo(name + '-wort', x, h - 0.2 * d, vorn, 0.66 * d, 'farbig', tiefe=0.003, abstand=0.0, nur_wort=True)
+    return s
 
 # ---------- 6. Raumhülle ----------
 def huelle(name, hoehe, links_x, rechts_x, tiefe, boden, wand, decke, wand_links=None, wand_rechts=None, sockel=None, sockel_h=0.06,
@@ -850,10 +968,9 @@ def umkleide():
         handtuch_rolle(f'handtuch{k}', -1.15 + dx, 0.05 + (0.055 if k == 2 else 0), WAND_Z + 0.2, 0.032, 0.24, f, dreh=88)
     gefaltet('handtuch-gefaltet', -1.75, 0.45, WAND_Z + 0.2, 0.30, 0.22, 0.045, frottee_g)
     gefaltet('handtuch-gefaltet2', -1.75, 0.495, WAND_Z + 0.2, 0.29, 0.21, 0.04, frottee_w)
-    # Filz-Akustikpaneele wie in der Vorlage: zwei Pillen übereinander, daneben eine halbrunde – in Hellgrau
+    # Statt der Filzpaneele: die SCHÄFER-Coils (Kreisform) im Original-Blau, freistehend auf zwei Abstandhaltern (Jakob, 08.12.2026)
     with haengt('hinten'):
-        for k, (x0, h0, w, lr, rr) in enumerate([(-2.45, 1.5, 1.15, False, True), (-2.45, 0.93, 1.0, False, True), (-1.27, 1.5, 0.44, True, False)]):
-            umriss_platte(f'filz{k}', pille(w, 0.44, lr, rr), 0.04, filz, 'wand', (x0, h0, WAND_Z + 0.012), r=0.012, kachel=kachel_of(filz))
+        logo('logo-coils', -1.55, 1.52, WAND_Z, 0.6, 'farbig', tiefe=0.01, abstand=0.025, nur_band=True)
     # Pflanztrog aus Ahorn mit Pflanzen direkt in der Erde
     hoch = pflanztrog('trog', -3.28, -2.32, 0.62, WAND_Z + 0.01, WAND_Z + 0.53, ahorn, kachel=(0.6, 2.4))
     pflanze('potted_plant_02', -2.98, hoch, WAND_Z + 0.24, dreh=20, skala=0.8, im_trog=True)
@@ -870,7 +987,6 @@ def umkleide():
     AKT[0] = 'rechts'
     with haengt('hinten'):
         latten('lamellen', 0.95, 2.25, 0.0, H - 0.01, WAND_Z + 0.001, 0.045, 0.035, 0.018, lamelle)
-        logo('logo', 1.6, 1.78, WAND_Z + 0.036, 1.05, 'farbig', tiefe=0.014, abstand=0.012)
     sessel_samt('sessel', 1.55, 0.75, -24, samt, eiche)
     pouf('pouf', 2.45, 0.9, 0.24, 0.42, samt)
     ph('coffee_table_round_01', 1.95, 0.0, 1.45, skala_xyz=(0.46, 0.92, 0.46))
@@ -903,7 +1019,7 @@ def werkstatt():
         a = flaeche('anstrich-hinten', [(L, 0, WAND_Z + 0.001), (R, 0, WAND_Z + 0.001), (R, 1.1, WAND_Z + 0.001), (L, 1.1, WAND_Z + 0.001)], unten, (0, 0, 1), kachel_of(unten)); a['dehnen'] = True
         # SCHÄFER-Logo farbig, groß auf dem weiß gestrichenen Ziegel über dem Spind (wie ein Firmenschild in der Halle): Unterkante
         # 2,44 m über dem höchsten Spind (Sitzbank und Schrägdach ≈ 2,38 m), rechts 20 cm Luft zu den Hängeschränken (ab x 0,95)
-        logo('logo', -0.1, 2.62, WAND_Z, 1.8, 'farbig', tiefe=0.02, abstand=0.02)
+        logo('logo', -0.1, 2.62, WAND_Z, 1.8, 'farbig', tiefe=0.01, abstand=0.025)
     AKT[0] = 'links'
     with haengt('links'): flaeche('anstrich-links', [(L + 0.001, 0, WAND_Z), (L + 0.001, 0, T), (L + 0.001, 1.1, T), (L + 0.001, 1.1, WAND_Z)], unten, (1, 0, 0), kachel_of(unten))
     AKT[0] = 'rechts'
@@ -1003,7 +1119,8 @@ def buero():
     ph('modern_wooden_cabinet', -1.75, 0.0, WAND_Z + 0.27, skala_xyz=(0.62, 1.0, 0.9))
     ph('ceramic_vase_02', -2.3, 0.68, WAND_Z + 0.25, skala=0.9)
     ph('ceramic_vase_03', -2.12, 0.68, WAND_Z + 0.2, skala=0.85)
-    ph('standing_picture_frame_01', -1.5, 0.68, WAND_Z + 0.18, skala=1.3, dreh=-8, ohne=('glass',))
+    # SCHÄFER-Coils als 3D-Aufsteller auf dem Sideboard (statt des Bilderrahmens)
+    coils_aufsteller('coils-3d', -1.48, 0.68, WAND_Z + 0.2, hoehe=0.3, dreh=38)
     pflanze('potted_plant_04', -1.15, 0.68, WAND_Z + 0.25, skala=1.2, topf_mat=keramik, form='zylinder', topf_r=0.075, topf_h=0.13)
     with haengt('hinten'):
         ph('hanging_picture_frame_01', -1.75, 1.25, WAND_Z + 0.008, skala=1.0, ohne=('glass',))
@@ -1015,7 +1132,7 @@ def buero():
     for k, (x, s, d) in enumerate([(1.22, 0.95, 0), (1.65, 0.8, 70), (2.08, 1.0, 140)]):
         pflanze('potted_plant_02', x, hoch, WAND_Z + 0.21, dreh=d, skala=s, im_trog=True)
     with haengt('hinten'):
-        logo('coils', 1.65, 1.72, WAND_Z, 0.74, 'edelstahl', tiefe=0.018, abstand=0.02, nur_band=True)
+        logo('coils', 1.65, 1.72, WAND_Z, 0.74, 'edelstahl', tiefe=0.01, abstand=0.025, nur_band=True)
     tisch_rund('tisch', 1.75, 1.35, 0.45, 0.74, weiss, gestell, beine=4, spreiz=0.05)
     for k, d in enumerate((-60, 60, 180)):
         a = math.radians(d); schalenstuhl(f'stuhl{k}', 1.75 + math.sin(a) * 0.62, 1.35 + math.cos(a) * 0.62, d + 180, stuhlgrau, gestell)
@@ -1063,7 +1180,7 @@ def beton():
     ph('ceramic_vase_04', 2.05, 0.68, WAND_Z + 0.25, skala=0.8)
     pflanze('potted_plant_04', 2.62, 0.68, WAND_Z + 0.22, skala=1.1, topf_mat=keramik_g, form='zylinder', topf_r=0.075, topf_h=0.13)
     with haengt('hinten'):
-        logo('logo', 1.9, 1.5, WAND_Z, 1.15, 'farbig', tiefe=0.016, abstand=0.016)
+        logo('logo', 1.9, 1.5, WAND_Z, 1.15, 'farbig', tiefe=0.01, abstand=0.02)
     # Sitzgruppe (Jakob, 08.12.2026: der einzelne Sessel stand „herrenlos“): zwei Sessel mit Eichengestell und Lederpolster
     # einander zugewandt um einen niedrigen runden Tisch auf dem Teppich, Papier-Stehleuchte in der Ecke, Bücher auf dem Tisch
     kasten('teppich', 1.35, 3.4, 0.0, 0.012, 1.0, 2.85, teppich, r=0.004, kachel=kachel_of(teppich))

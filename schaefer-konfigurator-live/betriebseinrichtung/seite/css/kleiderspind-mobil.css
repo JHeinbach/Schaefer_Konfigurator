@@ -46,7 +46,13 @@ html.stage-locked, html.stage-locked body { overflow: hidden; overscroll-behavio
   .arbeit { grid-template-columns: minmax(0, 1fr); }
   /* Telefon: 3D-Ansicht fest oben unter der Kopfleiste (wie ein App-Fenster), die Seiten scrollen darunter – nichts springt.
      Beim Anfrageformular scrollt sie mit, damit das Formular den ganzen Platz hat. */
-  .buehne-spalte { position: sticky; top: var(--kopf-h); z-index: 30; height: auto; min-height: 0; padding: 8px 0 10px; background: #fff; }
+  /* Telefon (Jakob, 08.12.2026): Die beiden Kopfleisten scrollen mit weg – sie stehen beim Öffnen oben, fressen beim Konfigurieren
+     aber keinen Platz. Das 3D-Fenster schwebt ohne weißen Rand oben; der Inhalt läuft sichtbar darunter durch. */
+  .kopf { position: relative; }
+  .buehne-spalte { position: sticky; top: 0; z-index: 30; height: auto; min-height: 0; padding: max(8px, env(safe-area-inset-top)) 0 0; background: none; pointer-events: none; }
+  .buehne-spalte > * { pointer-events: auto; }
+  .stage-wrap:not(.schwebt):not(.stage-full) { box-shadow: 0 0 0 1px rgba(21,33,46,.06), 0 10px 30px -12px rgba(15,23,32,.38); }
+  .zs-unten { scroll-margin-top: 0; }
   html[data-schritt="anfrage"] .buehne-spalte { position: static; }
   /* Werkzeugleiste hochkant am linken Rand (Jakob, 08.12.2026): Das Fenster kann niedriger sein, der hochkante Spind steht
      trotzdem größer daneben, und unter der 3D-Ansicht bleibt mehr Platz für die Auswahl. Großansicht: Leiste wieder unten. */

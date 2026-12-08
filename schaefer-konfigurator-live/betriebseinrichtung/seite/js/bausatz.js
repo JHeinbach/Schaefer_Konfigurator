@@ -127,7 +127,7 @@ function material(name, farben) {
     case 'gehaeuse': return powder(farben.gehaeuse);
     case 'tuer': return powder(farben.tuer);
     case 'unterbau': return powder(farben.unterbau || '9005');
-    case 'fachboden': return powder('7035');   // Fachböden und Hutboden immer RAL 7035, unabhängig von der Korpusfarbe
+    case 'stange': return powder('9005');   // Kleiderstange immer schwarz (Jakob, 08.12.2026)
     case 'zink': return verzinkt();
     case 'schwarz': return M.plasticBlack;
     case 'gummi': return M.rubber;
@@ -150,8 +150,8 @@ function holzUV(geo) {
   return geo;
 }
 
-/* Fachböden und Hutboden: immer pulverbeschichtet in RAL 7035 Lichtgrau – auch bei anderer Korpusfarbe, nicht verzinkt (Jakob, 08.12.2026) */
-const FACHBODEN = 'fachboden';
+/* Fachböden, Hutboden und Kleiderhaken: pulverbeschichtet in Gehäusefarbe, nicht verzinkt; Kleiderstange schwarz (Jakob, 08.12.2026) */
+const FACHBODEN = 'gehaeuse';
 /* Bandverzinkter Stahl (Kleinteile): neutral silbergrau, seidenmatt, mit feinen Zinkblumen (Zellen 1–3 cm,
    leicht unterschiedlich hell und glänzend) – wie auf den Fotos der verzinkten Böden (Schäfer Shop Select 137015B) */
 let verzinktMat = null;
@@ -439,9 +439,9 @@ export function aufbauen(B, a) {
   const kleiderstange = (x, dy, i, mitTrennwand = false) => {
     const plus = plusVon(i), w = ws[i];
     const g = new THREE.Group(); g.position.set(x, dy, 0);
-    g.add(teil(B, 'kleiderstange', farben, { um: plus }), teil(B, 'stangenhalter-links', farben, { x: -plus / 2 }), teil(B, 'stangenhalter-rechts', farben, { x: plus / 2 }));
+    g.add(teil(B, 'kleiderstange', farben, { um: plus, werkstoff: 'stange' }), teil(B, 'stangenhalter-links', farben, { x: -plus / 2 }), teil(B, 'stangenhalter-rechts', farben, { x: plus / 2 }));
     // Haken sind verschiebbar: hängt die Trennwand mittig auf der Stange, rückt der mittlere Haken weg (hier: entfällt)
-    for (const hx of haken) if (!(mitTrennwand && Math.abs(hx) < 1e-3)) g.add(teil(B, 'haken', farben, { x: hx * (w / B.extras.abteilbreite) }));
+    for (const hx of haken) if (!(mitTrennwand && Math.abs(hx) < 1e-3)) g.add(teil(B, 'haken', farben, { x: hx * (w / B.extras.abteilbreite), werkstoff: FACHBODEN }));
     return g;
   };
   // Trennwand transluzent: Platte mittig im Abteil, hängt mit zwei Haken (vorn, hinten) an der Kleiderstange; Kante oben 30 mm unter der Stange

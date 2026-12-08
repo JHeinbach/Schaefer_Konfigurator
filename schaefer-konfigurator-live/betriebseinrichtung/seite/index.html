@@ -18,12 +18,12 @@
 <link rel="preload" href="/assets/modelle/ba26-unterbau.glb?v=1" as="fetch" crossorigin>
 <link rel="stylesheet" href="/vendor/fonts/open-sans.css">
 <link rel="stylesheet" href="/assets/css/model-buttons.css">
-<link rel="stylesheet" href="/betriebseinrichtung/css/kleiderspind.css?v=17">
-<link rel="stylesheet" href="/betriebseinrichtung/css/kleiderspind-mobil.css?v=12">
+<link rel="stylesheet" href="/betriebseinrichtung/css/kleiderspind.css?v=19">
+<link rel="stylesheet" href="/betriebseinrichtung/css/kleiderspind-mobil.css?v=14">
 <script src="/assets/js/zugang-hinweis.js" defer></script>
 <script src="/betriebseinrichtung/js/vorab.js"></script>
 <script type="importmap">{ "imports": { "three": "/vendor/three/build/three.module.js", "three/addons/": "/vendor/three/examples/jsm/" } }</script>
-<script type="module" src="/betriebseinrichtung/js/app.js?v=17"></script>
+<script type="module" src="/betriebseinrichtung/js/app.js?v=19"></script>
 </head>
 <body data-cookie-ecke="links">
 <a class="skip" href="#auswahl">Zur Auswahl springen</a>
@@ -41,7 +41,7 @@
     <nav class="kopf-l" aria-label="Konfiguration">
       <button class="lk" type="button" data-akt="merken" title="Diese Ausführung auf diesem Gerät merken"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16l-6-4.5L6 20z"/></svg><span>Merken</span></button>
       <button class="lk nur-icon merk-knopf" type="button" data-akt="merkliste" title="Gemerkte Ausführungen" aria-label="Gemerkte Ausführungen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="zahl" hidden></span></button>
-      <button class="lk" type="button" data-akt="teilen" title="Link zu dieser Konfiguration"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg><span>Teilen</span></button>
+      <button class="lk" type="button" data-akt="speichern" title="Konfiguration speichern, Code oder Link kopieren"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg><span>Speichern</span></button>
       <button class="lk" type="button" data-akt="code" title="Gespeicherte Konfiguration öffnen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M8 9v6M11 9v6M14 9v6M17 9v6"/></svg><span>Code eingeben</span></button>
       <span class="lk-trenner" aria-hidden="true"></span>
       <button class="lk nur-icon" type="button" data-akt="rueck" title="Rückgängig" aria-label="Rückgängig" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
@@ -91,6 +91,8 @@
 
   </section>
 </main>
+<!-- Zusammenfassung im Detail (nur im Schritt „Zusammenfassung“): Renderings und gewählte Ausstattung, unter Bühne und Panel -->
+<section class="zs-unten" id="zsUnten" hidden aria-label="Bilder und gewählte Ausstattung"></section>
 
 <footer class="fuss">
   <div class="fuss-innen">
