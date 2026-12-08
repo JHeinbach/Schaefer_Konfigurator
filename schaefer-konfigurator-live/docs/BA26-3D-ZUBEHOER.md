@@ -13,6 +13,7 @@ Stand 01.12.2026. **Türmotive und Unterbau sind eingebunden** (Merkmal „Türl
 | `public/assets/modelle/ba26-tuer-kiemen.glb` | je 3 breite gepresste Lüftungskiemen oben und unten | 0,37 MB |
 | `public/assets/modelle/ba26-tuer-lochung.glb` | „gelocht“: senkrechter Lochstreifen | 4,28 MB |
 | `public/assets/modelle/ba26-tuer-<muster>-ohne.glb` | je Muster 300 mm durchgehend/halb **ohne Schloss und Schlossloch**: linke Tür der Doppel-Abteile (KL26-SW, -W4FB, -W8FB), lädt nur dort | 0,15–1,77 MB |
+| `public/assets/modelle/ba26-ablage.glb` | Beispielbestückung der Fachböden (`tools/ba26-ablage.py`): Kleidungsstapel (zwei Farbsätze), Frotteehandtücher, Brotdose, Thermoskanne – Stoffe mit gerechneter Gewebe- bzw. Frotteestruktur; lädt mit der Beispielbestückung, füllt jedes freie Fach | 1,01 MB |
 | `public/assets/modelle/ba26-unterbau.glb` | `sitzbank` in Schwarz (RAL 9005); `fuss` und `sockel` daraus werden nicht mehr genutzt (Füße und Sockel baut `bausatz.js` nach den Fotos) | 0,54 MB |
 | `public/assets/modelle/raeume/ba26-raum-umkleide.glb` | Umkleide | 0,42 MB |
 | `public/assets/modelle/raeume/ba26-raum-werkstatt.glb` | Werkhalle | 0,48 MB |
@@ -108,6 +109,7 @@ node tools/ba26-zubehoer.mjs entpacken /tmp/ba26
 Blender -b --python tools/ba26-tuermuster.py -- /tmp/ba26/bausatz-roh.glb /tmp/ba26/tuermuster-roh.glb
 Blender -b --python tools/ba26-unterbau.py -- /tmp/ba26/bausatz-roh.glb /tmp/ba26/unterbau-roh.glb
 Blender -b --python tools/ba26-raeume.py -- /tmp/ba26
+Blender -b --python tools/ba26-ablage.py -- /tmp/ba26/ablage-roh.glb
 node tools/ba26-zubehoer.mjs packen /tmp/ba26
 ```
 

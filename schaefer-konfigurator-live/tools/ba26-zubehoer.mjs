@@ -10,6 +10,7 @@
      public/assets/modelle/ba26-tuer-<muster>-ohne.glb  je Muster 300 mm durchgehend/halb ohne Schloss und Schlossloch
                   (linke Tür der Doppel-Abteile, lädt nur dort)
      public/assets/modelle/ba26-unterbau.glb       fuss, sitzbank, sockel – schwarz (Werkstoff „unterbau“, RAL 9005)
+     public/assets/modelle/ba26-ablage.glb         Beispielbestückung der Fachböden (tools/ba26-ablage.py): Kleidungsstapel, Handtücher, Brotdose, Thermoskanne
      public/assets/modelle/raeume/ba26-raum-*.glb  umkleide, werkstatt, buero, beton
    Inhalt
      1. Aufruf  2. Entpacken  3. Packen und prüfen
@@ -18,6 +19,7 @@
      Blender -b --python tools/ba26-tuermuster.py -- /tmp/ba26/bausatz-roh.glb /tmp/ba26/tuermuster-roh.glb
      Blender -b --python tools/ba26-unterbau.py -- /tmp/ba26/bausatz-roh.glb /tmp/ba26/unterbau-roh.glb
      Blender -b --python tools/ba26-raeume.py -- /tmp/ba26
+     Blender -b --python tools/ba26-ablage.py -- /tmp/ba26/ablage-roh.glb
      node tools/ba26-zubehoer.mjs packen /tmp/ba26
    ===================================================================== */
 import fs from 'node:fs';
@@ -59,6 +61,7 @@ if (befehl === 'packen') {
     ...MUSTER.map(m => ['tuermuster-roh.glb', path.join(MODELLE, `ba26-tuer-${m}.glb`), new RegExp(`^tuer-${m}-(?!.*-ohne$)`)]),
     ...MUSTER.map(m => ['tuermuster-roh.glb', path.join(MODELLE, `ba26-tuer-${m}-ohne.glb`), new RegExp(`^tuer-${m}-.*-ohne$`)]),
     ['unterbau-roh.glb', path.join(MODELLE, 'ba26-unterbau.glb')],
+    ['ablage-roh.glb', path.join(MODELLE, 'ba26-ablage.glb')],
     ...['umkleide', 'werkstatt', 'buero', 'beton'].map(r => [`raum-${r}-roh.glb`, path.join(MODELLE, 'raeume', `ba26-raum-${r}.glb`)]),
   ];
   for (const [quelle, ziel, nur] of auftraege) {

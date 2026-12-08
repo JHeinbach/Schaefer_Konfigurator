@@ -403,21 +403,22 @@ html[data-schritt]:not([data-schritt="masse"]):not([data-schritt=""]) .unter { d
 .arbeitet .balken { width: 220px; }
 
 /* ---------- 12. Fußzeile, Dialog, Meldungen, Fehlerseite ---------- */
-.fuss { margin-top: 56px; background: #F4F5F6; border-top: 1px solid var(--line); font-size: var(--fs-md); }
-.fuss-innen { display: grid; grid-template-columns: minmax(200px, 1.3fr) repeat(2, minmax(120px, .6fr)) minmax(0, 2fr); gap: 32px clamp(20px, 3vw, 56px); max-width: 2000px; margin: 0 auto; padding: 48px var(--rand) 40px; }
-.fuss h2 { margin: 0 0 14px; font-size: var(--fs-sm); font-weight: 600; letter-spacing: .03em; }
-.fuss nav { display: grid; align-content: start; justify-items: start; gap: 10px; }
-.fuss nav h2 { margin-bottom: 4px; }
-.fuss nav a, .fuss nav button { padding: 0; border: 0; background: none; color: var(--ink-2); font: inherit; letter-spacing: inherit; text-align: left; text-decoration: none; }
-.fuss nav a:hover, .fuss nav button:hover { color: var(--brand-ink); text-decoration: underline; text-underline-offset: 3px; }
+/* Fuß zentriert: Marke mit Satz und Beratung in der Mitte, darunter die rechtlichen Punkte in einer Zeile, ganz unten Kleingedrucktes */
+.fuss { margin-top: 56px; background: #F4F5F6; border-top: 1px solid var(--line); font-size: var(--fs-md); text-align: center; }
+.fuss-innen { display: grid; justify-items: center; gap: 30px; max-width: 2000px; margin: 0 auto; padding: 52px var(--rand) 34px; }
+.fuss-marke { display: grid; justify-items: center; }
 .fuss-marke img { width: auto; height: 46px; mix-blend-mode: multiply; }
-.fuss-marke p { max-width: 34ch; margin: 16px 0 18px; color: var(--ink-2); line-height: 1.6; text-wrap: pretty; }
-.fuss-tel { display: inline-flex; align-items: center; gap: 12px; color: var(--ink); font-weight: 600; text-decoration: none; }
+.fuss-marke p { max-width: 46ch; margin: 16px auto 18px; color: var(--ink-2); line-height: 1.6; text-wrap: balance; }
+.fuss-tel { display: inline-flex; align-items: center; gap: 12px; color: var(--ink); font-weight: 600; text-decoration: none; text-align: left; }
 .fuss-tel svg { width: 22px; height: 22px; color: var(--brand); }
 .fuss-tel small { display: block; color: var(--ink-3); font-size: var(--fs-xs); font-weight: 400; }
-.fuss-klein { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 32px; max-width: 2000px; margin: 0 auto; padding: 18px var(--rand) 26px; border-top: 1px solid var(--line-2); color: var(--ink-3); font-size: var(--fs-xs); }
-@media (max-width: 1200px) { .fuss-innen { grid-template-columns: 1fr 1fr; } }
-@media (max-width: 560px) { .fuss-innen { gap: 30px 20px; padding: 36px var(--rand) 30px; } .fuss-marke, .fuss-ansicht { grid-column: 1 / -1; } }
+.fuss nav { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px 0; padding-top: 26px; border-top: 1px solid var(--line-2); width: min(100%, 640px); }
+.fuss nav h2 { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.fuss nav a, .fuss nav button { padding: 2px 18px; border: 0; background: none; color: var(--ink-2); font: inherit; letter-spacing: inherit; text-decoration: none; cursor: pointer; }
+.fuss nav > :not(h2) + :not(h2) { border-left: 1px solid var(--line); }
+.fuss nav a:hover, .fuss nav button:hover { color: var(--brand-ink); text-decoration: underline; text-underline-offset: 3px; }
+.fuss-klein { display: flex; flex-direction: column; align-items: center; gap: 4px; max-width: 2000px; margin: 0 auto; padding: 0 var(--rand) 30px; color: var(--ink-3); font-size: var(--fs-xs); }
+@media (max-width: 560px) { .fuss-innen { gap: 24px; padding: 40px var(--rand) 28px; } .fuss nav > :not(h2) + :not(h2) { border-left: 0; } .fuss nav { gap: 6px 4px; } }
 dialog.dlg { width: min(460px, calc(100vw - 32px)); padding: 0; border: 0; border-radius: 16px; box-shadow: var(--sh-lg); color: var(--ink); }
 dialog.dlg::backdrop { background: rgba(20,24,28,.38); }
 .dlg form { display: grid; gap: 14px; padding: 24px; }
