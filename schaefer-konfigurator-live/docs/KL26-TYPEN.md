@@ -42,7 +42,7 @@ Zwei Schreibfehler der Excel-Liste sind berichtigt: Zeile 13 „KL26-SW 4/1 300 
 ## 3. 3D
 
 - KL26, KL26-G: echte CAD-Teile (unverändert).
-- Doppel-Abteile: zwei Abteile mit Mittelwand, die Türen schlagen zueinander (C+P, HOLEX, Wolf, Select übereinstimmend). Die rechte Tür ist die CAD-Tür mit dem **einzigen Schloss** an der Mittelfuge, die linke Tür gespiegelt **ohne Schloss und Schlossloch**. Hängen zwei gegenläufige Türen an derselben Mittelwand (4/1: Tür 2 und 3), öffnen sie höchstens 90°, sonst 100°. Bauplan mit Quellen: `docs/KL26-3D-PLAN.md`.
+- Doppel-Abteile: zwei Abteile, die Türen schlagen zueinander und treffen sich mit 3 mm Fuge ohne Steg (wie Schäfer Shop Select „Kleiderspind, 4 Türen“; Mittelwand im Paar zurückgesetzt). Die rechte Tür trägt das **einzige Schloss** an der Fuge, die linke ist gespiegelt **ohne Schloss und Schlossloch**. Hängen zwei gegenläufige Türen an derselben Mittelwand (4/1: Tür 2 und 3), öffnen sie höchstens 90°, sonst 100°. Bauplan mit Quellen: `docs/KL26-3D-PLAN.md`.
 - 4 Fachböden: in den CAD-Einhängeschlitzen 308 / 643 / 978 / 1369 mm (Mitte über Innenboden); der oberste fluchtet mit dem Hutboden wie bei Select und in der Skizze der Typenübersicht → fünf Fächer mit 296 / 310 / 310 / 366 / 246 mm lichter Höhe.
 - Drehverschluss (DV): CAD-Teil. Zylinderschloss (ZS): **geschätzt** (Rosette Ø 23 mm, Kern Ø 17 mm, im selben Türloch), bis CAD vorliegt.
 

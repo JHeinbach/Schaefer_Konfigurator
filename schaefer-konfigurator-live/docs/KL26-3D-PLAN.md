@@ -49,11 +49,13 @@ Inhalt: 1. Korpus · 2. Türen · 3. Schloss · 4. Innenleben · 5. Doppel-Abtei
 
 ## 5. Doppel-Abteile (KL26-SW, -W4FB, -W8FB)
 
-Zwei 300er-Abteile mit Mittelwand vom Boden bis zum Deckel; die Türen schlagen zueinander (übereinstimmend bei C+P, HOLEX, Wolf; Select 137222D/A):
+Zwei 300er-Abteile, die Türen schlagen zueinander und **treffen sich mit 3 mm Fuge ohne Steg dazwischen** – so baut es die SCHÄFER-Gruppe selbst (Schäfer Shop Select „Kleiderspind, 4 Türen, mit Drehriegelverschluss“: je Türpaar eine Fuge, ein Drehriegel auf der rechten Tür an der Fuge, zwischen den Paaren der Mittelwand-Steg) und ebenso C+P Classic PLUS 080600-20, HOLEX 949704 und Wolf 7620 (andere Hersteller). Klasse: Foto.
 
-- **Rechte Tür**: normale CAD-Tür, Band rechts, Schloss links an der Mittelfuge auf halber Höhe, Vorreiber hinter der Mittelwand.
-- **Linke Tür**: gespiegelt, Band links, **ohne Schloss und ohne Schlossloch** (Türvariante `tuer-<muster>-300[-halb]-ohne` aus `tools/ba26-tuermuster.py`, eigene Datei `ba26-tuer-<muster>-ohne.glb`, lädt nur für Doppel-Abteile). Keine sichtbare Schlagleiste, Fuge 3 mm wie im CAD.
-- Wie die linke Tür innen gehalten wird (Lasche oder Überschlag), ist offen; im 3D nicht dargestellt.
+- **Rechte Tür**: CAD-Tür, Band rechts, das eine Schloss an der Mittelfuge auf halber Höhe.
+- **Linke Tür**: gespiegelt, Band links, **ohne Schloss und ohne Schlossloch** (Türvariante `tuer-<muster>-300[-halb]-ohne` aus `tools/ba26-tuermuster.py`, eigene Datei `ba26-tuer-<muster>-ohne.glb`, lädt nur für Doppel-Abteile).
+- **Türbreite**: beide Türen um 20,5 mm verbreitert (halbe Stegbreite 19 mm + 3 mm Luft − 1,5 mm halbe Fuge). Gedehnt wird in einem ebenen Streifen zwischen Schlossbereich und Lüftung, den `bausatz.js` je Türvariante aus den Ecken sucht – Löcher, Kiemen und Schlossabstand (36 mm zur Fuge; Vorbilder 30–40 mm) bleiben exakt. **Geschätzt** (kein CAD der Paartür).
+- **Mittelwand im Paar**: 22 mm zurückgesetzt hinter die Türen (Türanschlag, C+P: „zurückgesetzter Mittelpfosten“). **Geschätzt**.
+- Wie die linke Tür innen gehalten wird (Lasche, Treibstange), ist offen; im 3D nicht dargestellt.
 
 ## 6. Öffnen ohne Überschneidung
 
