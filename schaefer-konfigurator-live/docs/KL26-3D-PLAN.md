@@ -43,7 +43,7 @@ Inhalt: 1. Korpus · 2. Türen · 3. Schloss · 4. Innenleben · 5. Doppel-Abtei
 | Bauteil | Maß (mm) | Quelle | Klasse |
 |---|---|---|---|
 | Hutboden | 298 × 460 × 25, Oberkante 1451 über Korpusunterkante (Mitte 1369 über Innenboden) | CAD | CAD |
-| Hutboden, Fachböden: Werkstoff | pulverbeschichtet in Korpusfarbe (Standard RAL 7035), nicht verzinkt | Jakob, 08.12.2026 | Entscheidung |
+| Hutboden, Fachböden: Werkstoff | immer pulverbeschichtet RAL 7035 Lichtgrau, unabhängig von der Korpusfarbe, nicht verzinkt | Jakob, 08.12.2026 | Entscheidung |
 | Kleiderstange | 296 lang, Mitte ≈ 1376 über Korpusunterkante, 3 Haken | CAD | CAD |
 | 4 Fachböden (W4FB, W8FB) | Schlitze 308 / 643 / 978 / **1369**: der oberste fluchtet mit dem Hutboden → Fächer 296 / 310 / 310 / 366 / 246 lichte Höhe | Select 137015B (oberster Fachboden auf Hutbodenhöhe), Excel-Skizze der Typenübersicht | Foto |
 | KL26-G Trennboden | Mitte 813 über Innenboden, auf Höhe der Türfuge, je Fach eine Kleiderstange, kein Hutboden | Select 137146B, C+P | Foto |

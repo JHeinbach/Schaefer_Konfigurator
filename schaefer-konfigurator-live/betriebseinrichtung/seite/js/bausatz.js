@@ -127,6 +127,7 @@ function material(name, farben) {
     case 'gehaeuse': return powder(farben.gehaeuse);
     case 'tuer': return powder(farben.tuer);
     case 'unterbau': return powder(farben.unterbau || '9005');
+    case 'fachboden': return powder('7035');   // Fachböden und Hutboden immer RAL 7035, unabhängig von der Korpusfarbe
     case 'zink': return verzinkt();
     case 'schwarz': return M.plasticBlack;
     case 'gummi': return M.rubber;
@@ -149,8 +150,8 @@ function holzUV(geo) {
   return geo;
 }
 
-/* Fachböden und Hutboden: pulverbeschichtet in Korpusfarbe (Standard RAL 7035 Lichtgrau), nicht verzinkt (Jakob, 08.12.2026) */
-const FACHBODEN = 'gehaeuse';
+/* Fachböden und Hutboden: immer pulverbeschichtet in RAL 7035 Lichtgrau – auch bei anderer Korpusfarbe, nicht verzinkt (Jakob, 08.12.2026) */
+const FACHBODEN = 'fachboden';
 /* Bandverzinkter Stahl (Kleinteile): neutral silbergrau, seidenmatt, mit feinen Zinkblumen (Zellen 1–3 cm,
    leicht unterschiedlich hell und glänzend) – wie auf den Fotos der verzinkten Böden (Schäfer Shop Select 137015B) */
 let verzinktMat = null;
