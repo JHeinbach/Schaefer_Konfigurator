@@ -79,7 +79,7 @@ if (befehl === 'packen') {
         if (!(k in n.getExtras())) throw new Error(`${quelle}: ${n.getName()} ohne extras.${k}`);
     }
     // Räume: große Flächen (Boden, Wände, Decke) 1024 px, Möbel und Deko 512 px – sonst würden die Dateien zu groß
-    const raum = /^raum-/.test(quelle), gross = /^(concrete|plastered|white_plaster|laminate|herringbone|garage|painted_brick|aussen)/;
+    const raum = /^raum-/.test(quelle), gross = /^(concrete|plastered|white_plaster|laminate|herringbone|garage|painted_brick|aussen|logo)/;   // logo: SCHÄFER-Logo bleibt scharf
     await doc.transform(prune(), dedup({ keepUniqueNames: true }), weld(), reorder({ encoder: MeshoptEncoder, target: 'performance' }),
       ...(raum ? [textureCompress({ encoder: sharp, targetFormat: 'webp', quality: 80, resize: [1024, 1024], pattern: gross }),
         textureCompress({ encoder: sharp, targetFormat: 'webp', quality: 78, resize: [512, 512], pattern: new RegExp(`^(?!${gross.source.slice(1)})`) })]
