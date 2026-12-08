@@ -617,6 +617,26 @@ html.korb-offen { overflow: hidden; }
 .kl-leer-ic svg { width: 30px; height: 30px; stroke: currentColor; fill: none; stroke-width: 1.5; }
 .kl-leer b { font-size: var(--fs-base); font-weight: 600; } .kl-leer p { max-width: 34ch; margin: 0; color: var(--ink-3); font-size: var(--fs-sm); line-height: 1.5; }
 .kl-fuss:empty { display: none; }
+/* Warenkorb mit Schlüssel (ohne Konto): Karte unter der Liste, Nummer im Kopf */
+.korb-nr-kopf { margin-left: 10px; padding: 2px 9px; border-radius: var(--r-pill); background: var(--fill); color: var(--ink-2); font-size: var(--fs-sm); font-style: normal; font-weight: 600; vertical-align: 2px; }
+.ks-karte { display: grid; gap: 12px; margin-top: 18px; padding: 14px 16px 16px; border-radius: 14px; background: #F6F7F8; }
+.ks-karte.an { background: #EEF6FB; }
+.ks-kopf { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 12px; align-items: start; }
+.ks-kopf svg { width: 22px; height: 22px; margin-top: 1px; stroke: var(--brand); stroke-width: 1.7; fill: none; stroke-linecap: round; }
+.ks-kopf b { display: block; font-size: var(--fs-md); font-weight: 600; }
+.ks-kopf small { display: block; margin-top: 2px; color: var(--ink-2); font-size: var(--fs-sm); line-height: 1.45; }
+.ks-knoepfe { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.ks-link { padding: 0; border: 0; background: none; color: var(--brand-ink); font: inherit; font-size: var(--fs-sm); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.ks-eingabe { width: 100%; height: 44px; padding: 0 14px; border: 1px solid var(--line-2); border-radius: 10px; background: #fff; color: var(--ink); font: 600 var(--fs-md)/1 var(--font); letter-spacing: .04em; }
+.ks-eingabe:focus { outline: 2px solid var(--brand); outline-offset: 1px; border-color: transparent; }
+.ks-klein { margin: 0; color: var(--ink-3); font-size: var(--fs-sm); line-height: 1.5; }
+.ks-klein code, .ks-schluessel code { font-family: ui-monospace, 'SF Mono', Menlo, monospace; }
+.ks-schluessel { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.ks-schluessel code { padding: 8px 12px; border-radius: 10px; background: #fff; box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); font-size: var(--fs-md); font-weight: 600; letter-spacing: .06em; user-select: all; }
+.ks-art { display: inline-grid; grid-template-columns: 1fr 1fr; padding: 3px; border-radius: var(--r-pill); background: #fff; box-shadow: inset 0 0 0 1px var(--line); justify-self: start; }
+.ks-art button { height: 34px; padding: 0 14px; border: 0; border-radius: var(--r-pill); background: none; color: var(--ink-2); font: inherit; font-size: var(--fs-sm); font-weight: 600; }
+.ks-art button[aria-checked="true"] { background: var(--brand); color: #fff; }
+.ks-fehler { margin: 0; padding: 10px 12px; border-radius: 10px; background: #FDF1EF; color: #8A2A1B; font-size: var(--fs-sm); line-height: 1.45; }
 .kl-fuss { display: grid; gap: 12px; padding: 16px 20px calc(16px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: #fff; }
 .kl-summe { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
 .kl-summe span { font-size: var(--fs-base); font-weight: 600; } .kl-summe small { color: var(--ink-3); font-size: var(--fs-sm); }

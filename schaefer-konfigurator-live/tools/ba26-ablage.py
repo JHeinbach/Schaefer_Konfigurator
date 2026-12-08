@@ -14,20 +14,23 @@
 # Inhalt
 #   1. Aufruf  2. Hilfen (abgerundete Platte, Texturkoordinaten, Drehkörper)  3. Werkstoffe mit gerechneten Texturen
 #   4. Modelle  5. Schreiben
-# Aufruf: Blender -b --python tools/ba26-ablage.py -- <ziel-roh.glb>
+# Aufruf: Blender -b --python tools/ba26-ablage.py -- <ziel-roh.glb> [<ordner>/polyhaven]   (Stoffe der Kleidung: Poly Haven
+#         „cotton_jersey“ und „denim_fabric“, CC0 – geholt mit node tools/ba26-polyhaven.mjs; ohne Ordner gerechnetes Gewebe)
 #   danach: node tools/ba26-zubehoer.mjs packen <ordner>  (schreibt public/assets/modelle/ba26-ablage.glb)
 # =====================================================================
-import bpy, bmesh, math, sys, random
+import bpy, bmesh, math, sys, random, os
 import numpy as np
 from mathutils import Vector, noise
 
 # ---------- 1. Aufruf ----------
-ZIEL = sys.argv[sys.argv.index('--') + 1]
+ARGS = sys.argv[sys.argv.index('--') + 1:]
+ZIEL = ARGS[0]
+PH = ARGS[1] if len(ARGS) > 1 else None   # Ordner polyhaven/ aus tools/ba26-polyhaven.mjs (Stoffstrukturen der Kleidung)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
 
 # ---------- 2. Hilfen ----------
-def platte(name, w, d, h, r_vorn, r_seite, r_hinten, seed=0, sack=0.0, rausch=0.0012, knitter=0.0, unten_flach=0.3):
+def platte(name, w, d, h, r_vorn, r_seite, r_hinten, seed=0, sack=0.0, rausch=0.0012, knitter=0.0, unten_flach=0.3, welle=0.0):
     """Weiche Platte (gefalteter Stoff): Breite w (x), Tiefe d (Blender −y = vorn), Höhe h; Rundung an der Vorderkante
     (Faltkante) r_vorn, seitlich r_seite, hinten r_hinten. Gitter aus n Punkten, jeder Punkt auf die abgerundete Form
     projiziert; oben leicht eingesunken (sack), feines Rauschen (rausch) gegen den Block-Eindruck."""
@@ -62,6 +65,12 @@ def platte(name, w, d, h, r_vorn, r_seite, r_hinten, seed=0, sack=0.0, rausch=0.
         pz += noise.noise(q + Vector((0, 0, pz * 40))) * rausch
         px += noise.noise(q + Vector((5, 0, 0))) * rausch * 0.8
         py += noise.noise(q + Vector((0, 7, 0))) * rausch * 0.8
+        # Welle: Kanten nicht schnurgerade – Faltkante vorn und Seiten weich gewellt, Höhe entlang der Kante leicht verschieden
+        if welle:
+            rand = 1 - f
+            py += (noise.noise(Vector((px * 6, 0.3, 0)) + off) * welle) * rand * (1 if abs(y) > 0.3 else 0.3)
+            px += (noise.noise(Vector((0.7, py * 6, 0)) + off) * welle * 0.8) * rand * (1 if abs(x) > 0.3 else 0.3)
+            pz += noise.noise(Vector((px * 3, py * 3, 5)) + off) * welle * 0.6 * (1 if pz > 0 else 0.2)
         v.co = Vector((px, py, pz + h / 2))
     me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
     o = bpy.data.objects.new(name, me); sc.collection.objects.link(o)
@@ -109,9 +118,10 @@ def kiste(name, w, d, h, r, r_unten=0.004, seg=6):
 # ---------- 3. Werkstoffe ----------
 N = 512
 def bild(name, rgb, nicht_farbe=False):
-    img = bpy.data.images.new(name, N, N, alpha=False)
+    h, w = (rgb.shape[0], rgb.shape[1]) if getattr(rgb, 'ndim', 0) == 3 else (N, N)
+    img = bpy.data.images.new(name, w, h, alpha=False)
     if nicht_farbe: img.colorspace_settings.name = 'Non-Color'
-    px = np.ones((N, N, 4), dtype=np.float32); px[..., :3] = rgb
+    px = np.ones((h, w, 4), dtype=np.float32); px[..., :3] = rgb
     img.pixels.foreach_set(px.ravel()); img.pack()
     return img
 
@@ -165,11 +175,31 @@ def srgb(h):
     h = h.lstrip('#'); c = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
     return tuple(x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c)
 
-STOFF = lambda name, hexf: werkstoff(name, srgb(hexf), 0.92, normal=NORMAL_STOFF, schwankung=SCHWANK, staerke=0.8)
+def ph_bild(tex, karte, farbe=False):
+    if not PH: return None
+    pfad = os.path.join(PH, 'texturen', tex, karte + '.jpg')
+    if not os.path.exists(pfad): return None
+    img = bpy.data.images.load(pfad); img.colorspace_settings.name = 'sRGB' if farbe else 'Non-Color'; img.name = tex + '-' + karte
+    return img
+def ph_getoent(tex, hexf):
+    """Poly-Haven-Stoff im Farbton hexf: Helligkeitsverlauf (Maschen, Köper) bleibt"""
+    src = ph_bild(tex, 'diff', True)
+    if not src: return None
+    a = np.empty(src.size[0] * src.size[1] * 4, dtype=np.float32); src.pixels.foreach_get(a); a = a.reshape(src.size[1], src.size[0], 4)[..., :3]
+    L = a @ np.array([0.2126, 0.7152, 0.0722], dtype=np.float32); rel = np.clip(L / max(L.mean(), 1e-4), 0, 3) ** 0.8
+    c = np.array([int(hexf.lstrip('#')[i:i + 2], 16) / 255 for i in (0, 2, 4)], dtype=np.float32)
+    return bild(f'{tex}-{hexf.lstrip("#")}', c[None, None, :] * rel[..., None])
+def STOFF(name, hexf, tex='cotton_jersey'):
+    farbe, nor = ph_getoent(tex, hexf), ph_bild(tex, 'nor')
+    if not farbe or not nor: return werkstoff(name, srgb(hexf), 0.92, normal=NORMAL_STOFF, schwankung=SCHWANK, staerke=0.8)
+    m = werkstoff(name, srgb(hexf), 0.9, normal=nor, staerke=1.0)
+    b = next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'); t = m.node_tree.nodes.new('ShaderNodeTexImage'); t.image = farbe
+    m.node_tree.links.new(t.outputs['Color'], b.inputs['Base Color'])
+    return m
 FROTTEE = lambda name, hexf: werkstoff(name, srgb(hexf), 1.0, normal=NORMAL_FROTTEE, schwankung=SCHWANK_FROTTEE, staerke=1.0)
 W = {
-    'marine': STOFF('stoff-marine', '#25324A'), 'grau': STOFF('stoff-grau', '#8A8F94'), 'warn': STOFF('stoff-warn', '#F06A1E'),
-    'anthrazit': STOFF('stoff-anthrazit', '#3A3E43'), 'polo': STOFF('stoff-polo', '#1F3F66'),
+    'marine': STOFF('stoff-marine', '#2A3650', 'denim_fabric'), 'grau': STOFF('stoff-grau', '#8E9296'), 'warn': STOFF('stoff-warn', '#E9692A'),
+    'anthrazit': STOFF('stoff-anthrazit', '#3E4247', 'denim_fabric'), 'polo': STOFF('stoff-polo', '#24446B'),
     'weiss': FROTTEE('frottee-weiss', '#EEECE6'), 'sand': FROTTEE('frottee-sand', '#D8CBB4'), 'salbei': FROTTEE('frottee-salbei', '#A9B8A3'),
     'dose': werkstoff('dose', srgb('#E9ECEA'), 0.42), 'deckel': werkstoff('dose-deckel', srgb('#4F8F6E'), 0.38),
     'edelstahl': werkstoff('edelstahl', srgb('#C9CDD0'), 0.24, metall=1.0), 'schwarz': werkstoff('kappe', srgb('#1B1C1E'), 0.5),
@@ -188,11 +218,12 @@ def stapel(name, lagen, seed):
     """Gefaltete Kleidung übereinander; jede Lage leicht versetzt und gedreht, Faltkante vorn rund"""
     rnd = random.Random(seed); teile = []; z = 0.0
     for k, (mat, w, d, h, streifen) in enumerate(lagen):
-        dx, dy, dreh = rnd.uniform(-0.006, 0.006), rnd.uniform(-0.008, 0.004), rnd.uniform(-0.03, 0.03)
+        dx, dy, dreh = rnd.uniform(-0.012, 0.012), rnd.uniform(-0.014, 0.006), rnd.uniform(-0.06, 0.06)
+        w, d = w * rnd.uniform(0.96, 1.03), d * rnd.uniform(0.96, 1.02)
         # ein weiches Teil je Kleidungsstück: vorn die runde Faltkante über die ganze Höhe, oben leicht gewölbt mit Knittern
         o = platte(f'{name}-{k}', w, d, h, r_vorn=h * 0.5, r_seite=h * 0.45, r_hinten=h * 0.4, seed=seed + k * 5,
-                   sack=-0.0018, rausch=0.0006, knitter=0.0028, unten_flach=0.45)
-        o.location = (dx, dy, z); o.rotation_euler = (0, 0, dreh)
+                   sack=-0.0018, rausch=0.0006, knitter=0.0034, unten_flach=0.45, welle=0.006)
+        o.location = (dx, dy, z); o.rotation_euler = (rnd.uniform(-0.012, 0.012), rnd.uniform(-0.012, 0.012), dreh)
         bpy.context.view_layer.update(); o.data.transform(o.matrix_basis); o.matrix_basis.identity()
         uv_raster(o, 0.1); setze(o, W[mat]); teile.append(o)
         z += h * 0.9
@@ -206,9 +237,9 @@ def handtuecher():
     rnd = random.Random(7); teile = []; z = 0.0
     for k, mat in enumerate(['weiss', 'sand', 'salbei']):
         h = 0.031
-        o = platte(f'handtuch-{k}', 0.232, 0.25, h, r_vorn=h * 0.5, r_seite=h * 0.48, r_hinten=h * 0.48, seed=70 + k * 3,
-                   sack=-0.0015, rausch=0.0008, knitter=0.0016, unten_flach=0.5)
-        o.location = (rnd.uniform(-0.004, 0.004), rnd.uniform(-0.004, 0.004), z); o.rotation_euler = (0, 0, rnd.uniform(-0.025, 0.025))
+        o = platte(f'handtuch-{k}', 0.232 * rnd.uniform(0.97, 1.03), 0.25 * rnd.uniform(0.97, 1.02), h, r_vorn=h * 0.5, r_seite=h * 0.48, r_hinten=h * 0.48, seed=70 + k * 3,
+                   sack=-0.0015, rausch=0.0008, knitter=0.0026, unten_flach=0.5, welle=0.007)
+        o.location = (rnd.uniform(-0.01, 0.01), rnd.uniform(-0.01, 0.008), z); o.rotation_euler = (rnd.uniform(-0.015, 0.015), rnd.uniform(-0.015, 0.015), rnd.uniform(-0.06, 0.06))
         bpy.context.view_layer.update(); o.data.transform(o.matrix_basis); o.matrix_basis.identity()
         uv_raster(o, 0.1); setze(o, W[mat]); teile.append(o); z += h * 0.88
     return gruppe('handtuecher', teile)

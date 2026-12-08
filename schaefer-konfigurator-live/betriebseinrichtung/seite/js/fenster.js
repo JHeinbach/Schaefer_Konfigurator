@@ -1,13 +1,16 @@
 /* =====================================================================
    Kleiderspind KL26 – schwebendes 3D-Fenster (Telefon und schmale Fenster)
    ---------------------------------------------------------------------
-   Scrollt die 3D-Ansicht aus dem Bild, löst sie sich als kleines Fenster mit leichtem Schatten und bleibt sichtbar.
+   Telefon: Die 3D-Ansicht steht fest oben unter der Kopfleiste (FEST_OBEN, CSS sticky), darunter scrollen die Seiten; Großansicht per Knopf.
+   Früher (FEST_OBEN = false): scrollt die 3D-Ansicht aus dem Bild, löst sie sich als kleines Fenster mit leichtem Schatten.
    Links: Pfeil legt das Fenster an den linken Rand (Lasche holt es zurück). Rechts: groß anzeigen. Griff: verschieben.
    Zustände: angedockt · schwebt · geparkt · gross. Der Platzhalter hält die Höhe, die Seite springt nicht.
    Inhalt
      1. Maße  2. Zustände und Übergänge  3. Griff, Pfeil, Lasche, Großansicht  4. Scrollen und Größe
    ===================================================================== */
 const ABSTAND = 10, EASE = 'cubic-bezier(.22,.8,.24,1)';
+/** Jakob, 08.12.2026: auf dem Telefon bleibt die 3D-Ansicht fest oben (wie in einer App), statt beim Scrollen als Fenster zu schweben */
+const FEST_OBEN = true;
 
 /**
  * @param {{ wrap: HTMLElement, spalte: HTMLElement, slot: HTMLElement, kopf: HTMLElement, ctl: HTMLElement, lasche: HTMLElement, schliessen: HTMLElement,
@@ -52,7 +55,8 @@ export function createFenster({ wrap, spalte, slot, kopf, ctl, lasche, schliesse
   }
   function pruefen() {
     if (zustand === 'gross') return;
-    if (!mq.matches || !erlaubt()) { if (zustand !== 'angedockt') setzen('angedockt', { animiert: false }); return; }
+    // Telefon: die 3D-Ansicht steht fest oben (CSS, position: sticky) – sie löst sich nicht mehr als kleines Fenster
+    if (!mq.matches || !erlaubt() || FEST_OBEN) { if (zustand !== 'angedockt') setzen('angedockt', { animiert: false }); wrap.classList.remove('weg'); return; }
     const r = (zustand === 'angedockt' ? wrap : slot).getBoundingClientRect(), o = oben();
     if (zustand === 'angedockt' && r.bottom < o + r.height * 0.34) setzen('schwebt');
     // Am Ende der Auswahl (Fußzeile) tritt das Fenster zurück
@@ -95,6 +99,6 @@ export function createFenster({ wrap, spalte, slot, kopf, ctl, lasche, schliesse
     get state() { return zustand; }, get enabled() { return mq.matches; }, check: pruefen,
     toggleFull() { zustand === 'gross' ? klein() : gross(); },
     /** Höhe, die das Fenster oben verdecken wird (für Sprünge zu einem Schritt) */
-    get hoehe() { return mq.matches && erlaubt() && zustand !== 'geparkt' && kante === 'oben' ? mass().h + ABSTAND : 0; },
+    get hoehe() { if (!mq.matches || !erlaubt()) return 0; return FEST_OBEN ? spalte.offsetHeight : zustand !== 'geparkt' && kante === 'oben' ? mass().h + ABSTAND : 0; },
   };
 }

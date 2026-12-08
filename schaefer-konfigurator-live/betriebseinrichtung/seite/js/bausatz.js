@@ -46,7 +46,7 @@ import { INNEN, innenAusKurz, standardInnen, abteilArt, bandSeite, istDoppel, tu
 const URL_BAUSATZ = '/assets/modelle/ba26-bausatz.glb?v=4';
 const URL_INHALT = '/assets/modelle/ba26-inhalt.glb?v=5';   // Poly Haven (CC0) und eigene Modelle (tools/ba26-inhalt.mjs)
 const URL_UNTERBAU = '/assets/modelle/ba26-unterbau.glb?v=1';
-const URL_ABLAGE = '/assets/modelle/ba26-ablage.glb?v=1';   // eigene Modelle für die Fachböden (tools/ba26-ablage.py)
+const URL_ABLAGE = '/assets/modelle/ba26-ablage.glb?v=2';   // eigene Modelle für die Fachböden (tools/ba26-ablage.py)
 /** Türlüftungen: Wert des Merkmals „tuermuster“ → Datei (S-Lochung steckt im Bausatz) */
 export const TUERMUSTER = { 's-lochung': '/assets/modelle/ba26-tuer-s-lochung.glb?v=3', kiemen: '/assets/modelle/ba26-tuer-kiemen.glb?v=4', lochung: '/assets/modelle/ba26-tuer-lochung.glb?v=4' };
 /** Türen ohne Schloss und Schlossloch (linke Tür der Doppel-Abteile, nur 300 mm): Muster → Datei */
@@ -109,14 +109,25 @@ export const musterBereit = (B, muster, ohne = false) => {
 };
 
 /* ---------- 2. Materialien ---------- */
-const holz = () => woodMaterial('buche');
+/* Buchenleisten der Sitzbank: lackierte Buche aus tools/ba26-buche.mjs (Maserung aus Poly Haven „white_maple_veneer“, CC0),
+   Kachel 1 m × 1 m, Faser entlang der Leiste; fehlen die Bilder, bleibt das gerechnete Holz aus kit.js */
+let bucheMat = null;
+const holz = () => {
+  if (bucheMat) return bucheMat;
+  const lade = (f, farbe) => { const t = new THREE.TextureLoader().load(`/assets/texturen/${f}.webp?v=1`); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (farbe) t.colorSpace = THREE.SRGBColorSpace; return t; };
+  try {
+    bucheMat = new THREE.MeshPhysicalMaterial({ name: 'Buche lackiert', map: lade('buche-farbe', true), normalMap: lade('buche-normal'), normalScale: new THREE.Vector2(0.6, 0.6),
+      roughnessMap: lade('buche-rau'), roughness: 0.85, clearcoat: 0.25, clearcoatRoughness: 0.35 });
+  } catch { bucheMat = woodMaterial('buche'); }
+  return bucheMat;
+};
 function material(name, farben) {
   defineMaterials();
   switch (name) {
     case 'gehaeuse': return powder(farben.gehaeuse);
     case 'tuer': return powder(farben.tuer);
     case 'unterbau': return powder(farben.unterbau || '9005');
-    case 'zink': return M.zinc;
+    case 'zink': return verzinkt();
     case 'schwarz': return M.plasticBlack;
     case 'gummi': return M.rubber;
     case 'schloss-hell': return M.plastic('#DADCDD');
@@ -132,10 +143,34 @@ function holzUV(geo) {
   const p = geo.attributes.position, n = geo.attributes.normal, uv = new Float32Array(p.count * 2);
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), y = p.getY(i), z = p.getZ(i), oben = Math.abs(n.getY(i)) > 0.5;
-    uv[i * 2] = x / 0.9; uv[i * 2 + 1] = (oben ? z : y) / 0.18;
+    uv[i * 2] = x; uv[i * 2 + 1] = (oben ? z : y) + 0.37;   // Meter: Kachel 1 m, Faser entlang x
   }
   geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); geo.userData.holzUV = true;
   return geo;
+}
+
+/* Bandverzinkter Stahl (Fachböden, Hutboden, Kleinteile): neutral silbergrau, seidenmatt, mit feinen Zinkblumen (Zellen 1–3 cm,
+   leicht unterschiedlich hell und glänzend) – wie auf den Fotos der verzinkten Böden (Schäfer Shop Select 137015B) */
+let verzinktMat = null;
+function verzinkt() {
+  if (verzinktMat) return verzinktMat;
+  const m = new THREE.MeshStandardMaterial({ name: 'Stahl bandverzinkt', color: '#C3C5C6', metalness: 0.45, roughness: 0.46, envMapIntensity: 0.75 });
+  m.onBeforeCompile = sh => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vZW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvZW = (modelMatrix * vec4(position, 1.0)).xyz;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+      varying vec3 vZW;
+      vec3 zh(vec3 p) { p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.xxy + p.yxx) * p.zyx); }
+      float zelle(vec3 p) { vec3 i = floor(p), f = fract(p); float d = 9.0; float id = 0.0;
+        for (int x = -1; x <= 1; x++) for (int y = -1; y <= 1; y++) for (int z = -1; z <= 1; z++) {
+          vec3 o = vec3(float(x), float(y), float(z)), h = zh(i + o); float e = length(o + h - f); if (e < d) { d = e; id = h.x; } }
+        return id; }`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        float zb = zelle(vZW * 55.0); diffuseColor.rgb *= 0.955 + 0.09 * zb;`)
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+        roughnessFactor = clamp(roughnessFactor + (zelle(vZW * 55.0 + 3.1) - 0.5) * 0.16, 0.2, 0.8);`);
+  };
+  m.customProgramCacheKey = () => 'verzinkt-zinkblumen';
+  return (verzinktMat = m);
 }
 
 /* ---------- 3. Teile platzieren ---------- */
@@ -277,6 +312,18 @@ function tuerEbene(geo) {
   for (let i = 1; i < xs.length; i++) if (xs[i] - xs[i - 1] > best[1] - best[0]) best = [xs[i - 1], xs[i]];
   return (geo.userData.ebene = (best[0] + best[1]) / 2);
 }
+/** Mittelwand im Paar: vordere Hälfte (ab der Mitte) um „um“ stauchen – die Rückkante bleibt bündig mit der Rückwand,
+    die Front sitzt hinter den Türen; Schlitze verschieben sich dabei vorn um höchstens „um“ */
+const gestaucht = new Map();
+function vorneStauchen(geo, um) {
+  if (gestaucht.has(geo)) return gestaucht.get(geo);
+  const g = geo.clone(), p = g.attributes.position;
+  let vorn = -Infinity; for (let i = 0; i < p.count; i++) vorn = Math.max(vorn, p.getZ(i));
+  const z0 = 0, k = (vorn - um - z0) / (vorn - z0);
+  for (let i = 0; i < p.count; i++) { const z = p.getZ(i); if (z > z0) p.setZ(i, z0 + (z - z0) * k); }
+  p.needsUpdate = true; g.computeBoundingBox(); g.computeBoundingSphere(); g.userData.shared = true;
+  gestaucht.set(geo, g); return g;
+}
 function tuerVerbreitern(flaeche, name, um) {
   flaeche.children.forEach((m, k) => { if (m.isMesh) m.geometry = dehnen(m.geometry, tuerEbene(m.geometry), um, 0, `${name}#${k}`); });
 }
@@ -345,7 +392,11 @@ export function aufbauen(B, a) {
   korpus.add(teil(B, 'seite-links', farben, { x: -W / 2 }), teil(B, 'seite-rechts', farben, { x: W / 2 }));
   // Doppel-Abteil: Mittelwand im Paar (zwischen Abteil 2k und 2k+1) zurückgesetzt hinter die Türen – die Türen treffen sich davor
   const imPaar = i => istDoppel(a.gruppe) && i % 2 === 1;   // Wand links von Abteil i liegt innerhalb eines Paares
-  for (let i = 1; i < n; i++) { const z = imPaar(i) ? -MITTELWAND_ZURUECK : 0; korpus.add(teil(B, 'mittelwand', farben, { x: links(i), z }), teil(B, 'kabeltuelle', farben, { x: links(i), z })); }
+  for (let i = 1; i < n; i++) {
+    const mw = teil(B, 'mittelwand', farben, { x: links(i) });
+    if (imPaar(i)) for (const m of mw.children) if (m.isMesh) m.geometry = vorneStauchen(m.geometry, MITTELWAND_ZURUECK);
+    korpus.add(mw, teil(B, 'kabeltuelle', farben, { x: links(i), z: imPaar(i) ? -MITTELWAND_ZURUECK : 0 }));
+  }
 
   // Innenleben je Abteil (frei eingeteilt: je Abteil eigene Türen)
   const frei = a.innen?.abteile || null, halb = a.fach === 'halb';
@@ -354,23 +405,34 @@ export function aufbauen(B, a) {
   const fach = B.teile.fachboden.extras, stange = B.teile.kleiderstange.extras;
   const stangeY = (stange.min[1] + stange.max[1]) / 2, STANGE_HALB = (stange.max[1] - stange.min[1]) / 2;   // Ovalrohr 30 mm hoch
   const haken = B.teile.haken.extras.abstaende || [-0.06, 0, 0.06];
-  const kleiderstange = (x, dy, i) => {
+  const kleiderstange = (x, dy, i, mitTrennwand = false) => {
     const plus = plusVon(i), w = ws[i];
     const g = new THREE.Group(); g.position.set(x, dy, 0);
     g.add(teil(B, 'kleiderstange', farben, { um: plus }), teil(B, 'stangenhalter-links', farben, { x: -plus / 2 }), teil(B, 'stangenhalter-rechts', farben, { x: plus / 2 }));
-    for (const hx of haken) g.add(teil(B, 'haken', farben, { x: hx * (w / B.extras.abteilbreite) }));
+    // Haken sind verschiebbar: hängt die Trennwand mittig auf der Stange, rückt der mittlere Haken weg (hier: entfällt)
+    for (const hx of haken) if (!(mitTrennwand && Math.abs(hx) < 1e-3)) g.add(teil(B, 'haken', farben, { x: hx * (w / B.extras.abteilbreite) }));
     return g;
   };
   // Trennwand transluzent: Platte mittig im Abteil, hängt mit zwei Haken (vorn, hinten) an der Kleiderstange; Kante oben 30 mm unter der Stange
   const stangeZ0 = (stange.min[2] + stange.max[2]) / 2;
+  /* Trennwand zum Einhängen (Schäfer Shop „Trennwand für Spinde mit durchgehenden Türen“, 27729): Kunststoffplatte, oben ein
+     Loch Ø 35 mm, durch das die Kleiderstange läuft – die Platte hängt auf der Stange, mittig im Abteil, quer zur Front.
+     Maße wie im Produkt (C+P transluzent 1210 × 300 mm), Stärke 3 mm; Lochmitte 30 mm unter der Oberkante (geschätzt) */
+  let trennGeo = null;
   const trennwand = (x, von, bis) => {
     const g = new THREE.Group(); g.name = 'trennwand';
-    const top = bis - 0.03, m = new THREE.Mesh(new THREE.BoxGeometry(0.003, top - von, 0.3), WAND_MAT);
-    m.position.set(x, (von + top) / 2, stangeZ0); m.receiveShadow = true; m.renderOrder = 2; m.userData.dispose = true; g.add(m);
-    for (const dz of [-0.11, 0.11]) {
-      const h = new THREE.Mesh(new THREE.TorusGeometry(0.016, 0.0025, 8, 20, Math.PI * 1.3), WAND_MAT);
-      h.rotation.y = Math.PI / 2; h.rotation.x = -Math.PI * 0.15; h.position.set(x, bis, stangeZ0 + dz); h.userData.dispose = true; g.add(h);
+    if (!trennGeo) {
+      const h = 1.21, w = 0.3, r = 0.0175, unten = 0.03 - h, f = new THREE.Shape();
+      f.moveTo(-w / 2 + 0.01, unten); f.lineTo(w / 2 - 0.01, unten); f.quadraticCurveTo(w / 2, unten, w / 2, unten + 0.01); f.lineTo(w / 2, 0.02);
+      f.quadraticCurveTo(w / 2, 0.03, w / 2 - 0.01, 0.03); f.lineTo(-w / 2 + 0.01, 0.03); f.quadraticCurveTo(-w / 2, 0.03, -w / 2, 0.02); f.lineTo(-w / 2, unten + 0.01);
+      f.quadraticCurveTo(-w / 2, unten, -w / 2 + 0.01, unten);
+      const loch = new THREE.Path(); loch.absarc(0, 0, r, 0, Math.PI * 2, true); f.holes.push(loch);
+      trennGeo = new THREE.ExtrudeGeometry(f, { depth: 0.003, bevelEnabled: false, curveSegments: 24 });
+      trennGeo.translate(0, 0, -0.0015); trennGeo.rotateY(Math.PI / 2); trennGeo.userData.shared = true;   // Platte in der (z, y)-Ebene, Stärke entlang x
     }
+    // Ursprung der Form = Lochmitte = Mitte der Kleiderstange (bis); die Platte reicht 1210 mm nach unten
+    const m = new THREE.Mesh(trennGeo, WAND_MAT); m.position.set(x, bis, stangeZ0); m.receiveShadow = true; m.renderOrder = 2; g.add(m);
+    void von;
     return g;
   };
   const fachY = (fach.min[1] + fach.max[1]) / 2;
@@ -382,7 +444,7 @@ export function aufbauen(B, a) {
       const wd = frei[i].wand;
       for (const t of frei[i].teile) {
         if (t.art === 'boden') korpus.add(teil(B, 'fachboden', farben, { x: mitte(i), y: innenY(t.h) - fachY, um: plus, werkstoff: t.fest ? 'gehaeuse' : null }));
-        else korpus.add(kleiderstange(mitte(i), innenY(t.h) - stangeY, i));
+        else korpus.add(kleiderstange(mitte(i), innenY(t.h) - stangeY, i, !!(wd && Math.abs(t.h - wd.bis) < 2)));
       }
       if (wd) korpus.add(trennwand(mitte(i), innenY(wd.von), innenY(wd.bis)));
     } else if (!halb) {
@@ -454,7 +516,9 @@ export function aufbauen(B, a) {
       const mx = spiegel ? -(tv.mitteX - um / 2) : tv.mitteX - um / 2;
       const treffer = new THREE.Mesh(new THREE.BoxGeometry(breit, hoehe, dicke), TREFFER); treffer.position.set(mx, 0, dicke / 2);
       treffer.layers.set(1); treffer.name = 'Trefferkörper'; treffer.userData = { keep: true, noFit: true, pick: { anim: id, label: pivot.name }, dispose: true, detail: true, treffer: true }; blatt.add(treffer);
-      hotspots.push({ anim: id, label: pivot.name, obj: blatt, at: new THREE.Vector3(mx, knopfY, dicke + 0.004), n: new THREE.Vector3(0, 0, 1) },
+      // Doppel-Abteil: ein Knopf je Paar – nur an der rechten Tür, außen auf der Fuge (die linke folgt in derselben Bewegung)
+      if (paar && spiegel) { /* linke Tür: kein eigener Knopf */ } else
+      hotspots.push({ anim: id, label: pivot.name, obj: blatt, at: new THREE.Vector3(paar ? -(tv.breite + um) - MITTELFUGE / 2 : mx, knopfY, dicke + 0.004), n: new THREE.Vector3(0, 0, 1) },
         { anim: id, label: pivot.name, obj: blatt, at: new THREE.Vector3(mx, knopfY, -0.004), n: new THREE.Vector3(0, 0, -1), whenOpen: true });
       anims[id] = { label: pivot.name, value: 0, door: true, group: 'tueren', groupLabel: 'Türen', set: v => {
         // gespiegelte Tür: Knauf dreht spiegelbildlich (r statt richtung)

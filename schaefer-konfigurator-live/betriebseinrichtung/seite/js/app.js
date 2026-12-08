@@ -132,7 +132,7 @@ function speichern(blob, name) { const a = document.createElement('a'); a.href =
 /* ---------- 2. Zustand und Adresse ---------- */
 const S = { def: null, werte: {}, ev: null, schritt: 0, schritte: [], tueren: false, bausatz: null, gesendet: null, bild: '', formular: {}, nummer: null, masse: null, innen: null, zub: null, skizze: '', korbId: null };
 /* Warenkorb (warenkorb.js): mehrere Ausführungen sammeln und zusammen anfragen; S.korbId = Position, die gerade bearbeitet wird */
-const Korb = createWarenkorb({ esc });
+const Korb = createWarenkorb({ esc, api, onExtern: () => korbGeaendert(), onHinweis: t => toast(t) });
 const UI = { umgebung: LS.get('ks-umgebung') || 'studio', masse: false, inhalt: LS.get('ks-inhalt') !== '0', qualitaet: LS.get('ks-qualitaet') || 'high' };
 function auswerten(eingabe, pinned) {
   const ev = evaluate(S.def, eingabe, pinned ? { pinned } : {});
@@ -887,11 +887,13 @@ function korbLeisteZeichnen() {
   const leiste = $('#korbLeiste'); if (!leiste || leiste.hidden) return;
   const n = Korb.anzahl(), b = bearbeitetePos(), drin = Korb.finden(zustand());
   $('#korbZahl').textContent = n ? ausf(n) : '';
+  const v = Korb.verbindung(), nr = $('#korbNr'); if (nr) { nr.textContent = v ? `Nr. ${v.nummer}` : ''; nr.hidden = !v; }
   const aktuell = drin || (!b && n >= Korb.MAX) ? '' : `<div class="kl-aktuell"><img alt="" ${S.bild ? `src="${S.bild}"` : ''} data-bild-aktuell><div><small>${b ? `Spind ${b.nr} geändert` : 'Aktuelle Konfiguration'}</small><b>${esc(titelText())}</b>
       <div class="korb-hinweis-knoepfe">${b ? ersetzenKnoepfe() : `<button class="btn ${n ? 'rand' : 'voll'}" type="button" data-akt="korb-rein">${KORB} In den Warenkorb</button>`}</div></div></div>`;
-  $('#korbInhalt').innerHTML = n
+  $('#korbInhalt').innerHTML = (n
     ? `${Korb.listeHtml({ bearbeitet: S.korbId, gesperrt: sendet, neu: korbNeu, code: false })}${aktuell}`
-    : `<div class="kl-leer"><span class="kl-leer-ic">${KORB}</span><b>Ihr Warenkorb ist leer</b></div>${aktuell}`;
+    : `<div class="kl-leer"><span class="kl-leer-ic">${KORB}</span><b>Ihr Warenkorb ist leer</b></div>${aktuell}`) + korbSchluesselHtml();
+  if (korbSchl.fokus) { $('#ksEingabe')?.focus(); korbSchl.fokus = false; }
   $('#korbFuss').innerHTML = n ? `<div class="kl-summe"><span id="korbFussSumme">${esc(`${ausf(n)} · ${Korb.stueck()} Stück`)}</span><small>Preise auf Anfrage</small></div>
     <div class="kl-knoepfe">${n < Korb.MAX ? '<button class="btn rand" type="button" data-akt="korb-weiter">Weiteren Spind konfigurieren</button>' : ''}<button class="btn voll" type="button" data-akt="korb-anfragen">${n > 1 ? `${ausf(n)} anfragen` : 'Unverbindlich anfragen'}</button></div>` : '';
   korbNeu = null;
@@ -912,6 +914,50 @@ function korbOffen(an, { neu = null } = {}) {
     if (korbFokus && document.contains(korbFokus)) korbFokus.focus({ preventScroll: true });
     korbFokus = null;
   }
+}
+/* Warenkorb mit Schlüssel (ohne Konto) – warenkorb.js Abschnitt 4: speichern, auf anderen Geräten öffnen, Nummer im Kopf */
+const SCHLUESSEL = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="m11 12 8.5-8.5M16 7l2.5 2.5M18.5 4.5 21 7"/></svg>';
+const korbSchl = { modus: '', art: 'auto', wert: '', fehler: '', hinweis: '', zeigen: false, laeuft: false, fokus: false };
+function korbSchluesselHtml() {
+  const v = Korb.verbindung(), k = korbSchl, aus = k.laeuft ? ' disabled' : '';
+  const fehler = k.fehler ? `<p class="ks-fehler" role="alert"><b>${esc(k.fehler)}</b>${k.hinweis ? ` ${esc(k.hinweis)}` : ''}</p>` : '';
+  if (v) return `<section class="ks-karte an" aria-label="Gespeicherter Warenkorb"><div class="ks-kopf">${SCHLUESSEL}<div><b>Gespeichert als Warenkorb ${v.nummer}</b><small>Mit diesem Schlüssel öffnen Sie ihn auf jedem Gerät. Änderungen werden automatisch gespeichert.</small></div></div>
+    <div class="ks-schluessel"><code>${v.eigen && !k.zeigen ? '•'.repeat(Math.min(16, v.schluessel.length)) : esc(v.schluessel)}</code>${v.eigen ? `<button type="button" class="ks-link" data-akt="korb-schl-zeigen">${k.zeigen ? 'Verbergen' : 'Anzeigen'}</button>` : ''}<button type="button" class="btn rand" data-akt="korb-schl-kopieren">Kopieren</button></div>
+    <p class="ks-klein">Wer den Schlüssel kennt, kann diesen Warenkorb sehen und ändern. <button type="button" class="ks-link" data-akt="korb-schl-trennen">Auf diesem Gerät trennen</button></p></section>`;
+  if (!k.modus) return `<section class="ks-karte" aria-label="Warenkorb speichern"><div class="ks-kopf">${SCHLUESSEL}<div><b>Auf einem anderen Gerät weitermachen</b><small>Warenkorb mit einem Schlüssel speichern – ganz ohne Konto.</small></div></div>
+    <div class="ks-knoepfe">${Korb.anzahl() ? '<button type="button" class="btn rand" data-akt="korb-schl-modus" data-modus="anlegen">Schlüssel anlegen</button>' : ''}<button type="button" class="ks-link" data-akt="korb-schl-modus" data-modus="oeffnen">Ich habe schon einen Schlüssel</button></div></section>`;
+  if (k.modus === 'oeffnen') return `<section class="ks-karte offen" aria-label="Warenkorb öffnen"><div class="ks-kopf">${SCHLUESSEL}<div><b>Warenkorb öffnen</b><small>${Korb.anzahl() ? 'Was hier schon im Warenkorb liegt, wird dazugelegt.' : 'Schlüssel eingeben, so wie er angelegt wurde.'}</small></div></div>
+    <input class="ks-eingabe" id="ksEingabe" data-ks-eingabe type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="64" placeholder="z. B. K7QM-4TZP-9WXC" value="${esc(k.wert)}" aria-label="Schlüssel">${fehler}
+    <div class="ks-knoepfe"><button type="button" class="btn voll" data-akt="korb-schl-oeffnen"${aus}>Öffnen</button><button type="button" class="ks-link" data-akt="korb-schl-abbrechen">Abbrechen</button></div></section>`;
+  const eigen = k.art === 'eigen';
+  return `<section class="ks-karte offen" aria-label="Schlüssel anlegen"><div class="ks-kopf">${SCHLUESSEL}<div><b>Schlüssel anlegen</b><small>Damit öffnen Sie diesen Warenkorb auf jedem Gerät – auch zusammen mit unserem Vertrieb.</small></div></div>
+    <div class="ks-art" role="radiogroup" aria-label="Art des Schlüssels"><button type="button" role="radio" aria-checked="${!eigen}" data-akt="korb-schl-art" data-art="auto">Erzeugen lassen</button><button type="button" role="radio" aria-checked="${eigen}" data-akt="korb-schl-art" data-art="eigen">Selbst ausdenken</button></div>
+    ${eigen ? `<input class="ks-eingabe" id="ksEingabe" data-ks-eingabe type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="64" placeholder="Ihr Schlüssel" value="${esc(k.wert)}" aria-label="Eigener Schlüssel" aria-describedby="ksRegel"><p class="ks-klein" id="ksRegel">Mindestens 8 Zeichen mit Buchstaben und Zahl. Groß- und Kleinschreibung zählt.</p>`
+      : '<p class="ks-klein">Sie bekommen einen Schlüssel wie <code>K7QM-4TZP-9WXC</code> – sicher und leicht abzuschreiben.</p>'}${fehler}
+    <div class="ks-knoepfe"><button type="button" class="btn voll" data-akt="korb-schl-anlegen"${aus}>Speichern</button><button type="button" class="ks-link" data-akt="korb-schl-abbrechen">Abbrechen</button></div></section>`;
+}
+async function korbSchluesselTun(akt, el) {
+  const k = korbSchl, wert = () => ($('#ksEingabe')?.value || k.wert || '').trim();
+  if (akt === 'korb-schl-modus') Object.assign(k, { modus: el.dataset.modus, fehler: '', hinweis: '', wert: '', fokus: el.dataset.modus === 'oeffnen' });
+  else if (akt === 'korb-schl-art') Object.assign(k, { art: el.dataset.art, fehler: '', hinweis: '', fokus: el.dataset.art === 'eigen' });
+  else if (akt === 'korb-schl-abbrechen') Object.assign(k, { modus: '', fehler: '', hinweis: '', wert: '' });
+  else if (akt === 'korb-schl-zeigen') k.zeigen = !k.zeigen;
+  else if (akt === 'korb-schl-trennen') { Korb.trennen(); Object.assign(k, { modus: '', zeigen: false }); toast('Getrennt – der Warenkorb bleibt unter dem Schlüssel gespeichert.'); }
+  else if (akt === 'korb-schl-kopieren') { const v = Korb.verbindung(); if (v) { try { await navigator.clipboard.writeText(v.schluessel); toast('Schlüssel kopiert'); } catch { k.zeigen = true; toast('Bitte den Schlüssel abschreiben.'); } } }
+  else if (akt === 'korb-schl-anlegen' || akt === 'korb-schl-oeffnen') {
+    if (k.laeuft) return;
+    k.wert = wert();
+    if (akt === 'korb-schl-oeffnen' && !k.wert) { Object.assign(k, { fehler: 'Bitte den Schlüssel eingeben.', hinweis: '', fokus: true }); korbLeisteZeichnen(); return; }
+    k.laeuft = true; korbLeisteZeichnen();
+    try {
+      if (akt === 'korb-schl-anlegen') { const r = await Korb.anlegen(k.art === 'eigen' ? k.wert : ''); toast(`Gespeichert als Warenkorb ${r.nummer}`); Object.assign(k, { zeigen: true }); }
+      else { const r = await Korb.verbinden(k.wert); toast(`Warenkorb ${r.nummer} geöffnet${r.dazu ? ` – ${r.dazu === 1 ? 'ein Spind' : `${r.dazu} Spinde`} von diesem Gerät dazugelegt` : ''}`); }
+      Object.assign(k, { modus: '', wert: '', fehler: '', hinweis: '' });
+      Korb.zaehler(); zeichnen();
+    } catch (e) { Object.assign(k, { fehler: e.message, hinweis: e.hinweis || '', fokus: true }); }
+    finally { k.laeuft = false; }
+  }
+  korbLeisteZeichnen();
 }
 /** Nach jeder Änderung am Warenkorb: Zähler, Schritt und Seitenleiste */
 function korbGeaendert() { Korb.zaehler(); zeichnen(); korbLeisteZeichnen(); }
@@ -1127,6 +1173,7 @@ function bedienungBinden() {
     if (kp && e.target.closest('[data-korb-bearbeiten]')) { korbBearbeiten(kp.dataset.korb); return; }
     if (kp && e.target.closest('[data-korb-weg]')) { formularLesen(); Korb.entfernen(kp.dataset.korb); if (S.korbId === kp.dataset.korb) S.korbId = null; korbGeaendert(); return; }
     if (e.target.closest('[data-korb-zu]') || e.target.id === 'korbSchleier') { korbOffen(false); return; }
+    const ks = e.target.closest('[data-akt^="korb-schl-"]'); if (ks) { korbSchluesselTun(ks.dataset.akt, ks); return; }
     // Innenausstattung und Zubehör (innenausstattung.js)
     if (Innen.klick(e) || Zukauf.klick(e)) return;
     const m = e.target.closest('[data-menge]');
@@ -1174,7 +1221,10 @@ if (['localhost', '127.0.0.1'].includes(location.hostname)) window.__ks = { S, U
 function fehlerSeite(text) { if (text) $('#fehlerText').textContent = text; $('#fehlerSeite').hidden = false; }
 async function start() {
   if (!window.__ksWebGL) { fehlerSeite(); return; }
-  bedienungBinden(); Korb.zaehler();
+  bedienungBinden(); Korb.zaehler(); Korb.aktualisieren();
+  // Schlüsselfeld: Eingabe merken, Enter = Öffnen bzw. Speichern
+  document.addEventListener('input', e => { if (e.target.matches?.('[data-ks-eingabe]')) korbSchl.wert = e.target.value; });
+  document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches?.('[data-ks-eingabe]')) { e.preventDefault(); korbSchluesselTun(korbSchl.modus === 'oeffnen' ? 'korb-schl-oeffnen' : 'korb-schl-anlegen', e.target); } });
   let def;
   try { def = (await api(`/api/produkt/${PRODUKT}?bereich=betrieb`)).definition; }
   catch (e) { fehlerSeite(e.status === 404 ? 'Der Kleiderspind KL26 ist gerade nicht verfügbar. Bitte versuchen Sie es später erneut.' : 'Die Produktdaten konnten nicht geladen werden. Bitte prüfen Sie Ihre Internetverbindung und laden Sie die Seite neu.'); return; }

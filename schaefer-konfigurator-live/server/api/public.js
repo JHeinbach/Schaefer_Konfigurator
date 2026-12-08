@@ -7,6 +7,8 @@
      3. Unverbindliche Anfrage (Gast)    POST /api/anfrage – mit Eingangsbestätigung und E-Mail an den Vertrieb;
                                          mit positionen[] mehrere Ausführungen aus dem Warenkorb (je eine ein Vorgang)
                                          (Angebotsunterlagen als PDF, server/lib/anfrage-mails.js); ebenso beim Übermitteln aus dem Konto
+     3b. Geteilter Warenkorb (ohne Konto) POST /api/warenkorb/anlegen, /oeffnen, /speichern – Schlüssel statt Konto
+                                         (server/lib/data/warenkorbService.js); gedrosselt gegen Durchprobieren
      4. Meine Konfigurationen (Kunde)    GET/POST /api/meine/konfigurationen …
         – auch die vom Vertrieb geteilten; beide Seiten bearbeiten denselben Stand
      5. Export (JSON, Excel, SAP-CSV, SAP-IDoc)  GET /api/konfigurationen/:id/export
@@ -22,6 +24,7 @@ import { library as surfaceLibrary } from '../lib/data/surfaceService.js';
 import * as catalog from '../lib/data/catalogService.js';
 import * as quotes from '../lib/data/quoteService.js';
 import * as kundensicht from '../lib/data/kundensicht.js';
+import * as warenkorb from '../lib/data/warenkorbService.js';
 import { withActor } from '../lib/data/trashService.js';
 import { evaluateConfiguration } from '../lib/data/ruleEngineService.js';
 import { exportPacket, toJson, toSapCsv, toXlsx, toIdocXml } from '../lib/exporters.js';
@@ -127,6 +130,29 @@ export function registerPublic(r) {
   /* ---------------------------------------------------------------
      3. Unverbindliche Anfrage ohne Konto
      --------------------------------------------------------------- */
+  /* ---------------------------------------------------------------
+     3b. Geteilter Warenkorb: Schlüssel statt Konto (warenkorbService)
+     --------------------------------------------------------------- */
+  r.post('/api/warenkorb/anlegen', async (req, res) => {
+    await drossel([{ key: 'korb-anlegen:' + clientIp(req), max: 40 }, { key: 'korb-anlegen:alle', max: 2000 }], 'neue Warenkörbe');
+    const b = await readJson(req, 2 * 1024 * 1024);
+    sendJson(res, 201, await warenkorb.anlegen({ schluessel: b.schluessel, positionen: b.positionen }));
+  });
+  r.post('/api/warenkorb/oeffnen', async (req, res) => {
+    // Nur Fehlversuche zählen: wer seinen Schlüssel kennt, wird nie gebremst; Durchprobieren schon (20 je 15 Minuten)
+    const fehl = [{ key: 'korb-oeffnen:' + clientIp(req), max: 20 }];
+    const bis = await sicherheit.lockedUntil(fehl);
+    if (bis) fail(429, 'Zu viele falsche Schlüssel.', { hinweis: `Bitte ab ${bis.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Berlin' })} Uhr erneut versuchen.`, code: 'gedrosselt' });
+    const b = await readJson(req, 4096);
+    try { sendJson(res, 200, await warenkorb.oeffnen(b.schluessel)); }
+    catch (e) { if (/** @type {any} */ (e).code === 'warenkorb_fehlt') await sicherheit.noteFailure(fehl); throw e; }
+  });
+  r.post('/api/warenkorb/speichern', async (req, res) => {
+    await drossel([{ key: 'korb-speichern:' + clientIp(req), max: 900 }], 'Änderungen am Warenkorb');
+    const b = await readJson(req, 2 * 1024 * 1024);
+    sendJson(res, 200, await warenkorb.speichern(b.schluessel, b.positionen));
+  });
+
   r.post('/api/anfrage', async (req, res, { user }) => {
     const b = await readJson(req, 1024 * 1024);
     if (b.website) fail(400, 'Anfrage abgelehnt.', { code: 'spam' });     // Honigtopf-Feld

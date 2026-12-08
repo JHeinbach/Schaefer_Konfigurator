@@ -83,7 +83,7 @@ if (befehl === 'packen') {
     await doc.transform(prune(), dedup({ keepUniqueNames: true }), weld(), reorder({ encoder: MeshoptEncoder, target: 'performance' }),
       ...(raum ? [textureCompress({ encoder: sharp, targetFormat: 'webp', quality: 80, resize: [1024, 1024], pattern: gross }),
         textureCompress({ encoder: sharp, targetFormat: 'webp', quality: 78, resize: [512, 512], pattern: new RegExp(`^(?!${gross.source.slice(1)})`) })]
-        : [textureCompress({ encoder: sharp, targetFormat: 'webp', quality: 88 })]));
+        : [textureCompress({ encoder: sharp, targetFormat: 'webp', quality: 88, ...(/^ablage/.test(quelle) ? { resize: [512, 512] } : {}) })]));   // Ablage: kleine Stapel, 512 px genügen
     doc.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.QUANTIZE });
     fs.mkdirSync(path.dirname(ziel), { recursive: true });
     await io.write(ziel, doc);
