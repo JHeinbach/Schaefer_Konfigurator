@@ -22,8 +22,11 @@
    90° (Begrenzer wie bei C+P) – bei 100° schwenkten ihre freien Kanten um je 44 mm ineinander. Bauplan: docs/KL26-3D-PLAN.md.
    Produktgruppen (Typenübersicht KL26, gemeinsam/spind-innen.js): KL26-G = zwei Türen übereinander (CAD-Türen „halb“, jede mit
    eigenem Schloss); KL26-SW, -W4FB, -W8FB = Doppel-Abteile aus je zwei Abteilen à 300 mm mit Mittelwand, die Türen schlagen
-   zueinander (C+P, HOLEX, Wolf, Select übereinstimmend): rechte Tür = CAD-Tür mit Schloss an der Mittelfuge, linke Tür
-   gespiegelt OHNE Schloss und Schlossloch (Türvariante „…-ohne“ aus tools/ba26-tuermuster.py, lädt nur für Doppel-Abteile).
+   zueinander und treffen sich mit 3 mm Fuge ohne Steg (Schäfer Shop Select „Kleiderspind, 4 Türen, Drehriegel“, SCHÄFER-Gruppe;
+   ebenso C+P, HOLEX, Wolf): beide Türen um die halbe Stegbreite verbreitert (gedehnt in einem ebenen Streifen zwischen Schloss
+   und Lüftung, Löcher und Kiemen bleiben exakt), die Mittelwand des Paares sitzt zurückgesetzt hinter den Türen als Anschlag.
+   Rechte Tür = CAD-Tür mit dem einen Schloss an der Fuge, linke Tür gespiegelt OHNE Schloss und Schlossloch (Türvariante „…-ohne“
+   aus tools/ba26-tuermuster.py, lädt nur für Doppel-Abteile). Zwischen zwei Paaren bleibt der normale Mittelwand-Steg.
    W4FB/W8FB: 4 Fachböden in den CAD-Schlitzen 308/643/978/1369 mm, der oberste fluchtet mit dem Hutboden (Select).
    Schloss (Merkmal „schloss“): DV = Drehverschluss aus dem CAD („KL BA26 SPS Drehverschluss“); ZS = Zylinderschloss,
    Form und Maße GESCHÄTZT (Rosette Ø 23 mm, Kern Ø 17 mm wie übliche Möbel-Hebelschlösser), sitzt im selben Türloch.
@@ -260,6 +263,23 @@ function puffer(x, y, z) {
   return m;
 }
 const KORPUS_VORN = 0.2478, KORPUS_HINTEN = -0.2522;   // Vorder- und Rückfläche des Korpus (CAD)
+/* Doppel-Abteil: Fuge zwischen den zueinanderschlagenden Türen (Vorbilder 2–4 mm) und Rücksprung der Mittelwand im Paar
+   (CAD: Mittelwand-Front 246,2 mm, Türrückseite 228,3 mm → 22 mm zurück, 4 mm Luft hinter der Tür) */
+const MITTELFUGE = 0.003, MITTELWAND_ZURUECK = 0.022;
+/** Tür im Doppel-Abteil verbreitern: Ecken jenseits eines ebenen Streifens (ohne Löcher, Kiemen, Schlossloch) zwischen Schloss
+    und Lüftung verschieben – der Streifen wird je Türvariante aus den Ecken gesucht (größte Lücke bei x −235 … −170 mm) */
+function tuerEbene(geo) {
+  if (geo.userData.ebene !== undefined) return geo.userData.ebene;
+  const p = geo.attributes.position, xs = [];
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i); if (x > -0.235 && x < -0.17) xs.push(x); }
+  xs.sort((a, b) => a - b);
+  let best = [-0.2, -0.2];
+  for (let i = 1; i < xs.length; i++) if (xs[i] - xs[i - 1] > best[1] - best[0]) best = [xs[i - 1], xs[i]];
+  return (geo.userData.ebene = (best[0] + best[1]) / 2);
+}
+function tuerVerbreitern(flaeche, name, um) {
+  flaeche.children.forEach((m, k) => { if (m.isMesh) m.geometry = dehnen(m.geometry, tuerEbene(m.geometry), um, 0, `${name}#${k}`); });
+}
 /* Fuß: 100 mm hoch (Schäfer Shop „Pure Kleiderspind … Füße“ H 1850 mm bei 1750 mm Korpus), Form nach dem SCHÄFER-Foto
    „Füße, 3 Abteile“: quadratisch, konisch, oben 55 × 55 mm, unten 33 × 33 mm – bis die Katalogmaße vorliegen */
 const FUSS = { hoehe: 0.1, oben: 0.055, unten: 0.033 };
@@ -323,7 +343,9 @@ export function aufbauen(B, a) {
     const luft = new THREE.Mesh(lochblech(w, lochspalten(w)), material('gehaeuse', farben)); luft.name = 'Sockellüftung'; luft.position.x = mitte(i); luft.castShadow = true; luft.receiveShadow = true; korpus.add(luft);
   }
   korpus.add(teil(B, 'seite-links', farben, { x: -W / 2 }), teil(B, 'seite-rechts', farben, { x: W / 2 }));
-  for (let i = 1; i < n; i++) korpus.add(teil(B, 'mittelwand', farben, { x: links(i) }), teil(B, 'kabeltuelle', farben, { x: links(i) }));
+  // Doppel-Abteil: Mittelwand im Paar (zwischen Abteil 2k und 2k+1) zurückgesetzt hinter die Türen – die Türen treffen sich davor
+  const imPaar = i => istDoppel(a.gruppe) && i % 2 === 1;   // Wand links von Abteil i liegt innerhalb eines Paares
+  for (let i = 1; i < n; i++) { const z = imPaar(i) ? -MITTELWAND_ZURUECK : 0; korpus.add(teil(B, 'mittelwand', farben, { x: links(i), z }), teil(B, 'kabeltuelle', farben, { x: links(i), z })); }
 
   // Innenleben je Abteil (frei eingeteilt: je Abteil eigene Türen)
   const frei = a.innen?.abteile || null, halb = a.fach === 'halb';
@@ -401,6 +423,9 @@ export function aufbauen(B, a) {
     const soll = bandSeite(a.gruppe, i), spiegel = !!soll && soll !== voll.band, r = spiegel ? -richtung : richtung;
     const { variante, tv, halbI, lagen } = tuerVon(i, spiegel);
     const winkel = THREE.MathUtils.degToRad(tuerWinkel(a.gruppe, i, n));   // 100°, gegenläufig an derselben Mittelwand 90°
+    // Doppel-Abteil: Türen bis an die Mittelfuge verbreitern (halbe Stegbreite + Luft zum Steg, abzüglich halber Fuge)
+    const paar = istDoppel(a.gruppe) && (i % 2 === 1 || i + 1 < n);
+    const um = paar ? Math.max(0, ws[i] / 2 - tv.breite / 2 - MITTELFUGE / 2) : 0;
     for (const l of lagen) {
       // Bausatz: Ursprung der Tür = Bandkante, Rückseite (tv.z); die Achse liegt eine Türdicke weiter vorn, das Blatt hängt dahinter
       const dicke = tv.max[2];
@@ -409,22 +434,24 @@ export function aufbauen(B, a) {
       const blatt = new THREE.Group(); blatt.name = 'Türblatt'; blatt.position.z = -dicke; pivot.add(blatt);
       const tf = frei?.[i]?.farben?.[lagen.indexOf(l)];   // Sonderfarbe dieser Tür
       const flaeche = teil(B, variante, tf ? { ...farben, tuer: tf } : farben);
+      if (um) tuerVerbreitern(flaeche, variante, um);
       if (spiegel) { flaeche.scale.x = -1; flaeche.position.x = 0; }
       blatt.add(flaeche);
       const schloss = new THREE.Group(); schloss.name = 'Schloss';
       const sp = tv.schloss || [tv.mitteX * 1.7, 0, 0];
-      schloss.position.set(spiegel ? -sp[0] : sp[0], sp[1], sp[2]);
+      schloss.position.set(spiegel ? -(sp[0] - um) : sp[0] - um, sp[1], sp[2]);   // verbreitert: Schloss bleibt an der Schließkante
       // Schließkante liegt vom Band aus gesehen hinter dem Schloss: gleiche Richtung wie das Schloss vom Drehpunkt.
       // Gespiegelte Tür (linke Tür im Doppel-Abteil): kein Schloss – die rechte Tür hält sie geschlossen
       if (!spiegel) { schloss.add(a.schloss === 'zs' ? zylinderschloss(dicke, Math.sign(sp[0]) || -1) : teil(B, 'schloss', farben)); blatt.add(schloss); }
       korpus.add(pivot);
       // Türanschlag: zwei Gummipuffer am Korpus auf der Schließseite, oben und unten
+      // Doppel-Abteil: an der Mittelfuge schlagen die Türen auf die zurückgesetzte Mittelwand – dort keine Puffer am Rahmen
       const xs = r > 0 ? links(i) + 0.012 : links(i) + ws[i] - 0.012;
-      for (const dy of [tv.hoehe / 2 - 0.12, -tv.hoehe / 2 + 0.12]) korpus.add(puffer(xs, l.y + dy, KORPUS_VORN));
+      if (!paar) for (const dy of [tv.hoehe / 2 - 0.12, -tv.hoehe / 2 + 0.12]) korpus.add(puffer(xs, l.y + dy, KORPUS_VORN));
       const id = `tuer${i + 1}${l.n}`;
       // Knopf zum Öffnen außen auf der Tür, zum Schließen innen auf der geöffneten Tür; ein Klick auf die Tür wirkt genauso
-      const knopfY = halbI ? 0 : 0.2, hoehe = tv.hoehe, breit = tv.breite;
-      const mx = spiegel ? -tv.mitteX : tv.mitteX;
+      const knopfY = halbI ? 0 : 0.2, hoehe = tv.hoehe, breit = tv.breite + um;
+      const mx = spiegel ? -(tv.mitteX - um / 2) : tv.mitteX - um / 2;
       const treffer = new THREE.Mesh(new THREE.BoxGeometry(breit, hoehe, dicke), TREFFER); treffer.position.set(mx, 0, dicke / 2);
       treffer.layers.set(1); treffer.name = 'Trefferkörper'; treffer.userData = { keep: true, noFit: true, pick: { anim: id, label: pivot.name }, dispose: true, detail: true, treffer: true }; blatt.add(treffer);
       hotspots.push({ anim: id, label: pivot.name, obj: blatt, at: new THREE.Vector3(mx, knopfY, dicke + 0.004), n: new THREE.Vector3(0, 0, 1) },
@@ -572,7 +599,7 @@ export function aufbauen(B, a) {
   root.userData.views = [{ id: 'innen', name: 'Innenraum', open: true, dir: [0.05 * richtung, 0.1, 1] },
     // Ansichten nur für die Bildermappe
     { id: 'offen', name: 'Perspektive offen', open: true, dir: [-0.42 * richtung, 0.2, 1] },
-    { id: 'schloss', name: 'Schloss', target: [mitte(1) - tv.mitteX + (tv.schloss ? tv.schloss[0] : 0), y0 + lagen.at(-1).y, 0.25], span: 0.42, dir: [0.55, 0.16, 1] },
+    { id: 'schloss', name: 'Schloss', target: [mitte(1) - tv.mitteX + (tv.schloss ? tv.schloss[0] : 0) - (istDoppel(a.gruppe) ? ws[1] / 2 - tv.breite / 2 - MITTELFUGE / 2 : 0), y0 + lagen.at(-1).y, 0.25], span: 0.42, dir: [0.55, 0.16, 1] },
     { id: 'ablage', name: 'Innenraum nah', open: true, target: [mitte(1), y0 + (halb ? 1.0 : 1.28), 0.02], span: 0.86, dir: [0.02 * richtung, 0.08, 1] },
   ];
   root.userData.masse = { breite: root.userData.dims.w, hoehe: root.userData.dims.h, tiefe: root.userData.dims.d };
