@@ -66,6 +66,10 @@ const ICON = {
   link: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>',
   wunsch: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 14.6 9l5.9.6-4.4 4 1.3 5.9L12 16.6 6.6 19.5l1.3-5.9-4.4-4 5.9-.6z"/></svg>',
   lupe: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4M8.5 11h5M11 8.5v5"/></svg>',
+  stift: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5.5 4 4M4 20l1-4.5L15.5 5a1.4 1.4 0 0 1 2 0l1.5 1.5a1.4 1.4 0 0 1 0 2L8.5 19z"/></svg>',
+  pfeilRunter: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>',
+  links: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg>',
+  rechts: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg>',
 };
 const ZUSATZ = TEXT.werte;
 // Piktogramme der Auswahl: schlichte Strichzeichnungen des Spinds
@@ -751,6 +755,7 @@ function zeichnen({ neu = false, fokus = null } = {}) {
   document.documentElement.dataset.schritt = jetzt;
   for (const [akt, id] of [['zusammenfassung', 'zusammenfassung'], ['anfragen', 'anfrage']]) { const b = $(`.kopf-r [data-akt="${akt}"]`); if (b) { if (jetzt === id) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); } }
   bildAktualisieren();
+  zusUntenZeichnen(jetzt === 'zusammenfassung');
   if (jetzt === 'zusammenfassung') galerieStarten();
   if (fokus) { const el = $(`[data-m="${CSS.escape(fokus.m)}"][data-v="${CSS.escape(fokus.v)}"]`); el?.focus({ preventScroll: true }); window.scrollTo(0, scroll); }
   Float?.check();
@@ -764,7 +769,8 @@ function schrittWechseln(i) {
   // Telefon: unter das kleine 3D-Fenster (beim Formular direkt unter die Kopfleiste), sonst nur zurück nach oben
   const schmal = !!Float?.enabled, fenster = schmal ? Float.hoehe : 0;
   // gemessen am Inhalt – die Schrittleiste selbst haftet und hat beim Scrollen keine feste Lage
-  const nav = $('#schritte'), top = Math.max(0, $('#inhalt').getBoundingClientRect().top - nav.offsetHeight + window.scrollY - $('#kopf').offsetHeight - fenster - 8);
+  const kopfH = getComputedStyle($('#kopf')).position === 'sticky' ? $('#kopf').offsetHeight : 0;   // Telefon: Kopf scrollt mit weg
+  const nav = $('#schritte'), top = Math.max(0, $('#inhalt').getBoundingClientRect().top - nav.offsetHeight + window.scrollY - kopfH - fenster - 8);
   if (schmal ? Math.abs(window.scrollY - top) > 8 : window.scrollY > top) window.scrollTo({ top, behavior: reduziert() ? 'auto' : 'smooth' });
   if (['zusammenfassung', 'anfrage'].includes(S.schritte[i].id)) { codeRegistrieren(); if (Stage && ansicht === 'open') zeigeAnsicht('hero'); else if (S.tueren) { S.tueren = false; Stage?.doors('all', false); tuerKnopf(); } }
   if (S.schritte[i].id === 'innen' && Stage && S.gruppe && ansicht !== 'open') zeigeAnsicht('open');   // Innenausstattung bei offenen Türen
@@ -803,14 +809,15 @@ const schluessel = () => JSON.stringify(S.werte);
 const code = () => (S.nummer && S.nummer.key === schluessel() ? S.nummer.nr : (S.ev && S.ev.numbers && S.ev.numbers.configuredNumber)) || '';
 // Typenschlüssel (Typ): Grundausführung nach SCHÄFER-Typenübersicht, z. B. „KL26-G 3/2 400 K DV SBU G7016 T5010“ – Vorlage numbering.typeKey
 const typ = () => (S.ev && S.ev.numbers && S.ev.numbers.typeKey) || '';
-/* Zusammenfassung als eigene, großzügige Seite (Jakob, 08.12.2026, nach dem Vorbild guter Konfiguratoren wie Porsche):
-   oben Renderings in der gewählten Umgebung, daneben fest stehend Typ, Code und die nächsten Schritte, darunter die gewählte
-   Ausstattung je Schritt mit Bild und „Ändern“. Die 3D-Bühne tritt auf dieser Seite zurück (CSS, html[data-schritt]). */
+/* Zusammenfassung (Jakob, 08.12.2026, Vorbild Porsche): Die 3D-Ansicht bleibt; rechts daneben Titel, Typ, SCHÄFER-Code und die
+   nächsten Schritte (Anfragen, Warenkorb, Speichern, Bilder). Darunter – über den Pfeil erreichbar – Renderings in der gewählten
+   Umgebung und die gewählte Ausstattung in der Reihenfolge der Schritte (#zsUnten außerhalb der Arbeitsfläche, volle Breite). */
+// Formate passen zu den Kacheln (3 : 2 Spalten, gleiche Zeilenhöhe) – nichts wird beschnitten
 const GALERIE = [
-  { alt: 'Im Raum', aspekt: 1.5, dir: [0.62, 0.2, 1.3], rand: 0.2, offen: false, klasse: 'breit' },
-  { alt: 'Innenraum', aspekt: 1, shot: 'open', rand: 0.08, offen: true, klasse: 'schmal' },
-  { alt: 'Front', aspekt: 1, shot: 'front', rand: 0.12, offen: false, klasse: 'schmal' },
-  { alt: 'Perspektive', aspekt: 1.5, shot: 'hero', rand: 0.07, offen: false, klasse: 'breit' },
+  { alt: 'Im Raum', aspekt: 2.1, dir: [0.62, 0.2, 1.3], rand: 0.14, offen: false, klasse: 'breit' },
+  { alt: 'Innenraum', aspekt: 1.4, shot: 'open', rand: 0.07, offen: true, klasse: 'schmal' },
+  { alt: 'Front', aspekt: 1.4, shot: 'front', rand: 0.1, offen: false, klasse: 'schmal' },
+  { alt: 'Perspektive', aspekt: 2.1, shot: 'hero', rand: 0.08, offen: false, klasse: 'breit' },
 ];
 const galerieUmgebung = () => (UI.umgebung === 'studio' ? 'umkleide' : UI.umgebung);
 const UMGEBUNG_NAME = k => (UMGEBUNGEN.find(u => u.k === k) || {}).t || k;
@@ -837,33 +844,40 @@ function zusKorbKnopf() {
   if (Korb.finden(zustand())) return `<button class="btn rand gross breit" type="button" data-akt="warenkorb">${ICON.haken} Im Warenkorb – ansehen</button>`;
   return Korb.anzahl() < Korb.MAX ? '<button class="btn rand gross breit" type="button" data-akt="korb-rein">In den Warenkorb</button>' : '';
 }
+/** Rechte Spalte im Schritt „Zusammenfassung“ */
 function zusammenfassungHtml() {
   const extra = !!(sonder() || S.zub);   // Code kennt nur die Merkmale
-  const bilder = GALERIE.map((g, i) => `<figure class="zs-bild ${g.klasse}${S.galerie?.urls[i] ? ' da' : ''}" data-zs-bild="${i}" style="--a:${g.aspekt}"><img alt="${esc(g.alt)}" ${S.galerie?.urls[i] ? `src="${S.galerie.urls[i]}"` : ''}><span class="zs-lupe">${ICON.lupe}</span></figure>`).join('');
-  const gruppen = ausstattungGruppen().map(g => `<section class="zs-gruppe"><header><h4>${esc(g.s.name)}</h4><span class="zs-zahl">${g.zeilen.length}</span><button type="button" class="zs-aendern" data-geh="${g.si}">Ändern</button></header>
-      ${g.zeilen.map(z => `<div class="zs-zeile"><span class="zs-zbild">${z.bild}</span><span class="zs-zname">${esc(z.name)}</span><b class="zs-zwert">${esc(z.wert)}</b></div>`).join('')}</section>`).join('');
-  return `<div class="zs">
+  return `<div class="zs-panel">
     <header class="zs-kopf"><p class="zs-auge">Ihre Konfiguration</p><h3 class="zs-titel">${esc(titelText())}</h3><p class="zs-masse" id="zusMasse">${esc(masseText())}</p></header>
-    <div class="zs-haupt">
-      <div class="zs-galerie" id="zsGalerie">${bilder}</div>
-      <aside class="zs-panel">
-        <dl class="zs-codes">
-          <div><dt>Typ</dt><dd><b id="zusTyp">${esc(typ())}</b><button class="mini" type="button" data-akt="typ-kopieren" aria-label="Typ kopieren" title="Kopieren">${ICON.kopie}</button></dd></div>
-          <div><dt>SCHÄFER-Code</dt><dd><b id="zusCode">${esc(code())}</b><button class="mini" type="button" data-akt="code-kopieren" aria-label="SCHÄFER-Code kopieren" title="Kopieren">${ICON.kopie}</button></dd></div>
-        </dl>
-        ${extra ? '<p class="zs-hinweis">Typ und Code beschreiben die Grundausführung; Sonderwunsch und Zubehör gehen mit Ihrer Anfrage.</p>' : ''}
-        <div class="zs-preis"><span>Preis</span><b>Auf Anfrage</b></div>
-        <div class="zs-knoepfe">
-          <button class="btn voll gross breit" type="button" data-akt="anfragen">Unverbindlich anfragen</button>
-          ${zusKorbKnopf()}
-          <button class="btn grau gross breit" type="button" data-akt="speichern">Konfiguration speichern</button>
-          <button class="btn grau gross breit" type="button" data-laden="mappe">Bilder herunterladen</button>
-        </div>
-        <p class="zs-klein">Abbildungen in der Umgebung „${esc(UMGEBUNG_NAME(galerieUmgebung()))}“. Die Beispielbestückung gehört nicht zum Lieferumfang.</p>
-      </aside>
+    <dl class="zs-codes">
+      <div><dt>Typ</dt><dd><b id="zusTyp">${esc(typ())}</b><button class="mini" type="button" data-akt="typ-kopieren" aria-label="Typ kopieren" title="Kopieren">${ICON.kopie}</button></dd></div>
+      <div><dt>SCHÄFER-Code</dt><dd><b id="zusCode">${esc(code())}</b><button class="mini" type="button" data-akt="code-kopieren" aria-label="SCHÄFER-Code kopieren" title="Kopieren">${ICON.kopie}</button></dd></div>
+    </dl>
+    ${extra ? '<p class="zs-hinweis">Typ und Code beschreiben die Grundausführung; Sonderwunsch und Zubehör gehen mit Ihrer Anfrage.</p>' : ''}
+    <div class="zs-preis"><span>Preis</span><b>Auf Anfrage</b></div>
+    <div class="zs-knoepfe">
+      <button class="btn voll gross breit" type="button" data-akt="anfragen">Unverbindlich anfragen</button>
+      ${zusKorbKnopf()}
+      <div class="zs-zwei"><button class="btn grau gross" type="button" data-akt="speichern">${ICON.merken} Speichern</button><button class="btn grau gross" type="button" data-laden="mappe">${ICON.bild} Bilder</button></div>
     </div>
-    <section class="zs-liste" aria-labelledby="zsListeTitel"><h3 id="zsListeTitel">Ihre gewählte Ausstattung</h3><div class="zs-gruppen">${gruppen}</div></section>
+    <button class="zs-runter" type="button" data-akt="zs-runter"><span>Bilder und Ihre Ausstattung</span>${ICON.pfeilRunter}</button>
   </div>`;
+}
+/** Unter Bühne und Panel: Renderings und gewählte Ausstattung (volle Breite) */
+function zusammenfassungUntenHtml() {
+  const bilder = GALERIE.map((g, i) => `<figure class="zs-bild ${g.klasse}${S.galerie?.urls[i] ? ' da' : ''}" data-zs-bild="${i}"><img alt="${esc(g.alt)}" ${S.galerie?.urls[i] ? `src="${S.galerie.urls[i]}"` : ''}><figcaption>${esc(g.alt)}</figcaption><span class="zs-lupe">${ICON.lupe}</span></figure>`).join('');
+  const gruppen = ausstattungGruppen().map((g, k) => `<section class="zs-gruppe"><header><span class="zs-nr">${zwei(k + 1)}</span><h4>${esc(g.s.name)}</h4>
+      <button type="button" class="zs-aendern" data-geh="${g.si}" aria-label="${esc(g.s.name)} ändern">${ICON.stift}<span>Ändern</span></button></header>
+      <div class="zs-zeilen">${g.zeilen.map(z => `<div class="zs-zeile"><span class="zs-zbild">${z.bild}</span><span class="zs-ztext"><span class="zs-zname">${esc(z.name)}</span><b class="zs-zwert">${esc(z.wert)}</b></span></div>`).join('')}</div></section>`).join('');
+  return `<div class="zs-unten-innen">
+    <div class="zs-galerie-kopf"><h3>Ihr Kleiderspind im Raum</h3><p>Umgebung „${esc(UMGEBUNG_NAME(galerieUmgebung()))}“ · Die Beispielbestückung gehört nicht zum Lieferumfang.</p></div>
+    <div class="zs-galerie" id="zsGalerie">${bilder}</div>
+    <section class="zs-liste" aria-labelledby="zsListeTitel"><h3 id="zsListeTitel">Ihre gewählte Ausstattung</h3>${gruppen}</section>
+  </div>`;
+}
+function zusUntenZeichnen(an) {
+  const el = $('#zsUnten'); if (!el) return;
+  el.hidden = !an; el.innerHTML = an ? zusammenfassungUntenHtml() : '';
 }
 /* Renderings der Zusammenfassung: nacheinander in der gewählten Umgebung (Studio → Umkleide), je Ausführung einmal */
 let galerieLauf = 0;
@@ -877,6 +891,7 @@ async function galerieStarten() {
   galerieZeigen();
   await nacheinander(async () => {
     const zurueck = tuerenMerken(), vorher = Stage.env;
+    Stage.pause(true);   // das 3D-Fenster bleibt stehen, während im Hintergrund in der Umgebung gerechnet wird
     try {
       if (Stage.env !== env) Stage.setEnvironment(env);
       await Szenen.bereit(env);
@@ -884,13 +899,13 @@ async function galerieStarten() {
         if (lauf !== galerieLauf) return;
         Stage.setDoors(g.offen ? 'open' : 'closed', true, true);
         const dir = new THREE.Vector3(...(g.dir || Stage.shots[g.shot]?.dir || [0.6, 0.2, 1.3]));
-        const w = g.aspekt > 1.2 ? 1500 : 1000, h = Math.round(w / g.aspekt);
+        const w = g.aspekt > 1.8 ? 1680 : 1120, h = Math.round(w / g.aspekt);
         const pose = posieren(dir, { offen: g.offen, aspect: g.aspekt, ra: { links: g.rand, rechts: g.rand, oben: g.rand, unten: g.rand } });
         const blob = await Stage.renderBlob(w, h, { pose, samples: 14 });
         if (lauf !== galerieLauf) return;
         S.galerie.urls[i] = URL.createObjectURL(blob); galerieZeigen();
       }
-    } finally { if (Stage.env !== vorher) Stage.setEnvironment(vorher); zurueck(); }
+    } finally { if (Stage.env !== vorher) Stage.setEnvironment(vorher); zurueck(); Stage.pause(false); Stage.invalidate(true); }
   }).catch(e => console.warn('Renderings der Zusammenfassung', e));
 }
 function galerieZeigen() {
@@ -900,12 +915,21 @@ function galerieZeigen() {
     else if (!u) { f.classList.remove('da'); img.removeAttribute('src'); }
   }
 }
-function bildGross(i) {
-  const u = S.galerie?.urls[i]; if (!u) return;
+/** Großansicht mit Blättern durch alle Bilder (Pfeile, Tastatur, Wischen) */
+function bildGross(start) {
+  const urls = GALERIE.map((g, i) => S.galerie?.urls[i]).filter(Boolean); if (!urls.length) return;
+  let i = Math.max(0, urls.indexOf(S.galerie.urls[start]));
   const d = document.createElement('dialog'); d.className = 'bild-dlg';
-  d.innerHTML = `<img src="${u}" alt="${esc(GALERIE[i].alt)}"><button class="sp-zu" type="button" aria-label="Schließen">${ICON.x}</button>`;
-  document.body.append(d); d.showModal();
-  d.addEventListener('click', () => d.close()); d.addEventListener('close', () => d.remove());
+  d.innerHTML = `<figure><img alt=""><figcaption><b></b><span></span></figcaption></figure>
+    <button class="bd-pfeil links" type="button" data-bd="-1" aria-label="Vorheriges Bild">${ICON.links}</button><button class="bd-pfeil rechts" type="button" data-bd="1" aria-label="Nächstes Bild">${ICON.rechts}</button>
+    <button class="sp-zu" type="button" data-bd="zu" aria-label="Schließen">${ICON.x}</button>`;
+  const zeigen = () => { const k = S.galerie.urls.indexOf(urls[i]); $('img', d).src = urls[i]; $('img', d).alt = GALERIE[k].alt; $('figcaption b', d).textContent = GALERIE[k].alt; $('figcaption span', d).textContent = `${i + 1} / ${urls.length}`; };
+  const gehe = n => { i = (i + n + urls.length) % urls.length; zeigen(); };
+  document.body.append(d); d.showModal(); zeigen();
+  d.addEventListener('click', e => { const b = e.target.closest('[data-bd]'); if (b) { if (b.dataset.bd === 'zu') d.close(); else gehe(Number(b.dataset.bd)); } else if (e.target === d) d.close(); });
+  d.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') gehe(-1); else if (e.key === 'ArrowRight') gehe(1); });
+  let x0 = null; d.addEventListener('pointerdown', e => { x0 = e.clientX; }); d.addEventListener('pointerup', e => { if (x0 !== null && Math.abs(e.clientX - x0) > 50) gehe(e.clientX < x0 ? 1 : -1); x0 = null; });
+  d.addEventListener('close', () => d.remove());
 }
 
 /* Konfiguration speichern (Jakob, 08.12.2026, Vorbild Porsche): großes Bild des Spinds auf einem Grund, der sich nach der
@@ -919,6 +943,33 @@ function grundVerlauf() {
   return `linear-gradient(180deg, ${rgb(oben)} 0%, ${rgb(mix(oben, [236, 238, 240], 0.5))} 52%, #F7F8F9 100%)`;
 }
 const konfigLink = () => { adresseSchreiben(); const u = new URL(location.href); u.searchParams.delete('raum'); return u.href; };
+/** Bodenschatten unter ein freigestelltes Bild legen: Kontaktschatten entlang der unteren Kante der Silhouette (je Spalte der
+    tiefste deckende Punkt) und ein weicher Umgebungsschatten – der Spind steht sichtbar auf dem Boden, statt zu schweben */
+async function mitSchatten(blob) {
+  const img = new Image(); img.src = URL.createObjectURL(blob); await img.decode(); URL.revokeObjectURL(img.src);
+  const w = img.width, h = img.height, c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0);
+  const d = g.getImageData(0, 0, w, h).data, unten = [];
+  let x0 = w, x1 = 0, y0 = h, y1 = 0;
+  for (let x = 0; x < w; x += 2) {
+    let tief = -1;
+    for (let y = h - 1; y >= 0; y -= 2) if (d[(y * w + x) * 4 + 3] > 60) { tief = y; break; }
+    if (tief >= 0) { unten.push([x, tief]); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y1 = Math.max(y1, tief); }
+  }
+  for (let y = 0; y < h && y0 === h; y += 2) for (let x = 0; x < w; x += 4) if (d[(y * w + x) * 4 + 3] > 60) { y0 = y; break; }
+  if (!unten.length) return blob;
+  const bw = x1 - x0, bh = y1 - y0;
+  g.clearRect(0, 0, w, h);
+  // weicher Umgebungsschatten
+  g.save(); g.filter = `blur(${Math.round(bw * 0.06)}px)`; g.fillStyle = 'rgba(0,0,0,.22)';
+  g.beginPath(); g.ellipse((x0 + x1) / 2, y1 - bh * 0.012, bw * 0.62, bw * 0.07, 0, 0, Math.PI * 2); g.fill(); g.restore();
+  // Kontaktschatten: Streifen entlang der unteren Kante
+  g.save(); g.filter = `blur(${Math.max(3, Math.round(bw * 0.012))}px)`; g.fillStyle = 'rgba(0,0,0,.5)';
+  g.beginPath(); unten.forEach(([x, y], i) => (i ? g.lineTo(x, y + bh * 0.006) : g.moveTo(x, y + bh * 0.006)));
+  [...unten].reverse().forEach(([x, y]) => g.lineTo(x, y - bh * 0.03)); g.closePath(); g.fill(); g.restore();
+  g.drawImage(img, 0, 0);
+  return new Promise(r => c.toBlob(r, 'image/png'));
+}
 let freiBild = { key: '', url: '' };
 function freigestellt() {
   const key = JSON.stringify(zustand());
@@ -928,7 +979,7 @@ function freigestellt() {
     Stage.setDoors('closed', true, true);
     try {
       const roh = await Stage.renderBlob(2100, 1400, { pose: Stage.shotPose('hero', 1.5), samples: 14, transparent: true });
-      const blob = await zentriert(roh, 1500, 1000, { rand: 0.06, typ: 'blob' });
+      const blob = await mitSchatten(await zentriert(roh, 1500, 1000, { rand: 0.08, typ: 'blob' }));
       if (freiBild.url) URL.revokeObjectURL(freiBild.url);
       freiBild = { key, url: URL.createObjectURL(blob) };
       return freiBild.url;
@@ -941,7 +992,7 @@ function speichernDialog() {
   d.style.setProperty('--grund', grundVerlauf());
   const gemerkt = Extras.gemerkt?.();
   d.innerHTML = `<button class="sp-zu" type="button" data-sp="zu" aria-label="Schließen">${ICON.x}</button>
-    <div class="sp-buehne"><img alt="${esc(titelText())}"><i class="sp-schatten"></i><i class="kreis sp-laedt"></i></div>
+    <div class="sp-buehne"><img alt="${esc(titelText())}"><i class="kreis sp-laedt"></i></div>
     <div class="sp-text">
       <h2 id="spTitel">Wie möchten Sie Ihre Konfiguration speichern?</h2>
       <div class="sp-spalten">
@@ -1038,11 +1089,11 @@ function korbHtml() {
 /** Schritt „Anfrage“ mit gefülltem Warenkorb: alle Positionen, dazu die aktuelle Ausführung, falls sie noch fehlt */
 function korbTeilHtml() {
   const n = Korb.anzahl(), b = bearbeitetePos();
-  const aktuell = Korb.finden(zustand()) ? '' : `<div class="korb-aktuell"><img alt="" id="anfrageBild" ${S.bild ? `src="${S.bild}"` : ''}><div><small>${b ? `Spind ${b.nr} geändert` : 'Noch nicht im Warenkorb'}</small><b>${esc(titelText())}</b>
-    <div class="korb-hinweis-knoepfe">${b ? ersetzenKnoepfe() : n < Korb.MAX ? '<button class="btn rand" type="button" data-akt="korb-rein">In den Warenkorb</button>' : ''}</div></div></div>`;
+  const aktuell = Korb.finden(zustand()) ? '' : `<div class="korb-aktuell"><img alt="" id="anfrageBild" ${S.bild ? `src="${S.bild}"` : ''}><div><small>${b ? `Spind ${b.nr} geändert` : 'Noch nicht im Warenkorb'}</small><b>${esc(titelText())}</b></div>
+    <div class="korb-aktuell-k">${b ? ersetzenKnoepfe() : n < Korb.MAX ? '<button class="btn rand" type="button" data-akt="korb-rein">Hinzufügen</button>' : ''}</div></div>`;
   return `<h3 class="af-teil erste">Ihr Warenkorb<span class="korb-summe" id="korbSumme">${esc(summeText())}</span></h3>
     ${Korb.listeHtml({ bearbeitet: S.korbId, gesperrt: sendet })}${aktuell}
-    <div class="korb-mehr">${n < Korb.MAX ? '<button class="btn rand" type="button" data-akt="korb-weiter">+ Weiteren Spind konfigurieren</button>' : `<small>Höchstens ${Korb.MAX} Ausführungen je Anfrage.</small>`}</div>`;
+    <div class="korb-mehr">${n < Korb.MAX ? '<button class="btn leise" type="button" data-akt="korb-weiter"><span aria-hidden="true">+</span> Weiteren Spind konfigurieren</button>' : `<small>Höchstens ${Korb.MAX} Ausführungen je Anfrage.</small>`}</div>`;
 }
 const korbSumme = () => { const s = $('#korbSumme'); if (s) s.textContent = summeText(); const f = $('#korbFussSumme'); if (f) f.textContent = `${ausf(Korb.anzahl())} · ${Korb.stueck()} Stück`; };
 /* Seitenleiste „Warenkorb“: öffnet sich über den Knopf im Kopf und nach „In den Warenkorb“ (zeigt die neue Position) */
@@ -1350,6 +1401,7 @@ function bedienungBinden() {
     else if (akt === 'merkliste') Extras.liste();
     else if (akt === 'teilen') teilen();
     else if (akt === 'speichern') speichernDialog();
+    else if (akt === 'zs-runter') $('#zsUnten')?.scrollIntoView({ behavior: reduziert() ? 'auto' : 'smooth', block: 'start' });
     else if (akt === 'warenkorb') { formularLesen(); korbOffen($('#korbLeiste').hidden); }
     else if (akt === 'korb-anfragen') { formularLesen(); korbOffen(false); schrittWechseln(S.schritte.findIndex(x => x.id === 'anfrage')); }
     else if (akt === 'korb-rein' || akt === 'korb-neu') inKorb();
