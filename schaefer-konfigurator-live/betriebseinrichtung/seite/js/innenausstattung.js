@@ -1,5 +1,6 @@
 /* =====================================================================
-   Kleiderspind KL26 – Schritt „Innenausstattung“: Einteilung und Sonderausführung je Abteil, dann der ganze Spind
+   Kleiderspind KL26 – Schritt „Sonderwunsch“ (früher „Innenausstattung“): Einteilung und Ausführung je Abteil, dann der ganze Spind.
+   Oben der Hinweis: Sonderwünsche erst ab einer bestimmten Stückzahl, Machbarkeit wird geprüft (Jakob, 08.12.2026).
    ---------------------------------------------------------------------
    Ein Schritt, nach Abteilen geordnet (Jakob, 03.12.2026): oben „Alle gleich“ oder Abteil 1, 2, 3 …; je Abteil zuerst die
    Einteilung (Türen, Fachböden, Kleiderstangen, Trennwand), dann die Türfarbe. Darunter, was den ganzen Spind betrifft
@@ -26,6 +27,7 @@ const SYMBOL = {
   wand: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16" stroke-width="2"/><rect x="10.5" y="5" width="3" height="15" rx=".6"/></svg>',
   dach: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9 12 5l8 4"/><rect x="5" y="9" width="14" height="11" rx="1"/></svg>',
 };
+const HINWEIS = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>';
 const RAL = Object.keys(COLORS);
 const hex = c => COLORS[c]?.hex || '#C9CDCF';
 const hell = c => { const h = hex(c).slice(1); return (parseInt(h.slice(0, 2), 16) * 299 + parseInt(h.slice(2, 4), 16) * 587 + parseInt(h.slice(4, 6), 16) * 114) / 1000 > 150; };
@@ -100,7 +102,9 @@ export function createInnenausstattung(o) {
       ...RAL.map(r => `<button type="button" role="radio" class="farbe klein" style="--c:${hex(r)};--haken:${hell(r) ? '#1A1A1A' : '#FFFFFF'}" data-ia-farbe="${r}" aria-checked="${c === r}" aria-label="${esc(farbName(r))}"></button>`)].join('');
     const schloss = ['', ...Object.keys(SCHLOESSER).filter(k => k !== 'zylinder' || innen.schloss === k)].map(k => `<button type="button" class="so-chip" data-ia-schloss="${k}" aria-pressed="${innen.schloss === k}">${esc(k ? SCHLOESSER[k] : 'Wie gewählt')}</button>`).join('');
     const titel = gleich && n > 1 ? `Alle ${n} Abteile` : `Abteil ${aktiv + 1}`;
+    // Hinweis (Jakob, 08.12.2026): Sonderwünsche erst ab Stückzahl, Machbarkeit wird geprüft
     return `<div class="ia">
+      <p class="ia-hinweis">${HINWEIS}<span>Sonderwünsche setzen wir ab einer bestimmten Stückzahl um. Ob und wie Ihr Wunsch machbar ist, prüfen wir mit Ihrer Anfrage.</span></p>
       ${reiter}
       <section class="ia-block" aria-label="${titel}">
         <div class="ia-kopf"><b>${titel}</b>${tueren}</div>

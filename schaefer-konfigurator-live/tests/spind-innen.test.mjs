@@ -99,7 +99,7 @@ test('Innenleben: Hinweise bei wenig Platz unter der Stange, Klartext für den V
   assert.deepEqual(innenHinweise(innenBereinigen(standardInnen(2, 'durchgehend'), 2)), [], 'Standard ohne Hinweise');
   assert.deepEqual(innenHinweise(innenBereinigen(standardInnen(2, 'halb'), 2)), [], 'Standard mit zwei Türen ohne Hinweise');
   const t = innenText(innenBereinigen(standardInnen(3, 'halb'), 3));
-  assert.match(t, /^Innenausstattung und Sonderausführung \(Höhen/);
+  assert.match(t, /^Sonderwunsch – Einteilung und Ausführung \(Höhen/);
   assert.match(t, /3 Abteile à 300 mm, Korpusbreite 900 mm/);
   assert.match(t, /Alle 3 Abteile: Zwei Türen – Kleiderstange 1602 mm, Trennboden 813 mm, Kleiderstange 746 mm/);
   assert.match(innenText(innenBereinigen({ abteile: [{ tuer: 'eine', teile: [] }, { tuer: 'zwei', teile: [] }] }, 2)), /Abteil 1: Eine Tür – ohne Einbauten\nAbteil 2: Zwei Türen – Trennboden 813 mm/);
