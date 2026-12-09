@@ -28,11 +28,11 @@
    Rechte Tür = CAD-Tür mit dem einen Schloss an der Fuge, linke Tür gespiegelt OHNE Schloss und Schlossloch (Türvariante „…-ohne“
    aus tools/ba26-tuermuster.py, lädt nur für Doppel-Abteile). Zwischen zwei Paaren bleibt der normale Mittelwand-Steg.
    W4FB/W8FB: 4 Fachböden in den CAD-Schlitzen 308/643/978/1369 mm, der oberste fluchtet mit dem Hutboden (Select).
-   Schloss (Merkmal „schloss“): DV = Drehverschluss aus dem CAD („KL BA26 SPS Drehverschluss“); ZS = Zylinderschloss,
-   Form und Maße GESCHÄTZT (Rosette Ø 23 mm, Kern Ø 17 mm wie übliche Möbel-Hebelschlösser), sitzt im selben Türloch.
-   Drehachse = Scharnier: die Tür liegt bündig im Rahmen (CAD: Türvorderseite 0,5 mm hinter der Korpusvorderkante, 19 mm
-   tief), deshalb dreht sie um die Vorderkante ihrer Bandseite – um die Rückseite gedreht, schwenkte die Bandkante 19 mm in
-   den Rahmen (Jakob, 03.12.2026).
+   Schloss (Merkmal „schloss“): DV = Drehverschluss aus dem CAD („KL BA26 SPS Drehverschluss“); ZS = Zylinderschloss mit
+   steckendem Schlüssel nach dem SCHÄFER-Foto, Kopf passend zum CAD-Türloch, übrige Maße GESCHÄTZT (zylinderschloss()).
+   Drehachse = Scharnierbolzen aus dem CAD (Bohrungen in Tür, Deckel und Boden: 11 mm neben der Bandkante, 7,5 mm hinter der
+   Türfront); der Bolzen steht fest, die Tür dreht darum (Jakob, 09.12.2026 – vorher um die Vorderkante, die Tür schwenkte zu
+   weit nach vorn).
    ===================================================================== */
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -370,26 +370,101 @@ function fuss(farben, x, z) {
   const m = new THREE.Mesh(fussGeo, material('unterbau', farben)); m.name = 'fuss'; m.position.set(x, 0, z); m.castShadow = true; m.receiveShadow = true;
   return m;
 }
-/* Zylinderschloss (ZS), GESCHÄTZT bis CAD vorliegt: verchromte Rosette Ø 23 × 3 mm vor der Tür, Kern Ø 17 mm mit Schlüsselschlitz,
-   dahinter Schlossgehäuse 30 × 40 × 18 mm und Riegel 40 × 18 × 3 mm (wie übliche Möbel-Hebelschlösser). Ursprung = Achse, z = Türinnenseite.
-   seite = Richtung zur Schließkante der Tür (−1 links, +1 rechts, in Koordinaten der ungespiegelten CAD-Tür): dorthin greift der Riegel. */
-let zsGeo = null;
-function zylinderschloss(dicke, seite, riegelZ = -0.02) {
-  zsGeo ||= {
-    rosette: new THREE.CylinderGeometry(0.0115, 0.0115, 0.003, 40).rotateX(Math.PI / 2),
-    kern: new THREE.CylinderGeometry(0.0085, 0.0085, 0.0012, 36).rotateX(Math.PI / 2),
-    schlitz: new THREE.BoxGeometry(0.0018, 0.0095, 0.0006),
-    gehaeuse: new THREE.BoxGeometry(0.03, 0.04, 0.018),
-    riegel: new THREE.BoxGeometry(0.04, 0.018, 0.003),
+/* Scharnier (CAD): Tür, Deckel und Boden haben je eine Bohrung für einen Bolzen, um den die Tür dreht – Tür Ø 9 mm
+   (11 mm von der Bandkante, 11,5 mm vor der Türrückseite), Deckel unten und Boden oben Ø 6,2 mm genau darüber bzw. darunter
+   (Teile 21001348, 21001337, 21001675). Der Bolzen steht fest im Korpus, die Tür dreht darum; um die Vorderkante gedreht
+   (bis 09.12.2026) schwenkte sie zu weit vor den Korpus. Bolzen Ø 6 mm verzinkt mit Gleitscheibe in der 3-mm-Fuge –
+   Bolzenlänge und Scheibe GESCHÄTZT (nicht im CAD). */
+const SCHARNIER = { einzug: 0.011, tiefe: 0.0115, r: 0.003, inTuer: 0.012, inKorpus: 0.012 };
+let bolzenGeo = null;
+/** Feststehender Scharnierbolzen an der Kante einer Tür: y = Türkante, richtung +1 nach oben (in den Deckel), −1 nach unten */
+function scharnierbolzen(x, y, z, richtung) {
+  bolzenGeo ||= {
+    bolzen: new THREE.CylinderGeometry(SCHARNIER.r, SCHARNIER.r, SCHARNIER.inTuer + SCHARNIER.inKorpus, 20),
+    scheibe: new THREE.CylinderGeometry(0.0055, 0.0055, 0.001, 24),
   };
-  for (const g of Object.values(zsGeo)) g.userData.shared = true;
+  for (const g of Object.values(bolzenGeo)) g.userData.shared = true;
+  const g = new THREE.Group(); g.name = 'Scharnierbolzen'; g.position.set(x, y, z);
+  const b = new THREE.Mesh(bolzenGeo.bolzen, M.zinc); b.position.y = richtung * (SCHARNIER.inKorpus - SCHARNIER.inTuer) / 2;
+  const sch = new THREE.Mesh(bolzenGeo.scheibe, M.plasticBlack); sch.position.y = richtung * 0.0012;
+  for (const m of [b, sch]) { m.castShadow = true; m.receiveShadow = true; m.userData.detail = true; g.add(m); }
+  return g;
+}
+/* Zylinderschloss (ZS) – Bauform wie das SCHÄFER-Produktfoto (Hebelschloss mit verchromtem Kopf, steckender Schlüssel); die Maße
+   des Kopfes ergeben sich aus dem Türloch im CAD (Ø 22 mm mit zwei Abflachungen auf 19,2 mm), alles andere GESCHÄTZT nach
+   üblichen Möbel-Hebelschlössern, bis ein CAD vorliegt:
+     außen  Kopf Ø 28 mm, 4,5 mm hoch, gedreht: Fase zur Tür, gerundete Schulter, leicht gewölbte Stirn, Ringfuge zum Kern;
+            Kern Ø 14 mm mit Schlüsselkanal (Profil mit Längsrillen, 7,5 mm hoch), dahinter dunkel; Schlüssel aus Neusilber steckt
+            senkrecht (Schaft mit Anschlag, Reide 22 × 19 mm mit Loch Ø 4 mm, Kanten gerundet)
+     innen  Gewindekörper Ø 22 mm mit Abflachungen, Sechskantmutter SW 27 an der Türfront, Vierkant 6 mm mit Mutter, Riegel
+            40 × 18 × 2,5 mm mit runden Enden
+   Ursprung = Achse, z = Türinnenseite (Türfront bei z = dicke). seite = Richtung zur Schließkante der Tür (−1 links, +1 rechts,
+   in Koordinaten der ungespiegelten CAD-Tür): dorthin greift der Riegel. Die ganze Gruppe dreht beim Öffnen eine Vierteldrehung
+   (Schlüssel, Kern und Riegel; der runde Kopf sieht dabei unverändert aus). */
+const ZS = { kopfR: 0.014, kopfH: 0.0045, kernR: 0.007, kanalH: 0.0075 };
+let zsGeo = null;
+function zsGeometrien() {
+  const dreh = (punkte, seg = 64) => new THREE.LatheGeometry(punkte.map(([r, h]) => new THREE.Vector2(r, h)), seg).rotateX(Math.PI / 2);
+  // Kopf: Kontur (Radius, Höhe über der Türfront) von der Bohrung außen herum bis zur Ringfuge am Kern
+  const k = ZS.kopfR, H = ZS.kopfH, kopf = [[0.0072, 0.0001], [k - 0.0004, 0], [k, 0.0004], [k, 0.0018]];
+  for (let i = 1; i <= 8; i++) { const a = i / 8 * Math.PI / 2; kopf.push([k - 0.0016 + 0.0016 * Math.cos(a), 0.0018 + 0.0016 * Math.sin(a) * 1.2]); }
+  for (let i = 1; i <= 8; i++) { const t = i / 8, r = k - 0.0016 - t * (k - 0.0016 - 0.0080); kopf.push([r, 0.00372 + (H - 0.00372) * Math.sin(t * Math.PI / 2)]); }
+  kopf.push([0.0078, H], [0.00745, H - 0.0004], [0.0073, H - 0.0012]);
+  // Kern: Stirnfläche mit Schlüsselkanal (Profil wie bei Hebelschlössern: senkrechter Schlitz mit zwei versetzten Rillen)
+  const kern = new THREE.Shape(); kern.absarc(0, 0, ZS.kernR, 0, Math.PI * 2, false);
+  const w = 0.00105, h = ZS.kanalH / 2, kanalPunkte = [[-w, -h], [w * 0.6, -h], [w, -h + 0.0006], [w, -0.0011], [w * 1.45, -0.0007], [w * 1.45, -0.0002], [w, 0.0002],
+    [w, h - 0.0006], [w * 0.6, h], [-w, h], [-w, 0.0016], [-w * 1.45, 0.0012], [-w * 1.45, 0.0006], [-w, 0.0003]];
+  const kanal = new THREE.Path(kanalPunkte.map(([x, y]) => new THREE.Vector2(x, y)).reverse()); kern.holes.push(kanal);
+  const kernGeo = new THREE.ExtrudeGeometry(kern, { depth: 0.0006, bevelEnabled: true, bevelThickness: 0.0002, bevelSize: 0.00015, bevelSegments: 2, curveSegments: 48 });
+  // Schlüssel: Umriss in der Ebene (u = von der Tür weg, v = quer), 2 mm dick, Kanten gerundet
+  const sl = new THREE.Shape();
+  sl.moveTo(-0.003, -0.0028); sl.lineTo(0.0025, -0.0028); sl.lineTo(0.0030, -0.0045); sl.lineTo(0.0075, -0.0045);
+  sl.bezierCurveTo(0.0095, -0.0045, 0.0090, -0.0110, 0.0125, -0.0110);
+  sl.lineTo(0.0230, -0.0105); sl.bezierCurveTo(0.0290, -0.0100, 0.0290, 0.0100, 0.0230, 0.0105);
+  sl.lineTo(0.0125, 0.0110); sl.bezierCurveTo(0.0090, 0.0110, 0.0095, 0.0045, 0.0075, 0.0045);
+  sl.lineTo(0.0030, 0.0045); sl.lineTo(0.0025, 0.0028); sl.lineTo(-0.003, 0.0028); sl.closePath();
+  const loch = new THREE.Path(); loch.absarc(0.0215, 0, 0.002, 0, Math.PI * 2, true); sl.holes.push(loch);
+  const schluessel = new THREE.ExtrudeGeometry(sl, { depth: 0.0012, bevelEnabled: true, bevelThickness: 0.0004, bevelSize: 0.0004, bevelSegments: 3, curveSegments: 24 });
+  schluessel.translate(0, 0, -0.0006).rotateY(-Math.PI / 2);          // u → z (von der Tür weg), Dicke → x
+  // Riegel: Flachstahl mit runden Enden, von der Achse 31 mm Richtung Schließkante
+  const rg = new THREE.Shape(); rg.absarc(0, 0, 0.009, Math.PI / 2, Math.PI * 1.5, false); rg.absarc(0.031, 0, 0.009, -Math.PI / 2, Math.PI / 2, false); rg.closePath();
+  const riegel = new THREE.ExtrudeGeometry(rg, { depth: 0.0025, bevelEnabled: true, bevelThickness: 0.0003, bevelSize: 0.0003, bevelSegments: 2, curveSegments: 20 }).translate(0, 0, -0.00125);
+  // Gewindekörper Ø 22 mit Abflachungen auf 19,2 mm (passt ins CAD-Türloch)
+  const kp = new THREE.Shape(); const a = Math.acos(0.0096 / 0.011);
+  kp.absarc(0, 0, 0.011, a, Math.PI - a, false); kp.absarc(0, 0, 0.011, Math.PI + a, -a, false); kp.closePath();
+  const koerper = new THREE.ExtrudeGeometry(kp, { depth: 1, bevelEnabled: false, curveSegments: 24 });
+  return {
+    kopf: dreh(kopf), kern: kernGeo,
+    kanal: new THREE.CylinderGeometry(ZS.kernR - 0.0003, ZS.kernR - 0.0003, 0.004, 24).rotateX(Math.PI / 2),
+    fuge: new THREE.RingGeometry(0.0068, 0.0074, 48),
+    schluessel, riegel, koerper,
+    mutter: new THREE.CylinderGeometry(0.0156, 0.0156, 0.003, 6).rotateX(Math.PI / 2),
+    vierkant: new THREE.BoxGeometry(0.006, 0.006, 1),
+    mutterKlein: new THREE.CylinderGeometry(0.0046, 0.0046, 0.003, 6).rotateX(Math.PI / 2),
+  };
+}
+let neusilber = null;
+function zylinderschloss(dicke, seite, riegelZ = -0.02) {
+  if (!zsGeo) { zsGeo = zsGeometrien(); for (const geo of Object.values(zsGeo)) geo.userData.shared = true; }
+  neusilber ||= new THREE.MeshStandardMaterial({ name: 'Neusilber (Schlüssel)', color: '#ECEDEA', metalness: 1, roughness: 0.26 });
+  const chrom = M.chrome || M.steel, dunkel = M.plasticBlack;
   const g = new THREE.Group(); g.name = 'Zylinderschloss';
-  const teilZ = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; g.add(m); return m; };
-  teilZ(zsGeo.rosette, M.chrome || M.steel, 0, 0, dicke + 0.0015);
-  teilZ(zsGeo.kern, M.chrome || M.steel, 0, 0, dicke + 0.0036);
-  teilZ(zsGeo.schlitz, M.plasticBlack, 0, 0, dicke + 0.0042);
-  teilZ(zsGeo.gehaeuse, M.zinc, 0, 0, -0.009).userData.detail = true;
-  teilZ(zsGeo.riegel, M.zinc, seite * 0.02, 0, riegelZ).userData.detail = true;
+  const teilZ = (geo, mat, x, y, z, innen = false) => {
+    const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; if (innen) m.userData.detail = true; g.add(m); return m;
+  };
+  const vorn = dicke;                                                // Türfront
+  teilZ(zsGeo.kopf, chrom, 0, 0, vorn);
+  teilZ(zsGeo.fuge, dunkel, 0, 0, vorn + ZS.kopfH - 0.0010);         // Ringfuge zwischen Kopf und Kern
+  teilZ(zsGeo.kern, chrom, 0, 0, vorn + ZS.kopfH - 0.0016);           // Kernstirn 0,3 mm hinter der Kopfstirn
+  teilZ(zsGeo.kanal, dunkel, 0, 0, vorn + ZS.kopfH - 0.0040);         // Dunkel hinter dem Schlüsselkanal
+  teilZ(zsGeo.schluessel, neusilber, 0, 0, vorn + ZS.kopfH - 0.0008);
+  // innen (nur bei offener Tür zu sehen): Mutter an der Türfront, Gewindekörper, Vierkant, Riegel, kleine Mutter
+  teilZ(zsGeo.mutter, M.zinc, 0, 0, vorn - 0.001 - 0.0015, true).rotation.z = Math.PI / 6;
+  const lang = vorn - 0.004 - (riegelZ + 0.004);
+  if (lang > 0) teilZ(zsGeo.koerper, M.zinc, 0, 0, riegelZ + 0.004, true).scale.z = lang;
+  teilZ(zsGeo.vierkant, M.zinc, 0, 0, riegelZ + 0.0005, true).scale.z = 0.008;
+  const r = teilZ(zsGeo.riegel, M.zinc, 0, 0, riegelZ, true); if (seite < 0) r.rotation.z = Math.PI;
+  teilZ(zsGeo.mutterKlein, M.zinc, 0, 0, riegelZ - 0.003, true);
   return g;
 }
 /**
@@ -529,11 +604,17 @@ export function aufbauen(B, a) {
     const paar = istDoppel(a.gruppe) && (i % 2 === 1 || i + 1 < n);
     const um = paar ? Math.max(0, ws[i] / 2 - tv.breite / 2 - MITTELFUGE / 2) : 0;
     for (const l of lagen) {
-      // Bausatz: Ursprung der Tür = Bandkante, Rückseite (tv.z); die Achse liegt eine Türdicke weiter vorn, das Blatt hängt dahinter
+      // Bausatz: Ursprung der Tür = Bandkante, Rückseite (tv.z). Die Achse ist der feststehende Scharnierbolzen aus dem CAD
+      // (SCHARNIER): 11 mm von der Bandkante in die Tür hinein, 11,5 mm vor der Türrückseite – das Blatt hängt versetzt daran
       const dicke = tv.max[2];
+      const zurTuer = Math.sign(spiegel ? -tv.mitteX : tv.mitteX);   // Richtung von der Bandkante in die Tür
+      const bandX = mitte(i) + (spiegel ? tv.mitteX : -tv.mitteX);
       const pivot = new THREE.Group(); pivot.name = `Tür ${i + 1}${l.n ? ' ' + l.n : ''}`;
-      pivot.position.set(mitte(i) + (spiegel ? tv.mitteX : -tv.mitteX), l.y, tv.z + dicke);
-      const blatt = new THREE.Group(); blatt.name = 'Türblatt'; blatt.position.z = -dicke; pivot.add(blatt);
+      pivot.position.set(bandX + zurTuer * SCHARNIER.einzug, l.y, tv.z + SCHARNIER.tiefe);
+      const blatt = new THREE.Group(); blatt.name = 'Türblatt'; blatt.position.set(-zurTuer * SCHARNIER.einzug, 0, -SCHARNIER.tiefe); pivot.add(blatt);
+      // Bolzen oben in den Deckel, unten in den Boden (bei zwei Türen übereinander nur am Korpus, nicht in der Mitte)
+      for (const oben of [true, false]) if (!halbI || (oben ? l.n === 'oben' : l.n === 'unten'))
+        korpus.add(scharnierbolzen(pivot.position.x, l.y + (oben ? 1 : -1) * tv.hoehe / 2, pivot.position.z, oben ? 1 : -1));
       const tf = frei?.[i]?.farben?.[lagen.indexOf(l)];   // Sonderfarbe dieser Tür
       const flaeche = teil(B, variante, tf ? { ...farben, tuer: tf } : farben);
       if (um) tuerVerbreitern(flaeche, variante, um);
