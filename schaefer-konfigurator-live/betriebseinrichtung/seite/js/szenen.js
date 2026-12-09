@@ -18,7 +18,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
 const RAEUME = { umkleide: 'umkleide', werkstatt: 'werkstatt', buero: 'buero', beton: 'beton' };
-const url = name => `/assets/modelle/raeume/ba26-raum-${name}.glb?v=20`;
+const url = name => `/assets/modelle/raeume/ba26-raum-${name}.glb?v=22`;
 const BLENDE_MS = 240;   // Dauer des Aus- und Einblendens
 
 /**
@@ -42,6 +42,11 @@ export function createSzenen(o) {
           // Wände, Decke, Boden werfen keinen Schatten (extras.schatten = false) – sonst lägen Raum und Spind im Dunkeln
           x.castShadow = x.userData?.schatten !== false; x.receiveShadow = true;
           for (const m of [].concat(x.material)) { if (m.map) m.map.anisotropy = maxAnisotropy(); m.envMapIntensity = Math.min(m.envMapIntensity ?? 1, 0.55); }
+          // Kontaktschatten unter Möbeln (vorberechnet, tools/ba26-raeume.py kontaktschatten()): wirft und empfängt nichts, schreibt keine Tiefe
+          if ([].concat(x.material).some(m => /^Kontaktschatten/.test(m.name))) {
+            x.castShadow = false; x.receiveShadow = false; x.renderOrder = 1;
+            for (const m of [].concat(x.material)) { m.depthWrite = false; m.transparent = true; }
+          }
         });
         // Der Boden empfängt den Schatten über die Schattenebene der Bühne – sonst läge er doppelt
         g.getObjectByName('boden')?.traverse(x => { if (x.isMesh) { x.receiveShadow = false; x.castShadow = false; x.position.y -= 0.0015; } });
