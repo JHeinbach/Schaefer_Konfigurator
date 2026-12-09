@@ -403,7 +403,7 @@ def sessel_samt(name, x, z, dreh, bezug, fuss):
     for t in (o, f):
         t.data.transform(Matrix.Rotation(math.radians(dreh), 4, 'Z')); t.data.transform(Matrix.Translation(P(x, 0, z)))
     uv_welt(o, (0.5, 0.5))
-    return o
+    return kontaktschatten(zusammen(name, [o, f]))   # Sessel mit Füßen ein Teil, mit Kontaktschatten
 
 def pouf(name, x, z, r, h, bezug):
     o = zylinder(name, x, 0, z, r, h, bezug, 48, rund=0.05); uv_welt(o, (0.5, 0.5)); return o
@@ -662,6 +662,144 @@ def vorhang(name, x0, x1, h0, h1, z, mat, falten=9, tiefe=0.05):
     o = neu_obj(name, bm, mat); glaetten(o, 80); uv_welt(o, (0.6, 0.6))
     return merken(o, False)
 
+def stab(name, punkte, radien, mat, seg=20):
+    """Gedrechselter Stab entlang Punkten (glTF-Sicht) mit Radius je Punkt (konisch, gebogen) – Stuhlbeine aus Massivholz"""
+    cu = bpy.data.curves.new(name, 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = 1.0; cu.bevel_resolution = max(2, seg // 4)
+    cu.use_fill_caps = True; cu.resolution_u = 6
+    sp = cu.splines.new('NURBS'); sp.points.add(len(punkte) - 1); sp.use_endpoint_u = True; sp.order_u = min(4, len(punkte))
+    for q, p, r in zip(sp.points, punkte, radien): q.co = (*P(*p), 1); q.radius = r
+    o = bpy.data.objects.new(name, cu); bpy.context.scene.collection.objects.link(o)
+    me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(o)
+    o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o); me.materials.append(mat)
+    glaetten(o, 50)
+    return merken(o)
+
+def leiste(name, p0, p1, breite, hoehe, mat, r=0.004):
+    """Rechteckige Leiste (Zarge) zwischen zwei Punkten (glTF-Sicht), hochkant: breite quer, hoehe senkrecht"""
+    a, b = P(*p0), P(*p1); d = b - a; laenge = d.length
+    o = kasten(name, -laenge / 2, laenge / 2, -hoehe / 2, hoehe / 2, -breite / 2, breite / 2, mat, r=r)
+    o.data.transform(Matrix.Rotation(math.atan2(d.y, d.x), 4, 'Z')); o.data.transform(Matrix.Translation((a + b) / 2))
+    return o
+
+def eichenstuhl(name, x, z, dreh, holz, polster, gleiter):
+    """Esszimmerstuhl im skandinavischen Stil (Jakob, 09.12.2026: „schöne Designerstühle, die gut passen“): massive Eiche geölt,
+    konisch gedrechselte Beine, die hinteren laufen in einem Zug nach hinten geneigt bis zur Lehne; Lehne ein gebogenes
+    Formholz (Radius 0,52 m), Sitz gepolstert in hellem Bouclé auf einer Zarge, Filzgleiter unter den Beinen.
+    Maße wie ein üblicher Esszimmerstuhl: Sitzhöhe 47 cm, Sitz 46 × 44 cm, Gesamthöhe 80 cm. Vorderseite +z."""
+    G = 0.003                                                        # Filzgleiter
+    teile_holz, teile_polster, teile_gleiter = [], [], []
+    vorn, hinten = [], []
+    for s in (-1, 1):
+        # Vorderbein: unten leicht ausgestellt, oben 30 mm, unten 22 mm
+        vb = [(s * 0.205, G, 0.195), (s * 0.200, 0.2, 0.186), (s * 0.195, 0.43, 0.175)]
+        teile_holz.append(stab(f'{name}-vbein', vb, [0.011, 0.0135, 0.015], holz)); vorn.append(vb[-1])
+        # Hinterbein: Fuß nach hinten ausgestellt, über dem Sitz in einem Zug nach hinten geneigt (Neigung ≈ 12°)
+        hb = [(s * 0.190, G, -0.225), (s * 0.186, 0.2, -0.196), (s * 0.183, 0.43, -0.172), (s * 0.181, 0.6, -0.208), (s * 0.179, 0.80, -0.252)]
+        teile_holz.append(stab(f'{name}-hbein', hb, [0.011, 0.0135, 0.0155, 0.014, 0.0115], holz)); hinten.append(hb[2])
+        for (gx, gz) in ((vb[0][0], vb[0][2]), (hb[0][0], hb[0][2])):
+            teile_gleiter.append(zylinder(f'{name}-gleiter', gx, 0.0, gz, 0.0112, G, gleiter, 20, rund=0.0008))
+    # Zarge: vier Leisten 20 × 45 mm unter dem Sitz, bündig zwischen den Beinen
+    zh = 0.4075
+    teile_holz += [leiste(f'{name}-zarge-v', (vorn[0][0], zh, vorn[0][2] - 0.004), (vorn[1][0], zh, vorn[1][2] - 0.004), 0.02, 0.045, holz),
+                   leiste(f'{name}-zarge-h', (hinten[0][0], zh, hinten[0][2] + 0.004), (hinten[1][0], zh, hinten[1][2] + 0.004), 0.02, 0.045, holz)]
+    for k in (0, 1):
+        sx = 1 if k else -1
+        teile_holz.append(leiste(f'{name}-zarge-s', (vorn[k][0] - sx * 0.004, zh, vorn[k][2]), (hinten[k][0] - sx * 0.004, zh, hinten[k][2]), 0.02, 0.045, holz))
+    # Sitzpolster: abgerundetes Trapez (vorn 46, hinten 42 cm), 45 mm dick, Kanten weich gerundet
+    vB, hB, t0, t1 = 0.235, 0.215, -0.205, 0.235
+    umriss = []
+    for (cx, cz, a0, a1) in ((vB - 0.05, t1 - 0.05, 0, 90), (-vB + 0.05, t1 - 0.05, 90, 180), (-hB + 0.04, t0 + 0.04, 180, 270), (hB - 0.04, t0 + 0.04, 270, 360)):
+        umriss += bogen_pts(cx, cz, 0.05 if cz > 0 else 0.04, math.radians(a0), math.radians(a1), 8)
+    teile_polster.append(umriss_platte(f'{name}-sitz', umriss, 0.045, polster, 'boden', (0, 0.43, 0), r=0.016))
+    # Lehne: Formholz 16 mm, 100 mm hoch, im Bogen nach hinten, folgt der Neigung der Hinterbeine; Enden ragen 30 mm über die Beine
+    bm = bmesh.new(); nu, nv = 28, 3; R, sag = 0.52, 0.034
+    zeilen = []
+    for j in range(nv + 1):
+        h = 0.665 + 0.105 * j / nv
+        z_bein = -0.172 + (h - 0.43) * (-0.208 + 0.172) / 0.17 if h < 0.6 else -0.208 + (h - 0.6) * (-0.252 + 0.208) / 0.2
+        zeile = []
+        for i in range(nu + 1):
+            u = (i / nu * 2 - 1) * 0.215
+            bog = (R - math.sqrt(max(R * R - u * u, 0))) - (R - math.sqrt(R * R - 0.181 ** 2))   # 0 an den Beinen, −sag in der Mitte
+            zeile.append(bm.verts.new(P(u, h, z_bein + bog)))
+        zeilen.append(zeile)
+    for j in range(nv):
+        for i in range(nu): bm.faces.new((zeilen[j][i], zeilen[j][i + 1], zeilen[j + 1][i + 1], zeilen[j + 1][i]))
+    lehne = neu_obj(f'{name}-lehne', bm, holz)
+    sol = lehne.modifiers.new('dicke', 'SOLIDIFY'); sol.thickness = 0.016; sol.offset = 0
+    bv = lehne.modifiers.new('rund', 'BEVEL'); bv.width = 0.0045; bv.segments = 3; bv.limit_method = 'ANGLE'
+    anwenden(lehne); glaetten(lehne, 40); merken(lehne); teile_holz.append(lehne)
+    holz_o = zusammen(name + '-holz', teile_holz); uv_welt(holz_o, (0.25, 0.9))
+    pol_o = teile_polster[0]; uv_welt(pol_o, kachel_of(polster))
+    gl_o = zusammen(name + '-gleiter', teile_gleiter)
+    for t in (holz_o, pol_o, gl_o):
+        t.data.transform(Matrix.Rotation(math.radians(dreh), 4, 'Z')); t.data.transform(Matrix.Translation(P(x, 0, z)))
+    o = zusammen(name, [holz_o, pol_o, gl_o])   # ein Teil: Sichtregel blendet nie nur das Polster aus
+    return kontaktschatten(o)
+
+# ---------- Auflegen und Kontaktschatten ----------
+def ablegen(o, auf, luft=0.0005):
+    """Teil senkrecht absenken, bis es auf den Teilen „auf“ (oder dem Boden h = 0) aufliegt – nichts schwebt (Jakob, 09.12.2026)"""
+    from mathutils.bvhtree import BVHTree
+    dg = bpy.context.evaluated_depsgraph_get()
+    baeume = [BVHTree.FromObject(t, dg) for t in auf if t and lebt(t)]
+    unten = min(v.co.z for v in o.data.vertices)
+    tief = unten   # bis zum Boden
+    for v in o.data.vertices:
+        if v.co.z > unten + 0.06: continue
+        for b in baeume:
+            hit = b.ray_cast(v.co + Vector((0, 0, 0.0002)), Vector((0, 0, -1)), 1.0)
+            if hit[0] is not None: tief = min(tief, v.co.z - hit[0].z)
+    o.data.transform(Matrix.Translation((0, 0, -(tief - luft))))
+    return o
+
+def kontaktschatten(o, hoehe_max=0.5, staerke=1.0):
+    """Weicher Kontaktschatten unter einem stehenden Teil (Umgebungsverdeckung am Boden, vorberechnet): ohne ihn wirken dünne
+    Stuhl- und Tischbeine im Browser, als schwebten sie – die Schattenkarte zeichnet 9-mm-Beine nicht.
+    Dunkel, wo das Teil den Boden berührt (Füße, Gleiter), sanft auslaufend unter tiefen Flächen (Sitz, Platte). Eine Fläche 1 mm
+    über dem Boden mit Alphabild; sie wird Teil des Möbels (Sichtregel blendet beide zusammen). Werkstoff „Kontaktschatten“:
+    szenen.js lässt ihn weder Schatten werfen noch empfangen und schreibt keine Tiefe."""
+    vs = np.array([v.co[:] for v in o.data.vertices], dtype=np.float32)
+    vs = vs[vs[:, 2] < hoehe_max]
+    if not len(vs): return o
+    x0, x1 = vs[:, 0].min() - 0.12, vs[:, 0].max() + 0.12; y0, y1 = vs[:, 1].min() - 0.12, vs[:, 1].max() + 0.12
+    N = 128; px = max(x1 - x0, y1 - y0) / N
+    W, H = max(8, int(math.ceil((x1 - x0) / px))), max(8, int(math.ceil((y1 - y0) / px)))
+    def raster(sel, gewicht):
+        a = np.zeros((H, W), dtype=np.float32)
+        ix = np.clip(((sel[:, 0] - x0) / px).astype(int), 0, W - 1); iy = np.clip(((sel[:, 1] - y0) / px).astype(int), 0, H - 1)
+        np.add.at(a, (iy, ix), gewicht); return a
+    def weich(a, sigma_m):
+        s = max(0.6, sigma_m / px); r = int(s * 3) + 1; k = np.exp(-0.5 * (np.arange(-r, r + 1) / s) ** 2); k /= k.sum()
+        a = np.pad(a, r)                                             # Rand null: Kern darf länger sein als das Bild
+        a = np.apply_along_axis(lambda z: np.convolve(z, k, 'valid'), 0, a)
+        return np.apply_along_axis(lambda z: np.convolve(z, k, 'valid'), 1, a)
+    # Berührung: Punkte bis 2 cm über dem Boden, eng; Verdeckung: alles bis hoehe_max, breit und schwach (tiefer = dunkler)
+    nah = vs[vs[:, 2] < 0.02]
+    kontakt = weich(raster(nah, 1.0), 0.016) if len(nah) else np.zeros((H, W), np.float32)
+    kontakt = kontakt / max(np.percentile(kontakt[kontakt > 0], 98) if (kontakt > 0).any() else 1, 1e-6)
+    verd = weich(raster(vs, np.exp(-vs[:, 2] / 0.45)), 0.09); verd = verd / max(np.percentile(verd[verd > 0], 97) if (verd > 0).any() else 1, 1e-6)
+    alpha = np.clip(0.62 * np.minimum(kontakt, 1) + 0.38 * np.minimum(verd, 1), 0, 0.8) * staerke
+    rand = np.minimum.outer(np.minimum(np.arange(H), np.arange(H)[::-1]), np.minimum(np.arange(W), np.arange(W)[::-1])) / 6.0
+    alpha *= np.clip(rand, 0, 1)                                     # am Bildrand sicher null
+    name = 'kontaktschatten-' + o.name
+    img = bpy.data.images.new(name, W, H, alpha=True)
+    rgba = np.zeros((H, W, 4), dtype=np.float32); rgba[..., 3] = alpha
+    img.pixels.foreach_set(rgba.ravel()); img.filepath_raw = os.path.join(TMP, name + '.png'); img.file_format = 'PNG'; img.save()
+    m = bpy.data.materials.get('Kontaktschatten') or werkstoff('Kontaktschatten', '#000000', 1.0, alpha=1.0)
+    m = m.copy(); m.name = 'Kontaktschatten ' + o.name
+    nt = m.node_tree; b = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED')
+    t = nt.nodes.new('ShaderNodeTexImage'); t.image = img
+    nt.links.new(t.outputs['Color'], b.inputs['Base Color']); nt.links.new(t.outputs['Alpha'], b.inputs['Alpha'])
+    bm = bmesh.new(); uvl = bm.loops.layers.uv.new('UV')
+    ecken = [(x0, y0, 0, 0), (x0 + W * px, y0, 1, 0), (x0 + W * px, y0 + H * px, 1, 1), (x0, y0 + H * px, 0, 1)]
+    f = bm.faces.new([bm.verts.new((ex, ey, 0.001)) for ex, ey, _, _ in ecken])
+    for l, (_, _, u, v) in zip(f.loops, ecken): l[uvl].uv = (u, v)
+    f.normal_update()
+    if f.normal.z < 0: f.normal_flip()
+    d = neu_obj(name, bm, m); merken(d, schatten=False)
+    return zusammen(o.name, [o, d])   # zusammen() übernimmt Gruppe und Sichtregel des Möbels
+
 def buecher(name, x, h, z, n, mats, liegend=False, seed=1):
     rnd = random.Random(seed); teile = []; pos = x
     for k in range(n):
@@ -670,11 +808,40 @@ def buecher(name, x, h, z, n, mats, liegend=False, seed=1):
         else: teile.append(kasten(f'{name}{k}', pos, pos + b, h, h + hh, z - t / 2, z + t / 2, mats[k % len(mats)], r=0.002)); pos += b + 0.002
     return teile
 
-def handtuch_rolle(name, x, h, z, r, laenge, mat, dreh=0.0):
-    o = zylinder(name, 0, -laenge / 2, 0, r, laenge, mat, 32, rund=r * 0.5)
-    o.data.transform(Matrix.Rotation(math.radians(90), 4, 'Y')); o.data.transform(Matrix.Rotation(math.radians(dreh), 4, 'Z'))
-    o.data.transform(Matrix.Translation(P(x, h + r, z))); uv_welt(o, (0.15, 0.15))
-    return o
+def handtuch_rolle(name, x, h, z, r, laenge, mat, dreh=0.0, drall=0.0, dicke=0.0065):
+    """Gerolltes Frotteehandtuch: Querschnitt eine Spirale aus dem 6,5 mm dicken Tuch (an den Stirnseiten sichtbar), das äußere
+    Ende liegt als Lasche auf; leicht abgeflacht wie unter seinem Gewicht. Achse waagerecht, dreh = Richtung (0: entlang x).
+    h = Unterkante – die Rolle wird danach mit ablegen() auf ihre Unterlage gesetzt."""
+    windungen = max(1.5, (r - dicke * 1.5) / dicke)
+    n = int(windungen * 40)
+    mitte = [(dicke * 0.9 + (r - dicke / 2 - dicke * 0.9) * k / n, 2 * math.pi * windungen * k / n + drall) for k in range(n + 1)]
+    t = dicke * 0.43                                                 # halbe Tuchdicke; Steigung = dicke → feine Fuge zwischen den Lagen
+    aussen = [((rr + t) * math.cos(a), (rr + t) * math.sin(a)) for rr, a in mitte]
+    innen = [((rr - t) * math.cos(a), (rr - t) * math.sin(a)) for rr, a in mitte]
+    umriss = aussen + innen[::-1]
+    bm = bmesh.new()
+    vs = [bm.verts.new((-laenge / 2, u, v)) for u, v in umriss]
+    f = bm.faces.new(vs)
+    r_ = bmesh.ops.extrude_face_region(bm, geom=[f])
+    for v in [g for g in r_['geom'] if isinstance(g, bmesh.types.BMVert)]: v.co.x += laenge
+    bm.normal_update(); bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    bmesh.ops.triangulate(bm, faces=[q for q in bm.faces if len(q.verts) > 4], quad_method='BEAUTY', ngon_method='EAR_CLIP')
+    o = neu_obj(name, bm, mat)
+    bv = o.modifiers.new('rund', 'BEVEL'); bv.width = 0.0022; bv.segments = 3; bv.limit_method = 'ANGLE'; bv.angle_limit = math.radians(50)
+    anwenden(o)
+    # Stoff statt Pappe: leicht unrunder Querschnitt, zur Mitte etwas bauchiger, an den Stirnseiten weich eingezogen
+    rnd = random.Random(int(drall * 1000) + int(laenge * 1000))
+    ph1, ph2 = rnd.uniform(0, 6.28), rnd.uniform(0, 6.28)
+    for v in o.data.vertices:
+        a_ = math.atan2(v.co.z, v.co.y); t_ = v.co.x / (laenge / 2)
+        f = 1 + 0.035 * math.sin(2 * a_ + ph1) + 0.015 * math.sin(3 * a_ + ph2) + 0.025 * (1 - t_ * t_) - 0.04 * max(0.0, abs(t_) - 0.9) / 0.1
+        v.co.y *= f; v.co.z *= f
+    o.data.transform(Matrix.Diagonal((1.0, 1.05, 0.9, 1.0)))           # abgeflacht unter dem eigenen Gewicht
+    o.data.transform(Matrix.Rotation(math.radians(dreh), 4, 'Z'))
+    unten = min(v.co.z for v in o.data.vertices)
+    o.data.transform(Matrix.Translation(P(x, h, z) - Vector((0, 0, unten))))
+    glaetten(o, 50); uv_welt(o, (0.15, 0.15))
+    return merken(o)
 
 def gefaltet(name, x, h, z, w, t, dicke, mat):
     o = kasten(name, x - w / 2, x + w / 2, h, h + dicke, z - t / 2, z + t / 2, mat, r=dicke * 0.45, seg=4); uv_welt(o, (0.15, 0.15)); return o
@@ -1166,7 +1333,7 @@ def umkleide():
     samt = werkstoff('Samt blaugrau', tex='velour_velvet', ton='#5F6B75', kontrast=0.6, normal=0.6)
     eiche = werkstoff('Eiche Füße', tex='oak_veneer_01', ton='#8C6A48', kontrast=0.8, erhalt=0.3)
     frottee_w = werkstoff('Frottee weiß', tex='terry_cloth', ton='#EDEBE6', kontrast=0.6, normal=1.0)
-    frottee_g = werkstoff('Frottee hellgrau', tex='terry_cloth', ton='#C3C6C6', kontrast=0.6, normal=1.0)
+    frottee_g = werkstoff('Frottee hellgrau', tex='terry_cloth', ton='#B4B8B9', kontrast=0.7, normal=1.0)
     stahl_s = werkstoff('Stahl anthrazit', '#2E3236', 0.45, 0.6)
     weiss = werkstoff('Tür weiß', '#F1F0EC', 0.35)
     zarge = werkstoff('Zarge grau', '#B9B7B3', 0.4, 0.3)
@@ -1182,10 +1349,14 @@ def umkleide():
                 AKT[0] = 'fest'; einbauleuchte(f'downlight{ix}{z}', x, z, H, licht, ring)
     # ---- links: Bank mit Korb, Filzpaneele, Pflanztrog, Tür, Schuhregal
     AKT[0] = 'links'
-    bank('bank', -2.15, -0.85, WAND_Z + 0.01, 0.38, 0.45, ahorn)
-    ph('wicker_basket_01', -1.15, 0.0, WAND_Z + 0.2, dreh=4, skala=1.0)
-    for k, (dx, f) in enumerate([(-0.06, frottee_w), (0.06, frottee_g), (0.0, frottee_w)]):
-        handtuch_rolle(f'handtuch{k}', -1.15 + dx, 0.05 + (0.055 if k == 2 else 0), WAND_Z + 0.2, 0.032, 0.24, f, dreh=88)
+    kontaktschatten(bank('bank', -2.15, -0.85, WAND_Z + 0.01, 0.38, 0.45, ahorn))
+    korb = ph('wicker_basket_01', -1.15, 0.0, WAND_Z + 0.2, dreh=4, skala=1.0)
+    # Handtuchrollen im Korb: drei unten nebeneinander, zwei oben in den Mulden dazwischen – jede liegt auf (ablegen), nichts schwebt
+    unten = [ablegen(handtuch_rolle(f'handtuch{k}', -1.15 + dx, 0.06, WAND_Z + 0.2, 0.034, 0.2, f, dreh=90 + dz, drall=k * 1.7), [korb])
+             for k, (dx, dz, f) in enumerate([(-0.074, 3, frottee_w), (0.0, -2, frottee_g), (0.074, 1, frottee_w)])]
+    oben = [ablegen(handtuch_rolle(f'handtuch{k + 3}', -1.15 + dx, 0.16, WAND_Z + 0.2 + 0.006, 0.033, 0.2, f, dreh=90 + dz, drall=k * 2.3 + 0.6), [korb] + unten)
+            for k, (dx, dz, f) in enumerate([(-0.037, -1, frottee_g), (0.037, 2, frottee_w)])]
+    kontaktschatten(zusammen('korb-mit-handtuechern', [korb] + unten + oben))
     gefaltet('handtuch-gefaltet', -1.75, 0.45, WAND_Z + 0.2, 0.30, 0.22, 0.045, frottee_g)
     gefaltet('handtuch-gefaltet2', -1.75, 0.495, WAND_Z + 0.2, 0.29, 0.21, 0.04, frottee_w)
     # Statt der Filzpaneele: die SCHÄFER-Coils (Kreisform) im Original-Blau, freistehend auf zwei Abstandhaltern (Jakob, 08.12.2026)
@@ -1208,8 +1379,8 @@ def umkleide():
     with haengt('hinten'):
         latten('lamellen', 0.95, 2.25, 0.0, H - 0.01, WAND_Z + 0.001, 0.045, 0.035, 0.018, lamelle)
     sessel_samt('sessel', 1.55, 0.75, -24, samt, eiche)
-    pouf('pouf', 2.45, 0.9, 0.24, 0.42, samt)
-    ph('coffee_table_round_01', 1.95, 0.0, 1.45, skala=0.56)
+    kontaktschatten(pouf('pouf', 2.45, 0.9, 0.24, 0.42, samt))
+    kontaktschatten(ph('coffee_table_round_01', 1.95, 0.0, 1.45, skala=0.56))
     pflanze('potted_plant_01', 2.85, 0.0, WAND_Z + 0.42, dreh=60, skala=1.05, topf_mat=keramik, form='zylinder', topf_r=0.2, topf_h=0.44)
     # Garderobe an der Seitenwand (gehört in eine Umkleide): Eichenleiste mit fünf mattschwarzen Haken, darüber eine Hutablage
     # auf zwei Konsolen. (Ein Spiegel wirkt im Browser ohne echte Spiegelung wie eine graue Tafel.)
@@ -1341,7 +1512,9 @@ def buero():
     sockel = werkstoff('Sockelleiste hellgrau', '#C9C5BE', 0.5)
     weiss = werkstoff('HPL weiß', '#F2F2EE', 0.35)
     gestell = werkstoff('Rohr weiß', '#ECECE8', 0.3, 0.2)
-    stuhlgrau = werkstoff('Kunststoff hellgrau', '#BEC2C4', 0.42)
+    eiche_stuhl = werkstoff('Eiche massiv geölt', tex='oak_veneer_01', ton='#B39877', kontrast=0.9, erhalt=0.15, normal=0.35, rau_plus=0.05)
+    boucle = mit_kachel(werkstoff('Bouclé greige', tex='wool_boucle', ton='#B9B1A4', kontrast=0.7, normal=1.0), 'wool_boucle')
+    filz = werkstoff('Filzgleiter', '#3A3836', 0.9)
     schwarz = werkstoff('Stoffschirm anthrazit', '#2A2C2E', 0.85)
     kabel = werkstoff('Kabel', '#111111', 0.5)
     leucht = werkstoff('Licht warm', '#FFF4E2', 0.5, leuchten=('#FFF1DC', 5.0))
@@ -1366,7 +1539,7 @@ def buero():
         for k, (a, b) in enumerate([(zf0 - 0.42, zf0 + 0.2), (zf1 - 0.2, zf1 + 0.42)]):
             o = vorhang(f'gardine{k}', 0, b - a, 0.02, H - 0.13, 0, gardine, falten=6, tiefe=0.06)
             o.data.transform(Matrix.Rotation(math.radians(-90), 4, 'Z')); o.data.transform(Matrix.Translation(P(L + 0.12, 0, a)))
-    ph('modern_wooden_cabinet', -1.75, 0.0, WAND_Z + 0.27, skala_xyz=(0.62, 1.0, 0.9))
+    kontaktschatten(ph('modern_wooden_cabinet', -1.75, 0.0, WAND_Z + 0.27, skala_xyz=(0.62, 1.0, 0.9)))
     ph('ceramic_vase_02', -2.3, 0.68, WAND_Z + 0.25, skala=0.9)
     ph('ceramic_vase_03', -2.12, 0.68, WAND_Z + 0.2, skala=0.85)
     # SCHÄFER-Coils als Skulptur auf dem Sideboard, gekippt wie im Logo (Blick aus der Startansicht der Seite)
@@ -1381,9 +1554,10 @@ def buero():
                                    for x, sk, d in [(1.22, 0.95, 0), (1.65, 0.8, 70), (2.08, 1.0, 140)]])
     with haengt('hinten'):
         logo('coils', 1.65, 1.72, WAND_Z, 0.74, 'edelstahl', tiefe=0.01, abstand=0.025, nur_band=True)
-    tisch_rund('tisch', 1.75, 1.35, 0.45, 0.74, weiss, gestell, beine=4, spreiz=0.05)
+    kontaktschatten(tisch_rund('tisch', 1.75, 1.35, 0.45, 0.74, weiss, gestell, beine=4, spreiz=0.05))
+    # Eichenstühle mit Bouclé-Polster statt der Kunststoff-Schalenstühle (Jakob, 09.12.2026: „schöne Designerstühle“)
     for k, d in enumerate((-60, 60, 180)):
-        a = math.radians(d); schalenstuhl(f'stuhl{k}', 1.75 + math.sin(a) * 0.62, 1.35 + math.cos(a) * 0.62, d + 180, stuhlgrau, gestell)
+        a = math.radians(d); eichenstuhl(f'stuhl{k}', 1.75 + math.sin(a) * 0.66, 1.35 + math.cos(a) * 0.66, d + 180, eiche_stuhl, boucle, filz)
     with haengt('decke'):
         pendel('trommel', 1.75, 1.35, H, 2.3, 0.26, schwarz, kabel, leucht, 'trommel', 0.22)
 
