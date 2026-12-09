@@ -18,7 +18,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
 const RAEUME = { umkleide: 'umkleide', werkstatt: 'werkstatt', buero: 'buero', beton: 'beton' };
-const url = name => `/assets/modelle/raeume/ba26-raum-${name}.glb?v=14`;
+const url = name => `/assets/modelle/raeume/ba26-raum-${name}.glb?v=15`;
 const BLENDE_MS = 240;   // Dauer des Aus- und Einblendens
 
 /**

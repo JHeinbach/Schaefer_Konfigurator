@@ -77,7 +77,7 @@ Vier **geschlossene Räume** (Rückwand, Seitenwände, Decke, Sockelleisten), je
 | Raum | Vorlage | Ausstattung |
 |---|---|---|
 | Umkleide | AJ Products „Warm & Vibrant“ (Umkleide für Mitarbeiter) | altrosa-beiger Putz, senfgelbe Filz-Akustikpaneele in Pillenform, helle Ahornbank mit Korb und Handtüchern, Pflanztrog, dunkelrote Lamellenwand, Samtsessel mit Pouf und Marmortisch, grau gesprenkelter Boden, Tür und Schuhregal am Eingang, Einbauleuchten |
-| Werkhalle | Werkstatt von Dave Rome (Escape Collective, „Dream workshop“) | anthrazitfarbene Werkzeugwand mit Werkzeug in Reihen, Arbeitsplatte Buche massiv, schwarze Schubladen- und Hängeschränke mit LED-Leiste, Stahlregale mit Lagerkästen, Epoxid-Boden, weiß gestrichener Ziegel mit dunklem Sockel, Rolltor, Pendelleuchten |
+| Werkhalle | Werkstatt von Dave Rome (Escape Collective, „Dream workshop“) | anthrazitfarbene Werkzeugwand mit Werkzeug in Reihen, Arbeitsplatte Buche massiv, schwarze Schubladen- und Hängeschränke mit LED-Leiste, Stahlregale mit SCHÄFER-Sichtlagerkästen, daneben der Arbeitstisch AST31 mit Aufbau, Epoxid-Boden, weiß gestrichener Ziegel mit dunklem Sockel, Pendelleuchten |
 | Personalraum | AJ Products „Quiet & Natural“ (Pausenraum) | helle Eichendielen, salbeigrüne Wände, dunkelgrünes Filzpaneel im Eichenrahmen, Pflanztrog, weißer runder Tisch mit Schalenstühlen, schwarze Trommelleuchte, Fenster mit zartgrünen Gardinen, Sideboard mit Deko |
 | Sichtbeton | Loft St John's Street (Emil Eve Architects) | Sichtbeton mit Fugen, Betondecke mit Unterzug, großes schwarzes Stahlfenster, Fischgrätparkett, große Pflanzen, Nussbaum-Sideboard mit Büchern und Vasen, Ledersessel auf Teppich, Papier-Stehleuchte, Bouclé-Sofa |
 
@@ -89,7 +89,9 @@ Vier **geschlossene Räume** (Rückwand, Seitenwände, Decke, Sockelleisten), je
 
 **Sichtregeln:** Was an einer Wand oder an der Decke hängt, trägt `extras.sicht` = `links`, `rechts`, `hinten` oder `decke` (im Skript `with haengt(…)`), der Außenraum hinter Fenstern `aussen`. `szenen.js` blendet ein Teil weich aus, sobald seine Wand bzw. Decke aus der Kamera nicht zu sehen ist (es fiele sonst „in der Luft“). Auf dem Boden stehende Teile bleiben, außer sie verdecken ≥ 28 % des Spinds oder füllen vor ihm ≥ 40 % des Bildes. Die Bühne ruft dafür je Bild `blick()` auf (auch bei Renderings).
 
-**Werkstoffe:** Texturen von Poly Haven (CC0; Farbe, Normalen, Rauheit), in der Farbe an die Vorlage angepasst – der Helligkeitsverlauf der Textur bleibt, der Farbton kommt aus dem Skript (`getoent()`). Kachelgröße aus der Poly-Haven-Angabe in cm, also im echten Maßstab. **Modelle von Poly Haven (CC0):** Topfpflanzen (vereinfacht auf ≤ 16 000 Dreiecke, ausgerichtet am Topf), Vasen, Ledersessel, Sideboard, Pendelleuchte, Stahlregale, Wanduhr, Bilderrahmen, Korb, Werkzeug, Rolltor, Karton. Glas dieser Modelle wird weggelassen (es erschiene schwarz). Klare, moderne Stücke (Filzpaneele, Lamellen, Bänke, Tische, Schalenstühle, Schränke, Werkzeugwand, Fenster, Tür, Gardinen, Pouf) baut `tools/ba26-raeume.py` selbst; Schuhe im Schuhregal kommen aus der Beispielbestückung.
+**Überarbeitung 09.12.2026 (Jakob, für die Bewertung):** Werkhalle ohne Rolltor; in den Regalen Sichtlagerkästen wie im SCHÄFER-Shop (`sichtlagerkasten()`: konisch, Seitenwände vorn im Bogen abfallend, Griffleiste, Etikettenhalter; Form nach Shopfotos geschätzt, überwiegend SCHÄFER-Blau, einzelne grau). Links daneben der Arbeitstisch **AST31** (SCHÄFER-Shop pure, 1500 × 800 mm, Buche-Multiplex, mit Aufbauportal, Lochwand und Verstellboden) aus dem fotobasierten Modell `3D Modelle/AST31_1500_Multiplex_mit_Aufbau.glb` (Pfad über `AST31_GLB`); für das Web ohne Schrauben/Kabel und ohne Lochwände, Lochbleche flach schattiert, Pulverlack seidenmatt (≈ 107 000 Dreiecke, Werkhalle 5,7 MB). **Ein Teil = was zusammen steht:** Regal mit seinen Kästen, Pflanze mit Topf und Erde, Trog mit Erde und Pflanzen sind je ein Teil (`zusammen()`, `trog_fertig()`) – die Sichtregel blendet nie nur die Hälfte aus (keine schwebenden Kästen, kein leerer Topf). Edelstahl-Logo halbmetallisch (voll metallisch spiegelte es fast schwarz).
+
+**Werkstoffe:** Texturen von Poly Haven (CC0; Farbe, Normalen, Rauheit), in der Farbe an die Vorlage angepasst – der Helligkeitsverlauf der Textur bleibt, der Farbton kommt aus dem Skript (`getoent()`). Kachelgröße aus der Poly-Haven-Angabe in cm, also im echten Maßstab. **Modelle von Poly Haven (CC0):** Topfpflanzen (vereinfacht auf ≤ 16 000 Dreiecke, ausgerichtet am Topf), Vasen, Ledersessel, Sideboard, Pendelleuchte, Stahlregale, Wanduhr, Bilderrahmen, Korb, Werkzeug, Karton. Glas dieser Modelle wird weggelassen (es erschiene schwarz). Klare, moderne Stücke (Filzpaneele, Lamellen, Bänke, Tische, Schalenstühle, Schränke, Werkzeugwand, Fenster, Tür, Gardinen, Pouf) baut `tools/ba26-raeume.py` selbst; Schuhe im Schuhregal kommen aus der Beispielbestückung.
 
 Aufbau jeder Datei:
 
@@ -102,7 +104,7 @@ raum-<name>      extras: wandZ (−0,30 = Vorderfläche der Rückwand), hoehe, s
 
 Wände, Decke und Boden sind **einseitige Flächen** (nur von innen sichtbar, die Kamera sieht von außen hindurch) und tragen `extras.schatten = false` – `szenen.js` lässt sie keinen Schatten werfen. Die Seitenwände gehören zu den Gruppen links/rechts und rücken mit der Spindbreite mit. Vor dem Spind bleibt der Boden frei (Türen öffnen bis 100°).
 
-Größe (gepackt, Texturen WebP: Flächen und Logo 1024 px, Möbel 512 px): Umkleide 5,6 MB, Werkhalle 4,1 MB, Personalraum 4,2 MB, Sichtbeton 3,6 MB – geladen erst, wenn der Raum gewählt wird.
+Größe (gepackt, Texturen WebP: Flächen und Logo 1024 px, Möbel 512 px): Umkleide 5,0 MB, Werkhalle 5,7 MB, Personalraum 3,4 MB, Sichtbeton 4,0 MB – geladen erst, wenn der Raum gewählt wird.
 
 ## 5. Neu erzeugen
 

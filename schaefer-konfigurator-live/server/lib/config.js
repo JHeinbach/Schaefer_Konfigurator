@@ -110,7 +110,9 @@ export const config = {
     // Port 465 = TLS von Anfang an; 587 = STARTTLS (wird erzwungen, unverschlüsselt wird nie gesendet)
     ssl: env.SMTP_SSL ? bool(env.SMTP_SSL, false) : Number(env.SMTP_PORT || 587) === 465,
     user: env.SMTP_BENUTZER || '',
-    password: env.SMTP_PASSWORT || '',
+    // Gmail zeigt App-Passwörter in Vierergruppen mit Leerzeichen an („abcd efgh ijkl mnop“); eingefügt mit Leerzeichen lehnt
+    // Google die Anmeldung ab (535 5.7.8). Bei Gmail die Leerzeichen deshalb entfernen, bei anderen Anbietern unverändert.
+    password: /(^|\.)(gmail|googlemail)\.com$/i.test(String(env.SMTP_HOST || '').trim()) ? String(env.SMTP_PASSWORT || '').replace(/\s+/g, '') : (env.SMTP_PASSWORT || ''),
     from: String(env.MAIL_ABSENDER || '').trim(),
     replyTo: String(env.MAIL_ANTWORT_AN || '').trim(),
     /* Microsoft 365 (z. B. schaefer-werke.de): Anmeldung am SMTP-Server per OAuth statt Passwort – Microsoft lässt

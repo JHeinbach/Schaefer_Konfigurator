@@ -524,13 +524,29 @@ def ast31(x, z_hinten, dreh=0.0):
         if haupt == 1: weg_f += [f for f in bm.faces if f.normal.y > 0.9 and f not in weg_f]
         bmesh.ops.delete(bm, geom=weg_f, context='FACES')
         bm.to_mesh(o.data); bm.free()
+    # Glätten: Lochbleche flach schattieren (geglättet ergäben die vielen Lochkanten Streifen im Licht), alles andere nach Winkel
+    for o in meshes:
+        bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.00005); bm.to_mesh(o.data); bm.free()
+        if any(k in o.name for k in ('Loch', 'Multifunktionsblende', 'Kabelkanal')):
+            # eigene Normalen je Ecke = Flächennormale, auf die Achse gerundet: gleichgerichtete Flächen teilen sich ihre Ecken
+            # (kleine Datei), und es gibt keine Streifen, wie sie gemittelte Normalen an den Lochkanten erzeugen
+            me = o.data
+            for p in me.polygons: p.use_smooth = True
+            def achse(n):
+                i = max(range(3), key=lambda k: abs(n[k]))
+                if abs(n[i]) > 0.995: v = [0.0, 0.0, 0.0]; v[i] = 1.0 if n[i] > 0 else -1.0; return v
+                return list(n)
+            lnorm = [None] * len(me.loops)
+            for p in me.polygons:
+                n = achse(p.normal)
+                for li in p.loop_indices: lnorm[li] = n
+            me.normals_split_custom_set(lnorm)
+        else: glaetten(o, 30)
     bpy.ops.object.select_all(action='DESELECT')
     for o in meshes: o.select_set(True)
     bpy.context.view_layer.objects.active = meshes[0]; bpy.ops.object.join()
     o = bpy.context.view_layer.objects.active; o.name = 'ast31'
     bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
-    bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.00005); bm.to_mesh(o.data); bm.free()
-    glaetten(o, 30)   # glatte Flächen teilen sich ihre Ecken (die Datei wird viel kleiner), Kanten über 30° bleiben scharf
     o.rotation_euler = (0, 0, math.radians(dreh)); bpy.ops.object.transform_apply(location=False, rotation=True, scale=False)
     vs = [v.co for v in o.data.vertices]
     lo_z, hi_y = min(v.z for v in vs), max(v.y for v in vs)   # Blender +y = glTF −z = hinten
@@ -539,7 +555,7 @@ def ast31(x, z_hinten, dreh=0.0):
     # Pulverlack ist seidenmatt: im Raum spiegelte das Weißaluminium sonst die Umgebung wie Chrom (die Lochbleche wirkten gläsern)
     for m in o.data.materials:
         b = m and m.use_nodes and next((n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'), None)
-        if b and 'RAL 9006' in m.name: b.inputs['Metallic'].default_value = 0.35; b.inputs['Roughness'].default_value = 0.5
+        if b and 'RAL 9006' in m.name: b.inputs['Metallic'].default_value = 0.2; b.inputs['Roughness'].default_value = 0.58
         if b and 'Eloxiert' in m.name: b.inputs['Metallic'].default_value = 0.6; b.inputs['Roughness'].default_value = 0.38
     print('  AST31 Dreiecke', sum(len(p.vertices) - 2 for p in o.data.polygons))
     return merken(o)
