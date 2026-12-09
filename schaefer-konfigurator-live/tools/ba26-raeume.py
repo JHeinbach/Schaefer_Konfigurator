@@ -995,6 +995,103 @@ def coils_aufsteller(name, x, h, z, hoehe=0.3, dreh=38.0, neigung=-24.0, sockel_
     zylinder(name + '-sockel', x, h, z, 0.065, d, sm, 64, rund=0.0015)
     return o
 
+# ---------- 5d. SCHÄFER-Coils als Skulptur, gekippt wie im Logo ----------
+# Jakob, 09.12.2026: Der Aufsteller „muss so gekippt sein, damit es passt und gut aussieht … auf höchster Qualität“. Form und Lage
+# kommen jetzt aus dem Logo selbst: tools/schaefer-coils-anpassen.py passt zwei gerollte Bänder (Zylinderschalen mit parallelen
+# Achsen, Enden schräg angeschnitten) samt Blickrichtung so an, dass ihre Ansicht dem Emblem im Logo entspricht (Ergebnis
+# tools/vorlagen/schaefer-coils-3d.json). Die Skulptur wird so gedreht, dass sie aus der Startansicht der Seite genau wie im
+# Logo erscheint; sie sitzt auf einem schlanken Edelstahlstab über einer Bodenplatte. Silbernes Band Edelstahl, das andere
+# SCHÄFER-Blau metallic (wie im Logo: links silbern, rechts blau), Blech 2,5 mm mit gerundeten Kanten.
+COILS_3D = os.path.join(VORLAGEN, 'schaefer-coils-3d.json')
+def coils_baender():
+    """Die beiden Bänder in Objektkoordinaten (Achse z, Radius 1) und die Blickdrehung R aus der Anpassung"""
+    d = json.load(open(COILS_3D)); p = d['p']
+    ax, ay, az = p[0], p[1], p[2]
+    Rx = Matrix.Rotation(ax, 3, 'X'); Ry = Matrix.Rotation(ay, 3, 'Y'); Rz = Matrix.Rotation(az, 3, 'Z')
+    R = Rz @ Ry @ Rx
+    D, r2, w, dz = p[6], p[7], p[8], p[9]
+    b1 = dict(c=(0.0, D / 2), r=1.0, z0=-w / 2, z1=w / 2, a0=p[10], a1=p[10] + p[11], s0=p[12], s1=p[13])
+    b2 = dict(c=(0.0, -D / 2), r=r2, z0=-w / 2 + dz, z1=w / 2 + dz, a0=p[14], a1=p[14] + p[15], s0=p[16], s1=p[17])
+    return R, b1, b2
+
+def coils_band_netz(bm, B, dicke, na=240, nz=12):
+    """Gerolltes Band mit Blechdicke: Außenfläche (Radius r), Innenfläche (r − dicke), Kanten ringsum; Enden schräg angeschnitten
+    (Anfangs- und Endwinkel ändern sich längs der Achse). Liefert die Eckpunkte (Objektkoordinaten) für die spätere Drehung."""
+    def pkt(t, u, rr):
+        zm = u - 0.5; z = B['z0'] + (B['z1'] - B['z0']) * u
+        a0 = B['a0'] + B['s0'] * zm; a1 = B['a1'] + B['s1'] * zm
+        a = math.radians(a0 + (a1 - a0) * t)
+        return Vector((B['c'][0] + rr * math.cos(a), B['c'][1] + rr * math.sin(a), z))
+    r = B['r']; aus, inn = [], []
+    for i in range(na + 1):
+        aus.append([bm.verts.new(pkt(i / na, j / nz, r)) for j in range(nz + 1)])
+        inn.append([bm.verts.new(pkt(i / na, j / nz, r - dicke)) for j in range(nz + 1)])
+    for i in range(na):
+        for j in range(nz):
+            bm.faces.new((aus[i][j], aus[i + 1][j], aus[i + 1][j + 1], aus[i][j + 1]))
+            bm.faces.new((inn[i][j + 1], inn[i + 1][j + 1], inn[i + 1][j], inn[i][j]))
+    for i in range(na):   # Längskanten (oben/unten)
+        bm.faces.new((aus[i][0], inn[i][0], inn[i + 1][0], aus[i + 1][0]))
+        bm.faces.new((aus[i + 1][nz], inn[i + 1][nz], inn[i][nz], aus[i][nz]))
+    for j in range(nz):   # Stirnkanten (Bandenden)
+        bm.faces.new((aus[0][j + 1], inn[0][j + 1], inn[0][j], aus[0][j]))
+        bm.faces.new((aus[na][j], inn[na][j], inn[na][j + 1], aus[na][j + 1]))
+
+def coils_skulptur(name, x, h, z, hoehe=0.3, kamera=(2.14, 1.44, 4.16), sockel_mat=None):
+    """Coils-Skulptur auf (x, h, z) (Unterkante Bodenplatte, glTF-Sicht); hoehe = Höhe der Bänder; kamera = Startansicht der
+    Seite (glTF-Sicht), aus der die Skulptur wie das Logo erscheint"""
+    R, b1, b2 = coils_baender()
+    edel = werkstoff('Coils Edelstahl', '#E4E9EE', 0.22, 0.7)      # hell, leicht bläulich wie im Logo
+    blau = werkstoff('Coils SCHÄFER-Blau', '#0A9BE0', 0.26, 0.35)   # Logo-Blau #009FE3, Metalliclack
+    # Blickrichtung → Lage im Raum: Ansicht (rechts, oben, zum Betrachter) der Kamera auf die Skulptur
+    mitte = Vector((x, h + 0.06 + hoehe / 2, z)); kam = Vector(kamera)
+    vorn = (kam - mitte).normalized()                         # zum Betrachter
+    rechts = Vector((0, 1, 0)).cross(vorn).normalized(); oben = vorn.cross(rechts)
+    B = Matrix((rechts, oben, vorn)).transposed()              # Spalten: Ansichtsachsen in Raumkoordinaten (glTF)
+    M = B @ R
+    teile, alle = [], []
+    for k, (band, mat) in enumerate(((b1, edel), (b2, blau))):
+        bm = bmesh.new(); coils_band_netz(bm, band, 0.0)       # Dicke folgt nach dem Skalieren (in m)
+        bm.verts.ensure_lookup_table()
+        o = neu_obj(f'{name}-band{k}', bm, mat); teile.append(o)
+        for v in o.data.vertices: alle.append(M @ v.co)
+    # Maßstab: Höhe der Bänder = hoehe
+    hs = [v.y for v in alle]; s = hoehe / (max(hs) - min(hs))
+    for o in teile: bpy.data.objects.remove(o)
+    teile = []
+    tief = None
+    for k, (band, mat) in enumerate(((b1, edel), (b2, blau))):
+        bm = bmesh.new(); coils_band_netz(bm, band, 0.0025 / s)
+        for v in bm.verts:
+            g = M @ v.co * s                                   # glTF-Sicht, noch ohne Lage
+            v.co = Vector((g.x, -g.z, g.y))                    # → Blender
+        bm.normal_update(); bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+        o = neu_obj(f'{name}-band{k}', bm, mat)
+        b = o.modifiers.new('kante', 'BEVEL'); b.width = 0.0009; b.segments = 2; b.limit_method = 'ANGLE'; b.angle_limit = math.radians(60)
+        anwenden(o); glaetten(o, 50)
+        teile.append(o)
+        lo = min(o.data.vertices, key=lambda v: v.co.z).co.copy()
+        if tief is None or lo.z < tief.z: tief = lo
+    # Lage: Mitte der Bänder über (x, z), tiefster Punkt 6 cm über der Platte (Stab)
+    vs = [v.co for o in teile for v in o.data.vertices]
+    cx = (min(v.x for v in vs) + max(v.x for v in vs)) / 2; cy = (min(v.y for v in vs) + max(v.y for v in vs)) / 2
+    stab_h = 0.06; platte = 0.012
+    ziel = P(x, h + platte + stab_h, z)
+    versatz = Vector((ziel.x - cx, ziel.y - cy, ziel.z - tief.z))
+    for o in teile: o.data.transform(Matrix.Translation(versatz))
+    tief = tief + versatz
+    teile = [merken(t) for t in teile]
+    # Stab Ø 8 mm vom tiefsten Punkt senkrecht auf die Bodenplatte; Platte darunter, mittig unter dem Stab
+    sm = sockel_mat or werkstoff('Sockel Edelstahl gebürstet', '#BFC4C8', 0.32, 0.9)
+    sx, sz = tief.x, -tief.y
+    stab = zylinder(name + '-stab', sx, h + platte, sz, 0.004, stab_h + 0.004, sm, 24)
+    sockel = kasten(name + '-platte', sx - 0.07, sx + 0.07, h, h + platte, sz - 0.05, sz + 0.05, sm, r=0.002)
+    vs = [v.co for t in teile for v in t.data.vertices]
+    print(f'  Coils-Skulptur x {min(v.x for v in vs):.3f}…{max(v.x for v in vs):.3f}  z {-max(v.y for v in vs):.3f}…{-min(v.y for v in vs):.3f}'
+          f'  h {min(v.z for v in vs):.3f}…{max(v.z for v in vs):.3f}  Stab bei ({sx:.3f}, {sz:.3f})')
+    # ein Teil (Sichtregel): Bänder, Stab und Platte verschwinden nur gemeinsam
+    return zusammen(name, teile + [stab, sockel])
+
 def logo_scheibe(name, x, h, z, d=0.85, abstand=0.025, dicke=0.01):
     """Rundes Logo-Schild (Jakob, 08.12.2026): flache Scheibe 1 cm dick, mit Abstand vor der Wand (verdeckter Abstandshalter),
     darauf die Coils und darunter der Schriftzug im Original-Blau, je 3 mm erhaben. Mitte auf (x, h), Wandfläche bei z"""
@@ -1220,6 +1317,21 @@ def werkstatt():
         teile += sichtlagerkasten(f'kasten-gross{i}', x0 + 0.23 + i * 0.41, hoehen[0], (z0 + z1) / 2, 0.37, 0.46, 0.25, kasten_grau if i == 1 else kasten_blau, etikett)
     # Regal und Inhalt sind ein Teil: blendet die Sichtregel das Regal aus, verschwinden die Kästen mit (schweben nie frei)
     zusammen('regal', teile)
+    # Links neben dem Regal (Jakob, 09.12.2026: „neben das Regal kann wieder was hin“, statt des AST31): Werkstatt-
+    # Schubladenschrank wie unter der Werkbank (Korpus RAL 7035, Fronten RAL 5010, Buche-Arbeitsplatte), darauf drei kleine
+    # Sichtlagerkästen. Maße GESCHÄTZT (übliche Schubladenschränke ≈ 1000 × 600 × 1000 mm), Schubladen von unten hoch nach oben flach.
+    x0, x1, z0, z1 = -3.2, -2.18, WAND_Z + 0.02, WAND_Z + 0.62
+    teile = [kasten('sschrank-sockel', x0 + 0.02, x1 - 0.02, 0.0, 0.05, z0 + 0.03, z1 - 0.06, schwarz),
+             kasten('sschrank-platte', x0 - 0.01, x1 + 0.01, 0.96, 1.0, z0, z1 + 0.02, buche, r=0.004, kachel=kachel_of(buche))]
+    korpus = kasten('sschrank-korpus', x0, x1, 0.05, 0.96, z0, z1 - 0.019, korpus7035, r=0.002)
+    fronten, griffe, h = [], [], 0.05
+    for k, hs in enumerate((0.27, 0.2, 0.15, 0.12, 0.09, 0.08)):
+        a, b = h + 0.0015, h + hs - 0.0015; h += hs
+        fronten.append(kasten(f'sschrank-sch{k}', x0 + 0.003, x1 - 0.003, a, b, z1 - 0.019, z1, front5010, r=0.002))
+        griffe.append(kasten(f'sschrank-gr{k}', (x0 + x1) / 2 - 0.16, (x0 + x1) / 2 + 0.16, b - 0.03, b - 0.018, z1, z1 + 0.022, alu, r=0.003))
+    for i in range(3):
+        teile += sichtlagerkasten(f'sschrank-kasten{i}', x0 + 0.2 + i * 0.31, 1.0, z0 + 0.22, 0.27, 0.36, 0.17, kasten_grau if i == 1 else kasten_blau, etikett)
+    zusammen('schubladenschrank', teile + [korpus] + fronten + griffe)
 
 def buero():
     H, L, R, T = 2.9, -3.4, 3.4, 5.2
@@ -1257,8 +1369,8 @@ def buero():
     ph('modern_wooden_cabinet', -1.75, 0.0, WAND_Z + 0.27, skala_xyz=(0.62, 1.0, 0.9))
     ph('ceramic_vase_02', -2.3, 0.68, WAND_Z + 0.25, skala=0.9)
     ph('ceramic_vase_03', -2.12, 0.68, WAND_Z + 0.2, skala=0.85)
-    # SCHÄFER-Coils als 3D-Aufsteller auf dem Sideboard (statt des Bilderrahmens)
-    coils_aufsteller('coils-3d', -1.48, 0.68, WAND_Z + 0.2, hoehe=0.3, dreh=38)
+    # SCHÄFER-Coils als Skulptur auf dem Sideboard, gekippt wie im Logo (Blick aus der Startansicht der Seite)
+    coils_skulptur('coils-3d', -1.5, 0.68, WAND_Z + 0.24, hoehe=0.3)
     pflanze('potted_plant_04', -1.15, 0.68, WAND_Z + 0.25, skala=1.2, topf_mat=keramik, form='zylinder', topf_r=0.075, topf_h=0.13)
     pflanze('potted_plant_01', -2.95, 0.0, 0.5, dreh=10, skala=1.15, topf_mat=keramik, form='zylinder', topf_r=0.21, topf_h=0.46)
     # ---- rechts: Pflanztrog, darüber (wo das grüne Filzpaneel hing) die SCHÄFER-Coils in gebürstetem Edelstahl, runder Tisch
