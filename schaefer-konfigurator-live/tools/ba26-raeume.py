@@ -8,7 +8,7 @@
 #              grau gesprenkelter Boden, Tür und Schuhregal am Eingang, Einbauleuchten
 #   werkstatt  Werkstatt von Dave Rome (Escape Collective, „Dream workshop“): anthrazitfarbene Werkzeugwand mit Werkzeug in Reihen,
 #              Arbeitsplatte Buche-Massivholz, schwarze Schubladenschränke und Hängeschränke mit LED-Leiste; dazu Stahlregale mit
-#              SCHÄFER-Sichtlagerkästen, daneben der AST31 mit Aufbau, Epoxid-Boden, weiß gestrichener Ziegel,
+#              SCHÄFER-Sichtlagerkästen im Fachbodenregal, Epoxid-Boden, weiß gestrichener Ziegel,
 #              Pendelleuchten (Rolltor entfernt, Jakob 09.12.2026)
 #   buero      AJ Products „Quiet & Natural“ (Pausenraum): helle Eichendielen, salbeigrüne Wände, dunkelgrünes Filzpaneel, weißer
 #              runder Tisch mit Schalenstühlen, Pflanztrog, Fenster mit zartgrünen Vorhängen, Sideboard, schwarze Trommelleuchte
@@ -16,7 +16,8 @@
 #              mit Unterzug, Fischgrätparkett, große Pflanzen, Sideboard aus Nussbaum, Ledersessel, Papier-Stehleuchte, Bouclé-Sofa
 # Werkstoffe: Texturen von Poly Haven (CC0), in der Farbe an die Vorlage angepasst (Helligkeitsverlauf bleibt, Farbton neu);
 # Modelle von Poly Haven (CC0): Pflanzen, Vasen, Sessel, Sideboard, Leuchte, Regale, Uhr, Bilderrahmen, Korb, Werkzeug.
-# Eigenes SCHÄFER-Modell: Arbeitstisch AST31 (fotobasiert, „3D Modelle/AST31_1500_Multiplex_mit_Aufbau.glb“, Pfad über AST31_GLB).
+# ast31() setzt bei Bedarf den Arbeitstisch AST31 ein (fotobasiert, „3D Modelle/AST31_1500_Multiplex_mit_Aufbau.glb“, Pfad über
+# AST31_GLB); seit 09.12.2026 auf Jakobs Wunsch in keinem Raum.
 # Klare, moderne Stücke (Paneele, Lamellen, Bänke, Tische, Stühle, Schränke, Fenster, Tür, Vorhänge) baut dieses Skript selbst.
 #
 # Aufbau jeder Datei (glTF: Y oben, Vorderseite +Z, Meter; Ursprung = Boden unter der Mitte der Spindrückseite):
@@ -516,7 +517,7 @@ def sichtlagerkasten(name, x, h, z, w, t, hoehe, mat, etikett):
 
 # SCHÄFER-Shop pure Arbeitstisch AST31 (Art. 403892, 1500 × 800 mm, Buche-Multiplex) mit Aufbauportal, Lochwand und Verstellboden –
 # fotobasiertes Modell aus „3D Modelle/AST31_1500_Multiplex_mit_Aufbau.glb“ (README_AST31.md dort). Jakob, 09.12.2026: „angedeutet
-# den AST31 daneben“. Für die Webseite verschlankt: Schrauben, Muttern, Scheiben und Kabel entfallen (aus dem Raum nicht zu sehen),
+# den AST31 daneben“; auf seinen Wunsch am selben Tag wieder entfernt, die Funktion bleibt für später. Für die Webseite verschlankt: Schrauben, Muttern, Scheiben und Kabel entfallen (aus dem Raum nicht zu sehen),
 # die Innenwände der Stanzlöcher ebenfalls (Blech ≈ 1,5 mm) – die Lochbilder bleiben als echte Öffnungen.
 AST31_GLB = os.environ.get('AST31_GLB', os.path.expanduser('~/Documents/Documents/3D Modelle/AST31_1500_Multiplex_mit_Aufbau.glb'))
 def ast31(x, z_hinten, dreh=0.0):
@@ -1204,7 +1205,7 @@ def werkstatt():
     with haengt('decke'):
         for k, x in enumerate((1.5, 2.6)):
             pendel(f'pendel{k}', x, WAND_Z + 0.9, H, 2.75, 0.2, schwarz, kabel, leucht, 'kuppel', 0.2)
-    # ---- links: Stahlregale mit SCHÄFER-Sichtlagerkästen (stehen), daneben der AST31-Arbeitstisch mit Aufbau
+    # ---- links: Fachbodenregal mit SCHÄFER-Sichtlagerkästen (steht); kein AST31 (Jakob, 09.12.2026)
     AKT[0] = 'links'
     # Fachbodenregal (Jakob, 09.12.2026: SCHÄFER statt fremdem Stahl-Holz-Regal): Winkelstützen und Fachböden mit Abkantung in
     # Lichtgrau RAL 7035, Kreuzverband hinten; darin Sichtlagerkästen, überwiegend SCHÄFER-Blau. Maße GESCHÄTZT nach Shopfotos.
@@ -1219,7 +1220,6 @@ def werkstatt():
         teile += sichtlagerkasten(f'kasten-gross{i}', x0 + 0.23 + i * 0.41, hoehen[0], (z0 + z1) / 2, 0.37, 0.46, 0.25, kasten_grau if i == 1 else kasten_blau, etikett)
     # Regal und Inhalt sind ein Teil: blendet die Sichtregel das Regal aus, verschwinden die Kästen mit (schweben nie frei)
     zusammen('regal', teile)
-    ast31(-2.84, WAND_Z + 0.03)
 
 def buero():
     H, L, R, T = 2.9, -3.4, 3.4, 5.2
