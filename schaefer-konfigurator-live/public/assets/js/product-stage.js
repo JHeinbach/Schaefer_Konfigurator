@@ -103,25 +103,33 @@ export function createProductStage({ host = document.getElementById('stage'), la
 
   /* ---------- Nachbearbeitung ----------
      Zwei getrennte Pfade, damit weder Bewegung noch Stillstand Kompromisse machen:
-     • Live (Bewegung): MSAA, ohne Umgebungsverdeckung, adaptive Auflösung. Das Bild wird auf die Leinwand
-       skaliert – die Leinwand selbst ändert ihre Größe nie (kein Neuanlegen von Puffern, kein Stocken).
+     • Live (Bewegung): MSAA, adaptive Auflösung. Das Bild wird auf die Leinwand skaliert – die Leinwand
+       selbst ändert ihre Größe nie (kein Neuanlegen von Puffern, kein Stocken). Umgebungsverdeckung nur bei
+       „Ultra“: dort bleiben die weichen Schatten auch während Tür- und Kamerafahrten stehen, statt beim
+       Losfahren zu verschwinden und in der Ruhe wieder einzublenden (Flackern, Jakob 09.12.2026).
      • Standbild (Ruhe): Umgebungsverdeckung in nativer Bildschirmauflösung (bis 2-fache Pixeldichte),
        Subpixel-Akkumulation, weich aus dem letzten Live-Bild überblendet – kein sichtbares Umschalten.
      Die Puffer des Standbild-Pfads entstehen erst beim ersten Stillstand im 3D-Modus.                      */
-  let liveComp, stillComp, gtao, W = 1, H = 1;
+  let liveComp, stillComp, gtao, liveAo, W = 1, H = 1;
   let acc = 0, dirty = true;   // akkumulierte Standbild-Durchläufe / Live-Bild veraltet
+  // Beide Pfade nutzen dieselbe Verdeckung (gleiche Werte), damit Live- und Standbild gleich verschattet sind
+  function aoPass() {
+    const p = new GTAOPass(scene, camera, W, H);
+    p.updateGtaoMaterial({ radius: 0.12, distanceExponent: 1.4, thickness: 1.2, scale: 1.0, samples: 16 });
+    p.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 16 });
+    p.blendIntensity = 0.55;
+    return p;
+  }
   function buildComposer() {
     liveComp = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));
     liveComp.renderToScreen = false;
     liveComp.addPass(new RenderPass(scene, camera));
+    liveAo = aoPass(); liveComp.addPass(liveAo);
     liveComp.addPass(new OutputPass());
     stillComp = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 0 }));
     stillComp.renderToScreen = false;
     stillComp.addPass(new RenderPass(scene, camera));
-    gtao = new GTAOPass(scene, camera, W, H);
-    gtao.updateGtaoMaterial({ radius: 0.12, distanceExponent: 1.4, thickness: 1.2, scale: 1.0, samples: 16 });
-    gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 16 });
-    gtao.blendIntensity = 0.55;
+    gtao = aoPass();
     stillComp.addPass(gtao);
     stillComp.addPass(new OutputPass());
     applyQuality();
@@ -157,6 +165,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
     key.shadow.mapSize.set(q === 'ultra' ? 4096 : q === 'high' ? 2048 : 1024, q === 'ultra' ? 4096 : q === 'high' ? 2048 : 1024);
     if (key.shadow.map) { key.shadow.map.dispose(); key.shadow.map = null; }
     if (gtao) gtao.enabled = q !== 'standard';
+    if (liveAo) liveAo.enabled = q === 'ultra';
     sizeComposers();
     renderer.shadowMap.needsUpdate = true; dirty = true; acc = 0;
   }
@@ -652,7 +661,9 @@ export function createProductStage({ host = document.getElementById('stage'), la
       }
       lastLiveT = now; lastChange = now; stats.scale = dyn;
       for (const s of spinners) s.rotation.z += dt * s.userData.spin;
-      fitShadow(undefined, undefined, moving); CS.render(); renderLive(); renderLabels(); HS.update();
+      fitShadow(undefined, undefined, moving); CS.render();
+      if (liveAo?.enabled) aoFor(liveComp, camera.position.distanceTo(controls.target));
+      renderLive(); renderLabels(); HS.update();
       stats.live++;
       return;
     }
