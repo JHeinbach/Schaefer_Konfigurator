@@ -267,7 +267,10 @@ html[data-schritt="zusammenfassung"] .abschnitt-kopf, html[data-schritt="zusamme
 .zs-codes dt { color: var(--ink-3); font-size: var(--fs-xs); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
 .zs-codes dd { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0; }
 .zs-codes b { font: 600 var(--fs-base)/1.4 ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: .02em; overflow-wrap: anywhere; }
-.zs-codes .mini { background: #fff; }
+.zs-kopie { display: inline-flex; flex: none; align-items: center; gap: 6px; height: 32px; padding: 0 12px 0 10px; border: 1px solid var(--fill-2); border-radius: 999px; background: #fff; color: var(--ink-2); font: 600 var(--fs-xs)/1 inherit; cursor: pointer; transition: color .15s, border-color .15s, background .15s; }
+.zs-kopie svg { width: 15px; height: 15px; }
+.zs-kopie:hover { border-color: var(--brand); color: var(--brand-ink); }
+.zs-kopie.kopiert { border-color: transparent; background: var(--brand); color: #fff; }
 .zs-hinweis { margin: -8px 0 0; color: var(--ink-3); font-size: var(--fs-sm); line-height: 1.5; }
 .zs-preis { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 0 2px; }
 .zs-preis span { color: var(--ink-3); font-size: var(--fs-sm); }

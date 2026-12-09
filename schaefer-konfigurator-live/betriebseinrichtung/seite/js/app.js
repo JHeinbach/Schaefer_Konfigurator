@@ -268,6 +268,8 @@ function posieren(dir, { offen = S.tueren, aspect = null, ra = null } = {}) {
 }
 /** Ansicht einer Bühnenaufnahme: auf der Bühne mit den echten Rändern, für Bilder (anderes Format) mit gleichem Rand ringsum */
 function shotPose(id, { aspect }) {
+  // Produktfoto (Speichern-Dialog): Blick leicht von vorn rechts aus etwa Augenhöhe; mit langer Brennweite gerechnet (siehe produktfoto)
+  if (id === 'portrait') return posieren(new THREE.Vector3(0.58, 0.1, 1.5), { offen: false, aspect, ra: { links: 0.1, rechts: 0.1, oben: 0.08, unten: 0.1 } });
   const sh = Stage?.shots[id]; if (!sh) return null;
   if (sh.target && sh.span) {
     const target = new THREE.Vector3(...sh.target), dir = new THREE.Vector3(...sh.dir).normalize(), vf = THREE.MathUtils.degToRad(Stage.camera.fov);
@@ -469,7 +471,7 @@ const Extras = createExtras({
 });
 /* Vorschaublase: aktuelle Konfiguration mit der überstrichenen Auswahl (vorschau.js) */
 // Ausschnitt der Vorschaublase je Merkmal; Produktgruppe: die ersten zwei Türen offen, damit Hutboden, Fachböden und Doppel-Abteil zu sehen sind
-const AUSSCHNITT = { unterbau: 'unten', fachhoehe: 'innen', produktgruppe: 'teiloffen' };
+const AUSSCHNITT = { unterbau: 'unten', fachhoehe: 'innen', produktgruppe: 'teiloffen', tuermuster: 'tuer', schloss: 'schloss' };
 let Vorschau = null;
 function vorschauStarten() {
   Vorschau = createVorschau({
@@ -850,8 +852,8 @@ function zusammenfassungHtml() {
   return `<div class="zs-panel">
     <header class="zs-kopf"><p class="zs-auge">Ihre Konfiguration</p><h3 class="zs-titel">${esc(titelText())}</h3><p class="zs-masse" id="zusMasse">${esc(masseText())}</p></header>
     <dl class="zs-codes">
-      <div><dt>Typ</dt><dd><b id="zusTyp">${esc(typ())}</b><button class="mini" type="button" data-akt="typ-kopieren" aria-label="Typ kopieren" title="Kopieren">${ICON.kopie}</button></dd></div>
-      <div><dt>SCHÄFER-Code</dt><dd><b id="zusCode">${esc(code())}</b><button class="mini" type="button" data-akt="code-kopieren" aria-label="SCHÄFER-Code kopieren" title="Kopieren">${ICON.kopie}</button></dd></div>
+      <div><dt>Typ</dt><dd><b id="zusTyp">${esc(typ())}</b><button class="zs-kopie" type="button" data-akt="typ-kopieren" aria-label="Typ kopieren">${ICON.kopie}<span>Kopieren</span></button></dd></div>
+      <div><dt>SCHÄFER-Code</dt><dd><b id="zusCode">${esc(code())}</b><button class="zs-kopie" type="button" data-akt="code-kopieren" aria-label="SCHÄFER-Code kopieren">${ICON.kopie}<span>Kopieren</span></button></dd></div>
     </dl>
     ${extra ? '<p class="zs-hinweis">Typ und Code beschreiben die Grundausführung; Sonderwunsch und Zubehör gehen mit Ihrer Anfrage.</p>' : ''}
     <div class="zs-preis"><span>Preis</span><b>Auf Anfrage</b></div>
@@ -945,46 +947,33 @@ function grundVerlauf() {
 const konfigLink = () => { adresseSchreiben(); const u = new URL(location.href); u.searchParams.delete('raum'); return u.href; };
 /** Bodenschatten unter ein freigestelltes Bild legen: Kontaktschatten entlang der unteren Kante der Silhouette (je Spalte der
     tiefste deckende Punkt) und ein weicher Umgebungsschatten – der Spind steht sichtbar auf dem Boden, statt zu schweben */
-async function mitSchatten(blob) {
-  const img = new Image(); img.src = URL.createObjectURL(blob); await img.decode(); URL.revokeObjectURL(img.src);
-  const w = img.width, h = img.height, c = document.createElement('canvas'); c.width = w; c.height = h;
-  const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0);
-  const d = g.getImageData(0, 0, w, h).data, unten = [];
-  let x0 = w, x1 = 0, y0 = h, y1 = 0;
-  for (let x = 0; x < w; x += 2) {
-    let tief = -1;
-    for (let y = h - 1; y >= 0; y -= 2) if (d[(y * w + x) * 4 + 3] > 60) { tief = y; break; }
-    if (tief >= 0) { unten.push([x, tief]); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y1 = Math.max(y1, tief); }
-  }
-  for (let y = 0; y < h && y0 === h; y += 2) for (let x = 0; x < w; x += 4) if (d[(y * w + x) * 4 + 3] > 60) { y0 = y; break; }
-  if (!unten.length) return blob;
-  const bw = x1 - x0, bh = y1 - y0;
-  g.clearRect(0, 0, w, h);
-  // weicher Umgebungsschatten
-  g.save(); g.filter = `blur(${Math.round(bw * 0.06)}px)`; g.fillStyle = 'rgba(0,0,0,.22)';
-  g.beginPath(); g.ellipse((x0 + x1) / 2, y1 - bh * 0.012, bw * 0.62, bw * 0.07, 0, 0, Math.PI * 2); g.fill(); g.restore();
-  // Kontaktschatten: Streifen entlang der unteren Kante
-  g.save(); g.filter = `blur(${Math.max(3, Math.round(bw * 0.012))}px)`; g.fillStyle = 'rgba(0,0,0,.5)';
-  g.beginPath(); unten.forEach(([x, y], i) => (i ? g.lineTo(x, y + bh * 0.006) : g.moveTo(x, y + bh * 0.006)));
-  [...unten].reverse().forEach(([x, y]) => g.lineTo(x, y - bh * 0.03)); g.closePath(); g.fill(); g.restore();
-  g.drawImage(img, 0, 0);
-  return new Promise(r => c.toBlob(r, 'image/png'));
-}
 let freiBild = { key: '', url: '' };
 function freigestellt() {
   const key = JSON.stringify(zustand());
   if (freiBild.key === key && freiBild.url) return Promise.resolve(freiBild.url);
   return nacheinander(async () => {
-    const zurueck = tuerenMerken();
-    Stage.setDoors('closed', true, true);
+    const zurueck = tuerenMerken(), cam = Stage.camera, fov = cam.fov;
+    Stage.setDoors('closed', true, true); Stage.pause(true);
     try {
-      const roh = await Stage.renderBlob(2100, 1400, { pose: Stage.shotPose('hero', 1.5), samples: 14, transparent: true });
-      const blob = await mitSchatten(await zentriert(roh, 1500, 1000, { rand: 0.08, typ: 'blob' }));
+      /* Produktfoto wie im Katalog: lange Brennweite (18° statt der Bühnenoptik) aus etwa Augenhöhe – senkrechte Kanten bleiben
+         senkrecht, nichts kippt. Gerechnet im Fotomodus der Bühne: Studiolicht und ein echter, weicher Schatten auf dem Boden,
+         der an Füßen, Sockel oder Sitzbank ansetzt; freigestellt (Alpha), damit der Hintergrund des Dialogs durchscheint. */
+      cam.fov = 18; cam.updateProjectionMatrix();
+      const roh = await Stage.renderShot('portrait', 2100, 1500, { samples: 24, chunk: 4, presentation: 'editorial', allowPaused: true });
+      if (!roh) throw new Error('Bild nicht gerechnet');
+      const blob = await zentriert(await new Promise(r => roh.toBlob(r, 'image/png')), 1500, 1000, { rand: 0.045, typ: 'blob' });
       if (freiBild.url) URL.revokeObjectURL(freiBild.url);
       freiBild = { key, url: URL.createObjectURL(blob) };
       return freiBild.url;
-    } finally { zurueck(); }
+    } finally { cam.fov = fov; cam.updateProjectionMatrix(); Stage.pause(false); zurueck(); Stage.invalidate?.(true); }
   });
+}
+/** Text kopieren und am Knopf kurz „Kopiert“ zeigen (ohne Zwischenablage: Text als Hinweis) */
+async function kopieren(knopf, text) {
+  try { await navigator.clipboard.writeText(text); } catch { toast(text); return; }
+  if (knopf.classList.contains('kopiert')) return;
+  const vorher = knopf.innerHTML; knopf.classList.add('kopiert'); knopf.innerHTML = `${ICON.haken}<span>Kopiert</span>`;
+  setTimeout(() => { if (knopf.isConnected) { knopf.classList.remove('kopiert'); knopf.innerHTML = vorher; } }, 1600);
 }
 function speichernDialog() {
   codeRegistrieren();
@@ -1412,8 +1401,7 @@ function bedienungBinden() {
     else if (akt === 'neu') { auswerten({ 'anzahl-abteile': '3' }); S.innen = null; S.zub = null; Innen.zuruecksetzen(); S.skizze = ''; S.gesendet = null; S.schritt = 0; adresseSchreiben(); zeichnen(); bauPlanen(); }
     else if (akt === 'zusammenfassung' || akt === 'anfragen') schrittWechseln(S.schritte.findIndex(x => x.id === (akt === 'anfragen' ? 'anfrage' : 'zusammenfassung')));
     else if (akt === 'downloads') { UI.tab = 'laden'; $('#szene').hidden = true; szeneOffen(true); if (Float?.enabled) window.scrollTo({ top: 0, behavior: reduziert() ? 'auto' : 'smooth' }); }
-    else if (akt === 'code-kopieren') navigator.clipboard?.writeText(code()).catch(() => {});
-    else if (akt === 'typ-kopieren') navigator.clipboard?.writeText(typ()).catch(() => {});
+    else if (akt === 'code-kopieren' || akt === 'typ-kopieren') kopieren(e.target.closest('[data-akt]'), akt === 'code-kopieren' ? (codeRegistrieren(), code()) : typ());
   });
   // Anfrageformular (Schritt 5): Eingaben merken, damit sie beim Wechseln der Schritte erhalten bleiben
   document.addEventListener('input', e => { if (e.target.closest('#anfrage')) formularLesen(); else Innen.eingabe(e); });

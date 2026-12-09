@@ -8,13 +8,15 @@
 #              grau gesprenkelter Boden, Tür und Schuhregal am Eingang, Einbauleuchten
 #   werkstatt  Werkstatt von Dave Rome (Escape Collective, „Dream workshop“): anthrazitfarbene Werkzeugwand mit Werkzeug in Reihen,
 #              Arbeitsplatte Buche-Massivholz, schwarze Schubladenschränke und Hängeschränke mit LED-Leiste; dazu Stahlregale mit
-#              Lagerkästen, Epoxid-Boden, weiß gestrichener Ziegel, Rolltor, Pendelleuchten
+#              SCHÄFER-Sichtlagerkästen, daneben der AST31 mit Aufbau, Epoxid-Boden, weiß gestrichener Ziegel,
+#              Pendelleuchten (Rolltor entfernt, Jakob 09.12.2026)
 #   buero      AJ Products „Quiet & Natural“ (Pausenraum): helle Eichendielen, salbeigrüne Wände, dunkelgrünes Filzpaneel, weißer
 #              runder Tisch mit Schalenstühlen, Pflanztrog, Fenster mit zartgrünen Vorhängen, Sideboard, schwarze Trommelleuchte
 #   beton      Loft St John's Street (Emil Eve Architects, Dezeen 2023) in Sichtbeton: großes schwarzes Stahlfenster, Betondecke
 #              mit Unterzug, Fischgrätparkett, große Pflanzen, Sideboard aus Nussbaum, Ledersessel, Papier-Stehleuchte, Bouclé-Sofa
 # Werkstoffe: Texturen von Poly Haven (CC0), in der Farbe an die Vorlage angepasst (Helligkeitsverlauf bleibt, Farbton neu);
-# Modelle von Poly Haven (CC0): Pflanzen, Vasen, Sessel, Sideboard, Leuchte, Regale, Uhr, Bilderrahmen, Korb, Werkzeug, Rolltor.
+# Modelle von Poly Haven (CC0): Pflanzen, Vasen, Sessel, Sideboard, Leuchte, Regale, Uhr, Bilderrahmen, Korb, Werkzeug.
+# Eigenes SCHÄFER-Modell: Arbeitstisch AST31 (fotobasiert, „3D Modelle/AST31_1500_Multiplex_mit_Aufbau.glb“, Pfad über AST31_GLB).
 # Klare, moderne Stücke (Paneele, Lamellen, Bänke, Tische, Stühle, Schränke, Fenster, Tür, Vorhänge) baut dieses Skript selbst.
 #
 # Aufbau jeder Datei (glTF: Y oben, Vorderseite +Z, Meter; Ursprung = Boden unter der Mitte der Spindrückseite):
@@ -455,18 +457,92 @@ def schrank(name, x0, x1, h0, h1, z0, z1, korpus, front, griff, faecher=1, schub
             griffe.append(kasten(name + f'-gr{k}', gx, gx + 0.012, h0 + 0.04, h0 + 0.22, z1, z1 + 0.025, griff, r=0.003))
     return zusammen(name, teile + fronten), zusammen(name + '-griffe', griffe)
 
-def euro_kasten(name, x, h, z, w, t, hoehe, mat):
-    """Stapelkasten (Lagersichtkasten) mit offener Griffmulde vorn"""
+def sichtlagerkasten(name, x, h, z, w, t, hoehe, mat, etikett):
+    """Sichtlagerkasten wie im SCHÄFER-Shop (Jakob, 09.12.2026: „die originalen SCHÄFER-Kästen“): Polypropylen, leicht konisch,
+    Seitenwände von hinten waagerecht und vorn in weichem Bogen zur niedrigen Front abfallend (große Griff- und Sichtöffnung),
+    umlaufender Rand, vorn eine Griffleiste und ein eingelassener Etikettenhalter. Maße der Form nach Shopfotos GESCHÄTZT."""
     bm = bmesh.new()
+    d, hf = 0.0035, hoehe * 0.46                          # Wandstärke, Höhe der Front
+    zf, zb = z + t / 2, z - t / 2                          # Vorder- und Hinterkante (glTF-z)
+    # Seitenprofil (z, Höhe): hinten volle Höhe, ab 45 % der Tiefe Bogen nach unten zur Front
+    prof = [(zb, 0.0), (zb, hoehe)]
+    knick = zb + t * 0.45
+    prof.append((knick, hoehe))
+    for k in range(1, 11):
+        u = k / 10; s = 0.5 - 0.5 * math.cos(math.pi * u)
+        prof.append((knick + (zf - knick) * u, hoehe - (hoehe - hf) * s))
+    prof.append((zf, 0.0))
+    def seite(xa, xb):
+        va = [bm.verts.new(Vector((xa, -pz, h + ph_))) for pz, ph_ in prof]
+        vb = [bm.verts.new(Vector((xb, -pz, h + ph_))) for pz, ph_ in prof]
+        bm.faces.new(va[::-1]); bm.faces.new(vb)
+        n = len(prof)
+        for i in range(n): bm.faces.new((va[i], va[(i + 1) % n], vb[(i + 1) % n], vb[i]))
     def q(x0, x1, y0, y1, z0, z1):
         r = bmesh.ops.create_cube(bm, size=1.0)
-        for v in r['verts']: v.co = Vector(((x0 + x1) / 2 + v.co.x * (x1 - x0), -((z0 + z1) / 2) + v.co.y * (z1 - z0), (y0 + y1) / 2 + v.co.z * (y1 - y0)))
-    d = 0.004
-    q(x - w / 2, x + w / 2, h, h + d, z - t / 2, z + t / 2)
-    q(x - w / 2, x - w / 2 + d, h, h + hoehe, z - t / 2, z + t / 2); q(x + w / 2 - d, x + w / 2, h, h + hoehe, z - t / 2, z + t / 2)
-    q(x - w / 2, x + w / 2, h, h + hoehe, z - t / 2, z - t / 2 + d)
-    q(x - w / 2, x + w / 2, h, h + hoehe * 0.55, z + t / 2 - d, z + t / 2)    # Front niedriger: Sichtöffnung
-    o = neu_obj(name, bm, mat); glaetten(o, 30); return merken(o)
+        for v in r['verts']: v.co = Vector(((x0 + x1) / 2 + v.co.x * (x1 - x0), -((z0 + z1) / 2) + v.co.y * (z1 - z0), h + (y0 + y1) / 2 + v.co.z * (y1 - y0)))
+    k = 0.006                                              # Konizität: unten je Seite schmaler (sieht man an der Front)
+    seite(x - w / 2 + k * 0.3, x - w / 2 + d + k * 0.3); seite(x + w / 2 - d - k * 0.3, x + w / 2 - k * 0.3)
+    q(x - w / 2 + k, x + w / 2 - k, 0, d, zb + 0.004, zf - 0.004)                     # Boden
+    q(x - w / 2, x + w / 2, 0, hoehe, zb, zb + d)                                       # Rückwand
+    q(x - w / 2, x + w / 2, 0, hf, zf - d, zf)                                          # Front
+    q(x - w / 2 - 0.004, x + w / 2 + 0.004, hoehe - 0.008, hoehe, zb - 0.004, zb + 0.01)   # Rand hinten (Aufhängekante)
+    q(x - w / 2 - 0.002, x + w / 2 + 0.002, hf - 0.012, hf + 0.004, zf - 0.006, zf + 0.012)  # Griffleiste vorn
+    o = neu_obj(name, bm, mat); glaetten(o, 30)
+    b = o.modifiers.new('kante', 'BEVEL'); b.width = 0.0012; b.segments = 2; b.limit_method = 'ANGLE'; anwenden(o)
+    # Etikettenhalter: helles Feld in der Front, leicht eingelassen
+    e = kasten(name + '-etikett', x - w * 0.3, x + w * 0.3, h + hf * 0.3, h + hf * 0.78, zf + 0.0005, zf + 0.0015, etikett, schatten=False)
+    return merken(o), e
+
+# SCHÄFER-Shop pure Arbeitstisch AST31 (Art. 403892, 1500 × 800 mm, Buche-Multiplex) mit Aufbauportal, Lochwand und Verstellboden –
+# fotobasiertes Modell aus „3D Modelle/AST31_1500_Multiplex_mit_Aufbau.glb“ (README_AST31.md dort). Jakob, 09.12.2026: „angedeutet
+# den AST31 daneben“. Für die Webseite verschlankt: Schrauben, Muttern, Scheiben und Kabel entfallen (aus dem Raum nicht zu sehen),
+# die Innenwände der Stanzlöcher ebenfalls (Blech ≈ 1,5 mm) – die Lochbilder bleiben als echte Öffnungen.
+AST31_GLB = os.environ.get('AST31_GLB', os.path.expanduser('~/Documents/Documents/3D Modelle/AST31_1500_Multiplex_mit_Aufbau.glb'))
+def ast31(x, z_hinten, dreh=0.0):
+    vor = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=AST31_GLB)
+    neu = [o for o in bpy.data.objects if o not in vor]
+    bpy.context.scene.frame_set(0)
+    for o in neu: o.animation_data_clear()
+    weg = ('Schraube', 'Kopf', 'Mutter', 'Scheibe', 'Schaft', 'Gewinde', 'Kabel', 'Erdung', 'Bolzen')
+    meshes = []
+    for o in neu:
+        if o.type != 'MESH' or any(w in o.name for w in weg): continue
+        mw = o.matrix_world.copy(); o.parent = None; o.matrix_parent_inverse.identity(); o.matrix_world = mw; meshes.append(o)
+    for o in neu:
+        if o not in meshes: bpy.data.objects.remove(o)
+    for o in meshes:
+        if not any(k in o.name for k in ('Loch', 'Multifunktionsblende', 'Kabelkanal')): continue
+        bm = bmesh.new(); bm.from_mesh(o.data)
+        flaechen = {}
+        for f in bm.faces:
+            a = max(range(3), key=lambda i: abs(f.normal[i])); flaechen[a] = flaechen.get(a, 0) + f.calc_area()
+        haupt = max(flaechen, key=flaechen.get)
+        weg_f = [f for f in bm.faces if abs(f.normal[haupt]) < 0.3 and f.calc_area() < 4e-5]
+        # Bleche parallel zur Wand (Lochwand, Blenden, Kabelkanal): die zur Wand zeigende Rückseite sieht man nie
+        if haupt == 1: weg_f += [f for f in bm.faces if f.normal.y > 0.9 and f not in weg_f]
+        bmesh.ops.delete(bm, geom=weg_f, context='FACES')
+        bm.to_mesh(o.data); bm.free()
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in meshes: o.select_set(True)
+    bpy.context.view_layer.objects.active = meshes[0]; bpy.ops.object.join()
+    o = bpy.context.view_layer.objects.active; o.name = 'ast31'
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.00005); bm.to_mesh(o.data); bm.free()
+    glaetten(o, 30)   # glatte Flächen teilen sich ihre Ecken (die Datei wird viel kleiner), Kanten über 30° bleiben scharf
+    o.rotation_euler = (0, 0, math.radians(dreh)); bpy.ops.object.transform_apply(location=False, rotation=True, scale=False)
+    vs = [v.co for v in o.data.vertices]
+    lo_z, hi_y = min(v.z for v in vs), max(v.y for v in vs)   # Blender +y = glTF −z = hinten
+    cx = (min(v.x for v in vs) + max(v.x for v in vs)) / 2
+    o.data.transform(Matrix.Translation(Vector((x - cx, -z_hinten - hi_y, -lo_z))))
+    # Pulverlack ist seidenmatt: im Raum spiegelte das Weißaluminium sonst die Umgebung wie Chrom (die Lochbleche wirkten gläsern)
+    for m in o.data.materials:
+        b = m and m.use_nodes and next((n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'), None)
+        if b and 'RAL 9006' in m.name: b.inputs['Metallic'].default_value = 0.35; b.inputs['Roughness'].default_value = 0.5
+        if b and 'Eloxiert' in m.name: b.inputs['Metallic'].default_value = 0.6; b.inputs['Roughness'].default_value = 0.38
+    print('  AST31 Dreiecke', sum(len(p.vertices) - 2 for p in o.data.polygons))
+    return merken(o)
 
 def pendel(name, x, z, decke, unten, r, schirm, kabel, leucht, form='kuppel', hoehe=0.22):
     """Pendelleuchte: Kabel von der Decke, Schirm (kuppel oder trommel), leuchtende Unterseite"""
@@ -586,10 +662,15 @@ def pflanztrog(name, x0, x1, hoehe, z0, z1, mat, wand=0.022, kachel=None):
     """Pflanztrog: vier Wände und Boden aus Platten, innen Erde 3 cm unter dem Rand; gibt die Höhe der Erde zurück"""
     teile = [kasten(name + '-v', x0, x1, 0, hoehe, z1 - wand, z1, mat, r=0.004, kachel=kachel), kasten(name + '-h', x0, x1, 0, hoehe, z0, z0 + wand, mat, r=0.004, kachel=kachel),
              kasten(name + '-l', x0, x0 + wand, 0, hoehe, z0, z1, mat, r=0.004, kachel=kachel), kasten(name + '-r', x1 - wand, x1, 0, hoehe, z0, z1, mat, r=0.004, kachel=kachel)]
-    zusammen(name, teile)
+    t = zusammen(name, teile)
     erde = hoehe - 0.03
     e = kasten(name + '-erde', x0 + wand, x1 - wand, erde - 0.2, erde, z0 + wand, z1 - wand, erde_werkstoff(), schatten=False); uv_welt(e, (0.3, 0.3))
+    TEILE_TROG[:] = [t, e]
     return erde
+TEILE_TROG = []   # Trog und Erde des zuletzt gebauten Trogs: mit seinen Pflanzen zu einem Teil verbinden (trog_fertig)
+def trog_fertig(name, pflanzen):
+    """Trog, Erde und Pflanzen als ein Teil (Sichtregel: nie ein Trog ohne Pflanzen oder Pflanzen ohne Trog)"""
+    return zusammen(name, TEILE_TROG + list(pflanzen))
 
 def erde_werkstoff():
     """Blumenerde: dunkelbraun, feine Krümel, einzelne Rindenstücke und Perlite (Bild selbst erzeugt, kachelbar)"""
@@ -607,6 +688,7 @@ def erde_werkstoff():
     img[perlit] = srgb('#D9D4CA')
     return werkstoff('Erde', '#3A2B20', 0.96, bild=bild_neu('erde', img))
 
+TEILE_TOPF = []   # Topf und Erde der zuletzt gebauten Pflanze (pflanze() verbindet sie mit der Pflanze)
 def topf(name, x, h0, z, r, hoehe, mat, form='zylinder', wand=0.012, erde_unter=0.025):
     """Moderner Topf als Drehkörper (Wand mit Rand, innen hohl bis zur Erde) und Erde; Mitte unten auf (x, h0, z).
     form: zylinder (gerade, kleine Fase unten), konisch (oben weiter) oder schale (niedrig, gerundet)"""
@@ -627,6 +709,7 @@ def topf(name, x, h0, z, r, hoehe, mat, form='zylinder', wand=0.012, erde_unter=
     o = neu_obj(name, bm, mat); glaetten(o, 28); uv_welt(o, (0.4, 0.4)); merken(o)
     e = zylinder(name + '-erde', x, h0 + hoehe - erde_unter - 0.004, z, ri * 0.995, 0.004, erde_werkstoff(), 48, r_oben=ri * 0.9, schatten=False)
     uv_welt(e, (0.3, 0.3))
+    TEILE_TOPF[:] = [o, e]
     return o, h0 + hoehe - erde_unter   # Höhe der Erdoberfläche
 
 def pflanze(id, x, h, z, dreh=0.0, skala=1.0, topf_mat=None, form='zylinder', topf_r=None, topf_h=None, im_trog=False):
@@ -664,7 +747,10 @@ def pflanze(id, x, h, z, dreh=0.0, skala=1.0, topf_mat=None, form='zylinder', to
         _, erde = topf(id + '-topf', x, h, z, r, th, topf_mat, form)
     o.data.transform(Matrix.Translation(P(x, erde + 0.004, z)))
     print(f'  Pflanze {id:18s} Erde {erde:.2f}  Topf {"Trog" if im_trog else form}')
-    return merken(o)
+    merken(o)
+    # Pflanze, Topf und Erde sind ein Teil: blendet die Sichtregel die Pflanze aus, bleibt kein leerer Topf mit Erde stehen
+    if not im_trog: o = zusammen(id + '-im-topf', [o] + TEILE_TOPF)
+    return o
 
 # ---------- 5b. SCHÄFER-Logo in 3D ----------
 # Jakob, 08.12.2026: in jedem Raum das SCHÄFER-Logo, je nach Raum farbig, silbern, schwarz oder weiß, damit es sich nicht mit der
@@ -676,7 +762,7 @@ LOGO_FARBEN = {   # Schriftzug: Farbe, Rauheit, Metall; Band: Helligkeit des Ori
     'farbig': (('#009FE3', 0.32, 0.0), None),
     'silber': (('#D3D6D9', 0.3, 1.0), (0.42, 0.92)),
     'schwarz': (('#1C1D1F', 0.5, 0.0), (0.05, 0.42)),
-    'edelstahl': (('#CDD1D4', 0.3, 1.0), (0.38, 0.9)),    # gebürsteter Edelstahl
+    'edelstahl': (('#DADDDF', 0.36, 0.5), (0.58, 0.96)),   # gebürsteter Edelstahl: halbmetallisch, damit er im Raum hell bleibt (voll metallisch spiegelte er fast schwarz)
     'anthrazit': (('#4A4F54', 0.38, 0.55), (0.26, 0.62)),  # Anthrazit mit leichtem Metallglanz (nicht tiefschwarz)
     'weiss': (('#F2F1EE', 0.55, 0.0), (0.62, 0.98)),
 }
@@ -973,8 +1059,8 @@ def umkleide():
         logo('logo-coils', -1.55, 1.52, WAND_Z, 0.6, 'farbig', tiefe=0.01, abstand=0.025, nur_band=True)
     # Pflanztrog aus Ahorn mit Pflanzen direkt in der Erde
     hoch = pflanztrog('trog', -3.28, -2.32, 0.62, WAND_Z + 0.01, WAND_Z + 0.53, ahorn, kachel=(0.6, 2.4))
-    pflanze('potted_plant_02', -2.98, hoch, WAND_Z + 0.24, dreh=20, skala=0.8, im_trog=True)
-    pflanze('potted_plant_01', -2.6, hoch, WAND_Z + 0.27, dreh=-30, skala=0.72, im_trog=True)
+    trog_fertig('trog-bepflanzt', [pflanze('potted_plant_02', -2.98, hoch, WAND_Z + 0.24, dreh=20, skala=0.8, im_trog=True),
+                                   pflanze('potted_plant_01', -2.6, hoch, WAND_Z + 0.27, dreh=-30, skala=0.72, im_trog=True)])
     # Tür in der linken Wand und Schuhregal (steht auf dem Boden) davor
     with haengt('links'):
         tuer('zimmertuer', L, 2.3, 1.01, 2.11, weiss, zarge, edel, seite=1)
@@ -1008,9 +1094,9 @@ def werkstatt():
     led = werkstoff('LED-Leiste', '#FFFFFF', 0.5, leuchten=('#F4F7FF', 8.0))
     leucht = werkstoff('Leuchte innen', '#FFF6E8', 0.5, leuchten=('#FFF2DD', 6.0))
     kabel = werkstoff('Kabel schwarz', '#151617', 0.5)
-    kasten_blau = werkstoff('Lagerkasten blau', '#2F5D8C', 0.45)
-    kasten_grau = werkstoff('Lagerkasten grau', '#8A8F93', 0.5)
-    gelb = werkstoff('Markierung gelb', '#E3B31C', 0.5)
+    kasten_blau = werkstoff('Sichtlagerkasten blau', '#1E5AA8', 0.38)      # SCHÄFER-Shop-Blau (RAL 5015-nah)
+    kasten_grau = werkstoff('Sichtlagerkasten grau', '#8E9396', 0.42)
+    etikett = werkstoff('Etikett weiß', '#F4F4F2', 0.6)
     huelle('werkstatt', H, L, R, T, boden, wand, decke, sockel=sockel, sockel_h=0.1)
     # Wandsockel dunkel gestrichen bis 1,1 m (Ziegel bleibt sichtbar) – gehört zur jeweiligen Wand
     unten = mit_kachel(werkstoff('Ziegel anthrazit gestrichen', tex='painted_brick', ton='#3C4347', kontrast=0.5, normal=0.9), 'painted_brick', 1.0)
@@ -1024,9 +1110,6 @@ def werkstatt():
     with haengt('links'): flaeche('anstrich-links', [(L + 0.001, 0, WAND_Z), (L + 0.001, 0, T), (L + 0.001, 1.1, T), (L + 0.001, 1.1, WAND_Z)], unten, (1, 0, 0), kachel_of(unten))
     AKT[0] = 'rechts'
     with haengt('rechts'): flaeche('anstrich-rechts', [(R - 0.001, 0, WAND_Z), (R - 0.001, 0, T), (R - 0.001, 1.1, T), (R - 0.001, 1.1, WAND_Z)], unten, (-1, 0, 0), kachel_of(unten))
-    # Bodenmarkierung vor dem Rolltor
-    AKT[0] = 'links'
-    kasten('markierung', L + 0.02, L + 0.08, 0.0, 0.0015, 1.4, 4.6, gelb, schatten=False)
     # ---- rechts: Werkbank (steht) mit Werkzeugwand und Hängeschränken (hängen an der Rückwand)
     AKT[0] = 'rechts'
     x0, x1, zt = 0.95, 3.15, WAND_Z + 0.70
@@ -1069,19 +1152,19 @@ def werkstatt():
     with haengt('decke'):
         for k, x in enumerate((1.5, 2.6)):
             pendel(f'pendel{k}', x, WAND_Z + 0.9, H, 2.75, 0.2, schwarz, kabel, leucht, 'kuppel', 0.2)
-    # ---- links: Stahlregale mit Lagerkästen (stehen), Rolltor (in der linken Wand)
+    # ---- links: Stahlregale mit SCHÄFER-Sichtlagerkästen (stehen), daneben der AST31-Arbeitstisch mit Aufbau
     AKT[0] = 'links'
-    boeden = []
+    farben = [[1, 1], [1, 0], [1, 1]], [[0, 1], [1, 1], [1, 1]]   # je Regal und Boden: 1 = blau, 0 = grau (ruhig, überwiegend blau)
     for k, x in enumerate((-1.05, -1.7)):
-        o = ph('steel_frame_shelves_02', x, 0.0, WAND_Z + 0.27, skala=1.0)
-        boeden = regal_boeden(o)
-    for k, x in enumerate((-1.05, -1.7)):
+        regal = ph('steel_frame_shelves_02', x, 0.0, WAND_Z + 0.27, skala=1.0)
+        boeden, teile = regal_boeden(regal), [regal]
         for j, h in enumerate(boeden[1:4]):
             for i in range(2):
-                euro_kasten(f'kasten{k}{j}{i}', x - 0.14 + i * 0.28, h, WAND_Z + 0.27, 0.25, 0.4, 0.16, kasten_blau if (k + j + i) % 3 else kasten_grau)
-    if len(boeden) > 4: ph('cardboard_box_01', -1.05, boeden[4], WAND_Z + 0.27, skala=0.75, dreh=90)
-    with haengt('links'):
-        ph('rollershutter_door', L + 0.16, 0.0, 3.0, dreh=90, skala=1.0, ohne=('graffiti',))
+                teile += sichtlagerkasten(f'kasten{k}{j}{i}', x - 0.137 + i * 0.274, h, WAND_Z + 0.25, 0.262, 0.42, 0.2, kasten_blau if farben[k][j][i] else kasten_grau, etikett)
+        if k == 0 and len(boeden) > 4: teile.append(ph('cardboard_box_01', x, boeden[4], WAND_Z + 0.27, skala=0.75, dreh=90))
+        # Regal und Inhalt sind ein Teil: blendet die Sichtregel das Regal aus, verschwinden die Kästen mit (schweben nie frei)
+        zusammen(f'regal{k}', teile)
+    ast31(-2.84, WAND_Z + 0.03)
 
 def buero():
     H, L, R, T = 2.9, -3.4, 3.4, 5.2
@@ -1129,8 +1212,8 @@ def buero():
     # mit Schalenstühlen, Trommelleuchte hoch genug, dass sie die Coils aus der Perspektive nicht verdeckt
     AKT[0] = 'rechts'
     hoch = pflanztrog('trog', 0.95, 2.35, 0.66, WAND_Z + 0.01, WAND_Z + 0.4, weiss)
-    for k, (x, s, d) in enumerate([(1.22, 0.95, 0), (1.65, 0.8, 70), (2.08, 1.0, 140)]):
-        pflanze('potted_plant_02', x, hoch, WAND_Z + 0.21, dreh=d, skala=s, im_trog=True)
+    trog_fertig('trog-bepflanzt', [pflanze('potted_plant_02', x, hoch, WAND_Z + 0.21, dreh=d, skala=sk, im_trog=True)
+                                   for x, sk, d in [(1.22, 0.95, 0), (1.65, 0.8, 70), (2.08, 1.0, 140)]])
     with haengt('hinten'):
         logo('coils', 1.65, 1.72, WAND_Z, 0.74, 'edelstahl', tiefe=0.01, abstand=0.025, nur_band=True)
     tisch_rund('tisch', 1.75, 1.35, 0.45, 0.74, weiss, gestell, beine=4, spreiz=0.05)
