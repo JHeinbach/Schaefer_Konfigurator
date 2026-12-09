@@ -2,7 +2,7 @@
    Kleiderspind KL26 – Vorschaublase: So sieht die Auswahl an der aktuellen Konfiguration aus
    ---------------------------------------------------------------------
    Verweilt die Maus kurz auf einer Auswahl, erscheint eine kleine Blase mit Bild (klein gerechnet, eigener Ausschnitt je
-   Merkmal; Produktgruppe mit offenen Türen der ersten zwei Abteile) und Entscheidungshilfe. Gerechnet wird mit demselben Renderer wie die Bühne in ein eigenes kleines Bild –
+   Merkmal; Produktgruppe mit offenen Türen der ersten zwei Abteile, Türausführung und Schloss als Nahaufnahme) und Entscheidungshilfe. Gerechnet wird mit demselben Renderer wie die Bühne in ein eigenes kleines Bild –
    die Bühne selbst bleibt unberührt. Bilder werden gemerkt.
    Inhalt
      1. Kleines Bild rechnen  2. Blase zeigen, platzieren, schließen
@@ -28,8 +28,27 @@ export function createVorschau({ stage, bauen, darf, inhalt }) {
     const boden = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ opacity: 0.16 })); boden.rotation.x = -Math.PI / 2; boden.receiveShadow = true; scene.add(boden);
     const hdr = new THREE.WebGLRenderTarget(B, H, { type: THREE.HalfFloatType, samples: 4 }), bild = new THREE.WebGLRenderTarget(B, H, { type: THREE.UnsignedByteType, depthBuffer: false });
     const out = new OutputPass(); out.renderToScreen = false; out.setSize(B, H);
-    technik = { scene, hdr, bild, out, cam: new THREE.PerspectiveCamera(28, B / H, 0.05, 60), puffer: new Uint8Array(B * H * 4) };
+    // Streiflicht nur für Nahaufnahmen: flach von der Seite, damit Prägung, Lochung und Schloss Relief zeigen
+    const streif = new THREE.DirectionalLight('#ffffff', 0); scene.add(streif, streif.target);
+    technik = { scene, hdr, bild, out, streif, cam: new THREE.PerspectiveCamera(28, B / H, 0.02, 60), puffer: new Uint8Array(B * H * 4) };
     return technik;
+  }
+  /** Ecken des Nahbereichs: Tür bzw. Schloss der ersten Tür, die eines hat (bei Doppel-Abteilen hält die rechte Tür das Schloss) */
+  function nahUmriss(g, art) {
+    const kasten = o => { const b = new THREE.Box3(); o.traverse(m => { if (m.isMesh && m.visible && !m.userData.treffer && !m.userData.noFit) b.expandByObject(m); }); return b; };
+    const ecken = b => [0, 1].flatMap(i => [0, 1].flatMap(j => [0, 1].map(k => new THREE.Vector3(i ? b.max.x : b.min.x, j ? b.max.y : b.min.y, k ? b.max.z : b.min.z))));
+    const schloesser = []; g.traverse(o => { if (o.name === 'Schloss' && o.children.length) schloesser.push(o); });
+    const schloss = schloesser[0]; if (!schloss) return null;
+    let tuer = schloss; while (tuer.parent && !/^Tür \d/.test(tuer.name)) tuer = tuer.parent;
+    const bt = kasten(tuer); if (bt.isEmpty()) return null;
+    if (art === 'tuer') {
+      // obere 40 cm der Tür, ganze Türbreite: dort sitzen Prägung bzw. Lochfeld; leicht von rechts, damit das Relief Licht fängt
+      const b = bt.clone(); b.min.y = Math.max(b.min.y, b.max.y - 0.4); b.max.y += 0.01;
+      return { punkte: ecken(b), dir: new THREE.Vector3(0.42, 0.1, 1) };
+    }
+    const bs = kasten(schloss); if (bs.isEmpty()) return null;
+    const c = bs.getCenter(new THREE.Vector3()), b = new THREE.Box3(new THREE.Vector3(c.x - 0.05, c.y - 0.038, bt.max.z - 0.004), new THREE.Vector3(c.x + 0.05, c.y + 0.038, bs.max.z));
+    return { punkte: ecken(b), dir: new THREE.Vector3(0.55, 0.18, 1) };
   }
   function rechnen(werte, ausschnitt) {
     const S = stage(), r = S.renderer, t = aufbauen(), g = bauen(werte); if (!g) return null;
@@ -42,8 +61,13 @@ export function createVorschau({ stage, bauen, darf, inhalt }) {
     if (offen) dir = new THREE.Vector3(0.06, 0.1, 1);
     if (teil) dir = new THREE.Vector3(-0.2, 0.14, 1);
     if (ausschnitt === 'unten') { dir = new THREE.Vector3(0.62, 0.3, 1.3); p = p.filter(v => v.y < 0.95); for (const v of [...p]) if (v.y < 0.1) p.push(v.clone().setY(0.9)); }
-    const k = pose(p, dir, { fov: t.cam.fov, aspect: B / H, raender: { links: 0.06, rechts: 0.06, oben: 0.06, unten: 0.07 } });
+    // Nahaufnahmen (Jakob, 09.12.2026): Türausführung = oberer Teil der ersten Tür mit Prägung bzw. Lochung, Schloss = Schloss formatfüllend
+    const nah = ausschnitt === 'tuer' || ausschnitt === 'schloss' ? nahUmriss(g, ausschnitt) : null;
+    if (nah) { p = nah.punkte; dir = nah.dir; }
+    const k = pose(p, dir, { fov: t.cam.fov, aspect: B / H, raender: nah ? { links: 0.03, rechts: 0.03, oben: 0.03, unten: 0.03 } : { links: 0.06, rechts: 0.06, oben: 0.06, unten: 0.07 } });
     t.cam.position.copy(k.position); t.cam.lookAt(k.target); t.cam.updateMatrixWorld();
+    t.streif.intensity = nah ? 1.6 : 0;
+    if (nah) { t.streif.target.position.copy(k.target); t.streif.position.copy(k.target).add(new THREE.Vector3(1.6, 0.5, 0.45)); t.streif.target.updateMatrixWorld(); }
     const ziel = r.getRenderTarget(), auto = r.shadowMap.autoUpdate, exp = r.toneMappingExposure;
     try {
       r.toneMappingExposure = 1; r.shadowMap.needsUpdate = true;

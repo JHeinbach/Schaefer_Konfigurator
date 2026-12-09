@@ -53,7 +53,7 @@ export const TEXT = {
   },
   anfrage: {
     knopf: 'Unverbindlich anfragen',
-    hinweis: 'Kostenlos und unverbindlich. Die Bestätigung mit Ihren Angebotsunterlagen kommt sofort per E-Mail.',
+    hinweis: 'Kostenlos und unverbindlich. Die Bestätigung mit Ihren Angebotsunterlagen kommt sofort per E‑Mail.',
     danke_titel: 'Vielen Dank für Ihre Anfrage',
     danke_text: 'Eine Bestätigung mit Ihren Angebotsunterlagen ist per E-Mail unterwegs.',
     danke_ohne_mail: 'Ihre Anfrage liegt uns vor. Die Bestätigung per E-Mail konnte gerade nicht versendet werden – bitte notieren Sie die Vorgangsnummer.',

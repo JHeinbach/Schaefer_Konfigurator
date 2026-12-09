@@ -784,8 +784,12 @@ export function createProductStage({ host = document.getElementById('stage'), la
   function renderShot(...args) {
     const job = shotQueue.then(() => renderShotNow(...args)); shotQueue = job.catch(() => {}); return job;
   }
-  async function renderShotNow(id, w, h, { samples = 24, chunk = 1, alive = () => true, gate = null, allowPaused = false, presentation = 'scene' } = {}) {
-    const pose = shotPose(id, w / h); if (!pose || !alive() || glLost() || exporting) return null;
+  // fov: eigene Optik nur für dieses Bild (z. B. lange Brennweite fürs Produktfoto) – gilt allein innerhalb der Rechenschritte,
+  // die Bühnenkamera behält zwischen den Häppchen ihre Optik (Ansichtswechsel währenddessen rechnen richtig)
+  async function renderShotNow(id, w, h, { samples = 24, chunk = 1, alive = () => true, gate = null, allowPaused = false, presentation = 'scene', fov = null } = {}) {
+    const fov0 = camera.fov; if (fov) { camera.fov = fov; camera.updateProjectionMatrix(); }
+    let pose; try { pose = shotPose(id, w / h); } finally { if (fov) { camera.fov = fov0; camera.updateProjectionMatrix(); } }
+    if (!pose || !alive() || glLost() || exporting) return null;
     const editorial = presentation === 'editorial', ep = ctxEpoch;
     const out = new THREE.WebGLRenderTarget(w, h, { type: THREE.FloatType, depthBuffer: false });
     const mask = editorial ? new THREE.WebGLRenderTarget(w, h, { type: THREE.FloatType, depthBuffer: false }) : null;
@@ -812,6 +816,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
             key.intensity = 1.65; key.color.set('#ffffff'); rim.intensity = .35; rim.color.set('#f4f6fa'); fill.intensity = .4; // Große Studioleuchte: mehrere Lichtpositionen ergeben eine weiche, am Boden verankerte Halbschattenkante.
             SUN.set(-3 + (halton(i + 1, 2) - .5) * 5, 10, 4 + (halton(i + 1, 3) - .5) * 4); shadowKey = '';
           }
+          if (fov) camera.fov = fov;
           camera.aspect = w / h; camera.zoom = 1; camera.position.copy(pose.position); controls.target.copy(pose.target); camera.lookAt(pose.target);
           camera.near = THREE.MathUtils.clamp(camera.position.distanceTo(pose.target) * .012, .0015, .05); camera.updateProjectionMatrix();
           Scenery.blick?.(camera, Infinity);
@@ -839,7 +844,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
           scene.background = prev.bg; scene.fog = fog; scene.environmentIntensity = prev.environment; renderer.toneMappingExposure = prev.exposure; hemi.intensity = prev.hemi;
           key.intensity = prev.key; key.color.copy(prev.keyColor); rim.intensity = prev.rim; rim.color.copy(prev.rimColor); fill.intensity = prev.fill; SUN.copy(prev.sun);
           if (doorsChange) Doors.list.forEach((d,k) => { if (!prev.doors[k]) return; [d.ang,d.target,d.vel] = prev.doors[k]; d.anim.value = d.ang; try { d.set(d.ang); } catch (_) {} });
-          camera.position.copy(prev.pos); controls.target.copy(prev.tgt); controls.pivot.copy(prev.pivot); camera.aspect = prev.aspect; camera.zoom = prev.zoom; camera.near = prev.near; controls.orient(); camera.updateProjectionMatrix(); camera.updateMatrixWorld(); root.updateMatrixWorld(true); Scenery.blick?.(camera, Infinity);
+          camera.fov = fov0; camera.position.copy(prev.pos); controls.target.copy(prev.tgt); controls.pivot.copy(prev.pivot); camera.aspect = prev.aspect; camera.zoom = prev.zoom; camera.near = prev.near; controls.orient(); camera.updateProjectionMatrix(); camera.updateMatrixWorld(); root.updateMatrixWorld(true); Scenery.blick?.(camera, Infinity);
           if (editorial) shadowKey = ''; fitShadow(); if (editorial || doorsChange) renderer.shadowMap.needsUpdate = true;
         }
       }
