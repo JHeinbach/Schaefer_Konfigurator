@@ -872,7 +872,7 @@ function zusammenfassungHtml() {
 }
 /** Unter Bühne und Panel: Renderings und gewählte Ausstattung (volle Breite) */
 function zusammenfassungUntenHtml() {
-  const bilder = GALERIE.map((g, i) => `<figure class="zs-bild ${g.klasse}${S.galerie?.urls[i] ? ' da' : ''}" data-zs-bild="${i}"><img alt="${esc(g.alt)}" ${S.galerie?.urls[i] ? `src="${S.galerie.urls[i]}"` : ''}><figcaption>${esc(g.alt)}</figcaption><button type="button" class="zs-lupe" data-zs-bild="${i}" aria-label="${esc(g.alt)} vergrößern">${ICON.lupe}</button></figure>`).join('');
+  const bilder = GALERIE.map((g, i) => `<figure class="zs-bild ${g.klasse}${S.galerie?.urls[i] ? ' da' : ''}" data-zs-bild="${i}"><img alt="${esc(g.alt)}" ${S.galerie?.urls[i] ? `src="${S.galerie.urls[i]}"` : ''}><button type="button" class="zs-lupe" data-zs-bild="${i}" aria-label="${esc(g.alt)} vergrößern">${ICON.lupe}</button></figure>`).join('');
   const gruppen = ausstattungGruppen().map((g, k) => `<section class="zs-gruppe"><header><span class="zs-nr">${zwei(k + 1)}</span><h4>${esc(g.s.name)}</h4>
       <button type="button" class="zs-aendern" data-geh="${g.si}" aria-label="${esc(g.s.name)} ändern">${ICON.stift}<span>Ändern</span></button></header>
       <div class="zs-zeilen">${g.zeilen.map(z => `<div class="zs-zeile"><span class="zs-zbild">${z.bild}</span><span class="zs-ztext"><span class="zs-zname">${esc(z.name)}</span><b class="zs-zwert">${esc(z.wert)}</b></span></div>`).join('')}</div></section>`).join('');
@@ -930,10 +930,10 @@ function bildGross(start) {
   const urls = GALERIE.map((g, i) => S.galerie?.urls[i]).filter(Boolean); if (!urls.length) return;
   let i = Math.max(0, urls.indexOf(S.galerie.urls[start]));
   const d = document.createElement('dialog'); d.className = 'bild-dlg';
-  d.innerHTML = `<figure><img alt=""><figcaption><b></b><span></span></figcaption></figure>
+  d.innerHTML = `<figure><img alt=""><figcaption><span></span></figcaption></figure>
     <button class="bd-pfeil links" type="button" data-bd="-1" aria-label="Vorheriges Bild">${ICON.links}</button><button class="bd-pfeil rechts" type="button" data-bd="1" aria-label="Nächstes Bild">${ICON.rechts}</button>
     <button class="sp-zu" type="button" data-bd="zu" aria-label="Schließen">${ICON.x}</button>`;
-  const zeigen = () => { const k = S.galerie.urls.indexOf(urls[i]); $('img', d).src = urls[i]; $('img', d).alt = GALERIE[k].alt; $('figcaption b', d).textContent = GALERIE[k].alt; $('figcaption span', d).textContent = `${i + 1} / ${urls.length}`; };
+  const zeigen = () => { const k = S.galerie.urls.indexOf(urls[i]); $('img', d).src = urls[i]; $('img', d).alt = GALERIE[k].alt; $('figcaption span', d).textContent = `${i + 1} / ${urls.length}`; };
   const gehe = n => { i = (i + n + urls.length) % urls.length; zeigen(); };
   document.body.append(d); d.showModal(); zeigen();
   d.addEventListener('click', e => { const b = e.target.closest('[data-bd]'); if (b) { if (b.dataset.bd === 'zu') d.close(); else gehe(Number(b.dataset.bd)); } else if (e.target === d || e.target.tagName === 'FIGURE') d.close(); });

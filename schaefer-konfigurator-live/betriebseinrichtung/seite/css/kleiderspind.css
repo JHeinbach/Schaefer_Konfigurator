@@ -295,8 +295,6 @@ html[data-schritt="zusammenfassung"] .abschnitt-kopf, html[data-schritt="zusamme
 .zs-bild.da { animation: none; background: #ECEEF0; }
 .zs-bild.da img { opacity: 1; transform: none; }
 .zs-bild:hover img { transform: scale(1.02); }
-.zs-bild figcaption { position: absolute; left: 14px; bottom: 14px; padding: 5px 12px; border-radius: var(--r-pill); background: rgba(255,255,255,.9); color: var(--ink); font-size: var(--fs-xs); font-weight: 600; opacity: 0; transition: opacity var(--t2); }
-.zs-bild.da figcaption { opacity: 1; }
 .zs-lupe { position: absolute; right: 14px; bottom: 14px; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: rgba(255,255,255,.92); color: var(--ink); opacity: 0; cursor: zoom-in; transition: opacity var(--t2); }
 .zs-bild.da:hover .zs-lupe, .zs-bild.da .zs-lupe:focus-visible { opacity: 1; }
 .zs-lupe svg { width: 18px; height: 18px; }
