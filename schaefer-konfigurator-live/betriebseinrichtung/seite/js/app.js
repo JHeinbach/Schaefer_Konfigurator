@@ -63,6 +63,7 @@ const ICON = {
   seite: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3.5" width="8" height="17" rx="1"/><path d="M8 7.5H5M8 16.5H5"/></svg>',
   anfrage: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/></svg>',
   merken: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16l-6-4.5L6 20z"/></svg>',
+  teilen: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>',   // wie „Speichern“ in der Kopfleiste
   link: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>',
   wunsch: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 14.6 9l5.9.6-4.4 4 1.3 5.9L12 16.6 6.6 19.5l1.3-5.9-4.4-4 5.9-.6z"/></svg>',
   lupe: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4M8.5 11h5M11 8.5v5"/></svg>',
@@ -268,6 +269,8 @@ function posieren(dir, { offen = S.tueren, aspect = null, ra = null } = {}) {
 }
 /** Ansicht einer Bühnenaufnahme: auf der Bühne mit den echten Rändern, für Bilder (anderes Format) mit gleichem Rand ringsum */
 function shotPose(id, { aspect }) {
+  // Produktfoto (Speichern-Dialog): Blick leicht von vorn rechts aus etwa Augenhöhe; mit langer Brennweite gerechnet (siehe produktfoto)
+  if (id === 'portrait') return posieren(new THREE.Vector3(0.58, 0.1, 1.5), { offen: false, aspect, ra: { links: 0.1, rechts: 0.1, oben: 0.08, unten: 0.1 } });
   const sh = Stage?.shots[id]; if (!sh) return null;
   if (sh.target && sh.span) {
     const target = new THREE.Vector3(...sh.target), dir = new THREE.Vector3(...sh.dir).normalize(), vf = THREE.MathUtils.degToRad(Stage.camera.fov);
@@ -418,6 +421,8 @@ function umgebungSetzen(k) {
   UI.umgebung = k; LS.set('ks-umgebung', k); Stage.setEnvironment(k);
   if (k !== 'studio' && ansicht !== 'hero') zeigeAnsicht('hero'); else rahmen(700);
   szeneZeichnen();
+  // Zusammenfassung offen: Überschrift und Bilder in der neuen Umgebung
+  if (S.schritte[S.schritt]?.id === 'zusammenfassung') { zusUntenZeichnen(true); galerieStarten(); }
 }
 function buehneStarten() {
   // Fenster, Spaltenbreite, Vollbild: die Bühne meldet die neue Größe und zeichnet gleich danach – hier nur neu einpassen
@@ -469,7 +474,7 @@ const Extras = createExtras({
 });
 /* Vorschaublase: aktuelle Konfiguration mit der überstrichenen Auswahl (vorschau.js) */
 // Ausschnitt der Vorschaublase je Merkmal; Produktgruppe: die ersten zwei Türen offen, damit Hutboden, Fachböden und Doppel-Abteil zu sehen sind
-const AUSSCHNITT = { unterbau: 'unten', fachhoehe: 'innen', produktgruppe: 'teiloffen' };
+const AUSSCHNITT = { unterbau: 'unten', fachhoehe: 'innen', produktgruppe: 'teiloffen', tuermuster: 'tuer', schloss: 'schloss' };
 let Vorschau = null;
 function vorschauStarten() {
   Vorschau = createVorschau({
@@ -487,7 +492,9 @@ function vorschauStarten() {
       const doppel = istDoppel(neu.produktgruppe);
       if (!musterBereit(S.bausatz, neu.tuermuster, doppel)) { musterLaden(S.bausatz, neu.tuermuster, doppel); return null; }
       const werte = ['produktgruppe', 'fachhoehe'].includes(cid) ? { ...neu, ...(S.zub ? { _zub: zubehoerKurz(S.zub) } : {}) } : zustand(neu);
-      const text = istFarbe(ch) ? TEXT.farbwirkung[vid] : TEXT.werthilfe?.[vid] || TEXT.merkmale[cid] || '';
+      let text = istFarbe(ch) ? TEXT.farbwirkung[vid] : TEXT.werthilfe?.[vid] || TEXT.merkmale[cid] || '';
+      const z = String(ZUSATZ[vid] || '').toLowerCase(), n = String(anzeigeWert(ch, vid)).toLowerCase(), tl = String(text).toLowerCase().replace(/[.\s]+$/, '');
+      if (tl && (tl === n || (z && tl.includes(z) && tl.length < n.length + z.length + 12))) text = '';
       return { titel, text: text || '', werte, ausschnitt, schluessel: JSON.stringify([aufbauWerte(werte), ausschnitt, !!S.bausatz.inhalt]) };
     },
   });
@@ -658,7 +665,7 @@ async function laden(art) {
 }
 function beschreibung() {
   const zeilen = S.schritte.flatMap(s => s.merkmale).filter(sichtbar).map(ch => `${ch.name}: ${anzeigeWert(ch, S.werte[ch.id])}`);
-  return ['SCHÄFER Betriebseinrichtungen – Kleiderspind KL26', '', titelText(), `Typ: ${typ()}`, `Konfigurationscode: ${code()}`,
+  return ['SCHÄFER Betriebseinrichtungen – Kleiderspind KL26', '', titelText(), `Typ: ${typ()}`, `SCHÄFER-Code: ${code()}`,
     S.masse ? `Außenmaße (B × H × T): ca. ${S.masse.breite} × ${S.masse.hoehe} × ${S.masse.tiefe} mm` : '', '', ...zeilen, ...(anfrageHinweis() ? ['', ...anfrageHinweis().split('\n')] : []), '', `Konfiguration öffnen: ${location.origin}/?${new URLSearchParams([...S.def.characteristics.map(ch => [ch.id, S.werte[ch.id]]), ...(S.innen ? [['innen', innenKurz(S.innen)]] : []), ...(S.zub ? [['zub', zubehoerKurz(S.zub)]] : [])])}`,
     '', 'Die Beispielbestückung (Jacke, Helm, Arbeitsschuhe, Handschuhe) dient nur der Darstellung.'].filter(z => z !== null).join('\r\n');
 }
@@ -850,22 +857,22 @@ function zusammenfassungHtml() {
   return `<div class="zs-panel">
     <header class="zs-kopf"><p class="zs-auge">Ihre Konfiguration</p><h3 class="zs-titel">${esc(titelText())}</h3><p class="zs-masse" id="zusMasse">${esc(masseText())}</p></header>
     <dl class="zs-codes">
-      <div><dt>Typ</dt><dd><b id="zusTyp">${esc(typ())}</b><button class="mini" type="button" data-akt="typ-kopieren" aria-label="Typ kopieren" title="Kopieren">${ICON.kopie}</button></dd></div>
-      <div><dt>SCHÄFER-Code</dt><dd><b id="zusCode">${esc(code())}</b><button class="mini" type="button" data-akt="code-kopieren" aria-label="SCHÄFER-Code kopieren" title="Kopieren">${ICON.kopie}</button></dd></div>
+      <div><dt>Typ</dt><dd><b id="zusTyp">${esc(typ())}</b><button class="zs-kopie" type="button" data-akt="typ-kopieren" aria-label="Typ kopieren">${ICON.kopie}<span>Kopieren</span></button></dd></div>
+      <div><dt>SCHÄFER-Code</dt><dd><b id="zusCode">${esc(code())}</b><button class="zs-kopie" type="button" data-akt="code-kopieren" aria-label="SCHÄFER-Code kopieren">${ICON.kopie}<span>Kopieren</span></button></dd></div>
     </dl>
     ${extra ? '<p class="zs-hinweis">Typ und Code beschreiben die Grundausführung; Sonderwunsch und Zubehör gehen mit Ihrer Anfrage.</p>' : ''}
     <div class="zs-preis"><span>Preis</span><b>Auf Anfrage</b></div>
     <div class="zs-knoepfe">
       <button class="btn voll gross breit" type="button" data-akt="anfragen">Unverbindlich anfragen</button>
       ${zusKorbKnopf()}
-      <div class="zs-zwei"><button class="btn grau gross" type="button" data-akt="speichern">${ICON.merken} Speichern</button><button class="btn grau gross" type="button" data-laden="mappe">${ICON.bild} Bilder</button></div>
+      <div class="zs-zwei"><button class="btn grau gross" type="button" data-akt="speichern">${ICON.teilen} Speichern</button><button class="btn grau gross" type="button" data-laden="mappe">${ICON.bild} Bildermappe</button></div>
     </div>
     <button class="zs-runter" type="button" data-akt="zs-runter"><span>Bilder und Ihre Ausstattung</span>${ICON.pfeilRunter}</button>
   </div>`;
 }
 /** Unter Bühne und Panel: Renderings und gewählte Ausstattung (volle Breite) */
 function zusammenfassungUntenHtml() {
-  const bilder = GALERIE.map((g, i) => `<figure class="zs-bild ${g.klasse}${S.galerie?.urls[i] ? ' da' : ''}" data-zs-bild="${i}"><img alt="${esc(g.alt)}" ${S.galerie?.urls[i] ? `src="${S.galerie.urls[i]}"` : ''}><figcaption>${esc(g.alt)}</figcaption><span class="zs-lupe">${ICON.lupe}</span></figure>`).join('');
+  const bilder = GALERIE.map((g, i) => `<figure class="zs-bild ${g.klasse}${S.galerie?.urls[i] ? ' da' : ''}" data-zs-bild="${i}"><img alt="${esc(g.alt)}" ${S.galerie?.urls[i] ? `src="${S.galerie.urls[i]}"` : ''}><figcaption>${esc(g.alt)}</figcaption><button type="button" class="zs-lupe" data-zs-bild="${i}" aria-label="${esc(g.alt)} vergrößern">${ICON.lupe}</button></figure>`).join('');
   const gruppen = ausstattungGruppen().map((g, k) => `<section class="zs-gruppe"><header><span class="zs-nr">${zwei(k + 1)}</span><h4>${esc(g.s.name)}</h4>
       <button type="button" class="zs-aendern" data-geh="${g.si}" aria-label="${esc(g.s.name)} ändern">${ICON.stift}<span>Ändern</span></button></header>
       <div class="zs-zeilen">${g.zeilen.map(z => `<div class="zs-zeile"><span class="zs-zbild">${z.bild}</span><span class="zs-ztext"><span class="zs-zname">${esc(z.name)}</span><b class="zs-zwert">${esc(z.wert)}</b></span></div>`).join('')}</div></section>`).join('');
@@ -896,7 +903,10 @@ async function galerieStarten() {
       if (Stage.env !== env) Stage.setEnvironment(env);
       await Szenen.bereit(env);
       for (const [i, g] of GALERIE.entries()) {
+        // abbrechen, wenn eine neue Galerie startet, der Spind umgebaut wird oder die Zusammenfassung verlassen wurde
         if (lauf !== galerieLauf) return;
+        if (bauTimer || bauLaeuft || S.schritte[S.schritt]?.id !== 'zusammenfassung') { S.galerie.key = ''; return; }
+        if (Stage.env !== env) { Stage.setEnvironment(env); await Szenen.bereit(env); }
         Stage.setDoors(g.offen ? 'open' : 'closed', true, true);
         const dir = new THREE.Vector3(...(g.dir || Stage.shots[g.shot]?.dir || [0.6, 0.2, 1.3]));
         const w = g.aspekt > 1.8 ? 1680 : 1120, h = Math.round(w / g.aspekt);
@@ -905,11 +915,11 @@ async function galerieStarten() {
         if (lauf !== galerieLauf) return;
         S.galerie.urls[i] = URL.createObjectURL(blob); galerieZeigen();
       }
-    } finally { if (Stage.env !== vorher) Stage.setEnvironment(vorher); zurueck(); Stage.pause(false); Stage.invalidate(true); }
-  }).catch(e => console.warn('Renderings der Zusammenfassung', e));
+    } finally { const soll = UI.umgebung || vorher; if (Stage.env !== soll) Stage.setEnvironment(soll); zurueck(); Stage.pause(false); Stage.invalidate(true); }
+  }).catch(e => { console.warn('Renderings der Zusammenfassung', e); if (lauf === galerieLauf && S.galerie) S.galerie.key = ''; });
 }
 function galerieZeigen() {
-  for (const f of $$('[data-zs-bild]')) {
+  for (const f of $$('figure[data-zs-bild]')) {
     const u = S.galerie?.urls[Number(f.dataset.zsBild)], img = $('img', f);
     if (u && img.getAttribute('src') !== u) { img.onload = () => f.classList.add('da'); img.src = u; }
     else if (!u) { f.classList.remove('da'); img.removeAttribute('src'); }
@@ -926,9 +936,9 @@ function bildGross(start) {
   const zeigen = () => { const k = S.galerie.urls.indexOf(urls[i]); $('img', d).src = urls[i]; $('img', d).alt = GALERIE[k].alt; $('figcaption b', d).textContent = GALERIE[k].alt; $('figcaption span', d).textContent = `${i + 1} / ${urls.length}`; };
   const gehe = n => { i = (i + n + urls.length) % urls.length; zeigen(); };
   document.body.append(d); d.showModal(); zeigen();
-  d.addEventListener('click', e => { const b = e.target.closest('[data-bd]'); if (b) { if (b.dataset.bd === 'zu') d.close(); else gehe(Number(b.dataset.bd)); } else if (e.target === d) d.close(); });
+  d.addEventListener('click', e => { const b = e.target.closest('[data-bd]'); if (b) { if (b.dataset.bd === 'zu') d.close(); else gehe(Number(b.dataset.bd)); } else if (e.target === d || e.target.tagName === 'FIGURE') d.close(); });
   d.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') gehe(-1); else if (e.key === 'ArrowRight') gehe(1); });
-  let x0 = null; d.addEventListener('pointerdown', e => { x0 = e.clientX; }); d.addEventListener('pointerup', e => { if (x0 !== null && Math.abs(e.clientX - x0) > 50) gehe(e.clientX < x0 ? 1 : -1); x0 = null; });
+  let x0 = null; d.addEventListener('pointerdown', e => { x0 = e.clientX; }); d.addEventListener('pointerup', e => { if (x0 !== null && Math.abs(e.clientX - x0) > 50) gehe(e.clientX < x0 ? 1 : -1); x0 = null; }); d.addEventListener('pointercancel', () => { x0 = null; });
   d.addEventListener('close', () => d.remove());
 }
 
@@ -945,46 +955,41 @@ function grundVerlauf() {
 const konfigLink = () => { adresseSchreiben(); const u = new URL(location.href); u.searchParams.delete('raum'); return u.href; };
 /** Bodenschatten unter ein freigestelltes Bild legen: Kontaktschatten entlang der unteren Kante der Silhouette (je Spalte der
     tiefste deckende Punkt) und ein weicher Umgebungsschatten – der Spind steht sichtbar auf dem Boden, statt zu schweben */
-async function mitSchatten(blob) {
-  const img = new Image(); img.src = URL.createObjectURL(blob); await img.decode(); URL.revokeObjectURL(img.src);
-  const w = img.width, h = img.height, c = document.createElement('canvas'); c.width = w; c.height = h;
-  const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0);
-  const d = g.getImageData(0, 0, w, h).data, unten = [];
-  let x0 = w, x1 = 0, y0 = h, y1 = 0;
-  for (let x = 0; x < w; x += 2) {
-    let tief = -1;
-    for (let y = h - 1; y >= 0; y -= 2) if (d[(y * w + x) * 4 + 3] > 60) { tief = y; break; }
-    if (tief >= 0) { unten.push([x, tief]); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y1 = Math.max(y1, tief); }
-  }
-  for (let y = 0; y < h && y0 === h; y += 2) for (let x = 0; x < w; x += 4) if (d[(y * w + x) * 4 + 3] > 60) { y0 = y; break; }
-  if (!unten.length) return blob;
-  const bw = x1 - x0, bh = y1 - y0;
-  g.clearRect(0, 0, w, h);
-  // weicher Umgebungsschatten
-  g.save(); g.filter = `blur(${Math.round(bw * 0.06)}px)`; g.fillStyle = 'rgba(0,0,0,.22)';
-  g.beginPath(); g.ellipse((x0 + x1) / 2, y1 - bh * 0.012, bw * 0.62, bw * 0.07, 0, 0, Math.PI * 2); g.fill(); g.restore();
-  // Kontaktschatten: Streifen entlang der unteren Kante
-  g.save(); g.filter = `blur(${Math.max(3, Math.round(bw * 0.012))}px)`; g.fillStyle = 'rgba(0,0,0,.5)';
-  g.beginPath(); unten.forEach(([x, y], i) => (i ? g.lineTo(x, y + bh * 0.006) : g.moveTo(x, y + bh * 0.006)));
-  [...unten].reverse().forEach(([x, y]) => g.lineTo(x, y - bh * 0.03)); g.closePath(); g.fill(); g.restore();
-  g.drawImage(img, 0, 0);
-  return new Promise(r => c.toBlob(r, 'image/png'));
-}
 let freiBild = { key: '', url: '' };
 function freigestellt() {
   const key = JSON.stringify(zustand());
   if (freiBild.key === key && freiBild.url) return Promise.resolve(freiBild.url);
-  return nacheinander(async () => {
+  if (freiBild.laeuft && freiBild.laeuftKey === key) return freiBild.laeuft;   // Dialog mehrmals geöffnet: dasselbe Bild abwarten
+  freiBild.laeuftKey = key;
+  return (freiBild.laeuft = nacheinander(async () => {
     const zurueck = tuerenMerken();
-    Stage.setDoors('closed', true, true);
+    Stage.setDoors('closed', true, true); Stage.pause(true);
     try {
-      const roh = await Stage.renderBlob(2100, 1400, { pose: Stage.shotPose('hero', 1.5), samples: 14, transparent: true });
-      const blob = await mitSchatten(await zentriert(roh, 1500, 1000, { rand: 0.08, typ: 'blob' }));
+      /* Produktfoto wie im Katalog: lange Brennweite (18° statt der Bühnenoptik) aus etwa Augenhöhe – senkrechte Kanten bleiben
+         senkrecht, nichts kippt. Gerechnet im Fotomodus der Bühne: Studiolicht und ein echter, weicher Schatten auf dem Boden,
+         der an Füßen, Sockel oder Sitzbank ansetzt; freigestellt (Alpha), damit der Hintergrund des Dialogs durchscheint. */
+      const roh = await Stage.renderShot('portrait', 2100, 1500, { samples: 24, chunk: 4, presentation: 'editorial', allowPaused: true, fov: 18 });
+      if (!roh) throw new Error('Bild nicht gerechnet');
+      const blob = await zentriert(await new Promise(r => roh.toBlob(r, 'image/png')), 1500, 1000, { rand: 0.045, typ: 'blob' });
       if (freiBild.url) URL.revokeObjectURL(freiBild.url);
       freiBild = { key, url: URL.createObjectURL(blob) };
       return freiBild.url;
-    } finally { zurueck(); }
-  });
+    } finally { Stage.pause(false); zurueck(); Stage.invalidate?.(true); }
+  }).finally(() => { freiBild.laeuft = null; }));
+}
+/** Text kopieren und am Knopf kurz „Kopiert“ zeigen; false, wenn die Zwischenablage nicht erlaubt ist */
+async function kopieren(knopf, text) {
+  if (knopf.classList.contains('kopiert')) return true;   // doppelt geklickt: Anzeige läuft schon
+  try { await navigator.clipboard.writeText(text); } catch { if (!knopf.closest('dialog')) toast(text); return false; }
+  const vorher = knopf.innerHTML; knopf.classList.add('kopiert'); knopf.innerHTML = `${ICON.haken}<span>Kopiert</span>`;
+  setTimeout(() => { if (knopf.isConnected) { knopf.classList.remove('kopiert'); knopf.innerHTML = vorher; } }, 1600);
+  return true;
+}
+/** Hinweis bzw. Text zum Kopieren unten im Speichern-Dialog (Toasts lägen hinter dem modalen Dialog) */
+function spHinweis(d, text, feld = false) {
+  let h = $('.sp-hinweis', d); if (!h) { h = document.createElement('div'); h.className = 'sp-hinweis'; h.setAttribute('role', 'status'); $('.sp-text', d).append(h); }
+  if (feld) { h.innerHTML = '<span>Bitte markieren und kopieren:</span><input readonly>'; const i = $('input', h); i.value = text; i.focus(); i.select(); }
+  else h.textContent = text;
 }
 function speichernDialog() {
   codeRegistrieren();
@@ -1010,11 +1015,15 @@ function speichernDialog() {
     const b = e.target.closest('[data-sp]'); if (!b) return;
     const art = b.dataset.sp;
     if (art === 'zu') { d.close(); return; }
-    if (art === 'merken') { await Extras.speichern({ still: true }); b.setAttribute('aria-pressed', 'true'); b.innerHTML = `${ICON.haken}<span>Gemerkt</span>`; return; }
+    if (art === 'merken') {
+      if (b.getAttribute('aria-pressed') === 'true') return;
+      const ok = await Extras.speichern({ still: true });
+      if (ok === false) { spHinweis(d, 'Der Speicher dieses Browsers ist voll oder gesperrt. Kopieren Sie stattdessen den SCHÄFER-Code.'); return; }
+      b.setAttribute('aria-pressed', 'true'); b.innerHTML = `${ICON.haken}<span>Gemerkt</span>`; return;
+    }
     const text = art === 'code' ? code() : konfigLink();
-    try { await navigator.clipboard.writeText(text); } catch { toast(text); return; }
-    const vorher = b.innerHTML; b.classList.add('kopiert'); b.innerHTML = `${ICON.haken}<span>Kopiert</span>`;
-    setTimeout(() => { if (b.isConnected) { b.classList.remove('kopiert'); b.innerHTML = vorher; const c = $('#spCode', d); if (c) c.textContent = code(); } }, 1800);
+    // ohne Zwischenablage (verweigert, unsicherer Kontext): Text im Dialog zum Markieren zeigen – ein Toast läge hinter dem Dialog
+    if (!(await kopieren(b, text))) spHinweis(d, text, true);
   });
   const img = $('.sp-buehne img', d);
   freigestellt().then(u => { if (!d.open || !u) return; img.onload = () => d.classList.add('bild-da'); img.src = u; }).catch(() => d.classList.add('bild-da'));
@@ -1212,7 +1221,7 @@ function anfrageHtml() {
     const g = S.gesendet, viele = (g.positionen || []).length > 1;
     const beleg = viele
       ? g.positionen.map(p => `<div><dt>${esc(p.vorgang)}</dt><dd>${esc(p.menge)} × ${esc(p.titel)}</dd></div>`).join('')
-      : `<div><dt>Vorgang</dt><dd>${esc(g.vorgang)}</dd></div><div><dt>Konfigurationscode</dt><dd>${esc(g.code)}</dd></div>`;
+      : `<div><dt>Vorgang</dt><dd>${esc(g.vorgang)}</dd></div><div><dt>SCHÄFER-Code</dt><dd>${esc(g.code)}</dd></div>`;
     return `<div class="af-danke"><div class="haken">${ICON.haken}</div><h3 id="anfrageTitel" tabindex="-1">${esc(TEXT.anfrage.danke_titel)}</h3>
       <p>${esc(g.mail ? TEXT.anfrage.danke_text : TEXT.anfrage.danke_ohne_mail)}</p>
       <dl class="af-beleg">${beleg}<div><dt>${g.mail ? 'Bestätigung an' : 'E-Mail'}</dt><dd>${esc(g.email)}</dd></div></dl>
@@ -1222,7 +1231,7 @@ function anfrageHtml() {
   const f = S.formular, korb = Korb.anzahl() > 0;
   const oben = korb ? korbTeilHtml() : `<div class="af-konf">
       <figure><img alt="Ihr Kleiderspind" ${S.bild ? `src="${S.bild}"` : ''} id="anfrageBild"></figure>
-      <div><b>${esc(titelText())}</b><p>${esc(kurzText())}</p><p class="af-code">Typ <b>${esc(typ())}</b></p><p class="af-code">Konfigurationscode <b id="anfrageCode">${esc(code())}</b></p></div>
+      <div><b>${esc(titelText())}</b><p>${esc(kurzText())}</p><p class="af-code">Typ <b>${esc(typ())}</b></p><p class="af-code">SCHÄFER-Code <b id="anfrageCode">${esc(code())}</b></p></div>
     </div>${korbHtml()}`;
   const menge = korb ? '' : `<div class="feld"><label for="fMenge">Stückzahl</label><div class="stepper"><button type="button" data-menge="-1" aria-label="Eins weniger">−</button><input id="fMenge" name="menge" type="number" min="1" max="999" inputmode="numeric" value="${esc(f.menge || 1)}"><button type="button" data-menge="1" aria-label="Eins mehr">+</button></div></div>`;
   return `<form class="af" id="anfrage" novalidate>
@@ -1339,7 +1348,7 @@ async function teilen() {
   catch { dialog(`<h2>Link zu Ihrer Konfiguration</h2><p>Bitte kopieren:</p><input readonly value="${esc(url)}" class="eingabe"><div class="knoepfe"><button class="btn voll" value="ok">Fertig</button></div>`); }
 }
 function codeDialog() {
-  dialog(`<h2>Konfigurationscode eingeben</h2><p>Mit dem Code aus Ihrer Zusammenfassung oder E-Mail öffnen Sie eine gespeicherte Ausführung.</p>
+  dialog(`<h2>SCHÄFER-Code eingeben</h2><p>Mit dem Code aus Ihrer Zusammenfassung oder E-Mail öffnen Sie eine gespeicherte Ausführung.</p>
     <div class="feld"><label for="dCode">Code</label><input id="dCode" class="eingabe" required autocomplete="off" autocapitalize="characters" placeholder="z. B. KLEID-1A2B3C4D-X" style="text-transform:uppercase"></div>
     <div class="knoepfe"><button class="btn rand" type="button" data-schliessen>Abbrechen</button><button class="btn voll" type="submit">Öffnen</button></div>`, async d => {
     const input = $('#dCode', d), nr = input.value.trim().toUpperCase();
@@ -1412,8 +1421,7 @@ function bedienungBinden() {
     else if (akt === 'neu') { auswerten({ 'anzahl-abteile': '3' }); S.innen = null; S.zub = null; Innen.zuruecksetzen(); S.skizze = ''; S.gesendet = null; S.schritt = 0; adresseSchreiben(); zeichnen(); bauPlanen(); }
     else if (akt === 'zusammenfassung' || akt === 'anfragen') schrittWechseln(S.schritte.findIndex(x => x.id === (akt === 'anfragen' ? 'anfrage' : 'zusammenfassung')));
     else if (akt === 'downloads') { UI.tab = 'laden'; $('#szene').hidden = true; szeneOffen(true); if (Float?.enabled) window.scrollTo({ top: 0, behavior: reduziert() ? 'auto' : 'smooth' }); }
-    else if (akt === 'code-kopieren') navigator.clipboard?.writeText(code()).catch(() => {});
-    else if (akt === 'typ-kopieren') navigator.clipboard?.writeText(typ()).catch(() => {});
+    else if (akt === 'code-kopieren' || akt === 'typ-kopieren') kopieren(e.target.closest('[data-akt]'), akt === 'code-kopieren' ? (codeRegistrieren(), code()) : typ());
   });
   // Anfrageformular (Schritt 5): Eingaben merken, damit sie beim Wechseln der Schritte erhalten bleiben
   document.addEventListener('input', e => { if (e.target.closest('#anfrage')) formularLesen(); else Innen.eingabe(e); });
@@ -1452,7 +1460,7 @@ async function start() {
   const q = new URLSearchParams(location.search);
   // Aus dem Raumplaner zum Bearbeiten geöffnet: dieselbe Ausführung zeigen
   let start = Extras.ausRaum?.konfiguration?.werte || adresseLesen();
-  if (q.get('code')) { try { const r = await api('/api/nummer/' + encodeURIComponent(q.get('code').toUpperCase())); if (r.productId === PRODUKT) start = r.values; else throw new Error(); } catch { setTimeout(() => toast('Dieser Konfigurationscode ist nicht bekannt – Sie sehen die Grundausführung.', 'fehler'), 1200); } }
+  if (q.get('code')) { try { const r = await api('/api/nummer/' + encodeURIComponent(q.get('code').toUpperCase())); if (r.productId === PRODUKT) start = r.values; else throw new Error(); } catch { setTimeout(() => toast('Dieser SCHÄFER-Code ist nicht bekannt – Sie sehen die Grundausführung.', 'fehler'), 1200); } }
   alleSetzen(Object.keys(start).length ? start : { 'anzahl-abteile': '3' });
   Extras.merken(zustand());
   if (Object.keys(start).length) adresseSchreiben();

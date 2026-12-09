@@ -18,7 +18,7 @@ export const MODELLE = [
   'potted_plant_01', 'potted_plant_02', 'potted_plant_04', 'ceramic_vase_01', 'ceramic_vase_02', 'ceramic_vase_03', 'ceramic_vase_04',
   'mid_century_lounge_chair', 'modern_ceiling_lamp_01', 'modern_wooden_cabinet', 'steel_frame_shelves_01', 'steel_frame_shelves_02',
   'wall_clock', 'standing_picture_frame_01', 'hanging_picture_frame_01', 'wicker_basket_01', 'coffee_table_round_01',
-  'screwdrivers_02', 'pliers', 'combination_wrench', 'cross_pein_hammer', 'measuring_tape_01', 'Drill_01', 'rollershutter_door', 'cardboard_box_01',
+  'screwdrivers_02', 'pliers', 'combination_wrench', 'cross_pein_hammer', 'measuring_tape_01', 'Drill_01', 'cardboard_box_01',
   'fern_02', 'planter_pot_clay', 'modern_arm_chair_01',
 ];
 export const TEXTUREN = {

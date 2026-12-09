@@ -30,11 +30,11 @@ export function createExtras(o) {
   const gemerkt = () => { const s = JSON.stringify({ ...o.werte() }); return lesen().some(x => JSON.stringify(x.werte) === s); };
   async function speichern({ still = false } = {}) {
     const w = { ...o.werte() }, l = lesen(), s = JSON.stringify(w);
-    if (l.some(x => JSON.stringify(x.werte) === s)) { if (!still) liste(); return; }
+    if (l.some(x => JSON.stringify(x.werte) === s)) { if (!still) liste(); return true; }
     const eintrag = { id: crypto.randomUUID?.() || String(Date.now()), titel: o.titel(), werte: w, zeit: Date.now(), bild: '' };
     try { eintrag.bild = await o.bild(w); } catch { /* ohne Bild */ }
-    if (!schreiben([eintrag, ...l])) { o.toast('Der Speicher dieses Browsers ist voll oder gesperrt.', 'fehler'); return; }
-    anzahl();
+    if (!schreiben([eintrag, ...l])) { if (!still) o.toast('Der Speicher dieses Browsers ist voll oder gesperrt.', 'fehler'); return false; }
+    anzahl(); return true;
   }
   function liste() {
     const d = o.dialog('<h2>Gemerkte Ausführungen</h2><div class="merk"></div><div class="knoepfe"><button class="btn rand" type="button" data-diese>Aktuelle merken</button><button class="btn voll" value="ok">Schließen</button></div>');
