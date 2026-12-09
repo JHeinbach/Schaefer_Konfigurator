@@ -1,0 +1,24 @@
+{
+ "hinweis": "Zwei gerollte Bänder des SCHÄFER-Emblems, angepasst an public/welt/bilder/schaefer-logo.png mit tools/schaefer-coils-anpassen.py (Jakob, 09.12.2026). p = [Drehung x, y, z (rad), Maßstab, Versatz x, y (Bildpunkte), Achsabstand D, Radius Band 2, Bandbreite, z-Versatz Band 2, Band 1: Anfangswinkel, Umfang, Schräge Anfang, Schräge Ende (Grad), Band 2: dasselbe]. Band 1 silbern (Mitte 0, +D/2), Band 2 blau (Mitte 0, −D/2), Radius Band 1 = 1, Achse z.",
+ "abweichung": 0.0449,
+ "p": [
+  -0.534388,
+  -2.392895,
+  1.277786,
+  32.092381,
+  49.775946,
+  47.961039,
+  0.916043,
+  1.017486,
+  1.419776,
+  0.064244,
+  -113.519682,
+  285.708756,
+  -1.557958,
+  5.977314,
+  63.428243,
+  283.999751,
+  -43.064011,
+  2.354209
+ ]
+}
