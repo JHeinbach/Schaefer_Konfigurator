@@ -131,6 +131,8 @@ node tools/ba26-zubehoer.mjs packen /tmp/ba26
 
 `Blender` = `/Applications/Blender.app/Contents/MacOS/Blender` (Mac) bzw. `blender.exe` (Windows). Nach einem neuen CAD-Export erst `node tools/ba26-bausatz.mjs`, dann diese Schritte. Maße der Muster stehen oben in `tools/ba26-tuermuster.py` (`muster_felder`), die Räume in `tools/ba26-raeume.py` (je Raum eine Funktion). Beim Einbinden `?v=` an den Adressen hochzählen.
 
+**Vorschaubilder im Menü „Szene“** (`public/assets/img/umgebungen/<raum>.webp`, 168 × 120 im Format der Kacheln, eingebunden in `UMGEBUNGEN` in `seite/js/app.js`): nach Änderungen an einem Raum neu aufnehmen. Lokal den Konfigurator öffnen (Standardspind, Türen zu), je Raum `__ks.Stage.setEnvironment('<raum>')`, den Spind ausblenden (`__ks.Stage.root.visible = false`; nur im Studio bleibt er sichtbar, sonst wäre die Kachel leer) und `await __ks.Stage.renderShot('hero', 700, 500, { samples: 24 })`, das Bild verkleinert als WebP (Qualität 80) speichern und `?v=` in `UMGEBUNGEN` hochzählen.
+
 ## 6. Im Produkt (Merkmal „Türlüftung“)
 
 Merkmal `tuermuster` (SAP-Name `KLEID_TUERLUEFTUNG`, bitte mit dem SAP-Team abstimmen) in der Gruppe „Ausstattung“ hinter „Unterbau“: `s-lochung` (Standard), `kiemen`, `lochung` („Gelocht“). Codes für den Typenschlüssel: SLOCH, KIEMEN, GELOCH.

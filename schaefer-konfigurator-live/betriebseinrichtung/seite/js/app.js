@@ -235,13 +235,10 @@ const GFX = (() => {
 const APP = { motionUntil: 0, lastInput: 0 };
 let Stage = null, Float = null, bauNr = 0, ersterAufbau = true;
 const ANSICHTEN = [['hero', 'Perspektive', 'perspektive'], ['front', 'Front', 'front'], ['open', 'Innenraum', 'innen'], ['side', 'Seite', 'seite']];
-const UMGEBUNGEN = [
-  { k: 'studio', t: 'Studio', bg: 'radial-gradient(circle at 50% 70%, #FAFBFC, #E2E5E8)' },
-  { k: 'umkleide', t: 'Umkleide', bg: 'radial-gradient(ellipse 14% 6% at 68% 38%, #009FE3 0 98%, transparent 100%), repeating-linear-gradient(90deg, #B48B60 0 3px, #9C774F 3px 4px) 58% 0 / 24% 74% no-repeat, linear-gradient(180deg, #DAD7D1 0 74%, #A3A19C 74% 100%)' },
-  { k: 'werkstatt', t: 'Werkhalle', bg: 'linear-gradient(90deg, transparent 0 18%, #C99A45 18% 24%, transparent 24% 100%), linear-gradient(180deg, transparent 0 46%, #33525C 46% 74%, #C4C5C2 74% 100%), repeating-linear-gradient(0deg, #F1F0EC 0 6px, #D9D7D1 6px 7px)' },
-  { k: 'buero', t: 'Personalraum', bg: 'radial-gradient(circle at 70% 36%, #3B3F43 0 10%, transparent 11%), linear-gradient(180deg, #E3E0DA 0 74%, #C9B497 74% 100%)' },
-  { k: 'beton', t: 'Sichtbeton', bg: 'radial-gradient(ellipse 14% 6% at 70% 40%, #009FE3 0 98%, transparent 100%), linear-gradient(180deg, #BDBBB6 0 74%, #C7AE8E 74% 100%)' },
-];
+// Vorschaubilder im Menü „Szene“: echte Aufnahmen der Räume (Perspektive ohne Spind, Studio mit Standardspind), public/assets/img/umgebungen/ –
+// nach Änderungen an den Räumen neu aufnehmen (docs/BA26-3D-ZUBEHOER.md, Abschnitt 5)
+const UMGEBUNGEN = [['studio', 'Studio'], ['umkleide', 'Umkleide'], ['werkstatt', 'Werkhalle'], ['buero', 'Personalraum'], ['beton', 'Sichtbeton']]
+  .map(([k, t]) => ({ k, t, bg: `#E6E8EA url(/assets/img/umgebungen/${k}.webp?v=2) 50% 50% / cover no-repeat` }));
 const QUALITAET = { standard: 'Standard', high: 'Hoch', ultra: 'Ultra' };
 let ansicht = 'hero';
 /* Rahmung: Der Spind steht in jeder Fensterform mittig in der freien Fläche über der Werkzeugleiste (rahmen.js).
