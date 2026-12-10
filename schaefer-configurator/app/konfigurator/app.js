@@ -72,6 +72,7 @@ function toast(text, art = '') {
 async function api(url, opt = {}) {
   const r = await fetch(url, { method: opt.method || 'GET', credentials: 'same-origin', headers: { 'Accept': 'application/json', ...(opt.body ? { 'Content-Type': 'application/json', 'X-SKP': '1' } : {}) }, body: opt.body ? JSON.stringify(opt.body) : undefined });
   let d = {}; try { d = await r.json(); } catch { /* keine Daten */ }
+  if (d.code === 'zugang') location.reload();   // Vorschauzugang abgelaufen → Zugangsseite
   if (!r.ok) { const e = new Error(d.fehler || 'Die Anfrage ist fehlgeschlagen.'); e.hinweis = d.hinweis || ''; e.code = d.code || ''; e.status = r.status; throw e; }
   return d;
 }

@@ -7,6 +7,7 @@ export const datum = d => new Date(d).toLocaleString('de-DE', { dateStyle: 'medi
 export async function api(pfad, { methode = 'GET', daten, roh } = {}) {
   const r = await fetch('/api/admin' + pfad, { method: methode, headers: { ...(methode !== 'GET' ? { 'X-SKP': '1' } : {}), ...(daten ? { 'Content-Type': 'application/json' } : {}) }, body: roh ?? (daten ? JSON.stringify(daten) : undefined) });
   const d = await r.json().catch(() => ({}));
+  if (d.code === 'zugang') location.reload();
   if (!r.ok) { const e = Object.assign(new Error(d.fehler || 'Das hat nicht geklappt.'), { hinweis: d.hinweis || '', code: d.code || '', details: d.details, status: r.status }); if (d.code === 'anmelden') dispatchEvent(new Event('abgemeldet')); throw e; }
   return d;
 }

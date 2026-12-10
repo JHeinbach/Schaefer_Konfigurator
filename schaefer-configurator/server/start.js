@@ -14,7 +14,8 @@ import crypto from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { einstellungen as E, ROOT } from './einstellungen.js';
 import { dbOeffnen, dbSchliessen } from './db.js';
-import { securityHeaders, serveStatic, MIME } from './http.js';
+import { securityHeaders, serveStatic, sendJson, MIME } from './http.js';
+import { zugangOffen } from './zugang.js';
 import { apiBeantworten } from './api.js';
 import { erstbefuellen, produktFuer, paketDatei } from './produkte.js';
 import { ersterZugang } from './konten.js';
@@ -41,10 +42,13 @@ async function paket(req, res, teile) {
   if (req.method === 'HEAD') res.end(); else if (e.url) res.end(await inhalt(e)); else fs.createReadStream(pfadVon(e)).on('error', () => res.destroy()).pipe(res);
   return true;
 }
-const gleich = (a, b) => crypto.timingSafeEqual(crypto.createHash('sha256').update(a).digest(), crypto.createHash('sha256').update(b).digest());
 export async function beantworten(req, res) {
   let url, pfad; try { url = new URL(req.url, 'http://x'); pfad = decodeURIComponent(url.pathname); } catch { res.writeHead(400); res.end(); return; }
-  if (E.zugang && pfad !== '/api/status' && !gleich(String(req.headers.authorization || ''), 'Basic ' + Buffer.from('schaefer:' + E.zugang).toString('base64'))) { res.writeHead(401, { 'WWW-Authenticate': 'Basic realm="SCHAEFER Konfigurator", charset="UTF-8"', 'X-Robots-Tag': 'noindex' }); res.end('Zugang erforderlich.'); return; }
+  // Vorschauschutz: ohne Passwort nur die Zugangsseite (unter der aufgerufenen Adresse) und die Oberfläche selbst, keine Produkte und Daten
+  if (!zugangOffen(req) && !['/api/status', '/api/zugang', '/favicon.ico'].includes(pfad) && !pfad.startsWith('/app/')) {
+    if (['GET', 'HEAD'].includes(req.method) && !/^\/(api|pakete|gemeinsam)\//.test(pfad)) { seite(req, res, 'zugang.html', 401); return; }
+    securityHeaders(res, { secure: E.sicher, noindex: true }); sendJson(res, 401, { fehler: 'Der Zugang ist abgelaufen.', hinweis: 'Bitte die Seite neu laden.', code: 'zugang' }); return;
+  }
   if (pfad.startsWith('/api/')) { await apiBeantworten(req, res, url); return; }
   if (!['GET', 'HEAD'].includes(req.method)) { res.writeHead(405); res.end(); return; }
   const opt = { secure: E.sicher };
