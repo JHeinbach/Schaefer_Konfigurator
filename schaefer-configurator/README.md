@@ -36,13 +36,13 @@ docker build -t schaefer-configurator .
 ```
 
 ```bash
-docker run -d -p 5200:5200 -v konfigurator-daten:/daten -e ADRESSE=https://configurator.schaefer-werke.de -e PROXY=1 schaefer-configurator
+docker run -d -p 5200:5200 -v konfigurator-daten:/daten -e ADRESSE=https://configurator.schaefer-werke.de -e HINTER_PROXY=1 schaefer-configurator
 ```
 
 - **Einstellungen:** `.env` nach Vorlage `.env.example` (Adresse, SMTP, Proxy, optional eigene PostgreSQL-Datenbank).
 - **Dauerhafter Speicher ist Pflicht:** Der Ordner `DATEN` enthält Datenbank, hochgeladene Produktpakete und den Schlüssel der Zwei-Faktor-Daten. **Diesen Ordner sichern** (für die eingebaute Datenbank den Dienst kurz anhalten; mit `DATABASE_URL` die Datenbank zusätzlich per `pg_dump`).
 - **Genau ein Prozess** je `DATEN`-Ordner.
-- **Proxy:** Uploads bis 150 MB je Datei zulassen (nginx: `client_max_body_size 160m;`), `X-Forwarded-For` setzen, `PROXY=1`.
+- **Proxy:** Uploads bis 150 MB je Datei zulassen (nginx: `client_max_body_size 160m;`), `X-Forwarded-For` setzen, `HINTER_PROXY=1`.
 - **E-Mail:** ohne `SMTP_HOST` landen E-Mails als Dateien in `DATEN/postausgang`.
 - **Neue Softwareversion:** Ordner ersetzen, `npm ci`, neu starten. `DATEN` bleibt, das Datenbankschema ergänzt sich selbst.
 
@@ -55,7 +55,7 @@ Vercel hat keinen dauerhaften Ordner. Deshalb liegen dort die Dateien in **Verce
 | `BLOB_READ_WRITE_TOKEN` | entsteht beim Verbinden eines Blob-Speichers (Zugriff **public**: Modelle und Fotos lädt der Browser direkt von dort) |
 | `DATABASE_URL` | Verbindungsadresse (bei Supabase: Transaction pooler, Port 6543) |
 | `GEHEIMNIS` | mindestens 32 zufällige Zeichen; verschlüsselt die Zwei-Faktor-Daten, darf sich nicht ändern |
-| `ADRESSE`, `PROXY=1` | öffentliche Adresse; Anschluss des Besuchers aus `X-Forwarded-For` |
+| `ADRESSE` | öffentliche Adresse |
 | `SMTP_…`, `ZUGANG_PASSWORT` | wie oben; ohne SMTP werden keine E-Mails versendet |
 
 ## Aufbau
