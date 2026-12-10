@@ -1,0 +1,127 @@
+/* =====================================================================
+   Konfigurator – Werkzeuge für den 3D-Aufbau eines Produktpakets („k“ in aufbau.js)
+   ---------------------------------------------------------------------
+   Maße in Millimetern. Nullpunkt: Mitte des Produkts auf dem Boden; x = rechts, y = oben, z = nach vorn.
+   Inhalt
+     1. k.modell(datei, { massstab, oben, drehen })  GLB aus dem Paket laden → Teile nach Namen
+     2. Werkstoffe: k.lack(ral) · k.holz(art) · k.lochblech(ral, …) · k.stahl · k.schwarz · k.gummi · k.kunststoff(farbe) · k.glas
+     3. k.bau(): ein Produkt zusammensetzen
+          teil(modell, name, { x, y, z, dreh, spiegeln, farben, strecken, in })   Teil aus dem GLB einsetzen
+          kasten(werkstoff, x0, x1, y0, y1, z0, z1, { radius, name, in })          Blech, Platte, Profil ohne Modell
+          gruppe(name, x, y, z, { in })                                            Teile zusammenfassen
+          tuer(gruppe, { id, name, winkel, achse })                                Drehpunkt = Nullpunkt der Gruppe
+          auszug(gruppe, { id, name, weg })                                        Schublade, Schiebetür
+          fertig({ masse, ansichten })                                             Bodenkontakt, Maße, Klickpunkte
+   ===================================================================== */
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { powder, woodMaterial, perforated, M, defineMaterials, rbox, boxGeo, MM } from '/app/buehne/kit.js';
+
+const RAD = Math.PI / 180, ACHSE = { x: 0, y: 1, z: 2 };
+const TREFFER = new THREE.MeshBasicMaterial({ name: 'Trefferkörper', visible: false });
+
+export function createBaukasten(def) {
+  /* ---------- 1. Modelle ---------- */
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), geladen = new Map(), gestreckt = new Map();
+  const url = datei => new URL(datei, location.origin + def.basis).href;
+  /** @param {string} datei Pfad im Paket, z. B. „modelle/schrank.glb“
+      @param {{ massstab?: number, oben?: 'y' | 'z', drehen?: number }} [o] massstab: Einheit der Datei in Metern (mm = 0.001); oben: Hochachse; drehen: Grad um die Hochachse */
+  function modell(datei, { massstab = 1, oben = 'y', drehen = 0 } = {}) {
+    const key = [datei, massstab, oben, drehen].join('|');
+    if (!geladen.has(key)) geladen.set(key, loader.loadAsync(url(datei)).then(gltf => {
+      const lage = new THREE.Matrix4().makeRotationY(drehen * RAD).multiply(new THREE.Matrix4().makeRotationX(oben === 'z' ? -Math.PI / 2 : 0)).scale(new THREE.Vector3(massstab, massstab, massstab));
+      gltf.scene.updateMatrixWorld(true);
+      const namen = new Map();
+      gltf.scene.traverse(o => { const n = o.userData?.name || o.name; if (n && !namen.has(n)) namen.set(n, o); if (o.name && !namen.has(o.name)) namen.set(o.name, o); });
+      /** Netze eines Teils in Produktlage (Meter, y oben), je Werkstoffname */
+      const netze = new Map();
+      return { datei, key, namen: [...namen.keys()],
+        netze(name) {
+          const q = name === undefined ? gltf.scene : namen.get(name);
+          if (!q) throw new Error(`Teil „${name}“ fehlt in ${datei}. Vorhanden: ${[...namen.keys()].slice(0, 20).join(', ')}`);
+          if (!netze.has(name)) {
+            const l = []; q.traverse(o => { if (!o.isMesh) return; const g = entpackt(o.geometry).applyMatrix4(lage.clone().multiply(o.matrixWorld)); entspiegeln(g, o.matrixWorld); g.computeBoundingBox(); g.userData.shared = true; l.push({ geo: g, mat: o.material }); });
+            netze.set(name, l);
+          }
+          return netze.get(name);
+        },
+        /** Umriss eines Teils in mm: { x0, x1, y0, y1, z0, z1 } */
+        umriss(name) { const b = new THREE.Box3(); for (const n of this.netze(name)) b.union(n.geo.boundingBox); return { x0: b.min.x * 1000, x1: b.max.x * 1000, y0: b.min.y * 1000, y1: b.max.y * 1000, z0: b.min.z * 1000, z1: b.max.z * 1000 }; } };
+    }).catch(e => { geladen.delete(key); throw new Error(`3D-Modell ${datei} konnte nicht geladen werden: ${e.message}`); }));
+    return geladen.get(key);
+  }
+  // Verkleinerte Modelle speichern Lage und Normalen als kleine ganze Zahlen; zum Verschieben und Strecken braucht es echte Kommazahlen
+  function entpackt(geo) {
+    const g = geo.clone();
+    for (const n of ['position', 'normal']) { const a = g.attributes[n]; if (!a || (a.array instanceof Float32Array && !a.isInterleavedBufferAttribute)) continue; const f = new Float32Array(a.count * 3); for (let i = 0; i < a.count; i++) { f[i * 3] = a.getX(i); f[i * 3 + 1] = a.getY(i); f[i * 3 + 2] = a.getZ(i); } g.setAttribute(n, new THREE.BufferAttribute(f, 3)); }
+    g.deleteAttribute('tangent'); return g;
+  }
+  // Gespiegelte Knoten (negative Skalierung): Umlaufsinn der Dreiecke umdrehen, sonst sind die Flächen von innen sichtbar
+  function entspiegeln(g, m) { if (m.determinant() >= 0) return; const i = g.index; if (i) for (let k = 0; k < i.count; k += 3) { const a = i.getX(k); i.setX(k, i.getX(k + 2)); i.setX(k + 2, a); } }
+  /** Ohne Verzerrung verlängern: Punkte jenseits der Ebene rücken um „um“ mm, alles andere bleibt (Ebene in glatten Bereich legen) */
+  function strecken(geo, key, liste) {
+    const k = key + JSON.stringify(liste);
+    if (!gestreckt.has(k)) {
+      const g = geo.clone(), p = g.attributes.position;
+      for (const { achse, ebene, um } of liste) for (let i = 0, c = ACHSE[achse]; i < p.count; i++) { const v = p.getComponent(i, c); if (v > MM(ebene)) p.setComponent(i, c, v + MM(um)); }
+      p.needsUpdate = true; g.computeBoundingBox(); g.computeBoundingSphere(); g.userData.shared = true; gestreckt.set(k, g);
+    }
+    return gestreckt.get(k);
+  }
+
+  /* ---------- 2. Werkstoffe ---------- */
+  const stoff = n => { defineMaterials(); return M[n]; };
+  const werkstoffe = {
+    lack: ral => { defineMaterials(); return powder(String(ral)); },
+    holz: (art = 'buche') => { defineMaterials(); return woodMaterial(art); },
+    lochblech: (ral, o) => { defineMaterials(); return perforated(String(ral), o); },
+    kunststoff: farbe => { defineMaterials(); return M.plastic(farbe); },
+    get stahl() { return stoff('steel'); }, get schwarz() { return stoff('plasticBlack'); }, get gummi() { return stoff('rubber'); },
+    glas: new THREE.MeshPhysicalMaterial({ name: 'Glas', color: '#EEF4F5', roughness: 0.05, transparent: true, opacity: 0.22, depthWrite: false }),
+  };
+
+  /* ---------- 3. Zusammensetzen ---------- */
+  function bau() {
+    const wurzel = new THREE.Group(), anims = {}, klick = [];
+    wurzel.name = def.name;
+    const netz = (geo, mat, name, ziel) => { const m = new THREE.Mesh(geo, mat); m.name = name || ''; m.castShadow = mat !== werkstoffe.glas; m.receiveShadow = true; ziel.add(m); return m; };
+    const b = {
+      THREE, wurzel,
+      gruppe(name, x = 0, y = 0, z = 0, { in: ziel = wurzel } = {}) { const g = new THREE.Group(); g.name = name; g.position.set(MM(x), MM(y), MM(z)); ziel.add(g); return g; },
+      /** farben: Werkstoffname im GLB → Werkstoff (k.lack …); „*“ gilt für alle übrigen */
+      teil(m, name, { x = 0, y = 0, z = 0, dreh = 0, spiegeln = false, farben = {}, strecken: um = [], in: ziel = wurzel } = {}) {
+        const g = b.gruppe(name || m.datei, x, y, z, { in: ziel }); g.rotation.y = dreh * RAD; if (spiegeln) g.scale.x = -1;
+        const liste = um.filter(s => s.um);
+        m.netze(name).forEach((n, i) => netz(liste.length ? strecken(n.geo, `${m.key}|${name}|${i}`, liste) : n.geo, farben[n.mat.name] || farben['*'] || n.mat, n.mat.name, g));
+        return g;
+      },
+      kasten(mat, x0, x1, y0, y1, z0, z1, { radius = 1.2, name = '', in: ziel = wurzel } = {}) {
+        const w = x1 - x0, h = y1 - y0, d = z1 - z0; if (w <= 0 || h <= 0 || d <= 0) throw new Error(`kasten „${name}“: Maße müssen größer als 0 sein (${w} × ${h} × ${d}).`);
+        const n = netz(radius && Math.min(w, h, d) > radius * 2 ? rbox(w, h, d, radius) : boxGeo(w, h, d), mat, name, ziel); n.position.set(MM((x0 + x1) / 2), MM((y0 + y1) / 2), MM((z0 + z1) / 2)); return n;
+      },
+      /** Tür/Klappe: dreht sich um den Nullpunkt der Gruppe. winkel > 0: Anschlag links (öffnet nach vorn), < 0: Anschlag rechts; Klappe: achse 'x' */
+      tuer(g, { id, name = 'Tür', winkel = 100, achse = 'y' }) { anims[id] = { label: name, value: 0, door: true, group: 'tueren', groupLabel: 'Türen', set: v => { g.rotation[achse] = -winkel * RAD * v * (achse === 'x' ? -1 : 1); } }; klick.push([id, name, g]); },
+      auszug(g, { id, name = 'Schublade', weg = 400, achse = 'z' }) { const start = g.position[achse]; anims[id] = { label: name, value: 0, door: true, group: 'tueren', groupLabel: 'Auszüge', set: v => { g.position[achse] = start + MM(weg) * v; } }; klick.push([id, name, g]); },
+      /** @param {{ masse?: { breite: number, hoehe: number, tiefe: number }, ansichten?: any[] }} [o] masse: Katalogmaße, sonst gemessen */
+      fertig({ masse = null, ansichten = [] } = {}) {
+        wurzel.updateMatrixWorld(true);
+        const hotspots = klick.map(([anim, label, g]) => {
+          // Trefferkörper und Klickpunkt: Umriss des beweglichen Teils in seiner eigenen Lage, Punkt vorn in der Mitte
+          const inv = g.matrixWorld.clone().invert(), box = new THREE.Box3(), t = new THREE.Box3();
+          g.traverse(o => { if (o.isMesh) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); box.union(t.copy(o.geometry.boundingBox).applyMatrix4(inv.clone().multiply(o.matrixWorld))); } });
+          const s = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
+          const hit = new THREE.Mesh(new THREE.BoxGeometry(s.x, s.y, s.z), TREFFER); hit.position.copy(c); hit.layers.set(1); hit.name = 'Trefferkörper';
+          hit.userData = { keep: true, noFit: true, pick: { anim, label }, dispose: true, treffer: true }; g.add(hit);
+          return { anim, label, obj: g, at: new THREE.Vector3(c.x, c.y, box.max.z + 0.004), n: new THREE.Vector3(0, 0, 1) };
+        });
+        const rahmen = new THREE.Box3(); wurzel.traverse(o => { if (o.isMesh && !o.userData.noFit) rahmen.expandByObject(o); });
+        const s = rahmen.getSize(new THREE.Vector3()), m = masse || { breite: Math.round(s.x * 1000), hoehe: Math.round(rahmen.max.y * 1000), tiefe: Math.round(s.z * 1000) };
+        Object.assign(wurzel.userData, { anims, hotspots, rahmen, masse: m, dims: { w: m.breite, h: m.hoehe, d: m.tiefe }, views: ansichten });
+        return wurzel;
+      },
+    };
+    return b;
+  }
+  return { THREE, url, modell, bau, ...Object.defineProperties({}, Object.getOwnPropertyDescriptors(werkstoffe)), get stahl() { return werkstoffe.stahl; }, get schwarz() { return werkstoffe.schwarz; }, get gummi() { return werkstoffe.gummi; } };
+}

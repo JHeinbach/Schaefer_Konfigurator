@@ -1,0 +1,185 @@
+{
+  "format": 1,
+  "id": "materialschrank",
+  "adresse": "materialschrank",
+  "name": "Materialschrank (Beispiel)",
+  "category": "Werkstattschränke",
+  "tagline": "Beispielprodukt zum Ausprobieren des Uploads",
+  "start": {
+    "breite": "1000",
+    "boeden": "4",
+    "korpusfarbe": "7035",
+    "tuerfarbe": "5010"
+  },
+  "startseite": [
+    {
+      "bild": "bilder/materialschrank.webp",
+      "text": "Türen in Enzianblau",
+      "werte": {
+        "korpusfarbe": "7035",
+        "tuerfarbe": "5010"
+      }
+    },
+    {
+      "bild": "bilder/materialschrank-offen.webp",
+      "text": "4 Fachböden",
+      "werte": {
+        "boeden": "4",
+        "tuerfarbe": "5010"
+      }
+    },
+    {
+      "bild": "bilder/fluegeltuerschrank.webp",
+      "text": "Türen in Anthrazit",
+      "werte": {
+        "korpusfarbe": "7035",
+        "tuerfarbe": "7016"
+      }
+    }
+  ],
+  "groups": [
+    {
+      "id": "masse",
+      "name": "Größe"
+    },
+    {
+      "id": "farbe",
+      "name": "Farben"
+    }
+  ],
+  "characteristics": [
+    {
+      "id": "breite",
+      "name": "Breite",
+      "group": "masse",
+      "default": "1000",
+      "hilfe": "Außenbreite des Schranks.",
+      "values": [
+        {
+          "id": "800",
+          "name": "800 mm",
+          "code": "080",
+          "zusatz": "für Nischen"
+        },
+        {
+          "id": "1000",
+          "name": "1000 mm",
+          "code": "100"
+        },
+        {
+          "id": "1200",
+          "name": "1200 mm",
+          "code": "120",
+          "zusatz": "viel Stauraum"
+        }
+      ]
+    },
+    {
+      "id": "boeden",
+      "name": "Fachböden",
+      "group": "masse",
+      "default": "4",
+      "values": [
+        {
+          "id": "2",
+          "name": "2 Fachböden",
+          "code": "2"
+        },
+        {
+          "id": "3",
+          "name": "3 Fachböden",
+          "code": "3"
+        },
+        {
+          "id": "4",
+          "name": "4 Fachböden",
+          "code": "4"
+        },
+        {
+          "id": "5",
+          "name": "5 Fachböden",
+          "code": "5"
+        }
+      ]
+    },
+    {
+      "id": "korpusfarbe",
+      "name": "Korpus",
+      "group": "farbe",
+      "default": "7035",
+      "values": [
+        {
+          "id": "7035",
+          "name": "Lichtgrau (RAL 7035)",
+          "code": "7035"
+        },
+        {
+          "id": "9016",
+          "name": "Verkehrsweiß (RAL 9016)",
+          "code": "9016"
+        },
+        {
+          "id": "7016",
+          "name": "Anthrazitgrau (RAL 7016)",
+          "code": "7016"
+        }
+      ]
+    },
+    {
+      "id": "tuerfarbe",
+      "name": "Türen",
+      "group": "farbe",
+      "default": "5010",
+      "values": [
+        {
+          "id": "7035",
+          "name": "Lichtgrau (RAL 7035)",
+          "code": "7035"
+        },
+        {
+          "id": "5010",
+          "name": "Enzianblau (RAL 5010)",
+          "code": "5010"
+        },
+        {
+          "id": "7016",
+          "name": "Anthrazitgrau (RAL 7016)",
+          "code": "7016"
+        },
+        {
+          "id": "9016",
+          "name": "Verkehrsweiß (RAL 9016)",
+          "code": "9016"
+        },
+        {
+          "id": "3020",
+          "name": "Verkehrsrot (RAL 3020)",
+          "code": "3020"
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "when": [
+        {
+          "c": "breite",
+          "in": [
+            "1200"
+          ]
+        }
+      ],
+      "then": {
+        "c": "boeden",
+        "not": [
+          "2"
+        ]
+      },
+      "message": "Bei 1200 mm Breite sind mindestens 3 Fachböden nötig."
+    }
+  ],
+  "numbering": {
+    "prefix": "MS",
+    "typeKey": "MS {breite.code}/{boeden.code} K{korpusfarbe.code} T{tuerfarbe.code}"
+  }
+}

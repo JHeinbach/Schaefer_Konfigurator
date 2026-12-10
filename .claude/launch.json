@@ -49,6 +49,14 @@
       ],
       "port": 5191,
       "autoPort": true
+    },
+    {
+      "name": "configurator",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "schaefer-configurator/server/start.js"
+      ],
+      "port": 5200
     }
   ]
 }
