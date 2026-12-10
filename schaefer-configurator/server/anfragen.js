@@ -70,8 +70,9 @@ async function mails(a, bilder) {
       if (m) anhaenge.push({ filename: `${cid}.${m[1] === 'jpeg' ? 'jpg' : m[1]}`, content: Buffer.from(m[2], 'base64'), contentType: `image/${m[1]}`, cid });
       pos.push({ nummer, produkt: p.name, titel: p.titel, menge: p.menge, auswahl: p.merkmale.filter(x => x.valueName).map(x => [x.name, String(x.valueName)]), code: [p.katalog ? 'Artikelnummer' : 'SCHÄFER-Code', p.code], typ: p.typ, bild: cid, preis: 'auf Anfrage', hinweis: [p.hinweis, a.positionen.length > 1 ? '' : a.kommentar].filter(Boolean).join('\n\n') });
     }
-    const kunde = await mailSenden({ an: a.kontakt.email, ...requestReceived({ name: a.kontakt.name, eingang, telefon: TELEFON, kontakt: 'Ihr persönlicher Ansprechpartner', positionen: pos }), anhaenge });
     const an = await vertriebMail(), k = a.kontakt;
+    // Antworten des Kunden gehen an den Vertrieb, nicht an die Versandadresse
+    const kunde = await mailSenden({ an: k.email, antwortAn: an, ...requestReceived({ name: a.kontakt.name, eingang, telefon: TELEFON, kontakt: 'Ihr persönlicher Ansprechpartner', positionen: pos }), anhaenge });
     if (an) await mailSenden({ an, antwortAn: k.email, ...requestToSales({ page: `${(E.adresse || 'Konfigurator').replace(/^https?:\/\//, '')}/admin`, eingang, kommentar: a.positionen.length > 1 ? a.kommentar : '', kontakt: [['Firma', k.unternehmen], ['Name', k.name], ['E-Mail', k.email], ['Telefon', k.telefon], ['Ort', [k.plz, k.ort].filter(Boolean).join(' ')]].filter(x => x[1]), positionen: pos }), anhaenge });
     return kunde;
   } catch (e) { console.error('E-Mails zur Anfrage', a.nr, e); return false; }
