@@ -17,7 +17,8 @@ import { newSecret, matchStep, encryptSecret, decryptSecret, otpauthUri, qrSvg }
 const scrypt = promisify(crypto.scrypt), sha = s => crypto.createHash('sha256').update(s).digest('hex'), token = () => crypto.randomBytes(32).toString('base64url');
 const COOKIE = E.sicher ? '__Secure-admin' : 'admin', TAGE = 7;
 async function hashen(pw) { const salz = crypto.randomBytes(16); return `${salz.toString('base64url')}.${(await scrypt(pw, salz, 64, { N: 32768, r: 8, maxmem: 1 << 27 })).toString('base64url')}`; }
-async function stimmt(pw, h) { const [s, v] = String(h || `${token()}.${token()}`).split('.'), soll = Buffer.from(v, 'base64url'), ist = await scrypt(String(pw), Buffer.from(s, 'base64url'), 64, { N: 32768, r: 8, maxmem: 1 << 27 }); return soll.length === ist.length && crypto.timingSafeEqual(soll, ist); }
+// Länge wie gespeichert: übernommene Konten des früheren Konfigurators haben 32 statt 64 Byte, sonst dasselbe Verfahren
+async function stimmt(pw, h) { const [s, v] = String(h || `${token()}.${token()}`).split('.'), soll = Buffer.from(v, 'base64url'), ist = await scrypt(String(pw), Buffer.from(s, 'base64url'), Math.max(32, Math.min(64, soll.length)), { N: 32768, r: 8, maxmem: 1 << 27 }); return soll.length === ist.length && crypto.timingSafeEqual(soll, ist); }
 /** Höchstens max Versuche je 15 Minuten (in der Datenbank, gilt über Neustarts hinweg) */
 export async function drossel(schluessel, max) {
   const r = await q.eine(`INSERT INTO drossel(schluessel, anzahl, bis) VALUES($1, 1, now() + interval '15 minutes') ON CONFLICT (schluessel) DO UPDATE SET anzahl = CASE WHEN drossel.bis < now() THEN 1 ELSE drossel.anzahl + 1 END, bis = CASE WHEN drossel.bis < now() THEN now() + interval '15 minutes' ELSE drossel.bis END RETURNING anzahl`, schluessel);
