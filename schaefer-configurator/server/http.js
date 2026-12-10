@@ -84,9 +84,9 @@ export async function readJson(req, limit) {
 /* ---------------------------------------------------------------------
    4. Sicherheits-Kopfzeilen
    --------------------------------------------------------------------- */
-/** Keine Inline-Skripte (außer der Importmap des Konfigurators, per Prüfsumme), Verbindungen nur zum eigenen Server */
-export const csp = (hash = '') => `default-src 'self'; script-src 'self' ${hash} 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' data: blob:; worker-src 'self' blob:; media-src 'self' blob:; object-src 'none'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'`;
-export function securityHeaders(res, { html = false, hash = '', secure = false, noindex = false } = {}) {
+/** Keine Inline-Skripte (außer der Importmap des Konfigurators, per Prüfsumme), Verbindungen nur zum eigenen Server und zur Dateiablage */
+export const csp = (hash = '', dateien = '') => `default-src 'self'; script-src 'self' ${hash} 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: ${dateien}; font-src 'self'; connect-src 'self' data: blob: ${dateien}; worker-src 'self' blob:; media-src 'self' blob:; object-src 'none'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'`;
+export function securityHeaders(res, { html = false, hash = '', dateien = '', secure = false, noindex = false } = {}) {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'same-origin');
   res.setHeader('X-Frame-Options', 'SAMEORIGIN');
@@ -96,7 +96,7 @@ export function securityHeaders(res, { html = false, hash = '', secure = false, 
   res.setHeader('X-Permitted-Cross-Domain-Policies', 'none');
   if (secure) res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
   if (noindex) res.setHeader('X-Robots-Tag', 'noindex, nofollow');
-  if (html) res.setHeader('Content-Security-Policy', csp(hash));
+  if (html) res.setHeader('Content-Security-Policy', csp(hash, dateien));
 }
 
 /* ---------------------------------------------------------------------

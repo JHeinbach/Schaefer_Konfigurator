@@ -1,6 +1,7 @@
 node_modules
 daten
 .env
+.env.*
 .claude
 tests
 produktordner
