@@ -74,7 +74,7 @@ test('Anfrage: zwei Produkte in einer Anfrage, Bestätigung und Vertriebsmail mi
   const r = await gast.post('/api/anfrage', b); assert.equal(r.status, 200, r.buf.toString()); assert.match(r.j.vorgang, /^A\d\d-\d{5}$/); assert.equal(r.j.vorgaenge.length, 2); assert.equal(r.j.bestaetigung, true);
   assert.equal((await gast.post('/api/anfrage', b)).j.vorgang, r.j.vorgang);
   const post = fs.readdirSync(path.join(DATEN, 'postausgang')).map(f => fs.readFileSync(path.join(DATEN, 'postausgang', f), 'utf8'));
-  assert.equal(post.length, 2); for (const m of post) { assert.match(m, /Angebotsunterlagen/); assert.doesNotMatch(m, /XLSX|Excel/); assert.doesNotMatch(m.slice(m.indexOf('Content-Type: text/html')), /<b>schnell/); }
+  assert.equal(post.length, 2); assert.ok(post.some(m => /^To: eva@example\.org/m.test(m) && /^Reply-To: vertrieb@example\.org/m.test(m)), 'Kunde antwortet dem Vertrieb'); for (const m of post) { assert.match(m, /Angebotsunterlagen/); assert.doesNotMatch(m, /XLSX|Excel/); assert.doesNotMatch(m.slice(m.indexOf('Content-Type: text/html')), /<b>schnell/); }
   const a = (await admin.get('/api/admin/anfragen/' + r.j.vorgang)).j.anfrage; assert.equal(a.positionen[0].werte['anzahl-abteile'], '4'); assert.match(a.positionen[0].typ, /^KL26 4\//);
   assert.equal((await admin.get(`/api/admin/anfragen/${a.nr}/pdf/1`)).buf.subarray(0, 4).toString(), '%PDF');
   assert.match((await admin.get('/api/admin/anfragen/tabelle')).buf.toString(), /'=1\+1/);
