@@ -295,7 +295,8 @@ function szeneOffen(an, mitTaste = false) {
 function tuerUmschalten(id) {
   const d = Stage.Doors.list.find(x => x.id === id); if (!d) return;
   Stage.Doors.toggle(d); Stage.renderer.shadowMap.needsUpdate = true; Stage.invalidate(true);
-  S.tueren = Stage.Doors.list.every(x => x.target > 0.5); tuerKnopf(); if (UI.masse) masseZeichnen(true);
+  S.tueren = Stage.Doors.list.filter(x => x.door).every(x => x.target > 0.5); tuerKnopf();   // Schubladen hinter Türen zählen nicht mit
+  if (UI.masse) masseZeichnen(true);
   Stage.Doors.list.some(x => x.target > 0.5) ? (R.offen = true) : (R.offen = false);
 }
 function umgebungSetzen(k) {
