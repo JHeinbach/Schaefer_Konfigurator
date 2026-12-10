@@ -56,7 +56,9 @@ Vercel hat keinen dauerhaften Ordner. Deshalb liegen dort die Dateien in **Verce
 | `DATABASE_URL` | Verbindungsadresse (bei Supabase: Transaction pooler, Port 6543) |
 | `GEHEIMNIS` | mindestens 32 zufällige Zeichen; verschlüsselt die Zwei-Faktor-Daten, darf sich nicht ändern |
 | `ADRESSE` | öffentliche Adresse |
-| `SMTP_…`, `ZUGANG_PASSWORT` | wie oben; ohne SMTP werden keine E-Mails versendet |
+| `SMTP_…`, `MAIL_VON`, `ZUGANG_PASSWORT` | wie oben; ohne SMTP werden keine E-Mails versendet. `SMTP_BENUTZER` und `MAIL_ABSENDER` gehen auch |
+
+`vercel.json` leitet außerdem Adressen des früheren Konfigurators weiter (`/kleiderspind`, `/intern`, geteilte Links mit `?abteilbreite=` oder `?code=`).
 
 ## Aufbau
 
