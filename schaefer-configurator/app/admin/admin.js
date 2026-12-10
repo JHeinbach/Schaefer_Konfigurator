@@ -7,7 +7,7 @@
      3. Anfragen  4. Team, Zwei-Faktor, Empfänger, Protokoll  5. Seitenwechsel und Start
    ===================================================================== */
 import { $, $$, esc, api, toast, dialog, frage, datum, meldeFehler, arbeitet, befundeHtml } from './hilfen.js';
-import { paketDialog, einsammeln, ausEintraegen } from './paket.js';
+import { paketDialog, einsammeln, ausEintraegen, alsZip } from './paket.js';
 
 const ort = $('#seite'); let ich = null;
 
@@ -48,13 +48,14 @@ async function produkte() {
 }
 function verwalten(p) {
   const d = dialog(`<div class="pk-kopf"><h2>${esc(p.name)}</h2><button class="zu" type="button" data-zu aria-label="Schließen">×</button></div>
-    <div class="knoepfe links"><button class="btn" type="button" data-t="dateien">Dateien bearbeiten</button><a class="btn" href="/api/admin/produkte/${esc(p.id)}/paket">Ordner als ZIP laden</a>${p.live ? `<button class="btn" type="button" data-t="sichtbar">${p.sichtbar ? 'Ausblenden' : 'Einblenden'}</button>` : ''}<button class="btn gefahr" type="button" data-t="weg">Löschen</button></div>
+    <div class="knoepfe links"><button class="btn" type="button" data-t="dateien">Dateien bearbeiten</button><button class="btn" type="button" data-t="zip">Ordner als ZIP laden</button>${p.live ? `<button class="btn" type="button" data-t="sichtbar">${p.sichtbar ? 'Ausblenden' : 'Einblenden'}</button>` : ''}<button class="btn gefahr" type="button" data-t="weg">Löschen</button></div>
     <h3>Versionen</h3><ul class="versionen">${p.versionen.map(v => `<li><div><b>Version ${v.version}</b>${v.version === p.live ? '<i class="gut">Online</i>' : ''}<span>${datum(v.am)} · ${esc(v.von)} · ${v.dateien} Dateien, ${v.mb.toLocaleString('de-DE')} MB${v.notiz ? `<br>${esc(v.notiz)}` : ''}</span></div>${v.version === p.live ? '' : `<button class="btn" type="button" data-v="${v.version}">Veröffentlichen</button>`}</li>`).join('')}</ul>`, 'breit');
   d.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.v) arbeitet(b, async () => { await api(`/produkte/${p.id}/veroeffentlichen`, { methode: 'POST', daten: { version: Number(b.dataset.v) } }); toast(`Version ${b.dataset.v} ist online`); d.close(); zeigen(); });
     if (b.dataset.t === 'sichtbar') arbeitet(b, async () => { await api(`/produkte/${p.id}/sichtbar`, { methode: 'POST', daten: { an: !p.sichtbar } }); d.close(); zeigen(); });
     if (b.dataset.t === 'weg') arbeitet(b, async () => { if (!(await frage('Produkt löschen?', `„${p.name}“ verschwindet mit allen Versionen und SCHÄFER-Codes. Anfragen bleiben erhalten.`, 'Löschen', true))) return; await api(`/produkte/${p.id}`, { methode: 'DELETE' }); toast('Produkt gelöscht'); d.close(); zeigen(); });
+    if (b.dataset.t === 'zip') arbeitet(b, () => alsZip(p));
     if (b.dataset.t === 'dateien') { d.close(); dateien(p).catch(meldeFehler); }
   });
 }

@@ -13,13 +13,17 @@ const env = process.env;
 const adresse = String(env.ADRESSE || '').replace(/\/+$/, '');
 export const einstellungen = {
   port: Number(env.PORT || 5200), adresse, sicher: adresse.startsWith('https://'), proxy: env.PROXY === '1',
-  daten: path.resolve(ROOT, env.DATEN || 'daten'), imSpeicher: env.DATEN_IM_SPEICHER === '1', datenbank: env.DATABASE_URL || '',
+  daten: env.VERCEL ? '/tmp/daten' : path.resolve(ROOT, env.DATEN || 'daten'), imSpeicher: env.DATEN_IM_SPEICHER === '1', datenbank: env.DATABASE_URL || '',
+  /* Vercel: kein dauerhafter Ordner – Dateien in Vercel Blob, Datenbank über DATABASE_URL, Geheimnis aus der Umgebung */
+  vercel: !!env.VERCEL, blob: env.BLOB_READ_WRITE_TOKEN || '',
   zugang: env.ZUGANG_PASSWORT || '',
   mail: { host: env.SMTP_HOST || '', port: Number(env.SMTP_PORT || 587), user: env.SMTP_USER || '', passwort: env.SMTP_PASSWORT || '', von: env.MAIL_VON || 'SCHÄFER Konfigurator <konfigurator@localhost>' },
 };
 let schluessel = '';
 export function geheimnis() {
   if (schluessel) return schluessel;
+  if (env.GEHEIMNIS) return (schluessel = env.GEHEIMNIS);
+  if (env.VERCEL) throw new Error('GEHEIMNIS fehlt (Umgebungsvariable, mindestens 32 zufällige Zeichen).');
   const datei = path.join(einstellungen.daten, 'geheimnis.txt');
   fs.mkdirSync(einstellungen.daten, { recursive: true });
   if (!fs.existsSync(datei)) fs.writeFileSync(datei, crypto.randomBytes(48).toString('base64url'), { mode: 0o600 });

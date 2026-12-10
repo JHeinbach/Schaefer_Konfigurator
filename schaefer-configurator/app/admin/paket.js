@@ -2,9 +2,9 @@
    Admin – Produktordner hochladen
    ---------------------------------------------------------------------
    Ablauf: Ordner, ZIP oder einzelne Dateien ablegen → Server prüft → Vorschau oder sofort veröffentlichen. Kein Deployment.
-   Inhalt: 1. Dateien einsammeln (Ordner, ZIP, einzelnes 3D-Modell)  2. Dialog: hochladen, prüfen, übernehmen
+   Inhalt: 1. Dateien einsammeln (Ordner, ZIP, einzelnes 3D-Modell)  2. Übertragen (nur Fehlendes, in Teilen), alsZip()  3. Dialog: prüfen, übernehmen
    ===================================================================== */
-import { unzipSync } from '/app/vendor/three/examples/jsm/libs/fflate.module.js';
+import { unzipSync, zipSync } from '/app/vendor/three/examples/jsm/libs/fflate.module.js';
 import { pfadOk, endung, MAX } from '/gemeinsam/paket.js';
 import { $, esc, api, dialog, meldeFehler, befundeHtml, arbeitet, toast } from './hilfen.js';
 
@@ -35,30 +35,53 @@ export async function einsammeln(liste) {
   return aus;
 }
 
-/* ---------- 2. Dialog ---------- */
+/* ---------- 2. Übertragen ---------- */
+const TEIL = 4 * 1024 * 1024;   // wie server/api.js
+const pruefsumme = async f => [...new Uint8Array(await crypto.subtle.digest('SHA-256', await f.arrayBuffer()))].map(b => b.toString(16).padStart(2, '0')).join('');
+async function uebertragen({ f, sha, endung: e }, dazu, zeigen) {
+  const ziel = `/dateien/${sha}?endung=${encodeURIComponent(e)}`;
+  if (f.size <= TEIL) { await api(ziel, { methode: 'PUT', roh: f }); dazu(f.size); return; }
+  const teile = Math.ceil(f.size / TEIL);
+  for (let i = 0; i < teile; i++) { const t = f.slice(i * TEIL, (i + 1) * TEIL); await api(`${ziel}&teil=${i}`, { methode: 'PUT', roh: t }); dazu(t.size); zeigen(); }
+  await api(`/dateien/${sha}/zusammensetzen`, { methode: 'POST', daten: { endung: e, teile } });
+}
+/** Alle Dateien einer Version als ZIP speichern */
+export async function alsZip(p) {
+  const r = await api(`/produkte/${p.id}/dateien`), z = {};
+  await Promise.all(r.dateien.map(async f => { const a = await fetch(r.basis + f.pfad); if (!a.ok) throw new Error(`${f.pfad} konnte nicht geladen werden.`); z[`${p.id}/${f.pfad}`] = [new Uint8Array(await a.arrayBuffer()), { level: /\.(json|js|css|md|txt)$/.test(f.pfad) ? 6 : 0 }]; }));
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([zipSync(z)], { type: 'application/zip' })); a.download = `${p.id}-v${r.version}.zip`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+
+/* ---------- 3. Dialog ---------- */
 /** @param {{ fertig: () => void, start?: Map<string, File> }} o */
 export function paketDialog({ fertig, start }) {
-  const dateien = start || new Map();
-  let eingang = '', ergaenzen = true, stand = null, laeuft = false;
+  const dateien = new Map();   // Pfad → Prüfsumme der schon übertragenen Dateien
+  let ergaenzen = true, stand = null, laeuft = false;
   const d = dialog(`<div class="pk-kopf"><h2>Produkt hochladen</h2><button class="zu" type="button" data-zu aria-label="Schließen">×</button></div>
     <label class="ablage" id="ablage"><input type="file" id="ordner" webkitdirectory multiple hidden><b>Produktordner hierher ziehen</b><span>oder klicken und den Ordner wählen. Auch als ZIP; 3D-Modelle und Bilder können einzeln dazu.</span></label>
     <p class="pk-einzeln"><label class="link"><input type="file" id="einzeln" multiple hidden accept=".zip,.glb,.webp,.png,.jpg,.jpeg,.js,.json,.css,.md">ZIP oder einzelne Dateien wählen</label></p>
     <div id="pkStand" aria-live="polite"></div>`, 'breit');
   const ort = $('#pkStand', d), balken = (t, a) => { ort.innerHTML = `<div class="lauf"><span>${esc(t)}</span><progress max="1" value="${a}"></progress></div>`; };
+  const liste = () => [...dateien].map(([pfad, sha]) => ({ pfad, sha }));
   async function hochladen(neu) {
     if (laeuft) return; laeuft = true;
     try {
-      for (const [p, f] of neu) dateien.set(p, f);
       const gut = [...neu].filter(([p]) => pfadOk(p)), schlecht = [...neu.keys()].filter(p => !pfadOk(p));
-      eingang ||= (await api('/pakete', { methode: 'POST' })).eingang;
-      for (const [i, [p, f]] of gut.entries()) { balken(`${p} wird übertragen …`, i / gut.length); await api(`/pakete/${eingang}/datei?pfad=${encodeURIComponent(p)}`, { methode: 'PUT', roh: f }); }
+      const gross = gut.find(([, f]) => f.size > MAX.datei); if (gross) throw new Error(`${gross[0]} ist größer als 150 MB.`);
+      balken('Dateien werden gelesen …', 0);
+      const l = []; for (const [pfad, f] of gut) l.push({ pfad, f, endung: endung(pfad), sha: await pruefsumme(f) });
+      // nur übertragen, was der Server noch nicht hat
+      const fehlt = new Set((await api('/dateien/fehlen', { methode: 'POST', daten: { dateien: l.map(({ sha, endung: e }) => ({ sha, endung: e })) } })).fehlen), offen = l.filter(x => fehlt.has(x.sha)), summe = offen.reduce((a, x) => a + x.f.size, 0) || 1;
+      let fertigB = 0; const weiter = n => { fertigB += n; };
+      for (const x of offen) { balken(`${x.pfad} wird übertragen …`, fertigB / summe); await uebertragen(x, weiter, () => balken(`${x.pfad} wird übertragen …`, fertigB / summe)); }
+      for (const x of l) dateien.set(x.pfad, x.sha);
       await pruefen(schlecht);
-    } catch (e) { ort.innerHTML = ''; meldeFehler(e); if (e.code === 'eingang_fehlt') eingang = ''; }
+    } catch (e) { ort.innerHTML = ''; meldeFehler(e); }
     finally { laeuft = false; }
   }
   async function pruefen(schlecht = []) {
     balken('Paket wird geprüft …', 1);
-    const r = stand = await api(`/pakete/${eingang}/pruefen`, { methode: 'POST', daten: { ergaenzen } }), p = r.produkt;
+    const r = stand = await api('/pakete/pruefen', { methode: 'POST', daten: { dateien: liste(), ergaenzen } }), p = r.produkt;
     const extra = schlecht.map(x => ({ art: 'hinweis', datei: x, text: 'wurde ausgelassen (Dateiart oder Dateiname nicht erlaubt: keine Leerzeichen, keine Umlaute).' }));
     ort.innerHTML = `${p ? `<div class="pk-produkt"><div><b>${esc(p.name || 'Ohne Namen')}</b><span>/${esc(p.adresse || '?')}</span></div><em>${r.vorhanden ? `Neue Version ${r.vorhanden.version + 1}` : 'Neues Produkt'}</em></div>
         <p class="leise">${r.anzahl} Dateien · ${p.merkmale.map(m => `${esc(m.name)} (${m.werte})`).join(', ')}${r.modelle.length ? ` · ${r.modelle.length} 3D-Modell${r.modelle.length > 1 ? 'e' : ''}` : ''}</p>` : ''}
@@ -80,7 +103,7 @@ export function paketDialog({ fertig, start }) {
     if (b.dataset.als) {
       // Fenster sofort öffnen (sonst blockt der Browser es nach dem Warten) und danach auf die Vorschau schicken
       const live = b.dataset.als === 'live', fenster = window.open('', '_blank');
-      arbeitet(b, async () => { try { const r = await api(`/pakete/${eingang}/uebernehmen`, { methode: 'POST', daten: { live, ergaenzen, notiz: $('#notiz', d).value } }); if (fenster) fenster.location = `/${r.adresse}${live ? '' : '?entwurf=1'}`; toast(live ? `${r.name} ist online: /${r.adresse}` : `${r.name}: Version ${r.version} als Entwurf gespeichert`); d.close(); fertig(); } catch (x) { fenster?.close(); throw x; } });
+      arbeitet(b, async () => { try { const r = await api('/pakete/uebernehmen', { methode: 'POST', daten: { dateien: liste(), live, ergaenzen, notiz: $('#notiz', d).value } }); if (fenster) fenster.location = `/${r.adresse}${live ? '' : '?entwurf=1'}`; toast(live ? `${r.name} ist online: /${r.adresse}` : `${r.name}: Version ${r.version} als Entwurf gespeichert`); d.close(); fertig(); } catch (x) { fenster?.close(); throw x; } });
     }
   });
   if (start) hochladen(new Map(start));

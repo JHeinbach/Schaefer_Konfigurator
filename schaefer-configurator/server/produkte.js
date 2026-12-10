@@ -1,31 +1,29 @@
 /* =====================================================================
    Produkte und Produktpakete
    ---------------------------------------------------------------------
-   Ein Produkt ist ein Ordner (docs/PRODUKTPAKET.md). Hochgeladen wird Datei für Datei in einen Eingang, dann geprüft und als neue
-   Version abgelegt: DATEN/pakete/<produkt>/<stand>/. „stand“ ist die Prüfsumme des Inhalts – gleiche Adresse, gleicher Inhalt,
-   deshalb dürfen Browser die Dateien dauerhaft speichern. Kunden sehen nur die veröffentlichte Version.
+   Ein Produkt ist ein Ordner (docs/PRODUKTPAKET.md). Der Browser legt zuerst die Dateien ab, die noch fehlen (ablage.js), und schickt
+   dann die Liste { pfad, sha }. Daraus wird nach der Prüfung eine unveränderliche Version. „stand“ ist die Prüfsumme der Liste und
+   steht in der Adresse (/pakete/<produkt>/<stand>/…) – gleiche Adresse, gleicher Inhalt, deshalb dürfen Browser dauerhaft speichern.
+   Kunden sehen nur die veröffentlichte Version.
    Inhalt
      1. Lesen: katalog(), produktFuer(), paketDatei()
-     2. Eingang: eingangNeu(), eingangDatei(), eingangPruefen(), uebernehmen()
-     3. Verwalten: liste(), veroeffentlichen(), sichtbarkeit(), loeschen(), dateienVon(), dateiAendern(), alsZip()
-     4. erstbefuellen(): mitgelieferte Produkte (Ordner produkte/) beim ersten Start anlegen
+     2. Hochladen: pruefen(), uebernehmen()
+     3. Verwalten: liste(), veroeffentlichen(), sichtbarkeit(), loeschen(), dateienVon(), dateiAendern()
+     4. erstbefuellen(): mitgelieferte Produkte (Ordner produkte/) beim ersten Start anlegen; altesFormat()
      5. SCHÄFER-Codes: nummerFuer(), nummerSuchen()
    ===================================================================== */
 import fs from 'node:fs';
 import path from 'node:path';
-import os from 'node:os';
 import crypto from 'node:crypto';
-import { execFile } from 'node:child_process';
-import { promisify } from 'node:util';
+import { parse } from 'acorn';
 import { einstellungen as E, ROOT } from './einstellungen.js';
 import { q, tx, protokoll } from './db.js';
 import { fail } from './http.js';
 import { merken, leeren } from './kurzspeicher.js';
-import { writeZip } from './tabellen.js';
+import { ablegen, eintraege, inhalt } from './ablage.js';
 import { paketPruefen, pfadOk, endung, ARTEN, MAX } from '../gemeinsam/paket.js';
 import { extendedNumber } from '../gemeinsam/engine.js';
 
-const PAKETE = () => path.join(E.daten, 'pakete'), EINGANG = () => path.join(E.daten, 'eingang');
 const ID = /^[a-z0-9][a-z0-9-]{1,40}$/, STAND = /^[a-f0-9]{32}$/;
 const basis = v => `/pakete/${v.produkt}/${v.stand}/`;
 const fehlt = () => fail(404, 'Dieses Produkt gibt es nicht.', { code: 'produkt_fehlt', hinweis: 'Bitte zur Produktauswahl zurückkehren.' });
@@ -44,54 +42,43 @@ export async function produktFuer(adresse, entwurf = false) {
   };
   return entwurf ? laden() : merken('produkt:' + adresse, laden);
 }
-/** Datei eines Pakets für die Auslieferung (oder null) */
-export function paketDatei(id, stand, pfad) { if (!ID.test(id) || !STAND.test(stand) || !pfadOk(pfad)) return null; const f = path.join(PAKETE(), id, stand, pfad); return fs.existsSync(f) ? f : null; }
-
-/* ---------- 2. Eingang ---------- */
-const eingangOrdner = e => (/^[a-f0-9]{24}$/.test(e) && fs.existsSync(path.join(EINGANG(), e)) ? path.join(EINGANG(), e) : fail(404, 'Dieser Upload ist abgelaufen.', { code: 'eingang_fehlt', hinweis: 'Bitte den Ordner noch einmal hochladen.' }));
-export function eingangNeu() {
-  fs.mkdirSync(EINGANG(), { recursive: true });
-  for (const e of fs.readdirSync(EINGANG())) { const p = path.join(EINGANG(), e); if (Date.now() - fs.statSync(p).mtimeMs > 24 * 3600e3) fs.rmSync(p, { recursive: true, force: true }); }
-  const id = crypto.randomBytes(12).toString('hex'); fs.mkdirSync(path.join(EINGANG(), id)); return id;
-}
-export function eingangDatei(e, pfad, inhalt) {
-  const o = eingangOrdner(e);
-  if (!pfadOk(pfad)) fail(400, `„${String(pfad).slice(0, 80)}“ kann nicht übernommen werden.`, { code: 'datei_ungueltig', hinweis: `Erlaubt sind ${Object.keys(ARTEN).join(', ')}; Namen ohne Leerzeichen und Umlaute.` });
-  const f = path.join(o, pfad); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, inhalt);
-}
-/** Ordner → Map(Pfad → Inhalt) @returns {Map<string, Buffer>} */
-export function ordnerLesen(o) {
-  const m = new Map(); let summe = 0;
-  const gehen = (d, r) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { if (e.name.startsWith('.')) continue; const p = path.join(d, e.name), rel = r ? `${r}/${e.name}` : e.name; if (e.isDirectory()) gehen(p, rel); else if (e.isFile()) { summe += fs.statSync(p).size; if (summe > MAX.paket) fail(413, 'Das Paket ist größer als 400 MB.', { code: 'paket_gross' }); m.set(rel, fs.readFileSync(p)); } } };
-  gehen(o, ''); return m;
-}
-const neueste = id => q.eine('SELECT v.* FROM versionen v WHERE v.produkt = $1 ORDER BY version DESC LIMIT 1', id);
-/** Paket zusammenstellen: Hochgeladenes, auf Wunsch ergänzt um unveränderte Dateien der letzten Version */
-async function zusammenstellen(dateien, ergaenzen) {
-  let id = ''; const uebernommen = [];
-  if (ergaenzen) {
-    try { id = JSON.parse(dateien.get('produkt.json')?.toString('utf8') || '{}').id || ''; } catch { /* meldet die Prüfung */ }
-    const alt = ID.test(id) ? await neueste(id) : null;
-    if (alt) for (const [p, b] of ordnerLesen(path.join(PAKETE(), id, alt.stand))) if (!dateien.has(p)) { dateien.set(p, b); uebernommen.push(p); }
+/** Datei eines Pakets für die Auslieferung: Eintrag der Ablage oder null. Versionen ändern sich nie – einmal gelesen genügt */
+const verzeichnis = new Map();
+export async function paketDatei(id, stand, pfad) {
+  if (!ID.test(id) || !STAND.test(stand) || !pfadOk(pfad)) return null;
+  const k = `${id}/${stand}`;
+  if (!verzeichnis.has(k)) {
+    const v = await q.eine('SELECT dateien FROM versionen WHERE produkt = $1 AND stand = $2 LIMIT 1', id, stand); if (!v) return null;
+    const e = await eintraege(v.dateien.map(f => f.sha)); if (verzeichnis.size > 200) verzeichnis.clear();
+    verzeichnis.set(k, new Map(v.dateien.map(f => [f.pfad, e.get(f.sha + endung(f.pfad))])));
   }
-  return { dateien, uebernommen };
+  return verzeichnis.get(k).get(pfad) || null;
 }
-/** Schreibfehler im Code finden, bevor Kunden sie sehen (Node prüft nur, es führt nichts aus) */
-async function syntax(dateien) {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'paket-')), aus = [];
-  try {
-    for (const [p, b] of dateien) if (endung(p) === '.js') {
-      const f = path.join(tmp, 'm.mjs'); fs.writeFileSync(f, b);
-      try { await promisify(execFile)(process.execPath, ['--check', f], { timeout: 20000, env: {} }); }
-      catch (e) { const z = String(e.stderr || ''), zeile = /m\.mjs:(\d+)/.exec(z); aus.push({ art: 'fehler', datei: p, text: `Schreibfehler${zeile ? ` in Zeile ${zeile[1]}` : ''}: ${(/(\w*Error: .*)/.exec(z) || [0, 'nicht lesbar'])[1]}` }); }
-    }
-  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+
+/* ---------- 2. Hochladen ---------- */
+const neueste = id => q.eine('SELECT v.* FROM versionen v WHERE v.produkt = $1 ORDER BY version DESC LIMIT 1', id);
+/** Schreibfehler im Code finden, bevor Kunden sie sehen (nur lesen, nichts ausführen) */
+export function syntax(dateien) {
+  const aus = [];
+  for (const [p, b] of dateien) if (endung(p) === '.js') { try { parse(Buffer.from(b).toString('utf8'), { ecmaVersion: 'latest', sourceType: 'module' }); } catch (e) { aus.push({ art: 'fehler', datei: p, text: `Schreibfehler${e.loc ? ` in Zeile ${e.loc.line}` : ''}: ${e.message.replace(/ \(\d+:\d+\)$/, '')}` }); } }
   return aus;
 }
-/** @param {Map<string, Buffer>} roh @param {boolean} ergaenzen */
+/** @typedef {{ pfad: string, sha: string }} Datei
+    @param {Datei[]} roh hochgeladene Dateien @param {boolean} ergaenzen nicht mitgeschickte Dateien aus der letzten Version übernehmen */
 export async function pruefen(roh, ergaenzen = true) {
-  const { dateien, uebernommen } = await zusammenstellen(roh, ergaenzen), r = paketPruefen(dateien), d = r.produkt;
-  r.befunde.push(...await syntax(dateien));
+  if (!Array.isArray(roh) || roh.length > MAX.dateien || roh.some(f => !pfadOk(f?.pfad) || !/^[a-f0-9]{64}$/.test(f.sha))) fail(400, 'Die Dateiliste ist ungültig.', { code: 'liste_ungueltig', hinweis: `Höchstens ${MAX.dateien} Dateien; Namen ohne Leerzeichen und Umlaute.` });
+  const dateien = new Map(roh.map(f => [f.pfad, f.sha])), uebernommen = [];
+  let verz = await eintraege([...dateien.values()]);
+  const lesen = async p => { const e = verz.get(dateien.get(p) + endung(p)); return e || fail(409, `Die Datei „${p}“ ist nicht angekommen.`, { code: 'datei_fehlt', hinweis: 'Bitte noch einmal hochladen.' }); };
+  if (ergaenzen) {
+    let id = ''; try { if (dateien.has('produkt.json')) id = JSON.parse((await inhalt(await lesen('produkt.json'))).toString('utf8')).id || ''; } catch (e) { if (e.status) throw e; /* kein JSON: meldet die Prüfung */ }
+    const alt = ID.test(id) ? await neueste(id) : null;
+    if (alt) { for (const f of alt.dateien) if (!dateien.has(f.pfad)) { dateien.set(f.pfad, f.sha); uebernommen.push(f.pfad); } verz = await eintraege([...dateien.values()]); }
+  }
+  // Nur Texte werden wirklich geladen; von Bildern und Modellen genügen Größe und das Ergebnis vom Hochladen
+  const inhalte = new Map(await Promise.all([...dateien.keys()].map(async p => { const e = await lesen(p); return [p, ARTEN[endung(p)] === 'text' ? await inhalt(e) : { length: Number(e.groesse), modell: e.modell }]; })));
+  const r = paketPruefen(inhalte), d = r.produkt;
+  r.befunde.push(...syntax(inhalte));
   let vorhanden = null;
   if (d && ID.test(d.id || '')) {
     vorhanden = await q.eine('SELECT id, name, live_version, (SELECT max(version) FROM versionen WHERE produkt = p.id) AS version FROM produkte p WHERE id = $1', d.id);
@@ -99,37 +86,28 @@ export async function pruefen(roh, ergaenzen = true) {
     if (belegt) r.befunde.push({ art: 'fehler', datei: 'produkt.json', text: `Die Adresse „${d.adresse}“ gehört schon zu „${belegt.name}“.` });
   }
   r.befunde.sort((a, b) => Number(a.art !== 'fehler') - Number(b.art !== 'fehler'));
-  return { ok: !r.befunde.some(b => b.art === 'fehler'), befunde: r.befunde.slice(0, 80), modelle: r.modelle.map(m => ({ ...m, teile: m.teile.slice(0, 200) })), uebernommen, vorhanden,
-    produkt: d ? { id: d.id, adresse: d.adresse, name: d.name, merkmale: (d.characteristics || []).map(c => ({ name: c.name, werte: (c.values || []).length })) } : null, dateien, daten: d };
+  return { ok: !r.befunde.some(b => b.art === 'fehler'), anzahl: dateien.size, befunde: r.befunde.slice(0, 80), modelle: r.modelle.map(m => ({ ...m, teile: m.teile.slice(0, 200) })), uebernommen, vorhanden,
+    produkt: d ? { id: d.id, adresse: d.adresse, name: d.name, merkmale: (d.characteristics || []).map(c => ({ name: c.name, werte: (c.values || []).length })) } : null,
+    intern: { daten: d, liste: [...dateien].sort(([a], [b]) => (a < b ? -1 : 1)).map(([pfad, sha]) => ({ pfad, sha, groesse: inhalte.get(pfad).length })) } };
 }
-export const eingangPruefen = async (e, ergaenzen) => { const { dateien, daten, ...r } = await pruefen(ordnerLesen(eingangOrdner(e)), ergaenzen); return { ...r, anzahl: dateien.size }; };
-/** Geprüftes Paket als neue Version ablegen @param {Map<string, Buffer>} roh @param {{ wer: string, notiz?: string, live?: boolean, ergaenzen?: boolean }} o */
+/** Geprüftes Paket als neue Version ablegen @param {Datei[]} roh @param {{ wer: string, notiz?: string, live?: boolean, ergaenzen?: boolean }} o */
 export async function uebernehmen(roh, { wer, notiz = '', live = false, ergaenzen = true }) {
-  const r = await pruefen(roh, ergaenzen), d = r.daten;
+  const r = await pruefen(roh, ergaenzen), { daten: d, liste: l } = r.intern;
   if (!r.ok) fail(422, 'Das Paket hat noch Fehler und wurde nicht übernommen.', { code: 'paket_fehler', hinweis: 'Bitte die Befunde beheben und erneut hochladen.', details: r.befunde });
-  const h = crypto.createHash('sha256'), pfade = [...r.dateien.keys()].sort();
-  for (const p of pfade) h.update(p + '\0' + r.dateien.get(p).length + '\0').update(r.dateien.get(p));
-  const stand = h.digest('hex').slice(0, 32), ziel = path.join(PAKETE(), d.id, stand);
-  if (!fs.existsSync(ziel)) {
-    // erst vollständig danebenschreiben, dann umbenennen: ein abgebrochener Upload hinterlässt nie ein halbes Paket
-    const halb = `${ziel}.${crypto.randomBytes(4).toString('hex')}`;
-    for (const p of pfade) { const f = path.join(halb, p); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, r.dateien.get(p)); }
-    try { fs.renameSync(halb, ziel); } catch (e) { fs.rmSync(halb, { recursive: true, force: true }); if (!fs.existsSync(ziel)) throw e; }
-  }
+  const stand = crypto.createHash('sha256').update(l.map(f => `${f.pfad}\0${f.sha}`).join('\n')).digest('hex').slice(0, 32);
   const version = await tx(async () => {
     await q.tun('INSERT INTO produkte(id, adresse, name) VALUES($1, $2, $3) ON CONFLICT (id) DO NOTHING', d.id, d.adresse, d.name);
     await q.eine('SELECT 1 FROM produkte WHERE id = $1 FOR UPDATE', d.id);
     const alt = await neueste(d.id);
     if (alt && alt.stand === stand) return alt.version;   // derselbe Inhalt noch einmal: keine neue Version
     const n = (alt ? alt.version : 0) + 1;
-    await q.tun('INSERT INTO versionen(produkt, version, stand, produktdaten, dateien, notiz, von) VALUES($1,$2,$3,$4::jsonb,$5::jsonb,$6,$7)', d.id, n, stand, JSON.stringify(d), JSON.stringify(pfade.map(p => ({ pfad: p, groesse: r.dateien.get(p).length }))), String(notiz).slice(0, 300), wer);
+    await q.tun('INSERT INTO versionen(produkt, version, stand, produktdaten, dateien, notiz, von) VALUES($1,$2,$3,$4::jsonb,$5::jsonb,$6,$7)', d.id, n, stand, JSON.stringify(d), JSON.stringify(l), String(notiz).slice(0, 300), wer);
     await protokoll(wer, 'Version hochgeladen', `${d.id} · ${n}`);
     return n;
   });
   if (live) await veroeffentlichen(d.id, version, wer);
   return { id: d.id, adresse: d.adresse, name: d.name, version, live };
 }
-export async function eingangUebernehmen(e, o) { const ordner = eingangOrdner(e), r = await uebernehmen(ordnerLesen(ordner), o); fs.rmSync(ordner, { recursive: true, force: true }); return r; }
 
 /* ---------- 3. Verwalten ---------- */
 export async function liste() {
@@ -150,34 +128,49 @@ export async function sichtbarkeit(id, an, wer) {
   await q.tun('UPDATE produkte SET sichtbar = $2 WHERE id = $1', id, !!an); await protokoll(wer, an ? 'Produkt eingeblendet' : 'Produkt ausgeblendet', id); leeren();
 }
 export async function reihenfolge(ids, wer) { await tx(async () => { for (const [i, id] of ids.entries()) await q.tun('UPDATE produkte SET reihenfolge = $2 WHERE id = $1', String(id), (i + 1) * 10); }); await protokoll(wer, 'Reihenfolge geändert'); leeren(); }
-/** Produkt samt Versionen und Codes entfernen; Anfragen behalten ihre eigene Kopie. Die Dateien wandern nach DATEN/papierkorb */
+/** Produkt samt Versionen und Codes entfernen; eine Kopie liegt in der Tabelle „papierkorb“. Anfragen behalten ihre eigene Kopie */
 export async function loeschen(id, wer) {
-  if (!(await q.eine('SELECT 1 FROM produkte WHERE id = $1', id))) fehlt();
-  await tx(async () => { for (const t of ['nummern', 'versionen']) await q.tun(`DELETE FROM ${t} WHERE produkt = $1`, id); await q.tun('DELETE FROM produkte WHERE id = $1', id); });
-  const von = path.join(PAKETE(), id); if (fs.existsSync(von)) { const korb = path.join(E.daten, 'papierkorb'); fs.mkdirSync(korb, { recursive: true }); fs.renameSync(von, path.join(korb, `${id}-${Date.now()}`)); }
+  await tx(async () => {
+    const p = await q.eine('SELECT * FROM produkte WHERE id = $1', id); if (!p) fehlt();
+    await q.tun('INSERT INTO papierkorb(wer, inhalt) VALUES($1, $2::jsonb)', wer, JSON.stringify({ produkt: p, versionen: await q.alle('SELECT * FROM versionen WHERE produkt = $1', id), nummern: await q.alle('SELECT * FROM nummern WHERE produkt = $1', id) }));
+    for (const t of ['nummern', 'versionen']) await q.tun(`DELETE FROM ${t} WHERE produkt = $1`, id); await q.tun('DELETE FROM produkte WHERE id = $1', id);
+  });
   await protokoll(wer, 'Produkt gelöscht', id); leeren();
 }
 export async function dateienVon(id, version) {
   const v = version ? await q.eine('SELECT * FROM versionen WHERE produkt = $1 AND version = $2', id, Number(version) || 0) : await neueste(id); if (!v) fehlt();
-  return { version: v.version, stand: v.stand, basis: basis(v), dateien: v.dateien, inhalte: () => ordnerLesen(path.join(PAKETE(), id, v.stand)) };
+  return { version: v.version, basis: basis(v), dateien: v.dateien };
 }
 /** Eine Textdatei im Browser geändert → neue Version */
 export async function dateiAendern(id, pfad, text, o) {
   if (ARTEN[endung(pfad)] !== 'text' || !pfadOk(pfad)) fail(400, 'Nur Textdateien lassen sich hier bearbeiten.', { code: 'datei_ungueltig' });
-  const m = (await dateienVon(id)).inhalte(); m.set(pfad, Buffer.from(text, 'utf8'));
-  let neu = ''; try { neu = JSON.parse(m.get('produkt.json').toString('utf8')).id; } catch { /* meldet die Prüfung */ }
-  if (neu && neu !== id) fail(400, 'Die Kennung („id“) eines Produkts lässt sich nicht ändern.', { code: 'id_fest', hinweis: 'Für ein neues Produkt bitte einen eigenen Ordner hochladen.' });
-  return uebernehmen(m, { ...o, ergaenzen: false });
+  let neu = id; if (pfad === 'produkt.json') try { neu = JSON.parse(text).id; } catch { /* meldet die Prüfung */ }
+  if (neu !== id) fail(400, 'Die Kennung („id“) eines Produkts lässt sich nicht ändern.', { code: 'id_fest', hinweis: 'Für ein neues Produkt bitte einen eigenen Ordner hochladen.' });
+  const sha = await ablegen(Buffer.from(text, 'utf8'), endung(pfad));
+  return uebernehmen([...(await dateienVon(id)).dateien.filter(f => f.pfad !== pfad), { pfad, sha }], { ...o, ergaenzen: false });
 }
-export async function alsZip(id, version) { const v = await dateienVon(id, version); return { name: `${id}-v${v.version}.zip`, zip: writeZip(Object.fromEntries([...v.inhalte()].map(([p, b]) => [`${id}/${p}`, b]))) }; }
 
 /* ---------- 4. Erstbefüllung ---------- */
+/** Ordner in die Ablage legen @returns {Promise<Datei[]>} */
+async function ordnerAblegen(o, rel = '') {
+  const l = [];
+  for (const e of fs.readdirSync(path.join(o, rel), { withFileTypes: true })) { if (e.name.startsWith('.')) continue; const p = rel ? `${rel}/${e.name}` : e.name; if (e.isDirectory()) l.push(...await ordnerAblegen(o, p)); else l.push({ pfad: p, sha: await ablegen(fs.readFileSync(path.join(o, p)), endung(p)) }); }
+  return l;
+}
 export async function erstbefuellen(ordner = path.join(ROOT, 'produkte')) {
+  await altesFormat();
   const schon = new Set((await q.eine("SELECT wert FROM werte WHERE name = 'erstbefuellt'"))?.wert || []);
   for (const n of fs.existsSync(ordner) ? fs.readdirSync(ordner).sort() : []) {
     if (schon.has(n) || !fs.existsSync(path.join(ordner, n, 'produkt.json'))) continue;
-    if (!(await q.eine('SELECT 1 FROM produkte WHERE id = $1', n))) { const r = await uebernehmen(ordnerLesen(path.join(ordner, n)), { wer: 'Erstbefüllung', notiz: 'Mitgeliefert', live: true }); console.log(`Produkt angelegt: ${r.name} → /${r.adresse}`); }
+    if (!(await q.eine('SELECT 1 FROM produkte WHERE id = $1', n))) { const r = await uebernehmen(await ordnerAblegen(path.join(ordner, n)), { wer: 'Erstbefüllung', notiz: 'Mitgeliefert', live: true }); console.log(`Produkt angelegt: ${r.name} → /${r.adresse}`); }
     schon.add(n); await q.tun("INSERT INTO werte(name, wert) VALUES('erstbefuellt', $1::jsonb) ON CONFLICT (name) DO UPDATE SET wert = EXCLUDED.wert", JSON.stringify([...schon]));
+  }
+}
+/** Bis 10.12.2026 lag jede Version als eigener Ordner unter DATEN/pakete – einmalig in die Ablage übernehmen (die Ordner bleiben liegen) */
+async function altesFormat() {
+  for (const v of await q.alle("SELECT produkt, version, stand, dateien FROM versionen WHERE jsonb_array_length(dateien) > 0 AND NOT (dateien->0 ? 'sha')")) {
+    const l = []; for (const f of v.dateien) l.push({ ...f, sha: await ablegen(fs.readFileSync(path.join(E.daten, 'pakete', v.produkt, v.stand, f.pfad)), endung(f.pfad)) });
+    await q.tun('UPDATE versionen SET dateien = $3::jsonb WHERE produkt = $1 AND version = $2', v.produkt, v.version, JSON.stringify(l));
   }
 }
 

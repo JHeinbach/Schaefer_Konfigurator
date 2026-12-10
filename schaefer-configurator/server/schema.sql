@@ -7,7 +7,10 @@ CREATE TABLE IF NOT EXISTS produkte (
   sichtbar boolean NOT NULL DEFAULT false, live_version integer, reihenfolge integer NOT NULL DEFAULT 100,
   angelegt timestamptz NOT NULL DEFAULT now()
 );
--- Jede Version ist unveränderlich; Dateien liegen unter DATEN/pakete/<produkt>/<stand>/
+-- Dateiablage (server/ablage.js): jede Datei einmal, unter ihrer Prüfsumme; url nur bei Vercel Blob
+CREATE TABLE IF NOT EXISTS dateien (sha text NOT NULL, endung text NOT NULL, groesse bigint NOT NULL, url text NOT NULL DEFAULT '', modell jsonb, angelegt timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (sha, endung));
+CREATE TABLE IF NOT EXISTS teile (sha text NOT NULL, nr integer NOT NULL, url text NOT NULL DEFAULT '', am timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (sha, nr));
+-- Jede Version ist unveränderlich; dateien = [{ pfad, sha, groesse }]
 CREATE TABLE IF NOT EXISTS versionen (
   produkt text NOT NULL REFERENCES produkte(id), version integer NOT NULL, stand text NOT NULL,
   produktdaten jsonb NOT NULL, dateien jsonb NOT NULL, notiz text NOT NULL DEFAULT '', von text NOT NULL DEFAULT '',
@@ -36,4 +39,7 @@ CREATE TABLE IF NOT EXISTS konten (
 CREATE TABLE IF NOT EXISTS sitzungen (hash text PRIMARY KEY, konto uuid NOT NULL REFERENCES konten(id) ON DELETE CASCADE, bis timestamptz NOT NULL);
 CREATE TABLE IF NOT EXISTS drossel (schluessel text PRIMARY KEY, anzahl integer NOT NULL, bis timestamptz NOT NULL);
 CREATE TABLE IF NOT EXISTS protokoll (id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, am timestamptz NOT NULL DEFAULT now(), wer text NOT NULL, was text NOT NULL, objekt text NOT NULL DEFAULT '');
+-- Gelöschte Produkte samt Versionen (Dateien bleiben in der Ablage)
+CREATE TABLE IF NOT EXISTS papierkorb (id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, am timestamptz NOT NULL DEFAULT now(), wer text NOT NULL, inhalt jsonb NOT NULL);
+ALTER TABLE konten ADD COLUMN IF NOT EXISTS totp_neu text;
 CREATE TABLE IF NOT EXISTS werte (name text PRIMARY KEY, wert jsonb NOT NULL);
