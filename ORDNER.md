@@ -1,13 +1,13 @@
 # Ordnerstruktur – was ist was?
 
-Stand 27.10.2026. Kurz: **Live ist nur `schaefer-konfigurator-live/`.** Alles andere ist Archiv, Werkzeug oder liegt nur lokal auf einem Rechner.
+Stand 27.10.2026. Kurz: **Live ist `schaefer-configurator/`** (seit 10.12.2026), vorher `schaefer-konfigurator-live/`. Alles andere ist Archiv, Werkzeug oder liegt nur lokal auf einem Rechner.
 
 ## Im Repository (GitHub `JHeinbach/Schaefer_Konfigurator`)
 
 | Ordner | Was | Live? |
 |---|---|---|
-| `schaefer-konfigurator-live/` | Die App: Konfigurator für Spinde und Betriebseinrichtung (`/`), IT-Racks (`/rack`), Kundenportal, Mitarbeiterbereich (`/intern`, `/rack/intern`). Server, Datenbank-Migrationen, Tests, Doku. | **Ja.** Vercel-Root-Verzeichnis (siehe `schaefer-konfigurator-live/docs/VEROEFFENTLICHEN.md`) |
-| `schaefer-configurator/` | Eigenständiger Konfigurator für die Agentur: Produktauswahl, Konfigurator, Admin-Bereich, KL26 als Produktordner. Läuft auf einem eigenen Server, ohne Build (`schaefer-configurator/README.md`). | Noch nicht |
+| `schaefer-konfigurator-live/` | Die App: Konfigurator für Spinde und Betriebseinrichtung (`/`), IT-Racks (`/rack`), Kundenportal, Mitarbeiterbereich (`/intern`, `/rack/intern`). Server, Datenbank-Migrationen, Tests, Doku. | Abgelöst am 10.12.2026; läuft weiter unter seiner Vercel-Adresse (`konfigurator-betriebseinrichtungen-eta.vercel.app`) |
+| `schaefer-configurator/` | Eigenständiger Konfigurator für die Agentur: Produktauswahl, Konfigurator, Admin-Bereich, KL26 als Produktordner. Läuft auf einem eigenen Server, ohne Build (`schaefer-configurator/README.md`). | **Ja**, seit 10.12.2026 unter `konfig.hnbdev.de` (Vercel-Projekt `schaefer-configurator`) |
 | `archiv/SCHAEFER Konfigurator-Plattform/` | Alte lokale Plattform mit SQLite und CMS (Stand 09.10.2026). Wird nur noch von `npm run catalog:import` als Quelle gelesen. | Nein |
 | `archiv/SCHAEFER Rack-Konfigurator/` | Alter eigenständiger Rack-Konfigurator (Stand 08.10.2026). Seit 26.10. läuft der Rack-Konfigurator in `schaefer-konfigurator-live/rack/` und wird nur dort weiterentwickelt. | Nein |
 | `tools/geraete-sync/` | Richtet auf jedem Gerät den automatischen Git-Abgleich für Claude ein. | Nein |
