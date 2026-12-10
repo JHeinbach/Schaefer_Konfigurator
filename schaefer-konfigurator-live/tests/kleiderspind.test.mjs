@@ -129,7 +129,7 @@ test('Kunden werden zur eigenen Seite geleitet, Mitarbeiter bleiben im allgemein
   const gast = await unlocked(srv.base);
   const g = await gast.get('/api/produkt/kleiderspind-ba26?bereich=betrieb');
   assert.equal(g.status, 200, g.text);
-  assert.equal(g.j.definition.externalUrl, '/kl26');
+  assert.equal(g.j.definition.externalUrl, '/kleiderspind');
   assert.equal(g.j.definition.characteristics.length, 9);
   const m = await admin.get('/api/produkt/kleiderspind-ba26?bereich=betrieb');
   assert.equal(m.j.definition.externalUrl, undefined);

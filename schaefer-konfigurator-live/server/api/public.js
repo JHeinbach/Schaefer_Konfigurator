@@ -31,8 +31,8 @@ import { exportPacket, toJson, toSapCsv, toXlsx, toIdocXml } from '../lib/export
 import { sendRequestMails } from '../lib/anfrage-mails.js';
 import { merken } from '../lib/kurzspeicher.js';
 
-/** Produkte mit eigener Konfigurator-Seite (Adresse wie in vercel.json und server/local.js) */
-const EIGENE_SEITE = /** @type {Record<string, string>} */ ({ 'kleiderspind-ba26': '/kl26' });
+/** Produkte mit eigener Konfigurator-Seite (public/<seite>.html) */
+const EIGENE_SEITE = /** @type {Record<string, string>} */ ({ 'kleiderspind-ba26': '/kleiderspind' });
 
 /** Zuletzt angenommene Anfragen (ID des Browsers + E-Mail → Antwort), Schutz vor doppelten Vorgängen @type {Map<string, Promise<object>>} */
 const ANFRAGEN = new Map();
@@ -58,8 +58,14 @@ export function registerPublic(r) {
   // Bereich: Kopfzeile X-Bereich (Rack-Konfigurator) bzw. ?bereich=rack; ohne Angabe Betriebseinrichtung
   r.get('/api/katalog', async (req, res, { user, query }) => {
     const area = catalog.normArea(query.get('bereich') || req.headers['x-bereich']);
-    // Gäste (jeder Aufruf der Startseite): fertige Liste kurz aus dem Speicher statt aus der Datenbank
-    sendJson(res, 200, { items: user ? await katalogListe(user, area) : await merken('katalog:' + area, () => katalogListe(null, area)) });
+    // Preise nur, wo die Verwaltung sie freigegeben hat (Standard: überall „Auf Anfrage“) – ohne Freigabe verlassen sie den Server nicht
+    const sicht = await kundensicht.read();
+    // Schalter „Datenquelle“ (Kundensicht): Standard nur echte Produkte, sonst nur die generierten Beispieldaten
+    const items = (await catalog.catalog(user?.kind === 'staff' && !canArea(user, area) ? null : user, area, { withDefinition: area === 'rack', datenquelle: sicht.datenquelle })).map(i => kundensicht.preiseSichtbar(sicht, i.id) ? { ...i, preiseSichtbar: true }
+      : { ...i, preiseSichtbar: false, priceFrom: null, ...(i.definition ? { definition: kundensicht.ohnePreise(i.definition) } : {}) });
+    // Ein Einstieg für Kunden: der Rack-Bereich erscheint als eigene Kachel, sobald er für diesen Besucher freigegeben ist
+    if (area === 'betrieb') items.push({ id: 'it-racks', name: 'IT-Racks & Serverschränke', category: 'IT-Infrastruktur', tagline: 'Serverracks, Netzwerkschränke und Kühlung – im eigenen Rack-Konfigurator', image: '/rack/assets/thumbs/cut-model-is1server.webp?v=tb2', external: '/rack', live: true, priceFrom: null, sort: 9999 });
+    sendJson(res, 200, { items });
   });
   r.get('/api/produkt/:id', async (req, res, { user, params, query }) => {
     // Gäste (häufigster Fall, z. B. jeder Aufruf der Startseite): fertige Antwort kurz aus dem Speicher statt aus der Datenbank
@@ -90,19 +96,6 @@ export function registerPublic(r) {
     sendJson(res, 200, { definition: preiseSichtbar ? def : kundensicht.ohnePreise(def), priceList: {}, discount, preview: !!def._draft, texte: {}, preiseSichtbar });
   });
 
-  /** Produktliste eines Bereichs, wie dieser Besucher sie sehen darf @param {any} user @param {import('../lib/data/domain.types.d.ts').ProductArea} area */
-  async function katalogListe(user, area) {
-    // Preise nur, wo die Verwaltung sie freigegeben hat (Standard: überall „Auf Anfrage“) – ohne Freigabe verlassen sie den Server nicht
-    const sicht = await kundensicht.read();
-    // Schalter „Datenquelle“ (Kundensicht): Standard nur echte Produkte, sonst nur die generierten Beispieldaten
-    /** @type {any[]} */ let items = (await catalog.catalog(user?.kind === 'staff' && !canArea(user, area) ? null : user, area, { withDefinition: area === 'rack', datenquelle: sicht.datenquelle })).map(i => kundensicht.preiseSichtbar(sicht, i.id) ? { ...i, preiseSichtbar: true }
-      : { ...i, preiseSichtbar: false, priceFrom: null, ...(i.definition ? { definition: kundensicht.ohnePreise(i.definition) } : {}) });
-    // Adresse des Konfigurators je Produkt: eigene Seite (z. B. /kl26) oder der allgemeine Konfigurator – die Startseite verlinkt genau dorthin
-    if (area === 'betrieb') items = items.map(i => ({ ...i, seite: EIGENE_SEITE[i.id] || `/konfigurator?p=${encodeURIComponent(i.id)}` }));
-    // Ein Einstieg für Kunden: der Rack-Bereich erscheint als eigene Kachel, sobald er für diesen Besucher freigegeben ist
-    if (area === 'betrieb') items.push({ id: 'it-racks', name: 'IT-Racks & Serverschränke', category: 'IT-Infrastruktur', tagline: 'Serverracks, Netzwerkschränke und Kühlung – im eigenen Rack-Konfigurator', image: '/rack/assets/thumbs/cut-model-is1server.webp?v=tb2', external: '/rack', live: true, priceFrom: null, sort: 9999 });
-    return items;
-  }
   /** Antwort für Gäste ohne Konto (wird zwischengespeichert; Fehler werden nicht gespeichert) @param {string} id @param {string} bereich */
   async function produktFuerGast(id, bereich) {
     const p = await catalog.productRow(id);

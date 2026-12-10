@@ -1,0 +1,75 @@
+/* =====================================================================
+   SCHÄFER Konfigurator – Server
+   ---------------------------------------------------------------------
+   Inhalt
+     1. Seiten: / und /produkte (Auswahl), /admin, /<adresse> (Konfigurator), sonst 404
+     2. Dateien: /app/… (Oberfläche), /gemeinsam/… (Engine), /pakete/<produkt>/<stand>/… (Produktpakete)
+     3. starten(): Datenbank, mitgelieferte Produkte, erster Zugang
+   Kein Build: Was im Ordner liegt, wird ausgeliefert.
+   ===================================================================== */
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { pathToFileURL } from 'node:url';
+import { einstellungen as E, ROOT } from './einstellungen.js';
+import { dbOeffnen, dbSchliessen } from './db.js';
+import { securityHeaders, serveStatic, MIME } from './http.js';
+import { apiBeantworten } from './api.js';
+import { erstbefuellen, produktFuer, paketDatei } from './produkte.js';
+import { ersterZugang } from './konten.js';
+
+const APP = path.join(ROOT, 'app'), GEMEINSAM = path.join(ROOT, 'gemeinsam');
+
+/* ---------- 1. Seiten ---------- */
+function seite(req, res, name, status = 200) {
+  const html = fs.readFileSync(path.join(APP, name), 'utf8'), map = /<script type="importmap">([\s\S]*?)<\/script>/.exec(html);
+  securityHeaders(res, { html: true, hash: map ? `'sha256-${crypto.createHash('sha256').update(map[1]).digest('base64')}'` : '', secure: E.sicher, noindex: !!E.zugang || name === 'admin.html' || status !== 200 });
+  res.writeHead(status, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' }); res.end(req.method === 'HEAD' ? undefined : html);
+}
+/* ---------- 2. Dateien ---------- */
+function paket(req, res, teile) {
+  const f = paketDatei(teile[0], teile[1], teile.slice(2).join('/')); if (!f) return false;
+  securityHeaders(res, { secure: E.sicher });
+  // Adresse enthält die Prüfsumme des Inhalts: darf der Browser für immer behalten
+  res.writeHead(200, { 'Content-Type': MIME[path.extname(f).toLowerCase()] || 'application/octet-stream', 'Content-Length': fs.statSync(f).size, 'Cache-Control': 'public, max-age=31536000, immutable' });
+  if (req.method === 'HEAD') res.end(); else fs.createReadStream(f).on('error', () => res.destroy()).pipe(res);
+  return true;
+}
+const gleich = (a, b) => crypto.timingSafeEqual(crypto.createHash('sha256').update(a).digest(), crypto.createHash('sha256').update(b).digest());
+async function beantworten(req, res) {
+  let url, pfad; try { url = new URL(req.url, 'http://x'); pfad = decodeURIComponent(url.pathname); } catch { res.writeHead(400); res.end(); return; }
+  if (E.zugang && pfad !== '/api/status' && !gleich(String(req.headers.authorization || ''), 'Basic ' + Buffer.from('schaefer:' + E.zugang).toString('base64'))) { res.writeHead(401, { 'WWW-Authenticate': 'Basic realm="SCHAEFER Konfigurator", charset="UTF-8"', 'X-Robots-Tag': 'noindex' }); res.end('Zugang erforderlich.'); return; }
+  if (pfad.startsWith('/api/')) { await apiBeantworten(req, res, url); return; }
+  if (!['GET', 'HEAD'].includes(req.method)) { res.writeHead(405); res.end(); return; }
+  const opt = { secure: E.sicher };
+  if (pfad.startsWith('/pakete/') && paket(req, res, pfad.slice(8).split('/'))) return;
+  if (pfad.startsWith('/app/') && !pfad.endsWith('.html') && serveStatic(req, res, APP, pfad.slice(4), opt)) return;
+  if (pfad.startsWith('/gemeinsam/') && serveStatic(req, res, GEMEINSAM, pfad.slice(10), opt)) return;
+  if (pfad === '/favicon.ico') { serveStatic(req, res, APP, '/bilder/schaefer-zeichen-32.png', opt); return; }
+  if (pfad === '/' || pfad === '/produkte') { seite(req, res, 'start.html'); return; }
+  if (pfad === '/admin' || pfad === '/admin/') { seite(req, res, 'admin.html'); return; }
+  const adresse = /^\/([A-Za-z0-9][A-Za-z0-9-]{1,40})\/?$/.exec(pfad)?.[1].toLowerCase();
+  if (adresse) {
+    // Entwürfe haben noch keine öffentliche Adresse: die Seite lädt, die Daten gibt es nur mit Anmeldung
+    const da = url.searchParams.get('entwurf') === '1' || await produktFuer(adresse).then(p => p.adresse === adresse, e => { if (e.status === 404) return false; throw e; });
+    if (da) { seite(req, res, 'konfigurator.html'); return; }
+  }
+  seite(req, res, 'nicht-gefunden.html', 404);
+}
+
+/* ---------- 3. Start ---------- */
+export async function starten({ port = E.port, produkte = true } = {}) {
+  await dbOeffnen();
+  if (produkte) await erstbefuellen();
+  const server = http.createServer((req, res) => beantworten(req, res).catch(e => { console.error(e); if (!res.headersSent) res.writeHead(500); res.end(); }));
+  server.requestTimeout = 10 * 60 * 1000;   // große 3D-Modelle über langsame Leitungen
+  await new Promise(ok => server.listen(port, () => ok(0)));
+  return { server, port: /** @type {any} */ (server.address()).port, async ende() { server.closeAllConnections(); await new Promise(ok => server.close(ok)); await dbSchliessen(); } };
+}
+if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
+  const s = await starten(), link = await ersterZugang();
+  console.log(`\nSCHÄFER Konfigurator läuft: http://localhost:${s.port}   Admin-Bereich: http://localhost:${s.port}/admin`);
+  if (link) console.log(`\nNoch kein Admin-Konto. Erstes Konto hier einrichten (Link gilt bis zum nächsten Start):\n  ${link}\n`);
+  for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => s.ende().then(() => process.exit(0)));
+}

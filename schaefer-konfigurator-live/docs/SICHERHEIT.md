@@ -2,7 +2,7 @@
 
 Stand: 19.10.2026 · gilt für den Ordner `schaefer-konfigurator-live`
 
-Konfigurator Betriebseinrichtung (`/kl26`) und Produktauswahl (`/`): eigene Prüfung mit Lasttest, Vorfilter, strenger CSP und Restrisiken in [`SICHERHEIT-BETRIEBSEINRICHTUNG.md`](SICHERHEIT-BETRIEBSEINRICHTUNG.md) (26.11.2026).
+Konfigurator Betriebseinrichtung (Startseite `/`): eigene Prüfung mit Lasttest, Vorfilter, strenger CSP und Restrisiken in [`SICHERHEIT-BETRIEBSEINRICHTUNG.md`](SICHERHEIT-BETRIEBSEINRICHTUNG.md) (26.11.2026).
 
 ## Inhalt
 

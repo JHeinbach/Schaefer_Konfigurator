@@ -1,7 +1,7 @@
 /* ===================================================================
    Startseite der Konfigurator-Plattform – Produktauswahl
    -------------------------------------------------------------------
-   Werte wie im Kleiderspind-Konfigurator („SCHÄFER-Linie“, betriebseinrichtung/seite/css/kleiderspind.css) und auf der
+   Werte wie im Kleiderspind-Konfigurator (app/konfigurator/konfigurator.css) und auf der
    SCHÄFER-Website: Open Sans, Titel 300, Kacheln #F5F5F5 mit 9 px Rundung, blauer Kreis mit Pfeil.
    Inhalt: 1. Grundwerte  2. Kopfleiste  3. Einstieg  4. Kacheln  5. Meldung  6. Fußzeile  7. Telefon, weniger Bewegung
    =================================================================== */
@@ -45,27 +45,41 @@ h1 { margin: 0; font-size: clamp(30px, 3.2vw, 42px); font-weight: 300; line-heig
 .produkte { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin: 0; padding: 0; list-style: none; outline: none; }
 .produkte[data-anzahl="1"] { grid-template-columns: minmax(0, 1080px); justify-content: center; }
 .produkte[data-anzahl="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.platzhalter { height: 520px; border-radius: var(--r); background: var(--fill); }
+.platzhalter { height: 480px; border-radius: var(--r); background: var(--fill); }
 .kachel { display: flex; flex-direction: column; height: 100%; border-radius: var(--r); background: var(--fill); color: var(--ink); text-decoration: none; transition: background-color .22s; animation: rein .5s var(--ease) both; }
-.kachel-bild { position: relative; display: flex; align-items: flex-end; justify-content: center; height: 380px; padding: 40px 24px 0; }
-/* multiply: Produktbilder mit weißem Hintergrund stehen ohne Kasten auf der Kachel; die freigestellten Fotos behalten ihr Weiß */
-.kachel-bild img { max-width: 100%; height: 100%; min-width: 0; object-fit: contain; object-position: 50% 100%; mix-blend-mode: multiply; transition: opacity .38s var(--ease); }
-.kachel-bild img[src^="/assets/img/fotos/"] { mix-blend-mode: normal; }
-.kachel-bild.reihe { gap: clamp(16px, 6%, 72px); }
-.kachel-bild.reihe img { flex: 0 1 auto; width: auto; }
-.kachel-bild.wechsel img + img { position: absolute; inset: 40px 24px 0; width: calc(100% - 48px); height: calc(100% - 40px); opacity: 0; }
+/* Bühne: alle Ausführungen liegen übereinander, eine ist zu sehen; jede steht auf derselben Bodenlinie */
+.kachel-bild { position: relative; height: 380px; overflow: hidden; }
+.kachel-bild img { position: absolute; inset: 40px 24px 0; width: calc(100% - 48px); height: calc(100% - 40px); object-fit: contain; object-position: 50% 100%; mix-blend-mode: multiply; opacity: 0; transform: translateX(26px); transition: opacity .7s var(--ease), transform .9s var(--ease); }
+.kachel-bild img.frei { mix-blend-mode: normal; }
+.kachel-bild img.da { opacity: 1; transform: none; }
+.kachel-bild img.weg { transform: translateX(-26px); }
 .kachel-text { display: flex; flex: 1; flex-direction: column; padding: 34px 30px 30px; }
 .kachel-name { font-size: 19px; font-weight: 600; line-height: 1.35; }
 .kachel-zeile { margin-top: 2px; color: var(--ink-2); font-size: 16px; }
+.kachel-jetzt { display: flex; align-items: center; gap: 12px; min-height: 22px; margin-top: 14px; color: var(--ink-3); font-size: 14px; }
+.kachel-jetzt span { transition: opacity .3s; }
+.kachel-jetzt span.wechselt { opacity: 0; }
+.punkte { display: inline-flex; gap: 5px; }
+.punkte i { width: 6px; height: 6px; border-radius: 3px; background: var(--line-2); transition: width .5s var(--ease), background-color .5s; }
+.punkte i.da { width: 18px; background: var(--brand); }
 .kachel-los { display: inline-flex; align-items: center; gap: 12px; margin-top: auto; padding-top: 26px; color: var(--brand-ink); font-size: 17px; }
-.kachel-los i { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--brand); color: #fff; transition: background-color .22s; }
+.kachel-los > i { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--brand); color: #fff; transition: background-color .22s; }
 .kachel-los svg { width: 22px; height: 22px; stroke-width: 1.8; transition: transform .38s var(--ease); }
+/* Ein einzelnes Produkt: Text links, große Bühne rechts */
+@media (min-width: 701px) {
+  [data-anzahl="1"] .kachel { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); min-height: 480px; }
+  [data-anzahl="1"] .kachel-bild { order: 2; height: auto; }
+  [data-anzahl="1"] .kachel-bild img { inset: 44px 44px 0 0; width: calc(100% - 44px); height: calc(100% - 92px); }
+  [data-anzahl="1"] .kachel-text { justify-content: center; padding: 48px; }
+  [data-anzahl="1"] .kachel-name { font-size: 30px; font-weight: 300; }
+  [data-anzahl="1"] .kachel-zeile { margin-top: 6px; font-size: 17px; }
+  [data-anzahl="1"] .kachel-jetzt { margin-top: 30px; }
+  [data-anzahl="1"] .kachel-los { margin-top: 0; padding-top: 30px; }
+}
 @media (hover: hover) {
   .kachel:hover { background: #F0F1F2; }
-  .kachel:hover .kachel-los i { background: var(--brand-ink); }
+  .kachel:hover .kachel-los > i { background: var(--brand-ink); }
   .kachel:hover .kachel-los svg { transform: translate(2px, -2px); }
-  .kachel:hover .wechsel img:first-child { opacity: 0; }
-  .kachel:hover .wechsel img + img { opacity: 1; }
 }
 @keyframes rein { from { opacity: 0; } to { opacity: 1; } }
 
@@ -87,9 +101,7 @@ h1 { margin: 0; font-size: clamp(30px, 3.2vw, 42px); font-weight: 300; line-heig
 @media (max-width: 700px) {
   .produkte, .produkte[data-anzahl] { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   .kopf-innen { height: 52px; } .logo img { height: 33px; } .logo-trenner, .logo-wort { display: none; }
-  .kachel-bild { height: 270px; padding: 28px 20px 0; }
-  .kachel-bild.reihe { gap: 14px; height: 212px; }
-  .kachel-bild.wechsel img + img { inset: 28px 20px 0; width: calc(100% - 40px); height: calc(100% - 28px); }
+  .kachel-bild { height: 300px; } .kachel-bild img { inset: 28px 20px 0; width: calc(100% - 40px); height: calc(100% - 28px); }
   .kachel-text { padding: 24px 22px 22px; } .kachel-los { padding-top: 20px; }
   .platzhalter { height: 366px; }
 }

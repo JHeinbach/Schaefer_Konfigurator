@@ -5,21 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Konfigurator – SCHÄFER Betriebseinrichtungen</title>
 <meta name="description" content="Produkte von SCHÄFER Betriebseinrichtungen online konfigurieren: Produkt wählen, in 3D zusammenstellen und unverbindlich anfragen.">
-<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/schaefer-zeichen-32.png">
-<link rel="apple-touch-icon" href="/assets/img/schaefer-zeichen-180.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/app/bilder/schaefer-zeichen-32.png">
+<link rel="apple-touch-icon" href="/app/bilder/schaefer-zeichen-180.png">
 <meta name="theme-color" content="#FFFFFF">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Konfigurator – SCHÄFER Betriebseinrichtungen">
 <meta property="og:description" content="Produkt wählen, in 3D zusammenstellen und unverbindlich anfragen.">
-<!-- Startseite der Konfigurator-Plattform (/ und /produkte): Auswahl der Produkte. Die Kacheln kommen aus dem Katalog
-     (/api/katalog) – ein veröffentlichtes Produkt erscheint ohne neues Deployment. -->
-<script src="/assets/js/startseite-alte-links.js"></script>
-<link rel="preload" href="/vendor/fonts/open-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="modulepreload" href="/shared/produktfotos.js">
-<link rel="stylesheet" href="/vendor/fonts/open-sans.css">
-<link rel="stylesheet" href="/assets/css/startseite.css?v=1">
-<script src="/assets/js/zugang-hinweis.js" defer></script>
-<script type="module" src="/assets/js/startseite.js?v=1"></script>
+<!-- Produktauswahl (/ und /produkte): Die Kacheln kommen aus /api/katalog – ein veröffentlichtes Produkt erscheint sofort -->
+<link rel="preload" href="/app/vendor/fonts/open-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/app/vendor/fonts/open-sans.css">
+<link rel="stylesheet" href="/app/start/start.css">
+<script src="/app/einwilligung.js" defer></script>
+<script type="module" src="/app/start/start.js"></script>
 </head>
 <body data-cookie-ecke="links">
 <a class="skip" href="#produkte">Zu den Produkten springen</a>
@@ -27,7 +24,7 @@
 <header class="kopf">
   <div class="kopf-innen">
     <a class="logo" href="/" aria-label="SCHÄFER Betriebseinrichtungen – Startseite" aria-current="page">
-      <img src="/assets/img/schaefer-betriebseinrichtungen-logo.png" alt="SCHÄFER Betriebseinrichtungen" width="983" height="195">
+      <img src="/app/bilder/schaefer-betriebseinrichtungen-logo.png" alt="SCHÄFER Betriebseinrichtungen" width="983" height="195">
       <span class="logo-trenner" aria-hidden="true"></span><span class="logo-wort">Konfigurator</span>
     </a>
     <a class="tel" href="tel:+492741283770" title="Beratung +49 2741 283-770"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span><small>Beratung</small>+49 2741 283-770</span></a>

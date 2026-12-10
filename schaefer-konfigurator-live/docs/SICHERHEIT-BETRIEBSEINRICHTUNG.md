@@ -1,4 +1,4 @@
-# Sicherheit – Konfigurator Betriebseinrichtung (`/kl26`) und Produktauswahl (`/`)
+# Sicherheit – Konfigurator Betriebseinrichtung (Startseite `/`)
 
 Stand: 26.11.2026 · gilt für den Ordner `betriebseinrichtung/` und die Schnittstellen, die er benutzt · allgemeiner Teil: `docs/SICHERHEIT.md`
 

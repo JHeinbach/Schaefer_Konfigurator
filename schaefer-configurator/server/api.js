@@ -1,0 +1,97 @@
+/* =====================================================================
+   Schnittstellen /api/…
+   ---------------------------------------------------------------------
+   Inhalt
+     1. Öffentlich: Katalog, Produkt, Codes, Warenkorb, Anfrage (gedrosselt)
+     2. Admin: Anmeldung, Produkte und Pakete, Anfragen, Team – alles außer der Anmeldung nur mit Sitzung
+     3. apiBeantworten(): Vorfilter, Schutz vor fremden Seiten (CSRF), Fehler einheitlich
+   ===================================================================== */
+import { createRouter, readJson, readBody, sendJson, sendError, sendFile, fail, HttpError, securityHeaders } from './http.js';
+import { einstellungen as E } from './einstellungen.js';
+import { vorfilter } from './vorfilter.js';
+import * as produkte from './produkte.js';
+import * as anfragen from './anfragen.js';
+import * as warenkorb from './warenkorb.js';
+import * as konten from './konten.js';
+import { q } from './db.js';
+import { evaluate } from '../gemeinsam/engine.js';
+import { MAX } from '../gemeinsam/paket.js';
+
+const r = createRouter();
+export const ipVon = req => (E.proxy && String(req.headers['x-forwarded-for'] || '').split(',').at(-1).trim()) || req.socket.remoteAddress || '';
+
+/* ---------- 1. Öffentlich ---------- */
+r.get('/api/status', async (req, res) => { await q.eine('SELECT 1'); sendJson(res, 200, { ok: true }); });
+r.get('/api/katalog', async (req, res) => sendJson(res, 200, { produkte: await produkte.katalog() }));
+r.get('/api/produkt/:adresse', async (req, res, { p, suche }) => {
+  const entwurf = suche.get('entwurf') === '1'; if (entwurf && !(await konten.wer(req))) fail(401, 'Entwürfe sieht nur, wer im Admin-Bereich angemeldet ist.', { code: 'anmelden' });
+  sendJson(res, 200, { produkt: await produkte.produktFuer(p.adresse.toLowerCase().slice(0, 60), entwurf) });
+});
+r.post('/api/nummer', async (req, res) => {
+  await konten.drossel('nummer:' + ipVon(req), 200);
+  const b = await readJson(req, 64 * 1024), def = await produkte.datenFuerAnfrage(b.produkt); if (!def) fail(404, 'Dieses Produkt ist nicht verfügbar.', { code: 'produkt_fehlt' });
+  const ev = evaluate(def, Object.fromEntries(def.characteristics.map(c => [c.id, b.werte?.[c.id]]).filter(([, v]) => ['string', 'number'].includes(typeof v))));
+  sendJson(res, 200, { nummer: await produkte.nummerFuer(def, ev) });
+});
+r.get('/api/nummer/:nr', async (req, res, { p }) => {
+  await konten.drossel('code:' + ipVon(req), 60);
+  sendJson(res, 200, (await produkte.nummerSuchen(p.nr)) || fail(404, 'Dieser Code ist nicht bekannt.', { code: 'code_unbekannt', hinweis: 'Bitte die Schreibweise prüfen.' }));
+});
+for (const [pfad, tun] of /** @type {const} */ ([['anlegen', b => warenkorb.anlegen(b)], ['oeffnen', b => warenkorb.oeffnen(b.schluessel)], ['speichern', b => warenkorb.speichern(b.schluessel, b.positionen)]]))
+  r.post('/api/warenkorb/' + pfad, async (req, res) => { await konten.drossel(`korb-${pfad}:${ipVon(req)}`, pfad === 'anlegen' ? 20 : 120); sendJson(res, 200, await tun(await readJson(req, 2.5 * 1024 * 1024))); });
+r.post('/api/anfrage', async (req, res) => {
+  const b = await readJson(req, 4 * 1024 * 1024);
+  await konten.drossel('anfrage:' + ipVon(req), 20); await konten.drossel('anfrage:' + String(b.kontakt?.email || '').trim().toLowerCase().slice(0, 160), 8);
+  sendJson(res, 200, await anfragen.anlegen(b));
+});
+
+/* ---------- 2. Admin ---------- */
+r.get('/api/admin/einladung/:token', async (req, res, { p }) => { await konten.drossel('einladung:' + ipVon(req), 30); sendJson(res, 200, await konten.einladungLesen(p.token)); });
+r.post('/api/admin/einladung', async (req, res) => { await konten.drossel('einladung:' + ipVon(req), 30); sendJson(res, 200, { konto: await konten.einladungEinloesen(await readJson(req, 8192), res) }); });
+r.post('/api/admin/anmelden', async (req, res) => sendJson(res, 200, await konten.anmelden(await readJson(req, 8192), ipVon(req), res)));
+r.post('/api/admin/abmelden', async (req, res) => { await konten.abmelden(req, res); sendJson(res, 200, {}); });
+/** Route nur für Angemeldete */
+const admin = (methode, pfad, tun) => r[methode]('/api/admin' + pfad, async (req, res, o) => { const ich = await konten.wer(req); if (!ich) fail(401, 'Bitte anmelden.', { code: 'anmelden' }); const a = await tun({ req, res, ich, wer: ich.email, ...o }); if (!res.headersSent) sendJson(res, 200, a ?? {}); });
+admin('get', '/ich', ({ ich }) => ({ konto: konten.oeffentlich(ich) }));
+admin('get', '/produkte', async () => ({ produkte: await produkte.liste() }));
+admin('post', '/pakete', () => ({ eingang: produkte.eingangNeu() }));
+admin('put', '/pakete/:e/datei', async ({ req, p, suche }) => { produkte.eingangDatei(p.e, suche.get('pfad') || '', await readBody(req, MAX.datei)); });
+admin('post', '/pakete/:e/pruefen', async ({ req, p }) => produkte.eingangPruefen(p.e, (await readJson(req, 8192)).ergaenzen !== false));
+admin('post', '/pakete/:e/uebernehmen', async ({ req, p, wer }) => { const b = await readJson(req, 8192); return produkte.eingangUebernehmen(p.e, { wer, notiz: b.notiz, live: b.live === true, ergaenzen: b.ergaenzen !== false }); });
+admin('post', '/reihenfolge', async ({ req, wer }) => produkte.reihenfolge(((await readJson(req, 65536)).ids || []).slice(0, 500), wer));
+admin('post', '/produkte/:id/veroeffentlichen', async ({ req, p, wer }) => produkte.veroeffentlichen(p.id, (await readJson(req, 8192)).version, wer));
+admin('post', '/produkte/:id/sichtbar', async ({ req, p, wer }) => produkte.sichtbarkeit(p.id, (await readJson(req, 8192)).an === true, wer));
+admin('del', '/produkte/:id', ({ p, wer }) => produkte.loeschen(p.id, wer));
+admin('get', '/produkte/:id/dateien', async ({ p, suche }) => { const { inhalte, ...d } = await produkte.dateienVon(p.id, suche.get('version')); return d; });
+admin('put', '/produkte/:id/datei', async ({ req, p, wer }) => { const b = await readJson(req, 5 * 1024 * 1024); return produkte.dateiAendern(p.id, String(b.pfad || ''), String(b.text ?? ''), { wer, notiz: `${b.pfad} im Browser geändert`, live: false }); });
+admin('get', '/produkte/:id/paket', async ({ res, p, suche }) => { const z = await produkte.alsZip(p.id, suche.get('version')); sendFile(res, z.zip, { type: 'application/zip', name: z.name }); });
+admin('get', '/anfragen', async () => ({ anfragen: await anfragen.liste() }));
+admin('get', '/anfragen/tabelle', async ({ res }) => sendFile(res, Buffer.from(await anfragen.tabelle(), 'utf8'), { type: 'text/csv; charset=utf-8', name: 'Anfragen.csv' }));
+admin('get', '/anfragen/:nr', async ({ p }) => { const { kennung, ...a } = await anfragen.eine(p.nr); return { anfrage: a }; });
+admin('put', '/anfragen/:nr', async ({ req, p, wer }) => anfragen.aendern(p.nr, await readJson(req, 16384), wer));
+admin('get', '/anfragen/:nr/pdf/:i', async ({ res, p }) => { const a = await anfragen.eine(p.nr), i = Number(p.i); if (!a.positionen[i]) fail(404, 'Diese Position gibt es nicht.'); sendFile(res, await anfragen.pdfFuer(a, i), { type: 'application/pdf', name: `SCHAEFER_Angebotsunterlagen_${a.nr}${a.positionen.length > 1 ? '-' + (i + 1) : ''}.pdf` }); });
+admin('get', '/team', async () => ({ team: await konten.team(), vertriebMail: await anfragen.vertriebMail(), protokoll: await q.alle('SELECT am, wer, was, objekt FROM protokoll ORDER BY id DESC LIMIT 60') }));
+admin('post', '/team', async ({ req, wer }) => konten.einladen(await readJson(req, 8192), wer));
+admin('del', '/team/:id', ({ p, ich }) => konten.entfernen(p.id, ich));
+admin('put', '/vertriebmail', async ({ req, wer }) => anfragen.vertriebMailSetzen((await readJson(req, 8192)).email, wer));
+admin('post', '/zweifaktor', ({ ich }) => konten.zweiFaktorNeu(ich));
+admin('put', '/zweifaktor', async ({ req, ich }) => konten.zweiFaktorBestaetigen(ich, (await readJson(req, 8192)).code));
+
+/* ---------- 3. Beantworten ---------- */
+export async function apiBeantworten(req, res, url) {
+  securityHeaders(res, { secure: E.sicher, noindex: true });
+  try {
+    const lesen = ['GET', 'HEAD'].includes(req.method), ip = ipVon(req);
+    if (!url.pathname.startsWith('/api/admin/pakete/') || lesen) { const s = vorfilter(ip, !lesen); if (s) { res.setHeader('Retry-After', String(s)); throw new HttpError(429, 'Gerade kommen sehr viele Anfragen von Ihrem Anschluss.', { code: 'zu_viele', hinweis: `Bitte in ${s} Sekunden erneut versuchen.` }); } }
+    // Ändernde Aufrufe nur von der eigenen Seite: eigene Kopfzeile (kann ein fremdes Formular nicht setzen) und gleiche Herkunft
+    if (!lesen) {
+      let eigen = req.headers['x-skp'] === '1' && req.headers['sec-fetch-site'] !== 'cross-site';
+      try { if (req.headers.origin && new URL(req.headers.origin).host !== req.headers.host) eigen = false; } catch { eigen = false; }
+      if (!eigen) throw new HttpError(403, 'Die Anfrage wurde aus Sicherheitsgründen abgelehnt.', { code: 'herkunft', hinweis: 'Bitte die Seite neu laden.' });
+    }
+    const m = r.match(req.method === 'HEAD' ? 'GET' : req.method, url.pathname);
+    if (!m) throw new HttpError(404, 'Diese Schnittstelle gibt es nicht.', { code: 'unbekannt' });
+    if (m.wrongMethod) throw new HttpError(405, 'Diese Aktion ist hier nicht erlaubt.', { code: 'methode' });
+    await m.route.handler(req, res, { p: m.params, suche: url.searchParams });
+  } catch (e) { sendError(res, e); }
+}
