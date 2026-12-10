@@ -6,7 +6,7 @@
    einstellen. Kein Werbetracking; einzige freiwillige Kategorie ist „Komfort“ (Darstellung auf diesem Gerät merken).
    Ohne Zustimmung werden Komfort-Werte nicht gespeichert und vorhandene entfernt; Planungen und Anmeldung bleiben unberührt. */
 (() => {
-  const KEY = 'skp:einwilligung', DATENSCHUTZ = 'https://www.schaefer-betriebseinrichtungen.com/de/datenschutz/';
+  const KEY = 'skp:einwilligung', DATENSCHUTZ = 'https://www.schaefer-werke.de/de/datenschutz/';
   const KOMFORT = /^ks-/;
   const lesen = () => { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { return null; } };
   let wahl = lesen();

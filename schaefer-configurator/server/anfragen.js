@@ -8,6 +8,7 @@
 import { q, tx, protokoll } from './db.js';
 import { fail } from './http.js';
 import { mailSenden } from './mail.js';
+import { bereichVon, emailOk, PLATTFORM } from './bereiche.js';
 import { einstellungen as E } from './einstellungen.js';
 import { datenFuerAnfrage, nummerFuer } from './produkte.js';
 import { requestReceived, requestToSales } from './vorlagen/mail-vorlagen.js';
@@ -15,8 +16,7 @@ import { angebotPdf } from './vorlagen/pdf-angebot.js';
 import { toCsv } from './tabellen.js';
 import { evaluate, summarize, bomTotals } from '../gemeinsam/engine.js';
 
-const kurz = (v, n) => String(v ?? '').trim().slice(0, n), TELEFON = '+49 2741 283-770', MAX_POSITIONEN = 12;
-export const emailOk = e => /^[A-Za-z0-9.!#$%&*+/=?^_`{|}~-]{1,64}@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)*\.[A-Za-z]{2,}$/.test(e) && e.length <= 160;
+const kurz = (v, n) => String(v ?? '').trim().slice(0, n), MAX_POSITIONEN = 12;
 const bildOk = (b, max) => (typeof b === 'string' && b.length <= max && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(b) ? b : '');
 
 /* ---------- 1. Anlegen ---------- */
@@ -36,7 +36,7 @@ export async function anlegen(b) {
     const def = await datenFuerAnfrage(p?.produkt); if (!def) fail(404, 'Ein Produkt Ihrer Anfrage ist nicht mehr verfügbar.', { code: 'produkt_fehlt', hinweis: 'Bitte die Position aus dem Warenkorb entfernen.' });
     const werte = Object.fromEntries(def.characteristics.filter(c => ['string', 'number'].includes(typeof p.werte?.[c.id])).map(c => [c.id, String(p.werte[c.id]).slice(0, 200)]));
     const ev = evaluate(def, werte), menge = Math.max(1, Math.min(999, Math.round(Number(p.menge)) || 1)), summe = bomTotals(ev.bom, menge);
-    positionen.push({ produkt: def.id, name: def.name, beschreibung: kurz(def.description, 2000), titel: kurz(p.titel, 200) || def.name, menge, werte: ev.values, hinweis: kurz(p.hinweis, 3000), bild: bildOk(p.bild, 400000), code: await nummerFuer(def, ev), typ: ev.numbers.typeKey || '', katalog: ev.numbers.isCatalogItem,
+    positionen.push({ produkt: def.id, name: def.name, bereich: (await bereichVon(def.bereich)).id, beschreibung: kurz(def.description, 2000), titel: kurz(p.titel, 200) || def.name, menge, werte: ev.values, hinweis: kurz(p.hinweis, 3000), bild: bildOk(p.bild, 400000), code: await nummerFuer(def, ev), typ: ev.numbers.typeKey || '', katalog: ev.numbers.isCatalogItem,
       merkmale: summarize(def, ev), stueckliste: ev.bom.lines.map(l => ({ rolle: l.role, gruppe: l.group, sap: l.sap || '', shop: l.shop || '', text: l.text || def.name, menge: (l.qty || 1) * menge })), nettoCent: summe.netCents });
   }
   const kommentar = kurz(b.kommentar, 4000);
@@ -60,25 +60,29 @@ function paket(a, i) {
     stueckliste: p.stueckliste.map((l, n) => ({ position: n + 1, rolle: l.rolle, gruppe: l.gruppe, material: l.sap || l.shop, sapMaterial: l.sap, shopArtikel: l.shop, bezeichnung: l.text, menge: l.menge, mengeJeEinheit: l.menge / p.menge, listenpreis: null, einzelpreis: null, gesamtpreis: null, aufAnfrage: true })),
     preise: { waehrung: 'EUR', netto: null, vollstaendig: false, hinweis: 'Preis auf Anfrage.' } };
 }
-export const pdfFuer = (a, i, bilder = []) => angebotPdf(paket(a, i), { image: a.positionen[i].bild || null, bilder, beschreibung: a.positionen[i].beschreibung || '', preise: false });
+export const pdfFuer = async (a, i, bilder = []) => angebotPdf(paket(a, i), { marke: PLATTFORM, bereich: await bereichVon(a.positionen[i].bereich), image: a.positionen[i].bild || null, bilder, beschreibung: a.positionen[i].beschreibung || '', preise: false });
 async function mails(a, bilder) {
   try {
     const eingang = new Date(a.eingang), anhaenge = [], pos = [];
     for (const [i, p] of a.positionen.entries()) {
       const nummer = paket(a, i).vorgang.nummer, m = /^data:image\/(\w+);base64,(.+)$/.exec(p.bild), cid = m ? `konfiguration-${i + 1}` : '';
-      anhaenge.push({ filename: `SCHAEFER_Angebotsunterlagen_${nummer}.pdf`, content: await pdfFuer(a, i, a.positionen.length > 1 ? [] : bilder), contentType: 'application/pdf' });
-      if (m) anhaenge.push({ filename: `${cid}.${m[1] === 'jpeg' ? 'jpg' : m[1]}`, content: Buffer.from(m[2], 'base64'), contentType: `image/${m[1]}`, cid });
+      anhaenge[i] = []; anhaenge[i].push({ filename: `SCHAEFER_Angebotsunterlagen_${nummer}.pdf`, content: await pdfFuer(a, i, a.positionen.length > 1 ? [] : bilder), contentType: 'application/pdf' });
+      if (m) anhaenge[i].push({ filename: `${cid}.${m[1] === 'jpeg' ? 'jpg' : m[1]}`, content: Buffer.from(m[2], 'base64'), contentType: `image/${m[1]}`, cid });
       pos.push({ nummer, produkt: p.name, titel: p.titel, menge: p.menge, auswahl: p.merkmale.filter(x => x.valueName).map(x => [x.name, String(x.valueName)]), code: [p.katalog ? 'Artikelnummer' : 'SCHÄFER-Code', p.code], typ: p.typ, bild: cid, preis: 'auf Anfrage', hinweis: [p.hinweis, a.positionen.length > 1 ? '' : a.kommentar].filter(Boolean).join('\n\n') });
     }
-    const an = await vertriebMail(), k = a.kontakt;
-    // Antworten des Kunden gehen an den Vertrieb, nicht an die Versandadresse
-    const kunde = await mailSenden({ an: k.email, antwortAn: an, ...requestReceived({ name: a.kontakt.name, eingang, telefon: TELEFON, kontakt: 'Ihr persönlicher Ansprechpartner', positionen: pos }), anhaenge });
-    if (an) await mailSenden({ an, antwortAn: k.email, ...requestToSales({ page: `${(E.adresse || 'Konfigurator').replace(/^https?:\/\//, '')}/admin`, eingang, kommentar: a.positionen.length > 1 ? a.kommentar : '', kontakt: [['Firma', k.unternehmen], ['Name', k.name], ['E-Mail', k.email], ['Telefon', k.telefon], ['Ort', [k.plz, k.ort].filter(Boolean).join(' ')]].filter(x => x[1]), positionen: pos }), anhaenge });
+    // Jeder Geschäftsbereich bekommt seine Positionen, der Kunde eine gemeinsame Bestätigung; seine Antwort geht an alle beteiligten Bereiche
+    const k = a.kontakt, gruppen = new Map();
+    for (const [i, p] of a.positionen.entries()) { const b = await bereichVon(p.bereich); if (!gruppen.has(b.id)) gruppen.set(b.id, { b, nr: [] }); gruppen.get(b.id).nr.push(i); }
+    const beteiligt = [...gruppen.values()].map(g => g.b), einzig = beteiligt.length === 1 ? beteiligt[0] : null, antwortAn = [...new Set(beteiligt.map(b => b.email).filter(Boolean))].join(', ');
+    const kunde = await mailSenden({ an: k.email, antwortAn, ...requestReceived({ name: k.name, eingang, telefon: [...new Set(beteiligt.map(b => b.telefon))].join(' oder '), kontakt: einzig ? `Ihr Ansprechpartner von ${einzig.name}` : 'Ihr persönlicher Ansprechpartner', bereich: beteiligt.map(b => b.name).join(' und '), antwortbar: !!antwortAn, positionen: pos }), anhaenge: anhaenge.flat() });
+    for (const { b, nr } of gruppen.values()) if (b.email) {
+      const teil = nr.map(i => pos[i]), allein = teil.length === 1 && a.positionen.length > 1;
+      await mailSenden({ an: b.email, antwortAn: k.email, ...requestToSales({ bereich: b.name, page: `${(E.adresse || 'Konfigurator').replace(/^https?:\/\//, '')}/admin`, eingang, kommentar: teil.length > 1 ? a.kommentar : '', kontakt: [['Firma', k.unternehmen], ['Name', k.name], ['E-Mail', k.email], ['Telefon', k.telefon], ['Ort', [k.plz, k.ort].filter(Boolean).join(' ')]].filter(x => x[1]),
+        positionen: allein ? [{ ...teil[0], hinweis: [teil[0].hinweis, a.kommentar].filter(Boolean).join('\n\n') }] : teil }), anhaenge: nr.flatMap(i => anhaenge[i]) });
+    }
     return kunde;
   } catch (e) { console.error('E-Mails zur Anfrage', a.nr, e); return false; }
 }
-export const vertriebMail = async () => (await q.eine("SELECT wert FROM werte WHERE name = 'vertrieb_mail'"))?.wert || '';
-export async function vertriebMailSetzen(m, wer) { const e = kurz(m, 160); if (e && !emailOk(e)) fail(400, 'Bitte eine gültige E-Mail-Adresse angeben.', { code: 'email_ungueltig' }); await q.tun("INSERT INTO werte(name, wert) VALUES('vertrieb_mail', $1::jsonb) ON CONFLICT (name) DO UPDATE SET wert = EXCLUDED.wert", JSON.stringify(e)); await protokoll(wer, 'Empfänger der Anfragen geändert', e); }
 
 /* ---------- 3. Admin ---------- */
 export const liste = async () => (await q.alle('SELECT nr, status, kontakt, kommentar, eingang, positionen FROM anfragen ORDER BY eingang DESC LIMIT 1000')).map(a => ({ nr: a.nr, status: a.status, eingang: a.eingang, kontakt: a.kontakt, positionen: a.positionen.map(p => ({ titel: p.titel, menge: p.menge })) }));

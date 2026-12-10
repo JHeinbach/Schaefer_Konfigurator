@@ -15,6 +15,7 @@ import * as anfragen from './anfragen.js';
 import * as warenkorb from './warenkorb.js';
 import * as konten from './konten.js';
 import { zugangPruefen, zugangAendern } from './zugang.js';
+import { bereiche, bereicheSetzen } from './bereiche.js';
 import { mailStand, mailSpeichern, testmail } from './mail.js';
 import { q } from './db.js';
 import { evaluate } from '../gemeinsam/engine.js';
@@ -26,7 +27,7 @@ export const ipVon = req => (E.proxy && String(req.headers['x-forwarded-for'] ||
 /* ---------- 1. Öffentlich ---------- */
 r.get('/api/status', async (req, res) => { await q.eine('SELECT 1'); sendJson(res, 200, { ok: true }); });
 r.post('/api/zugang', async (req, res) => { await zugangPruefen((await readJson(req, 4096)).passwort, ipVon(req), res); sendJson(res, 200, {}); });
-r.get('/api/katalog', async (req, res) => sendJson(res, 200, { produkte: await produkte.katalog() }));
+r.get('/api/katalog', async (req, res) => sendJson(res, 200, { produkte: await produkte.katalog(), telefon: await produkte.telefonAller() }));
 r.get('/api/produkt/:adresse', async (req, res, { p, suche }) => {
   const entwurf = suche.get('entwurf') === '1'; if (entwurf && !(await konten.wer(req))) fail(401, 'Entwürfe sieht nur, wer im Admin-Bereich angemeldet ist.', { code: 'anmelden' });
   sendJson(res, 200, { produkt: await produkte.produktFuer(p.adresse.toLowerCase().slice(0, 60), entwurf) });
@@ -76,10 +77,10 @@ admin('get', '/anfragen/tabelle', async ({ res }) => sendFile(res, Buffer.from(a
 admin('get', '/anfragen/:nr', async ({ p }) => { const { kennung, ...a } = await anfragen.eine(p.nr); return { anfrage: a }; });
 admin('put', '/anfragen/:nr', async ({ req, p, wer }) => anfragen.aendern(p.nr, await readJson(req, 16384), wer));
 admin('get', '/anfragen/:nr/pdf/:i', async ({ res, p }) => { const a = await anfragen.eine(p.nr), i = Number(p.i); if (!a.positionen[i]) fail(404, 'Diese Position gibt es nicht.'); sendFile(res, await anfragen.pdfFuer(a, i), { type: 'application/pdf', name: `SCHAEFER_Angebotsunterlagen_${a.nr}${a.positionen.length > 1 ? '-' + (i + 1) : ''}.pdf` }); });
-admin('get', '/team', async () => ({ team: await konten.team(), vertriebMail: await anfragen.vertriebMail(), mail: await mailStand(), vorschau: !!E.zugang, protokoll: await q.alle('SELECT am, wer, was, objekt FROM protokoll ORDER BY id DESC LIMIT 60') }));
+admin('get', '/team', async () => ({ team: await konten.team(), bereiche: await bereiche(), mail: await mailStand(), vorschau: !!E.zugang, protokoll: await q.alle('SELECT am, wer, was, objekt FROM protokoll ORDER BY id DESC LIMIT 60') }));
 admin('post', '/team', async ({ req, wer }) => konten.einladen(await readJson(req, 8192), wer));
 admin('del', '/team/:id', ({ p, ich }) => konten.entfernen(p.id, ich));
-admin('put', '/vertriebmail', async ({ req, wer }) => anfragen.vertriebMailSetzen((await readJson(req, 8192)).email, wer));
+admin('put', '/bereiche', async ({ req, wer }) => bereicheSetzen((await readJson(req, 16384)).bereiche, wer));
 admin('put', '/mail', async ({ req, wer }) => { await konten.drossel('mail:' + wer, 30); await mailSpeichern(await readJson(req, 8192), wer); });
 admin('post', '/mail/test', async ({ ich, wer }) => { await konten.drossel('mail:' + wer, 30); await testmail(ich.email); return { an: ich.email }; });
 admin('put', '/vorschaupasswort', async ({ req, res, wer }) => zugangAendern((await readJson(req, 4096)).passwort, wer, res));

@@ -4,19 +4,22 @@
    Maße in Millimetern. Nullpunkt: Mitte des Produkts auf dem Boden; x = rechts, y = oben, z = nach vorn.
    Inhalt
      1. k.modell(datei, { massstab, oben, drehen })  GLB aus dem Paket laden → Teile nach Namen
-     2. Werkstoffe: k.lack(ral) · k.holz(art) · k.lochblech(ral, …) · k.stahl · k.schwarz · k.gummi · k.kunststoff(farbe) · k.glas
+     2. Werkstoffe: k.lack(ral) · k.holz(art) · k.lochblech(ral, …) · k.kunststoff(farbe) · k.stahl · k.verzinkt · k.alu · k.edelstahl · k.chrom · k.schwarz · k.gummi · k.glas
      3. k.bau(): ein Produkt zusammensetzen
           teil(modell, name, { x, y, z, dreh, spiegeln, farben, strecken, in })   Teil aus dem GLB einsetzen
           kasten(werkstoff, x0, x1, y0, y1, z0, z1, { radius, name, in })          Blech, Platte, Profil ohne Modell
+          zylinder(werkstoff, radius, laenge, x, y, z, { achse, name, in })        Rohr, Rolle, Fuß, Knopf (x, y, z = Mitte)
+          lochfeld(ral, breite, hoehe, x, y, z, { loch, teilung, form, dreh, in })  gelochte Fläche mit maßstäblichen Löchern
           gruppe(name, x, y, z, { in })                                            Teile zusammenfassen
           tuer(gruppe, { id, name, winkel, achse })                                Drehpunkt = Nullpunkt der Gruppe
-          auszug(gruppe, { id, name, weg })                                        Schublade, Schiebetür
+          auszug(gruppe, { id, name, weg, achse, hinter })                         Schublade, Schiebetür; hinter: Türen, die dafür offen sein müssen
+          hub(gruppe, { id, name, weg, texte })                                    Höhenverstellung
           fertig({ masse, ansichten })                                             Bodenkontakt, Maße, Klickpunkte
    ===================================================================== */
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { powder, woodMaterial, perforated, M, defineMaterials, rbox, boxGeo, MM } from '/app/buehne/kit.js';
+import { powder, woodMaterial, perforated, perfGeometry, M, defineMaterials, rbox, boxGeo, cyl, MM } from '/app/buehne/kit.js';
 
 const RAD = Math.PI / 180, ACHSE = { x: 0, y: 1, z: 2 };
 const TREFFER = new THREE.MeshBasicMaterial({ name: 'Trefferkörper', visible: false });
@@ -77,13 +80,13 @@ export function createBaukasten(def) {
     holz: (art = 'buche') => { defineMaterials(); return woodMaterial(art); },
     lochblech: (ral, o) => { defineMaterials(); return perforated(String(ral), o); },
     kunststoff: farbe => { defineMaterials(); return M.plastic(farbe); },
-    get stahl() { return stoff('steel'); }, get schwarz() { return stoff('plasticBlack'); }, get gummi() { return stoff('rubber'); },
+    get stahl() { return stoff('steel'); }, get verzinkt() { return stoff('zinc'); }, get alu() { return stoff('alu'); }, get edelstahl() { return stoff('stainless'); }, get chrom() { return stoff('chrome'); }, get schwarz() { return stoff('plasticBlack'); }, get gummi() { return stoff('rubber'); },
     glas: new THREE.MeshPhysicalMaterial({ name: 'Glas', color: '#EEF4F5', roughness: 0.05, transparent: true, opacity: 0.22, depthWrite: false }),
   };
 
   /* ---------- 3. Zusammensetzen ---------- */
   function bau() {
-    const wurzel = new THREE.Group(), anims = {}, klick = [];
+    const wurzel = new THREE.Group(), anims = {}, klick = [], hinterTuer = [], rueck = new Set();
     wurzel.name = def.name;
     const netz = (geo, mat, name, ziel) => { const m = new THREE.Mesh(geo, mat); m.name = name || ''; m.castShadow = mat !== werkstoffe.glas; m.receiveShadow = true; ziel.add(m); return m; };
     const b = {
@@ -100,12 +103,25 @@ export function createBaukasten(def) {
         const w = x1 - x0, h = y1 - y0, d = z1 - z0; if (w <= 0 || h <= 0 || d <= 0) throw new Error(`kasten „${name}“: Maße müssen größer als 0 sein (${w} × ${h} × ${d}).`);
         const n = netz(radius && Math.min(w, h, d) > radius * 2 ? rbox(w, h, d, radius) : boxGeo(w, h, d), mat, name, ziel); n.position.set(MM((x0 + x1) / 2), MM((y0 + y1) / 2), MM((z0 + z1) / 2)); return n;
       },
+      zylinder(mat, radius, laenge, x, y, z, { achse = 'y', name = '', in: ziel = wurzel } = {}) { const n = netz(cyl(radius, laenge, 28), mat, name, ziel); n.position.set(MM(x), MM(y), MM(z)); if (achse === 'x') n.rotation.z = Math.PI / 2; if (achse === 'z') n.rotation.x = Math.PI / 2; return n; },
+      lochfeld(ral, breite, hoehe, x, y, z, { loch = 5, teilung = 8, form = 'round', versetzt = false, dreh = 0, name = 'Lochblech', in: ziel = wurzel } = {}) { defineMaterials(); const m = perforated(String(ral), { shape: form, hole: loch, pitch: teilung, stagger: versetzt }), n = netz(perfGeometry(breite, hoehe, m), m, name, ziel); n.position.set(MM(x), MM(y), MM(z)); n.rotation.y = dreh * RAD; return n; },
       /** Tür/Klappe: dreht sich um den Nullpunkt der Gruppe. winkel > 0: Anschlag links (öffnet nach vorn), < 0: Anschlag rechts; Klappe: achse 'x' */
-      tuer(g, { id, name = 'Tür', winkel = 100, achse = 'y' }) { anims[id] = { label: name, value: 0, door: true, group: 'tueren', groupLabel: 'Türen', set: v => { g.rotation[achse] = -winkel * RAD * v * (achse === 'x' ? -1 : 1); } }; klick.push([id, name, g]); },
-      auszug(g, { id, name = 'Schublade', weg = 400, achse = 'z' }) { const start = g.position[achse]; anims[id] = { label: name, value: 0, door: true, group: 'tueren', groupLabel: 'Auszüge', set: v => { g.position[achse] = start + MM(weg) * v; } }; klick.push([id, name, g]); },
-      /** @param {{ masse?: { breite: number, hoehe: number, tiefe: number }, ansichten?: any[] }} [o] masse: Katalogmaße, sonst gemessen */
+      tuer(g, { id, name = 'Tür', winkel = 100, achse = 'y' }) { anims[id] = { label: name, value: 0, door: true, group: 'tueren', groupLabel: 'Türen', set: v => { g.rotation[achse] = -winkel * RAD * v * (achse === 'x' ? -1 : 1); } }; klick.push([id, name, g]); rueck.add(id); },
+      /** hinter: IDs der Türen davor – der Auszug fährt nur so weit aus, wie sie offen sind, und gehört nicht zum Knopf „Öffnen“ */
+      auszug(g, { id, name = 'Schublade', weg = 400, achse = 'z', hinter = [] }) { const start = g.position[achse]; anims[id] = { label: name, value: 0, door: !hinter.length, kind: 'door', group: 'tueren', groupLabel: 'Auszüge', set: v => { g.position[achse] = start + MM(weg) * v; } }; klick.push([id, name, g]); if (hinter.length) hinterTuer.push([id, hinter]); },
+      /** Höhenverstellung: eigener Klickpunkt, kein „Öffnen“. texte: [Beschriftung zum Hochfahren, zum Absenken] */
+      hub(g, { id = 'hub', name = 'Höhe', weg = 400, texte = ['Hochfahren', 'Absenken'] } = {}) { const start = g.position.y; anims[id] = { label: name, value: 0, door: false, texte, group: 'hub', groupLabel: name, set: v => { g.position.y = start + MM(weg) * v; } }; klick.push([id, name, g]); },
+      /** @param {{ masse?: { breite: number, hoehe: number, tiefe: number }, ansichten?: any[] }} [o] masse: Katalogmaße, sonst gemessen;
+          ansichten: zusätzliche Blickwinkel { id, name, richtung: [x, y, z], offen?, ziel?: [x, y, z] in mm, groesse?: Bildausschnitt in mm } */
       fertig({ masse = null, ansichten = [] } = {}) {
+        if (hinterTuer.length) {
+          const stand = {}, fahren = hinterTuer.map(([id, vor]) => [id, vor, anims[id].set]), frei = vor => Math.max(0, Math.min(1, (Math.min(1, ...vor.filter(t => anims[t]).map(t => stand[t] || 0)) - 0.8) / 0.2));
+          const stellen = () => { for (const [id, vor, set] of fahren) set((stand[id] || 0) * frei(vor)); };
+          for (const t of new Set(hinterTuer.flatMap(([, vor]) => vor))) if (anims[t]) { const set = anims[t].set; anims[t].set = v => { stand[t] = v; set(v); stellen(); }; }
+          for (const [id] of fahren) anims[id].set = v => { stand[id] = v; stellen(); };
+        }
         wurzel.updateMatrixWorld(true);
+        const alles = new THREE.Box3().setFromObject(wurzel), mitteZ = alles.min.z + (alles.max.z - alles.min.z) * 0.2;
         const hotspots = klick.map(([anim, label, g]) => {
           // Trefferkörper und Klickpunkt: Umriss des beweglichen Teils in seiner eigenen Lage, Punkt vorn in der Mitte
           const inv = g.matrixWorld.clone().invert(), box = new THREE.Box3(), t = new THREE.Box3();
@@ -113,15 +129,16 @@ export function createBaukasten(def) {
           const s = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
           const hit = new THREE.Mesh(new THREE.BoxGeometry(s.x, s.y, s.z), TREFFER); hit.position.copy(c); hit.layers.set(1); hit.name = 'Trefferkörper';
           hit.userData = { keep: true, noFit: true, pick: { anim, label }, dispose: true, treffer: true }; g.add(hit);
-          return { anim, label, obj: g, at: new THREE.Vector3(c.x, c.y, box.max.z + 0.004), n: new THREE.Vector3(0, 0, 1) };
+          const hinten = rueck.has(anim) && g.localToWorld(c.clone()).z < mitteZ;   // Rücktür: Klickpunkt zeigt nach hinten
+          return { anim, label, obj: g, at: new THREE.Vector3(c.x, c.y, hinten ? box.min.z - 0.004 : box.max.z + 0.004), n: new THREE.Vector3(0, 0, hinten ? -1 : 1) };
         });
         const rahmen = new THREE.Box3(); wurzel.traverse(o => { if (o.isMesh && !o.userData.noFit) rahmen.expandByObject(o); });
         const s = rahmen.getSize(new THREE.Vector3()), m = masse || { breite: Math.round(s.x * 1000), hoehe: Math.round(rahmen.max.y * 1000), tiefe: Math.round(s.z * 1000) };
-        Object.assign(wurzel.userData, { anims, hotspots, rahmen, masse: m, dims: { w: m.breite, h: m.hoehe, d: m.tiefe }, views: ansichten });
+        Object.assign(wurzel.userData, { anims, hotspots, rahmen, masse: m, dims: { w: m.breite, h: m.hoehe, d: m.tiefe }, views: ansichten.map(a => (a.richtung ? { id: a.id, name: a.name, knopf: true, dir: a.richtung, open: !!a.offen, ...(a.ziel ? { target: a.ziel.map(MM), span: MM(a.groesse || 400) } : {}) } : a)) });
         return wurzel;
       },
     };
     return b;
   }
-  return { THREE, url, modell, bau, ...Object.defineProperties({}, Object.getOwnPropertyDescriptors(werkstoffe)), get stahl() { return werkstoffe.stahl; }, get schwarz() { return werkstoffe.schwarz; }, get gummi() { return werkstoffe.gummi; } };
+  return { THREE, url, modell, bau, ...Object.defineProperties({}, Object.getOwnPropertyDescriptors(werkstoffe)), get stahl() { return werkstoffe.stahl; }, get schwarz() { return werkstoffe.schwarz; }, get verzinkt() { return werkstoffe.verzinkt; }, get alu() { return werkstoffe.alu; }, get edelstahl() { return werkstoffe.edelstahl; }, get chrom() { return werkstoffe.chrom; }, get gummi() { return werkstoffe.gummi; } };
 }

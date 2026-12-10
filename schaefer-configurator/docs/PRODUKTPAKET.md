@@ -8,7 +8,15 @@ mein-schrank/
 └─ bilder/*.webp     Fotos (Startseite, Auswahl)
 ```
 
-Erlaubt: `.json .js .css .md .txt .glb .webp .png .jpg`. Namen ohne Leerzeichen und Umlaute. Höchstens 150 MB je Datei, 400 MB gesamt. Vorlagen: `beispiele/materialschrank` (ein CAD-Modell, einfach), `produkte/kl26` (viele Teile, eigene Schritte).
+Erlaubt: `.json .js .css .md .txt .glb .webp .png .jpg`. Namen ohne Leerzeichen und Umlaute. Höchstens 150 MB je Datei, 400 MB gesamt. 
+
+| Vorlage | Zeigt |
+|---|---|
+| `beispiele/materialschrank` | Schrank aus einem CAD-Modell, Breiten durch Strecken |
+| `beispiele/arbeitstisch` | Tisch: Höhenverstellung, Holzplatte, Stückzahl, Detailansicht |
+| `beispiele/rollcontainer` | Schubladenschrank: Auszüge, Rollen, freier Text |
+| `beispiele/serverschrank` | IT-Technik: eigener Raum, Rückseite, Lochblech, Einbauten hinter der Tür |
+| `produkte/kl26` | viele CAD-Teile, eigene Schritte, Zubehör |
 
 ## 1. produkt.json
 
@@ -18,12 +26,14 @@ Erlaubt: `.json .js .css .md .txt .glb .webp .png .jpg`. Namen ohne Leerzeichen 
   "id": "mein-schrank",            // fest, ändert sich nie
   "adresse": "mein-schrank",       // configurator…/mein-schrank
   "name": "Materialschrank MS10",
+  "bereich": "betrieb",             // Geschäftsbereich: betrieb, it … (Admin → Team & Einstellungen); bestimmt Kontakt und Empfänger
   "category": "Werkstattschränke", "tagline": "Eine kurze Zeile für die Startseite",
   "start": { "breite": "1000" },   // Ausführung beim Öffnen
   "startseite": [                  // wechseln sich auf der Startseite ab; Klick öffnet genau diese Ausführung
     { "bild": "bilder/a.webp", "text": "Türen in Enzianblau", "werte": { "tuerfarbe": "5010" } }
   ],
-  "groups": [{ "id": "masse", "name": "Größe" }],           // je Gruppe ein Schritt
+  "umgebung": "werkstatt",         // Startraum: studio, umkleide, werkstatt, buero, beton oder ein eigener
+  "groups": [{ "id": "masse", "name": "Größe" }],           // je Gruppe ein Schritt; "ansicht": "open" öffnet dabei die Türen
   "characteristics": [{
     "id": "breite", "name": "Breite", "group": "masse", "default": "1000", "hilfe": "Text in der Vorschaublase",
     "values": [{ "id": "1000", "name": "1000 mm", "code": "100", "zusatz": "kleine Zeile", "hilfe": "…", "bild": "bilder/b.webp" }]
@@ -35,6 +45,12 @@ Erlaubt: `.json .js .css .md .txt .glb .webp .png .jpg`. Namen ohne Leerzeichen 
 ```
 
 - **Farben:** Sind alle Werte-IDs eines Merkmals RAL-Nummern aus `gemeinsam/farben.js`, erscheint es als Farbfelder.
+- **Zahlen:** `{ "id": "boeden", "name": "Geräteböden", "group": "innen", "type": "quantity", "min": 0, "max": 6, "step": 1, "default": 2, "unit": "Stück" }`. Grenzen je Auswahl: Regel mit `then: { "c": "boeden", "max": 4 }`. Auch für Maße in mm.
+- **Freier Text:** `"type": "text"`, dazu `maxLength`, `placeholder`; mit `"affectsNumber": true` gehört er zum Code.
+- **Nur manchmal sichtbar:** `"showIf": [{ "c": "front", "notIn": ["offen"] }]`, dazu `neutral` (Wert, solange ausgeblendet). Ein Schritt ohne sichtbare Merkmale entfällt.
+- **Reihenfolge:** Wichtiges zuerst. Ein Schritt richtet sich nach allen früheren, nie umgekehrt.
+- **Räume:** `umgebungen` schränkt die Auswahl ein. Eigene: `"raeume": [{ "id": "rechenzentrum", "name": "Rechenzentrum", "datei": "modelle/raum.glb", "farbe": "#C9CED3" }]`. Das Modell ist in Metern, Boden bei y = 0, Rückwand bei z = −0,3; Möbel in Gruppen `links` und `rechts` rücken mit der Produktbreite.
+- **Startseite:** Ab fünf Produkten aus zwei Kategorien (`category`) erscheint dort eine Auswahl nach Kategorie.
 - **Regeln** (`then`): `only: [...]`, `not: [...]`, `set: "wert"`. Was ein `set` fest vorgibt, wird ausgeblendet.
 - **Artikeltabelle:** `{ "id": "grundartikel", "role": "main", "name": "…", "qty": 1, "keys": ["breite"], "rows": [{ "v": { "breite": "1000" }, "sap": "B84…", "price": null }] }`. Ohne Angabe gilt „auf Anfrage“ ohne Nummer.
 - **Nichts erfinden:** Maße, Farben, Varianten und Nummern nur aus Unterlagen oder auf ausdrückliche Ansage.
@@ -59,16 +75,19 @@ Maße in **Millimetern**. Nullpunkt: Mitte des Produkts auf dem Boden, x nach re
 | Werkzeug | Wirkung |
 |---|---|
 | `k.modell(datei, { massstab, oben, drehen })` | GLB laden. `massstab: 0.001`, wenn die Datei in mm ist; `oben: 'z'` bei CAD-Achsen; `drehen`: Grad um die Hochachse, falls die Front nicht nach vorn zeigt. Danach gelten die Achsen oben. `modell.umriss('Teil')` liefert die Lage in mm |
-| `k.lack(ral)`, `k.holz('buche')`, `k.lochblech(ral, {…})`, `k.kunststoff('#333')`, `k.stahl`, `k.schwarz`, `k.gummi`, `k.glas` | Werkstoffe |
+| `k.lack(ral)`, `k.holz('buche')`, `k.lochblech(ral, {…})`, `k.kunststoff('#333')`, `k.stahl`, `k.verzinkt`, `k.alu`, `k.edelstahl`, `k.chrom`, `k.schwarz`, `k.gummi`, `k.glas` | Werkstoffe |
 | `b.teil(modell, name, { x, y, z, dreh, spiegeln, farben, strecken, in })` | Teil einsetzen; `farben` ordnet Werkstoffnamen des GLB zu (`'*'` = alle übrigen); ohne Namen das ganze Modell |
 | `strecken: [{ achse: 'x', ebene: 0, um: 200 }]` | länger ohne Verzerren: alles jenseits der Ebene rückt um `um` mm. Ebene in einen glatten Bereich legen, nie durch Griffe oder Löcher |
 | `b.kasten(werkstoff, x0, x1, y0, y1, z0, z1, { radius, name, in })` | einfaches Blech oder Profil ohne Modell |
+| `b.zylinder(werkstoff, radius, laenge, x, y, z, { achse, in })` | Rohr, Rolle, Fuß, Knopf; x, y, z = Mitte |
+| `b.lochfeld(ral, breite, hoehe, x, y, z, { loch, teilung, form, versetzt, dreh, in })` | gelochte Fläche, Löcher im Maßstab |
 | `b.gruppe(name, x, y, z, { in })` | Teile zusammenfassen; Nullpunkt = Drehpunkt |
 | `b.tuer(gruppe, { id, name, winkel, achse })` | Tür: `winkel` positiv = Anschlag links, negativ = rechts |
-| `b.auszug(gruppe, { id, name, weg })` | Schublade |
-| `b.fertig({ masse: { breite, hoehe, tiefe }, ansichten })` | abschließen; ohne `masse` wird gemessen |
+| `b.auszug(gruppe, { id, name, weg, hinter })` | Schublade; `hinter: ['tuer1']`: fährt nur aus, wenn diese Türen offen sind |
+| `b.hub(gruppe, { name, weg })` | Höhenverstellung |
+| `b.fertig({ masse: { breite, hoehe, tiefe }, ansichten })` | abschließen; ohne `masse` wird gemessen. `ansichten: [{ id, name, richtung: [x, y, z], offen, ziel: [x, y, z], groesse }]` ergänzt Blickwinkel, z. B. die Rückseite oder ein Detail |
 
-`werte` enthält alle gewählten Merkmale als Text. Weitere Möglichkeiten (Titel, eigene Bemaßung, eigene Schritte, Beispielbestückung, Piktogramme) stehen oben in `app/konfigurator/produkt.js`.
+`werte` enthält alle gewählten Merkmale als Text (Zahlenmerkmale als Zahl). Weitere Möglichkeiten (Titel, eigene Bemaßung, eigene Schritte, Beispielbestückung, Piktogramme) stehen oben in `app/konfigurator/produkt.js`.
 
 Verweise sind nur auf eigene Dateien (`./…`), `three`, `three/addons/…`, `konfigurator/kit` und `konfigurator/farben` möglich. Kein Netzwerk, kein Browser-Speicher.
 

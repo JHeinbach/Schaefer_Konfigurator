@@ -1,0 +1,116 @@
+{
+ "format": 1,
+ "id": "rollcontainer",
+ "adresse": "rollcontainer",
+ "name": "Rollcontainer (Beispiel)",
+ "category": "Arbeitsplätze",
+ "tagline": "Vorlage für Schubladenschränke: Schubladen, Rollen, Beschriftung",
+ "umgebung": "buero",
+ "groups": [
+  {
+   "id": "bau",
+   "name": "Aufteilung"
+  },
+  {
+   "id": "farbe",
+   "name": "Farben"
+  },
+  {
+   "id": "extra",
+   "name": "Beschriftung"
+  }
+ ],
+ "characteristics": [
+  {
+   "id": "schuebe",
+   "name": "Schubladen",
+   "group": "bau",
+   "default": "3",
+   "values": [
+    {
+     "id": "3",
+     "name": "3 gleich hohe"
+    },
+    {
+     "id": "4",
+     "name": "4 gleich hohe"
+    },
+    {
+     "id": "5",
+     "name": "1 flache, 4 gleich hohe"
+    }
+   ]
+  },
+  {
+   "id": "stand",
+   "name": "Unterbau",
+   "group": "bau",
+   "default": "rollen",
+   "values": [
+    {
+     "id": "rollen",
+     "name": "Rollen",
+     "zusatz": "zwei mit Bremse"
+    },
+    {
+     "id": "sockel",
+     "name": "Sockel"
+    }
+   ]
+  },
+  {
+   "id": "korpus",
+   "name": "Korpus",
+   "group": "farbe",
+   "default": "7035",
+   "values": [
+    {
+     "id": "7035",
+     "name": "Lichtgrau (RAL 7035)",
+     "code": "7035"
+    },
+    {
+     "id": "7016",
+     "name": "Anthrazitgrau (RAL 7016)",
+     "code": "7016"
+    }
+   ]
+  },
+  {
+   "id": "front",
+   "name": "Schubladen",
+   "group": "farbe",
+   "default": "5010",
+   "values": [
+    {
+     "id": "5010",
+     "name": "Enzianblau (RAL 5010)",
+     "code": "5010"
+    },
+    {
+     "id": "7035",
+     "name": "Lichtgrau (RAL 7035)",
+     "code": "7035"
+    },
+    {
+     "id": "7016",
+     "name": "Anthrazitgrau (RAL 7016)",
+     "code": "7016"
+    }
+   ]
+  },
+  {
+   "id": "schild",
+   "name": "Schild auf der obersten Schublade",
+   "group": "extra",
+   "type": "text",
+   "default": "",
+   "maxLength": 24,
+   "placeholder": "z. B. Werkzeug",
+   "affectsNumber": true
+  }
+ ],
+ "numbering": {
+  "prefix": "RC"
+ }
+}

@@ -17,15 +17,15 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
-const RAEUME = { umkleide: 'umkleide', werkstatt: 'werkstatt', buero: 'buero', beton: 'beton' };
-const url = name => `/app/raeume/${name}.glb`;
+const EINGEBAUT = ['umkleide', 'werkstatt', 'buero', 'beton'];
 const BLENDE_MS = 240;   // Dauer des Aus- und Einblendens
 
 /**
- * @param {{ produktBreite: () => number }} o produktBreite in Metern (Korpus)
+ * @param {{ produktBreite: () => number, eigeneRaeume?: () => { k: string, datei: string }[] }} o produktBreite in Metern (Korpus); eigeneRaeume: Räume aus dem Produktpaket
  * @returns Fabrik für adapter.createScenery der Bühne; zusätzlich .aktualisieren() nach neuer Spindbreite
  */
 export function createSzenen(o) {
+  const url = name => (EINGEBAUT.includes(name) ? `/app/raeume/${name}.glb` : o.eigeneRaeume?.().find(r => r.k === name)?.datei || '');
   let api = null;
   const fabrik = ({ container, maxAnisotropy, onChange }) => {
     const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
@@ -36,7 +36,7 @@ export function createSzenen(o) {
     function raum(name) {
       if (raeume.has(name)) return raeume.get(name);
       const p = loader.loadAsync(url(name)).then(gltf => {
-        const g = gltf.scene.children[0] || gltf.scene; g.name = 'Raum ' + name;
+        const g = gltf.scene.children.length === 1 ? gltf.scene.children[0] : gltf.scene; g.name = 'Raum ' + name;
         g.traverse(x => {
           if (!x.isMesh) return;
           // Wände, Decke, Boden werfen keinen Schatten (extras.schatten = false) – sonst lägen Raum und Spind im Dunkeln
@@ -53,7 +53,7 @@ export function createSzenen(o) {
         const links = g.getObjectByName('links'), rechts = g.getObjectByName('rechts'), ex = g.userData || {};
         const r = { g, links, rechts, abstandL: links?.userData?.abstand ?? 0.35, abstandR: rechts?.userData?.abstand ?? 0.35,
           halb: (ex.gespeichertFuerSpindbreite ?? 0.9) / 2, L: ex.links ?? -3.3, R: ex.rechts ?? 3.3, H: ex.hoehe ?? 2.9, wandZ: ex.wandZ ?? -0.3,
-          sicht: sichtTeile(g), dehnbar: dehnTeile(g), W: null };
+          sicht: sichtTeile(g), dehnbar: dehnTeile(g), W: null, dz: 0 };
         g.visible = false; container.add(g); raeume.set(name, r);
         if (aktuell === name) zeigen();
         onChange();
@@ -77,20 +77,22 @@ export function createSzenen(o) {
         const W = breite();
         if (r.links) r.links.position.x = -(W / 2 + r.abstandL);
         if (r.rechts) r.rechts.position.x = W / 2 + r.abstandR;
-        r.g.position.set(0, 0, 0);   // Ursprung = Boden unter der Mitte der Spindrückseite (wie der Spind)
-        if (r.W !== W) { r.W = W; dehnen(r, W); r.g.updateMatrixWorld(true); for (const t of r.sicht) t.box.setFromObject(t.o); }
+        // Tiefe Produkte (Tisch, Serverschrank): Raum so weit zurück, dass die Rückwand knapp hinter dem Produkt steht
+        const dz = box && !box.isEmpty() ? Math.min(0, box.min.z - 0.03 - r.wandZ) : 0;
+        r.g.position.set(0, 0, dz);
+        if (r.W !== W || r.dz !== dz) { r.W = W; r.dz = dz; dehnen(r, W); r.g.updateMatrixWorld(true); for (const t of r.sicht) t.box.setFromObject(t.o); }
       }
     }
     api = {
       set(name) {
-        aktuell = RAEUME[name] ? name : 'studio';
+        aktuell = url(name) ? name : 'studio';
         if (aktuell !== 'studio') { const r = raum(aktuell); if (r instanceof Promise) studio.visible = true; }
         zeigen();
       },
       fit(b) { box = b ? b.clone() : null; zeigen(); },
       aktualisieren: zeigen,
       /** Wartet, bis ein Raum geladen ist (für Renderings in diesem Raum) */
-      bereit: name => Promise.resolve(RAEUME[name] ? raum(name) : null),
+      bereit: name => Promise.resolve(url(name) ? raum(name) : null),
       /** Sichtregeln je Bild anwenden; ms = vergangene Zeit (Infinity: sofort, z. B. für Renderings).
           @returns 0 nichts geändert, 1 blendet gerade, 2 ein Teil ist erschienen oder verschwunden (Schatten neu) */
       blick(kamera, ms = 16) {
@@ -99,7 +101,7 @@ export function createSzenen(o) {
         const p = kamera.position, W = breite();
         // Welche Flächen sieht die Kamera nicht? Innenflächen der Seitenwände rücken mit der Spindbreite (gebaut für 900 mm)
         const L = r.L + (r.halb - W / 2), R = r.R - (r.halb - W / 2);
-        const hinten = p.z < r.wandZ, decke = p.y > r.H - 0.01;
+        const hinten = p.z < r.wandZ + (r.dz || 0), decke = p.y > r.H - 0.01;
         const weg = { links: p.x < L, rechts: p.x > R, hinten, decke, aussen: hinten || decke };
         // Verdecken: Rechteck und Tiefe des Spinds im Bild
         kamera.updateMatrixWorld();
