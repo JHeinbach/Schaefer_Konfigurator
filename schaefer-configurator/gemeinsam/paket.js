@@ -14,7 +14,7 @@ export const MAX = { dateien: 300, datei: 150 * 1024 * 1024, paket: 400 * 1024 *
 export const endung = p => (/\.[a-z0-9]+$/i.exec(p) || [''])[0].toLowerCase();
 export const pfadOk = p => typeof p === 'string' && p.length <= 160 && /^[A-Za-z0-9_][A-Za-z0-9_./-]*$/.test(p) && p.split('/').every(t => t && t !== '.' && t !== '..') && endung(p) in ARTEN;
 /** Adressen, die der Server selbst braucht */
-export const RESERVIERT = new Set(['admin', 'api', 'app', 'gemeinsam', 'pakete', 'produkte', 'konfigurator', 'index', 'robots', 'favicon']);
+export const RESERVIERT = new Set(['admin', 'api', 'app', 'gemeinsam', 'pakete', 'produkte', 'konfigurator', 'start', 'index', 'robots', 'favicon']);
 const IMPORT_FREI = /^(three|three\/addons\/[\w./-]+|konfigurator\/(kit|farben))$/;
 
 /* ---------- 2. Gesamtprüfung ---------- */

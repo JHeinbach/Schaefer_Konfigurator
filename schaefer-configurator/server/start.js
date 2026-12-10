@@ -65,7 +65,12 @@ export async function beantworten(req, res) {
 
 /* ---------- 3. Start ---------- */
 /** Datenbank und mitgelieferte Produkte – auf Vercel einmal je Instanz (api/index.js) */
-export async function vorbereiten(produkte = true) { await dbOeffnen(); if (produkte) await erstbefuellen(); }
+export async function vorbereiten(produkte = true) {
+  // Auf Vercel ginge ohne diese Werte alles Hochgeladene verloren und die Seite stünde ungeschützt im Netz: dann gar nicht erst öffnen
+  const fehlt = E.vercel ? ['DATABASE_URL', 'BLOB_READ_WRITE_TOKEN', 'GEHEIMNIS'].filter(n => !process.env[n]) : [];
+  if (fehlt.length) throw new Error(`Einstellungen fehlen: ${fehlt.join(', ')} (README, Betrieb auf Vercel)`);
+  await dbOeffnen(); if (produkte) await erstbefuellen();
+}
 export async function starten({ port = E.port, produkte = true } = {}) {
   await vorbereiten(produkte);
   const server = http.createServer((req, res) => beantworten(req, res).catch(e => { console.error(e); if (!res.headersSent) res.writeHead(500); res.end(); }));
