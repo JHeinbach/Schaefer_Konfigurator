@@ -1,0 +1,24 @@
+/* Zugangsseite – Werte wie auf der Produktauswahl (app/start/start.css). Inhalt: Grundwerte · Karte · Formular · Telefon */
+:root { --brand: #009FE3; --brand-ink: #0077B3; --ink: #1A1A1A; --ink-3: #666A6E; --rot: #B42318; }
+*, *::before, *::after { box-sizing: border-box; }
+body { display: grid; place-items: center; min-height: 100dvh; margin: 0; padding: 24px; background: #F5F5F5; color: var(--ink); font: 400 15px/1.55 'Open Sans', 'Segoe UI', system-ui, sans-serif; letter-spacing: .02em; -webkit-font-smoothing: antialiased; }
+main { display: grid; grid-template-columns: 1fr 1fr; width: min(940px, 100%); min-height: 540px; overflow: hidden; border-radius: 14px; background: #fff; box-shadow: 0 0 0 1px rgba(21,33,46,.05), 0 24px 60px -28px rgba(15,23,32,.35); }
+.foto { background: #E9EEF2 url(/app/bilder/sortiment.webp) 80.5% 50% / auto 118% no-repeat; }
+form { display: flex; flex-direction: column; justify-content: center; padding: 48px; }
+form > img { align-self: flex-start; width: auto; height: 44px; }
+h1 { margin: 40px 0 0; font-size: 32px; font-weight: 300; line-height: 1.2; }
+p { margin: 8px 0 32px; color: var(--ink-3); }
+label { font-size: 14px; font-weight: 600; }
+.feld { position: relative; margin-top: 8px; }
+input { width: 100%; height: 48px; padding: 0 52px 0 16px; border: 1px solid #808080; border-radius: 9px; background: #fff; color: inherit; font: inherit; font-size: 16px; }
+input:focus { border-color: var(--brand); outline: 3px solid rgba(0,159,227,.22); }
+#zeigen { position: absolute; top: 4px; right: 4px; display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 7px; background: none; color: var(--ink-3); cursor: pointer; }
+#zeigen:hover { background: #F5F5F5; } #zeigen:focus-visible, [type=submit]:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; } #zeigen[aria-pressed="true"] .strich { display: none; }
+#fehler { min-height: 24px; margin: 8px 0; color: var(--rot); font-size: 14px; }
+[type=submit] { height: 48px; border: 0; border-radius: 999px; background: var(--brand); color: #fff; font: inherit; font-size: 16px; letter-spacing: inherit; cursor: pointer; transition: background-color .14s; }
+[type=submit]:hover { background: var(--brand-ink); } [type=submit]:disabled { opacity: .55; cursor: default; }
+.falsch .feld { animation: wackeln .36s; } .falsch input { border-color: var(--rot); }
+@keyframes wackeln { 25% { transform: translateX(-6px); } 60% { transform: translateX(5px); } 85% { transform: translateX(-2px); } }
+@media (max-width: 760px) { body { padding: 16px; } main { grid-template-columns: 1fr; min-height: 0; max-width: 460px; } .foto { height: 150px; background-size: auto 150%; } form { padding: 30px 24px 28px; } form > img { height: 38px; } h1 { margin-top: 26px; font-size: 28px; } p { margin-bottom: 24px; } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

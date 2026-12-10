@@ -14,6 +14,7 @@ import * as ablage from './ablage.js';
 import * as anfragen from './anfragen.js';
 import * as warenkorb from './warenkorb.js';
 import * as konten from './konten.js';
+import { zugangPruefen } from './zugang.js';
 import { q } from './db.js';
 import { evaluate } from '../gemeinsam/engine.js';
 import { MAX } from '../gemeinsam/paket.js';
@@ -23,6 +24,7 @@ export const ipVon = req => (E.proxy && String(req.headers['x-forwarded-for'] ||
 
 /* ---------- 1. Öffentlich ---------- */
 r.get('/api/status', async (req, res) => { await q.eine('SELECT 1'); sendJson(res, 200, { ok: true }); });
+r.post('/api/zugang', async (req, res) => { await zugangPruefen((await readJson(req, 4096)).passwort, ipVon(req), res); sendJson(res, 200, {}); });
 r.get('/api/katalog', async (req, res) => sendJson(res, 200, { produkte: await produkte.katalog() }));
 r.get('/api/produkt/:adresse', async (req, res, { p, suche }) => {
   const entwurf = suche.get('entwurf') === '1'; if (entwurf && !(await konten.wer(req))) fail(401, 'Entwürfe sieht nur, wer im Admin-Bereich angemeldet ist.', { code: 'anmelden' });
