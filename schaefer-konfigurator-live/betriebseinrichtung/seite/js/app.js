@@ -470,7 +470,7 @@ function buehneStarten() {
 const Extras = createExtras({
   esc, toast, dialog: (html, f) => dialog(html, f), werte: () => zustand(), titel: () => titelText(), masse: () => S.masse, def: () => S.def,
   setzen(w) { if (sendet) return; alleSetzen(w); S.gesendet = null; adresseSchreiben(); zeichnen(); bauPlanen(); },
-  bild: async w => { if (!Vorschau) throw new Error('noch nicht bereit'); const c = Vorschau.rechnen({ ...evaluate(S.def, w).values, ...(w._innen ? { _innen: w._innen } : {}), ...(w._zub ? { _zub: w._zub } : {}) }, 'ganz'), k = document.createElement('canvas'); k.width = 260; k.height = 195; k.getContext('2d').drawImage(c, 0, 0, 260, 195); return k.toDataURL('image/jpeg', 0.82); },
+  bild: async w => { if (!Vorschau) throw new Error('noch nicht bereit'); const c = await Vorschau.rechnenFertig({ ...evaluate(S.def, w).values, ...(w._innen ? { _innen: w._innen } : {}), ...(w._zub ? { _zub: w._zub } : {}) }, 'ganz'), k = document.createElement('canvas'); k.width = 260; k.height = 195; k.getContext('2d').drawImage(c, 0, 0, 260, 195); return k.toDataURL('image/jpeg', 0.82); },
 });
 /* Vorschaublase: aktuelle Konfiguration mit der überstrichenen Auswahl (vorschau.js) */
 // Ausschnitt der Vorschaublase je Merkmal; Produktgruppe: die ersten zwei Türen offen, damit Hutboden, Fachböden und Doppel-Abteil zu sehen sind

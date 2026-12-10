@@ -3,7 +3,8 @@
    ---------------------------------------------------------------------
    Verweilt die Maus kurz auf einer Auswahl, erscheint eine kleine Blase mit Bild (klein gerechnet, eigener Ausschnitt je
    Merkmal; Produktgruppe mit offenen Türen der ersten zwei Abteile, Türausführung und Schloss als Nahaufnahme) und Entscheidungshilfe. Gerechnet wird mit demselben Renderer wie die Bühne in ein eigenes kleines Bild –
-   die Bühne selbst bleibt unberührt. Bilder werden gemerkt.
+   die Bühne selbst bleibt unberührt. Bilder werden gemerkt – aber nur fertige: Lädt eine Textur noch nach (z. B. die
+   Buchenleisten der Sitzbank beim ersten Zeigen), wird das Bild nach dem Laden neu gerechnet und erst dann gemerkt.
    Inhalt
      1. Kleines Bild rechnen  2. Blase zeigen, platzieren, schließen
    ===================================================================== */
@@ -50,8 +51,15 @@ export function createVorschau({ stage, bauen, darf, inhalt }) {
     const c = bs.getCenter(new THREE.Vector3()), b = new THREE.Box3(new THREE.Vector3(c.x - 0.05, c.y - 0.038, bt.max.z - 0.004), new THREE.Vector3(c.x + 0.05, c.y + 0.038, bs.max.z));
     return { punkte: ecken(b), dir: new THREE.Vector3(0.55, 0.18, 1) };
   }
+  // Texturen, deren Bild noch lädt (TextureLoader setzt image erst nach dem Laden) – ohne sie wäre z. B. die Buche weiß
+  function offeneTexturen(g) {
+    const offen = new Set();
+    g.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) for (const v of Object.values(m)) if (v && v.isTexture && !v.image) offen.add(v); });
+    return [...offen];
+  }
   function rechnen(werte, ausschnitt) {
     const S = stage(), r = S.renderer, t = aufbauen(), g = bauen(werte); if (!g) return null;
+    const unfertig = offeneTexturen(g);
     const offen = ausschnitt === 'innen'; if (offen) for (const a of Object.values(g.userData.anims)) a.set(1);
     // teiloffen (Produktgruppe): Türen der ersten zwei Abteile offen, die übrigen zu – Einteilung und geschlossene Front zugleich
     const teil = ausschnitt === 'teiloffen'; if (teil) for (const [id, a] of Object.entries(g.userData.anims)) if (/^tuer[12](\D|$)/.test(id)) a.set(1);
@@ -79,7 +87,16 @@ export function createVorschau({ stage, bauen, darf, inhalt }) {
     const x = c.getContext('2d'), d = x.createImageData(B, H);
     for (let y = 0; y < H; y++) d.data.set(t.puffer.subarray((H - 1 - y) * B * 4, (H - y) * B * 4), y * B * 4);
     x.putImageData(d, 0, 0);
+    if (unfertig.length) c.unfertig = unfertig;
     return c;
+  }
+  // Fehlende Texturen abwarten (höchstens 8 s), dann neu rechnen und das Bild in der offenen Blase tauschen
+  function nachreichen(el, i, unfertig, seit = performance.now()) {
+    if (unfertig.some(tx => !tx.image)) { if (performance.now() - seit < 8000) setTimeout(() => nachreichen(el, i, unfertig, seit), 120); return; }
+    let c = null; try { c = rechnen(i.werte, i.ausschnitt); } catch (e) { console.warn('Vorschau', e); }
+    if (!c) return;
+    if (!c.unfertig) { bilder.set(i.schluessel, c); if (bilder.size > MERKEN) bilder.delete(bilder.keys().next().value); }
+    if (ziel === el && !blase.hidden) blase.querySelector('canvas')?.replaceWith(c);
   }
 
   /* ---------- 2. Blase ---------- */
@@ -102,7 +119,11 @@ export function createVorschau({ stage, bauen, darf, inhalt }) {
     let c = null;
     if (i.werte) {
       c = bilder.get(i.schluessel);
-      if (!c) { try { c = rechnen(i.werte, i.ausschnitt); } catch (e) { console.warn('Vorschau', e); } if (c) { bilder.set(i.schluessel, c); if (bilder.size > MERKEN) bilder.delete(bilder.keys().next().value); } }
+      if (!c) {
+        try { c = rechnen(i.werte, i.ausschnitt); } catch (e) { console.warn('Vorschau', e); }
+        if (c?.unfertig) setTimeout(() => nachreichen(el, i, c.unfertig), 120);
+        else if (c) { bilder.set(i.schluessel, c); if (bilder.size > MERKEN) bilder.delete(bilder.keys().next().value); }
+      }
     }
     blase.replaceChildren();
     if (c) blase.append(c);
@@ -131,5 +152,14 @@ export function createVorschau({ stage, bauen, darf, inhalt }) {
   addEventListener('scroll', schliessen, { passive: true });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') schliessen(); });
   document.documentElement.addEventListener('pointerleave', schliessen);
-  return { schliessen, rechnen, leeren() { bilder.clear(); } };
+  // Für gespeicherte Bilder (Warenkorb): erst rechnen, wenn alle Texturen da sind (höchstens 8 s warten)
+  async function rechnenFertig(werte, ausschnitt) {
+    let c = rechnen(werte, ausschnitt);
+    for (const seit = performance.now(); c?.unfertig && performance.now() - seit < 8000;) {
+      await new Promise(r => setTimeout(r, 120));
+      if (!c.unfertig.some(tx => !tx.image)) c = rechnen(werte, ausschnitt);
+    }
+    return c;
+  }
+  return { schliessen, rechnen, rechnenFertig, leeren() { bilder.clear(); } };
 }
