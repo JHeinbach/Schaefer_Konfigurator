@@ -3,6 +3,7 @@
  "id": "serverschrank",
  "adresse": "serverschrank",
  "name": "Serverschrank (Beispiel)",
+ "bereich": "it",
  "category": "IT-Systeme",
  "tagline": "Vorlage für IT-Technik: eigener Raum, Rückansicht, Lochtüren",
  "umgebung": "rechenzentrum",

@@ -28,7 +28,7 @@ import { createSzenen } from './szenen.js';
 /* ---------- 1. Grundlagen ---------- */
 /** Produktpaket (produkt.js) und Kennung des Produkts – gesetzt in start() */
 let P = null, PRODUKT = '';
-const DATENSCHUTZ = 'https://www.schaefer-betriebseinrichtungen.com/de/datenschutz/';
+const DATENSCHUTZ = 'https://www.schaefer-werke.de/de/datenschutz/';
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -470,7 +470,7 @@ function exportGruppe() {
   const weg = []; c.traverse(o => { if (o.userData.detail) weg.push(o); });
   weg.forEach(o => o.parent && o.parent.remove(o));
   c.name = `SCHÄFER ${S.def.name} – ${code()}`;
-  c.userData = { hersteller: 'SCHÄFER Betriebseinrichtungen', konfigurationscode: code(), typenschluessel: typ(), abmessungen_mm: S.masse ? `${S.masse.breite}x${S.masse.hoehe}x${S.masse.tiefe}` : '', einheiten: 'Meter, Y oben' };
+  c.userData = { hersteller: S.def.kontakt?.name || 'SCHÄFER Werke', konfigurationscode: code(), typenschluessel: typ(), abmessungen_mm: S.masse ? `${S.masse.breite}x${S.masse.hoehe}x${S.masse.tiefe}` : '', einheiten: 'Meter, Y oben' };
   c.traverse(o => { if (o.isMesh && Array.isArray(o.material) === false && o.material) o.material = o.material.clone(); });
   return c;
 }
@@ -536,7 +536,7 @@ async function laden(art) {
 }
 function beschreibung() {
   const zeilen = S.schritte.flatMap(s => s.merkmale).filter(sichtbar).map(ch => `${ch.name}: ${anzeigeWert(ch, S.werte[ch.id])}`);
-  return [`SCHÄFER Betriebseinrichtungen – ${S.def.name}`, '', titelText(), `Typ: ${typ()}`, `SCHÄFER-Code: ${code()}`,
+  return [`${S.def.kontakt?.name || 'SCHÄFER Werke'} – ${S.def.name}`, '', titelText(), `Typ: ${typ()}`, `SCHÄFER-Code: ${code()}`,
     S.masse ? `Außenmaße (B × H × T): ca. ${S.masse.breite} × ${S.masse.hoehe} × ${S.masse.tiefe} mm` : '', '', ...zeilen, ...(anfrageHinweis() ? ['', ...anfrageHinweis().split('\n')] : []), '', `Konfiguration öffnen: ${konfigLink()}`,
     ...(P.inhaltLaden ? ['', 'Die Beispielbestückung dient nur der Darstellung und gehört nicht zum Lieferumfang.'] : [])].filter(z => z !== null).join('\r\n');
 }
@@ -1305,6 +1305,11 @@ function bedienungBinden() {
 // Prüfhilfe nur lokal (Entwicklung): Zustand, Bühne und Auswahl von außen erreichbar
 if (['localhost', '127.0.0.1'].includes(location.hostname)) window.__ks = { S, UI, R, rand: () => rand(punkteFuer(S.tueren), Stage.camera, Stage.controls.target), raender, bau: () => !!(bauTimer || bauLaeuft), get Stage() { return Stage; }, waehlen, zeigeAnsicht, laden, zentriert, exportGruppe, produktbild };
 function fehlerSeite(text) { if (text) $('#fehlerText').textContent = text; $('#fehlerSeite').hidden = false; }
+/** Beratung kommt vom Geschäftsbereich des Produkts (server/bereiche.js) */
+function kontaktZeigen(k) {
+  if (!k) return;
+  for (const a of $$('[data-tel]')) { const klein = $('small', a), ziel = klein ? klein.parentElement : a; a.href = 'tel:' + k.telefon.replace(/[^+0-9]/g, ''); a.title = `${k.name}, Beratung ${k.telefon}`; if (klein) klein.textContent = a.classList.contains('fuss-tel') ? k.name : 'Beratung'; ziel.replaceChildren(...(klein ? [klein] : []), k.telefon); }
+}
 async function start() {
   if (!window.__ksWebGL) { fehlerSeite(); return; }
   // Schlüsselfeld: Eingabe merken, Enter = Öffnen bzw. Speichern
@@ -1314,7 +1319,7 @@ async function start() {
   // Vorschau eines Entwurfs aus dem Admin-Bereich: /kl26?entwurf=1 (nur angemeldet)
   try { S.def = (await api(`/api/produkt/${encodeURIComponent(adresse)}${q.get('entwurf') === '1' ? '?entwurf=1' : ''}`)).produkt; }
   catch (e) { fehlerSeite(e.status === 404 ? 'Dieses Produkt gibt es nicht oder es ist gerade nicht verfügbar.' : 'Die Produktdaten konnten nicht geladen werden. Bitte prüfen Sie Ihre Internetverbindung und laden Sie die Seite neu.'); return; }
-  PRODUKT = S.def.id; umgebungenBilden(S.def);
+  PRODUKT = S.def.id; umgebungenBilden(S.def); kontaktZeigen(S.def.kontakt);
   document.title = `${S.def.name} konfigurieren – SCHÄFER`; $('.titel').textContent = S.def.name; $('#auswahl').setAttribute('aria-label', `${S.def.name} konfigurieren`);
   try {
     P = await produktLaden(S.def, {

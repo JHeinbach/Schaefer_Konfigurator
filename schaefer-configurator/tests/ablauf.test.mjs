@@ -77,7 +77,8 @@ test('Große Dateien kommen in Teilen an und werden unverändert ausgeliefert', 
 });
 
 test('Anfrage: zwei Produkte in einer Anfrage, Bestätigung und Vertriebsmail mit PDF, doppelt gesendet nur einmal', async () => {
-  await admin.put('/api/admin/vertriebmail', { email: 'vertrieb@example.org' });
+  const bereiche = (await admin.get('/api/admin/team')).j.bereiche; assert.deepEqual(bereiche.map(b => b.id), ['betrieb', 'it']);
+  assert.equal((await admin.put('/api/admin/bereiche', { bereiche: bereiche.map(b => ({ ...b, email: b.id === 'betrieb' ? 'vertrieb@example.org' : '' })) })).status, 200);
   const b = { anfrageId: 'abcdefgh-1', einwilligung: true, kommentar: 'Bitte <b>schnell</b>', kontakt: { name: 'Eva Muster', email: 'eva@example.org', unternehmen: '=1+1' }, positionen: [{ produkt: 'kl26', werte: { 'anzahl-abteile': '4', abteilbreite: '300' }, titel: 'Spind', menge: 3 }, { produkt: 'materialschrank', werte: { breite: '1200', preis: '1' }, titel: 'Schrank', menge: 1 }] };
   assert.equal((await gast.post('/api/anfrage', { ...b, einwilligung: false })).status, 400); assert.equal((await gast.post('/api/anfrage', { ...b, positionen: [{ produkt: 'x' }] })).status, 404);
   const r = await gast.post('/api/anfrage', b); assert.equal(r.status, 200, r.buf.toString()); assert.match(r.j.vorgang, /^A\d\d-\d{5}$/); assert.equal(r.j.vorgaenge.length, 2); assert.equal(r.j.bestaetigung, true);

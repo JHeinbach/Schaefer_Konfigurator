@@ -26,6 +26,7 @@ Erlaubt: `.json .js .css .md .txt .glb .webp .png .jpg`. Namen ohne Leerzeichen 
   "id": "mein-schrank",            // fest, ändert sich nie
   "adresse": "mein-schrank",       // configurator…/mein-schrank
   "name": "Materialschrank MS10",
+  "bereich": "betrieb",             // Geschäftsbereich: betrieb, it … (Admin → Team & Einstellungen); bestimmt Kontakt und Empfänger
   "category": "Werkstattschränke", "tagline": "Eine kurze Zeile für die Startseite",
   "start": { "breite": "1000" },   // Ausführung beim Öffnen
   "startseite": [                  // wechseln sich auf der Startseite ab; Klick öffnet genau diese Ausführung

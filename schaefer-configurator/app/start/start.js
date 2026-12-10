@@ -59,11 +59,17 @@ function melden(text, knopf) {
   p.append(tel); meldung.replaceChildren(p);
   if (knopf) { const b = el('button', 'knopf', 'Erneut versuchen'); b.type = 'button'; b.addEventListener('click', () => { meldung.hidden = true; liste.hidden = false; laden(); }); meldung.append(b); }
 }
+/** Beratungsnummer oben: Haben die Geschäftsbereiche verschiedene, steht sie erst beim Produkt */
+function beratung(nummer, anzahl) {
+  const a = document.querySelector('.tel'), s = a.querySelector('span');
+  if (!nummer) { a.hidden = anzahl > 0; return; }
+  a.href = 'tel:' + nummer.replace(/[^+0-9]/g, ''); a.title = `Beratung ${nummer}`; s.replaceChildren(s.querySelector('small'), nummer);
+}
 async function laden() {
   try {
     const r = await fetch('/api/katalog'); if (r.status === 401) { location.reload(); return; }   // Zugang abgelaufen → Zugangsseite
     if (!r.ok) throw new Error('Katalog ' + r.status);
-    const { produkte } = await r.json();
+    const { produkte, telefon } = await r.json(); beratung(telefon, produkte.length);
     if (!produkte.length) { melden('Zurzeit ist kein Produkt zum Konfigurieren freigegeben.'); return; }
     zeichnen(produkte); addEventListener('hashchange', () => zeichnen(produkte));
   } catch (e) { console.error(e); melden('Die Produkte konnten nicht geladen werden.', true); }

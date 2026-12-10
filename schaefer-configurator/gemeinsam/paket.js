@@ -60,6 +60,7 @@ function produktPruefen(d, dateien, fehler, hinweis) {
   if (!Array.isArray(d.startseite) || !d.startseite.length) hinweis('„startseite“ ist leer – auf der Produktauswahl erscheint kein Foto.');
   else d.startseite.forEach((s, i) => { if (!s || typeof s.bild !== 'string') fehler(`„startseite“, Eintrag ${i + 1}: „bild“ fehlt.`); else bild(s.bild, 'Startseite'); });
   for (const ch of d.characteristics || []) for (const v of ch.values || []) if (v.bild) bild(v.bild, `${ch.name}: ${v.name}`);
+  if (d.bereich !== undefined && !/^[a-z0-9][a-z0-9-]{1,29}$/.test(d.bereich)) fehler('„bereich“ ist ungültig (Kennung des Geschäftsbereichs, z. B. "betrieb" oder "it").');
   // Räume: eingebaute auswählen, eigene mitbringen, Startraum
   const raeume = new Set(RAEUME);
   if (d.raeume !== undefined && !Array.isArray(d.raeume)) fehler('„raeume“ muss eine Liste sein.');
