@@ -1,0 +1,97 @@
+/* =====================================================================
+   Produktpaket – Prüfregeln (Browser, Server und Werkzeug gleich)
+   ---------------------------------------------------------------------
+   Aufbau eines Pakets: docs/PRODUKTPAKET.md. Hier steht, was davon maschinell geprüft wird.
+   Inhalt
+     1. Grenzen: Dateiarten, Pfade, Größen  2. paketPruefen(dateien): Befunde { art: 'fehler' | 'hinweis', text, datei? }
+     3. Einzelprüfungen: Produktdaten, Code, 3D-Modell · produktErgaenzen()
+   ===================================================================== */
+import { validateDefinition, evaluate } from './engine.js';
+
+/* ---------- 1. Grenzen ---------- */
+export const ARTEN = { '.json': 'text', '.js': 'text', '.css': 'text', '.md': 'text', '.txt': 'text', '.glb': 'modell', '.webp': 'bild', '.png': 'bild', '.jpg': 'bild', '.jpeg': 'bild' };
+export const MAX = { dateien: 300, datei: 150 * 1024 * 1024, paket: 400 * 1024 * 1024 };
+export const endung = p => (/\.[a-z0-9]+$/i.exec(p) || [''])[0].toLowerCase();
+export const pfadOk = p => typeof p === 'string' && p.length <= 160 && /^[A-Za-z0-9_][A-Za-z0-9_./-]*$/.test(p) && p.split('/').every(t => t && t !== '.' && t !== '..') && endung(p) in ARTEN;
+/** Adressen, die der Server selbst braucht */
+export const RESERVIERT = new Set(['admin', 'api', 'app', 'gemeinsam', 'pakete', 'produkte', 'konfigurator', 'index', 'robots', 'favicon']);
+const IMPORT_FREI = /^(three|three\/addons\/[\w./-]+|konfigurator\/(kit|farben))$/;
+
+/* ---------- 2. Gesamtprüfung ---------- */
+/** @param {Map<string, Uint8Array>} dateien Pfad → Inhalt @returns {{ befunde: Array<{ art: 'fehler' | 'hinweis', text: string, datei?: string }>, produkt: any, modelle: Array<{ datei: string, teile: string[], werkstoffe: string[], mb: number }> }} */
+export function paketPruefen(dateien) {
+  const befunde = [], modelle = [], fehler = (text, datei) => befunde.push({ art: 'fehler', text, datei }), hinweis = (text, datei) => befunde.push({ art: 'hinweis', text, datei });
+  let summe = 0, produkt = null;
+  if (dateien.size > MAX.dateien) fehler(`Zu viele Dateien (${dateien.size}, höchstens ${MAX.dateien}).`);
+  for (const [p, b] of dateien) {
+    summe += b.length;
+    if (!pfadOk(p)) fehler(`Dateiname oder Dateiart nicht erlaubt. Erlaubt: ${Object.keys(ARTEN).join(', ')}; keine Leerzeichen, keine Umlaute.`, p);
+    if (b.length > MAX.datei) fehler('Die Datei ist größer als 150 MB.', p);
+  }
+  if (summe > MAX.paket) fehler(`Das Paket ist zu groß (${Math.round(summe / 1048576)} MB, höchstens 400 MB).`);
+  const text = p => new TextDecoder().decode(dateien.get(p));
+  if (!dateien.has('produkt.json')) fehler('Die Datei produkt.json fehlt. Bitte den Ordner wählen, in dem sie direkt liegt.');
+  else {
+    try { produkt = JSON.parse(text('produkt.json')); } catch (e) { fehler('Kein gültiges JSON: ' + e.message, 'produkt.json'); }
+    if (produkt && (typeof produkt !== 'object' || Array.isArray(produkt))) { produkt = null; fehler('produkt.json muss ein Objekt { … } sein.', 'produkt.json'); }
+    if (produkt) produkt = produktErgaenzen(produkt);
+    if (produkt) produktPruefen(produkt, dateien, t => fehler(t, 'produkt.json'), t => hinweis(t, 'produkt.json'));
+  }
+  if (!dateien.has('aufbau.js')) fehler('Die Datei aufbau.js fehlt (3D-Aufbau des Produkts).');
+  else if (!/export\s+default\s+(async\s+)?function|export\s*\{[^}]*\bas\s+default\b/.test(text('aufbau.js'))) fehler('aufbau.js braucht „export default function (k) { … }“.', 'aufbau.js');
+  for (const p of dateien.keys()) {
+    if (endung(p) === '.js') codePruefen(p, text(p), dateien, t => fehler(t, p));
+    if (endung(p) === '.glb') { try { modelle.push({ datei: p, mb: Math.round(dateien.get(p).length / 104857.6) / 10, ...glbLesen(dateien.get(p)) }); } catch (e) { fehler(e.message, p); } }
+  }
+  for (const m of modelle) if (m.mb > 12) hinweis(`Großes 3D-Modell (${m.mb} MB) – lädt auf dem Telefon langsam. Verkleinern: npm run paket -- modell <datei>.`, m.datei);
+  return { befunde, produkt, modelle };
+}
+
+/* ---------- 3. Einzelprüfungen ---------- */
+function produktPruefen(d, dateien, fehler, hinweis) {
+  if (d.format !== 1) fehler('„format“ muss 1 sein.');
+  if (!/^[a-z0-9][a-z0-9-]{1,40}$/.test(d.adresse || '')) fehler('„adresse“ fehlt oder ist ungültig (a–z, 0–9, Bindestrich, z. B. "kl26" für configurator…/kl26).');
+  else if (RESERVIERT.has(d.adresse)) fehler(`Die Adresse „${d.adresse}“ braucht der Konfigurator selbst. Bitte eine andere wählen.`);
+  for (const b of validateDefinition(d)) if (b.level === 'fehler') fehler(b.message); else if (b.level === 'warnung' && !/ohne Artikelnummer|ohne Preis/.test(b.message)) hinweis(b.message);
+  (d.rules || []).forEach((r, i) => { if (!String(r?.message || '').trim()) fehler(`Regel ${i + 1} hat keine Begründung („message“) – Kunden sehen sie, wenn etwas nicht wählbar ist.`); });
+  const bild = (p, wo) => { if (!dateien.has(p)) fehler(`${wo}: Das Bild „${p}“ fehlt im Paket.`); };
+  if (!Array.isArray(d.startseite) || !d.startseite.length) hinweis('„startseite“ ist leer – auf der Produktauswahl erscheint kein Foto.');
+  else d.startseite.forEach((s, i) => { if (!s || typeof s.bild !== 'string') fehler(`„startseite“, Eintrag ${i + 1}: „bild“ fehlt.`); else bild(s.bild, 'Startseite'); });
+  for (const ch of d.characteristics || []) for (const v of ch.values || []) if (v.bild) bild(v.bild, `${ch.name}: ${v.name}`);
+  // Startausführung und Startseiten-Beispiele müssen baubar sein – sonst sehen Kunden etwas anderes, als angekündigt
+  const pruefe = (werte, wo) => {
+    if (!werte) return;
+    try { const e = evaluate(d, werte); for (const [k, v] of Object.entries(werte)) if (String(e.values[k]) !== String(v)) fehler(`${wo}: „${k} = ${v}“ gibt es nicht oder passt nicht zu den Regeln.`); }
+    catch (e) { fehler(`${wo}: nicht auswertbar (${e.message}).`); }
+  };
+  if ((d.characteristics || []).length) { pruefe(d.start || {}, 'Startausführung („start“)'); (Array.isArray(d.startseite) ? d.startseite : []).forEach((s, i) => pruefe(s?.werte, `Startseite, Eintrag ${i + 1}`)); }
+}
+/** Verweise müssen im Paket liegen; nichts aus dem Internet; keine Zugriffe, die ein 3D-Aufbau nicht braucht.
+    Das fängt Versehen ab, ist aber keine Sandbox: Pakete darf nur hochladen, wer im Admin-Bereich angemeldet ist. */
+function codePruefen(pfad, code, dateien, fehler) {
+  const ohne = code.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[^:'"`\\])\/\/[^\n]*/g, '$1');
+  for (const m of ohne.matchAll(/(?:\bfrom\s*|\bimport\s*\(?\s*)(['"])([^'"\n]+)\1/g)) {
+    const z = m[2];
+    if (z.startsWith('.')) { const ziel = new URL(z, 'http://p/' + pfad).pathname.slice(1); if (!dateien.has(ziel)) fehler(`Verweis auf „${z}“ – die Datei „${ziel}“ fehlt im Paket.`); }
+    else if (!IMPORT_FREI.test(z)) fehler(`Verweis auf „${z}“ ist nicht möglich. Erlaubt: eigene Dateien (./…), three, three/addons/…, konfigurator/kit, konfigurator/farben.`);
+  }
+  if (/['"`](https?:)?\/\/[a-z0-9]/i.test(ohne)) fehler('Adressen im Internet sind nicht erlaubt – alle Dateien gehören ins Paket.');
+  for (const [re, was] of [[/\b(fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon)\b/, 'Netzwerkzugriffe'], [/\beval\s*\(|\bnew\s+Function\b/, 'eval / new Function'], [/\b(localStorage|sessionStorage|indexedDB)\b|document\s*\.\s*cookie/, 'Zugriff auf Browser-Speicher']]) if (re.test(ohne)) fehler(`${was} gehören nicht in ein Produktpaket. Modelle lädt k.modell(…).`);
+}
+/** Inhaltsverzeichnis eines GLB: Teile- und Werkstoffnamen; Erweiterungen, die der Konfigurator nicht lesen kann */
+export function glbLesen(b) {
+  const v = new DataView(b.buffer, b.byteOffset, b.byteLength);
+  if (b.length < 20 || v.getUint32(0, true) !== 0x46546C67) throw new Error('Keine GLB-Datei. STEP- oder andere CAD-Dateien bitte zuerst umwandeln (Claude übernimmt das).');
+  if (v.getUint32(8, true) !== b.length) throw new Error('Die GLB-Datei ist unvollständig.');
+  const json = JSON.parse(new TextDecoder().decode(b.subarray(20, 20 + v.getUint32(12, true))));
+  const frei = new Set(['EXT_meshopt_compression', 'KHR_mesh_quantization', 'EXT_texture_webp', 'KHR_texture_transform']);
+  const fremd = (json.extensionsRequired || []).filter(x => !frei.has(x) && !x.startsWith('KHR_materials_'));
+  if (fremd.length) throw new Error(`Das Modell nutzt ${fremd.join(', ')} – das kann der Konfigurator nicht lesen. Umwandeln: npm run paket -- modell <datei>.`);
+  return { teile: (json.nodes || []).map(n => n.name).filter(Boolean), werkstoffe: (json.materials || []).map(m => m.name).filter(Boolean) };
+}
+/** Weglassbares ergänzen: ohne Artikeltabelle gilt ein Grundartikel ohne Nummer und Preis („auf Anfrage“) */
+export function produktErgaenzen(d) {
+  return { groups: [], rules: [], presets: [], tagline: '', category: '', startseite: [], start: {}, ...d,
+    numbering: { prefix: String(d.id || 'P').replace(/[^a-z0-9]/gi, '').slice(0, 6).toUpperCase(), ...d.numbering },
+    positions: Array.isArray(d.positions) && d.positions.length ? d.positions : [{ id: 'grundartikel', role: 'main', name: d.name, group: 'Grundartikel', qty: 1, keys: [], rows: [{ v: {}, sap: '', text: '', price: null }] }] };
+}

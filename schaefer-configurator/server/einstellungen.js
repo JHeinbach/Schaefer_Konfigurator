@@ -1,0 +1,27 @@
+/* =====================================================================
+   Einstellungen aus der Umgebung (.env, Vorlage: .env.example)
+   Inhalt: ROOT · einstellungen · geheimnis() (Schlüssel für Zwei-Faktor-Daten, wird beim ersten Start erzeugt)
+   ===================================================================== */
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+
+export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+if (process.env.OHNE_ENV !== '1' && fs.existsSync(path.join(ROOT, '.env'))) process.loadEnvFile(path.join(ROOT, '.env'));
+const env = process.env;
+const adresse = String(env.ADRESSE || '').replace(/\/+$/, '');
+export const einstellungen = {
+  port: Number(env.PORT || 5200), adresse, sicher: adresse.startsWith('https://'), proxy: env.PROXY === '1',
+  daten: path.resolve(ROOT, env.DATEN || 'daten'), imSpeicher: env.DATEN_IM_SPEICHER === '1', datenbank: env.DATABASE_URL || '',
+  zugang: env.ZUGANG_PASSWORT || '',
+  mail: { host: env.SMTP_HOST || '', port: Number(env.SMTP_PORT || 587), user: env.SMTP_USER || '', passwort: env.SMTP_PASSWORT || '', von: env.MAIL_VON || 'SCHÄFER Konfigurator <konfigurator@localhost>' },
+};
+let schluessel = '';
+export function geheimnis() {
+  if (schluessel) return schluessel;
+  const datei = path.join(einstellungen.daten, 'geheimnis.txt');
+  fs.mkdirSync(einstellungen.daten, { recursive: true });
+  if (!fs.existsSync(datei)) fs.writeFileSync(datei, crypto.randomBytes(48).toString('base64url'), { mode: 0o600 });
+  return (schluessel = fs.readFileSync(datei, 'utf8').trim());
+}

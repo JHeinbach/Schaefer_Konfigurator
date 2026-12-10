@@ -1,0 +1,103 @@
+/* =====================================================================
+   Gesamtablauf über den echten Server
+   Inhalt: 1. Seiten  2. Konto und Rechte  3. Neues Produkt nur per Upload  4. Neue Version, Rückkehr, Bearbeiten
+           5. Anfrage mit E-Mails  6. Codes und Warenkorb  7. Abwehr: kaputte Pakete, fremde Seiten, Pfadtricks
+   ===================================================================== */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { server, browser, ordner, hochladen, ROOT, DATEN } from './hilfen.mjs';
+
+const s = await server(); test.after(() => s.ende());
+const { ersterZugang } = await import('../server/konten.js');
+const admin = browser(s.basis), gast = browser(s.basis), beispiel = () => ordner(path.join(ROOT, 'beispiele', 'materialschrank'));
+const PW = 'nur-fuer-tests-' + Math.random().toString(36).slice(2);
+
+test('Seiten: Auswahl, KL26 in jeder Schreibweise, 404, strenge CSP', async () => {
+  for (const p of ['/', '/produkte', '/kl26', '/KL26', '/admin']) assert.equal((await gast.get(p)).status, 200, p);
+  assert.equal((await gast.get('/gibt-es-nicht')).status, 404);
+  const csp = (await gast.get('/kl26')).kopf.get('content-security-policy');
+  assert.match(csp, /script-src 'self' 'sha256-/); assert.doesNotMatch(csp, /script-src[^;]*unsafe-inline/);
+  const k = (await gast.get('/api/katalog')).j.produkte; assert.deepEqual(k.map(p => p.adresse), ['kl26']); assert.ok(k[0].bilder.length >= 4);
+  for (const b of k[0].bilder) assert.equal((await gast.get(b.bild)).status, 200, b.bild);
+});
+
+test('Konto: erster Zugang gilt einmal, ohne Anmeldung kein Admin', async () => {
+  for (const [m, p] of [['get', '/api/admin/produkte'], ['post', '/api/admin/pakete'], ['get', '/api/admin/anfragen'], ['get', '/api/admin/team'], ['del', '/api/admin/produkte/kl26']]) assert.equal((await gast[m](p)).status, 401, p);
+  const token = (await ersterZugang()).split('einladung=')[1], daten = { token, name: 'Test', email: 'admin@example.org', passwort: PW };
+  assert.equal((await admin.post('/api/admin/einladung', { ...daten, passwort: 'kurz' })).status, 400);
+  assert.equal((await admin.post('/api/admin/einladung', daten)).status, 200);
+  assert.equal((await gast.post('/api/admin/einladung', { ...daten, email: 'boese@example.org' })).status, 404);
+  assert.equal(await ersterZugang(), null);
+  assert.equal((await gast.post('/api/admin/anmelden', { email: 'admin@example.org', passwort: 'falsch' })).status, 401);
+  assert.equal((await browser(s.basis).post('/api/admin/anmelden', { email: 'admin@example.org', passwort: PW })).j.konto.email, 'admin@example.org');
+});
+
+test('Neues Produkt nur per Upload: Entwurf, Veröffentlichen, Startseite – ohne Neustart', async () => {
+  const { eingang, pruefung } = await hochladen(admin, beispiel());
+  assert.ok(pruefung.ok, JSON.stringify(pruefung.befunde)); assert.equal(pruefung.vorhanden, null); assert.deepEqual(pruefung.modelle[0].teile, ['Korpus', 'Fachboden', 'Tuer_links', 'Tuer_rechts']);
+  assert.equal((await admin.post(`/api/admin/pakete/${eingang}/uebernehmen`, {})).j.version, 1);
+  assert.equal((await gast.get('/materialschrank')).status, 404); assert.equal((await gast.get('/api/produkt/materialschrank?entwurf=1')).status, 401);
+  const e = (await admin.get('/api/produkt/materialschrank?entwurf=1')).j.produkt; assert.equal((await admin.get(e.basis + 'aufbau.js')).status, 200);
+  await admin.post('/api/admin/produkte/materialschrank/veroeffentlichen', { version: 1 });
+  assert.equal((await gast.get('/materialschrank')).status, 200); assert.equal((await gast.get('/api/katalog')).j.produkte.length, 2);
+  const js = await gast.get(e.basis + 'aufbau.js'); assert.match(js.kopf.get('content-type'), /javascript/); assert.match(js.kopf.get('cache-control'), /immutable/);
+});
+
+test('Neue Version: nur geänderte Datei schicken, Rest bleibt; alte Version zurückholen; im Browser bearbeiten', async () => {
+  const d = JSON.parse(beispiel().get('produkt.json')); d.name = 'Materialschrank Neu';
+  const { eingang, pruefung } = await hochladen(admin, new Map([['produkt.json', Buffer.from(JSON.stringify(d))]]));
+  assert.ok(pruefung.ok); assert.equal(pruefung.uebernommen.length, 6);
+  assert.equal((await hochladen(admin, new Map([['produkt.json', Buffer.from(JSON.stringify(d))]]), false)).pruefung.ok, false, 'ohne Übernahme fehlen Dateien');
+  await admin.post(`/api/admin/pakete/${eingang}/uebernehmen`, { live: true });
+  const name = async () => (await gast.get('/api/produkt/materialschrank')).j.produkt.name;
+  assert.equal(await name(), 'Materialschrank Neu');
+  await admin.post('/api/admin/produkte/materialschrank/veroeffentlichen', { version: 1 }); assert.equal(await name(), 'Materialschrank (Beispiel)');
+  const kaputt = await admin.put('/api/admin/produkte/materialschrank/datei', { pfad: 'aufbau.js', text: 'export default function (k) { return {' });
+  assert.equal(kaputt.status, 422); assert.match(JSON.stringify(kaputt.j.details), /Schreibfehler/);
+  assert.equal((await admin.put('/api/admin/produkte/materialschrank/datei', { pfad: 'produkt.json', text: JSON.stringify({ ...d, tagline: 'Neu' }) })).j.version, 3);
+  assert.equal((await admin.get('/api/admin/produkte/materialschrank/paket')).buf.subarray(0, 2).toString(), 'PK');
+});
+
+test('Anfrage: zwei Produkte in einer Anfrage, Bestätigung und Vertriebsmail mit PDF, doppelt gesendet nur einmal', async () => {
+  await admin.put('/api/admin/vertriebmail', { email: 'vertrieb@example.org' });
+  const b = { anfrageId: 'abcdefgh-1', einwilligung: true, kommentar: 'Bitte <b>schnell</b>', kontakt: { name: 'Eva Muster', email: 'eva@example.org', unternehmen: '=1+1' }, positionen: [{ produkt: 'kl26', werte: { 'anzahl-abteile': '4', abteilbreite: '300' }, titel: 'Spind', menge: 3 }, { produkt: 'materialschrank', werte: { breite: '1200', preis: '1' }, titel: 'Schrank', menge: 1 }] };
+  assert.equal((await gast.post('/api/anfrage', { ...b, einwilligung: false })).status, 400); assert.equal((await gast.post('/api/anfrage', { ...b, positionen: [{ produkt: 'x' }] })).status, 404);
+  const r = await gast.post('/api/anfrage', b); assert.equal(r.status, 200, r.buf.toString()); assert.match(r.j.vorgang, /^A\d\d-\d{5}$/); assert.equal(r.j.vorgaenge.length, 2); assert.equal(r.j.bestaetigung, true);
+  assert.equal((await gast.post('/api/anfrage', b)).j.vorgang, r.j.vorgang);
+  const post = fs.readdirSync(path.join(DATEN, 'postausgang')).map(f => fs.readFileSync(path.join(DATEN, 'postausgang', f), 'utf8'));
+  assert.equal(post.length, 2); for (const m of post) { assert.match(m, /Angebotsunterlagen/); assert.doesNotMatch(m, /XLSX|Excel/); assert.doesNotMatch(m.slice(m.indexOf('Content-Type: text/html')), /<b>schnell/); }
+  const a = (await admin.get('/api/admin/anfragen/' + r.j.vorgang)).j.anfrage; assert.equal(a.positionen[0].werte['anzahl-abteile'], '4'); assert.match(a.positionen[0].typ, /^KL26 4\//);
+  assert.equal((await admin.get(`/api/admin/anfragen/${a.nr}/pdf/1`)).buf.subarray(0, 4).toString(), '%PDF');
+  assert.match((await admin.get('/api/admin/anfragen/tabelle')).buf.toString(), /'=1\+1/);
+  assert.equal((await admin.put('/api/admin/anfragen/' + a.nr, { status: 'erledigt' })).status, 200);
+});
+
+test('Codes und geteilter Warenkorb', async () => {
+  const { nummer } = (await gast.post('/api/nummer', { produkt: 'kl26', werte: { 'anzahl-abteile': '2' } })).j, r = (await gast.get('/api/nummer/' + nummer.toLowerCase())).j;
+  assert.equal(r.adresse, 'kl26'); assert.equal(r.werte['anzahl-abteile'], '2'); assert.equal((await gast.get('/api/nummer/XXXX-1234')).status, 404);
+  const k = (await gast.post('/api/warenkorb/anlegen', { positionen: [{ id: '1', zustand: { _produkt: 'kl26', unterbau: 'sockel' }, adresse: 'kl26', titel: 'A', menge: 2 }] })).j;
+  const o = (await browser(s.basis).post('/api/warenkorb/oeffnen', { schluessel: k.schluessel.toLowerCase() })).j; assert.equal(o.positionen[0].adresse, 'kl26'); assert.equal(o.nummer, k.nummer);
+});
+
+test('Abwehr: kaputte Pakete werden erklärt und nie übernommen', async () => {
+  const mit = async (aendern, muster) => { const m = beispiel(); aendern(m); const { eingang, pruefung } = await hochladen(admin, m, false); assert.equal(pruefung.ok, false); assert.match(pruefung.befunde.map(b => b.text).join('\n'), muster); assert.equal((await admin.post(`/api/admin/pakete/${eingang}/uebernehmen`, { live: true, ergaenzen: false })).status, 422); };
+  const p = (m, f) => { const d = JSON.parse(m.get('produkt.json')); f(d); m.set('produkt.json', Buffer.from(JSON.stringify(d))); }, code = t => m => m.set('aufbau.js', Buffer.concat([m.get('aufbau.js'), Buffer.from(t)]));
+  await mit(m => m.delete('aufbau.js'), /aufbau\.js fehlt/);
+  await mit(m => p(m, d => { d.adresse = 'admin'; d.id = 'neu1'; }), /braucht der Konfigurator selbst/);
+  await mit(m => p(m, d => { d.adresse = 'kl26'; d.id = 'neu2'; }), /gehört schon zu/);
+  await mit(m => p(m, d => { d.start = { breite: '999' }; }), /Startausführung/);
+  await mit(m => m.delete('bilder/fluegeltuerschrank.webp'), /fehlt im Paket/);
+  await mit(m => m.set('modelle/schrank.glb', Buffer.from('ISO-10303-21; STEP-Datei')), /Keine GLB-Datei/);
+  await mit(code("\nimport x from 'https://boese.example/x.js';"), /nicht möglich|Internet/);
+  await mit(code("\nfetch('/api/admin/team');"), /Netzwerkzugriffe/);
+  await mit(code("\nimport './fehlt.js';"), /fehlt im Paket/);
+});
+test('Abwehr: fremde Seiten, Pfadtricks, Dateiarten', async () => {
+  assert.equal((await admin.post('/api/admin/pakete', {}, { origin: 'https://boese.example' })).status, 403); assert.equal((await admin.post('/api/admin/pakete', {}, { 'X-SKP': '0' })).status, 403);
+  const { eingang } = (await admin.post('/api/admin/pakete')).j;
+  for (const f of ['../x.js', '/etc/x.js', 'a/../../x.js', 'x.html', 'x.svg', '.env', 'a b.js']) assert.equal((await admin.put(`/api/admin/pakete/${eingang}/datei?pfad=${encodeURIComponent(f)}`, Buffer.from('x'))).status, 400, f);
+  for (const u of ['/pakete/kl26/..%2f..%2fgeheimnis.txt', '/app/..%2fserver%2fstart.js', '/gemeinsam/..%2f.env', '/app/admin.html']) assert.equal((await gast.get(u)).status, 404, u);
+  assert.equal((await admin.del('/api/admin/produkte/materialschrank')).status, 200); assert.equal((await gast.get('/materialschrank')).status, 404); assert.equal((await admin.get('/api/admin/anfragen')).j.anfragen.length, 1);
+});

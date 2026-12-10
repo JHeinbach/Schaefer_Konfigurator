@@ -1,0 +1,39 @@
+-- Datenbank des SCHÄFER Konfigurators (PostgreSQL). Wird bei jedem Start angewendet und ist wiederholbar:
+-- Änderungen nur ergänzend (CREATE … IF NOT EXISTS, ALTER TABLE … ADD COLUMN IF NOT EXISTS).
+
+-- Produkte: live_version ist, was Kunden sehen; die neueste Version kann ein noch nicht veröffentlichter Entwurf sein
+CREATE TABLE IF NOT EXISTS produkte (
+  id text PRIMARY KEY, adresse text NOT NULL UNIQUE, name text NOT NULL,
+  sichtbar boolean NOT NULL DEFAULT false, live_version integer, reihenfolge integer NOT NULL DEFAULT 100,
+  angelegt timestamptz NOT NULL DEFAULT now()
+);
+-- Jede Version ist unveränderlich; Dateien liegen unter DATEN/pakete/<produkt>/<stand>/
+CREATE TABLE IF NOT EXISTS versionen (
+  produkt text NOT NULL REFERENCES produkte(id), version integer NOT NULL, stand text NOT NULL,
+  produktdaten jsonb NOT NULL, dateien jsonb NOT NULL, notiz text NOT NULL DEFAULT '', von text NOT NULL DEFAULT '',
+  angelegt timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (produkt, version)
+);
+-- SCHÄFER-Codes: gleiche Auswahl, gleicher Code
+CREATE TABLE IF NOT EXISTS nummern (
+  nummer text PRIMARY KEY, produkt text NOT NULL REFERENCES produkte(id), kanonisch text NOT NULL, typ text NOT NULL DEFAULT '',
+  werte jsonb NOT NULL, angelegt timestamptz NOT NULL DEFAULT now(), UNIQUE (produkt, kanonisch)
+);
+CREATE SEQUENCE IF NOT EXISTS anfrage_nr;
+CREATE TABLE IF NOT EXISTS anfragen (
+  nr text PRIMARY KEY, kennung text UNIQUE, status text NOT NULL DEFAULT 'neu' CHECK (status IN ('neu', 'in_arbeit', 'erledigt')),
+  kontakt jsonb NOT NULL, positionen jsonb NOT NULL, kommentar text NOT NULL DEFAULT '', notiz text NOT NULL DEFAULT '',
+  mail_kunde boolean, eingang timestamptz NOT NULL DEFAULT now()
+);
+-- Geteilte Warenkörbe: der Schlüssel des Kunden ist nur als Hash gespeichert
+CREATE TABLE IF NOT EXISTS warenkoerbe (
+  hash text PRIMARY KEY, nummer integer GENERATED ALWAYS AS IDENTITY (START WITH 1001), positionen jsonb NOT NULL, geaendert timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS konten (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(), email text NOT NULL UNIQUE, name text NOT NULL, passwort text,
+  totp text, totp_schritt bigint NOT NULL DEFAULT 0, einladung text UNIQUE, einladung_bis timestamptz,
+  angelegt timestamptz NOT NULL DEFAULT now(), zuletzt timestamptz
+);
+CREATE TABLE IF NOT EXISTS sitzungen (hash text PRIMARY KEY, konto uuid NOT NULL REFERENCES konten(id) ON DELETE CASCADE, bis timestamptz NOT NULL);
+CREATE TABLE IF NOT EXISTS drossel (schluessel text PRIMARY KEY, anzahl integer NOT NULL, bis timestamptz NOT NULL);
+CREATE TABLE IF NOT EXISTS protokoll (id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, am timestamptz NOT NULL DEFAULT now(), wer text NOT NULL, was text NOT NULL, objekt text NOT NULL DEFAULT '');
+CREATE TABLE IF NOT EXISTS werte (name text PRIMARY KEY, wert jsonb NOT NULL);
