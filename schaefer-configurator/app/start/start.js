@@ -49,7 +49,8 @@ function melden(text, knopf) {
 }
 async function laden() {
   try {
-    const r = await fetch('/api/katalog'); if (!r.ok) throw new Error('Katalog ' + r.status);
+    const r = await fetch('/api/katalog'); if (r.status === 401) { location.reload(); return; }   // Zugang abgelaufen → Zugangsseite
+    if (!r.ok) throw new Error('Katalog ' + r.status);
     const { produkte } = await r.json();
     if (!produkte.length) { melden('Zurzeit ist kein Produkt zum Konfigurieren freigegeben.'); return; }
     liste.dataset.anzahl = String(Math.min(produkte.length, 3)); liste.replaceChildren(...produkte.map(kachel));

@@ -17,7 +17,7 @@ export const einstellungen = {
   daten: env.VERCEL ? '/tmp/daten' : path.resolve(ROOT, env.DATEN || 'daten'), imSpeicher: env.DATEN_IM_SPEICHER === '1', datenbank: env.DATABASE_URL || '',
   /* Vercel: kein dauerhafter Ordner – Dateien in Vercel Blob, Datenbank über DATABASE_URL, Geheimnis aus der Umgebung */
   vercel: !!env.VERCEL, blob: env.BLOB_READ_WRITE_TOKEN || '',
-  zugang: env.ZUGANG_PASSWORT || '',
+  zugang: env.ZUGANG_PASSWORT || '', zugangTage: Math.max(1, Math.min(90, Number(env.ZUGANG_TAGE) || 3)),
   mail: { host: env.SMTP_HOST || '', port: Number(env.SMTP_PORT || 587), user: env.SMTP_USER || env.SMTP_BENUTZER || '', passwort: env.SMTP_PASSWORT || '', von: env.MAIL_VON || env.MAIL_ABSENDER || 'SCHÄFER Konfigurator <konfigurator@localhost>' },
 };
 let schluessel = '';
