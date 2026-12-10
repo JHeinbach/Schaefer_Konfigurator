@@ -6,7 +6,7 @@
         Die lokale Datenbank wird beim Start NICHT mehr ersetzt (kein Reset): Online-Daten holt nur
         ein ausdrückliches „npm run daten:holen“ – die bisherige lokale Datenbank bleibt dabei als
         datierte Sicherung erhalten (tools/daten-holen.mjs). Alter Ablauf auf Wunsch: KOPIE_BEIM_START=1.
-     2. Seitenadressen wie auf Vercel (/ = Konfigurator Betriebseinrichtung/Kleiderspind KL26, /konfigurator, /portal, /intern/…, /zugang, /rack);
+     2. Seitenadressen wie auf Vercel (/ und /produkte = Produktauswahl, /kl26 = Kleiderspind KL26, /konfigurator, /portal, /intern/…, /zugang, /rack);
         /betriebseinrichtung/… kommt lokal direkt aus dem Ordner betriebseinrichtung/ (auf Vercel kopiert der Build es nach public/)
      3. Zugangsschutz für Seiten (wie die Vercel-Middleware), Schnittstellen über server/app.js;
         Hinweisleiste oben auf jeder Seite: welche Daten lokal zu sehen sind
@@ -50,7 +50,8 @@ if (!fs.existsSync(path.join(PUBLIC, 'vendor', 'blob-client.js'))) console.warn(
    2. Seitenadressen (entspricht vercel.json)
    --------------------------------------------------------------------- */
 function pageFor(pathname) {
-  if (pathname === '/' || pathname === '/kleiderspind' || pathname === '/betriebseinrichtung' || pathname === BE_URL || pathname === BE_URL + 'index.html') return BE_URL + 'index.html';
+  if (pathname === '/' || pathname === '/produkte') return '/startseite.html';
+  if (pathname.toLowerCase() === '/kl26' || pathname === '/kleiderspind' || pathname === '/betriebseinrichtung' || pathname === BE_URL || pathname === BE_URL + 'index.html') return BE_URL + 'index.html';
   if (pathname === '/konfigurator') return '/konfigurator.html';
   if (pathname === '/portal') return '/portal.html';
   if (pathname === '/raum') return '/raum.html';
@@ -75,7 +76,7 @@ function serveHtmlWithHinweis(req, res, page, opts) {
   const embedded = /[?&]editorVorschau=1/.test(req.url || '');
   const html = fs.readFileSync(file, 'utf8').replace(/<body[^>]*>/i, m => embedded ? m : m + hinweis());
   securityHeaders(res, { ...opts, html: true });
-  if (page.startsWith(BE_URL)) res.setHeader('Content-Security-Policy', seitenCsp(html));   // wie vercel.json
+  if (page.startsWith(BE_URL) || page === '/startseite.html') res.setHeader('Content-Security-Policy', seitenCsp(html));   // wie vercel.json
   res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
   res.end(req.method === 'HEAD' ? undefined : html);
   return true;
@@ -104,7 +105,7 @@ const server = http.createServer(async (req, res) => {
     if (pathname.startsWith(BE_URL) && serveStatic(req, res, path.join(BE, 'seite'), pathname.slice(BE_URL.length - 1), opts)) return;
     if (serveStatic(req, res, PUBLIC, pageFor(pathname) || pathname, opts)) return;
     securityHeaders(res, { ...opts, html: true }); res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
-    res.end('<!doctype html><meta charset="utf-8"><title>Nicht gefunden</title><body style="font:16px system-ui;padding:48px"><h1>Seite nicht gefunden</h1><p>Diese Adresse gibt es nicht. <a href="/">Zum Konfigurator</a></p>');
+    res.end('<!doctype html><meta charset="utf-8"><title>Nicht gefunden</title><body style="font:16px system-ui;padding:48px"><h1>Seite nicht gefunden</h1><p>Diese Adresse gibt es nicht. <a href="/">Zur Produktauswahl</a></p>');
   } catch (err) {
     console.error(err); if (!res.headersSent) { res.writeHead(500); } res.end();
   }
