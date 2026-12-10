@@ -14,8 +14,8 @@
 
 /* ---------- 1. Fotos ---------- */
 const F = n => `/assets/img/fotos/${n}.webp`;
-/** Produkt → eigene Fotos (geschlossen, geöffnet, weitere Ausführungen) – geht vor den Familienfotos @type {Record<string, string[]>} */
-const PRODUKT_FOTOS = { 'kleiderspind-ba26': ['spind-sitzbank', 'spind-sitzbank-offen', 'spind-sockel-4', 'spind-fuesse'] };
+/** Produkt → eigene Fotos seiner Ausführungen – geht vor den Familienfotos @type {Record<string, string[]>} */
+const PRODUKT_FOTOS = { 'kleiderspind-ba26': ['spind-sitzbank-offen', 'spind-sockel-4', 'spind-2-abteile', 'spind-fuesse', 'spind-sockel'] };
 /** Grundmodell (Rack-Konfigurator) → Fotoname */
 export const RACK_PHOTOS = { is1server: 'rack-server', is1network: 'rack-netzwerk', is1colo: 'rack-colocation', is1ip54: 'rack-ip54', px: 'rack-px', nt: 'rack-nt' };
 // Je Familie mehrere Motive: gleiche Familien zeigen abwechselnd verschiedene Fotos (Paar = geschlossen, offen).
