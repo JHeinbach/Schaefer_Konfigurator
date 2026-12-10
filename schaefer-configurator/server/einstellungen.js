@@ -18,7 +18,7 @@ export const einstellungen = {
   /* Vercel: kein dauerhafter Ordner – Dateien in Vercel Blob, Datenbank über DATABASE_URL, Geheimnis aus der Umgebung */
   vercel: !!env.VERCEL, blob: env.BLOB_READ_WRITE_TOKEN || '',
   zugang: env.ZUGANG_PASSWORT || '',
-  mail: { host: env.SMTP_HOST || '', port: Number(env.SMTP_PORT || 587), user: env.SMTP_USER || '', passwort: env.SMTP_PASSWORT || '', von: env.MAIL_VON || 'SCHÄFER Konfigurator <konfigurator@localhost>' },
+  mail: { host: env.SMTP_HOST || '', port: Number(env.SMTP_PORT || 587), user: env.SMTP_USER || env.SMTP_BENUTZER || '', passwort: env.SMTP_PASSWORT || '', von: env.MAIL_VON || env.MAIL_ABSENDER || 'SCHÄFER Konfigurator <konfigurator@localhost>' },
 };
 let schluessel = '';
 export function geheimnis() {

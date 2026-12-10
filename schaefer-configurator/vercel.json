@@ -13,6 +13,40 @@
       "includeFiles": "{app/*.html,app/bilder/**,gemeinsam/**,produkte/**,server/**}"
     }
   },
+  "redirects": [
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "abteilbreite"
+        }
+      ],
+      "destination": "/kl26",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "code"
+        }
+      ],
+      "destination": "/kl26",
+      "permanent": false
+    },
+    {
+      "source": "/(kleiderspind|betriebseinrichtung)",
+      "destination": "/kl26",
+      "permanent": false
+    },
+    {
+      "source": "/intern/:rest*",
+      "destination": "/admin",
+      "permanent": false
+    }
+  ],
   "rewrites": [
     {
       "source": "/",
