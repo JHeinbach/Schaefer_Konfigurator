@@ -3,7 +3,7 @@
    ---------------------------------------------------------------------
    Jedes veröffentlichte Produkt ist eine Kachel. Darin wechseln sich seine Ausführungen ab („startseite“ in produkt.json: Foto,
    kurzer Text, Auswahl). Ein Klick öffnet den Konfigurator genau mit der Ausführung, die gerade zu sehen ist.
-   Inhalt: 1. Kachel mit wechselnden Ausführungen  2. Laden und Meldungen
+   Inhalt: 1. Kachel mit wechselnden Ausführungen  2. Kategorien  3. Laden und Meldungen
    ===================================================================== */
 const liste = document.getElementById('produkte'), meldung = document.getElementById('meldung');
 const el = (tag, klasse, text) => { const e = document.createElement(tag); if (klasse) e.className = klasse; if (text) e.textContent = text; return e; };
@@ -33,14 +33,26 @@ function kachel(p, nr) {
   }
   zeigen(0);
   // Wechsel steht still, solange jemand die Kachel ansieht (Maus, Tastatur), der Tab verdeckt ist oder weniger Bewegung gewünscht ist
-  if (bilder.length > 1) setTimeout(() => setInterval(() => {
+  if (bilder.length > 1) setTimeout(() => { const uhr = setInterval(() => {
+    if (!a.isConnected) { clearInterval(uhr); return; }
     if (ruhig.matches || document.hidden || a.matches(':hover, :focus-visible')) return;
     const n = (i + 1) % bilder.length, b = bilder[n]; b.loading = 'eager'; if (b.complete && b.naturalWidth) zeigen(n);
-  }, WECHSEL), nr * 700);   // mehrere Kacheln wechseln versetzt
+  }, WECHSEL); }, nr * 700);   // mehrere Kacheln wechseln versetzt
   return li;
 }
 
-/* ---------- 2. Laden und Meldungen ---------- */
+/* ---------- 2. Kategorien ----------
+   Ab fünf Produkten aus mindestens zwei Kategorien: Auswahl über den Kacheln. Die Kategorie steht in der Adresse (/#werkstattschraenke), so lässt sie sich verlinken. */
+const AB = 5, kennung = t => t.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+function zeichnen(produkte) {
+  const kategorien = [...new Set(produkte.map(p => p.kategorie).filter(Boolean))], filtern = produkte.length >= AB && kategorien.length > 1, gewaehlt = filtern && kategorien.find(k => kennung(k) === location.hash.slice(1)) || '';
+  const leiste = document.getElementById('kategorien'); leiste.hidden = !filtern;
+  if (filtern) leiste.replaceChildren(...['', ...kategorien].map(k => { const a = el('a', '', k || 'Alle'); a.href = '#' + kennung(k); if (k === gewaehlt) a.setAttribute('aria-current', 'true'); return a; }));
+  const l = produkte.filter(p => !gewaehlt || p.kategorie === gewaehlt);
+  liste.dataset.anzahl = String(Math.min(l.length, 3)); liste.replaceChildren(...l.map(kachel));
+}
+
+/* ---------- 3. Laden und Meldungen ---------- */
 function melden(text, knopf) {
   liste.hidden = true; meldung.hidden = false;
   const p = el('p', '', text + ' Wir beraten Sie gern persönlich: '), tel = el('a', '', '+49 2741 283-770'); tel.href = 'tel:+492741283770';
@@ -53,7 +65,7 @@ async function laden() {
     if (!r.ok) throw new Error('Katalog ' + r.status);
     const { produkte } = await r.json();
     if (!produkte.length) { melden('Zurzeit ist kein Produkt zum Konfigurieren freigegeben.'); return; }
-    liste.dataset.anzahl = String(Math.min(produkte.length, 3)); liste.replaceChildren(...produkte.map(kachel));
+    zeichnen(produkte); addEventListener('hashchange', () => zeichnen(produkte));
   } catch (e) { console.error(e); melden('Die Produkte konnten nicht geladen werden.', true); }
   finally { liste.removeAttribute('aria-busy'); }
 }

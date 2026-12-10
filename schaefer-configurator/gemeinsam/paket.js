@@ -15,6 +15,8 @@ export const endung = p => (/\.[a-z0-9]+$/i.exec(p) || [''])[0].toLowerCase();
 export const pfadOk = p => typeof p === 'string' && p.length <= 160 && /^[A-Za-z0-9_][A-Za-z0-9_./-]*$/.test(p) && p.split('/').every(t => t && t !== '.' && t !== '..') && endung(p) in ARTEN;
 /** Adressen, die der Server selbst braucht */
 export const RESERVIERT = new Set(['admin', 'api', 'app', 'gemeinsam', 'pakete', 'produkte', 'konfigurator', 'start', 'index', 'robots', 'favicon']);
+/** Eingebaute Umgebungen des Konfigurators */
+export const RAEUME = ['studio', 'umkleide', 'werkstatt', 'buero', 'beton'];
 const IMPORT_FREI = /^(three|three\/addons\/[\w./-]+|konfigurator\/(kit|farben))$/;
 
 /* ---------- 2. Gesamtprüfung ---------- */
@@ -58,6 +60,15 @@ function produktPruefen(d, dateien, fehler, hinweis) {
   if (!Array.isArray(d.startseite) || !d.startseite.length) hinweis('„startseite“ ist leer – auf der Produktauswahl erscheint kein Foto.');
   else d.startseite.forEach((s, i) => { if (!s || typeof s.bild !== 'string') fehler(`„startseite“, Eintrag ${i + 1}: „bild“ fehlt.`); else bild(s.bild, 'Startseite'); });
   for (const ch of d.characteristics || []) for (const v of ch.values || []) if (v.bild) bild(v.bild, `${ch.name}: ${v.name}`);
+  // Räume: eingebaute auswählen, eigene mitbringen, Startraum
+  const raeume = new Set(RAEUME);
+  if (d.raeume !== undefined && !Array.isArray(d.raeume)) fehler('„raeume“ muss eine Liste sein.');
+  else for (const r of d.raeume || []) {
+    if (!/^[a-z0-9][a-z0-9-]{1,30}$/.test(r?.id || '') || raeume.has(r.id)) { fehler(`„raeume“: Die Kennung „${r?.id || ''}“ fehlt, ist ungültig oder schon vergeben.`); continue; }
+    raeume.add(r.id); if (!r.name) fehler(`Raum „${r.id}“: „name“ fehlt.`); if (endung(r.datei || '') !== '.glb' || !dateien.has(r.datei)) fehler(`Raum „${r.id}“: Das Modell „${r.datei || ''}“ fehlt im Paket.`); if (r.farbe && !/^#[0-9a-f]{6}$/i.test(r.farbe)) fehler(`Raum „${r.id}“: „farbe“ bitte als #RRGGBB.`);
+  }
+  for (const k of [...(Array.isArray(d.umgebungen) ? d.umgebungen : []), ...(d.umgebung ? [d.umgebung] : [])]) if (!raeume.has(k)) fehler(`Umgebung „${k}“ gibt es nicht. Möglich: ${[...raeume].join(', ')}.`);
+  if (d.umgebung && d.umgebungen?.length && d.umgebung !== 'studio' && !d.umgebungen.includes(d.umgebung)) fehler('„umgebung“ (Startraum) muss in „umgebungen“ stehen.');
   // Startausführung und Startseiten-Beispiele müssen baubar sein – sonst sehen Kunden etwas anderes, als angekündigt
   const pruefe = (werte, wo) => {
     if (!werte) return;

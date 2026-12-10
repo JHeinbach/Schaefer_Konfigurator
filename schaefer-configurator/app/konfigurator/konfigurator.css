@@ -798,3 +798,9 @@ html[data-schritt="zusammenfassung"] .hp-layer, html[data-schritt="anfrage"] .hp
 @media (min-width: 760px) { .optionen:has(> :nth-child(5):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 /* Hinweis unter dem Senden-Knopf: lesbar, ohne Trennung mitten im Wort */
 .senden small { font-size: var(--fs-sm); text-wrap: balance; }
+/* Zahlenmerkmal (Stückzahl, Maß) */
+.zahl { display: flex; align-items: center; gap: 14px; }
+.zahl .zusatz { color: var(--ink-3); font-size: var(--fs-sm); }
+.zahl .stepper input { flex: 1; width: 62px; min-width: 0; padding: 0; border: 0; border-inline: 1px solid var(--line); background: none; font: inherit; font-size: var(--fs-md); font-weight: 600; text-align: center; appearance: textfield; }
+.zahl .stepper input:focus { outline: none; }
+.zahl .stepper button:disabled { color: #C3C7CB; cursor: default; }

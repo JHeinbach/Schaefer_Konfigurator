@@ -67,7 +67,7 @@ export function createModelButtonLayer(THREE, host, camera, activate, state, roo
         h.el.classList.toggle('off', !visible); h.el.tabIndex = visible ? 0 : -1; h.el.setAttribute('aria-hidden', String(!visible));
         if (visible) h.el.style.transform = `translate3d(${((p.x + 1) * .5 * width).toFixed(1)}px, ${((1 - p.y) * .5 * height).toFixed(1)}px, 0)`;
         h.el.classList.toggle('open', open);
-        const label = `${h.label} ${animation?.door || animation?.kind === 'door' ? open ? 'schließen' : 'öffnen' : open ? 'zurücksetzen' : 'ausführen'}`;
+        const label = animation?.texte ? animation.texte[open ? 1 : 0] : `${h.label} ${animation?.door || animation?.kind === 'door' ? open ? 'schließen' : 'öffnen' : open ? 'zurücksetzen' : 'ausführen'}`;
         if (h.lastLabel !== label) { h.labelElement.textContent = label; h.el.setAttribute('aria-label', label); h.lastLabel = label; }
         h.el.setAttribute('aria-pressed', String(open));
       }
