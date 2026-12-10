@@ -21,6 +21,7 @@ import { q, tx, protokoll } from './db.js';
 import { fail } from './http.js';
 import { merken, leeren } from './kurzspeicher.js';
 import { ablegen, eintraege, inhalt } from './ablage.js';
+import { bereiche, kontaktVon } from './bereiche.js';
 import { paketPruefen, pfadOk, endung, ARTEN, MAX } from '../gemeinsam/paket.js';
 import { extendedNumber } from '../gemeinsam/engine.js';
 
@@ -33,12 +34,14 @@ const fehlt = () => fail(404, 'Dieses Produkt gibt es nicht.', { code: 'produkt_
 const ohnePreise = d => ({ ...d, positions: d.positions.map(p => ({ ...p, price: null, rows: (p.rows || []).map(r => ({ ...r, price: null })) })) });
 /** Produktauswahl: alles, was Kunden sehen */
 export const katalog = () => merken('katalog', async () => (await q.alle(`SELECT p.adresse, v.* FROM produkte p JOIN versionen v ON v.produkt = p.id AND v.version = p.live_version WHERE p.sichtbar ORDER BY p.reihenfolge, p.name`))
-  .map(v => { const d = v.produktdaten; return { id: v.produkt, adresse: v.adresse, name: d.name, kategorie: d.category || '', zeile: d.tagline || '', bilder: (d.startseite || []).map(s => ({ bild: basis(v) + s.bild, text: s.text || '', werte: s.werte || {} })) }; }));
+  .map(v => { const d = v.produktdaten; return { id: v.produkt, adresse: v.adresse, name: d.name, bereich: d.bereich || '', kategorie: d.category || '', zeile: d.tagline || '', bilder: (d.startseite || []).map(s => ({ bild: basis(v) + s.bild, text: s.text || '', werte: s.werte || {} })) }; }));
+/** Beratungsnummer der Startseite: nur, wenn alle sichtbaren Produkte dieselbe haben */
+export async function telefonAller() { const t = new Set(await Promise.all((await katalog()).map(async p => (await kontaktVon(p.bereich)).telefon))); return t.size === 1 ? [...t][0] : ''; }
 /** Produktdaten für den Konfigurator @param {string} adresse Adresse oder Kennung @param {boolean} [entwurf] neueste statt veröffentlichte Version */
 export async function produktFuer(adresse, entwurf = false) {
   const laden = async () => {
     const v = await q.eine(`SELECT p.adresse, v.* FROM produkte p JOIN versionen v ON v.produkt = p.id AND v.version = ${entwurf ? '(SELECT max(version) FROM versionen WHERE produkt = p.id)' : 'p.live_version AND p.sichtbar'} WHERE p.adresse = $1 OR p.id = $1 ORDER BY p.adresse = $1 DESC LIMIT 1`, String(adresse).toLowerCase());
-    return v ? { ...ohnePreise(v.produktdaten), id: v.produkt, adresse: v.adresse, basis: basis(v), version: v.version } : fehlt();
+    return v ? { ...ohnePreise(v.produktdaten), id: v.produkt, adresse: v.adresse, basis: basis(v), version: v.version, kontakt: await kontaktVon(v.produktdaten.bereich) } : fehlt();
   };
   return entwurf ? laden() : merken('produkt:' + adresse, laden);
 }
@@ -79,6 +82,7 @@ export async function pruefen(roh, ergaenzen = true) {
   const inhalte = new Map(await Promise.all([...dateien.keys()].map(async p => { const e = await lesen(p); return [p, ARTEN[endung(p)] === 'text' ? await inhalt(e) : { length: Number(e.groesse), modell: e.modell }]; })));
   const r = paketPruefen(inhalte), d = r.produkt;
   r.befunde.push(...syntax(inhalte));
+  if (r.produkt?.bereich && !(await bereiche()).some(b => b.id === r.produkt.bereich)) r.befunde.push({ art: 'fehler', datei: 'produkt.json', text: `Den Geschäftsbereich „${r.produkt.bereich}“ gibt es noch nicht. Bitte zuerst unter „Team & Einstellungen“ anlegen.` });
   let vorhanden = null;
   if (d && ID.test(d.id || '')) {
     vorhanden = await q.eine('SELECT id, name, live_version, (SELECT max(version) FROM versionen WHERE produkt = p.id) AS version FROM produkte p WHERE id = $1', d.id);

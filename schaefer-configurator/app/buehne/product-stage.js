@@ -36,6 +36,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
   if (!labelHost) { labels.domElement.className = 'stage-labels'; host.append(labels.domElement); }
   const scene = new THREE.Scene();
   const BG = { studio: new THREE.Color('#ECEEF0'), werkstatt: new THREE.Color('#DADDDF'), buero: new THREE.Color('#E9E6E1'), umkleide: new THREE.Color('#E6E8E9'), beton: new THREE.Color('#C9CAC7'), room: new THREE.Color('#D9DCDF'), dc: new THREE.Color('#0A0F16') };
+  const EIGEN = Object.fromEntries((adapter.umgebungen || []).map(u => [u.k, u])); for (const u of Object.values(EIGEN)) BG[u.k] = new THREE.Color(u.bg);   // Räume aus dem Produktpaket
   scene.background = BG.studio.clone();
   let envName = 'studio', materialRevision = 0;
   const camera = new THREE.PerspectiveCamera(28, 1, 0.03, 200);
@@ -1007,7 +1008,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
       room: { env: .85, hemi: .32, key: 1.7, tint: '#ffffff', rim: '#e8efff', exposure: 1 },
       dc: { env: .7, hemi: .12, key: 1.1, tint: '#ffffff', rim: '#4f7bff', exposure: 1 },
       beton: { env: 0.75, hemi: 0.32, key: 1.9, tint: '#fff2df', rim: '#e7efff', exposure: 1.04 },
-    }[envName];
+    }[envName] || { env: 0.78, hemi: 0.34, key: 1.85, tint: '#ffffff', rim: '#eef3ff', exposure: 1.03, ...EIGEN[envName]?.licht };
     scene.environmentIntensity = light.env; renderer.toneMappingExposure = light.exposure;
     SUN.set(room ? -3 : -2.6, 8, room ? 5 : 4.4); shadowKey = ''; fitShadow();
     hemi.intensity = light.hemi; key.intensity = light.key; key.color.set(light.tint);

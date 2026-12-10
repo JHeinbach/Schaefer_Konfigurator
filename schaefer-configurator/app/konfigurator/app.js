@@ -15,6 +15,7 @@ import { createProductStage } from '/app/buehne/product-stage.js';
 import { createFenster } from './fenster.js';
 import { initKit, defineMaterials as kitMaterials } from '/app/buehne/kit.js';
 import { evaluate, charById, nameOf } from '/gemeinsam/engine.js';
+import { widerspruch } from '/gemeinsam/auswahl.js';
 import { COLORS } from '/gemeinsam/farben.js';
 import { produktLaden } from './produkt.js';
 import { umriss, pose, rand } from './rahmen.js';
@@ -27,7 +28,7 @@ import { createSzenen } from './szenen.js';
 /* ---------- 1. Grundlagen ---------- */
 /** Produktpaket (produkt.js) und Kennung des Produkts – gesetzt in start() */
 let P = null, PRODUKT = '';
-const DATENSCHUTZ = 'https://www.schaefer-betriebseinrichtungen.com/de/datenschutz/';
+const DATENSCHUTZ = 'https://www.schaefer-werke.de/de/datenschutz/';
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -83,7 +84,7 @@ const S = { def: null, werte: {}, ev: null, schritt: 0, schritte: [], tueren: fa
 /* Warenkorb (warenkorb.js): mehrere Ausführungen sammeln und zusammen anfragen; S.korbId = Position, die gerade bearbeitet wird */
 const Korb = createWarenkorb({ esc, api, onExtern: () => korbGeaendert(), onHinweis: t => toast(t) });
 // Erster Start im Raum statt im leeren Studio (im Raum wirkt das Produkt besser); gewählt bleibt gewählt
-const UI = { umgebung: LS.get('ks-umgebung') || 'umkleide', masse: false, inhalt: LS.get('ks-inhalt') !== '0', qualitaet: LS.get('ks-qualitaet') || 'high' };
+const UI = { umgebung: LS.get('ks-umgebung') || '', masse: false, inhalt: LS.get('ks-inhalt') !== '0', qualitaet: LS.get('ks-qualitaet') || 'high' };
 function auswerten(eingabe, pinned) {
   const ev = evaluate(S.def, eingabe, pinned ? { pinned } : {});
   S.ev = ev; S.werte = { ...ev.values };
@@ -137,13 +138,21 @@ const GFX = (() => {
 const APP = { motionUntil: 0, lastInput: 0 };
 let Stage = null, Float = null, bauNr = 0, ersterAufbau = true;
 const ANSICHTEN = [['hero', 'Perspektive', 'perspektive'], ['front', 'Front', 'front'], ['open', 'Innenraum', 'innen'], ['side', 'Seite', 'seite']];
-const UMGEBUNGEN = [
+let UMGEBUNGEN = [
   { k: 'studio', t: 'Studio', bg: 'radial-gradient(circle at 50% 70%, #FAFBFC, #E2E5E8)' },
   { k: 'umkleide', t: 'Umkleide', bg: 'radial-gradient(ellipse 14% 6% at 68% 38%, #009FE3 0 98%, transparent 100%), repeating-linear-gradient(90deg, #B48B60 0 3px, #9C774F 3px 4px) 58% 0 / 24% 74% no-repeat, linear-gradient(180deg, #DAD7D1 0 74%, #A3A19C 74% 100%)' },
   { k: 'werkstatt', t: 'Werkhalle', bg: 'linear-gradient(90deg, transparent 0 18%, #C99A45 18% 24%, transparent 24% 100%), linear-gradient(180deg, transparent 0 46%, #33525C 46% 74%, #C4C5C2 74% 100%), repeating-linear-gradient(0deg, #F1F0EC 0 6px, #D9D7D1 6px 7px)' },
   { k: 'buero', t: 'Personalraum', bg: 'radial-gradient(circle at 70% 36%, #3B3F43 0 10%, transparent 11%), linear-gradient(180deg, #E3E0DA 0 74%, #C9B497 74% 100%)' },
   { k: 'beton', t: 'Sichtbeton', bg: 'radial-gradient(ellipse 14% 6% at 70% 40%, #009FE3 0 98%, transparent 100%), linear-gradient(180deg, #BDBBB6 0 74%, #C7AE8E 74% 100%)' },
 ];
+/** Räume des Produkts: „umgebungen“ wählt aus den eingebauten aus, „raeume“ bringt eigene mit, „umgebung“ ist der Startraum */
+let RAUM = 'umkleide';
+function umgebungenBilden(def) {
+  const eigene = (def.raeume || []).map(r => ({ k: r.id, t: r.name, bg: r.farbe || '#D9DCDF', datei: new URL(r.datei, location.origin + def.basis).href, licht: r.licht })), alle = [...UMGEBUNGEN, ...eigene], liste = def.umgebungen?.length ? def.umgebungen : UMGEBUNGEN.map(u => u.k).concat(eigene.map(u => u.k));
+  UMGEBUNGEN = alle.filter(u => u.k === 'studio' || liste.includes(u.k));
+  RAUM = [def.umgebung, 'umkleide', UMGEBUNGEN.find(u => u.k !== 'studio')?.k].find(k => UMGEBUNGEN.some(u => u.k === k)) || 'studio';
+  if (!UMGEBUNGEN.some(u => u.k === UI.umgebung)) UI.umgebung = RAUM;
+}
 const QUALITAET = { standard: 'Standard', high: 'Hoch', ultra: 'Ultra' };
 let ansicht = 'hero';
 /* Rahmung: Das Produkt steht in jeder Fensterform mittig in der freien Fläche über der Werkzeugleiste (rahmen.js).
@@ -151,7 +160,7 @@ let ansicht = 'hero';
 const R = { punkte: null, letzte: null, frei: false };
 const punkteFuer = offen => (R.punkte ? (offen ? R.punkte.offen : R.punkte.zu) : null);
 /* Räume im Maßstab (szenen.js) */
-const Szenen = createSzenen({ produktBreite: () => (S.masse ? S.masse.breite / 1000 : 0.9) });
+const Szenen = createSzenen({ produktBreite: () => (S.masse ? S.masse.breite / 1000 : 0.9), eigeneRaeume: () => UMGEBUNGEN.filter(u => u.datei) });
 /** Ränder der Bühne: gleichmäßig, unten die Werkzeugleiste, mit Bemaßung mehr Platz */
 function raender() {
   const w = $('#stageWrap'), b = $('#pillTools'), W = w.clientWidth || 1, H = $('#stage').clientHeight || 1;
@@ -244,13 +253,15 @@ function drehHinweis(an) {
   hinweisUhr = setTimeout(() => { h.classList.add('an'); hinweisUhr = setTimeout(() => h.classList.remove('an'), 3200); }, 750);
 }
 /** Hat das Produkt etwas zum Öffnen (Türen, Schubladen)? Sonst fallen Knopf und Ansicht „Innenraum“ weg */
-const beweglich = () => !!S.gruppe && Object.keys(S.gruppe.userData.anims || {}).length > 0;
+const beweglich = () => !!S.gruppe && Object.values(S.gruppe.userData.anims || {}).some(a => a.door !== false);
+/** Feste Ansichten, dazu die des Pakets (b.fertig({ ansichten })), z. B. Rückseite oder ein Detail */
+const ansichten = () => [...ANSICHTEN.filter(([id]) => id !== 'open' || beweglich()), ...(S.gruppe?.userData.views || []).filter(v => v.knopf && Stage?.shots['v-' + v.id]).map(v => ['v-' + v.id, v.name, v.target ? 'lupe' : 'perspektive'])];
 function ansichtenZeichnen() {
   $('#tuerKnopf').hidden = !beweglich(); $('#tuerKnopf').previousElementSibling.hidden = !beweglich();
-  $('#ansichten').innerHTML = ANSICHTEN.filter(([id]) => id !== 'open' || beweglich()).map(([id, name, icon]) => `<button class="pt" type="button" data-shot="${id}" aria-pressed="${id === ansicht}" aria-label="${name}" title="${name}">${ICON[icon]}<span>${name}</span></button>`).join('');
+  $('#ansichten').innerHTML = ansichten().map(([id, name, icon]) => `<button class="pt" type="button" data-shot="${id}" aria-pressed="${id === ansicht}" aria-label="${name}" title="${name}">${ICON[icon]}<span>${name}</span></button>`).join('');
 }
 function zeigeAnsicht(id) {
-  ansicht = id; S.tueren = id === 'open';
+  ansicht = id; S.tueren = id === 'open' || Stage.shots[id]?.doors === 'open';
   Stage.applyShot(id, { dur: reduziert() ? 0 : 'auto' }); rahmenMerken(); tuerKnopf(); if (UI.masse) masseZeichnen(true);
   $$('#ansichten .pt').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.shot === id)));
 }
@@ -295,7 +306,8 @@ function szeneOffen(an, mitTaste = false) {
 function tuerUmschalten(id) {
   const d = Stage.Doors.list.find(x => x.id === id); if (!d) return;
   Stage.Doors.toggle(d); Stage.renderer.shadowMap.needsUpdate = true; Stage.invalidate(true);
-  S.tueren = Stage.Doors.list.every(x => x.target > 0.5); tuerKnopf(); if (UI.masse) masseZeichnen(true);
+  S.tueren = Stage.Doors.list.filter(x => x.door).every(x => x.target > 0.5); tuerKnopf();   // Schubladen hinter Türen zählen nicht mit
+  if (UI.masse) masseZeichnen(true);
   Stage.Doors.list.some(x => x.target > 0.5) ? (R.offen = true) : (R.offen = false);
 }
 function umgebungSetzen(k) {
@@ -309,7 +321,7 @@ function buehneStarten() {
   // Fenster, Spaltenbreite, Vollbild: die Bühne meldet die neue Größe und zeichnet gleich danach – hier nur neu einpassen
   // (kein eigenes Zeichnen, kein Kamera-Flug: Modell und Blick bleiben, nur das Format ändert sich)
   const groesseNeu = () => { if (!Stage) return; if (rendert) { groesseGeaendert = true; return; } rahmen(0); masseZeichnen(); };
-  Stage = createProductStage({ host: $('#stage'), labelHost: $('#stageLabels'), GFX, getApp: () => APP, adapter: { shotPose, createScenery: Szenen, onResize: groesseNeu } });
+  Stage = createProductStage({ host: $('#stage'), labelHost: $('#stageLabels'), GFX, getApp: () => APP, adapter: { umgebungen: UMGEBUNGEN.filter(u => u.datei), shotPose, createScenery: Szenen, onResize: groesseNeu } });
   Stage.applyQuality();
   Stage.setEnvironment(UMGEBUNGEN.some(u => u.k === UI.umgebung) ? UI.umgebung : 'studio');
   ansichtenZeichnen();
@@ -458,7 +470,7 @@ function exportGruppe() {
   const weg = []; c.traverse(o => { if (o.userData.detail) weg.push(o); });
   weg.forEach(o => o.parent && o.parent.remove(o));
   c.name = `SCHÄFER ${S.def.name} – ${code()}`;
-  c.userData = { hersteller: 'SCHÄFER Betriebseinrichtungen', konfigurationscode: code(), typenschluessel: typ(), abmessungen_mm: S.masse ? `${S.masse.breite}x${S.masse.hoehe}x${S.masse.tiefe}` : '', einheiten: 'Meter, Y oben' };
+  c.userData = { hersteller: S.def.kontakt?.name || 'SCHÄFER Werke', konfigurationscode: code(), typenschluessel: typ(), abmessungen_mm: S.masse ? `${S.masse.breite}x${S.masse.hoehe}x${S.masse.tiefe}` : '', einheiten: 'Meter, Y oben' };
   c.traverse(o => { if (o.isMesh && Array.isArray(o.material) === false && o.material) o.material = o.material.clone(); });
   return c;
 }
@@ -475,7 +487,7 @@ async function laden(art) {
       const { zipSync } = await import('three/addons/libs/fflate.module.js');
       const zurueck = tuerenMerken();
       // frei = freigestellt, exakt mittig auf ruhigem Grund · nah = Detail, füllt das Bild · raum = ganzes Bild im Raum
-      const raum = UI.umgebung === 'studio' ? 'umkleide' : UI.umgebung;
+      const raum = galerieUmgebung();
       const BILDER = [['hero', 'Perspektive', 'frei'], ['v-offen', 'Perspektive-offen', 'frei'], ['front', 'Front', 'frei'], ['open', 'Innenraum', 'frei'], ['side', 'Seite', 'frei'],
         ['top', 'Von-oben', 'frei'], ['back', 'Rueckseite', 'frei'], ['v-schloss', 'Detail-Schloss', 'nah'], ['v-ablage', 'Detail-Innenraum', 'nah'],
         ['hero', 'Raum-Perspektive', 'raum'], ['open', 'Raum-Innenraum', 'raum']].filter(([id]) => Stage.shots[id]);
@@ -524,7 +536,7 @@ async function laden(art) {
 }
 function beschreibung() {
   const zeilen = S.schritte.flatMap(s => s.merkmale).filter(sichtbar).map(ch => `${ch.name}: ${anzeigeWert(ch, S.werte[ch.id])}`);
-  return [`SCHÄFER Betriebseinrichtungen – ${S.def.name}`, '', titelText(), `Typ: ${typ()}`, `SCHÄFER-Code: ${code()}`,
+  return [`${S.def.kontakt?.name || 'SCHÄFER Werke'} – ${S.def.name}`, '', titelText(), `Typ: ${typ()}`, `SCHÄFER-Code: ${code()}`,
     S.masse ? `Außenmaße (B × H × T): ca. ${S.masse.breite} × ${S.masse.hoehe} × ${S.masse.tiefe} mm` : '', '', ...zeilen, ...(anfrageHinweis() ? ['', ...anfrageHinweis().split('\n')] : []), '', `Konfiguration öffnen: ${konfigLink()}`,
     ...(P.inhaltLaden ? ['', 'Die Beispielbestückung dient nur der Darstellung und gehört nicht zum Lieferumfang.'] : [])].filter(z => z !== null).join('\r\n');
 }
@@ -533,8 +545,8 @@ function beschreibung() {
 function schritteBilden() {
   const gruppen = (S.def.groups || []).filter(g => S.def.characteristics.some(c => c.group === g.id));
   const ohne = S.def.characteristics.filter(c => !gruppen.some(g => g.id === c.group));
-  const merkmalSchritte = [...gruppen.map(g => ({ id: g.id, name: g.name, merkmale: S.def.characteristics.filter(c => c.group === g.id) })),
-    ...(ohne.length ? [{ id: 'weitere', name: 'Weitere Angaben', merkmale: ohne }] : [])];
+  const merkmalSchritte = [...gruppen.map(g => ({ id: g.id, name: g.name, ansicht: g.ansicht, merkmale: S.def.characteristics.filter(c => c.group === g.id) })),
+    ...(ohne.length ? [{ id: 'weitere', name: 'Weitere Angaben', merkmale: ohne }] : [])].filter(s => !S.ev || s.merkmale.some(sichtbar));   // gibt es bei dieser Auswahl nichts zu entscheiden, entfällt der Schritt
   merkmalSchritte.push(...P.schritte.map(x => ({ id: x.id, name: x.name, merkmale: [], eigen: x })));   // eigene Schritte des Pakets
   S.schritte = [...merkmalSchritte, { id: 'zusammenfassung', name: 'Zusammenfassung', merkmale: [] }, { id: 'anfrage', name: 'Anfrage', merkmale: [] }];
 }
@@ -544,19 +556,8 @@ const zwei = n => String(n).padStart(2, '0');
 function sichtbar(ch) { const st = S.ev.state[ch.id]; return !(st && st.hidden) && !(st && st.locked && Array.isArray(st.allowed) && st.allowed.length === 1); }
 const auswahlText = schritt => schritt.eigen ? schritt.eigen.text() : schritt.merkmale.filter(sichtbar).map(ch => anzeigeWert(ch, S.werte[ch.id])).join(' · ');
 const anzeigeWert = (ch, v) => P.anzeige(ch, v) ?? nameOf(ch, v);
-/* Wählbar ist ein Wert nur, wenn er weder von der Regel ausgeschlossen ist noch still eine andere Wahl im selben Schritt
-   umstellen würde – in beide Richtungen gleich: 400 mm gewählt → 4 Abteile grau, 4 Abteile gewählt →
-   400 mm grau. Gibt das Merkmal mit, dessen Wahl im Weg steht. */
-function wertKonflikt(ch, vid) {
-  if (String(vid) === String(S.werte[ch.id])) return null;
-  const e = evaluate(S.def, { ...S.werte, [ch.id]: vid }, { pinned: [ch.id] });
-  if (String(e.values[ch.id]) !== String(vid)) return ch;
-  const schritt = S.schritte.find(x => x.merkmale.some(m => m.id === ch.id));
-  return (schritt?.merkmale || []).find(m => m.id !== ch.id && S.werte[m.id] !== undefined && String(e.values[m.id]) !== String(S.werte[m.id])) || null;
-}
-function wertFrei(ch, vid, erlaubt = S.ev.state[ch.id]?.allowed ? new Set(S.ev.state[ch.id].allowed.map(String)) : null) {
-  return (!erlaubt || erlaubt.has(String(vid))) && !wertKonflikt(ch, vid);
-}
+/* Wählbar: gemeinsam/auswahl.js – frühere Schritte und dieser Schritt bleiben, wie sie sind; spätere passen sich an */
+const wertKonflikt = (ch, vid) => widerspruch(S.def, S.ev, ch, vid), wertFrei = (ch, vid) => !wertKonflikt(ch, vid);
 // Erklärung für nicht wählbare Werte: Regeltext, sonst aus der Regel abgeleitet (kein „Geht nicht“)
 function grund(ch, vid) {
   const al = S.ev.state[ch.id]?.allowed, m = !al || al.map(String).includes(String(vid)) ? wertKonflikt(ch, vid) : null;
@@ -572,9 +573,14 @@ function grund(ch, vid) {
   return (S.ev.state[ch.id]?.reasons || {})[vid] || 'Diese Kombination ist nicht möglich.';
 }
 function merkmalHtml(ch) {
-  const st = S.ev.state[ch.id] || {}, erlaubt = st.allowed ? new Set(st.allowed) : null, aktuell = S.werte[ch.id];
+  const st = S.ev.state[ch.id] || {}, aktuell = S.werte[ch.id];
   const kopf = `<div class="gruppe-kopf"><h3 id="m-${esc(ch.id)}">${esc(ch.name)}</h3><span class="gewaehlt">${esc(anzeigeWert(ch, aktuell))}</span></div>`;
-  const frei = v => wertFrei(ch, v.id, erlaubt);
+  if (ch.type === 'quantity') {
+    const min = st.min ?? 0, max = st.max ?? 9999, schritt = ch.step || 1, n = Number(aktuell), grenze = v => esc((v > max ? st.reasons?.max : st.reasons?.min) || '');
+    return `<div class="gruppe" data-merkmal="${esc(ch.id)}">${kopf}<div class="zahl"><div class="stepper" role="group" aria-labelledby="m-${esc(ch.id)}"><button type="button" data-mz="${esc(ch.id)}" data-um="${-schritt}" aria-label="Weniger"${n - schritt < min ? ` disabled title="${grenze(min - 1)}"` : ''}>−</button><input type="number" inputmode="numeric" data-mz="${esc(ch.id)}" value="${n}" min="${min}" max="${max}" step="${schritt}" aria-labelledby="m-${esc(ch.id)}"><button type="button" data-mz="${esc(ch.id)}" data-um="${schritt}" aria-label="Mehr"${n + schritt > max ? ` disabled title="${grenze(max + 1)}"` : ''}>+</button></div><span class="zusatz">${esc(P.zusatz(ch, null, S.werte) || (max < 9999 ? `${min.toLocaleString('de-DE')} bis ${max.toLocaleString('de-DE')}${ch.unit ? ' ' + ch.unit : ''}` : ch.unit || ''))}</span></div></div>`;
+  }
+  if (ch.type === 'text') return `<div class="gruppe" data-merkmal="${esc(ch.id)}"><div class="gruppe-kopf"><h3 id="m-${esc(ch.id)}">${esc(ch.name)}</h3></div><div class="feld"><input type="text" data-mt="${esc(ch.id)}" value="${esc(aktuell)}" maxlength="${ch.maxLength || 200}" placeholder="${esc(ch.placeholder || '')}" aria-labelledby="m-${esc(ch.id)}"></div></div>`;
+  const frei = v => wertFrei(ch, v.id);
   // Nicht wählbar (gibt es in keiner Kombination): grau, ohne Wirkung; die Begründung steht hinter dem „i“ im Feld
   const info = v => frei(v) ? '' : `<span class="opt-i" tabindex="0" role="note" aria-label="${esc(grund(ch, v.id))}">i<span class="opt-tip" role="tooltip">${esc(grund(ch, v.id))}</span></span>`;
   if (istFarbe(ch)) {
@@ -608,7 +614,8 @@ function navHtml() {
 }
 function zeichnen({ neu = false, fokus = null } = {}) {
   if (!S.def) return;
-  const scroll = window.scrollY;
+  const scroll = window.scrollY, hier = S.schritte[S.schritt]?.id;
+  schritteBilden(); S.schritt = Math.max(0, S.schritte.findIndex(s => s.id === hier));
   $('#schritte').innerHTML = navHtml();
   $('#inhalt').innerHTML = abschnittHtml(S.schritte[S.schritt], S.schritt, neu);
   const jetzt = S.schritte[S.schritt]?.id;
@@ -633,7 +640,7 @@ function schrittWechseln(i) {
   const nav = $('#schritte'), top = Math.max(0, $('#inhalt').getBoundingClientRect().top - nav.offsetHeight + window.scrollY - kopfH - fenster - 8);
   if (schmal ? Math.abs(window.scrollY - top) > 8 : window.scrollY > top) window.scrollTo({ top, behavior: reduziert() ? 'auto' : 'smooth' });
   if (['zusammenfassung', 'anfrage'].includes(S.schritte[i].id)) { codeRegistrieren(); if (Stage && ansicht === 'open') zeigeAnsicht('hero'); else if (S.tueren) { S.tueren = false; Stage?.doors('all', false); tuerKnopf(); } }
-  const an = S.schritte[i].eigen?.ansicht; if (an && Stage && S.gruppe && ansicht !== an) zeigeAnsicht(an);   // z. B. Innenausstattung bei offenen Türen
+  const an = S.schritte[i].eigen?.ansicht || S.schritte[i].ansicht; if (an && Stage && S.gruppe && ansicht !== an && ansichten().some(([id]) => id === an || id === 'v-' + an)) zeigeAnsicht(Stage.shots[an] ? an : 'v-' + an);   // z. B. Innenausstattung bei offenen Türen
 }
 /** Auswahl cid = vid auf die Werte „vorher“ anwenden – dieselbe Rechnung für Klick und Vorschaublase. Musste ein Zahlenwert
     weichen, den nächstgelegenen erlaubten nehmen (4 Abteile → 3, nicht 2; bei Gleichstand den größeren, 3 → 4 bei Doppel-Abteilen) */
@@ -658,6 +665,13 @@ function waehlen(cid, vid) {
   adresseSchreiben(); zeichnen({ fokus: { m: cid, v: vid } }); bauPlanen();
 }
 
+/** Zahlenmerkmal: in die Grenzen holen (evaluate rundet auf die Schrittweite); Fokus bleibt auf dem gedrückten Knopf */
+function zahlWaehlen(cid, n, knopf = '') {
+  const st = S.ev.state[cid] || {}, v = Number.isFinite(n) ? Math.min(st.max ?? 9999, Math.max(st.min ?? 0, n)) : Number(S.werte[cid]);
+  if (String(v) === String(S.werte[cid])) { zeichnen(); return; }
+  waehlen(cid, v); (knopf ? $(`button[data-mz="${CSS.escape(cid)}"][data-um="${knopf}"]:not(:disabled)`) : $(`input[data-mz="${CSS.escape(cid)}"]`))?.focus({ preventScroll: true });
+}
+
 /* ---------- 6. Zusammenfassung ---------- */
 const masseText = () => S.masse ? `ca. ${S.masse.breite.toLocaleString('de-DE')} × ${S.masse.hoehe.toLocaleString('de-DE')} × ${S.masse.tiefe.toLocaleString('de-DE')} mm` : '';
 // Konfigurationscode: die beim Server vergebene Nummer (gleich wie in E-Mail und Vorgang), bis dahin die berechnete
@@ -676,7 +690,7 @@ const GALERIE_ALLE = [
   { alt: 'Perspektive', aspekt: 2.1, shot: 'hero', rand: 0.08, offen: false, klasse: 'breit' },
 ];
 let GALERIE = GALERIE_ALLE;   // ohne „Innenraum“, wenn sich nichts öffnen lässt (umbauen())
-const galerieUmgebung = () => (UI.umgebung === 'studio' ? 'umkleide' : UI.umgebung);
+const galerieUmgebung = () => (UI.umgebung === 'studio' ? RAUM : UI.umgebung);
 const UMGEBUNG_NAME = k => (UMGEBUNGEN.find(u => u.k === k) || {}).t || k;
 function ausstattungGruppen() {
   return S.schritte.map((s, si) => {
@@ -1230,6 +1244,7 @@ function bedienungBinden() {
     if (e.target.closest('.opt-i')) { e.preventDefault(); e.target.closest('.opt-i').focus(); return; }   // „i“ zeigt nur die Begründung
     const opt = e.target.closest('[data-m][data-v]');
     if (opt) { if (opt.getAttribute('aria-disabled') !== 'true') waehlen(opt.dataset.m, opt.dataset.v); return; }
+    const mz = e.target.closest('button[data-mz]'); if (mz) { zahlWaehlen(mz.dataset.mz, Number(S.werte[mz.dataset.mz]) + Number(mz.dataset.um), mz.dataset.um); return; }
     const ds = e.target.closest('[data-ds]');
     if (ds) { schrittWechseln(S.schritt + (ds.dataset.ds === 'weiter' ? 1 : -1)); return; }
     const geh = e.target.closest('[data-geh]');
@@ -1270,6 +1285,7 @@ function bedienungBinden() {
     else if (akt === 'code-kopieren' || akt === 'typ-kopieren') kopieren(e.target.closest('[data-akt]'), akt === 'code-kopieren' ? (codeRegistrieren(), code()) : typ());
   });
   // Anfrageformular (Schritt 5): Eingaben merken, damit sie beim Wechseln der Schritte erhalten bleiben
+  document.addEventListener('change', e => { const t = e.target; if (t.dataset?.mz) zahlWaehlen(t.dataset.mz, t.valueAsNumber); else if (t.dataset?.mt) waehlen(t.dataset.mt, t.value.trim()); });
   document.addEventListener('input', e => { if (e.target.closest('#anfrage')) formularLesen(); else P.schritte.forEach(x => x.eingabe?.(e)); });
   document.addEventListener('change', e => { const i = e.target.closest?.('[data-korb-eingabe]'); if (i) { i.value = Korb.setzeMenge(i.closest('[data-korb]').dataset.korb, i.value); korbSumme(); } });
   // Ziehen in eigenen Schritten des Pakets (z. B. Fachböden)
@@ -1289,6 +1305,11 @@ function bedienungBinden() {
 // Prüfhilfe nur lokal (Entwicklung): Zustand, Bühne und Auswahl von außen erreichbar
 if (['localhost', '127.0.0.1'].includes(location.hostname)) window.__ks = { S, UI, R, rand: () => rand(punkteFuer(S.tueren), Stage.camera, Stage.controls.target), raender, bau: () => !!(bauTimer || bauLaeuft), get Stage() { return Stage; }, waehlen, zeigeAnsicht, laden, zentriert, exportGruppe, produktbild };
 function fehlerSeite(text) { if (text) $('#fehlerText').textContent = text; $('#fehlerSeite').hidden = false; }
+/** Beratung kommt vom Geschäftsbereich des Produkts (server/bereiche.js) */
+function kontaktZeigen(k) {
+  if (!k) return;
+  for (const a of $$('[data-tel]')) { const klein = $('small', a), ziel = klein ? klein.parentElement : a; a.href = 'tel:' + k.telefon.replace(/[^+0-9]/g, ''); a.title = `${k.name}, Beratung ${k.telefon}`; if (klein) klein.textContent = a.classList.contains('fuss-tel') ? k.name : 'Beratung'; ziel.replaceChildren(...(klein ? [klein] : []), k.telefon); }
+}
 async function start() {
   if (!window.__ksWebGL) { fehlerSeite(); return; }
   // Schlüsselfeld: Eingabe merken, Enter = Öffnen bzw. Speichern
@@ -1298,7 +1319,7 @@ async function start() {
   // Vorschau eines Entwurfs aus dem Admin-Bereich: /kl26?entwurf=1 (nur angemeldet)
   try { S.def = (await api(`/api/produkt/${encodeURIComponent(adresse)}${q.get('entwurf') === '1' ? '?entwurf=1' : ''}`)).produkt; }
   catch (e) { fehlerSeite(e.status === 404 ? 'Dieses Produkt gibt es nicht oder es ist gerade nicht verfügbar.' : 'Die Produktdaten konnten nicht geladen werden. Bitte prüfen Sie Ihre Internetverbindung und laden Sie die Seite neu.'); return; }
-  PRODUKT = S.def.id;
+  PRODUKT = S.def.id; umgebungenBilden(S.def); kontaktZeigen(S.def.kontakt);
   document.title = `${S.def.name} konfigurieren – SCHÄFER`; $('.titel').textContent = S.def.name; $('#auswahl').setAttribute('aria-label', `${S.def.name} konfigurieren`);
   try {
     P = await produktLaden(S.def, {

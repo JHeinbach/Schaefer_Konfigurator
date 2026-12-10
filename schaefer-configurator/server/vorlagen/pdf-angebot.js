@@ -145,9 +145,6 @@ export function wrap(s, width, size, bold = false, breite = /** @type {any} */ (
    2. Angebotsunterlagen
    --------------------------------------------------------------------- */
 const C = { brand: '#009FE3', brandInk: '#0072A8', ink: '#15191E', ink2: '#434B54', ink3: '#737B84', hair: '#E1E5E9', fill: '#F4F5F6', soft: '#EAF6FD' };
-const BRAND = {
-  betrieb: { name: 'SCHÄFER Betriebseinrichtungen', logo: 'app/bilder/schaefer-betriebseinrichtungen-logo.png', phone: '+49 2741 283-770' },
-};
 const eur = v => (v === null || v === undefined ? 'auf Anfrage' : Number(v).toLocaleString('de-DE', { style: 'currency', currency: 'EUR' }));
 const date = s => new Date(s || Date.now()).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Europe/Berlin' });
 
@@ -182,14 +179,13 @@ async function produktJpeg(src) {
 
 /**
  * @param {any} p Vorgang als Paket (server/anfragen.js paket())
- * @param {{ image?: string | Buffer | null, bilder?: Array<{ titel: string, bild: string | Buffer }>, beschreibung?: string, preise?: boolean, bereich?: 'betrieb' | 'rack' }} [opts]
+ * @param {{ image?: string | Buffer | null, bilder?: Array<{ titel: string, bild: string | Buffer }>, beschreibung?: string, preise?: boolean, marke: { name: string, logo: string }, bereich: { name: string, telefon: string } }} opts marke: Plattform (Logo), bereich: Ansprechpartner
  * @returns {Promise<Buffer>}
  */
-export async function angebotPdf(p, { image = null, bilder = [], beschreibung = '', preise = true, bereich = 'betrieb' } = {}) {
-  const B = BRAND[bereich] || BRAND.betrieb;
+export async function angebotPdf(p, { image = null, bilder = [], beschreibung = '', preise = true, marke, bereich }) {
   const doc = createDoc({ schrift: hausschrift(), titel: `Angebotsunterlagen ${p.vorgang.nummer}` });
   const M = 50, R = PAGE_W - M, CW = R - M, BOTTOM = PAGE_H - 74;
-  const logo = await jpegOf(fs.existsSync(path.join(ROOT, B.logo)) ? fs.readFileSync(path.join(ROOT, B.logo)) : null, 700);
+  const logo = await jpegOf(fs.existsSync(path.join(ROOT, marke.logo)) ? fs.readFileSync(path.join(ROOT, marke.logo)) : null, 700);
   const logoImg = logo ? doc.addImage(logo) : null;
   const held = await produktJpeg(image);
   const heldImg = held ? doc.addImage(held) : null;
@@ -209,7 +205,7 @@ export async function angebotPdf(p, { image = null, bilder = [], beschreibung = 
     doc.page();
     const lh = first ? 30 : 22;
     if (logoImg) doc.image(logoImg, M, 34, lh * logoImg.width / logoImg.height, lh);
-    else T(M, 38, B.name, { size: 14, bold: true, color: C.brand });
+    else T(M, 38, marke.name, { size: 14, bold: true, color: C.brand });
     if (first) { rechts(R, 36, 'Angebotsunterlagen', { size: 10.5, color: C.ink }); rechts(R, 52, `Stand ${date(p.erstellt)}`, { size: 8.5, color: C.ink3 }); }
     else { rechts(R, 36, p.vorgang.nummer, { size: 9, bold: true, color: C.ink }); rechts(R, 48, p.vorgang.titel || p.produkt.name, { size: 8, color: C.ink3 }); }
     y = first ? 88 : 86; if (!first) kopfY = y;
@@ -238,7 +234,7 @@ export async function angebotPdf(p, { image = null, bilder = [], beschreibung = 
   /* Anfragende Seite und Ansprechperson */
   const k = /** @type {Record<string, any>} */ (p.kunde || {}), adr = k.anschrift || {};
   const kunde = [k.firma || k.unternehmen, k.ansprechpartner || k.name, adr.strasse, [k.plz || adr.plz, k.ort || adr.ort].filter(Boolean).join(' '), k.telefon, k.email].filter(Boolean).map(String);
-  const kontakt = [p.vertrieb ? p.vertrieb.name : 'Ihr Vertriebsteam', B.name, `Beratung ${B.phone}`, p.vertrieb && p.vertrieb.email].filter(Boolean).map(String);
+  const kontakt = [p.vertrieb ? p.vertrieb.name : 'Ihr Vertriebsteam', bereich.name, `Beratung ${bereich.telefon}`, p.vertrieb && p.vertrieb.email].filter(Boolean).map(String);
   const kw = (CW - 14) / 2, zeilen = Math.max(Math.min(kunde.length, 5), kontakt.length, 3), kh = 34 + zeilen * 14;
   ensure(kh);
   [['Angefragt von', kunde.slice(0, 5)], ['Ihr Kontakt bei SCHÄFER', kontakt]].forEach(([t, ls], i) => {
@@ -339,8 +335,8 @@ export async function angebotPdf(p, { image = null, bilder = [], beschreibung = 
   for (let i = 0, n = doc.pageCount; i < n; i++) {
     doc.setPage(i);
     doc.line(M, PAGE_H - 52, R, PAGE_H - 52, C.hair, 0.8);
-    T(M, PAGE_H - 42, B.name, { size: 7.5, bold: true, color: C.ink2 });
-    T(M, PAGE_H - 31, `Beratung ${B.phone}`, { size: 7.5, color: C.ink3 });
+    T(M, PAGE_H - 42, bereich.name, { size: 7.5, bold: true, color: C.ink2 });
+    T(M, PAGE_H - 31, `Beratung ${bereich.telefon}`, { size: 7.5, color: C.ink3 });
     rechts(R, PAGE_H - 42, `Seite ${i + 1} von ${n}`, { size: 7.5, color: C.ink2 });
     rechts(R, PAGE_H - 31, 'Unverbindliche Konfiguration – verbindlich ist das Angebot unseres Vertriebs. Abbildungen ähnlich.', { size: 7.5, color: C.ink3 });
   }

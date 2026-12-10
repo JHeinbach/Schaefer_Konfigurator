@@ -43,3 +43,7 @@ dialog { width: min(480px, calc(100vw - 32px)); max-height: calc(100dvh - 48px);
 .protokoll { font-size: 14px; } .protokoll li { display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 6px 0; border-top: 1px solid var(--line); } .protokoll time { width: 160px; color: var(--ink-3); } .protokoll span { flex: 1; } .protokoll small { color: var(--ink-3); }
 /* 7. Schmal */
 @media (max-width: 800px) { .kopf { flex-wrap: wrap; gap: 8px 16px; padding: 10px 16px; } .kopf nav { order: 3; flex-basis: 100%; overflow-x: auto; } .kopf-r { margin-left: auto; } .produkte li { flex-wrap: wrap; } .ptun { flex-basis: 100%; justify-content: flex-start; } .weg ol, .editor, .position, .zwei, .raster { grid-template-columns: 1fr; } .editor > ul { max-height: 160px; } }
+/* Geschäftsbereiche: eine Zeile je Bereich */
+.bereich { display: grid; grid-template-columns: 1.3fr 1.5fr 1fr .6fr auto; gap: 0 14px; align-items: end; padding: 4px 0 14px; border-bottom: 1px solid #E1E5E9; margin-bottom: 12px; }
+.bereich .hinweis { grid-column: 1 / -1; margin: 8px 0 0; } .bereich input[readonly] { background: #F4F5F6; color: #737B84; }
+@media (max-width: 900px) { .bereich { grid-template-columns: 1fr 1fr; } }

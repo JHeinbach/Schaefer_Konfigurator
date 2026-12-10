@@ -10,7 +10,7 @@ import { promisify } from 'node:util';
 import { q, tx, protokoll } from './db.js';
 import { fail, parseCookies } from './http.js';
 import { einstellungen as E, geheimnis } from './einstellungen.js';
-import { emailOk } from './anfragen.js';
+import { emailOk } from './bereiche.js';
 import { newSecret, matchStep, encryptSecret, decryptSecret, otpauthUri, qrSvg } from './totp.js';
 
 /* ---------- 1. Hilfen ---------- */

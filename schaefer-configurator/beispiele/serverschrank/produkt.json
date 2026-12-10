@@ -1,0 +1,148 @@
+{
+ "format": 1,
+ "id": "serverschrank",
+ "adresse": "serverschrank",
+ "name": "Serverschrank (Beispiel)",
+ "bereich": "it",
+ "category": "IT-Systeme",
+ "tagline": "Vorlage für IT-Technik: eigener Raum, Rückansicht, Lochtüren",
+ "umgebung": "rechenzentrum",
+ "umgebungen": [
+  "rechenzentrum",
+  "beton"
+ ],
+ "raeume": [
+  {
+   "id": "rechenzentrum",
+   "name": "Rechenzentrum",
+   "datei": "modelle/rechenzentrum.glb",
+   "farbe": "#C9CED3"
+  }
+ ],
+ "groups": [
+  {
+   "id": "masse",
+   "name": "Größe"
+  },
+  {
+   "id": "tueren",
+   "name": "Türen"
+  },
+  {
+   "id": "innen",
+   "name": "Einbauten",
+   "ansicht": "open"
+  }
+ ],
+ "characteristics": [
+  {
+   "id": "hoehe",
+   "name": "Höhe",
+   "group": "masse",
+   "default": "42",
+   "values": [
+    {
+     "id": "42",
+     "name": "42 HE",
+     "zusatz": "2.000 mm"
+    },
+    {
+     "id": "47",
+     "name": "47 HE",
+     "zusatz": "2.200 mm"
+    }
+   ]
+  },
+  {
+   "id": "breite",
+   "name": "Breite",
+   "group": "masse",
+   "default": "800",
+   "values": [
+    {
+     "id": "600",
+     "name": "600 mm"
+    },
+    {
+     "id": "800",
+     "name": "800 mm"
+    }
+   ]
+  },
+  {
+   "id": "tiefe",
+   "name": "Tiefe",
+   "group": "masse",
+   "default": "1200",
+   "values": [
+    {
+     "id": "1000",
+     "name": "1.000 mm"
+    },
+    {
+     "id": "1200",
+     "name": "1.200 mm"
+    }
+   ]
+  },
+  {
+   "id": "vorn",
+   "name": "Fronttür",
+   "group": "tueren",
+   "default": "loch",
+   "values": [
+    {
+     "id": "loch",
+     "name": "Lochblech"
+    },
+    {
+     "id": "glas",
+     "name": "Glas"
+    }
+   ]
+  },
+  {
+   "id": "farbe",
+   "name": "Farbe",
+   "group": "tueren",
+   "default": "9005",
+   "values": [
+    {
+     "id": "9005",
+     "name": "Tiefschwarz (RAL 9005)",
+     "code": "9005"
+    },
+    {
+     "id": "7035",
+     "name": "Lichtgrau (RAL 7035)",
+     "code": "7035"
+    }
+   ]
+  },
+  {
+   "id": "boeden",
+   "name": "Geräteböden",
+   "group": "innen",
+   "type": "quantity",
+   "min": 0,
+   "max": 6,
+   "step": 1,
+   "default": 2,
+   "unit": "Stück"
+  },
+  {
+   "id": "blenden",
+   "name": "Blindblenden 1 HE",
+   "group": "innen",
+   "type": "quantity",
+   "min": 0,
+   "max": 30,
+   "step": 2,
+   "default": 10,
+   "unit": "Stück"
+  }
+ ],
+ "numbering": {
+  "prefix": "SV"
+ }
+}

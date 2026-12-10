@@ -80,7 +80,7 @@ const codeGross = code => `<table role="presentation" cellpadding="0" cellspacin
  * Rahmen aller E-Mails: Logo, Markenstreifen oder großes Bild, Titel, Abschnitte (fertige Zeilen aus zeile()), Fuß.
  * Feste 640 px in Outlook (bedingte Tabelle), sonst fließend; auf dem Handy randlos.
  * @param {{ preheader: string, title: string, oberzeile?: string, einleitung: string[], bild?: string, bildText?: string, abschnitte: string[],
- *   reason: string, antwort?: string, telefon?: string }} o einleitung/abschnitte: fertiges HTML (Werte schon maskiert)
+ *   reason: string, antwort?: string, telefon?: string, bereich?: string }} o bereich: Geschäftsbereich in der Fußzeile; einleitung/abschnitte: fertiges HTML (Werte schon maskiert)
  */
 function rahmen(o) {
   const fuell = '&#847;&zwnj;&nbsp;'.repeat(60);   // hält die Vorschauzeile frei von nachrutschendem Text
@@ -112,7 +112,7 @@ a[x-apple-data-detectors],u+#body a{color:inherit!important;text-decoration:none
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${C.bg}" style="width:100%;background-color:${C.bg}"><tr><td class="aussen" align="center" style="padding:32px 16px">
 <!--[if mso]><table role="presentation" width="640" align="center" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
   <table class="karte" role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff" style="width:100%;max-width:640px;background-color:#ffffff;border:1px solid ${C.line};border-radius:14px;border-collapse:separate;overflow:hidden">
-    ${zeile(tab(`<tr><td valign="middle"><img src="cid:${MAIL_LOGO_CID}" width="190" height="38" alt="SCHÄFER Betriebseinrichtungen" style="display:block;border:0;outline:none;text-decoration:none;width:190px;height:38px;${f(20, 24, 800, C.brand)}"></td><td align="right" valign="middle" style="${f(11, 16, 700, C.ink3)};letter-spacing:.08em;text-transform:uppercase">Konfigurator</td></tr>`), { oben: 24, unten: 22 })}
+    ${zeile(tab(`<tr><td valign="middle"><img src="cid:${MAIL_LOGO_CID}" width="190" height="38" alt="SCHÄFER Werke" style="display:block;border:0;outline:none;text-decoration:none;width:190px;height:38px;${f(20, 24, 800, C.brand)}"></td><td align="right" valign="middle" style="${f(11, 16, 700, C.ink3)};letter-spacing:.08em;text-transform:uppercase">Konfigurator</td></tr>`), { oben: 24, unten: 22 })}
     ${o.bild
       ? `<tr><td bgcolor="${C.bild}" align="center" style="background-color:${C.bild};border-top:4px solid ${C.brand};padding:20px 16px"><img src="cid:${esc(o.bild)}" width="520" alt="${esc(o.bildText || 'Ihre Konfiguration')}" style="display:block;width:100%;max-width:520px;height:auto;margin:0 auto;border:0;outline:none;text-decoration:none"></td></tr>`
       : `<tr><td height="4" bgcolor="${C.brand}" style="height:4px;line-height:4px;font-size:0;background-color:${C.brand}">&nbsp;</td></tr>`}
@@ -120,7 +120,7 @@ a[x-apple-data-detectors],u+#body a{color:inherit!important;text-decoration:none
     ${o.abschnitte.filter(Boolean).join('\n    ')}
     ${zeile('', { unten: 36 })}
     <tr><td class="rand" bgcolor="${C.foot}" style="background-color:${C.foot};border-top:1px solid ${C.line};padding:22px ${PAD}px 24px;${f(12, 19, 400, C.ink3)}">
-      <b style="color:${C.ink2};font-weight:700">SCHÄFER Betriebseinrichtungen</b>${o.telefon ? ` &middot; Beratung <span style="white-space:nowrap">${esc(o.telefon)}</span>` : ''}<br>${esc(o.reason)} ${o.antwort ? esc(o.antwort) : 'Diese E-Mail wurde automatisch versendet. Bitte antworten Sie nicht darauf.'}
+      <b style="color:${C.ink2};font-weight:700">${esc(o.bereich || 'SCHÄFER Werke')}</b>${o.telefon ? ` &middot; Beratung <span style="white-space:nowrap">${esc(o.telefon)}</span>` : ''}<br>${esc(o.reason)} ${o.antwort ? esc(o.antwort) : 'Diese E-Mail wurde automatisch versendet. Bitte antworten Sie nicht darauf.'}
     </td></tr>
   </table>
 <!--[if mso]></td></tr></table><![endif]-->
@@ -144,7 +144,7 @@ function layout(o) {
     ] });
 }
 /** Reiner Text: gleiche Aussagen, Code und Seite ausgeschrieben @param {Array<string | null>} lines */
-const plain = lines => lines.filter(l => l !== null).join('\n').replace(/\n{3,}/g, '\n\n').trim() + '\n\n-- \nSCHÄFER Betriebseinrichtungen · Konfigurator\nDiese E-Mail wurde automatisch versendet.\n';
+const plain = lines => lines.filter(l => l !== null).join('\n').replace(/\n{3,}/g, '\n\n').trim() + '\n\n-- \nSCHÄFER Werke · Konfigurator\nDiese E-Mail wurde automatisch versendet.\n';
 /** Trennlinie für den reinen Text @param {string} titel */
 const abschnittText = titel => ['', titel.toUpperCase(), '─'.repeat(Math.min(48, Math.max(12, titel.length)))];
 
@@ -191,7 +191,7 @@ const uebersicht = pos => tab(pos.map((x, i) => {
     <td valign="middle" style="padding:10px 12px 10px 0;${linie}${f(14, 20, 600, C.ink)}">${esc(String(x.menge))} × ${esc(x.titel)}</td>
     <td align="right" valign="middle" style="padding:10px 0;${linie}${f(13, 20, 400, C.ink3)};white-space:nowrap">${esc(x.nummer)}</td></tr>`;
 }).join(''), `border:1px solid ${C.line};border-radius:12px;padding:4px 16px`);
-/** Zubehör aller Ausführungen zusammen (je Spind × Stückzahl) – für Angebot und Bestellung @param {AnfragePosition[]} pos */
+/** Zubehör aller Ausführungen zusammen (je Ausführung × Stückzahl) – für Angebot und Bestellung @param {AnfragePosition[]} pos */
 function zubehoerGesamt(pos) {
   const summe = new Map();
   for (const x of pos) for (const [m, name] of zubehoerAus(x.hinweis)) summe.set(name, (summe.get(name) || 0) + m * (Number(x.menge) || 1));
@@ -223,9 +223,9 @@ const positionenText = (pos, intern) => pos.flatMap((x, i) => [
 
 /**
  * Eingangsbestätigung an den Kunden: was angekommen ist, was als Nächstes passiert, Unterlagen im Anhang
- * @param {{ name: string, positionen: AnfragePosition[], kontakt: string, telefon: string, eingang?: Date }} o
+ * @param {{ name: string, positionen: AnfragePosition[], kontakt: string, telefon: string, bereich: string, antwortbar?: boolean, eingang?: Date }} o bereich: beteiligte Geschäftsbereiche; antwortbar: Antworten kommen beim Vertrieb an
  */
-export function requestReceived({ name, positionen: pos, kontakt, telefon, eingang = new Date() }) {
+export function requestReceived({ name, positionen: pos, kontakt, telefon, bereich, antwortbar = false, eingang = new Date() }) {
   const n = pos.length, eins = pos[0], summe = pos.reduce((a, x) => a + (Number(x.menge) || 1), 0);
   const nummern = nummernText(pos);
   const was = n === 1 ? `Ihre Konfiguration ${B(esc(eins.titel))}` : `Ihre ${B(`${n} Ausführungen`)}`;
@@ -241,7 +241,7 @@ export function requestReceived({ name, positionen: pos, kontakt, telefon, einga
       ...abschnittText('So geht es weiter'), ...steps.map(([t, s], i) => `${i + 1}. ${t}: ${s.replace(/<[^>]+>/g, '')}`),
       '', `Im Anhang finden Sie ${n === 1 ? 'Ihre Angebotsunterlagen (PDF)' : `die Angebotsunterlagen je Ausführung (${n} PDF-Dateien)`} mit allen Details.`, `Fragen vorab? Beratung: ${telefon}`]),
     html: rahmen({ preheader: `${n === 1 ? `Vorgang ${eins.nummer}` : `${n} Ausführungen`}: Ihre Anfrage liegt unserem Vertrieb vor.`, oberzeile: n === 1 ? `Anfrage ${eins.nummer}` : `Anfrage · ${n} Ausführungen`,
-      title: 'Vielen Dank für Ihre Anfrage', telefon,
+      title: 'Vielen Dank für Ihre Anfrage', telefon, bereich, antwort: antwortbar ? 'Bei Fragen antworten Sie einfach auf diese E-Mail.' : '',
       reason: 'Sie erhalten diese E-Mail, weil Sie im SCHÄFER Konfigurator eine Anfrage gesendet haben.',
       bild: n === 1 ? eins.bild : '', bildText: eins.titel,
       einleitung: [hello(name), `${was} ${n === 1 ? 'ist' : 'sind'} bei uns eingegangen und ${n === 1 ? 'liegt' : 'liegen'} unserem Vertrieb vor. Alle Einzelheiten finden Sie in den Angebotsunterlagen im Anhang.`],
@@ -262,10 +262,10 @@ export function requestReceived({ name, positionen: pos, kontakt, telefon, einga
 }
 /**
  * Neue Anfrage an den Vertrieb: Kontakt, Ausführungen mit Typenschlüssel, Unterlagen (PDF je Ausführung) im Anhang
- * @param {{ positionen: AnfragePosition[], kontakt: Array<[string, string]>, kommentar?: string, page: string, eingang?: Date }} o
+ * @param {{ positionen: AnfragePosition[], kontakt: Array<[string, string]>, kommentar?: string, page: string, bereich: string, eingang?: Date }} o
  *   kommentar: gemeinsame Nachricht zum Warenkorb; bei einer Ausführung steht die Nachricht als hinweis an der Position
  */
-export function requestToSales({ positionen: pos, kontakt, kommentar = '', page, eingang = new Date() }) {
+export function requestToSales({ positionen: pos, kontakt, kommentar = '', page, bereich, eingang = new Date() }) {
   const n = pos.length, eins = pos[0], summe = pos.reduce((a, x) => a + (Number(x.menge) || 1), 0);
   const firma = (kontakt.find(([k]) => k === 'Firma') || [])[1] || (kontakt.find(([k]) => k === 'Name') || [])[1] || 'Neuer Kontakt';
   const nummern = nummernText(pos);
@@ -278,12 +278,12 @@ export function requestToSales({ positionen: pos, kontakt, kommentar = '', page,
       ...abschnittText('Kontakt'), ...kontakt.filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`),
       ...(nachricht ? [...abschnittText('Nachricht des Kunden'), nachricht] : []),
       ...(n > 1 ? [...abschnittText('Auf einen Blick'), ...pos.map((x, i) => `${i + 1}. ${x.menge} × ${x.titel} (${x.nummer})`)] : []),
-      ...(gesamt.length ? [...abschnittText('Zubehör gesamt (je Spind × Stückzahl)'), ...gesamt.map(([k, v]) => `${v}: ${k}`)] : []),
+      ...(gesamt.length ? [...abschnittText('Zubehör gesamt (je Ausführung × Stückzahl)'), ...gesamt.map(([k, v]) => `${v}: ${k}`)] : []),
       ...positionenText(n === 1 ? [{ ...eins, hinweis: '' }] : pos, true), '',
       `Bearbeiten: ${page} → „Anfragen“ (${n === 1 ? 'Vorgang' : 'Vorgänge'} ${nummern}). Unterlagen (PDF${n > 1 ? ' je Ausführung' : ''}) im Anhang.`]),
     html: rahmen({ preheader: n === 1 ? `${firma} – ${eins.menge} × ${eins.titel}${eins.typ ? ` (${eins.typ})` : ''}` : `${firma} – ${n} Ausführungen, ${summe} Stück`,
-      oberzeile: n === 1 ? `Neue Anfrage ${eins.nummer}` : `Neue Anfrage · ${n} Ausführungen`, title: firma,
-      reason: 'Sie erhalten diese E-Mail, weil dieses Postfach im Mitarbeiterbereich für neue Anfragen eingetragen ist.',
+      oberzeile: n === 1 ? `Neue Anfrage ${eins.nummer}` : `Neue Anfrage · ${n} Ausführungen`, title: firma, bereich,
+      reason: `Sie erhalten diese E-Mail, weil dieses Postfach im Admin-Bereich für Anfragen an ${bereich} eingetragen ist.`,
       antwort: 'Mit „Antworten“ schreiben Sie direkt an den anfragenden Kunden.',
       bild: n === 1 ? eins.bild : '', bildText: eins.titel,
       einleitung: [`${B(n === 1 ? `${esc(String(eins.menge))} × ${esc(eins.titel)}` : `${n} Ausführungen, ${summe} Stück`)} – bitte ${B('innerhalb von zwei Werktagen')} Kontakt aufnehmen; diese Zusage steht in der Eingangsbestätigung an den Kunden.`],
@@ -295,7 +295,7 @@ export function requestToSales({ positionen: pos, kontakt, kommentar = '', page,
           ? (eins.typ || eins.code ? zeile(codeBox([['Typenschlüssel (intern)', eins.typ, 'Produkt und Ausführung in einer Zeile'], ...(eins.code ? [/** @type {[string, string, string]} */ ([`${eins.code[0]} (Kunde)`, eins.code[1], ''])] : [])]), { oben: 30 }) : '')
             + zeile(h2('Ausführung') + werte([['Produkt', eins.produkt], ['Stückzahl', String(eins.menge)], ...eins.auswahl, ['Preis', eins.preis]]), { oben: 30 })
           : zeile(h2(`${n} Ausführungen auf einen Blick`) + uebersicht(pos), { oben: 30 })
-            + (gesamt.length ? zeile(h2('Zubehör gesamt') + werte(gesamt) + `<p style="margin:8px 0 0;${f(12, 18, 400, C.ink3)}">Summe über alle Ausführungen (je Spind × Stückzahl), bitte mit anbieten.</p>`, { oben: 30 }) : '')
+            + (gesamt.length ? zeile(h2('Zubehör gesamt') + werte(gesamt) + `<p style="margin:8px 0 0;${f(12, 18, 400, C.ink3)}">Summe über alle Ausführungen (je Ausführung × Stückzahl), bitte mit anbieten.</p>`, { oben: 30 }) : '')
             + zeile(h2('Einzelheiten') + pos.map((x, i) => positionKarte(x, i, n, true)).join(''), { oben: 30 }),
         zeile(h2('Im Anhang') + anhaenge(n === 1 ? [['PDF', 'Angebotsunterlagen']] : [['PDF', `Angebotsunterlagen je Ausführung (${n} Dateien)`]]), { oben: 34 }),
         zeile(kasten(`<div style="${f(14, 22)}">Bearbeiten: ${pageB(page)} → ${B('„Anfragen“')}, ${n === 1 ? 'Vorgang' : 'Vorgänge'} ${B(esc(nummern))}.</div>`), { oben: 26 }),
