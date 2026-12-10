@@ -18,32 +18,37 @@ import { securityHeaders, serveStatic, MIME } from './http.js';
 import { apiBeantworten } from './api.js';
 import { erstbefuellen, produktFuer, paketDatei } from './produkte.js';
 import { ersterZugang } from './konten.js';
+import { inhalt, pfadVon } from './ablage.js';
+import { ARTEN } from '../gemeinsam/paket.js';
 
 const APP = path.join(ROOT, 'app'), GEMEINSAM = path.join(ROOT, 'gemeinsam');
 
 /* ---------- 1. Seiten ---------- */
 function seite(req, res, name, status = 200) {
   const html = fs.readFileSync(path.join(APP, name), 'utf8'), map = /<script type="importmap">([\s\S]*?)<\/script>/.exec(html);
-  securityHeaders(res, { html: true, hash: map ? `'sha256-${crypto.createHash('sha256').update(map[1]).digest('base64')}'` : '', secure: E.sicher, noindex: !!E.zugang || name === 'admin.html' || status !== 200 });
+  securityHeaders(res, { html: true, hash: map ? `'sha256-${crypto.createHash('sha256').update(map[1]).digest('base64')}'` : '', dateien: E.blob ? 'https://*.public.blob.vercel-storage.com' : '', secure: E.sicher, noindex: !!E.zugang || name === 'admin.html' || status !== 200 });
   res.writeHead(status, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' }); res.end(req.method === 'HEAD' ? undefined : html);
 }
 /* ---------- 2. Dateien ---------- */
-function paket(req, res, teile) {
-  const f = paketDatei(teile[0], teile[1], teile.slice(2).join('/')); if (!f) return false;
+async function paket(req, res, teile) {
+  const pfad = teile.slice(2).join('/'), e = await paketDatei(teile[0], teile[1], pfad); if (!e) return false;
   securityHeaders(res, { secure: E.sicher });
-  // Adresse enthält die Prüfsumme des Inhalts: darf der Browser für immer behalten
-  res.writeHead(200, { 'Content-Type': MIME[path.extname(f).toLowerCase()] || 'application/octet-stream', 'Content-Length': fs.statSync(f).size, 'Cache-Control': 'public, max-age=31536000, immutable' });
-  if (req.method === 'HEAD') res.end(); else fs.createReadStream(f).on('error', () => res.destroy()).pipe(res);
+  // Adresse enthält die Prüfsumme des Inhalts: dürfen Browser und CDN für immer behalten
+  const kopf = { 'Cache-Control': 'public, max-age=31536000, immutable', ...(E.vercel && !E.zugang ? { 'Vercel-CDN-Cache-Control': 'max-age=31536000' } : {}) };
+  // Vercel Blob: Modelle und Bilder direkt von dort; Code und Daten immer von der eigenen Adresse (Content-Security-Policy)
+  if (e.url && ARTEN[e.endung] !== 'text') { res.writeHead(302, { ...kopf, Location: e.url }); res.end(); return true; }
+  res.writeHead(200, { ...kopf, 'Content-Type': MIME[e.endung] || 'application/octet-stream', 'Content-Length': Number(e.groesse) });
+  if (req.method === 'HEAD') res.end(); else if (e.url) res.end(await inhalt(e)); else fs.createReadStream(pfadVon(e)).on('error', () => res.destroy()).pipe(res);
   return true;
 }
 const gleich = (a, b) => crypto.timingSafeEqual(crypto.createHash('sha256').update(a).digest(), crypto.createHash('sha256').update(b).digest());
-async function beantworten(req, res) {
+export async function beantworten(req, res) {
   let url, pfad; try { url = new URL(req.url, 'http://x'); pfad = decodeURIComponent(url.pathname); } catch { res.writeHead(400); res.end(); return; }
   if (E.zugang && pfad !== '/api/status' && !gleich(String(req.headers.authorization || ''), 'Basic ' + Buffer.from('schaefer:' + E.zugang).toString('base64'))) { res.writeHead(401, { 'WWW-Authenticate': 'Basic realm="SCHAEFER Konfigurator", charset="UTF-8"', 'X-Robots-Tag': 'noindex' }); res.end('Zugang erforderlich.'); return; }
   if (pfad.startsWith('/api/')) { await apiBeantworten(req, res, url); return; }
   if (!['GET', 'HEAD'].includes(req.method)) { res.writeHead(405); res.end(); return; }
   const opt = { secure: E.sicher };
-  if (pfad.startsWith('/pakete/') && paket(req, res, pfad.slice(8).split('/'))) return;
+  if (pfad.startsWith('/pakete/') && await paket(req, res, pfad.slice(8).split('/'))) return;
   if (pfad.startsWith('/app/') && !pfad.endsWith('.html') && serveStatic(req, res, APP, pfad.slice(4), opt)) return;
   if (pfad.startsWith('/gemeinsam/') && serveStatic(req, res, GEMEINSAM, pfad.slice(10), opt)) return;
   if (pfad === '/favicon.ico') { serveStatic(req, res, APP, '/bilder/schaefer-zeichen-32.png', opt); return; }
@@ -59,9 +64,10 @@ async function beantworten(req, res) {
 }
 
 /* ---------- 3. Start ---------- */
+/** Datenbank und mitgelieferte Produkte – auf Vercel einmal je Instanz (api/index.js) */
+export async function vorbereiten(produkte = true) { await dbOeffnen(); if (produkte) await erstbefuellen(); }
 export async function starten({ port = E.port, produkte = true } = {}) {
-  await dbOeffnen();
-  if (produkte) await erstbefuellen();
+  await vorbereiten(produkte);
   const server = http.createServer((req, res) => beantworten(req, res).catch(e => { console.error(e); if (!res.headersSent) res.writeHead(500); res.end(); }));
   server.requestTimeout = 10 * 60 * 1000;   // große 3D-Modelle über langsame Leitungen
   await new Promise(ok => server.listen(port, () => ok(0)));

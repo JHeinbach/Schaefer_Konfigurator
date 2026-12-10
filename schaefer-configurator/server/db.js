@@ -4,6 +4,7 @@
    ===================================================================== */
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { einstellungen as E, ROOT } from './einstellungen.js';
 
@@ -12,16 +13,30 @@ const laufend = new AsyncLocalStorage();
 export async function dbOeffnen() {
   if (E.datenbank) {
     const { default: pg } = await import('pg');
-    const pool = new pg.Pool({ connectionString: E.datenbank, max: 10 });
-    treiber = { query: (s, p) => pool.query(s, p), exec: s => pool.query(s), ende: () => pool.end(),
-      async transaktion(fn) { const c = await pool.connect(); try { await c.query('BEGIN'); const r = await fn({ query: (s, p) => c.query(s, p) }); await c.query('COMMIT'); return r; } catch (e) { await c.query('ROLLBACK').catch(() => {}); throw e; } finally { c.release(); } } };
+    const nah = /@(localhost|127\.0\.0\.1)[:/]/.test(E.datenbank), supabase = /\.supabase\.com[:/]/.test(E.datenbank);
+    const pool = new pg.Pool({ connectionString: E.datenbank.replace(/\?sslmode=[^&]*$/, ''), max: E.vercel ? 4 : 10, idleTimeoutMillis: 10000, ssl: nah ? false : { rejectUnauthorized: true, ...(supabase ? { ca: fs.readFileSync(path.join(ROOT, 'server', 'zertifikate', 'supabase-root-2021-ca.pem'), 'utf8') } : {}) } });
+    pool.on('error', e => console.error('Datenbankverbindung', e.message));
+    if (E.vercel) (await import('@vercel/functions')).attachDatabasePool(pool);
+    treiber = { query: (s, p) => pool.query(s, p), ende: () => pool.end(),
+      async transaktion(fn) { const c = await pool.connect(); try { await c.query('BEGIN'); const r = await fn({ query: (s, p) => c.query(s, p), exec: s => c.query(s) }); await c.query('COMMIT'); return r; } catch (e) { await c.query('ROLLBACK').catch(() => {}); throw e; } finally { c.release(); } } };
   } else {
     const { PGlite } = await import('@electric-sql/pglite');
     if (!E.imSpeicher) fs.mkdirSync(E.daten, { recursive: true });
     const db = await PGlite.create(E.imSpeicher ? 'memory://' : path.join(E.daten, 'datenbank'));
-    treiber = { query: (s, p) => db.query(s, p), exec: s => db.exec(s), ende: () => db.close(), transaktion: fn => db.transaction(t => fn({ query: (s, p) => t.query(s, p) })) };
+    treiber = { query: (s, p) => db.query(s, p), ende: () => db.close(), transaktion: fn => db.transaction(t => fn({ query: (s, p) => t.query(s, p), exec: s => t.exec(s) })) };
   }
-  await treiber.exec(fs.readFileSync(path.join(ROOT, 'server', 'schema.sql'), 'utf8'));
+  await schemaAnwenden();
+}
+/** schema.sql nur ausführen, wenn es sich geändert hat – auf Vercel starten viele Instanzen, auch gleichzeitig (deshalb die Sperre) */
+async function schemaAnwenden() {
+  const sql = fs.readFileSync(path.join(ROOT, 'server', 'schema.sql'), 'utf8'), stand = crypto.createHash('sha256').update(sql).digest('hex');
+  const aktuell = async () => (await q.eine("SELECT to_regclass('werte') IS NOT NULL AS da")).da && (await q.eine("SELECT wert FROM werte WHERE name = 'schema'"))?.wert === stand;
+  if (await aktuell()) return;
+  await tx(async () => {
+    if (E.datenbank) { await q.eine('SELECT pg_advisory_xact_lock(4711003)'); if (await aktuell()) return; }
+    await /** @type {any} */ (laufend.getStore()).exec(sql);
+    await q.tun("INSERT INTO werte(name, wert) VALUES('schema', $1::jsonb) ON CONFLICT (name) DO UPDATE SET wert = EXCLUDED.wert", JSON.stringify(stand));
+  });
 }
 export const dbSchliessen = () => treiber?.ende();
 const ausfuehren = (sql, p) => (/** @type {any} */ (laufend.getStore()) || treiber).query(sql, p);

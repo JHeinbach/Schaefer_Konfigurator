@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm ci --omit=dev",
+  "buildCommand": "rm -rf oeffentlich && mkdir oeffentlich && cp -R app gemeinsam oeffentlich/ && rm oeffentlich/app/*.html",
+  "outputDirectory": "oeffentlich",
+  "regions": ["dub1"],
+  "functions": { "api/index.js": { "maxDuration": 300, "includeFiles": "{app/*.html,app/bilder/**,gemeinsam/**,produkte/**,server/**}" } },
+  "rewrites": [{ "source": "/:pfad*", "destination": "/api?__pfad=:pfad*" }],
+  "headers": [{ "source": "/(app|gemeinsam)/(.*)", "headers": [{ "key": "X-Content-Type-Options", "value": "nosniff" }, { "key": "Cross-Origin-Resource-Policy", "value": "same-origin" }, { "key": "Referrer-Policy", "value": "same-origin" }] }]
+}

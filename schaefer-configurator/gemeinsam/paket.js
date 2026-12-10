@@ -18,7 +18,7 @@ export const RESERVIERT = new Set(['admin', 'api', 'app', 'gemeinsam', 'pakete',
 const IMPORT_FREI = /^(three|three\/addons\/[\w./-]+|konfigurator\/(kit|farben))$/;
 
 /* ---------- 2. Gesamtprüfung ---------- */
-/** @param {Map<string, Uint8Array>} dateien Pfad → Inhalt @returns {{ befunde: Array<{ art: 'fehler' | 'hinweis', text: string, datei?: string }>, produkt: any, modelle: Array<{ datei: string, teile: string[], werkstoffe: string[], mb: number }> }} */
+/** @param {Map<string, any>} dateien Pfad → Inhalt (Uint8Array); Bilder und schon gelesene Modelle genügen als { length, modell } @returns {{ befunde: Array<{ art: 'fehler' | 'hinweis', text: string, datei?: string }>, produkt: any, modelle: Array<{ datei: string, teile: string[], werkstoffe: string[], mb: number }> }} */
 export function paketPruefen(dateien) {
   const befunde = [], modelle = [], fehler = (text, datei) => befunde.push({ art: 'fehler', text, datei }), hinweis = (text, datei) => befunde.push({ art: 'hinweis', text, datei });
   let summe = 0, produkt = null;
@@ -41,7 +41,7 @@ export function paketPruefen(dateien) {
   else if (!/export\s+default\s+(async\s+)?function|export\s*\{[^}]*\bas\s+default\b/.test(text('aufbau.js'))) fehler('aufbau.js braucht „export default function (k) { … }“.', 'aufbau.js');
   for (const p of dateien.keys()) {
     if (endung(p) === '.js') codePruefen(p, text(p), dateien, t => fehler(t, p));
-    if (endung(p) === '.glb') { try { modelle.push({ datei: p, mb: Math.round(dateien.get(p).length / 104857.6) / 10, ...glbLesen(dateien.get(p)) }); } catch (e) { fehler(e.message, p); } }
+    if (endung(p) === '.glb') { try { const b = dateien.get(p), m = b.modell || glbLesen(b); if (m.fehler) throw new Error(m.fehler); modelle.push({ datei: p, mb: Math.round(b.length / 104857.6) / 10, ...m }); } catch (e) { fehler(e.message, p); } }
   }
   for (const m of modelle) if (m.mb > 12) hinweis(`Großes 3D-Modell (${m.mb} MB) – lädt auf dem Telefon langsam. Verkleinern: npm run paket -- modell <datei>.`, m.datei);
   return { befunde, produkt, modelle };

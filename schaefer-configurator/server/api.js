@@ -10,6 +10,7 @@ import { createRouter, readJson, readBody, sendJson, sendError, sendFile, fail, 
 import { einstellungen as E } from './einstellungen.js';
 import { vorfilter } from './vorfilter.js';
 import * as produkte from './produkte.js';
+import * as ablage from './ablage.js';
 import * as anfragen from './anfragen.js';
 import * as warenkorb from './warenkorb.js';
 import * as konten from './konten.js';
@@ -54,17 +55,19 @@ r.post('/api/admin/abmelden', async (req, res) => { await konten.abmelden(req, r
 const admin = (methode, pfad, tun) => r[methode]('/api/admin' + pfad, async (req, res, o) => { const ich = await konten.wer(req); if (!ich) fail(401, 'Bitte anmelden.', { code: 'anmelden' }); const a = await tun({ req, res, ich, wer: ich.email, ...o }); if (!res.headersSent) sendJson(res, 200, a ?? {}); });
 admin('get', '/ich', ({ ich }) => ({ konto: konten.oeffentlich(ich) }));
 admin('get', '/produkte', async () => ({ produkte: await produkte.liste() }));
-admin('post', '/pakete', () => ({ eingang: produkte.eingangNeu() }));
-admin('put', '/pakete/:e/datei', async ({ req, p, suche }) => { produkte.eingangDatei(p.e, suche.get('pfad') || '', await readBody(req, MAX.datei)); });
-admin('post', '/pakete/:e/pruefen', async ({ req, p }) => produkte.eingangPruefen(p.e, (await readJson(req, 8192)).ergaenzen !== false));
-admin('post', '/pakete/:e/uebernehmen', async ({ req, p, wer }) => { const b = await readJson(req, 8192); return produkte.eingangUebernehmen(p.e, { wer, notiz: b.notiz, live: b.live === true, ergaenzen: b.ergaenzen !== false }); });
+// Hochladen: 1. was fehlt?  2. fehlende Dateien (in Teilen bis 4 MB)  3. Liste prüfen  4. übernehmen
+const TEIL = 4 * 1024 * 1024;
+admin('post', '/dateien/fehlen', async ({ req }) => ({ fehlen: await ablage.fehlende(((await readJson(req, 256 * 1024)).dateien || []).slice(0, MAX.dateien)) }));
+admin('put', '/dateien/:sha', async ({ req, p, suche }) => { const b = await readBody(req, TEIL), e = suche.get('endung') || ''; if (suche.has('teil')) await ablage.teil(p.sha, e, Number(suche.get('teil')), b); else await ablage.ablegen(b, e, p.sha); });
+admin('post', '/dateien/:sha/zusammensetzen', async ({ req, p }) => { const b = await readJson(req, 8192); await ablage.zusammensetzen(p.sha, String(b.endung || ''), b.teile); });
+admin('post', '/pakete/pruefen', async ({ req }) => { const b = await readJson(req, 256 * 1024), { intern, ...r } = await produkte.pruefen(b.dateien, b.ergaenzen !== false); return r; });
+admin('post', '/pakete/uebernehmen', async ({ req, wer }) => { const b = await readJson(req, 256 * 1024); return produkte.uebernehmen(b.dateien, { wer, notiz: b.notiz, live: b.live === true, ergaenzen: b.ergaenzen !== false }); });
 admin('post', '/reihenfolge', async ({ req, wer }) => produkte.reihenfolge(((await readJson(req, 65536)).ids || []).slice(0, 500), wer));
 admin('post', '/produkte/:id/veroeffentlichen', async ({ req, p, wer }) => produkte.veroeffentlichen(p.id, (await readJson(req, 8192)).version, wer));
 admin('post', '/produkte/:id/sichtbar', async ({ req, p, wer }) => produkte.sichtbarkeit(p.id, (await readJson(req, 8192)).an === true, wer));
 admin('del', '/produkte/:id', ({ p, wer }) => produkte.loeschen(p.id, wer));
-admin('get', '/produkte/:id/dateien', async ({ p, suche }) => { const { inhalte, ...d } = await produkte.dateienVon(p.id, suche.get('version')); return d; });
+admin('get', '/produkte/:id/dateien', ({ p, suche }) => produkte.dateienVon(p.id, suche.get('version')));
 admin('put', '/produkte/:id/datei', async ({ req, p, wer }) => { const b = await readJson(req, 5 * 1024 * 1024); return produkte.dateiAendern(p.id, String(b.pfad || ''), String(b.text ?? ''), { wer, notiz: `${b.pfad} im Browser geändert`, live: false }); });
-admin('get', '/produkte/:id/paket', async ({ res, p, suche }) => { const z = await produkte.alsZip(p.id, suche.get('version')); sendFile(res, z.zip, { type: 'application/zip', name: z.name }); });
 admin('get', '/anfragen', async () => ({ anfragen: await anfragen.liste() }));
 admin('get', '/anfragen/tabelle', async ({ res }) => sendFile(res, Buffer.from(await anfragen.tabelle(), 'utf8'), { type: 'text/csv; charset=utf-8', name: 'Anfragen.csv' }));
 admin('get', '/anfragen/:nr', async ({ p }) => { const { kennung, ...a } = await anfragen.eine(p.nr); return { anfrage: a }; });
@@ -82,7 +85,7 @@ export async function apiBeantworten(req, res, url) {
   securityHeaders(res, { secure: E.sicher, noindex: true });
   try {
     const lesen = ['GET', 'HEAD'].includes(req.method), ip = ipVon(req);
-    if (!url.pathname.startsWith('/api/admin/pakete/') || lesen) { const s = vorfilter(ip, !lesen); if (s) { res.setHeader('Retry-After', String(s)); throw new HttpError(429, 'Gerade kommen sehr viele Anfragen von Ihrem Anschluss.', { code: 'zu_viele', hinweis: `Bitte in ${s} Sekunden erneut versuchen.` }); } }
+    if (!url.pathname.startsWith('/api/admin/dateien/') || lesen) { const s = vorfilter(ip, !lesen); if (s) { res.setHeader('Retry-After', String(s)); throw new HttpError(429, 'Gerade kommen sehr viele Anfragen von Ihrem Anschluss.', { code: 'zu_viele', hinweis: `Bitte in ${s} Sekunden erneut versuchen.` }); } }
     // Ändernde Aufrufe nur von der eigenen Seite: eigene Kopfzeile (kann ein fremdes Formular nicht setzen) und gleiche Herkunft
     if (!lesen) {
       let eigen = req.headers['x-skp'] === '1' && req.headers['sec-fetch-site'] !== 'cross-site';

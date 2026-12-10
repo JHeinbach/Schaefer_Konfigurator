@@ -10,8 +10,8 @@
    ===================================================================== */
 import fs from 'node:fs';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { parse } from 'acorn';
 import { paketPruefen, endung } from '../gemeinsam/paket.js';
 import { writeZip } from '../server/tabellen.js';
 
@@ -21,7 +21,7 @@ function lesen(ordner, rel = '') { const m = new Map(); for (const e of fs.readd
 function pruefen(ordner) {
   if (!ordner || !fs.existsSync(ordner)) ende('Bitte den Produktordner angeben.');
   const dateien = lesen(ordner), r = paketPruefen(dateien);
-  for (const p of dateien.keys()) if (endung(p) === '.js') { try { execFileSync(process.execPath, ['--input-type=module', '--check'], { input: dateien.get(p), stdio: ['pipe', 'pipe', 'pipe'] }); } catch (e) { r.befunde.push({ art: 'fehler', datei: p, text: String(e.stderr).split('\n').find(z => /Error/.test(z)) || 'Schreibfehler' }); } }
+  for (const p of dateien.keys()) if (endung(p) === '.js') { try { parse(dateien.get(p).toString('utf8'), { ecmaVersion: 'latest', sourceType: 'module' }); } catch (e) { r.befunde.push({ art: 'fehler', datei: p, text: 'Schreibfehler: ' + e.message }); } }
   for (const x of r.befunde) console.log(`${x.art === 'fehler' ? 'FEHLER ' : 'Hinweis'} ${x.datei ? x.datei + ': ' : ''}${x.text}`);
   const fehler = r.befunde.filter(x => x.art === 'fehler').length;
   console.log(fehler ? `${fehler} Fehler.` : `In Ordnung: ${r.produkt.name} → /${r.produkt.adresse} (${dateien.size} Dateien).`);

@@ -91,11 +91,10 @@ export async function abmelden(req, res) { const t = ausCookie(req); if (t) awai
 export { oeffentlich };
 
 /* ---------- 4. Zwei-Faktor ---------- */
-const offen = new Map();   // Konto → noch nicht bestätigtes Geheimnis
-export function zweiFaktorNeu(k) { const s = newSecret(); offen.set(k.id, s); return { geheimnis: s, qr: qrSvg(otpauthUri(s, k.email)) }; }
+export async function zweiFaktorNeu(k) { const s = newSecret(); await q.tun('UPDATE konten SET totp_neu = $2 WHERE id = $1', k.id, encryptSecret(geheimnis(), s, k.id)); return { geheimnis: s, qr: qrSvg(otpauthUri(s, k.email)) }; }
 export async function zweiFaktorBestaetigen(k, code) {
-  const s = offen.get(k.id), schritt = s && matchStep(s, String(code || '')); if (!schritt) fail(400, 'Der Code stimmt nicht.', { code: 'code_falsch', hinweis: 'Bitte den aktuellen Code aus der App eingeben.' });
-  await q.tun('UPDATE konten SET totp = $2, totp_schritt = $3 WHERE id = $1', k.id, encryptSecret(geheimnis(), s, k.id), schritt); offen.delete(k.id); await protokoll(k.email, 'Zwei-Faktor eingeschaltet');
+  const s = k.totp_neu && decryptSecret(geheimnis(), k.totp_neu, k.id), schritt = s && matchStep(s, String(code || '')); if (!schritt) fail(400, 'Der Code stimmt nicht.', { code: 'code_falsch', hinweis: 'Bitte den aktuellen Code aus der App eingeben.' });
+  await q.tun('UPDATE konten SET totp = totp_neu, totp_neu = NULL, totp_schritt = $2 WHERE id = $1', k.id, schritt); await protokoll(k.email, 'Zwei-Faktor eingeschaltet');
 }
 
 /* ---------- 5. Team ---------- */
