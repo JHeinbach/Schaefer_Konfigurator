@@ -66,6 +66,9 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .lk-trenner { width: 1px; height: 20px; margin: 0 6px; background: var(--line-2); }
 .merk-knopf { position: relative; } .merk-knopf .zahl { position: absolute; top: 3px; right: 2px; display: grid; place-items: center; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--brand); color: #fff; font-size: 10px; font-weight: 600; line-height: 1; }
 .kopf-wege { display: flex; align-items: center; gap: 18px; }
+.kopf-alle { display: inline-flex; align-items: center; gap: 10px; height: 40px; padding: 0 12px; border-radius: 12px; color: var(--ink); font-size: var(--fs-md); text-decoration: none; white-space: nowrap; transition: background-color var(--t1); }
+.kopf-alle svg { width: 18px; height: 18px; color: var(--ink-2); }
+.kopf-alle:hover { background: var(--fill); }
 @media (max-width: 1180px) { .lk { width: 40px; padding: 0; justify-content: center; } .lk > span:not(.zahl) { display: none; } .kopf-l { margin-left: -10px; } }
 @media (max-width: 900px) { .kopf-wege { gap: 8px; } }
 

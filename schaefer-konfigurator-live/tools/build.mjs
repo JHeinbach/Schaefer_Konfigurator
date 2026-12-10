@@ -5,7 +5,7 @@
      1. Konfigurator-Seite aus konfigurator/*.js zusammensetzen → public/konfigurator.html
      2. Gemeinsame Module (shared/) für den Browser bereitstellen → public/shared/
         Konfigurator Betriebseinrichtung (betriebseinrichtung/seite + gemeinsam) → public/betriebseinrichtung/,
-        die Seite selbst als public/kleiderspind.html (Adressen /, /kleiderspind, /betriebseinrichtung – bewährtes Muster auf Vercel)
+        die Seite selbst als public/kleiderspind.html (Adressen /kl26, /kleiderspind, /betriebseinrichtung – vercel.json; die Produktauswahl unter / ist public/startseite.html)
      3. Upload-Baustein von Vercel Blob für den Browser bündeln → public/vendor/blob-client.js
      4. Versionsinfo schreiben → public/version.json (Commit, Zeit, Auslöser)
      5. Formatprüfung (tools/check-format.mjs) – Build bricht bei Fehlern ab

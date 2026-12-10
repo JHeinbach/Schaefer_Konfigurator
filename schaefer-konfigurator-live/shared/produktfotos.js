@@ -14,6 +14,8 @@
 
 /* ---------- 1. Fotos ---------- */
 const F = n => `/assets/img/fotos/${n}.webp`;
+/** Produkt → eigene Fotos (geschlossen, geöffnet, weitere Ausführungen) – geht vor den Familienfotos @type {Record<string, string[]>} */
+const PRODUKT_FOTOS = { 'kleiderspind-ba26': ['spind-sitzbank', 'spind-sitzbank-offen', 'spind-sockel-4', 'spind-fuesse'] };
 /** Grundmodell (Rack-Konfigurator) → Fotoname */
 export const RACK_PHOTOS = { is1server: 'rack-server', is1network: 'rack-netzwerk', is1colo: 'rack-colocation', is1ip54: 'rack-ip54', px: 'rack-px', nt: 'rack-nt' };
 // Je Familie mehrere Motive: gleiche Familien zeigen abwechselnd verschiedene Fotos (Paar = geschlossen, offen).
@@ -33,6 +35,7 @@ const FAMILIES = [
  * @returns {string[]}
  */
 export function productPhotos(item, seen = {}) {
+  if (item.id && Object.hasOwn(PRODUKT_FOTOS, item.id)) return PRODUKT_FOTOS[item.id].map(F);
   if (item.rackModel && RACK_PHOTOS[item.rackModel]) { const n = RACK_PHOTOS[item.rackModel]; return item.rackModel === 'nt' ? [F(n)] : [F(n), F(n + '-offen')]; }
   if (item.external === '/rack') return [F('rack-server'), F('rack-server-offen')];
   if (item.external === '/') return [F('spind-sitzbank'), F('materialschrank-offen')];
