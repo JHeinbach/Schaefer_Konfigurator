@@ -1,6 +1,8 @@
 node_modules/
 daten/
 .env
+.env.*
+!.env.example
 .DS_Store
 produktordner/
 oeffentlich/
