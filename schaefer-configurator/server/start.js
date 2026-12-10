@@ -45,7 +45,7 @@ async function paket(req, res, teile) {
 export async function beantworten(req, res) {
   let url, pfad; try { url = new URL(req.url, 'http://x'); pfad = decodeURIComponent(url.pathname); } catch { res.writeHead(400); res.end(); return; }
   // Vorschauschutz: ohne Passwort nur die Zugangsseite (unter der aufgerufenen Adresse) und die Oberfläche selbst, keine Produkte und Daten
-  if (!zugangOffen(req) && !['/api/status', '/api/zugang', '/favicon.ico'].includes(pfad) && !pfad.startsWith('/app/')) {
+  if (!['/api/status', '/api/zugang', '/favicon.ico'].includes(pfad) && !pfad.startsWith('/app/') && !(await zugangOffen(req))) {
     if (['GET', 'HEAD'].includes(req.method) && !/^\/(api|pakete|gemeinsam)\//.test(pfad)) { seite(req, res, 'zugang.html', 401); return; }
     securityHeaders(res, { secure: E.sicher, noindex: true }); sendJson(res, 401, { fehler: 'Der Zugang ist abgelaufen.', hinweis: 'Bitte die Seite neu laden.', code: 'zugang' }); return;
   }

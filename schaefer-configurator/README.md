@@ -43,7 +43,8 @@ docker run -d -p 5200:5200 -v konfigurator-daten:/daten -e ADRESSE=https://confi
 - **Dauerhafter Speicher ist Pflicht:** Der Ordner `DATEN` enthält Datenbank, hochgeladene Produktpakete und den Schlüssel der Zwei-Faktor-Daten. **Diesen Ordner sichern** (für die eingebaute Datenbank den Dienst kurz anhalten; mit `DATABASE_URL` die Datenbank zusätzlich per `pg_dump`).
 - **Genau ein Prozess** je `DATEN`-Ordner.
 - **Proxy:** Uploads bis 150 MB je Datei zulassen (nginx: `client_max_body_size 160m;`), `X-Forwarded-For` setzen, `HINTER_PROXY=1`.
-- **E-Mail:** jeder SMTP-Dienst, z. B. Brevo (`SMTP_HOST=smtp-relay.brevo.com`, `SMTP_PORT=587`, `SMTP_USER` = SMTP-Login, `SMTP_PASSWORT` = SMTP-Schlüssel, nicht der API-Schlüssel); die Domain in `MAIL_VON` muss beim Dienst freigegeben sein. Ohne `SMTP_HOST` landen E-Mails als Dateien in `DATEN/postausgang`.
+- **E-Mail:** Zugangsdaten eines SMTP-Dienstes (z. B. Brevo) im Admin-Bereich unter „Team & Einstellungen“ eintragen; sie gelten sofort und gehen `SMTP_…`/`MAIL_VON` aus der Umgebung vor. Ohne beides landen E-Mails als Dateien in `DATEN/postausgang`.
+- **Entwicklerpasswort:** `ZUGANG_PASSWORT` schaltet die Zugangsseite ein und ist das Startpasswort; ändern im Admin-Bereich.
 - **Neue Softwareversion:** Ordner ersetzen, `npm ci`, neu starten. `DATEN` bleibt, das Datenbankschema ergänzt sich selbst.
 
 ## Betrieb auf Vercel (z. B. zum Testen)
