@@ -103,20 +103,22 @@ export function createProductStage({ host = document.getElementById('stage'), la
 
   /* ---------- Nachbearbeitung ----------
      Zwei getrennte Pfade, damit weder Bewegung noch Stillstand Kompromisse machen:
-     • Live (Bewegung): MSAA, adaptive Auflösung. Das Bild wird auf die Leinwand skaliert – die Leinwand
-       selbst ändert ihre Größe nie (kein Neuanlegen von Puffern, kein Stocken). Umgebungsverdeckung nur bei
-       „Ultra“: dort bleiben die weichen Schatten auch während Tür- und Kamerafahrten stehen, statt beim
-       Losfahren zu verschwinden und in der Ruhe wieder einzublenden (Flackern, Jakob 09.12.2026).
+     • Live (Bewegung): MSAA, adaptive und bewusst niedrigere Auflösung. Das Bild wird auf die Leinwand
+       skaliert – die Leinwand selbst ändert ihre Größe nie (kein Neuanlegen von Puffern, kein Stocken).
+       Umgebungsverdeckung bei „Hoch“ und „Ultra“ auch hier: die weichen Schatten bleiben während Tür- und
+       Kamerafahrten stehen, statt beim Losfahren zu verschwinden und in der Ruhe wieder einzublenden
+       (Jakob, 09./10.12.2026). Die Last dafür trägt die geringere Live-Auflösung; scharf wird es in der Ruhe.
      • Standbild (Ruhe): Umgebungsverdeckung in nativer Bildschirmauflösung (bis 2-fache Pixeldichte),
        Subpixel-Akkumulation, weich aus dem letzten Live-Bild überblendet – kein sichtbares Umschalten.
      Die Puffer des Standbild-Pfads entstehen erst beim ersten Stillstand im 3D-Modus.                      */
   let liveComp, stillComp, gtao, liveAo, W = 1, H = 1;
   let acc = 0, dirty = true;   // akkumulierte Standbild-Durchläufe / Live-Bild veraltet
   // Beide Pfade nutzen dieselbe Verdeckung (gleiche Werte), damit Live- und Standbild gleich verschattet sind
-  function aoPass() {
+  // (Live mit halb so vielen Abtastungen – das Entrauschen glättet es, die Helligkeit der Schatten bleibt gleich)
+  function aoPass(samples = 16) {
     const p = new GTAOPass(scene, camera, W, H);
-    p.updateGtaoMaterial({ radius: 0.12, distanceExponent: 1.4, thickness: 1.2, scale: 1.0, samples: 16 });
-    p.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 16 });
+    p.updateGtaoMaterial({ radius: 0.12, distanceExponent: 1.4, thickness: 1.2, scale: 1.0, samples });
+    p.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples });
     p.blendIntensity = 0.55;
     return p;
   }
@@ -124,7 +126,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
     liveComp = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));
     liveComp.renderToScreen = false;
     liveComp.addPass(new RenderPass(scene, camera));
-    liveAo = aoPass(); liveComp.addPass(liveAo);
+    liveAo = aoPass(8); liveComp.addPass(liveAo);
     liveComp.addPass(new OutputPass());
     stillComp = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 0 }));
     stillComp.renderToScreen = false;
@@ -156,16 +158,17 @@ export function createProductStage({ host = document.getElementById('stage'), la
   }
   function applyQuality() {
     const q = GFX.quality.level, dpr = window.devicePixelRatio || 1;
-    // Live höchstens 1,5-fache Pixeldichte (Ultra 2-fach); das ruhende Bild in nativer Schärfe
+    // Live (Bewegung) sparsam: höchstens 1,25-fache Pixeldichte (Ultra 1,5-fach) – MSAA hält die Kanten ruhig,
+    // die Umgebungsverdeckung kostet so kaum mehr als früher ohne. Das ruhende Bild in nativer Schärfe
     // (Ultra bis 3-fach – auf Retina-/4K-Bildschirmen gestochen scharf, dazu 4096-px-Texturen und 32 Glättungsdurchläufe)
-    basePR = q === 'standard' ? 1 : q === 'ultra' ? Math.min(dpr, 2) : Math.min(dpr, 1.5);
+    basePR = q === 'standard' ? 1 : q === 'ultra' ? Math.min(dpr, 1.5) : Math.min(dpr, 1.25);
     stillPR = q === 'standard' ? 1 : q === 'ultra' ? Math.min(dpr, 3) : Math.min(dpr, 2);
     setGlbOptions({ quality: q, maxAnisotropy: GFX.maxAniso() });
     renderer.setPixelRatio(stillPR); renderer.setSize(W, H, false);
     key.shadow.mapSize.set(q === 'ultra' ? 4096 : q === 'high' ? 2048 : 1024, q === 'ultra' ? 4096 : q === 'high' ? 2048 : 1024);
     if (key.shadow.map) { key.shadow.map.dispose(); key.shadow.map = null; }
     if (gtao) gtao.enabled = q !== 'standard';
-    if (liveAo) liveAo.enabled = q === 'ultra';
+    if (liveAo) liveAo.enabled = q !== 'standard';
     sizeComposers();
     renderer.shadowMap.needsUpdate = true; dirty = true; acc = 0;
   }
