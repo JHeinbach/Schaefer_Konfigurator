@@ -1,5 +1,5 @@
 /* =====================================================================
-   Sicherheitstests Konfigurator Betriebseinrichtung (Startseite /, Ordner betriebseinrichtung/)
+   Sicherheitstests Konfigurator Betriebseinrichtung (/kl26, Ordner betriebseinrichtung/)
    ---------------------------------------------------------------------
    Prüft dauerhaft, was docs/SICHERHEIT-BETRIEBSEINRICHTUNG.md verspricht – jeder Angriff hier ist ein echter Aufruf
    gegen den Server (PGlite im Speicher, E-Mails im Postausgang).
@@ -44,7 +44,7 @@ test('Seite: strenge CSP überall gleich, nur die Importmap als Inline-Skript, k
   const vercel = JSON.parse(fs.readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'));
   // Vercel lehnt das Deployment ab, wenn includeFiles länger als 256 Zeichen ist (steht nicht im öffentlichen Schema)
   for (const [f, c] of Object.entries(vercel.functions || {})) assert.ok(!c.includeFiles || c.includeFiles.length <= 256, `${f}: includeFiles ${c.includeFiles.length} Zeichen`);
-  for (const src of ['/', '/kleiderspind', '/betriebseinrichtung']) {
+  for (const src of ['/', '/(produkte|startseite)', '/([kK][lL]26)', '/kleiderspind', '/betriebseinrichtung']) {
     const r = vercel.headers.find(h => h.source === src);
     assert.equal(r?.headers.find(x => x.key === 'Content-Security-Policy')?.value, csp, `vercel.json ${src}`);
   }

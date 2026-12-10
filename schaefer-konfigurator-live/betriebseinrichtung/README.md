@@ -4,7 +4,7 @@ Dieser Ordner ist **der** Konfigurator, der für SCHÄFER Betriebseinrichtungen 
 
 ## Adressen
 
-`/` (Startseite), `/kleiderspind` und `/betriebseinrichtung` zeigen dieselbe Seite. Alte geteilte Links (`/?abteilbreite=…&innen=…`) gelten weiter.
+`/kl26` (auch `/KL26`) ist die Adresse für Links von außen; `/kleiderspind` und `/betriebseinrichtung` zeigen dieselbe Seite. Davor liegt die Produktauswahl unter `/` und `/produkte` (`public/startseite.html`, `public/assets/js/startseite.js`): Sie zeigt alle veröffentlichten Produkte aus `/api/katalog`. Alte geteilte Links (`/?abteilbreite=…&innen=…`) gelten weiter, die Startseite leitet sie nach `/kl26` (`public/assets/js/startseite-alte-links.js`).
 
 ## Inhalt
 
@@ -28,7 +28,7 @@ Ausgeliefert wird statisch vom CDN: `npm run build` kopiert `seite/js`, `seite/c
 
 ## Regeln
 
-- Nur Kundenansicht und „Schritt für Schritt“; keine KI, kein Raumplaner, keine Links zu anderen Bereichen außer zur Produktwelt (Jakob, 01.12.2026).
+- Nur Kundenansicht und „Schritt für Schritt“; keine KI, kein Raumplaner, keine Links zu anderen Bereichen außer zur Produktwelt und zur Produktauswahl `/` (Jakob, 01.12.2026).
 - 3D nur nach echten Vorlagen (CAD, SCHÄFER-Fotos, Katalog) – nichts erfinden.
 - Ruhige Oberfläche: keine Beschreibungssätze unter Schritten, Merkmalen und Farben; Preise auf Anfrage.
 - Sicherheit: siehe `docs/SICHERHEIT-BETRIEBSEINRICHTUNG.md` – jede neue Schnittstelle bekommt Größenlimit, Drosselung und Eingabeprüfung, bevor sie live geht.
