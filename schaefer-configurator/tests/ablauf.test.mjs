@@ -35,6 +35,15 @@ test('Konto: erster Zugang gilt einmal, ohne Anmeldung kein Admin', async () => 
   assert.equal((await browser(s.basis).post('/api/admin/anmelden', { email: 'admin@example.org', passwort: PW })).j.konto.email, 'admin@example.org');
 });
 
+test('Konto des früheren Konfigurators meldet sich mit seinem alten Passwort an', async () => {
+  const { q } = await import('../server/db.js'), salz = crypto.randomBytes(16), wert = crypto.scryptSync('altes-passwort', salz, 32, { N: 32768, r: 8, p: 1, maxmem: 1 << 26 });
+  await q.tun("INSERT INTO konten(email, name, passwort) VALUES('alt@example.org', 'Alt', $1)", `${salz.toString('base64')}.${wert.toString('base64')}`);
+  const b = browser(s.basis);
+  assert.equal((await b.post('/api/admin/anmelden', { email: 'alt@example.org', passwort: 'falsch' })).status, 401);
+  assert.equal((await b.post('/api/admin/anmelden', { email: 'Alt@example.org', passwort: 'altes-passwort' })).j.konto.email, 'alt@example.org');
+  assert.equal((await b.get('/api/admin/ich')).status, 200);
+});
+
 test('Neues Produkt nur per Upload: Entwurf, Veröffentlichen, Startseite – ohne Neustart', async () => {
   const { pruefung, uebernehmen } = await hochladen(admin, beispiel());
   assert.ok(pruefung.ok, JSON.stringify(pruefung.befunde)); assert.equal(pruefung.vorhanden, null); assert.deepEqual(pruefung.modelle[0].teile, ['Korpus', 'Fachboden', 'Tuer_links', 'Tuer_rechts']);
