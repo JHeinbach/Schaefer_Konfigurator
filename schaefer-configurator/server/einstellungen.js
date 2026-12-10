@@ -12,7 +12,8 @@ if (process.env.OHNE_ENV !== '1' && fs.existsSync(path.join(ROOT, '.env'))) proc
 const env = process.env;
 const adresse = String(env.ADRESSE || '').replace(/\/+$/, '');
 export const einstellungen = {
-  port: Number(env.PORT || 5200), adresse, sicher: adresse.startsWith('https://'), proxy: env.PROXY === '1',
+  port: Number(env.PORT || 5200), adresse, sicher: adresse.startsWith('https://'), proxy: env.HINTER_PROXY === '1' || !!env.VERCEL,   // nicht „PROXY“ nennen: das liest npm als Adresse und bricht den Build ab
+ 
   daten: env.VERCEL ? '/tmp/daten' : path.resolve(ROOT, env.DATEN || 'daten'), imSpeicher: env.DATEN_IM_SPEICHER === '1', datenbank: env.DATABASE_URL || '',
   /* Vercel: kein dauerhafter Ordner – Dateien in Vercel Blob, Datenbank über DATABASE_URL, Geheimnis aus der Umgebung */
   vercel: !!env.VERCEL, blob: env.BLOB_READ_WRITE_TOKEN || '',
