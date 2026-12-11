@@ -64,8 +64,6 @@ h1 { margin: 0; font-size: clamp(30px, 3.2vw, 42px); font-weight: 300; line-heig
 .kachel-name { font-size: 19px; font-weight: 600; line-height: 1.35; }
 .kachel-zeile { margin-top: 2px; color: var(--ink-2); font-size: 16px; }
 .kachel-jetzt { display: flex; align-items: center; gap: 12px; min-height: 22px; margin-top: 14px; color: var(--ink-3); font-size: 14px; }
-.kachel-jetzt span { transition: opacity .3s; }
-.kachel-jetzt span.wechselt { opacity: 0; }
 .punkte { display: inline-flex; gap: 5px; }
 .punkte i { width: 6px; height: 6px; border-radius: 3px; background: var(--line-2); transition: width .5s var(--ease), background-color .5s; }
 .punkte i.da { width: 18px; background: var(--brand); }

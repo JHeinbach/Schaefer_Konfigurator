@@ -1,8 +1,8 @@
 /* =====================================================================
    Produktauswahl (/ und /produkte)
    ---------------------------------------------------------------------
-   Jedes veröffentlichte Produkt ist eine Kachel. Darin wechseln sich seine Ausführungen ab („startseite“ in produkt.json: Foto,
-   kurzer Text, Auswahl). Ein Klick öffnet den Konfigurator genau mit der Ausführung, die gerade zu sehen ist.
+   Jedes veröffentlichte Produkt ist eine Kachel. Darin wechseln sich seine Ausführungen ab („startseite“ in produkt.json: Foto
+   und Auswahl), auch während die Maus darauf liegt. Ein Klick öffnet den Konfigurator genau mit der Ausführung, die gerade zu sehen ist.
    Inhalt: 1. Kachel mit wechselnden Ausführungen  2. Kategorien  3. Laden und Meldungen
    ===================================================================== */
 const liste = document.getElementById('produkte'), meldung = document.getElementById('meldung');
@@ -18,9 +18,9 @@ function kachel(p, nr) {
   const zeile = p.zeile || p.kategorie; if (zeile) text.append(el('span', 'kachel-zeile', zeile));
   const bilder = p.bilder.map((b, i) => { const img = el('img', /\.(webp|png)$/i.test(b.bild) ? 'frei' : ''); img.alt = ''; img.decoding = 'async'; if (i) img.loading = 'lazy'; img.src = b.bild; return img; });
   flaeche.append(...bilder);
-  const jetzt = el('span', 'kachel-jetzt'), punkte = el('span', 'punkte'), wort = el('span', '', p.bilder[0]?.text || '');
+  const jetzt = el('span', 'kachel-jetzt'), punkte = el('span', 'punkte');
   jetzt.setAttribute('aria-hidden', 'true'); punkte.append(...bilder.map(() => el('i')));
-  if (bilder.length > 1) { jetzt.append(punkte, wort); text.append(jetzt); }
+  if (bilder.length > 1) { jetzt.append(punkte); text.append(jetzt); }
   text.append(los); a.append(flaeche, text); li.append(a);
 
   let i = -1;
@@ -29,13 +29,12 @@ function kachel(p, nr) {
     i = n; bilder[i]?.classList.remove('weg'); bilder[i]?.classList.add('da');
     [...punkte.children].forEach((x, k) => x.classList.toggle('da', k === i));
     const b = p.bilder[i]; a.href = `/${encodeURIComponent(p.adresse)}${b && Object.keys(b.werte).length ? '?' + new URLSearchParams(b.werte) : ''}`;
-    if (b && wort.textContent !== b.text) { wort.classList.add('wechselt'); setTimeout(() => { wort.textContent = b.text; wort.classList.remove('wechselt'); }, 300); }
   }
   zeigen(0);
-  // Wechsel steht still, solange jemand die Kachel ansieht (Maus, Tastatur), der Tab verdeckt ist oder weniger Bewegung gewünscht ist
+  // Wechsel läuft auch unter der Maus weiter; still steht er nur bei Tastaturfokus, verdecktem Tab oder wenn weniger Bewegung gewünscht ist
   if (bilder.length > 1) setTimeout(() => { const uhr = setInterval(() => {
     if (!a.isConnected) { clearInterval(uhr); return; }
-    if (ruhig.matches || document.hidden || a.matches(':hover, :focus-visible')) return;
+    if (ruhig.matches || document.hidden || a.matches(':focus-visible')) return;
     const n = (i + 1) % bilder.length, b = bilder[n]; b.loading = 'eager'; if (b.complete && b.naturalWidth) zeigen(n);
   }, WECHSEL); }, nr * 700);   // mehrere Kacheln wechseln versetzt
   return li;
