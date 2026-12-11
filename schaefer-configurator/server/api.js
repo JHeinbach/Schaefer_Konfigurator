@@ -20,6 +20,7 @@ import { mailStand, mailSpeichern, testmail } from './mail.js';
 import { q } from './db.js';
 import { evaluate } from '../gemeinsam/engine.js';
 import { MAX } from '../gemeinsam/paket.js';
+import { kiAnleitung } from './ki-anleitung.js';
 
 const r = createRouter();
 // Anschluss des Besuchers. Hinter einem Proxy (HINTER_PROXY=1, Vercel) zählt der letzte Eintrag in X-Forwarded-For: den hat der
@@ -75,6 +76,7 @@ admin('del', '/produkte/:id', ({ p, wer }) => produkte.loeschen(p.id, wer));
 admin('get', '/produkte/:id/dateien', ({ p, suche }) => produkte.dateienVon(p.id, suche.get('version')));
 admin('put', '/produkte/:id/datei', async ({ req, p, wer }) => { const b = await readJson(req, 5 * 1024 * 1024); return produkte.dateiAendern(p.id, String(b.pfad || ''), String(b.text ?? ''), { wer, notiz: `${b.pfad} im Browser geändert`, live: false }); });
 admin('get', '/anfragen', async () => ({ anfragen: await anfragen.liste() }));
+admin('get', '/ki-anleitung', ({ res }) => sendFile(res, Buffer.from(kiAnleitung(), 'utf8'), { type: 'text/markdown; charset=utf-8', name: 'SCHAEFER-Produktordner-Anleitung.md' }));
 admin('get', '/anfragen/tabelle', async ({ res }) => sendFile(res, Buffer.from(await anfragen.tabelle(), 'utf8'), { type: 'text/csv; charset=utf-8', name: 'Anfragen.csv' }));
 admin('get', '/anfragen/:nr', async ({ p }) => { const { kennung, ...a } = await anfragen.eine(p.nr); return { anfrage: a }; });
 admin('put', '/anfragen/:nr', async ({ req, p, wer }) => anfragen.aendern(p.nr, await readJson(req, 16384), wer));
