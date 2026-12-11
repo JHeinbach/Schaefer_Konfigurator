@@ -61,7 +61,7 @@ export async function paketDatei(id, stand, pfad) {
 /* ---------- 2. Hochladen ---------- */
 const neueste = id => q.eine('SELECT v.* FROM versionen v WHERE v.produkt = $1 ORDER BY version DESC LIMIT 1', id);
 /** Schreibfehler im Code finden, bevor Kunden sie sehen (nur lesen, nichts ausführen) */
-export function syntax(dateien) {
+function syntax(dateien) {
   const aus = [];
   for (const [p, b] of dateien) if (endung(p) === '.js') { try { parse(Buffer.from(b).toString('utf8'), { ecmaVersion: 'latest', sourceType: 'module' }); } catch (e) { aus.push({ art: 'fehler', datei: p, text: `Schreibfehler${e.loc ? ` in Zeile ${e.loc.line}` : ''}: ${e.message.replace(/ \(\d+:\d+\)$/, '')}` }); } }
   return aus;
@@ -170,7 +170,8 @@ export async function erstbefuellen(ordner = path.join(ROOT, 'produkte')) {
     schon.add(n); await q.tun("INSERT INTO werte(name, wert) VALUES('erstbefuellt', $1::jsonb) ON CONFLICT (name) DO UPDATE SET wert = EXCLUDED.wert", JSON.stringify([...schon]));
   }
 }
-/** Bis 10.12.2026 lag jede Version als eigener Ordner unter DATEN/pakete – einmalig in die Ablage übernehmen (die Ordner bleiben liegen) */
+/** Ältere Datenbestände: Dort liegt jede Version als eigener Ordner unter DATEN/pakete und ihre Dateiliste hat noch keine Prüfsummen.
+    Solche Versionen einmalig in die Ablage übernehmen (die Ordner bleiben liegen). Bei neuen Installationen passiert hier nichts. */
 async function altesFormat() {
   for (const v of await q.alle("SELECT produkt, version, stand, dateien FROM versionen WHERE jsonb_array_length(dateien) > 0 AND NOT (dateien->0 ? 'sha')")) {
     const l = []; for (const f of v.dateien) l.push({ ...f, sha: await ablegen(fs.readFileSync(path.join(E.daten, 'pakete', v.produkt, v.stand, f.pfad)), endung(f.pfad)) });

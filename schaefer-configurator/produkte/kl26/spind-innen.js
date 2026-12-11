@@ -1,7 +1,8 @@
 /* =====================================================================
    Kleiderspind KL26 – Innenausstattung und Sonderausführung je Abteil: alles, was den Spind selbst verändert (in 3D)
    ---------------------------------------------------------------------
-   Ohne Oberfläche und ohne 3D: von Browser (Konfigurator, 3D-Aufbau), Server und Tests gemeinsam genutzt.
+   Daten und Regeln ohne Oberfläche und ohne 3D; genutzt von aufbau.js, innenausstattung.js (Schritt „Sonderwunsch“),
+   bausatz.js und piktogramme.js. Gespeichert wird die Ausführung als Kurzform (Abschnitt 4) in der Angabe „_innen“.
      { abteile: [{ tuer: 'eine' | 'zwei', breite: 0 | 300 | 400, teile: [{ art: 'boden' | 'stange', h }], wand: null | { von, bis },
                    farben: [RAL | ''] }], dach: boolean, sockel/korpus/tuerfarbe: RAL | '', schloss: '' | SCHLOESSER, wunsch: Text }
    h, von, bis = Höhe über dem Innenboden in mm (Teilmitte). Fachböden hängen nur in den 13 Einhängeschlitzen der Seiten- und
@@ -10,7 +11,8 @@
    transluzent“ (1210 mm) zum Einhängen an der obersten Kleiderstange. farben = Farbe je Tür von unten ('' = wie gewählt),
    dach = Schrägdach. Auf Anfrage: 1–6 Abteile, Breite je Abteil, andere Schlossart, freie Wünsche für den Vertrieb.
    Inhalt
-     1. Maße  2. Standard (je Produktgruppe)  3. Bereinigen  4. Kurzform für Adresse, Merkliste und KI  5. Hinweise  6. Klartext für Anfrage und Vertrieb
+     1. Maße und Produktgruppen  2. Standard (je Produktgruppe)  3. Bereinigen und Bearbeiten  4. Kurzform für Adresse, Merkliste und Warenkorb
+     5. Hinweise  6. Klartext für Anfrage und Vertrieb
    Produktgruppen (Typenübersicht KL26): KL26 und KL26-G mit Hutboden und Kleiderstange je Abteil (G: zwei Fächer übereinander);
    KL26-SW, -W4FB, -W8FB bestehen aus Doppel-Abteilen (2 × 300 mm, Türen gegenläufig): SW links und rechts Hutboden und
    Kleiderstange (Straßen- und Arbeitskleidung), W4FB links Hutboden und Kleiderstange, rechts 4 Fachböden, W8FB beidseitig 4 Fachböden.
@@ -31,20 +33,20 @@ export const INNEN = {
   min: 80, max: 1600,
   abteileMin: 1, abteileMax: 6, wunschMax: 400,
 };
-export const BREITEN = [300, 400];
+const BREITEN = [300, 400];
 export const SCHLOESSER = { zylinder: 'Zylinderschloss', vorhaenge: 'Vorhängeschloss-Überfalle', zahlen: 'Zahlenschloss', pfand: 'Münzpfandschloss', elektronik: 'Elektronikschloss (RFID)' };
 const SCHLOSS_KURZ = { zylinder: 'z', vorhaenge: 'v', zahlen: 'c', pfand: 'p', elektronik: 'e' };
-export const abteileZahl = n => Math.min(INNEN.abteileMax, Math.max(INNEN.abteileMin, Math.round(Number(n)) || 3));
+const abteileZahl = n => Math.min(INNEN.abteileMax, Math.max(INNEN.abteileMin, Math.round(Number(n)) || 3));
 /** Einhängeschlitze (Bodenmitte über dem Innenboden): CAD „KL Mittelwand BA26“, 13 Schlitze 13 mm hoch vorn und hinten;
     der Fachboden liegt 1,5 mm über der Schlitzmitte (Hutboden im CAD: 1369). Dazwischen geht kein Boden. */
 export const RASTER = [197, 253, 308, 392, 532, 643, 811, 978, 1090, 1229, 1313, 1369, 1424];
-export const ARTEN = { boden: 'Fachboden', stange: 'Kleiderstange' };
+const ARTEN = { boden: 'Fachboden', stange: 'Kleiderstange' };
 /** 4 Fachböden (W4FB, W8FB): der oberste fluchtet mit dem Hutboden (Schlitz 1369) wie bei Schäfer Shop „Select“ (Foto 137015B:
     oberster Fachboden auf Hutbodenhöhe) und in der Skizze der Typenübersicht; die übrigen drei in den Schlitzen 308/643/978 →
-    fünf Fächer mit 296 / 310 / 310 / 366 / 246 mm lichter Höhe (docs/KL26-3D-PLAN.md § 4) */
-export const VIER_FACHBOEDEN = [308, 643, 978, INNEN.hutboden];
+    fünf Fächer mit 296 / 310 / 310 / 366 / 246 mm lichter Höhe */
+const VIER_FACHBOEDEN = [308, 643, 978, INNEN.hutboden];
 /** Produktgruppen mit Doppel-Abteilen (je zwei Abteile à 300 mm gehören zusammen, Türen gegenläufig) */
-export const DOPPEL = ['kl26-sw', 'kl26-w4fb', 'kl26-w8fb'];
+const DOPPEL = ['kl26-sw', 'kl26-w4fb', 'kl26-w8fb'];
 export const istDoppel = gruppe => DOPPEL.includes(String(gruppe || ''));
 /** Einteilung von Abteil i in der Produktgruppe: 'garderobe' (Hutboden und Kleiderstange) oder 'faecher' (4 Fachböden) */
 export const abteilArt = (gruppe, i) => (gruppe === 'kl26-w8fb' || (gruppe === 'kl26-w4fb' && i % 2 === 1) ? 'faecher' : 'garderobe');
@@ -59,12 +61,11 @@ export function tuerWinkel(gruppe, i, n) {
   return begrenzt ? 90 : 100;
 }
 const ART_KURZ = { boden: 'b', stange: 's' };
-export const istBoden = art => art === 'boden';
+const istBoden = art => art === 'boden';
 /** Trennwand transluzent (C+P): 1210 mm hoch, hängt an der Kleiderstange */
-export const TRENNWAND_H = 1210;
+const TRENNWAND_H = 1210;
 export const GRENZE_BOEDEN = 5;
-export const TUEREN = { eine: 'Eine Tür', zwei: 'Zwei Türen' };
-export const RAL = Object.keys(COLORS);
+const TUEREN = { eine: 'Eine Tür', zwei: 'Zwei Türen' };
 export const farbName = c => (COLORS[c] ? `${COLORS[c].name} (RAL ${c})` : `RAL ${c}`);
 const zahl = v => { const n = Number(v); return Number.isFinite(n) ? n : NaN; };
 const runden = (v, r = 5) => Math.round(v / r) * r;
@@ -73,7 +74,7 @@ const farbe = v => { const c = String(v ?? '').replace(/^RAL\s*/i, '').trim(); r
 /* 2. Standard */
 /** Innenleben, das der Auswahl „Fachhöhe“ bzw. der Produktgruppe entspricht (Ausgangspunkt für die freie Einteilung)
     @param {string} [fach] @param {'garderobe' | 'faecher'} [art] */
-export function standardAbteil(fach = 'durchgehend', art = 'garderobe') {
+function standardAbteil(fach = 'durchgehend', art = 'garderobe') {
   if (art === 'faecher' && fach !== 'halb') return { tuer: 'eine', breite: 0, teile: VIER_FACHBOEDEN.map(h => ({ art: 'boden', h })), wand: null, farben: [''] };
   return fach === 'halb'
     ? { tuer: 'zwei', breite: 0, teile: [{ art: 'stange', h: INNEN.stangeUnten }, { art: 'boden', h: INNEN.trenn, fest: true }, { art: 'stange', h: INNEN.stangeOben }], wand: null, farben: ['', ''] }
@@ -94,12 +95,10 @@ export const standardInnen = (anzahl, fach, gruppe = '') => ({ abteile: Array.fr
 const wunschText = v => String(v ?? '').replace(/[\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, INNEN.wunschMax);
 
 /* 3. Bereinigen: Böden in die Schlitze, Stangen unter einen Boden oder den Deckel; bei zwei Türen genau ein fester Trennboden */
-/** Nächster Schlitz zu h, der nicht in frei ausgeschlossen ist @param {number} h @param {number[]} [nicht] */
+/** Nächster Schlitz zu h, ohne die Schlitze in „nicht“ @param {number} h @param {number[]} [nicht] */
 export const schlitz = (h, nicht = []) => RASTER.filter(r => !nicht.includes(r)).reduce((a, r) => (Math.abs(r - h) < Math.abs(a - h) ? r : a), Infinity);
 /** Wo eine Stange hängen kann: unter jedem Boden und unter dem Deckel @param {{ h: number }[]} boeden */
 const stangenPlaetze = boeden => [...boeden.map(b => b.h - INNEN.stangeUnter), INNEN.stangeOben];
-/** Boden, unter dem die Stange hängt (null = Deckel) */
-export const traegerVon = (teile, s) => teile.find(t => t.art === 'boden' && t.h - INNEN.stangeUnter === s.h) || null;
 /** Teile eines Abteils ordnen: Schlitze, Stangen an ihren Träger, nichts kollidiert @param {any[]} roh @param {'eine' | 'zwei'} tuer */
 function teileOrdnen(roh, tuer) {
   const liste = (Array.isArray(roh) ? roh : []).filter(t => t && ARTEN[t.art] && Number.isFinite(zahl(t.h)) && !t.fest);
@@ -179,8 +178,8 @@ export function einteilungEigen(innen, fach, gruppe = '') {
   const nur = x => innenKurz({ abteile: innenBereinigen(x).abteile.map(a => ({ ...a, farben: [] })) });
   return nur(innen) !== nur(standardInnen(innen.abteile.length, fach, gruppe));
 }
-/** Gesamtbreite in mm (Abteile nebeneinander); grund = Abteilbreite laut Merkmal */
-export const innenBreiten = (innen, grund) => innen.abteile.map(a => a.breite || Number(grund) || 300);
+/** Breite je Abteil in mm; grund = Abteilbreite laut Merkmal (für Abteile ohne eigene Breite) */
+const innenBreiten = (innen, grund) => innen.abteile.map(a => a.breite || Number(grund) || 300);
 
 /* 4. Kurzform: Abteile mit „_“ getrennt, je Abteil Tür (e/z) und Teile: b = Fachboden, s = Kleiderstange (Höhe in mm),
    w = Trennwand von.bis (wird aus der Stange neu berechnet; früheres u = Schuhboden wird ignoriert), f = Türfarben von unten (0 = Standard), a = eigene Abteilbreite; danach Extras: !d Schrägdach,

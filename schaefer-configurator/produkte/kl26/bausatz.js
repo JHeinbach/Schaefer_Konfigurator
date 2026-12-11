@@ -1,38 +1,37 @@
 /* =====================================================================
    Kleiderspind KL26 – 3D-Aufbau aus dem CAD-Bausatz
    ---------------------------------------------------------------------
-   Der Bausatz (modelle/bausatz.glb) enthält echte CAD-Teile:
-   Abteilstücke von Boden, Deckel und Rückwand, Seiten- und Mittelwände, vier Türvarianten (300/400 mm,
-   durchgehend/halb), Innenleben, Sitzbank und Fuß. aufbauen() setzt daraus jede Ausführung zusammen.
-   Verbreitert wird nur an den mitgelieferten Ebenen (dort ist das Blech eben) – Löcher und Kanten bleiben exakt.
+   modelle/bausatz.glb enthält echte CAD-Teile: Abteilstücke von Boden, Deckel und Rückwand, Seiten- und Mittelwände,
+   vier Türvarianten (300/400 mm, durchgehend/halb), Innenleben und Fuß. aufbauen() setzt daraus jede Ausführung zusammen.
+   Verbreitert wird nur an den im Bausatz hinterlegten Ebenen (dort ist das Blech eben) – Löcher und Kanten bleiben maßhaltig.
+   Weitere Modelle: unterbau.glb (schwarze Sitzbank), tuer-*.glb (Türlüftungen), inhalt.glb und ablage.glb (Beispielbestückung).
+
+   Festlegungen
+   - Türlüftung (Merkmal „tuermuster“): die drei SCHÄFER-Motive S-Lochung, Kiemen und gelocht als eigene Dateien, vorab
+     erzeugt mit runden Löchern statt der Vielecke aus dem CAD. Die S-Lochung lädt mit dem Bausatz, musterLaden() holt die übrigen nach.
+   - Unterbau schwarz (RAL 9005) wie auf den SCHÄFER-Fotos: Sitzbank mit Buchenleisten, konische Füße nur an den vier Ecken,
+     Sockel als geschlossener Kasten bündig mit dem Korpus.
+   - Tür: Drehachse ist der feststehende Scharnierbolzen aus dem CAD (SCHARNIER). Öffnungswinkel 100° (Hersteller 100–110°);
+     hängen zwei gegenläufige Türen an derselben Mittelwand, höchstens 90° – sonst schwenken ihre freien Kanten ineinander.
+     Türanschlag: je Tür zwei Gummipuffer am Korpus auf der Schließseite (Puffergröße geschätzt).
+   - Schloss (Merkmal „schloss“): DV = Drehverschluss aus dem CAD („KL BA26 SPS Drehverschluss“); ZS = Zylinderschloss mit
+     steckendem Schlüssel nach dem SCHÄFER-Foto, Kopf passend zum CAD-Türloch, übrige Maße GESCHÄTZT (zylinderschloss()).
+   - Produktgruppen (spind-innen.js): KL26-G = zwei Türen übereinander (CAD-Türen „halb“, jede mit eigenem Schloss).
+     KL26-SW, -W4FB, -W8FB = Doppel-Abteile aus je zwei Abteilen à 300 mm: die Türen schlagen zueinander und treffen sich
+     mit 3 mm Fuge ohne Steg. Dafür sind beide Türen um die halbe Stegbreite verbreitert (in einem ebenen Streifen zwischen
+     Schloss und Lüftung), die Mittelwand des Paares sitzt zurückgesetzt hinter den Türen. Rechte Tür = CAD-Tür mit dem
+     Schloss an der Fuge; linke Tür gespiegelt, ohne Schloss und Schlossloch (tuer-…-ohne.glb, lädt nur für Doppel-Abteile),
+     mit einer Anschlaglasche hinter der rechten. Zwischen zwei Paaren bleibt der normale Mittelwand-Steg.
+     W4FB/W8FB: 4 Fachböden in den CAD-Schlitzen 308/643/978/1369 mm, der oberste fluchtet mit dem Hutboden.
+   - Sonderwunsch (spind-innen.js): frei eingeteiltes Innenleben je Abteil (eigene Türen, Fachböden, Kleiderstangen),
+     Trennwand transluzent 1210 × 300 mm zum Einhängen an der Kleiderstange, Schrägdach 26° (H 230 mm) in Korpusfarbe.
+   - Zubehör zum Dazukaufen (spind-zubehoer.js) erscheint bewusst nicht in 3D.
+   - userData.detail markiert Innenleben und Kleinteile; der vereinfachte 3D-Download der Oberfläche lässt sie weg.
    Inhalt
-     1. Bausatz laden  2. Materialien (Pulverbeschichtung nach RAL, verzinkt, Buche)  3. Teile platzieren
-     Beispielbestückung (Jacke auf Bügel, Helm, Arbeitsschuhe, Handschuhe)  4. aufbauen(auswahl) → THREE.Group mit Türbewegungen (userData.anims),
-     Maßen (userData.dims) und Kennzeichnung der Details (userData.detail – fehlen im abgespeckten 3D-Export)
-   Frei eingeteiltes Innenleben (Sonderanfrage, spind-innen.js): je Abteil eigene Türen, Fachböden und Kleiderstangen auf beliebiger Höhe.
-   Türlüftung (Merkmal „tuermuster“): die drei Türmotive von SCHÄFER (Lochfeld = S-Lochung, Kiemen, gelocht) als eigene Dateien
-   (tools/ba26-tuermuster.py, runde Löcher statt der Vielecke aus dem CAD); die S-Lochung lädt mit dem Bausatz, musterLaden() holt
-   die übrigen nach. Unterbau schwarz (RAL 9005, Werkstoff „unterbau“) wie auf den SCHÄFER-Fotos: Sitzbank aus ba26-unterbau.glb,
-   Füße konisch nur an den vier Ecken, Sockel als geschlossener Kasten bündig mit dem Korpus.
-   Aus Innenausstattung und Sonderausführung (spind-innen.js, Maße aus dem Schäfer Shop): Trennwand transluzent 1210 × 300 mm
-   zum Einhängen an der Kleiderstange (Haken geschätzt), Schrägdachaufsatz 26° (H 230 mm) in Korpusfarbe.
-   Zubehör zum Dazukaufen (spind-zubehoer.js) erscheint bewusst nicht in 3D.
-   Türanschlag: je Tür zwei Gummipuffer am Korpus (Schließseite; Puffergröße geschätzt). Öffnungswinkel 100° (Hersteller
-   100–110°); hängen zwei gegenläufige Türen an derselben Mittelwand (Doppel-Abteile 4/1: Tür 2 und 3), öffnen beide höchstens
-   90° (Begrenzer wie bei C+P) – bei 100° schwenkten ihre freien Kanten um je 44 mm ineinander. Bauplan: docs/KL26-3D-PLAN.md.
-   Produktgruppen (Typenübersicht KL26, gemeinsam/spind-innen.js): KL26-G = zwei Türen übereinander (CAD-Türen „halb“, jede mit
-   eigenem Schloss); KL26-SW, -W4FB, -W8FB = Doppel-Abteile aus je zwei Abteilen à 300 mm mit Mittelwand, die Türen schlagen
-   zueinander und treffen sich mit 3 mm Fuge ohne Steg (Schäfer Shop Select „Kleiderspind, 4 Türen, Drehriegel“, SCHÄFER-Gruppe;
-   ebenso C+P, HOLEX, Wolf): beide Türen um die halbe Stegbreite verbreitert (gedehnt in einem ebenen Streifen zwischen Schloss
-   und Lüftung, Löcher und Kiemen bleiben exakt), die Mittelwand des Paares sitzt zurückgesetzt hinter den Türen als Anschlag; die linke Tür trägt innen eine Anschlaglasche hinter die rechte (geht erst auf, wenn die rechte offen ist).
-   Rechte Tür = CAD-Tür mit dem einen Schloss an der Fuge, linke Tür gespiegelt OHNE Schloss und Schlossloch (Türvariante „…-ohne“
-   aus tools/ba26-tuermuster.py, lädt nur für Doppel-Abteile). Zwischen zwei Paaren bleibt der normale Mittelwand-Steg.
-   W4FB/W8FB: 4 Fachböden in den CAD-Schlitzen 308/643/978/1369 mm, der oberste fluchtet mit dem Hutboden (Select).
-   Schloss (Merkmal „schloss“): DV = Drehverschluss aus dem CAD („KL BA26 SPS Drehverschluss“); ZS = Zylinderschloss mit
-   steckendem Schlüssel nach dem SCHÄFER-Foto, Kopf passend zum CAD-Türloch, übrige Maße GESCHÄTZT (zylinderschloss()).
-   Drehachse = Scharnierbolzen aus dem CAD (Bohrungen in Tür, Deckel und Boden: 11 mm neben der Bandkante, 7,5 mm hinter der
-   Türfront); der Bolzen steht fest, die Tür dreht darum (vorher um die Vorderkante, die Tür schwenkte zu
-   weit nach vorn).
+     1. Bausatz laden, Türmuster nachladen  2. Werkstoffe (Pulverbeschichtung nach RAL, verzinkt, Buche)
+     3. Teile platzieren und dehnen  4. Beispielbestückung (Jacke auf Bügel, Helm, Arbeitsschuhe, Handschuhe, Ablage)
+     5. Aufbau: auswahlAus(werte), Sonderteile (Puffer, Lasche, Fuß, Scharnierbolzen, Zylinderschloss) und
+        aufbauen(B, auswahl) → THREE.Group mit Türbewegungen (userData.anims), Maßen (userData.dims, .mass) und Ansichten (.views)
    ===================================================================== */
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -42,17 +41,17 @@ import { fensterAusschneiden, lochblech, lochspalten } from './sockellueftung.js
 import { powder, woodMaterial, M, defineMaterials } from 'konfigurator/kit';
 import { INNEN, innenAusKurz, standardInnen, abteilArt, bandSeite, istDoppel, tuerWinkel } from './spind-innen.js';
 
-/* ---------- 1. Bausatz laden ---------- */
+/* ---------- 1. Bausatz laden, Türmuster nachladen ---------- */
 /** Datei dieses Pakets (Adresse neben diesem Modul) */
 const datei = pfad => new URL(pfad, import.meta.url).href;
 const URL_BAUSATZ = datei('modelle/bausatz.glb');
-const URL_INHALT = datei('modelle/inhalt.glb');   // Poly Haven (CC0) und eigene Modelle (tools/ba26-inhalt.mjs)
+const URL_INHALT = datei('modelle/inhalt.glb');   // Beispielbestückung: Poly Haven (CC0) und eigene Modelle
 const URL_UNTERBAU = datei('modelle/unterbau.glb');
-const URL_ABLAGE = datei('modelle/ablage.glb');   // eigene Modelle für die Fachböden (tools/ba26-ablage.py)
+const URL_ABLAGE = datei('modelle/ablage.glb');   // eigene Modelle für die Ablage auf den Fachböden
 /** Türlüftungen: Wert des Merkmals „tuermuster“ → Datei (S-Lochung steckt im Bausatz) */
-export const TUERMUSTER = { 's-lochung': datei('modelle/tuer-s-lochung.glb'), kiemen: datei('modelle/tuer-kiemen.glb'), lochung: datei('modelle/tuer-lochung.glb') };
+const TUERMUSTER = { 's-lochung': datei('modelle/tuer-s-lochung.glb'), kiemen: datei('modelle/tuer-kiemen.glb'), lochung: datei('modelle/tuer-lochung.glb') };
 /** Türen ohne Schloss und Schlossloch (linke Tür der Doppel-Abteile, nur 300 mm): Muster → Datei */
-export const TUERMUSTER_OHNE = { 's-lochung': datei('modelle/tuer-s-lochung-ohne.glb'), kiemen: datei('modelle/tuer-kiemen-ohne.glb'), lochung: datei('modelle/tuer-lochung-ohne.glb') };
+const TUERMUSTER_OHNE = { 's-lochung': datei('modelle/tuer-s-lochung-ohne.glb'), kiemen: datei('modelle/tuer-kiemen-ohne.glb'), lochung: datei('modelle/tuer-lochung-ohne.glb') };
 let laden = null;
 /** Knoten einer Datei als Bausatzteile: Name → { liste: [{ geo, mat }], extras } */
 function teileAus(scene, ziel) {
@@ -110,9 +109,9 @@ export const musterBereit = (B, muster, ohne = false) => {
   return !!B.teile[`tuer-${m}-300`] && (!ohne || !!B.teile[`tuer-${m}-300-ohne`]);
 };
 
-/* ---------- 2. Materialien ---------- */
-/* Buchenleisten der Sitzbank: lackierte Buche aus tools/ba26-buche.mjs (Maserung aus Poly Haven „white_maple_veneer“, CC0),
-   Kachel 1 m × 1 m, Faser entlang der Leiste; fehlen die Bilder, bleibt das gerechnete Holz aus kit.js */
+/* ---------- 2. Werkstoffe ---------- */
+/* Buchenleisten der Sitzbank: lackierte Buche aus texturen/buche-*.webp (Maserung aus Poly Haven „white_maple_veneer“, CC0),
+   Kachel 1 m × 1 m, Faser entlang der Leiste; scheitert das Anlegen, bleibt das gerechnete Holz aus konfigurator/kit */
 let bucheMat = null;
 const holz = () => {
   if (bucheMat) return bucheMat;
@@ -178,7 +177,7 @@ function verzinkt() {
   return (verzinktMat = m);
 }
 
-/* ---------- 3. Teile platzieren ---------- */
+/* ---------- 3. Teile platzieren und dehnen ---------- */
 // Geometrie an einer Ebene dehnen: Eckpunkte jenseits der Ebene verschieben (Ebene liegt in einem ebenen Bereich)
 const gedehnt = new Map();
 function dehnen(geo, ebene, links, rechts, key) {
@@ -210,9 +209,9 @@ function teil(B, name, farben, { x = 0, y = 0, z = 0, um = 0, symmetrisch = fals
   return g;
 }
 
-/* ---------- Beispielbestückung ----------
-   Arbeitshandschuhe: echter Scan (Poly Haven, CC0). Arbeitsjacke auf Kleiderbügel (Stoffsimulation) und Schutzhelm: eigene
-   Modelle aus tools/ba26-jacke.py; Arbeitsschuhe eigenes Modell. Bei zwei Fächern eine Nummer kleiner. */
+/* ---------- 4. Beispielbestückung ----------
+   Teile aus inhalt.glb und ablage.glb (inhaltLaden). Arbeitshandschuhe: echter Scan (Poly Haven, CC0). Arbeitsjacke auf
+   Kleiderbügel (Stoffsimulation), Schutzhelm und Arbeitsschuhe: eigene Modelle. Bei zwei Fächern eine Nummer kleiner. */
 function klon(node) { const c = node.clone(true); c.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); return c; }
 /** Arbeitsschuhe als Paar, Spitzen nach vorn, auf dem Boden des Abteils */
 function schuhe(B) { const q = B.inhalt && B.inhalt.schuhe; if (!q) return null; const g = klon(q); g.name = 'Arbeitsschuhe'; g.position.set(0, 0, 0); return g; }
@@ -265,13 +264,13 @@ function jacke(B, art, w, gespiegelt, groesse = 1) {
   return g;
 }
 
-/* Ablage auf Fachböden (tools/ba26-ablage.py): Kleidungsstapel, Handtücher, Brotdose mit Thermoskanne; Nullpunkt = Mitte unten */
+/* Ablage auf Fachböden (ablage.glb): Kleidungsstapel, Handtücher, Brotdose mit Thermoskanne; Nullpunkt = Mitte unten */
 function ablageTeil(B, name) { const q = B.inhalt && B.inhalt[name]; if (!q) return null; const g = klon(q); g.name = name; g.position.set(0, 0, 0); return g; }
 /** Teile für freie Fächer in wechselnder Reihenfolge: [Name, nötige Höhe über der Ablage in mm] */
 const ABLAGE = [['stapel-arbeit', 120], ['handtuecher', 100], ['pause', 245], ['stapel-dunkel', 120]];
 
-/* ---------- 4. Aufbau ---------- */
-/** Merkmale des Produkts „kleiderspind-ba26“ → Auswahl für aufbauen(); w._innen = frei eingeteiltes Innenleben (Kurzform) */
+/* ---------- 5. Aufbau ---------- */
+/** Merkmale des Produkts „kl26“ → Auswahl für aufbauen(); w._innen = frei eingeteiltes Innenleben (Kurzform) */
 export const auswahlAus = (w = {}, inhalt = false) => {
   const gruppe = String(w.produktgruppe || (w.fachhoehe === 'halb' ? 'kl26-g' : 'kl26'));
   const fach = w.fachhoehe === 'halb' ? 'halb' : 'durchgehend';
@@ -290,7 +289,7 @@ export const auswahlAus = (w = {}, inhalt = false) => {
     innen,
   };
 };
-export const UNTERBAU_HOEHE = { bodenstehend: 0, sockel: 0.1, fuesse: 0.1 };
+const UNTERBAU_HOEHE = { bodenstehend: 0, sockel: 0.1, fuesse: 0.1 };
 const TREFFER = new THREE.MeshBasicMaterial({ name: 'Trefferkörper', visible: false });
 const SOCKEL = 0.1, DACH_HOEHE = 0.23;   // Schrägdachaufsatz: H 230 mm, 26° (Schäfer Shop)
 /* Trennwand transluzent (C+P): Kunststoffplatte 1210 × 300 mm, Stärke geschätzt 3 mm */
@@ -298,7 +297,7 @@ const WAND_MAT = new THREE.MeshPhysicalMaterial({ name: 'Trennwand Kunststoff tr
 /* Gummipuffer am Korpus: zylindrisch Ø 11 × 4 mm (geschätzt), Achse nach vorn */
 let pufferGeo = null;
 function puffer(x, y, z) {
-  pufferGeo ||= Object.assign(new THREE.CylinderGeometry(0.0055, 0.0055, 0.004, 16).rotateX(Math.PI / 2), {}); pufferGeo.userData.shared = true;
+  pufferGeo ||= new THREE.CylinderGeometry(0.0055, 0.0055, 0.004, 16).rotateX(Math.PI / 2); pufferGeo.userData.shared = true;
   const m = new THREE.Mesh(pufferGeo, M.rubber || M.plasticBlack); m.name = 'tuerpuffer'; m.position.set(x, y, z + 0.002); m.castShadow = true;
   return m;
 }
@@ -335,7 +334,7 @@ function vorneStauchen(geo, um) {
    zurück – sie kann erst aufgehen, wenn die rechte offen ist; beim Schließen umgekehrt. Der Riegel der rechten Tür greift
    hinter die Lasche. Von außen unsichtbar (die Fuge bleibt wie auf dem Select-Foto). Maße GESCHÄTZT bis eine Zeichnung
    vorliegt: Blech 1,5 mm in Türfarbe, 20 mm auf der eigenen Tür, 15 mm hinter der rechten, oben und unten 45 mm kürzer
-   als das Türblatt; liegt in der 4-mm-Luft zwischen Türrückseite und zurückgesetzter Mittelwand. */
+   als das Türblatt; liegt in der Luft zwischen Türrückseite und zurückgesetzter Mittelwand (MITTELWAND_ZURUECK). */
 const LASCHE = { eigen: 0.02, ueber: 0.015, dicke: 0.0015, kuerzer: 0.045, luft: 0.0003 };
 function anschlagLasche(kante, hoehe, mat) {
   const breit = LASCHE.eigen + MITTELFUGE + LASCHE.ueber;
@@ -374,8 +373,8 @@ function fuss(farben, x, z) {
 }
 /* Scharnier (CAD): Tür, Deckel und Boden haben je eine Bohrung für einen Bolzen, um den die Tür dreht – Tür Ø 9 mm
    (11 mm von der Bandkante, 11,5 mm vor der Türrückseite), Deckel unten und Boden oben Ø 6,2 mm genau darüber bzw. darunter
-   (Teile 21001348, 21001337, 21001675). Der Bolzen steht fest im Korpus, die Tür dreht darum; um die Vorderkante gedreht
-   (bis 09.12.2026) schwenkte sie zu weit vor den Korpus. Bolzen Ø 6 mm verzinkt mit Gleitscheibe in der 3-mm-Fuge –
+   (Teile 21001348, 21001337, 21001675). Der Bolzen steht fest im Korpus, die Tür dreht darum – nicht um ihre Vorderkante,
+   sonst schwenkt sie zu weit vor den Korpus. Bolzen Ø 6 mm verzinkt mit Gleitscheibe in der 3-mm-Fuge –
    Bolzenlänge und Scheibe GESCHÄTZT (nicht im CAD). */
 const SCHARNIER = { einzug: 0.011, tiefe: 0.0115, r: 0.003, inTuer: 0.012, inKorpus: 0.012 };
 let bolzenGeo = null;
@@ -521,13 +520,12 @@ export function aufbauen(B, a) {
     for (const hx of haken) if (!(mitTrennwand && Math.abs(hx) < 1e-3)) g.add(teil(B, 'haken', farben, { x: hx * (w / B.extras.abteilbreite), werkstoff: FACHBODEN }));
     return g;
   };
-  // Trennwand transluzent: Platte mittig im Abteil, hängt mit zwei Haken (vorn, hinten) an der Kleiderstange; Kante oben 30 mm unter der Stange
-  const stangeZ0 = (stange.min[2] + stange.max[2]) / 2;
+  const stangeZ0 = (stange.min[2] + stange.max[2]) / 2;   // Mitte der Kleiderstange in der Tiefe
   /* Trennwand zum Einhängen (Schäfer Shop „Trennwand für Spinde mit durchgehenden Türen“, 27729): Kunststoffplatte, oben ein
      Loch Ø 35 mm, durch das die Kleiderstange läuft – die Platte hängt auf der Stange, mittig im Abteil, quer zur Front.
      Maße wie im Produkt (C+P transluzent 1210 × 300 mm), Stärke 3 mm; Lochmitte 30 mm unter der Oberkante (geschätzt) */
   let trennGeo = null;
-  const trennwand = (x, von, bis) => {
+  const trennwand = (x, bis) => {
     const g = new THREE.Group(); g.name = 'trennwand';
     if (!trennGeo) {
       const h = 1.21, w = 0.3, r = 0.0175, unten = 0.03 - h, f = new THREE.Shape();
@@ -540,7 +538,6 @@ export function aufbauen(B, a) {
     }
     // Ursprung der Form = Lochmitte = Mitte der Kleiderstange (bis); die Platte reicht 1210 mm nach unten
     const m = new THREE.Mesh(trennGeo, WAND_MAT); m.position.set(x, bis, stangeZ0); m.receiveShadow = true; m.renderOrder = 2; g.add(m);
-    void von;
     return g;
   };
   const fachY = (fach.min[1] + fach.max[1]) / 2;
@@ -563,7 +560,7 @@ export function aufbauen(B, a) {
         if (t.art === 'boden') korpus.add(boden(i, { x: mitte(i), y: innenY(t.h) - fachY, um: plus }));
         else korpus.add(kleiderstange(mitte(i), innenY(t.h) - stangeY, i, !!(wd && Math.abs(t.h - wd.bis) < 2)));
       }
-      if (wd) korpus.add(trennwand(mitte(i), innenY(wd.von), innenY(wd.bis)));
+      if (wd) korpus.add(trennwand(mitte(i), innenY(wd.bis)));
     } else if (!halb) {
       korpus.add(boden(i, { x: mitte(i), um: plus }), kleiderstange(mitte(i), 0, i));
     } else {
@@ -574,7 +571,7 @@ export function aufbauen(B, a) {
     }
   }
 
-  // Türen: Drehachse an der Bandseite auf der Vorderfläche der Tür (Scharnier), öffnen nach außen
+  // Türen: drehen um den Scharnierbolzen an der Bandseite (SCHARNIER), öffnen nach außen
   const anims = {}, hotspots = [];
   /* Beispielbestückung je Abteil nur bei offener Tür zeigen: Hinter der geschlossenen Tür ist es dunkel, die Bühne beleuchtet
      den Innenraum aber mit unverdecktem Umgebungslicht – sonst leuchten Jacken durch die 3-mm-Fugen (z. B. orange in der
@@ -789,8 +786,7 @@ export function aufbauen(B, a) {
     root.add(s);
   }
 
-  // Maße außen (für Zusammenfassung und Bemaßung): ohne geöffnete Türen und Beispielbestückung
-  // Korpus-Außenmaße aus Seitenwänden und Unterbau – ohne Schlossknauf, Kabeltülle und Bestückung
+  // Außenmaße für Zusammenfassung und Bemaßung: aus Seitenwänden, Unterbau und Schrägdach – ohne Türen, Schlossknauf, Kabeltülle und Bestückung
   const box = new THREE.Box3();
   root.updateMatrixWorld(true);
   // Schrägdach (Sonderausführung): fällt nach vorn ab, damit nichts auf dem Spind abgelegt wird

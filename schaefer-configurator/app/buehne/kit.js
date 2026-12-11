@@ -1,23 +1,27 @@
 /* =====================================================================
    3D-Baukasten: Materialien, prozedurale Texturen und Geometrie-Helfer
+   Produktpakete importieren diese Datei als 'konfigurator/kit' (Import-Map
+   in konfigurator.html). Jeder Export ist damit Vertrag: nichts entfernen
+   oder umbenennen, hochgeladene Pakete bleiben unverändert.
    Einheiten: Eingaben in Millimetern, Szene in Metern.
    ---------------------------------------------------------------------
    Inhalt
-     1. Einheiten und Grundfunktionen (MM, RAL-Farben)
-     2. Shader-Erweiterung Pulverbeschichtung
+     1. Einheiten und Grundfunktionen (MM, RAL-Farben, Texturen abwarten)
+     2. Shader-Erweiterung Pulverbeschichtung und Verzinkung
      3. Materialien (powder, M)
-     4. Prozedurale Texturen (Holz, Lochblech, Etiketten)
+     4. Prozedurale Texturen (Holz, Hirnholz, Multiplex, Lochblech, Schilder)
      5. Geometrie-Helfer (rbox, block, profile, extrude …), clickTarget (Trefferkörper + Klickpunkt)
+     6. mergeStatic: statische Teile gleichen Materials zusammenfassen
    ===================================================================== */
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { TEXTURES, DEFAULT_TEXTURES } from '/gemeinsam/farben.js';
-import { COLORS as RAL_COLORS } from '/gemeinsam/farben.js';
+import { TEXTURES, DEFAULT_TEXTURES, COLORS as RAL_COLORS } from '/gemeinsam/farben.js';
 
 export const MM = v => v / 1000;
 const cache = new Map();
-const surfaceLoads = new Set();
+const surfaceLoads = new Set();   // laufende Ladevorgänge von Holz-/Oberflächenbildern
+// Wartet, bis alle angefangenen Oberflächenbilder geladen sind; Fehler, wenn eines nicht lädt
 export async function waitForSurfaceTextures() {
   const pending = [...surfaceLoads];
   const results = await Promise.allSettled(pending);
@@ -30,7 +34,9 @@ let maxAniso = 8;
 export function initKit(renderer) { maxAniso = renderer.capabilities.getMaxAnisotropy(); }
 export function ralHex(code) { const c = RAL_COLORS[String(code)]; return c ? c.hex : (/^#?[0-9a-f]{6}$/i.test(code) ? (code[0] === '#' ? code : '#' + code) : '#C8CBC8'); }
 
-/* ---------- Shader-Erweiterung: Pulverbeschichtung (feine Orangenhaut) ---------- */
+/* ---------- Shader-Erweiterung: Pulverbeschichtung (feine Orangenhaut) und Verzinkung ----------
+   Ergänzt die Three.js-Shader um ein Rauschen in Weltkoordinaten (vWPos): Rauheit und Normale
+   schwanken leicht, die Fläche wirkt wie echter Lack bzw. verzinktes Blech. */
 const NOISE = `varying vec3 vWPos;
 float sk_h(vec3 p){ p = fract(p * 0.1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
 float sk_n(vec3 p){ vec3 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
@@ -355,7 +361,9 @@ export function extrude(shapeFn, depth, { bevel = 0.6 } = {}) {
 }
 export const shape = { roundRect(s, x, y, w, h, r) { s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r); s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h); s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r); s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y); } };
 
-/** Statische Teile gleichen Materials zusammenfassen (weniger Zeichenaufrufe) */
+/* ---------- Zusammenfassen ---------- */
+/** Statische Teile gleichen Materials zusammenfassen (weniger Zeichenaufrufe).
+ *  Ausgenommen: userData.keep, durchsichtige Teile und alles unter einer Gruppe mit userData.dynamic (bewegliche Teile). */
 export function mergeStatic(group) {
   const byMat = new Map(); const remove = [];
   group.updateMatrixWorld(true);

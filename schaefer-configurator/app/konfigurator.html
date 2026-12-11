@@ -1,4 +1,6 @@
 <!doctype html>
+<!-- Konfigurator: eine Seite für alle Produkte (/<adresse>, z. B. /kl26). Welches Produkt gemeint ist, steht in der Adresse;
+     Aufbau der Oberfläche hier, Verhalten in konfigurator/app.js, 3D-Bühne in buehne/. -->
 <html lang="de" data-design="schaefer">
 <head>
 <meta charset="utf-8">
@@ -9,7 +11,6 @@
 <link rel="apple-touch-icon" href="/app/bilder/schaefer-zeichen-180.png">
 <meta name="theme-color" content="#FFFFFF">
 <meta property="og:type" content="website">
-<!-- Eine Seite für alle Produkte: welches gemeint ist, steht in der Adresse (konfigurator/app.js) -->
 <link rel="preload" href="/app/vendor/fonts/open-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/app/vendor/fonts/open-sans.css">
 <link rel="stylesheet" href="/app/buehne/model-buttons.css">
@@ -19,8 +20,45 @@
 <script src="/app/konfigurator/vorab.js"></script>
 <script type="importmap">{ "imports": { "three": "/app/vendor/three/build/three.module.js", "three/addons/": "/app/vendor/three/examples/jsm/", "konfigurator/kit": "/app/buehne/kit.js", "konfigurator/farben": "/gemeinsam/farben.js" } }</script>
 <script type="module" src="/app/konfigurator/app.js"></script>
+<!-- Nur fürs Tempo: Module, die app.js erst über mehrere Stufen nachlädt, gleich mitholen (fehlt einer hier, lädt er wie gewohnt) -->
+<link rel="modulepreload" href="/app/vendor/three/build/three.module.js">
+<link rel="modulepreload" href="/app/buehne/product-stage.js">
+<link rel="modulepreload" href="/app/buehne/kit.js">
+<link rel="modulepreload" href="/app/buehne/product-controls.js">
+<link rel="modulepreload" href="/app/buehne/camera-framing.js">
+<link rel="modulepreload" href="/app/buehne/interaction-index.js">
+<link rel="modulepreload" href="/app/buehne/model-buttons.js">
+<link rel="modulepreload" href="/app/konfigurator/baukasten.js">
+<link rel="modulepreload" href="/app/konfigurator/produkt.js">
+<link rel="modulepreload" href="/app/konfigurator/szenen.js">
+<link rel="modulepreload" href="/app/konfigurator/rahmen.js">
+<link rel="modulepreload" href="/app/konfigurator/fenster.js">
+<link rel="modulepreload" href="/app/konfigurator/vorschau.js">
+<link rel="modulepreload" href="/app/konfigurator/extras.js">
+<link rel="modulepreload" href="/app/konfigurator/warenkorb.js">
+<link rel="modulepreload" href="/app/konfigurator/texte.js">
+<link rel="modulepreload" href="/gemeinsam/auswahl.js">
+<link rel="modulepreload" href="/gemeinsam/farben.js">
+<link rel="modulepreload" href="/app/vendor/three/examples/jsm/loaders/GLTFLoader.js">
+<link rel="modulepreload" href="/app/vendor/three/examples/jsm/libs/meshopt_decoder.module.js">
+<link rel="modulepreload" href="/app/vendor/three/examples/jsm/utils/BufferGeometryUtils.js">
+<link rel="modulepreload" href="/app/vendor/three/examples/jsm/geometries/RoundedBoxGeometry.js">
+<link rel="modulepreload" href="/app/vendor/three/examples/jsm/renderers/CSS2DRenderer.js">
+<link rel="modulepreload" href="/app/vendor/three/examples/jsm/postprocessing/EffectComposer.js">
+<link rel="modulepreload" href="/app/vendor/three/examples/jsm/postprocessing/RenderPass.js">
+<link rel="modulepreload" href="/app/vendor/three/examples/jsm/postprocessing/GTAOPass.js">
+<link rel="modulepreload" href="/app/vendor/three/examples/jsm/postprocessing/OutputPass.js">
+<link rel="modulepreload" href="/app/vendor/three/examples/jsm/postprocessing/ShaderPass.js">
+<link rel="modulepreload" href="/app/vendor/three/examples/jsm/postprocessing/MaskPass.js">
+<link rel="modulepreload" href="/app/vendor/three/examples/jsm/postprocessing/Pass.js">
+<link rel="modulepreload" href="/app/vendor/three/examples/jsm/shaders/CopyShader.js">
+<link rel="modulepreload" href="/app/vendor/three/examples/jsm/shaders/GTAOShader.js">
+<link rel="modulepreload" href="/app/vendor/three/examples/jsm/shaders/PoissonDenoiseShader.js">
+<link rel="modulepreload" href="/app/vendor/three/examples/jsm/shaders/OutputShader.js">
+<link rel="modulepreload" href="/app/vendor/three/examples/jsm/math/SimplexNoise.js">
+<link rel="modulepreload" href="/gemeinsam/engine.js">
 </head>
-<body data-cookie-ecke="links">
+<body>
 <a class="skip" href="#auswahl">Zur Auswahl springen</a>
 
 <header class="kopf" id="kopf">

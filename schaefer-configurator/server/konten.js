@@ -17,7 +17,8 @@ import { newSecret, matchStep, encryptSecret, decryptSecret, otpauthUri, qrSvg }
 const scrypt = promisify(crypto.scrypt), sha = s => crypto.createHash('sha256').update(s).digest('hex'), token = () => crypto.randomBytes(32).toString('base64url');
 const COOKIE = E.sicher ? '__Secure-admin' : 'admin', TAGE = 7;
 async function hashen(pw) { const salz = crypto.randomBytes(16); return `${salz.toString('base64url')}.${(await scrypt(pw, salz, 64, { N: 32768, r: 8, maxmem: 1 << 27 })).toString('base64url')}`; }
-// Länge wie gespeichert: übernommene Konten des früheren Konfigurators haben 32 statt 64 Byte, sonst dasselbe Verfahren
+// Länge wie gespeichert: aus einem Vorgängersystem übernommene Konten haben 32 statt 64 Byte, sonst dasselbe Verfahren.
+// Ohne Konto wird gegen einen Zufallswert gerechnet, damit die Antwortzeit nicht verrät, ob es die E-Mail-Adresse gibt.
 async function stimmt(pw, h) { const [s, v] = String(h || `${token()}.${token()}`).split('.'), soll = Buffer.from(v, 'base64url'), ist = await scrypt(String(pw), Buffer.from(s, 'base64url'), Math.max(32, Math.min(64, soll.length)), { N: 32768, r: 8, maxmem: 1 << 27 }); return soll.length === ist.length && crypto.timingSafeEqual(soll, ist); }
 /** Höchstens max Versuche je 15 Minuten (in der Datenbank, gilt über Neustarts hinweg) */
 export async function drossel(schluessel, max) {

@@ -7,11 +7,13 @@
      • Bühne #F5F5F5 mit 9 px Rundung; Hauptknöpfe als blaue Pillen, Nebenknöpfe blau umrandet
      • „Schritt für Schritt“ (html[data-design="schaefer"]): „02 / 04 Name ⌄“ zwischen langen Pfeilen, darunter Fortschritt
    Inhalt
-     1. Grundwerte  2. Basis  3. Kopfleiste (zweiteilig)  4. Knöpfe  5. Arbeitsfläche und Bühne  6. Auswahlspalte
-     7. Schrittführung  8. Abschnitte und Auswahl (Karten in „Alles untereinander“, „i“ bei nicht Wählbarem)
-     9. Zusammenfassung  10. Anfrage (fünfter Schritt)  11. Menü „Szene“ im 3D-Fenster (Darstellung, Herunterladen)  12. Fußzeile (eigener Bereich), Dialoge,
-     Meldungen, Fehlerseite, breite Bildschirme  13. Bewegung
-   Telefon und schwebendes 3D-Fenster: kleiderspind-mobil.css (Verhalten: js/fenster.js)
+     1. Grundwerte  2. Basis  3. Kopfleiste (zweiteilig)  4. Knöpfe  5. Arbeitsfläche und Bühne  6. Auswahlspalte, Merkliste
+     7. Schrittführung  8. Abschnitte und Auswahl („i“ bei nicht Wählbarem)
+     9. Zusammenfassung, Speichern-Dialog, Großansicht der Bilder  10. Anfrage und Warenkorb im Schritt „Anfrage“
+     11. Menü „Szene“ im 3D-Fenster (Darstellung, Herunterladen)  12. Fußzeile, Dialoge, Meldungen, Fehlerseite, Vorschaublase,
+     schmale Spalte  13. Bewegung  14. Bausteine für eigene Schritte der Produktpakete (Innenausstattung, Sonderausführung,
+     Zubehör)  15. Warenkorb: Bearbeiten-Leiste, Seitenleiste, Schlüssel  16. Feinschliff
+   Telefon und schwebendes 3D-Fenster: konfigurator-mobil.css (Verhalten: fenster.js)
    =================================================================== */
 
 /* ---------- 1. Grundwerte ---------- */
@@ -101,7 +103,7 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .stage-wrap:fullscreen { border-radius: 0; }
 @media (pointer: coarse) { #stage canvas { touch-action: pan-y !important; } .stage-wrap:fullscreen canvas { touch-action: none !important; } }
 
-.lader { position: absolute; inset: 0; z-index: 8; display: grid; place-items: center; background: var(--fill); transition: opacity .6s var(--ease), visibility 0s linear .6s; }
+.lader { position: absolute; inset: 0; z-index: 8; display: grid; place-items: center; background: var(--fill); transition: opacity .35s var(--ease), visibility 0s linear .35s; }
 .lader.hide { opacity: 0; visibility: hidden; pointer-events: none; }
 .lader-in { display: grid; justify-items: center; gap: 18px; padding: 0 24px; color: var(--ink-3); font-size: var(--fs-md); text-align: center; animation: lader .6s var(--ease) both; }
 .lader-in img { width: auto; height: 52px; max-width: 78%; object-fit: contain; }
@@ -147,15 +149,13 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 @container buehne (max-width: 470px) { .pt-gruppe .pt { width: var(--pt-h); padding: 0; } .pt-gruppe .pt svg { display: block; } .pt-gruppe .pt span { display: none; } }
 @container buehne (max-width: 310px) { .pill-tools { --pt-h: 34px; gap: 0; } .pt-trenner { margin: 0 2px; } }
 
-/* ---------- 6. Auswahlspalte ---------- */
+/* ---------- 6. Auswahlspalte, Merkliste ---------- */
 .auswahl { padding: 24px 0 0; min-width: 0; min-height: var(--sicht); }
 .titel { margin: 0; font-size: clamp(26px, 2.1vw, 36px); font-weight: 300; line-height: 1.15; letter-spacing: .01em; }
-.unter, .lead, .gruppe-hilfe, .af-konf p { text-wrap: pretty; }
-.unter { margin: 6px 0 0; color: var(--ink-2); font-weight: 300; font-size: var(--fs-base); line-height: 1.5; }
-html[data-schritt]:not([data-schritt="masse"]):not([data-schritt=""]) .unter { display: none; }
+.af-konf p { text-wrap: pretty; }
 .inhalt { min-height: 200px; }
 
-/* Vorlagen */
+/* Merkliste (Dialog „Gemerkte Ausführungen“, extras.js) */
 .merk { display: grid; gap: 8px; max-height: 50vh; overflow-y: auto; } .merk-zeile { display: grid; grid-template-columns: minmax(0, 1fr) 40px; align-items: center; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--line); } .merk-zeile > button:first-child { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 12px; align-items: center; padding: 6px; border: 0; background: none; text-align: left; } .merk-zeile:hover { box-shadow: inset 0 0 0 1px var(--brand); }
 .merk-zeile img, .merk-zeile i { width: 76px; height: 57px; border-radius: 6px; background: #EEF0F1; object-fit: cover; } .merk-zeile b { display: block; font-size: var(--fs-sm); font-weight: 600; } .merk-zeile small { color: var(--ink-3); font-size: var(--fs-xs); } .merk-weg { display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 50%; background: none; color: var(--ink-3); } .merk-weg:hover { background: var(--fill); } .merk-weg svg { width: 16px; height: 16px; }
 
@@ -191,12 +191,6 @@ html[data-schritt]:not([data-schritt="masse"]):not([data-schritt=""]) .unter { d
 .abschnitt { padding: 16px 0 0; }
 .abschnitt-kopf { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* steht schon in der Schrittleiste – nur für Screenreader */
 .abschnitt-kopf h2 { margin: 0; font-size: clamp(21px, 1.5vw, 26px); font-weight: 300; letter-spacing: .01em; line-height: 1.2; }
-/* „Alles untereinander“: jede Kategorie als abgehobene Karte mit Nummer, Titel und aktueller Auswahl */
-/* Entscheidungshilfe: mit Maus in der Vorschaublase, ohne Maus direkt unter der Überschrift */
-@media (hover: hover) and (pointer: fine) { .gruppe-hilfe { display: none; } }
-.gruppe-hilfe { margin: -4px 0 10px; max-width: 60ch; color: var(--ink-3); font-size: var(--fs-sm); line-height: 1.5; }
-.farb-hilfe { margin: 12px 0 0; color: var(--ink-3); font-size: var(--fs-sm); }
-.lead { margin: 0; color: var(--ink-2); font-weight: 300; font-size: var(--fs-md); line-height: 1.55; }
 .gruppe { margin-top: 20px; }
 .gruppe-kopf { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
 .gruppe-kopf h3 { margin: 0; font-size: var(--fs-md); font-weight: 600; letter-spacing: .04em; }
@@ -235,25 +229,7 @@ html[data-schritt]:not([data-schritt="masse"]):not([data-schritt=""]) .unter { d
 .weiter .btn { pointer-events: auto; }
 .weiter { pointer-events: none; position: sticky; bottom: 0; z-index: 20; display: flex; justify-content: flex-end; margin-top: 14px; padding: 14px 0 18px; background: linear-gradient(to bottom, rgba(255,255,255,0), #fff 34%); }
 
-/* ---------- 9. Zusammenfassung ---------- */
-.zus { margin-top: 18px; border-radius: 14px; background: #fff; box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; }
-.zus-kopf { display: grid; grid-template-columns: 112px minmax(0, 1fr); align-items: center; background: #F4F5F6; }
-.zus-kopf figure { margin: 0; } .zus-kopf img { width: 112px; height: 112px; object-fit: contain; }
-.zus-titel { display: grid; gap: 2px; padding: 16px 20px 16px 10px; }
-.zus-titel b { font-size: var(--fs-lg); font-weight: 600; line-height: 1.35; }
-.zus-titel span { color: var(--ink-3); font-size: var(--fs-sm); }
-.zus-liste { margin: 0; padding: 4px 20px 8px; }
-.zus-liste > div { display: grid; grid-template-columns: minmax(120px, 40%) minmax(0, 1fr); gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line); font-size: var(--fs-md); }
-.zus-liste > div:last-child { border-bottom: 0; }
-.zus-liste dt { color: var(--ink-3); hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; }
-.zus-ral { white-space: nowrap; }
-.zus-liste dd > span { min-width: 0; }
-.zus-liste dd { margin: 0; display: flex; justify-content: space-between; gap: 12px; font-weight: 600; }
-.zus-liste dd button { flex: none; margin-left: auto; padding: 0; border: 0; background: none; color: var(--brand-ink); font-size: var(--fs-sm); font-weight: 600; }
-.zus-liste dd button:hover { text-decoration: underline; }
-.code-feld { position: relative; display: grid; gap: 3px; padding: 14px 20px 16px; border-top: 1px solid var(--line); background: #fff; }
-
-/* ---------- 9a. Zusammenfassung (08.12.2026) ----------
+/* ---------- 9. Zusammenfassung ----------
    Die 3D-Ansicht bleibt; rechts das Panel (Titel, Typ, SCHÄFER-Code, Preis auf Anfrage, nächste Schritte, Pfeil nach unten).
    Darunter in voller Breite (#zsUnten): Renderings in der gewählten Umgebung und die gewählte Ausstattung je Schritt. */
 html[data-schritt="zusammenfassung"] .abschnitt-kopf, html[data-schritt="zusammenfassung"] .weiter { display: none; }
@@ -341,7 +317,6 @@ html[data-schritt="zusammenfassung"] .abschnitt-kopf, html[data-schritt="zusamme
 .sp-buehne { position: relative; display: grid; place-items: center; height: clamp(240px, 46vh, 500px); overflow: hidden; }
 .sp-buehne img { position: absolute; z-index: 1; inset: 30px 64px 10px; width: calc(100% - 128px); height: calc(100% - 40px); object-fit: contain; opacity: 0; transform: translateY(8px); transition: opacity .6s var(--ease), transform .8s var(--ease); }
 .sp-dlg.bild-da .sp-buehne img { opacity: 1; transform: none; }
-.sp-dlg.bild-da .sp-laedt { position: absolute; }
 .sp-dlg.bild-da .sp-laedt { display: none; }
 .sp-text { padding: 12px clamp(22px, 4vw, 52px) clamp(26px, 3.6vw, 44px); }
 .sp-text h2 { margin: 0 0 26px; font-size: clamp(22px, 2.3vw, 32px); font-weight: 300; line-height: 1.2; }
@@ -363,6 +338,7 @@ html[data-schritt="zusammenfassung"] .abschnitt-kopf, html[data-schritt="zusamme
   .sp-spalten { grid-template-columns: minmax(0, 1fr); }
   .sp-spalten section + section { padding: 22px 0 0; border-left: 0; border-top: 1px solid rgba(0,0,0,.1); margin: 0; }
 }
+/* Großansicht der Bilder (Zusammenfassung): Blättern mit Pfeilen, Tastatur, Wischen */
 .bild-dlg { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; padding: 0; border: 0; background: rgba(12,14,16,.94); overflow: hidden; }
 .bild-dlg::backdrop { background: rgba(12,14,16,.6); }
 .bild-dlg figure { touch-action: pan-y; display: grid; grid-template-rows: minmax(0, 1fr) auto; height: 100%; margin: 0; padding: 64px clamp(16px, 6vw, 96px) 24px; }
@@ -374,15 +350,13 @@ html[data-schritt="zusammenfassung"] .abschnitt-kopf, html[data-schritt="zusamme
 .bd-pfeil.links { left: clamp(8px, 2vw, 28px); } .bd-pfeil.rechts { right: clamp(8px, 2vw, 28px); }
 .bd-pfeil svg { width: 24px; height: 24px; }
 
-.code-feld small { color: var(--ink-3); font-size: var(--fs-xs); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
-.code-feld b { font: 600 var(--fs-lg)/1.3 ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: .03em; word-break: break-all; }
+/* Kleiner runder Schließen-Knopf (z. B. Bearbeiten-Leiste des Warenkorbs), große Knöpfe */
 .mini { position: absolute; top: 12px; right: 12px; display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ink-2); }
 .mini:hover { background: var(--fill); color: var(--brand-ink); }
 .mini svg { width: 17px; height: 17px; }
-.code-hinweis { margin: 2px 0 0; color: var(--ink-3); font-size: var(--fs-xs); line-height: 1.5; }
 .btn.gross { height: 50px; font-size: var(--fs-lg); }
 
-/* ---------- 10. Anfrage (fünfter Schritt) ---------- */
+/* ---------- 10. Anfrage und Warenkorb im Schritt „Anfrage“ ---------- */
 .af { margin-top: 18px; }
 .af-konf { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 0 18px; align-items: center; margin-bottom: 26px; padding-right: 18px; border-radius: 14px; background: #F4F5F6; overflow: hidden; }
 .af-konf figure { margin: 0; align-self: stretch; min-height: 132px; display: grid; }
@@ -396,7 +370,7 @@ html[data-schritt="zusammenfassung"] .abschnitt-kopf, html[data-schritt="zusamme
 .af-teil { margin: 26px 0 14px; padding-top: 22px; border-top: 1px solid var(--line); font-size: var(--fs-md); font-weight: 600; letter-spacing: .04em; }
 .af-konf + .af-teil { margin-top: 0; padding-top: 0; border-top: 0; }
 .af-teil.erste, .korb-hinweis + .af-teil { margin-top: 0; padding-top: 0; border-top: 0; }
-/* Warenkorb (warenkorb.js): Knopf im Kopf, Hinweis „Mehrere Spinde?“, Liste im Schritt „Anfrage“ */
+/* Warenkorb (warenkorb.js): Knopf im Kopf, Hinweis unter Zusammenfassung und Anfrage, Liste im Schritt „Anfrage“ */
 .korb-knopf { position: relative; gap: 8px; padding: 0 16px 0 14px; }
 .korb-knopf svg { width: 20px; height: 20px; stroke-width: 1.6; color: var(--brand-ink); }
 .korb-knopf .zahl { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--brand); color: #fff; font-size: 12px; font-weight: 600; line-height: 1; }
@@ -469,9 +443,6 @@ html[data-schritt="zusammenfassung"] .abschnitt-kopf, html[data-schritt="zusamme
 .stepper button:hover { background: var(--fill); color: var(--ink); }
 .feld .stepper input { flex: 1; width: 62px; min-width: 0; min-height: 0; height: 100%; padding: 0; border: 0; border-inline: 1px solid var(--line); border-radius: 0; box-shadow: none !important; outline: 0; background: none; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; -moz-appearance: textfield; appearance: textfield; }
 .stepper input::-webkit-inner-spin-button, .stepper input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
-.zustimmung { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; align-items: start; margin-top: 18px; color: var(--ink-2); font-size: var(--fs-sm); line-height: 1.5; cursor: pointer; }
-.zustimmung input { width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--brand); }
-.zustimmung .fehler { grid-column: 2; }
 .honig { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; overflow: hidden; }
 .senden { display: grid; gap: 10px; margin-top: 22px; }
 .senden small { color: var(--ink-3); font-size: var(--fs-xs); text-align: center; }
@@ -484,8 +455,7 @@ html[data-schritt="zusammenfassung"] .abschnitt-kopf, html[data-schritt="zusamme
 .af-beleg > div { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--line-2); font-size: var(--fs-md); }
 .af-beleg dt { color: var(--ink-3); } .af-beleg dd { margin: 0; font-weight: 600; text-align: right; overflow-wrap: anywhere; }
 
-/* ---------- 10a. Anfrage aufgeräumt (08.12.2026) ----------
-   Ruhigere Felder (helle Linie statt Mittelgrau), klare Abschnitte, die aktuelle Ausführung als dezente gestrichelte Zeile. */
+/* Anfrage, Feinabstimmung (überschreibt Werte von oben): ruhigere Felder (helle Linie statt Mittelgrau), klare Abschnitte, die aktuelle Ausführung als dezente gestrichelte Zeile. */
 .af-teil { margin: 36px 0 16px; padding-top: 28px; font-size: var(--fs-lg); font-weight: 600; letter-spacing: .01em; }
 .af-teil .korb-summe { margin-left: 8px; color: var(--ink-3); font-size: var(--fs-md); font-weight: 400; }
 .feld input, .feld textarea, .eingabe { min-height: 48px; border-radius: 12px; box-shadow: inset 0 0 0 1px #CDD1D5; }
@@ -593,15 +563,13 @@ dialog.dlg::backdrop { background: rgba(20,24,28,.38); }
 .vorschau[data-lage="unten"]::after { bottom: auto; top: -6px; background: #EEF0F1; box-shadow: -1px -1px 0 rgba(15,23,32,.06); }
 .vorschau[data-lage="links"]::after { display: none; }
 
-/* Schmale Doppelspalte */
+/* Schmale Doppelspalte, niedrige Fenster, schmale Auswahlspalte */
 @media (max-width: 1100px) { :root { --spalte-w: minmax(340px, 45vw); } .arbeit { column-gap: 22px; } }
 @media (max-height: 560px) { :root { --kopf-o: 50px; --kopf-u: 48px; } .logo img { height: 30px; } .kopf .btn { height: 36px; } .buehne-spalte { min-height: 250px; padding: 10px 0; } }
 @container auswahl (max-width: 460px) {
   .ds-cur { font-size: var(--fs-base); padding: 0 8px; gap: 7px; }
   .ds-row { grid-template-columns: 36px minmax(0, 1fr) 36px; }
   .ds-arr { width: 36px; }
-  .zus-liste { padding: 4px 14px 8px; } .zus-liste > div { gap: 8px; }
-  .code-feld { padding-left: 14px; }
   .felder { grid-template-columns: minmax(0, 1fr); }
   .optionen { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); }
   .opt.bild { min-height: 100px; }
@@ -609,8 +577,6 @@ dialog.dlg::backdrop { background: rgba(20,24,28,.38); }
   .optionen:has(> :nth-child(4):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .af-konf { grid-template-columns: 96px minmax(0, 1fr); gap: 0 12px; }
   .af-konf figure { min-height: 96px; } .af-konf figure img { width: 96px; height: 96px; }
-  .zus-liste > div { grid-template-columns: minmax(0, 36%) minmax(0, 1fr); }
-  .zus-kopf { grid-template-columns: 92px minmax(0, 1fr); } .zus-kopf img { width: 92px; height: 92px; }
   .af-danke { padding: 22px 18px; }
 }
 
@@ -622,7 +588,9 @@ dialog.dlg::backdrop { background: rgba(20,24,28,.38); }
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
 
-/* Innenausstattung: Zwischenböden und Kleiderstangen verstellen (innenausstattung.js) */
+/* ---------- 14. Bausteine für eigene Schritte der Produktpakete ----------
+   Klassen, die eigene Schritte eines Pakets in ihrem HTML nutzen können (z. B. produkte/kl26). */
+/* Innenausstattung: Zwischenböden und Kleiderstangen verstellen (z. B. produkte/kl26/innenausstattung.js) */
 .ia { display: grid; gap: 16px; margin-bottom: 8px; }
 .ia-hinweis { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 12px; align-items: start; margin: 0; padding: 14px 16px; border-radius: 14px; background: var(--fill); color: var(--ink-2); font-size: var(--fs-sm); line-height: 1.55; }
 .ia-hinweis svg { width: 20px; height: 20px; color: var(--brand-ink); stroke-width: 1.6; }
@@ -726,7 +694,8 @@ dialog.dlg::backdrop { background: rgba(20,24,28,.38); }
 .zk-menge button:hover:not(:disabled) { background: #fff; }
 .zk-menge output { color: var(--brand-ink); font-size: var(--fs-md); font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; }
 
-/* Warenkorb: Leiste beim Bearbeiten einer Position */
+/* ---------- 15. Warenkorb: Bearbeiten-Leiste, Seitenleiste, Schlüssel ---------- */
+/* Leiste beim Bearbeiten einer Position */
 .korb-balken { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px; margin: 0 0 18px; padding: 10px 10px 10px 16px; border-radius: 14px; background: var(--brand-soft); }
 .korb-balken > span:first-child b { display: block; font-size: var(--fs-md); font-weight: 600; }
 .korb-balken > span:first-child small { color: var(--ink-2); font-size: var(--fs-xs); }
@@ -791,7 +760,8 @@ html.korb-offen { overflow: hidden; }
 @keyframes korb-hupf { 0% { transform: scale(1); } 35% { transform: scale(1.35); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .korb-leiste, .korb-schleier { transition: none; } .korb-pos.neu, .korb-knopf.hupf .zahl { animation: none; } }
 
-/* Ruhe (Prüfung 09.12.2026): Türringe pulsieren nur zweimal; in Zusammenfassung und Anfrage keine Türpunkte */
+/* ---------- 16. Feinschliff ---------- */
+/* Ruhe: Türringe pulsieren nur zweimal; in Zusammenfassung und Anfrage keine Türpunkte */
 .stage-wrap .hp::before { animation-iteration-count: 2; }
 html[data-schritt="zusammenfassung"] .hp-layer, html[data-schritt="anfrage"] .hp-layer { display: none; }
 /* fünf Auswahlkarten: 3 + 2 statt 4 + 1 (keine einzelne Karte in der zweiten Reihe) */

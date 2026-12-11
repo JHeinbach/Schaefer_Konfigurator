@@ -16,7 +16,7 @@ import { drossel } from './konten.js';
 const COOKIE = E.sicher ? '__Host-zugang' : 'zugang';
 const gleich = (a, b) => crypto.timingSafeEqual(crypto.createHash('sha256').update(String(a)).digest(), crypto.createHash('sha256').update(String(b)).digest());
 const hmac = t => crypto.createHmac('sha256', geheimnis()).update(t).digest('base64url');
-export const pruefwert = passwort => hmac('zugang-passwort|' + passwort);
+const pruefwert = passwort => hmac('zugang-passwort|' + passwort);
 const aktuell = () => merken('zugang', async () => (await q.eine("SELECT wert FROM werte WHERE name = 'zugang'"))?.wert || pruefwert(E.zugang));
 const signatur = async bis => hmac(`zugang|${bis}|${await aktuell()}`);
 async function oeffnen(res) { const bis = Date.now() + E.zugangTage * 86400e3; res.setHeader('Set-Cookie', `${COOKIE}=${bis}.${await signatur(bis)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${E.zugangTage * 86400}${E.sicher ? '; Secure' : ''}`); }

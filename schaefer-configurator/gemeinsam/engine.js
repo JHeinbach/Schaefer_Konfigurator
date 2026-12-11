@@ -1,8 +1,7 @@
 /* =====================================================================
-   SCHÄFER Konfigurator – Konfigurations-Engine (aus der Plattform übernommen und erweitert:
-   genaue Begründungen für nicht lieferbare Kombinationen, siehe tableReason)
-   Läuft unverändert im Browser (Konfigurator, Mitarbeiterbereich) und auf dem
-   Server (Neuberechnung beim Speichern – dem Browser wird nichts geglaubt).
+   SCHÄFER Konfigurator – Konfigurations-Engine
+   Läuft unverändert im Browser (Konfigurator) und auf dem Server (Neuberechnung bei jeder Anfrage –
+   dem Browser wird nichts geglaubt). Nennt für nicht lieferbare Kombinationen den genauen Grund (tableReason).
 
    Begriffe (angelehnt an SAP-Variantenkonfiguration):
    • Produktdefinition  – alles, was ein Produkt ausmacht (Merkmale, Regeln, Artikel)
@@ -37,7 +36,6 @@ export const clone = o => JSON.parse(JSON.stringify(o));
 export function charById(def, id) { return (def.characteristics || []).find(c => c.id === id) || null; }
 export function valueOf(char, id) { return char && char.values ? char.values.find(v => String(v.id) === String(id)) || null : null; }
 
-/** Standardwert eines Merkmals (für Mengen eine Zahl, sonst die Wert-ID als Text) */
 /** Startwert, wenn die Eingabe für ein Auswahl-Merkmal fehlt oder ungültig ist: zuerst „defaultWhen“ (Liste von
     { when: [Bedingungen auf die übrigen Eingaben], value }) – z. B. ältere Stände ohne neues Merkmal übernehmen –, sonst defaultOf() */
 export function defaultFor(char, input = {}) {
@@ -46,6 +44,7 @@ export function defaultFor(char, input = {}) {
   }
   return defaultOf(char);
 }
+/** Standardwert eines Merkmals (für Mengen eine Zahl, sonst die Wert-ID als Text) */
 export function defaultOf(char) {
   if (!char) return '';
   if (char.type === 'quantity') return isNum(char.default) ? char.default : (isNum(char.min) ? char.min : 0);
@@ -115,7 +114,7 @@ export function condHolds(cond, values) {
 }
 export function condsHold(conds, values) { return (conds || []).every(c => condHolds(c, values)); }
 
-/** Lesbare Beschreibung einer Bedingung (für Prüfbericht und Mitarbeiterbereich) */
+/** Lesbare Beschreibung einer Bedingung (für den Prüfbericht) */
 export function describeCond(def, cond) {
   const ch = charById(def, cond.c); const n = ch ? ch.name : cond.c;
   const names = ids => ids.map(id => { const v = valueOf(ch, id); return '„' + (v ? v.name : id) + '“'; }).join(' oder ');
@@ -406,8 +405,8 @@ function publicState(state) {
    Stückliste und Preise
    --------------------------------------------------------------------- */
 /* Geld rechnet die Engine in ganzen Cent (keine Gleitkomma-Rundungsfehler). Rabatt und MwSt.
-   als Basispunkte (1 % = 100). Rundung kaufmännisch – identisch mit save_quote_atomic() in der
-   Datenbank: Nettoeinzelpreis = round(Liste × (10000 − Rabatt) / 10000). */
+   als Basispunkte (1 % = 100). Rundung kaufmännisch: Nettoeinzelpreis = round(Liste × (10000 − Rabatt) / 10000).
+   Preise bleiben auf dem Server; im Browser sind sie leer („auf Anfrage“). */
 const toCents = v => Math.round(Number(v) * 100);
 export const toBasisPoints = fraction => Math.round(Number(fraction || 0) * 10000);
 /** cents × (10000 − bp) / 10000, kaufmännisch gerundet, exakt mit Ganzzahlen (negative bp = Aufschlag, z. B. MwSt.) */
@@ -451,7 +450,7 @@ export function computeBom(def, values, state, opts = {}) {
 }
 
 /**
- * Angebotszahlen für eine Menge – exakt wie die Datenbank (save_quote_atomic / quote_recalculate_totals):
+ * Angebotszahlen für eine Menge:
  * Positionsmenge = Menge je Einheit × Stückzahl, Zeilensumme = Nettoeinzelpreis × Positionsmenge,
  * Listenpreis-, Rabatt-, Netto- und Bruttosumme über alle Positionen; Brutto = round(Netto × (1 + MwSt.)).
  * Unvollständig (Preis auf Anfrage oder kein Artikel) → Summen null.
@@ -508,7 +507,8 @@ export function computeNumbers(def, values, state, bom) {
   const typeKey = buildTypeKey(def, values, state, base);
   return { canonical, base, typeKey, endNumber: onlyMain && base ? base : configured, configuredNumber: configured, isCatalogItem: !!(onlyMain && base) };
 }
-/** Extended collision-safe reference; catalogue materials remain separate BOM fields. */
+/** Längere Nummer für den seltenen Fall, dass zwei Auswahlen denselben Code ergeben (siehe nummerFuer() in server/produkte.js).
+    Katalog-Materialnummern bleiben davon unberührt eigene Felder der Stückliste. */
 export function extendedNumber(prefix, canonical, bytes = 10) {
   const hash = sha256Bytes(canonical); let number = 0n;
   for (let i=0;i<bytes;i++) number = (number << 8n) | BigInt(hash[i]);

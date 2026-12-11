@@ -1,12 +1,12 @@
 /* =====================================================================
-   Konfigurator – Bildausschnitt: Spind exakt mittig in der freien Fläche
+   Konfigurator – Bildausschnitt: Produkt exakt mittig in der freien Fläche
    ---------------------------------------------------------------------
    Die Kamera richtet sich nach dem sichtbaren Umriss (Eckpunkte aller Teile, perspektivisch abgebildet), nicht nach
    der Mitte eines Kastens: Abstand links/rechts und oben/unten sind damit in jeder Fensterform gleich. Ränder sind
    Anteile des Bildes – unten z. B. der Platz der Werkzeugleiste.
    Inhalt
      1. umriss(gruppe): Eckpunkte aller sichtbaren Teile  2. pose(): Kamera für Blickrichtung, Format und Ränder
-     3. rand(): Abstände des abgebildeten Umrisses (Prüfung)
+     3. rand(): Abstände des abgebildeten Umrisses (Prüfhilfe, nur lokal über window.__ks erreichbar)
    ===================================================================== */
 import * as THREE from 'three';
 

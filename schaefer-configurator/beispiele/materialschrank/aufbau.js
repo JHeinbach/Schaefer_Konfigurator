@@ -3,7 +3,7 @@
    ---------------------------------------------------------------------
    Das Modell ist ein Schrank mit 1000 mm Breite, wie ihn ein CAD-Programm ausgibt: Millimeter, z zeigt nach oben. Daraus entstehen alle
    Ausführungen: andere Breiten durch Strecken an glatten Stellen, Fachböden durch Wiederholen, Farben über die Werkstoffnamen.
-   Inhalt: laden · aufbauen
+   Inhalt: laden · aufbauen(modell, werte) · titel und Anzeige
    ===================================================================== */
 const GEBAUT = 1000, TIEFE = 420, HOEHE = 1950, WAND = 20;
 

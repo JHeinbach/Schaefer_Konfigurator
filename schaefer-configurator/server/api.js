@@ -22,7 +22,9 @@ import { evaluate } from '../gemeinsam/engine.js';
 import { MAX } from '../gemeinsam/paket.js';
 
 const r = createRouter();
-export const ipVon = req => (E.proxy && String(req.headers['x-forwarded-for'] || '').split(',').at(-1).trim()) || req.socket.remoteAddress || '';
+// Anschluss des Besuchers. Hinter einem Proxy (HINTER_PROXY=1, Vercel) zählt der letzte Eintrag in X-Forwarded-For: den hat der
+// eigene Proxy angehängt; frühere Einträge kann der Besucher selbst fälschen. Ohne Proxy gilt die Adresse der Verbindung.
+const ipVon = req => (E.proxy && String(req.headers['x-forwarded-for'] || '').split(',').at(-1).trim()) || req.socket.remoteAddress || '';
 
 /* ---------- 1. Öffentlich ---------- */
 r.get('/api/status', async (req, res) => { await q.eine('SELECT 1'); sendJson(res, 200, { ok: true }); });

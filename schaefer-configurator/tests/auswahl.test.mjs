@@ -1,4 +1,5 @@
-/* Auswahl und Beispiele: Jedes mitgelieferte Produkt lässt sich ohne Sackgasse bedienen. Inhalt: Pakete in Ordnung · Zufallswege durch die Auswahl */
+/* Auswahl und Beispiele: Jedes mitgelieferte Produkt lässt sich ohne Sackgasse bedienen. Inhalt: Pakete in Ordnung · Zufallswege durch die Auswahl · Räume
+   Weiteres Paket mitprüfen: PAKET=<ordner> npm test */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

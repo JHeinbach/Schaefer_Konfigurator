@@ -1,13 +1,18 @@
 /* =====================================================================
-   Einwilligung „Cookies und Speicher“ (alle Kundenseiten)
-   Inhalt: Fenster in der Ecke; Komfort-Werte nur mit Zustimmung; erneut öffnen über [data-einwilligung]
+   Einwilligung „Cookies und Speicher“ (Produktauswahl und Konfigurator)
+   ---------------------------------------------------------------------
+   Kleines Fenster unten links: akzeptieren, nur notwendige, einstellen. Kein Werbetracking; einzige freiwillige
+   Kategorie ist „Komfort“ (Darstellung auf diesem Gerät merken, localStorage-Schlüssel mit „ks-“). Ohne Zustimmung
+   werden Komfort-Werte nicht gespeichert und vorhandene entfernt; Warenkorb, Merkliste und Zugang bleiben unberührt.
+   Klassisches Skript (defer), steht vor den Modulen der Seite: die Sperre greift, bevor dort etwas gespeichert wird.
+   Inhalt
+     1. Wahl lesen und Komfort-Werte sperren  2. Wahl speichern  3. Fenster (Shadow DOM, eigene Gestaltung)
+     4. Erneut öffnen über [data-einwilligung]
    ===================================================================== */
-/* Einwilligung „Cookies & Speicher“: kleines Fenster in der Ecke, gleiche Wahl wie überall – akzeptieren, nur notwendige,
-   einstellen. Kein Werbetracking; einzige freiwillige Kategorie ist „Komfort“ (Darstellung auf diesem Gerät merken).
-   Ohne Zustimmung werden Komfort-Werte nicht gespeichert und vorhandene entfernt; Planungen und Anmeldung bleiben unberührt. */
 (() => {
   const KEY = 'skp:einwilligung', DATENSCHUTZ = 'https://www.schaefer-werke.de/de/datenschutz/';
   const KOMFORT = /^ks-/;
+  /* 1. Wahl lesen und Komfort-Werte sperren */
   const lesen = () => { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { return null; } };
   let wahl = lesen();
   // Komfort-Werte nur mit Zustimmung schreiben (zentral, gilt für alle Seiten)
@@ -15,6 +20,7 @@
     const original = Storage.prototype.setItem;
     Storage.prototype.setItem = function (k, v) { if (this === window.localStorage && KOMFORT.test(String(k)) && !(wahl && wahl.komfort)) return; return original.call(this, k, v); };
   } catch { /* Speicher gesperrt */ }
+  /* 2. Wahl speichern; „einwilligung“-Ereignis für Seiten, die darauf reagieren wollen */
   function speichern(komfort) {
     wahl = { v: 1, komfort, am: new Date().toISOString() };
     try {
@@ -23,13 +29,13 @@
     } catch { /* privat */ }
     window.dispatchEvent(new CustomEvent('einwilligung', { detail: wahl }));
   }
+  /* 3. Fenster */
   let host = null;
-  function schliessen() { if (!host) return; const h = host; host = null; document.documentElement.classList.remove('mit-speicher-hinweis'); const k = h.shadowRoot.querySelector('.k'); if (matchMedia('(prefers-reduced-motion: reduce)').matches) { h.remove(); return; } k.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(12px)' }], { duration: 180, easing: 'ease-in' }).onfinish = () => h.remove(); }
+  function schliessen() { if (!host) return; const h = host; host = null; const k = h.shadowRoot.querySelector('.k'); if (matchMedia('(prefers-reduced-motion: reduce)').matches) { h.remove(); return; } k.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(12px)' }], { duration: 180, easing: 'ease-in' }).onfinish = () => h.remove(); }
   function oeffnen(einstellen = false) {
     if (host) host.remove();
     host = document.createElement('div');
-    // Im Mitarbeiterbereich liegt unten links das Konto-Menü der Seitenleiste – dort rechts unten
-    const seite = /(^|\/)intern(\/|$)/.test(location.pathname) ? 'right' : 'left';
+    const seite = 'left';   // Ecke des Fensters
     const sh = host.attachShadow({ mode: 'open' });
     sh.innerHTML = `<style>
       :host { all: initial; }
@@ -78,11 +84,9 @@
       speichern(w === 'alle' || (w === 'auswahl' && k.querySelector('.s').getAttribute('aria-checked') === 'true')); schliessen();
     });
     document.body.append(host);
-    // Seiten mit Bedienelementen unten links machen Platz, solange das Fenster steht (z. B. raum.css)
-    document.documentElement.classList.add('mit-speicher-hinweis');
     if (einstellen) k.querySelector('h2').focus();
   }
+  /* 4. Erneut öffnen (z. B. „Cookie-Einstellungen“ in der Fußzeile); beim ersten Besuch von selbst */
   document.addEventListener('click', e => { if (e.target.closest('[data-einwilligung]')) oeffnen(true); });
-  window.SKPEinwilligung = { oeffnen, get komfort() { return !!(wahl && wahl.komfort); } };
   if (!wahl) oeffnen();
 })();

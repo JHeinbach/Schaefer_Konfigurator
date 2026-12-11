@@ -7,8 +7,9 @@ CREATE TABLE IF NOT EXISTS produkte (
   sichtbar boolean NOT NULL DEFAULT false, live_version integer, reihenfolge integer NOT NULL DEFAULT 100,
   angelegt timestamptz NOT NULL DEFAULT now()
 );
--- Dateiablage (server/ablage.js): jede Datei einmal, unter ihrer Prüfsumme; url nur bei Vercel Blob
+-- Dateiablage (ablage.js): jede Datei einmal, unter ihrer Prüfsumme; url nur bei Vercel Blob
 CREATE TABLE IF NOT EXISTS dateien (sha text NOT NULL, endung text NOT NULL, groesse bigint NOT NULL, url text NOT NULL DEFAULT '', modell jsonb, angelegt timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (sha, endung));
+-- Teile großer Dateien während des Hochladens; nach dem Zusammensetzen gelöscht
 CREATE TABLE IF NOT EXISTS teile (sha text NOT NULL, nr integer NOT NULL, url text NOT NULL DEFAULT '', am timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (sha, nr));
 -- Jede Version ist unveränderlich; dateien = [{ pfad, sha, groesse }]
 CREATE TABLE IF NOT EXISTS versionen (
@@ -21,6 +22,7 @@ CREATE TABLE IF NOT EXISTS nummern (
   nummer text PRIMARY KEY, produkt text NOT NULL REFERENCES produkte(id), kanonisch text NOT NULL, typ text NOT NULL DEFAULT '',
   werte jsonb NOT NULL, angelegt timestamptz NOT NULL DEFAULT now(), UNIQUE (produkt, kanonisch)
 );
+-- Anfragen: nr z. B. A26-00012 (fortlaufend aus anfrage_nr); kennung verhindert, dass doppelt Gesendetes zweimal ankommt
 CREATE SEQUENCE IF NOT EXISTS anfrage_nr;
 CREATE TABLE IF NOT EXISTS anfragen (
   nr text PRIMARY KEY, kennung text UNIQUE, status text NOT NULL DEFAULT 'neu' CHECK (status IN ('neu', 'in_arbeit', 'erledigt')),
@@ -31,15 +33,19 @@ CREATE TABLE IF NOT EXISTS anfragen (
 CREATE TABLE IF NOT EXISTS warenkoerbe (
   hash text PRIMARY KEY, nummer integer GENERATED ALWAYS AS IDENTITY (START WITH 1001), positionen jsonb NOT NULL, geaendert timestamptz NOT NULL DEFAULT now()
 );
+-- Admin-Konten: passwort scrypt, einladung nur als Hash, totp verschlüsselt (totp_schritt: zuletzt benutzter Code)
 CREATE TABLE IF NOT EXISTS konten (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(), email text NOT NULL UNIQUE, name text NOT NULL, passwort text,
   totp text, totp_schritt bigint NOT NULL DEFAULT 0, einladung text UNIQUE, einladung_bis timestamptz,
   angelegt timestamptz NOT NULL DEFAULT now(), zuletzt timestamptz
 );
+-- Anmeldungen (Cookie nur als Hash), Drosselung von Versuchen, Protokoll der Admin-Aktionen
 CREATE TABLE IF NOT EXISTS sitzungen (hash text PRIMARY KEY, konto uuid NOT NULL REFERENCES konten(id) ON DELETE CASCADE, bis timestamptz NOT NULL);
 CREATE TABLE IF NOT EXISTS drossel (schluessel text PRIMARY KEY, anzahl integer NOT NULL, bis timestamptz NOT NULL);
 CREATE TABLE IF NOT EXISTS protokoll (id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, am timestamptz NOT NULL DEFAULT now(), wer text NOT NULL, was text NOT NULL, objekt text NOT NULL DEFAULT '');
 -- Gelöschte Produkte samt Versionen (Dateien bleiben in der Ablage)
 CREATE TABLE IF NOT EXISTS papierkorb (id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, am timestamptz NOT NULL DEFAULT now(), wer text NOT NULL, inhalt jsonb NOT NULL);
+-- Zwei-Faktor in Einrichtung: wird erst nach dem ersten richtigen Code zu totp
 ALTER TABLE konten ADD COLUMN IF NOT EXISTS totp_neu text;
+-- Einzelwerte: Schema-Stand, Geschäftsbereiche, E-Mail-Versand, Entwicklerpasswort (Prüfwert), erster Zugang, Erstbefüllung
 CREATE TABLE IF NOT EXISTS werte (name text PRIMARY KEY, wert jsonb NOT NULL);
