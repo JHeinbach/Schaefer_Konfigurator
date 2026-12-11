@@ -1128,7 +1128,6 @@ function anfrageHtml() {
     <h3 class="af-teil">Ihr Bedarf</h3>
     <div class="felder">
       ${menge}
-      <div class="feld"><span class="feld-l">Montage</span><label class="wahl"><input type="checkbox" name="montage"${f.montage ? ' checked' : ''}><span>Bitte mit anbieten</span></label></div>
       <div class="feld ganz"><label for="fNotiz">Nachricht <small>optional</small></label><textarea id="fNotiz" name="kommentar" maxlength="1900" rows="3" placeholder="z. B. Liefertermin, Aufstellort, Fragen zur Ausführung">${esc(f.kommentar || '')}</textarea></div>
     </div>
     <h3 class="af-teil">Ihr Kontakt</h3>
@@ -1147,7 +1146,7 @@ function anfrageHtml() {
 function formularLesen() {
   const f = $('#anfrage'); if (!f) return;
   const d = new FormData(f);
-  S.formular = { name: d.get('name'), email: d.get('email'), unternehmen: d.get('unternehmen'), telefon: d.get('telefon'), ort: d.get('ort'), menge: d.get('menge') ?? S.formular.menge, kommentar: d.get('kommentar'), montage: !!d.get('montage'), einwilligung: !!d.get('einwilligung') };
+  S.formular = { name: d.get('name'), email: d.get('email'), unternehmen: d.get('unternehmen'), telefon: d.get('telefon'), ort: d.get('ort'), menge: d.get('menge') ?? S.formular.menge, kommentar: d.get('kommentar'), einwilligung: !!d.get('einwilligung') };
 }
 function feldFehler(input, text) {
   input.setAttribute('aria-invalid', 'true');
@@ -1176,7 +1175,7 @@ async function senden() {
   if (anfrageStand !== stand) { anfrageStand = stand; anfrageId = crypto.randomUUID?.() || String(Date.now()) + Math.random().toString(36).slice(2); }   // gleicher Inhalt erneut gesendet = gleiche Anfrage
   const [plz, ...ortTeile] = String(d.ort || '').trim().split(/\s+/), istPlz = /^\d{4,5}$/.test(plz || '');
   const kontakt = { name: d.name.trim(), email: d.email.trim(), unternehmen: String(d.unternehmen || '').trim(), telefon: String(d.telefon || '').trim(), plz: istPlz ? plz : '', ort: istPlz ? ortTeile.join(' ') : String(d.ort || '').trim() };
-  const gemeinsam = [d.montage ? 'Montage bitte mit anbieten.' : '', String(d.kommentar || '').trim()].filter(Boolean).join('\n');
+  const gemeinsam = String(d.kommentar || '').trim();
   sendet = true;
   let r = null;
   if (korb.length) {

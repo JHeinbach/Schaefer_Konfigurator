@@ -417,10 +417,6 @@ html[data-schritt="zusammenfassung"] .abschnitt-kopf, html[data-schritt="zusamme
   .korb-hinweis { grid-template-columns: 32px minmax(0, 1fr); padding: 14px; } .korb-hinweis > svg { width: 32px; height: 32px; padding: 6px; }
   .korb-hinweis-knoepfe { grid-column: 1 / -1; }
 }
-.feld-l { font-size: var(--fs-sm); font-weight: 600; }
-.feld .wahl { display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 14px; border-radius: var(--r); box-shadow: inset 0 0 0 1px var(--edge); font-size: var(--fs-md); font-weight: 400; cursor: pointer; }
-.feld .wahl input { width: 20px; height: 20px; min-height: 0; padding: 0; box-shadow: none; accent-color: var(--brand); }
-.feld .wahl:has(:checked) { box-shadow: inset 0 0 0 1.5px var(--brand); background: var(--sel); }
 .af-ablauf { display: grid; gap: 12px; width: 100%; margin: 4px 0 14px; padding: 0; list-style: none; counter-reset: a; }
 .af-ablauf li { position: relative; padding-left: 40px; color: var(--ink-2); font-size: var(--fs-md); counter-increment: a; }
 .af-ablauf li::before { content: counter(a); position: absolute; left: 0; top: 2px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--brand); color: #fff; font-size: var(--fs-sm); font-weight: 600; }
@@ -460,8 +456,6 @@ html[data-schritt="zusammenfassung"] .abschnitt-kopf, html[data-schritt="zusamme
 .af-teil .korb-summe { margin-left: 8px; color: var(--ink-3); font-size: var(--fs-md); font-weight: 400; }
 .feld input, .feld textarea, .eingabe { min-height: 48px; border-radius: 12px; box-shadow: inset 0 0 0 1px #CDD1D5; }
 .feld input:hover, .feld textarea:hover { box-shadow: inset 0 0 0 1px #9AA1A8; }
-.feld .wahl { min-height: 52px; padding: 0 16px; border-radius: 12px; box-shadow: inset 0 0 0 1px #CDD1D5; }
-.feld .wahl:has(:checked) { box-shadow: inset 0 0 0 1.5px var(--brand); background: var(--brand-soft); }
 .felder { gap: 18px 16px; }
 .korb-aktuell { grid-template-columns: 72px minmax(0, 1fr) auto; gap: 4px 16px; margin-top: 12px; padding: 12px 14px 12px 12px; border: 1.5px dashed #CDD1D5; border-radius: 16px; box-shadow: none; }
 .korb-aktuell img { width: 72px; height: 72px; border-radius: 10px; }

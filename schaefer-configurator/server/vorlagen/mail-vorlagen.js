@@ -201,7 +201,7 @@ export function requestReceived({ name, positionen: pos, kontakt, telefon, berei
   const was = n === 1 ? `Ihre Konfiguration ${B(esc(eins.titel))}` : `Ihre ${B(`${n} Ausführungen`)}`;
   const steps = /** @type {Array<[string, string]>} */ ([['Prüfung', `Wir prüfen ${n === 1 ? 'Ihre Konfiguration' : 'alle Ausführungen'} technisch und klären offene Punkte.`],
     ['Persönlicher Kontakt', `${esc(kontakt)} meldet sich ${B('innerhalb von zwei Werktagen')} bei Ihnen.`],
-    ['Verbindliches Angebot', `Sie erhalten Ihr Angebot mit Lieferzeit${n > 1 ? ' für alle Ausführungen' : ''} – auf Wunsch inklusive Montage.`]]);
+    ['Verbindliches Angebot', `Sie erhalten Ihr Angebot mit Lieferzeit${n > 1 ? ' für alle Ausführungen' : ''}.`]]);
   return { art: 'anfrage-bestaetigung', subject: n === 1 ? `Ihre Anfrage ${eins.nummer} bei SCHÄFER – ${eins.produkt}` : `Ihre Anfrage bei SCHÄFER – ${n} Ausführungen (${nummern})`,
     text: plain([
       helloText(name), '', `vielen Dank für Ihre Anfrage. ${n === 1 ? `Ihre Konfiguration „${eins.titel}“ ist` : `Ihre ${n} Ausführungen sind`} bei uns eingegangen und ${n === 1 ? 'liegt' : 'liegen'} unserem Vertrieb vor.`, '',

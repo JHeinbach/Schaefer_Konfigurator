@@ -11,6 +11,6 @@ export const TEXT = {
     danke_titel: 'Vielen Dank für Ihre Anfrage',
     danke_text: 'Eine Bestätigung mit Ihren Angebotsunterlagen ist per E-Mail unterwegs.',
     danke_ohne_mail: 'Ihre Anfrage liegt uns vor. Die Bestätigung per E-Mail konnte gerade nicht versendet werden – bitte notieren Sie die Vorgangsnummer.',
-    ablauf: [['Prüfung', 'Wir prüfen Ihre Konfiguration und klären offene Punkte.'], ['Persönlicher Kontakt', 'Unser Vertrieb meldet sich innerhalb von zwei Werktagen.'], ['Verbindliches Angebot', 'Mit Lieferzeit, auf Wunsch mit Montage.']],
+    ablauf: [['Prüfung', 'Wir prüfen Ihre Konfiguration und klären offene Punkte.'], ['Persönlicher Kontakt', 'Unser Vertrieb meldet sich innerhalb von zwei Werktagen.'], ['Verbindliches Angebot', 'Mit Preisen und Lieferzeit.']],
   },
 };
