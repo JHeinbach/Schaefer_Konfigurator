@@ -32,7 +32,7 @@ Erlaubt: `.json .js .css .md .txt .glb .webp .png .jpg .jpeg`. Namen ohne Leerze
   "startseite": [                  // wechseln sich auf der Startseite ab; Klick öffnet genau diese Ausführung
     { "bild": "bilder/a.webp", "text": "Türen in Enzianblau", "werte": { "tuerfarbe": "5010" } }
   ],
-  "umgebung": "werkstatt",         // Startraum: studio, umkleide, werkstatt, buero, beton oder ein eigener
+  "umgebung": "werkstatt",         // bevorzugter Raum für Galeriebilder (umkleide, werkstatt, buero, beton oder ein eigener); geöffnet wird im Studio, außer der Besucher hatte zuletzt einen Raum gewählt
   "groups": [{ "id": "masse", "name": "Größe" }],           // je Gruppe ein Schritt; "ansicht": "open" öffnet dabei die Türen
   "characteristics": [{
     "id": "breite", "name": "Breite", "group": "masse", "default": "1000", "hilfe": "Text in der Vorschaublase",
