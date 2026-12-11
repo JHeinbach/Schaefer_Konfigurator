@@ -73,6 +73,10 @@ function toast(text, art = '') {
 async function api(url, opt = {}) {
   const r = await fetch(url, { method: opt.method || 'GET', credentials: 'same-origin', headers: { 'Accept': 'application/json', ...(opt.body ? { 'Content-Type': 'application/json', 'X-SKP': '1' } : {}) }, body: opt.body ? JSON.stringify(opt.body) : undefined });
   let d = {}; try { d = await r.json(); } catch { /* keine Daten */ }
+  return antwort(r, d);
+}
+/** Antwort der API prüfen: Daten oder Fehler mit Hinweis (auch für die vorab gestellte Anfrage aus vorab.js) */
+function antwort(r, d) {
   if (d.code === 'zugang') location.reload();   // Vorschauzugang abgelaufen → Zugangsseite
   if (!r.ok) { const e = new Error(d.fehler || 'Die Anfrage ist fehlgeschlagen.'); e.hinweis = d.hinweis || ''; e.code = d.code || ''; e.status = r.status; throw e; }
   return d;
@@ -228,6 +232,8 @@ async function umbauen() {
   if (ersterAufbau) {
     ersterAufbau = false;
     Stage.applyShot('hero', { dur: 0 }); Stage.setMode('3d'); Stage.ready(); rahmenMerken(); drehHinweis(true);
+    // Erst wenn das Produkt zu sehen ist, den Raum laden (szenen.js)
+    requestAnimationFrame(() => requestAnimationFrame(() => Szenen.freigeben()));
   } else rahmen(700);
   if (S.tueren) Stage.doors('all', true);
   masseZeichnen(true);
@@ -1306,7 +1312,9 @@ async function start() {
   document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches?.('[data-ks-eingabe]')) { e.preventDefault(); korbSchluesselTun(korbSchl.modus === 'oeffnen' ? 'korb-schl-oeffnen' : 'korb-schl-anlegen', e.target); } });
   const adresse = decodeURIComponent(location.pathname.split('/')[1] || '').toLowerCase(), q = new URLSearchParams(location.search);
   // Vorschau eines Entwurfs aus dem Admin-Bereich: /kl26?entwurf=1 (nur angemeldet)
-  try { S.def = (await api(`/api/produkt/${encodeURIComponent(adresse)}${q.get('entwurf') === '1' ? '?entwurf=1' : ''}`)).produkt; }
+  const produktUrl = `/api/produkt/${encodeURIComponent(adresse)}${q.get('entwurf') === '1' ? '?entwurf=1' : ''}`, vorab = window.__ksProdukt;
+  // vorab.js hat die Produktdaten meist schon angefragt, während der 3D-Code lud
+  try { S.def = (vorab?.url === produktUrl ? await vorab.antwort.then(({ r, d }) => antwort(r, d)) : await api(produktUrl)).produkt; }
   catch (e) { fehlerSeite(e.status === 404 ? 'Dieses Produkt gibt es nicht oder es ist gerade nicht verfügbar.' : 'Die Produktdaten konnten nicht geladen werden. Bitte prüfen Sie Ihre Internetverbindung und laden Sie die Seite neu.'); return; }
   PRODUKT = S.def.id; umgebungenBilden(S.def); kontaktZeigen(S.def.kontakt);
   document.title = `${S.def.name} konfigurieren – SCHÄFER`; $('.titel').textContent = S.def.name; $('#auswahl').setAttribute('aria-label', `${S.def.name} konfigurieren`);

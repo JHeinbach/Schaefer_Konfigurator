@@ -26,6 +26,9 @@ const BLENDE_MS = 240;   // Dauer des Aus- und Einblendens
 export function createSzenen(o) {
   const url = name => (EINGEBAUT.includes(name) ? `/app/raeume/${name}.glb` : o.eigeneRaeume?.().find(r => r.k === name)?.datei || '');
   let api = null;
+  // Räume erst nach dem ersten Bild laden: ein Raum hat mehrere MB und nähme dem Produkt sonst die Leitung weg.
+  // Bis dahin steht das Produkt vor der Hintergrundfarbe des Raums; Renderings (bereit) laden sofort.
+  let frei = false;
   const fabrik = ({ container, maxAnisotropy, onChange }) => {
     const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
     const raeume = new Map();   // name → { g, links, rechts, abstand } | Promise
@@ -85,10 +88,11 @@ export function createSzenen(o) {
     api = {
       set(name) {
         aktuell = url(name) ? name : 'studio';
-        if (aktuell !== 'studio') { const r = raum(aktuell); if (r instanceof Promise) studio.visible = true; }
+        if (aktuell !== 'studio' && frei) raum(aktuell);
         zeigen();
       },
       fit(b) { box = b ? b.clone() : null; zeigen(); },
+      nachladen() { if (aktuell !== 'studio') raum(aktuell); },
       aktualisieren: zeigen,
       /** Wartet, bis ein Raum geladen ist (für Renderings in diesem Raum) */
       bereit: name => Promise.resolve(url(name) ? raum(name) : null),
@@ -122,6 +126,8 @@ export function createSzenen(o) {
     return api;
   };
   fabrik.aktualisieren = () => api?.aktualisieren();
+  /** Nach dem ersten Bild: gewählten Raum jetzt laden (app.js) */
+  fabrik.freigeben = () => { if (frei) return; frei = true; api?.nachladen(); };
   fabrik.bereit = name => api?.bereit(name) || Promise.resolve(null);
   return fabrik;
 }
