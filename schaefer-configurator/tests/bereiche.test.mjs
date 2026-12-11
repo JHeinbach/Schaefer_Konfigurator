@@ -1,4 +1,4 @@
-/* Geschäftsbereiche: Kontakt je Produkt, Anfragen an das richtige Postfach. Inhalt: Kontakt und Paketprüfung · gemischter Warenkorb · Pflege im Admin-Bereich */
+/* Geschäftsbereiche: Kontakt je Produkt, Anfragen an das richtige Postfach. Inhalt: Kontakt und Paketprüfung · gemischter Warenkorb · Pflege im Admin-Bereich · Anleitung für KI-Werkzeuge */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -31,4 +31,11 @@ test('Pflege: neuer Bereich ohne Programmänderung, benutzte bleiben, Eingaben w
   assert.equal((await setzen(l)).status, 200); assert.equal((await setzen(l.filter(b => b.id !== 'it'))).status, 409);
   for (const x of [{ name: '' }, { telefon: 'x' }, { email: 'x' }, { id: 'A B' }]) assert.equal((await setzen([{ ...l[0], ...x }, l[1]])).status, 400, JSON.stringify(x));
   assert.equal((await gast.put('/api/admin/bereiche', { bereiche: l })).status, 401);
+});
+test('Anleitung für KI-Werkzeuge: nur angemeldet, mit Auftrag, Format, Schnittstelle, Farben und allen Vorlagen', async () => {
+  assert.equal((await gast.get('/api/admin/ki-anleitung')).status, 401);
+  const r = await admin.get('/api/admin/ki-anleitung'), t = r.buf.toString('utf8');
+  assert.equal(r.status, 200); assert.match(r.kopf.get('content-type'), /text\/markdown/); assert.match(r.kopf.get('content-disposition'), /SCHAEFER-Produktordner-Anleitung\.md/);
+  for (const teil of ['## 2. Was abgegeben wird', '**Piktogramme**', '# Technische Beschreibung: Produktordner', 'vorbereiten(kit, werte)', '| 5010 |']) assert.ok(t.includes(teil), teil);
+  for (const v of fs.readdirSync(path.join(ROOT, 'beispiele'))) assert.ok(t.includes(`### ${v}/produkt.json`), v);
 });

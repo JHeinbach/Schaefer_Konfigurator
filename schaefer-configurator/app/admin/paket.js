@@ -93,7 +93,7 @@ export function paketDialog({ fertig, start }) {
       ${befundeHtml([...r.befunde, ...extra])}
       ${r.ok ? `<label class="feld">Notiz zur Version <input id="notiz" maxlength="300" placeholder="z. B. Farbe RAL 5010 ergänzt"></label>
       <div class="knoepfe"><button class="btn" type="button" data-als="entwurf">Als Entwurf speichern und ansehen</button><button class="btn voll" type="button" data-als="live">Sofort veröffentlichen</button></div>`
-    : '<p class="leise">Fehlt nur eine Datei, zieh sie einfach noch dazu. Die Fehlerliste kannst du so an Claude geben: <button class="link" type="button" data-kopie>Liste kopieren</button></p>'}`;
+    : '<p class="leise">Fehlt nur eine Datei, zieh sie einfach noch dazu. Die Fehlerliste kannst du so an die KI zurückgeben: <button class="link" type="button" data-kopie>Liste kopieren</button></p>'}`;
   }
   const nehmen = async liste => { try { const m = await einsammeln(liste); if (m.size) await hochladen(m); else toast('Darin sind keine Dateien.', true); } catch (e) { meldeFehler(e); } };
   for (const i of ['#ordner', '#einzeln']) $(i, d).addEventListener('change', e => { const l = [...e.target.files].map(f => [f.webkitRelativePath || f.name, f]); e.target.value = ''; nehmen(l); });
