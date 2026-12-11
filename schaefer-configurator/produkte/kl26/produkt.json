@@ -37,19 +37,6 @@
    }
   },
   {
-   "bild": "bilder/start-2-abteile.webp",
-   "text": "2 Abteile mit Kiemen",
-   "werte": {
-    "gehaeusefarbe": "7035",
-    "tuerfarbe": "7035",
-    "abteilbreite": "300",
-    "produktgruppe": "kl26",
-    "anzahl-abteile": "2",
-    "unterbau": "bodenstehend",
-    "tuermuster": "kiemen"
-   }
-  },
-  {
    "bild": "bilder/start-fuesse.webp",
    "text": "3 Abteile auf Füßen",
    "werte": {
@@ -59,19 +46,6 @@
     "produktgruppe": "kl26",
     "anzahl-abteile": "3",
     "unterbau": "fuesse",
-    "tuermuster": "s-lochung"
-   }
-  },
-  {
-   "bild": "bilder/start-sockel.webp",
-   "text": "3 Abteile auf Sockel",
-   "werte": {
-    "gehaeusefarbe": "7035",
-    "tuerfarbe": "7035",
-    "abteilbreite": "300",
-    "produktgruppe": "kl26",
-    "anzahl-abteile": "3",
-    "unterbau": "sockel",
     "tuermuster": "s-lochung"
    }
   }
