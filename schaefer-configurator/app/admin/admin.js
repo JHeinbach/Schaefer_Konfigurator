@@ -29,6 +29,11 @@ async function einladung(token) {
 }
 
 /* ---------- 2. Produkte ---------- */
+// Kurzer Auftrag zum Einfügen in die KI, zusammen mit der heruntergeladenen Anleitung und den Unterlagen
+const AUFTRAG = `Baue nach der beiliegenden Anleitung (SCHAEFER-Produktordner-Anleitung.md) einen Produktordner für den SCHÄFER Konfigurator.
+Unterlagen: [3D-Modell, Fotos, Katalogseiten]
+Wählbar sein soll: [z. B. Breiten, Farben, Türen, Ausstattung, Zubehör]
+Stelle offene Fragen gesammelt in einer Nachricht. Gib am Ende den Ordner als ZIP ab und schreib in zwei Sätzen, was wählbar ist und was du angenommen hast.`;
 async function produkte() {
   const { produkte: l } = await api('/produkte');
   ort.innerHTML = `<div class="titelzeile"><h1>Produkte</h1><button class="btn voll" type="button" id="neu">Produkt hochladen</button></div>
@@ -37,8 +42,12 @@ async function produkte() {
         <span class="marken">${p.live && p.sichtbar ? `<i class="gut">Online · Version ${p.live}</i>` : p.live ? '<i>Ausgeblendet</i>' : '<i>Noch nicht veröffentlicht</i>'}${entwurf ? `<i class="warten">Entwurf · Version ${p.neueste}</i>` : ''}</span></div>
       <div class="ptun">${entwurf ? `<a class="btn" href="/${esc(p.adresse)}?entwurf=1" target="_blank" rel="noopener">Entwurf ansehen</a><button class="btn voll" type="button" data-live="${p.neueste}">Veröffentlichen</button>` : ''}<button class="btn" type="button" data-mehr>Verwalten</button></div></li>`; }).join('')}</ul>
     ${l.length ? '' : '<p class="leer">Noch kein Produkt. Lade den ersten Produktordner hoch.</p>'}
-    <section class="weg"><h2>So kommt ein neues Produkt dazu</h2><ol><li><b>3D-Modell an Claude geben</b>Mit einem Satz, was wählbar sein soll (Breiten, Farben, Türen …).</li><li><b>Ordner zurückbekommen</b>Claude liefert einen fertigen Produktordner.</li><li><b>Hier hochladen</b>Ordner auf diese Seite ziehen, ansehen, veröffentlichen.</li></ol></section>`;
+    <section class="ki"><h2>Produktordner mit einer KI bauen</h2>
+      <p class="leise">Die Anleitung enthält alles, was eine KI-Entwicklungsumgebung wie Claude Code, Codex oder Antigravity dafür braucht: was am Ende abgegeben wird, wie der Konfigurator für Kunden aussieht, worauf sie achten muss (Piktogramme, Fotos, Vorschaubilder, wenig Text), das Dateiformat und vollständige Vorlagen.</p>
+      <p class="leise">Hier hochgeladen wird der fertige Ordner oder ein ZIP mit <code>produkt.json</code>, <code>aufbau.js</code>, <code>modelle/</code> und <code>bilder/</code>.</p>
+      <div class="knoepfe links"><a class="btn" href="/api/admin/ki-anleitung" download>Anleitung herunterladen</a><button class="btn" type="button" id="auftrag">Auftrag kopieren</button></div></section>`;
   $('#neu').onclick = () => paketDialog({ fertig: zeigen });
+  $('#auftrag').onclick = () => navigator.clipboard.writeText(AUFTRAG).then(() => toast('Auftrag kopiert'), () => toast('Kopieren ging nicht.', true));
   ort.querySelector('.produkte').onclick = async e => {
     const li = e.target.closest('li'), b = e.target.closest('button'); if (!li || !b) return; const p = l.find(x => x.id === li.dataset.id);
     if (b.dataset.live) arbeitet(b, async () => { await api(`/produkte/${p.id}/veroeffentlichen`, { methode: 'POST', daten: { version: Number(b.dataset.live) } }); toast(`${p.name} ist online`); zeigen(); });

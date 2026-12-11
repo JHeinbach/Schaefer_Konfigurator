@@ -10,7 +10,7 @@
   "functions": {
     "api/index.js": {
       "maxDuration": 300,
-      "includeFiles": "{app/*.html,app/bilder/**,gemeinsam/**,produkte/**,server/**}"
+      "includeFiles": "{app/*.html,app/bilder/**,app/konfigurator/produkt.js,beispiele/**,docs/**,gemeinsam/**,produkte/**,server/**}"
     }
   },
   "redirects": [
