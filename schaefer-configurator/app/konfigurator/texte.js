@@ -1,4 +1,9 @@
-/* Konfigurator – feste Texte der Anfrage (Produkttexte stehen im Paket: produkt.json). Inhalt: TEXT */
+/* =====================================================================
+   Konfigurator – feste Texte rund um die Anfrage
+   ---------------------------------------------------------------------
+   Gelten für alle Produkte; Produkttexte stehen im Paket (produkt.json).
+   Inhalt: TEXT.anfrage (Knopf, Hinweis, Dank, Ablauf nach dem Senden)
+   ===================================================================== */
 export const TEXT = {
   anfrage: {
     knopf: 'Unverbindlich anfragen',

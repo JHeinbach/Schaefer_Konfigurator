@@ -2,7 +2,11 @@
    Admin – Produktordner hochladen
    ---------------------------------------------------------------------
    Ablauf: Ordner, ZIP oder einzelne Dateien ablegen → Server prüft → Vorschau oder sofort veröffentlichen. Kein Deployment.
-   Inhalt: 1. Dateien einsammeln (Ordner, ZIP, einzelnes 3D-Modell)  2. Übertragen (nur Fehlendes, in Teilen), alsZip()  3. Dialog: prüfen, übernehmen
+   Inhalt
+     1. Dateien einsammeln (Ordner, ZIP, einzelnes 3D-Modell)
+     2. Übertragen (nur Fehlendes, große Dateien in Teilen), alsZip()
+     3. Dialog: ablegen, prüfen, als Entwurf oder sofort veröffentlichen
+   Dateien werden über ihre SHA-256-Prüfsumme abgelegt; der Server kennt schon Übertragenes und überspringt es.
    ===================================================================== */
 import { unzipSync, zipSync } from '/app/vendor/three/examples/jsm/libs/fflate.module.js';
 import { pfadOk, endung, MAX } from '/gemeinsam/paket.js';

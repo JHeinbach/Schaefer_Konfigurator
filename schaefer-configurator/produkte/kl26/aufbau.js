@@ -50,9 +50,10 @@ export default function (k) {
     vorabLaden: (kit, w) => musterLaden(kit, w.tuermuster, true),
     inhaltLaden: kit => kit.inhaltLaden().then(() => !!kit.inhalt),
     aufbauen: (kit, w, { inhalt }) => aufbauen(kit, auswahlAus(w, inhalt)),
-    /** Außenmaße, Abteil, Unterbau und Korpus; bei offenen Türen lichte Fachhöhen und Breite im ersten Abteil (Werte aus dem CAD) */
+    /** Außenmaße, Abteil, Unterbau und Korpus; bei offenen Türen lichte Fachhöhen und Breite im ersten Abteil (Werte aus dem CAD).
+        Grundlage: userData.dims (mm) und userData.mass (bausatz.js; Lagen in m, Maße in mm); eng = schmale Bühne, ansicht = Blickrichtung */
     bemassen({ gruppe, dim, offen, eng, ansicht }) {
-  const d = gruppe.userData.dims, m = gruppe.userData.mass, V = (x, y, z) => new THREE.Vector3(x, y, z);
+    const d = gruppe.userData.dims, m = gruppe.userData.mass, V = (x, y, z) => new THREE.Vector3(x, y, z);
     const x0 = -d.w / 2000, x1 = d.w / 2000, hoch = d.h / 1000, zb = m.hinten, zf = m.vorn, zk = m.korpusVorn;
     const mm = v => `${Math.round(v).toLocaleString('de-DE')} mm`;
     const vor = offen ? Math.max(zf, zk + 0.3) : zf;   // vor den offenen Türen

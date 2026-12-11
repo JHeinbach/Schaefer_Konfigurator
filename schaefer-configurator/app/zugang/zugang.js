@@ -1,4 +1,9 @@
-/* Zugangsseite. Inhalt: Passwort anzeigen · Anmelden (danach lädt die aufgerufene Adresse neu, samt #…) */
+/* =====================================================================
+   Zugangsseite (zugang.html): Entwicklerpasswort an /api/zugang senden
+   ---------------------------------------------------------------------
+   Nach dem Anmelden lädt die aufgerufene Adresse neu (samt #…); bei falschem Passwort wackelt das Feld.
+   Inhalt: Passwort anzeigen · Anmelden
+   ===================================================================== */
 const $ = id => document.getElementById(id), f = $('f'), pw = $('pw'), los = f.querySelector('[type=submit]'), fehler = $('fehler');
 $('zeigen').addEventListener('click', e => { const an = pw.type === 'password'; pw.type = an ? 'text' : 'password'; e.currentTarget.setAttribute('aria-pressed', String(an)); pw.focus(); });
 pw.addEventListener('input', () => { fehler.textContent = ''; f.classList.remove('falsch'); });

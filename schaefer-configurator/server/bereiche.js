@@ -15,7 +15,7 @@ const STANDARD = [{ id: 'betrieb', name: 'SCHÄFER Betriebseinrichtungen', telef
 const kurz = (v, n) => String(v ?? '').trim().replace(/\s+/g, ' ').slice(0, n);
 export const emailOk = e => /^[A-Za-z0-9.!#$%&*+/=?^_`{|}~-]{1,64}@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)*\.[A-Za-z]{2,}$/.test(e) && e.length <= 160;
 
-/** @returns {Promise<{ id: string, name: string, telefon: string, email: string }[]>} Noch nichts gespeichert: Standard, der erste Bereich übernimmt den bisherigen gemeinsamen Empfänger */
+/** @returns {Promise<{ id: string, name: string, telefon: string, email: string }[]>} Noch nichts gespeichert: Standard; der erste Bereich übernimmt einen älteren gemeinsamen Empfänger (Wert „vertrieb_mail“), falls vorhanden */
 export const bereiche = () => merken('bereiche', async () => {
   const w = Object.fromEntries((await q.alle("SELECT name, wert FROM werte WHERE name IN ('bereiche', 'vertrieb_mail')")).map(x => [x.name, x.wert]));
   return w.bereiche?.length ? w.bereiche : STANDARD.map((b, i) => (i ? b : { ...b, email: w.vertrieb_mail || '' }));

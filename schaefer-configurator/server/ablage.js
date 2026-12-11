@@ -4,6 +4,8 @@
    Jede Datei liegt genau einmal unter ihrer Prüfsumme (sha256). Neue Versionen verweisen auf unveränderte Dateien, statt sie zu
    kopieren; der Browser überträgt nur, was noch fehlt. Große Dateien kommen in Teilen (Vercel nimmt je Anfrage höchstens 4,5 MB an).
    Die Tabelle „dateien“ ist das Verzeichnis: Größe, öffentliche Adresse (nur Blob), bei 3D-Modellen der Inhalt.
+   Vercel Blob ist öffentlich lesbar (Zugriff „public“): Modelle und Bilder lädt der Browser direkt von dort. Die Adresse enthält
+   die Prüfsumme und ist deshalb nicht zu erraten, aber auch kein Geheimnis – in die Ablage gehören nur Produktpakete.
    Inhalt: 1. Ort (Ordner/Blob)  2. ablegen(), teil(), zusammensetzen()  3. fehlende(), eintraege(), inhalt(), pfadVon()
    ===================================================================== */
 import fs from 'node:fs';
@@ -15,7 +17,7 @@ import { fail, MIME } from './http.js';
 import { ARTEN, MAX, glbLesen } from '../gemeinsam/paket.js';
 
 const SHA = /^[a-f0-9]{64}$/, blob = () => import('@vercel/blob');
-export const shaVon = b => crypto.createHash('sha256').update(b).digest('hex');
+const shaVon = b => crypto.createHash('sha256').update(b).digest('hex');
 const pruefe = (sha, endung) => { if (!SHA.test(sha) || !(endung in ARTEN)) fail(400, 'Diese Datei kann nicht übernommen werden.', { code: 'datei_ungueltig', hinweis: `Erlaubt sind ${Object.keys(ARTEN).join(', ')}.` }); };
 
 /* ---------- 1. Ort ---------- */

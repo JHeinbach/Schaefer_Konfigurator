@@ -3,8 +3,8 @@
    ---------------------------------------------------------------------
    Inhalt
      1. Speicher: nur in diesem Browser (localStorage „warenkorb“), höchstens MAX Positionen. Wie die Merkliste
-        notwendig für eine ausdrücklich gewählte Funktion – deshalb nicht „ks-…“ (das wäre Komfort und bräuchte Zustimmung,
-        siehe app/einwilligung.js)
+        notwendig für eine ausdrücklich gewählte Funktion – deshalb ohne Vorsilbe „ks-“ (die steht für Komfort-Werte,
+        die nur mit Zustimmung gespeichert werden, siehe app/einwilligung.js)
      2. Positionen: hinzufügen, ersetzen (nach „Bearbeiten“), Stückzahl, entfernen, leeren; Zähler im Kopf
      3. Ansicht in der Seitenleiste und im Schritt „Anfrage“: Liste mit Bild, Kurzbeschreibung, Konfigurationscode, Stückzahl,
         Bearbeiten, Entfernen; die gerade hinzugefügte Position leuchtet kurz auf
@@ -19,8 +19,8 @@
 const KEY = 'warenkorb', VERB = 'warenkorb-schluessel';
 const STIFT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>';
 const EIMER = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/></svg>';
-/** So viele Ausführungen gehen in eine Anfrage (wie WARENKORB_MAX in server/api/public.js) */
-export const MAX = 12;
+/** So viele Ausführungen gehen in eine Anfrage (wie MAX_POSITIONEN in server/warenkorb.js) */
+const MAX = 12;
 
 /**
  * @typedef {{ id: string, zustand: Record<string, string>, titel: string, kurz: string, code: string, typ?: string, hinweis: string, bild: string, menge: number, zeit: number }} Position

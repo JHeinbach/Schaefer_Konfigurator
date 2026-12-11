@@ -1,15 +1,14 @@
 /* =====================================================================
    Konfigurator – Szenen im echten Maßstab: Räume aus GLB
    ---------------------------------------------------------------------
-   Vier modellierte, geschlossene Räume aus tools/ba26-raeume.py (ba26-raum-*.glb, docs/BA26-3D-ZUBEHOER.md Abschnitt 4), alles in
-   Metern wie der Spind, ohne Maßstabsfigur. Wände, Decke, Boden werfen keinen Schatten. Die Ausstattung links und rechts rückt
-   mit der Spindbreite mit (Gruppen „links“/„rechts“); Boden, Rückwand, Decke sind genau raumgroß und ziehen ihre Ecken mit
+   Vier eingebaute, geschlossene Räume (app/raeume/*.glb) und eigene Räume aus dem Produktpaket, alles in Metern wie das
+   Produkt, ohne Maßstabsfigur. Wände, Decke, Boden werfen keinen Schatten. Die Ausstattung links und rechts rückt
+   mit der Produktbreite mit (Gruppen „links“/„rechts“); Boden, Rückwand, Decke sind genau raumgroß und ziehen ihre Ecken mit
    (extras.dehnen, Texturkoordinaten gehen mit) – das Fensterloch bleibt deckungsgleich mit dem Fenster.
    Sichtregeln, weich ein- und ausgeblendet: Was an einer Wand oder der Decke hängt (extras.sicht), fällt weg,
-   sobald diese Fläche aus der Kamera nicht zu sehen ist; Stehendes über 1,2 m nur, wenn es den Spind stark verdeckt (Sessel,
-   Tische, Sofas bleiben immer); Außenraum hinter
-   Fenstern, wenn die Kamera hinter der Rückwand oder über der Decke ist.
-   Schnittstelle wie room-scenes.js (adapter.createScenery): set(name), fit(box), blick(kamera, ms) je Bild.
+   sobald diese Fläche aus der Kamera nicht zu sehen ist; Stehendes über 1,2 m nur, wenn es das Produkt stark verdeckt
+   (Sessel, Tische, Sofas bleiben immer); Außenraum hinter Fenstern, wenn die Kamera hinter der Rückwand oder über der Decke ist.
+   Schnittstelle zur Bühne (adapter.createScenery in app/buehne/product-stage.js): set(name), fit(box), blick(kamera, ms) je Bild.
    Inhalt
      1. Laden der Räume  2. Studio-Boden  3. Szene setzen und einpassen  4. Sichtregeln  5. Raumgröße
    ===================================================================== */
@@ -22,7 +21,7 @@ const BLENDE_MS = 240;   // Dauer des Aus- und Einblendens
 
 /**
  * @param {{ produktBreite: () => number, eigeneRaeume?: () => { k: string, datei: string }[] }} o produktBreite in Metern (Korpus); eigeneRaeume: Räume aus dem Produktpaket
- * @returns Fabrik für adapter.createScenery der Bühne; zusätzlich .aktualisieren() nach neuer Spindbreite
+ * @returns Fabrik für adapter.createScenery der Bühne; zusätzlich .aktualisieren() nach neuer Produktbreite
  */
 export function createSzenen(o) {
   const url = name => (EINGEBAUT.includes(name) ? `/app/raeume/${name}.glb` : o.eigeneRaeume?.().find(r => r.k === name)?.datei || '');
@@ -39,10 +38,10 @@ export function createSzenen(o) {
         const g = gltf.scene.children.length === 1 ? gltf.scene.children[0] : gltf.scene; g.name = 'Raum ' + name;
         g.traverse(x => {
           if (!x.isMesh) return;
-          // Wände, Decke, Boden werfen keinen Schatten (extras.schatten = false) – sonst lägen Raum und Spind im Dunkeln
+          // Wände, Decke, Boden werfen keinen Schatten (extras.schatten = false) – sonst lägen Raum und Produkt im Dunkeln
           x.castShadow = x.userData?.schatten !== false; x.receiveShadow = true;
           for (const m of [].concat(x.material)) { if (m.map) m.map.anisotropy = maxAnisotropy(); m.envMapIntensity = Math.min(m.envMapIntensity ?? 1, 0.55); }
-          // Kontaktschatten unter Möbeln (vorberechnet, tools/ba26-raeume.py kontaktschatten()): wirft und empfängt nichts, schreibt keine Tiefe
+          // Kontaktschatten unter Möbeln (in der GLB-Datei vorberechnet, Werkstoff „Kontaktschatten…“): wirft und empfängt nichts, schreibt keine Tiefe
           if ([].concat(x.material).some(m => /^Kontaktschatten/.test(m.name))) {
             x.castShadow = false; x.receiveShadow = false; x.renderOrder = 1;
             for (const m of [].concat(x.material)) { m.depthWrite = false; m.transparent = true; }
@@ -99,11 +98,11 @@ export function createSzenen(o) {
         const r = raeume.get(aktuell);
         if (!r || !r.g || !r.g.visible || !r.sicht.length) return 0;
         const p = kamera.position, W = breite();
-        // Welche Flächen sieht die Kamera nicht? Innenflächen der Seitenwände rücken mit der Spindbreite (gebaut für 900 mm)
+        // Welche Flächen sieht die Kamera nicht? Innenflächen der Seitenwände rücken mit der Produktbreite (gebaut für 900 mm, extras.gespeichertFuerSpindbreite)
         const L = r.L + (r.halb - W / 2), R = r.R - (r.halb - W / 2);
         const hinten = p.z < r.wandZ + (r.dz || 0), decke = p.y > r.H - 0.01;
         const weg = { links: p.x < L, rechts: p.x > R, hinten, decke, aussen: hinten || decke };
-        // Verdecken: Rechteck und Tiefe des Spinds im Bild
+        // Verdecken: Rechteck und Tiefe des Produkts im Bild (Variable „spind“)
         kamera.updateMatrixWorld();
         const spind = box && !box.isEmpty() ? bildRechteck(box, kamera) : null;
         const schritt = ms === Infinity ? 1 : Math.min(1, ms / BLENDE_MS);
@@ -120,7 +119,6 @@ export function createSzenen(o) {
         return status;
       },
     };
-    void box;
     return api;
   };
   fabrik.aktualisieren = () => api?.aktualisieren();
@@ -163,11 +161,11 @@ function bildRechteck(b, kamera) {
   return { x0: Math.max(-1, x0), x1: Math.min(1, x1), y0: Math.max(-1, y0), y1: Math.min(1, y1), tiefe, hinter };
 }
 const flaecheVon = q => Math.max(0, q.x1 - q.x0) * Math.max(0, q.y1 - q.y0);
-/** Verdeckt ein Teil den Spind (≥ 28 % seines Bildes) oder füllt es vor ihm einen großen Teil des Bildes (≥ 40 %)?
+/** Verdeckt ein Teil das Produkt (≥ 28 % seines Bildes) oder füllt es vor ihm einen großen Teil des Bildes (≥ 40 %)?
     Mit etwas Abstand beim Wiedereinblenden (18 % bzw. 30 %), damit nichts flackert. */
 function verdeckt(t, spind, kamera) {
   const q = bildRechteck(t.box, kamera);
-  if (q.tiefe >= spind.tiefe) return false;           // steht hinter dem Spind
+  if (q.tiefe >= spind.tiefe) return false;           // steht hinter dem Produkt
   if (t.niedrig && !q.hinter) return false;           // Sessel, Tische, Sofas, Bänke: man sieht darüber hinweg – bleiben stehen
   if (q.hinter) return true;                          // Kamera steckt darin oder dicht davor
   const schnitt = { x0: Math.max(q.x0, spind.x0), x1: Math.min(q.x1, spind.x1), y0: Math.max(q.y0, spind.y0), y1: Math.min(q.y1, spind.y1) };
@@ -189,7 +187,7 @@ function deckkraft(t) {
 
 /* ---------- 5. Raumgröße ----------
    Boden, Rückwand, Decke (und was quer durch den Raum läuft: Unterzug, Wandanstrich) tragen extras.dehnen und extras.kachel
-   (Kachelgröße der Textur in m). Ecken links des Spinds rücken mit der linken Seitenwand, rechts mit der rechten; die
+   (Kachelgröße der Textur in m). Ecken links des Produkts rücken mit der linken Seitenwand, rechts mit der rechten; die
    Texturkoordinate u folgt mit 1/Kachel je Meter – die Textur bleibt im Raum fest und unverzerrt. */
 function dehnTeile(g) {
   const teile = [];
@@ -202,7 +200,7 @@ function dehnTeile(g) {
       const x = new Float32Array(pos.count), u = uv ? new Float32Array(uv.count) : null, du = new Float32Array(pos.count);
       for (let i = 0; i < pos.count; i++) {
         x[i] = pos.getX(i); if (u) u[i] = uv.getX(i);
-        // Flächen quer zur x-Achse (Stirnseiten) haben keine Abhängigkeit von x; Rückseiten zählen u rückwärts (uv_welt im Generator)
+        // Flächen quer zur x-Achse (Stirnseiten) haben keine Abhängigkeit von x; Rückseiten zählen u rückwärts (so sind die Raummodelle angelegt)
         const nx = nor ? nor.getX(i) : 0, nz = nor ? nor.getZ(i) : 1;
         du[i] = Math.abs(nx) > 0.9 ? 0 : (nz < -0.5 ? -1 : 1) / kachel[0];
       }

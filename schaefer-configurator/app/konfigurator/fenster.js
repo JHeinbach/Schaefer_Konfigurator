@@ -2,8 +2,9 @@
    Konfigurator – schwebendes 3D-Fenster (Telefon und schmale Fenster)
    ---------------------------------------------------------------------
    Telefon: Die 3D-Ansicht steht fest oben unter der Kopfleiste (FEST_OBEN, CSS sticky), darunter scrollen die Seiten; Großansicht per Knopf.
-   Früher (FEST_OBEN = false): scrollt die 3D-Ansicht aus dem Bild, löst sie sich als kleines Fenster mit leichtem Schatten.
-   Links: Pfeil legt das Fenster an den linken Rand (Lasche holt es zurück). Rechts: groß anzeigen. Griff: verschieben.
+   Mit FEST_OBEN = false scrollt die 3D-Ansicht aus dem Bild und löst sich dann als kleines Fenster mit leichtem Schatten
+   (eingebaut, derzeit abgeschaltet). Links: Pfeil legt das Fenster an den linken Rand (Lasche holt es zurück).
+   Rechts: groß anzeigen. Griff: verschieben.
    Zustände: angedockt · schwebt · geparkt · gross. Der Platzhalter hält die Höhe, die Seite springt nicht.
    Inhalt
      1. Maße  2. Zustände und Übergänge  3. Griff, Pfeil, Lasche, Großansicht  4. Scrollen und Größe
@@ -81,12 +82,12 @@ export function createFenster({ wrap, spalte, slot, kopf, ctl, lasche, schliesse
   const los = () => {
     if (!zug) return;
     const { dx, dy } = zug, r = wrap.getBoundingClientRect(); zug = null; wrap.classList.remove('zieht');
-    const von = `${dx}px ${dy}px`, altM = mass();
+    const altM = mass();
     if (dx < -Math.min(110, r.width * 0.3)) { wrap.style.translate = ''; setzen('geparkt'); return; }
     kante = r.top + r.height / 2 < innerHeight / 2 ? 'oben' : 'unten';
     legen(); wrap.style.translate = '';
     const m = mass();
-    if (!ruhig()) wrap.animate([{ translate: `${dx}px ${dy + altM.y - m.y}px` }, { translate: '0 0' }], { duration: 280, easing: EASE }); else void von;
+    if (!ruhig()) wrap.animate([{ translate: `${dx}px ${dy + altM.y - m.y}px` }, { translate: '0 0' }], { duration: 280, easing: EASE });
   };
   griff.addEventListener('pointerup', los); griff.addEventListener('pointercancel', los);
 

@@ -1,13 +1,16 @@
 /* =====================================================================
    Arbeitstisch (Beispiel) – Vorlage für Tische ohne 3D-Modell, nur aus Kästen
    Zeigt: Höhenverstellung (b.hub), Zahlenmerkmal (steckdosen), Holz, gelochte Wand, eigene Detailansicht, Startraum Werkhalle
+   Inhalt: aufbauen(_, werte) · titel
    ===================================================================== */
 export default function (k) {
   return {
     laden: async () => ({}),
     aufbauen(_, w) {
+      // Maße in mm: B Breite, T Tiefe, H Plattenoberkante (höhenverstellbar: unterste Stellung), x Abstand der Säulen von der Mitte
       const b = k.bau(), B = Number(w.breite), T = 750, motor = w.gestell === 'motor', H = motor ? 700 : 850, lack = k.lack(w.farbe), x = B / 2 - 110;
       for (const s of [-1, 1]) { b.kasten(lack, s * x - 40, s * x + 40, 0, 30, -T / 2 + 20, T / 2 - 20, { radius: 6, name: 'Fuß' }); b.kasten(lack, s * x - 38, s * x + 38, 30, motor ? 640 : H - 60, -62, 38, { radius: 4, name: 'Säule' }); }
+      // Alles in dieser Gruppe fährt mit der Höhenverstellung (b.hub unten) nach oben
       const g = b.gruppe('Tischplatte', 0, 0, 0);
       if (motor) for (const s of [-1, 1]) b.kasten(k.alu, s * x - 31, s * x + 31, 240, H - 50, -54, 30, { radius: 3, in: g, name: 'Säule innen' });
       for (const s of [-1, 1]) b.kasten(lack, s * x - 34, s * x + 34, H - 70, H - 40, -T / 2 + 60, T / 2 - 60, { in: g, name: 'Träger' });

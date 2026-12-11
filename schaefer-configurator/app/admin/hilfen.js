@@ -1,9 +1,18 @@
-/* Admin – gemeinsame Hilfen. Inhalt: esc, $, api(), toast(), dialog(), frage(), datum(), befundeHtml(), arbeitet() */
+/* =====================================================================
+   Admin – gemeinsame Hilfen für admin.js und paket.js
+   Inhalt
+     1. DOM und Text: $, $$, esc, datum
+     2. api(): Aufruf von /api/admin/…; Fehler tragen hinweis, code, details
+     3. Rückmeldung: toast, meldeFehler, dialog, frage (Ja/Nein), arbeitet (Knopf sperren)
+     4. befundeHtml: Prüfergebnis eines Produktpakets als Liste
+   ===================================================================== */
 export const $ = (s, el = document) => el.querySelector(s);
 export const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 export const datum = d => new Date(d).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' });
-/** Aufruf der Schnittstelle; Fehler tragen hinweis, code, details */
+/** Aufruf der Schnittstelle; Fehler tragen hinweis, code, details.
+ *  X-SKP bei schreibenden Aufrufen: der Server lehnt sie ohne diesen Kopf ab (Schutz gegen fremde Formulare).
+ *  code 'zugang': Zugangsseite verlangt erneut das Entwicklerpasswort → neu laden. code 'anmelden': Sitzung abgelaufen. */
 export async function api(pfad, { methode = 'GET', daten, roh } = {}) {
   const r = await fetch('/api/admin' + pfad, { method: methode, headers: { ...(methode !== 'GET' ? { 'X-SKP': '1' } : {}), ...(daten ? { 'Content-Type': 'application/json' } : {}) }, body: roh ?? (daten ? JSON.stringify(daten) : undefined) });
   const d = await r.json().catch(() => ({}));

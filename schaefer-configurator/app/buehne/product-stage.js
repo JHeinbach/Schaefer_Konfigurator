@@ -1,8 +1,29 @@
 /* =====================================================================
-   Gemeinsamer Produktviewer für alle Produkte
-   Inhalt: Cursorzoom, Kamerafahrten, Renderpfade, Schatten, Export und
-   Animationspunkte. Produktadapter liefern ausschließlich Modelle,
-   Ansichten, Bewegungen und Räume; keine eigene Kamerasteuerung.
+   3D-BÜHNE – gemeinsamer Produktviewer für alle Produkte
+   createProductStage() baut Renderer, Licht, Kamera und Bedienung auf und
+   gibt ein Objekt mit den öffentlichen Funktionen zurück (Ende der Datei).
+   Die Bühne kennt kein Produkt: das Modell kommt fertig über setContent(),
+   Räume und Ansichten über den adapter aus app/konfigurator/app.js:
+     umgebungen     eigene Räume aus dem Produktpaket ({ k, bg, licht })
+     createScenery  Kulisse (Pflicht): set(name), fit(box), blick(kamera, ms)
+     shotPose       Kamerapose je Ansicht, onResize: neu einpassen
+     optional: doors, bindModel, shots, shotDoors, drawSwings
+   Was die Bühne vom Modell liest: userData.anims (Bewegungen),
+   userData.hotspots (Klickpunkte), userData.views (eigene Ansichten),
+   userData.pick (Trefferkörper), userData.noFit (zählt nicht zum Rahmen).
+   ---------------------------------------------------------------------
+   Inhalt
+     1. Renderer, Umgebungslicht, Licht, Boden
+     2. Nachbearbeitung: Live-Pfad und Standbild-Pfad, adaptive Auflösung
+     3. Inhalt, Bewegungen (Türen, Schubladen …), Bemaßung
+     4. Kamera: einpassen, Treffer, Cursorzoom, Klickpunkte
+     5. Größe, Schattenkarte, Kamerafahrten
+     6. Bildaufbau je Bild (frame), GPU-Schonung
+     7. Ansichten (feste Kameraposen) und ihre Standbilder
+     8. Grafikkontext: Verlust und Wiederherstellung
+     9. Modell wechseln, Umgebung wechseln
+    10. Hochauflösende Renderings (Export)
+    11. Öffentliche Funktionen
    ===================================================================== */
 import * as THREE from 'three';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
@@ -14,7 +35,7 @@ import { createInteractionIndex, visibleObject } from './interaction-index.js';
 import { createProductControls } from './product-controls.js';
 import { createModelButtonLayer } from './model-buttons.js';
 import { elapsedProgress, createWheelMotion, sampleCameraPath, nearestAngle } from './camera-framing.js';
-const mm = v => v / 1000;
+const mm = v => v / 1000;   // Millimeter → Meter
 // Verdeckter Tab: requestAnimationFrame ruht, ein Nachrichtenkanal gibt trotzdem kurz an den Browser ab
 const yieldTask = () => new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = () => r(); c.port2.postMessage(0); });
 // Umgebungsverdeckung (GTAO): Hilfsebenen am Boden (Schatten-, Kontaktschatten-, Umgebungsschattenebene) nicht einbeziehen –
@@ -35,7 +56,8 @@ export function createProductStage({ host = document.getElementById('stage'), la
   const labels = new CSS2DRenderer(labelHost ? { element: labelHost } : {});
   if (!labelHost) { labels.domElement.className = 'stage-labels'; host.append(labels.domElement); }
   const scene = new THREE.Scene();
-  const BG = { studio: new THREE.Color('#ECEEF0'), werkstatt: new THREE.Color('#DADDDF'), buero: new THREE.Color('#E9E6E1'), umkleide: new THREE.Color('#E6E8E9'), beton: new THREE.Color('#C9CAC7'), room: new THREE.Color('#D9DCDF'), dc: new THREE.Color('#0A0F16') };
+  // Hintergrundfarbe je Raum (eingebaute Räume, dazu die Räume des Produktpakets)
+  const BG = { studio: new THREE.Color('#ECEEF0'), werkstatt: new THREE.Color('#DADDDF'), buero: new THREE.Color('#E9E6E1'), umkleide: new THREE.Color('#E6E8E9'), beton: new THREE.Color('#C9CAC7') };
   const EIGEN = Object.fromEntries((adapter.umgebungen || []).map(u => [u.k, u])); for (const u of Object.values(EIGEN)) BG[u.k] = new THREE.Color(u.bg);   // Räume aus dem Produktpaket
   scene.background = BG.studio.clone();
   let envName = 'studio', materialRevision = 0;
@@ -48,36 +70,33 @@ export function createProductStage({ host = document.getElementById('stage'), la
      den eingestellten Blickpunkt; rechte Maustaste bzw. Shift + Ziehen → verschieben; Mausrad, Trackpad-Pinch oder zwei Finger → zoomen
      (sonst scrollt das Mausrad die Seite; auf Touch-Geräten scrollt senkrechtes Wischen die Seite). Nachlauf mit Dämpfung. */
 
-  /* ---------- Softbox-Studio als Umgebungslicht (HDR über PMREM) ---------- */
-  function studioEnv(dc) {
+  /* ---------- 1. Softbox-Studio als Umgebungslicht (HDR über PMREM) ----------
+     Ein unsichtbarer Raum mit hellen Flächen wird einmal zu einer Umgebungstextur gerechnet;
+     sie liefert Spiegelungen und weiches Licht für alle Materialien. */
+  function studioEnv() {
     const s = new THREE.Scene();
-    const room = new THREE.Mesh(new THREE.BoxGeometry(16, 9, 16), new THREE.MeshBasicMaterial({ color: dc ? '#0a0e16' : '#909294', side: THREE.BackSide }));
+    const room = new THREE.Mesh(new THREE.BoxGeometry(16, 9, 16), new THREE.MeshBasicMaterial({ color: '#909294', side: THREE.BackSide }));
     room.position.y = 3.5; s.add(room);
     const soft = (w, h, x, y, z, rx, ry, intensity, color = '#ffffff') => {
       const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide }));
       m.material.color.multiplyScalar(intensity); m.position.set(x, y, z); m.rotation.set(rx, ry, 0); s.add(m);
     };
-    if (dc) {
-      for (let i = -2; i <= 2; i++) soft(0.3, 8, i * 2.2, 7.9, 0, Math.PI / 2, 0, 3.2, '#dfe9ff');
-      soft(6, 1.2, 0, 2, -7.9, 0, 0, 0.6, '#3d6bff');
-    } else {
-      soft(6, 4, 0, 7.9, 0, Math.PI / 2, 0, 4.2);            // Deckensoftbox
-      soft(1.4, 6, -7.9, 3.5, 1, 0, Math.PI / 2, 3.0);       // Streiflicht links
-      soft(2.4, 6, 7.9, 3.5, -1, 0, -Math.PI / 2, 2.8);      // Streiflicht rechts (Schattenseite: dunkle Lacke behalten Kanten)
-      soft(5, 4, 4.5, 3.2, -7.9, 0, 0, 1.2);                 // Reflektorfläche hinten rechts
-      soft(9, 4, 0, 3, 7.9, 0, Math.PI, 2.4);                // Aufheller vorn (Fotostudio: Fronten hell und gleichmäßig)
-      soft(7, 1, 0, 0.4, -7.9, 0, 0, 0.8);                   // Horizont hinten
-    }
+    soft(6, 4, 0, 7.9, 0, Math.PI / 2, 0, 4.2);            // Deckensoftbox
+    soft(1.4, 6, -7.9, 3.5, 1, 0, Math.PI / 2, 3.0);       // Streiflicht links
+    soft(2.4, 6, 7.9, 3.5, -1, 0, -Math.PI / 2, 2.8);      // Streiflicht rechts (Schattenseite: dunkle Lacke behalten Kanten)
+    soft(5, 4, 4.5, 3.2, -7.9, 0, 0, 1.2);                 // Reflektorfläche hinten rechts
+    soft(9, 4, 0, 3, 7.9, 0, Math.PI, 2.4);                // Aufheller vorn (Fotostudio: Fronten hell und gleichmäßig)
+    soft(7, 1, 0, 0.4, -7.9, 0, 0, 0.8);                   // Horizont hinten
     const pm = new THREE.PMREMGenerator(renderer);
     const rt = pm.fromScene(s, 0.02); pm.dispose();
     s.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } });
     return rt;
   }
   // Umgebungslicht liegt nur im Grafikspeicher (PMREM) – nach einem Kontextverlust wird es neu erzeugt
-  const ENV_RT = { studio: studioEnv(false) };
-  const ENV = { get studio() { return ENV_RT.studio.texture; }, get dc() { return ENV_RT.studio.texture; } };
+  const ENV_RT = { studio: studioEnv() };
+  const ENV = { get studio() { return ENV_RT.studio.texture; } };
   // nach einem Kontextverlust gehören die alten Objekte nicht mehr zum Kontext – nur ersetzen, nicht freigeben
-  function rebuildEnv() { for (const k of Object.keys(ENV_RT)) ENV_RT[k] = studioEnv(false); }
+  function rebuildEnv() { for (const k of Object.keys(ENV_RT)) ENV_RT[k] = studioEnv(); }
   scene.environment = ENV.studio; scene.environmentIntensity = 1.0;
 
   /* ---------- Licht ---------- */
@@ -96,18 +115,19 @@ export function createProductStage({ host = document.getElementById('stage'), la
   floorShadow.rotation.x = -Math.PI / 2; floorShadow.receiveShadow = true; floorShadow.userData.noAO = true; floorShadow.name = 'Boden'; scene.add(floorShadow);
   const scenery = new THREE.Group(); scenery.name = 'Szene'; scenery.userData.noContactShadow = true; scene.add(scenery);
   // Ein realer Boden empfängt den Richtungsschatten. Keine gestapelten Schattenbilder oder Lichthöfe.
+  // CS (Kontaktschatten) ist deshalb nur noch eine leere Hülle: Aufrufe bleiben gültig, tun aber nichts.
   const CS = { group: new THREE.Group(), fit() {}, mark() {}, render() {} }; CS.group.visible = false;
   const Scenery = adapter.createScenery({ container: scenery, maxAnisotropy: () => GFX.maxAniso(), onChange: () => {
     ++materialRevision; invalidate(true); window.dispatchEvent(new Event('stage-materials-ready'));
   } });
 
-  /* ---------- Nachbearbeitung ----------
+  /* ---------- 2. Nachbearbeitung ----------
      Zwei getrennte Pfade, damit weder Bewegung noch Stillstand Kompromisse machen:
      • Live (Bewegung): MSAA, adaptive und bewusst niedrigere Auflösung. Das Bild wird auf die Leinwand
        skaliert – die Leinwand selbst ändert ihre Größe nie (kein Neuanlegen von Puffern, kein Stocken).
        Umgebungsverdeckung bei „Hoch“ und „Ultra“ auch hier: die weichen Schatten bleiben während Tür- und
-       Kamerafahrten stehen, statt beim Losfahren zu verschwinden und in der Ruhe wieder einzublenden
-      . Die Last dafür trägt die geringere Live-Auflösung; scharf wird es in der Ruhe.
+       Kamerafahrten stehen, statt beim Losfahren zu verschwinden und in der Ruhe wieder einzublenden.
+       Die Last dafür trägt die geringere Live-Auflösung; scharf wird es in der Ruhe.
      • Standbild (Ruhe): Umgebungsverdeckung in nativer Bildschirmauflösung (bis 2-fache Pixeldichte),
        Subpixel-Akkumulation, weich aus dem letzten Live-Bild überblendet – kein sichtbares Umschalten.
      Die Puffer des Standbild-Pfads entstehen erst beim ersten Stillstand im 3D-Modus.                      */
@@ -159,7 +179,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
   function applyQuality() {
     const q = GFX.quality.level, dpr = window.devicePixelRatio || 1;
     // Live (Bewegung) sparsam: höchstens 1,25-fache Pixeldichte (Ultra 1,5-fach) – MSAA hält die Kanten ruhig,
-    // die Umgebungsverdeckung kostet so kaum mehr als früher ohne. Das ruhende Bild in nativer Schärfe
+    // die Umgebungsverdeckung kostet so wenig zusätzlich. Das ruhende Bild in nativer Schärfe
     // (Ultra bis 3-fach – auf Retina-/4K-Bildschirmen gestochen scharf, dazu 4096-px-Texturen und 32 Glättungsdurchläufe)
     basePR = q === 'standard' ? 1 : q === 'ultra' ? Math.min(dpr, 1.5) : Math.min(dpr, 1.25);
     stillPR = q === 'standard' ? 1 : q === 'ultra' ? Math.min(dpr, 3) : Math.min(dpr, 2);
@@ -173,16 +193,16 @@ export function createProductStage({ host = document.getElementById('stage'), la
     renderer.shadowMap.needsUpdate = true; dirty = true; acc = 0;
   }
 
-  /* ---------- Inhalt ---------- */
+  /* ---------- 3. Inhalt ----------
+     root: das Modell · helpers: Hilfsgeometrie (nie in Standbildern), darin Bemaßung und Schwenkbereiche */
   const root = new THREE.Group(); root.name = 'Konfiguration'; scene.add(root);
   const helpers = new THREE.Group(); helpers.name = 'Hilfsgeometrie'; scene.add(helpers);
   const dimGroup = new THREE.Group(); dimGroup.name = 'Bemaßung'; helpers.add(dimGroup);
   const swingGroup = new THREE.Group(); swingGroup.name = 'Schwenkbereiche'; helpers.add(swingGroup);
-  const selGroup = new THREE.Group(); helpers.add(selGroup);
 
   /* ---------- Bewegungen (Türen, Schubladen, Auszüge, Höhenverstellung) ----------
      Jede Bewegung des 3D-Baukastens (userData.anims: { id: { label, value, set(v), openWithView } })
-     läuft als gedämpfte Feder auf ihr Ziel zu (0 = zu, 1 = auf). */
+     läuft als gedämpfte Feder auf ihr Ziel zu (0 = zu, 1 = auf). adapter.doors ersetzt diese Verwaltung. */
   const Doors = adapter.doors || (() => {
     let list = [];
     return {
@@ -219,7 +239,8 @@ export function createProductStage({ host = document.getElementById('stage'), la
     };
   })();
 
-  /* ---------- Bemaßung (technische Darstellung) ---------- */
+  /* ---------- Bemaßung (technische Darstellung) ----------
+     Maßketten aus Linien, Pfeilen und HTML-Beschriftungen (CSS2DRenderer); show() blendet weich ein und aus. */
   const Dims = (() => {
     const arrowGeo = new THREE.ConeGeometry(mm(9), mm(34), 14);
     const materials = new Map(); let opacity = 0, transition = null, wanted = false;
@@ -248,7 +269,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
     return { dim, label, line, clear, swings, show, step };
   })();
 
-  /* ---------- Kamera ---------- */
+  /* ---------- 4. Kamera ---------- */
   const VIEWS = { front: [0, 0.08, 1], iso: [0.92, 0.46, 1.28], iso2: [-0.92, 0.46, 1.28], side: [1, 0.08, 0.0001], left: [-1, 0.08, 0.0001], rear: [0, 0.1, -1], top: [0.0001, 1, 0.0001], bottom: [0.0001, -1, 0.0001], detail: [0.55, 0.12, 1] };
   let tween = null, current = 'iso';
   function frameBox(box, view = current, dur = 900, pad = 1.08) {
@@ -279,7 +300,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
     return { position: pos, target: c };
   }
   // Kamerarahmen: nur Produkte, keine Hilfsobjekte (Wand, Boden)
-  let baseBox = null, r0 = null, r0Box = null;
+  let baseBox = null;   // Rahmen des aktuellen Modells, gesetzt in setContent()
   function contentBox() {
     const b = new THREE.Box3(); root.updateMatrixWorld(true);
     root.traverse(o => { if (!o.isMesh && !o.isInstancedMesh) return; let p = o; while (p && p !== root) { if (p.userData.noFit) return; p = p.parent; } b.expandByObject(o, false); });
@@ -287,10 +308,9 @@ export function createProductStage({ host = document.getElementById('stage'), la
   }
   // Freiraum für Titelblock (oben) und Werkzeugleiste (unten) der Bühne
   function fit(view = current, dur = 900, tight = false) { const b = contentBox(); if (b.isEmpty()) return; const h = b.max.y - b.min.y; if (view !== 'top' && !tight) { b.max.y += h * 0.05; b.min.y -= h * 0.05; } frameBox(b, view, dur, tight ? 1.04 : 1.08); }
-  function focusObject(obj, dur = 900) { const b = new THREE.Box3().setFromObject(obj); b.expandByScalar(0.08); frameBox(b, 'detail', dur, 1.25); }
 
   /* ---------- Interaktion ---------- */
-  const ray = new THREE.Raycaster(); ray.params.Line.threshold = 0.004; ray.layers.set(1);   // nur Trefferkörper (Geräte, Türen, Gangtüren, Kühlgeräte) – Mikrosekunden statt ~150 ms
+  const ray = new THREE.Raycaster(); ray.params.Line.threshold = 0.004; ray.layers.set(1);   // nur Trefferkörper auf Ebene 1 (siehe kit.js clickTarget) – Mikrosekunden statt ~150 ms
   const ptr = new THREE.Vector2(), interactionIndex = createInteractionIndex();
   let onPick = () => {}, onHover = () => {}, down = null, hoverEvt = null;
   function pick(ev) {
@@ -308,6 +328,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
     }
     return null;
   }
+  // Genauer Strahl gegen die echte Geometrie: liegt das getroffene Teil wirklich vorn?
   const exact = new THREE.Raycaster();
   function frontMost(h, ev) {
     const r = renderer.domElement.getBoundingClientRect();
@@ -420,13 +441,6 @@ export function createProductStage({ host = document.getElementById('stage'), la
     if (Math.abs(ratio - 1) < 1e-10) wheelMotion.reset();
     return true;
   }
-  function flyTo(point, dist, dur = 700) {
-    controls.stopMotion();
-    const dir = camera.position.clone().sub(controls.target).normalize();
-    const p1 = point.clone().addScaledVector(dir, dist);
-    tween = { t: 0, dur: dur / 1000, p0: camera.position.clone(), p1, t0: controls.target.clone(), t1: point.clone() };
-    invalidate();
-  }
   /* ---------- Klickpunkte (nur im 3D-Modus) ----------
      Der Baukasten meldet bewegliche Teile mit Punkt (userData.hotspots: { anim, obj, at, n, label }). Ein kleiner,
      ruhig pulsierender Punkt zeigt, was sich anklicken lässt; er folgt dem Teil (auch der aufschwingenden Tür) und
@@ -439,16 +453,15 @@ export function createProductStage({ host = document.getElementById('stage'), la
     const d = down; down = null;
     if (!d || controls.dragged || e.button !== 0 || Math.hypot(e.clientX - d[0], e.clientY - d[1]) > 5) return;
     let h = pick(e);
-    // GLB-Bauteile: nur auslösen, wenn das Teil wirklich vorne liegt (kein Klick durch den Korpus hindurch)
+    // Bauteile mit info.kind 'motion': nur auslösen, wenn das Teil wirklich vorne liegt (kein Klick durch den Korpus hindurch)
     if (h?.info.kind === 'motion' && !frontMost(h, e)) h = null;
-    // Bewegliche Teile reagieren direkt auf Klick – genau wie ihr Drückpunkt (Racktüren, Gangtüren)
+    // Trägt das getroffene Teil seine Bewegung selbst (userData.door), schaltet die Bühne sie direkt um
     const door = h?.obj.userData.door;
     if (door && typeof door === 'object' && Doors.list.includes(door)) { Doors.toggle(door); invalidate(true); }
-    else if (h?.info.kind === 'aisleDoor' && h.obj.userData.aisle && typeof h.obj.userData.aisle === 'object') { const a = h.obj.userData.aisle; a.target = a.target > 0.5 ? 0 : 1; invalidate(true); }
     onPick(h);
   });
 
-  /* ---------- Größe & Loop ---------- */
+  /* ---------- 5. Größe & Loop ---------- */
   /* Fenster schmaler oder breiter ziehen: Modell und Blick bleiben, nur das Format ändert sich. Eine neue Leinwandgröße
      leert die Leinwand – deshalb wird das neue Bild noch in derselben Bildschirmaktualisierung gezeichnet (ResizeObserver
      läuft nach dem Layout und vor dem Malen), sonst blitzt bei jedem Schritt ein leeres Bild auf. Gleiche Größe: nichts tun
@@ -504,24 +517,10 @@ export function createProductStage({ host = document.getElementById('stage'), la
     renderer.shadowMap.needsUpdate = true;
   }
 
-  const spinners = [], aisleDoors = [];
-  // Einhausungstüren: Schiebetür (Feder-Dämpfer auf dem Laufweg) bzw. Flügeltür (bis 85°)
-  function stepAisle(dt) {
-    let moving = false;
-    for (const pv of aisleDoors) {
-      const a = pv.userData.aisle; a.vel = a.vel || 0;
-      if (Math.abs(a.target - a.open) < 1e-4 && Math.abs(a.vel) < 1e-4) continue;
-      moving = true;
-      const k = a.mode === 'slide' ? 22 : 30, c = 2 * Math.sqrt(k) * 0.95;
-      a.vel += (k * (a.target - a.open) - c * a.vel) * dt; a.open = Math.min(1, Math.max(0, a.open + a.vel * dt));
-      if (a.mode === 'slide') pv.position.z = a.base + a.dir * a.dist * a.open;
-      else pv.rotation.y = a.dir * a.max * a.open;
-    }
-    return moving;
-  }
-  function setAisle(open) { for (const pv of aisleDoors) pv.userData.aisle.target = open ? 1 : 0; }
+  // Teile mit userData.spin drehen sich im Live-Bild um ihre z-Achse (Bogenmaß je Sekunde)
+  const spinners = [];
   /* Kamerafahrten auf einer Kreisbahn um das Objekt (Winkel, Höhe und Abstand werden getrennt interpoliert, der
-     Abstand logarithmisch) – die Kamera schwebt um den Schrank herum, statt geradlinig hindurch oder daran vorbei. */
+     Abstand logarithmisch) – die Kamera schwebt um das Produkt herum, statt geradlinig hindurch oder daran vorbei. */
   let cameraVelocity = null;
   function tweenPose(tw, progress, now) {
     if (!tw.path0) {
@@ -538,11 +537,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
     cameraVelocity = { time: now, value: sample.velocity };
   }
   const reduceMotion = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function stepTo(p1, t1) {
-    controls.stopMotion();
-    if (!live || reduceMotion()) { tween = null; cameraVelocity = null; camera.position.copy(p1); controls.target.copy(t1); controls.sync(); invalidate(); return; }
-    tween = { t: 0, dur: 0.28, p0: camera.position.clone(), p1, t0: controls.target.clone(), t1 }; invalidate();
-  }
+  // Tastatur (Strg/Cmd + Plus/Minus): derselbe gedämpfte Zoom wie das Mausrad
   function zoomBy(factor) {
     controls.userInput();
     tween = null; cameraVelocity = null; controls.stopMotion();
@@ -552,8 +547,8 @@ export function createProductStage({ host = document.getElementById('stage'), la
   }
   let paused = false;
 
-  /* ---------- Bildaufbau ----------
-     Live-Bild während Bewegung (ohne Umgebungsverdeckung, volle Bildrate), danach
+  /* ---------- 6. Bildaufbau ----------
+     Live-Bild während Bewegung (volle Bildrate, Umgebungsverdeckung nur mit wenigen Abtastungen), danach
      Akkumulation: pro Bild ein Subpixel-versetzter Durchlauf (Halton 2/3) mit GTAO,
      gemittelt in einem Float-Puffer → rauschfreies, perfekt geglättetes Standbild.
      Ist das Standbild fertig, ruht die GPU bis zur nächsten Änderung.            */
@@ -591,8 +586,6 @@ export function createProductStage({ host = document.getElementById('stage'), la
   function present(tex, mat = copyMat) { quad.material = mat; if (mat === copyMat) copyMat.uniforms.tSrc.value = tex; renderer.setRenderTarget(null); renderer.render(quadScene, quadCam); }
   // Live-Bild: Composer in (adaptiver) Live-Auflösung, auf die Leinwand skaliert
   function renderLive(show = true) { liveComp.render(); if (show) present(liveComp.readBuffer.texture); }
-  // Neue Ausstattung ist vor dem Tausch vollständig vorbereitet. Es bleibt genau
-  // eine räumlich konsistente Live-Ansicht; kein altes Standbild über der Kamerafahrt.
   // Maßketten-Beschriftungen nur rechnen, wenn welche existieren (sonst kein Durchlauf durch die ganze Szene)
   function renderLabels() { if (dimGroup.children.length || swingGroup.children.length) labels.render(helpers, camera); }
 
@@ -645,9 +638,8 @@ export function createProductStage({ host = document.getElementById('stage'), la
     // Nahbereich: Clipping-Ebenen mit dem Abstand mitführen (Makro bis 3 cm ohne Abschneiden, fern ohne Z-Flimmern)
     { const d = camera.position.distanceTo(controls.target); const n = THREE.MathUtils.clamp(d * 0.012, 0.0015, 0.05); if (Math.abs(n - camera.near) / camera.near > 0.1) { camera.near = n; camera.far = Math.max(60, d * 60); camera.updateProjectionMatrix(); } }
     if (Doors.anyMoving()) { Doors.step(dt); renderer.shadowMap.needsUpdate = true; CS.mark(); moving = true; }
-    if (stepAisle(dt)) { renderer.shadowMap.needsUpdate = true; CS.mark(); moving = true; }
     if (hoverEvt) { onHover(pick(hoverEvt), hoverEvt); hoverEvt = null; }
-    // Kulisse mit Sichtregeln (z. B. Räume des Kleiderspinds): Teile vor dem Produkt weich aus- und einblenden
+    // Kulisse mit Sichtregeln (z. B. Wände eines Raums): Teile vor dem Produkt weich aus- und einblenden
     if (Scenery.blick) { const s = Scenery.blick(camera, dt * 1000); if (s) { moving = true; if (s > 1) { renderer.shadowMap.needsUpdate = true; CS.mark(); } } }
     if (moving) { invalidate(); if (!camMoving) { camMoving = true; camEvt('move'); } }
     if (dirty) {
@@ -705,7 +697,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
     const sph = b.getBoundingSphere(new THREE.Sphere());
     return { c: sph.center.clone(), dist: sph.radius / Math.sin(THREE.MathUtils.degToRad(camera.fov) / 2) * 1.12 };
   }
-  /* ---------- Ansichten: feste Kameraposen für vorberechnete Standbilder ----------
+  /* ---------- 7. Ansichten: feste Kameraposen für vorberechnete Standbilder ----------
      Jede Ansicht legt Kamerarichtung, Bildausschnitt und Türstellung fest. Die Standbilder werden
      im Leerlauf in Häppchen berechnet (keine Ruckler) und von der Oberfläche überblendet; darunter
      steht die Live-Kamera exakt an derselben Stelle, sodass Ziehen/Zoomen nahtlos übernimmt. */
@@ -734,8 +726,6 @@ export function createProductStage({ host = document.getElementById('stage'), la
     add('side', BASE_SHOTS.side); add('top', BASE_SHOTS.top); add('back', BASE_SHOTS.back);
     SHOTS.finish = { dir: [0.78, 0.28, 1.7], doors: 'closed', pad: 1.16, label: 'Abschluss' };
   }
-  function anchorPoint() { return null; }
-  const mirrored = () => false;
   function shotDoors(id) { return adapter.shotDoors ? adapter.shotDoors(id) : SHOTS[id] && SHOTS[id].doors; }
   // Anteil der Bühnenhöhe, den die schwebende Werkzeugleiste unten verdeckt (0, wenn nicht sichtbar)
   function toolbarCover() {
@@ -745,7 +735,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
     return w.height > 0 ? Math.min(0.3, Math.max(0, (w.bottom - b.top) / w.height)) : 0;
   }
   function shotPose(id, aspect = camera.aspect) {
-    if (adapter.shotPose) return adapter.shotPose(id, { aspect, baseBox, r0Box, r0, root, poseForBox });
+    if (adapter.shotPose) return adapter.shotPose(id, { aspect, baseBox, root, poseForBox });
     const sh = SHOTS[id]; if (!sh || !baseBox || baseBox.isEmpty()) return null;
     if (sh.target && sh.span) {
       const target = new THREE.Vector3(...sh.target), dir = new THREE.Vector3(...sh.dir).normalize();
@@ -867,20 +857,9 @@ export function createProductStage({ host = document.getElementById('stage'), la
       return targetToCanvas(out,w,h);
     } finally { out.dispose(); mask?.dispose(); maskTmp?.dispose(); maskMat?.dispose(); }
   }
-  function anchors() { return adapter.anchors?.({ baseBox, r0Box, r0, root }) || []; }
-  // Weltpunkte → Bildschirm (CSS-Pixel), mit Sichtbarkeit über die Flächennormale
-  function project(list) {
-    camera.updateMatrixWorld();
-    return list.map(a => {
-      if (!a.p) return { ...a, visible: false };
-      const v = a.p.clone().project(camera), toCam = camera.position.clone().sub(a.p).normalize();
-      const facing = !a.n || a.n.dot(toCam) > 0.12;
-      return { ...a, x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H, visible: facing && v.z < 1 && Math.abs(v.x) < 0.94 && Math.abs(v.y) < 0.9 };
-    });
-  }
   loop();
 
-  /* ---------- Grafikkontext: Verlust und Wiederherstellung ----------
+  /* ---------- 8. Grafikkontext: Verlust und Wiederherstellung ----------
      Der Browser kann den WebGL-Kontext jederzeit entziehen (Neustart des Grafiktreibers, Speicherknappheit,
      Energiesparen). Die Bühne ruht dann mit einem Hinweis und baut nach der Wiederherstellung alles auf,
      was nur im Grafikspeicher lag (Umgebungslicht, Schatten, Puffer) – ohne Neuladen und ohne Datenverlust. */
@@ -914,7 +893,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
   }, false);
   const glLost = () => ctxLost || renderer.getContext().isContextLost();
 
-  /* ---------- Öffentliche Funktionen ---------- */
+  /* ---------- 9. Modell wechseln, Umgebung wechseln ---------- */
   // Shader und Puffer im Hintergrund vorbereiten, bevor ein neues Modell angezeigt wird (kein Ruckeln beim Umschalten)
   const warmRT = new THREE.WebGLRenderTarget(4, 4);
   async function prepare(group, { upload = true } = {}) {
@@ -949,22 +928,19 @@ export function createProductStage({ host = document.getElementById('stage'), la
       if (o.userData.batch || o.userData.dispose || o.userData.instanced || !geo.userData.shared) geo.dispose();
     });
   }
-  // Bezug für „Zoom beibehalten“: Einpass-Abstand und Mitte des bisherigen Inhalts in der aktuellen Blickrichtung
+  // Einpass-Abstand und Mitte eines Inhalts in einer Blickrichtung (Ziel der Rückführung beim Herauszoomen)
   const FIT_PAD = 1.24;
-  let prevFit = null;
   function fitFrame(box, dir) {
     const b = box.clone(), h = b.max.y - b.min.y; b.max.y += h * 0.02; b.min.y -= h * 0.08;
     const p = poseForBox(b, dir.toArray(), FIT_PAD);
     return { dist: p.position.distanceTo(p.target), center: p.target.clone(), size: box.getSize(new THREE.Vector3()).length() };
   }
+  // Neues Modell zeigen: altes freigeben, Bewegungen, Ansichten, Klickpunkte, Rahmen und Schatten neu aufbauen
   function setContent(group) {
-    { const base = tween ? tween.p1 : camera.position, t = tween ? tween.t1 : controls.target, dir = base.clone().sub(t);
-      const ob = root.children.length ? contentBox() : null;
-      prevFit = ob && !ob.isEmpty() && dir.lengthSq() > 1e-8 ? fitFrame(ob, dir.normalize()) : null; }
     const keep = geometriesIn(group);
     while (root.children.length) { const c = root.children[0]; root.remove(c); disposeGroup(c, keep); }
     root.add(group);
-    spinners.length = 0; aisleDoors.length = 0;
+    spinners.length = 0;
     // Bewegungen des neuen Modells übernehmen; offene Türen/Schubladen bleiben offen
     const was = new Map(Doors.list.map(d => [d.id, d.target]));
     if (adapter.bindModel) adapter.bindModel(group);
@@ -972,16 +948,14 @@ export function createProductStage({ host = document.getElementById('stage'), la
     Doors.reset();
     for (const [id, a] of Object.entries(group.userData.anims || {})) { const d = Doors.register(id, a); if (was.has(id) && d.door) { d.target = was.get(id); d.ang = d.target; a.value = d.ang; try { a.set(d.ang); } catch (e) {} } }
     }
-    root.traverse(o => { if (o.userData.spin) spinners.push(o); if (o.userData.aisle && typeof o.userData.aisle === "object") aisleDoors.push(o); });
+    root.traverse(o => { if (o.userData.spin) spinners.push(o); });
     buildShots(group);
     interactionIndex.set(root);
     HS.set(group.userData.hotspots);
     const b = new THREE.Box3().setFromObject(root);
     CS.fit(b);
     baseBox = contentBox();
-    const rs = group.userData.racks || []; r0 = rs.find(r => Math.abs(r.rotation.y) < 0.01) || rs[0] || null;
-    r0Box = r0 ? new THREE.Box3().setFromObject(r0) : baseBox.clone();
-    { const o = orbit(); Scenery.fit(baseBox, rs, o ? o.dist : 5); reach = o ? o.dist : 5; }
+    { const o = orbit(); Scenery.fit(baseBox); reach = o ? o.dist : 5; }
     controls.maxDistance = Math.max(3.5, reach * 2.4); updateFog();
     shadowFull = { e: Math.max(b.max.x - b.min.x, b.max.z - b.min.z) * 0.8 + 2, c: b.getCenter(new THREE.Vector3()).setY(0) }; shadowKey = ''; fitShadow();
     invalidate(true);
@@ -1005,8 +979,6 @@ export function createProductStage({ host = document.getElementById('stage'), la
       umkleide: { env: 0.8, hemi: 0.36, key: 1.9, tint: '#edf5ff', rim: '#ffffff', exposure: 1.04 },
       werkstatt: { env: 0.72, hemi: 0.32, key: 2.0, tint: '#fff5e6', rim: '#e3ecf7', exposure: 1.02 },
       buero: { env: 0.8, hemi: 0.35, key: 1.8, tint: '#fff3df', rim: '#eaf1ff', exposure: 1.06 },
-      room: { env: .85, hemi: .32, key: 1.7, tint: '#ffffff', rim: '#e8efff', exposure: 1 },
-      dc: { env: .7, hemi: .12, key: 1.1, tint: '#ffffff', rim: '#4f7bff', exposure: 1 },
       beton: { env: 0.75, hemi: 0.32, key: 1.9, tint: '#fff2df', rim: '#e7efff', exposure: 1.04 },
     }[envName] || { env: 0.78, hemi: 0.34, key: 1.85, tint: '#ffffff', rim: '#eef3ff', exposure: 1.03, ...EIGEN[envName]?.licht };
     scene.environmentIntensity = light.env; renderer.toneMappingExposure = light.exposure;
@@ -1019,7 +991,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
     invalidate(true);
   }
 
-    /* ---------- Hochauflösende Renderings ----------
+  /* ---------- 10. Hochauflösende Renderings ----------
      Eigener Offscreen-Composer ohne MSAA (die Akkumulation glättet), Auflösung bis 8K,
      64 Subpixel-Durchläufe mit Umgebungsverdeckung, Rücklesen in Streifen, Kodierung
      asynchron im Browser (mehrere Kerne).                                             */
@@ -1031,8 +1003,8 @@ export function createProductStage({ host = document.getElementById('stage'), la
     c.addPass(new OutputPass());
     return c;
   }
-  // Wiederverwendeter Offscreen-Composer für Serienbilder (Drehteller): keine Neuanlage je Bild
-  // zwei Plätze: Drehteller und Ansichten rechnen abwechselnd in unterschiedlichen Größen
+  // Wiederverwendeter Offscreen-Composer für die Standbilder der Ansichten: keine Neuanlage je Bild.
+  // Zwei Plätze, damit zwei Bildgrößen abwechselnd rechnen können, ohne sich gegenseitig zu verdrängen
   const cachedComps = [];
   function cachedComposer(w, h) {
     const q = GFX.quality.level, i = cachedComps.findIndex(c => c.w === w && c.h === h && c.q === q);
@@ -1040,66 +1012,13 @@ export function createProductStage({ host = document.getElementById('stage'), la
     if (cachedComps.length >= 2) { const old = cachedComps.pop(); old.c.renderTarget1.dispose(); old.c.renderTarget2.dispose(); old.c.passes.forEach(p => p.dispose && p.dispose()); }
     const c = { w, h, q, c: makeComposer(w, h) }; cachedComps.unshift(c); return c.c;
   }
-  function renderTarget(w, h, { view = null, transparent = false, samples = 16, pose = null, keepLive = false } = {}) {
-    if (glLost()) throw new Error('3D-Darstellung ist gerade nicht verfügbar');
-    if (exporting) throw new Error('Es wird gerade ein Rendering berechnet – bitte kurz warten');
-    // laufende Kamerafahrt und aktuelle Ansicht merken (das Standbild entsteht synchron, die Fahrt läuft danach weiter)
-    const prev = { pos: camera.position.clone(), tgt: controls.target.clone(), pivot: controls.pivot.clone(), aspect: camera.aspect, zoom: camera.zoom, bg: scene.background, near: camera.near, tween, current };
-    const hid = helpers.visible; helpers.visible = false;
-    // Freisteller: Farbe vor Schwarz + Deckungsmaske (gleicher Subpixel-Versatz) → Farbe/Alpha ohne Saum; Boden und Schatten ausgeblendet
-    const hideForAlpha = transparent ? [floorShadow, scenery, CS.group].filter(o => o.visible) : [];
-    if (transparent) root.traverse(o => { if (o.userData.noFit && o.visible) hideForAlpha.push(o); });   // Hilfsobjekte (z. B. Montagewand) nicht freistellen
-    let comp = null, out = null, mask = null, maskTmp = null, maskMat = null, ok = false;
-    try {
-      camera.aspect = w / h; camera.zoom = 1; camera.updateProjectionMatrix();
-      if (view) { tween = null; fit(view, 0, true); }
-      if (pose) { tween = null; camera.position.copy(pose.position); controls.target.copy(pose.target); camera.lookAt(pose.target); }
-      camera.near = THREE.MathUtils.clamp(camera.position.distanceTo(controls.target) * 0.012, 0.0015, 0.05); camera.updateProjectionMatrix();
-      Scenery.blick?.(camera, Infinity);
-      fitShadow(); renderer.shadowMap.needsUpdate = true; CS.mark(); CS.render();
-      hideForAlpha.forEach(o => { o.visible = false; });
-      if (transparent) { scene.background = new THREE.Color(0x000000); scene.fog = null; }
-      comp = keepLive ? cachedComposer(w, h) : makeComposer(w, h); aoFor(comp, camera.position.distanceTo(controls.target));
-      out = new THREE.WebGLRenderTarget(w, h, { type: THREE.FloatType, depthBuffer: false });
-      if (transparent) {
-        mask = new THREE.WebGLRenderTarget(w, h, { type: THREE.FloatType, depthBuffer: false });
-        maskTmp = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: 0 });
-        maskMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-      }
-      for (let i = 0; i < samples; i++) {
-        accumulate(comp, i, w, h, out);
-        if (transparent) {
-          camera.setViewOffset(w, h, halton(i + 1, 2) - 0.5, halton(i + 1, 3) - 0.5, w, h);
-          scene.overrideMaterial = maskMat; renderer.setRenderTarget(maskTmp); renderer.setClearColor(0x000000, 1); renderer.clear(); renderer.render(scene, camera); scene.overrideMaterial = null;
-          camera.clearViewOffset();
-          blendInto(maskTmp.texture, mask, i);
-        }
-      }
-      ok = true;
-    } finally {
-      try { camera.clearViewOffset(); renderer.setRenderTarget(null); } catch (_) {}
-      scene.overrideMaterial = null;
-      if (comp && !keepLive) { try { comp.renderTarget1.dispose(); comp.renderTarget2.dispose(); comp.passes.forEach(p => p.dispose && p.dispose()); } catch (_) {} }
-      if (maskTmp) { maskTmp.dispose(); maskMat.dispose(); }
-      hideForAlpha.forEach(o => { o.visible = true; });
-      scene.background = prev.bg; scene.fog = fog; helpers.visible = hid;
-      camera.position.copy(prev.pos); controls.target.copy(prev.tgt); controls.pivot.copy(prev.pivot); camera.aspect = prev.aspect; camera.zoom = prev.zoom; camera.near = prev.near; controls.orient(); camera.updateProjectionMatrix(); camera.updateMatrixWorld(); root.updateMatrixWorld(true); Scenery.blick?.(camera, Infinity); fitShadow();
-      tween = prev.tween; current = prev.current;
-      // Das sichtbare Bild bleibt gültig (eigene Puffer) – nur Schatten für die nächste Live-Ansicht neu berechnen, nicht neu verfeinern
-      renderer.shadowMap.needsUpdate = true; CS.mark();
-      if (!ok) { if (out) out.dispose(); if (mask) mask.dispose(); }
-    }
-    if (glLost()) { out.dispose(); if (mask) mask.dispose(); throw new Error('3D-Darstellung wurde unterbrochen'); }
-    out.alphaMask = mask;
-    return out;
-  }
+  // Bild in einen Float-Puffer mischen (gleitender Mittelwert über i Durchläufe)
   function blendInto(tex, rt, i) {
     quad.material = blendMat; blendMat.uniforms.tSrc.value = tex; blendMat.blendAlpha = 1 / (i + 1);
     const ac = renderer.autoClear; renderer.autoClear = false;
     renderer.setRenderTarget(rt); renderer.render(quadScene, quadCam);
     renderer.autoClear = ac; renderer.setRenderTarget(null);
   }
-  const nextTask = () => new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = () => r(); c.port2.postMessage(0); });
   const px1 = new Float32Array(4);
   // GPU-Arbeit abschließen lassen, ohne den Hauptthread zu blockieren (wo möglich)
   async function syncGPU(rt) {
@@ -1167,7 +1086,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
           done++;
           if (performance.now() - lastYield > 40 || i === samples - 1) {
             await syncGPU(out); if (onProgress) try { onProgress(done / total); } catch (e) {}
-            await nextTask(); lastYield = performance.now();
+            await yieldTask(); lastYield = performance.now();
             if (ep !== ctxEpoch || glLost()) throw new Error('Die Grafikausgabe wurde unterbrochen – bitte erneut versuchen');
           }
         }
@@ -1227,37 +1146,24 @@ export function createProductStage({ host = document.getElementById('stage'), la
     ctx.putImageData(img, 0, 0);
     return cv;
   }
-  function render(w, h, opts = {}) {
-    const rt = renderTarget(w, h, { samples: 8, ...opts });
-    const cv = targetToCanvas(rt, w, h); rt.dispose();
-    if (glLost()) throw new Error('3D-Darstellung wurde unterbrochen');
-    return cv.toDataURL(opts.jpeg ? 'image/jpeg' : 'image/png', 0.9);
-  }
   // Exportbilder (4K/8K/Freisteller): gekachelt und asynchron, mit Fortschritt
   async function renderBlob(w, h, opts = {}) {
     const cv = await renderLarge(w, h, opts);
     return new Promise((res, rej) => cv.toBlob(b => (b ? res(b) : rej(new Error('Bild konnte nicht gespeichert werden'))), 'image/png'));
   }
-  function snapshotSmall(w = 480, h = 360) { return render(w, h, {}); }
 
-
+  /* ---------- 11. Öffentliche Funktionen ---------- */
   return {
-    scene, camera, controls, renderer, root, helpers, dimGroup, swingGroup, selGroup, Doors, Dims, CS,
-    setContent, setAisle, prepare, disposeGroup, invalidate, renderBlob, get stats() { return stats; }, fit, frameBox, focusObject, setEnvironment, render, snapshotSmall, applyQuality, resize,
-    setView(v) { controls.autoRotate = false; fit(v, 900); },
-    get shots() { return SHOTS; }, get shotOrder() { return SHOT_ORDER; }, shotPose, shotDoors, applyShot, renderShot, anchors, project, setDoors,
+    scene, camera, controls, renderer, root, helpers, dimGroup, swingGroup, Doors, Dims, CS,
+    setContent, prepare, disposeGroup, invalidate, renderBlob, get stats() { return stats; }, fit, frameBox, setEnvironment, applyQuality, resize,
+    get shots() { return SHOTS; }, get shotOrder() { return SHOT_ORDER; }, shotPose, shotDoors, applyShot, renderShot, setDoors,
     get contentBox() { return baseBox; },
-    // einzelne Bewegung (z. B. Arbeitshöhe) auf einen Wert fahren, ohne das Modell neu aufzubauen
-    setAnim(id, v) { const d = Doors.set(id, v); if (d) { renderer.shadowMap.needsUpdate = true; CS.mark(); invalidate(); } return !!d; },
     onCamera(fn) { camFns.push(fn); }, get cameraMoving() { return live && !paused && (camMoving || !!tween); }, get visible() { return !paused; },
     get env() { return envName; }, get size() { return [W, H]; }, get pixelRatio() { return renderer.getPixelRatio(); },
-    // Freie 3D-Ansicht nach einem Umbau (z. B. andere Aufstellung): neu einpassen, die gewählte Blickrichtung bleibt
-    // Der vom Nutzer gewählte Zoom und die Verschiebung bleiben im Verhältnis zum Inhalt erhalten –
-    // die Kamera springt nach einer Änderung nie auf einen engen Standardausschnitt zurück.
+    // Bildausschnitt-Zoom der Kamera (camera.zoom), auf Wunsch weich animiert
     setViewZoom, get viewZoom() { return zoomAnim ? zoomAnim.to : camera.zoom; },
-    /** Kamera zu einer fertigen Pose { position, target } (Seiten mit eigener Rahmung, z. B. Kleiderspind) */
+    /** Kamera zu einer fertigen Pose { position, target } fahren (Rahmung berechnet die Seite selbst) */
     moveTo(p, dur = 700) {
-      prevFit = null;
       const base = tween ? tween.p1 : camera.position, t = tween ? tween.t1 : controls.target;
       if (p.position.distanceTo(base) < 1e-3 && p.target.distanceTo(t) < 1e-3) return;
       wheelMotion.reset(); controls.stopMotion();
@@ -1266,39 +1172,17 @@ export function createProductStage({ host = document.getElementById('stage'), la
     },
     /** Ziel der laufenden Kamerafahrt bzw. aktuelle Kamera */
     get ziel() { return { position: (tween ? tween.p1 : camera.position).clone(), target: (tween ? tween.t1 : controls.target).clone() }; },
-    reframe(dur = 700) {
-      const b = contentBox(); if (b.isEmpty()) return;
-      const base = tween ? tween.p1 : camera.position, t = tween ? tween.t1 : controls.target, dir = base.clone().sub(t);
-      if (dir.lengthSq() < 1e-8) return;
-      const cur = dir.length(); dir.normalize();
-      const nf = fitFrame(b, dir), pf = prevFit; prevFit = null;
-      const zoom = pf ? THREE.MathUtils.clamp(cur / pf.dist, 0.15, 8) : 1;
-      const k = pf && pf.size > 1e-6 ? nf.size / pf.size : 1;
-      const off = pf ? t.clone().sub(pf.center).multiplyScalar(k) : new THREE.Vector3();
-      const half = b.getSize(new THREE.Vector3()).multiplyScalar(0.5); off.clamp(half.clone().negate(), half);   // Blickpunkt bleibt am Inhalt
-      const target = nf.center.clone().add(off), pos = target.clone().addScaledVector(dir, nf.dist * zoom);
-      if (pos.y < 0.12 && dir.y > -0.5) pos.y = 0.12;
-      if (pos.distanceTo(base) < 1e-3 && target.distanceTo(t) < 1e-3) return;   // nichts zu tun
-      if (!dur || !live) { tween = null; camera.position.copy(pos); controls.target.copy(target); controls.sync(); invalidate(true); return; }
-      tween = { t: 0, dur: dur / 1000, p0: camera.position.clone(), p1: pos, t0: controls.target.clone(), t1: target }; invalidate();
-    },
     onPick(fn) { onPick = fn; }, onHover(fn) { onHover = fn; }, onHotspot(fn) { HS.onHit(fn); }, hoverHotspot: a => HS.hover(a),
     set autoRotate(v) { controls.autoRotate = v; controls.autoRotateSpeed = 0.5; },
     pause(v) { paused = v; },
-    // Ein einzelnes aktuelles Bild auf die Bühne (z. B. solange das geglättete Standbild noch entsteht) – ein Durchlauf, keine Dauerlast
-    renderOnce() { if (paused || !W || exporting || glLost()) return; const hid = helpers.visible; helpers.visible = false; try { fitShadow(); renderer.shadowMap.needsUpdate = true; CS.mark(); CS.render(); renderLive(); } catch (e) { recoverFrame(e); } finally { helpers.visible = hid; } },
-    flyTo, doors(side, open) { Doors.setAll(side, open); renderer.shadowMap.needsUpdate = true; CS.mark(); invalidate(); },
-    // Tastatur (Pfeile, +/−): kurze, weich auslaufende Schritte – auch bei gehaltener Taste gleichmäßig
-    zoomBy,
-    orbitBy(az, el) { tween = null; cameraVelocity = null; controls.rotateBy(az, -el); lastInput = performance.now(); invalidate(); },
+    // Türen öffnen oder schließen: side 'all' bzw. 'front' oder die id einer Bewegung
+    doors(side, open) { Doors.setAll(side, open); renderer.shadowMap.needsUpdate = true; CS.mark(); invalidate(); },
     // Galerie: Live-Bühne rechnet verdeckt mit (sofort bereit), Bedienung erst im 3D-Modus
     // '3d' frei steuerbar · 'fly' Kamerafahrt zwischen festen Ansichten (Bild läuft, Bedienung gesperrt) · 'gallery' GPU ruht
     setMode(m) { const on = m === '3d', run = on || m === 'fly'; if (run && !live) liveSince = performance.now(); live = run; controls.enabled = on;
       if (on) releaseControls(); else wheelMotion.reset();
       if (!run) { releaseControls(); if (tween) { camera.position.copy(tween.p1); controls.target.copy(tween.t1); const th = tween.then; tween = null; controls.sync(); th && th(); } camMoving = false; } host.classList.toggle('live', on); invalidate(); },
     get live() { return live; },
-    // laufende Kamerafahrt an der aktuellen Stelle anhalten (Nutzer greift während des Flugs ein)
-    halt() { tween = null; cameraVelocity = null; invalidate(); },
     // Grafikkontext: 'lost' · 'restored' · 'failed' (nicht wiederhergestellt)
     onContext(fn) { ctxFns.push(fn); }, get materialRevision() { return materialRevision; },
     get contextLost() { return glLost(); }, get contextEpoch() { return ctxEpoch; }, get exporting() { return exporting; },

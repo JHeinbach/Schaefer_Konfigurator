@@ -6,11 +6,10 @@
         Mailprogramme – Tabellen, Inline-Stile, Schrift ausgeschrieben, feste 640 px in Outlook, randlos auf dem Handy;
         Bausteine (Eckdaten, Werte, Codes, Schritte, Anhänge, Kästen) + reiner Text als Alternative
      2. Anfragen aus dem Konfigurator: Eingangsbestätigung an den Kunden, neue Anfrage an den Vertrieb – eine Ausführung
-        oder mehrere aus dem Warenkorb (je Ausführung eine Karte; Angebotsunterlagen im Anhang, siehe server/anfragen.js)
+        oder mehrere aus dem Warenkorb (je Ausführung eine Karte; Angebotsunterlagen im Anhang, siehe anfragen.js)
 
    Keine Links: Firmen-Mailsysteme (z. B. Microsoft 365 „Sichere Links“) schreiben Links um, rufen sie vorab auf
-   oder stufen E-Mails mit Links als verdächtig ein. Jede E-Mail nennt deshalb nur die Seite als Text
-    und – wo nötig – einen 6-stelligen Code, den man dort eingibt.
+   oder stufen E-Mails mit Links als verdächtig ein. Jede E-Mail nennt deshalb nur die Seite als Text.
 
    Jede Vorlage liefert { subject, html, text, art }. Alle Angaben von Personen (Namen, Firma) werden
    maskiert – eine Firma „<script>…“ erscheint als Text, nie als HTML.
@@ -27,7 +26,7 @@ const C = { brand: '#009FE3', brandInk: '#0079AD', brandSoft: '#EAF6FD', brandLi
 const FONT = "'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
 const MONO = "'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace";
 /** HTML maskieren @param {unknown} s */
-export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] || c));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] || c));
 /** Schrift ausgeschrieben statt Kurzform „font:“ – die versteht Outlook für Windows nicht zuverlässig
     @param {number} size @param {number} lh Zeilenhöhe in px @param {number} [weight] @param {string} [color] @param {string} [family] */
 const f = (size, lh, weight = 400, color = C.ink2, family = FONT) => `font-family:${family};font-size:${size}px;line-height:${lh}px;font-weight:${weight};color:${color};mso-line-height-rule:exactly`;
@@ -36,8 +35,6 @@ const p = (/** @type {string} */ html) => `<p style="margin:0 0 16px;${f(15, 24)
 const B = html => `<b style="color:${C.ink};font-weight:600">${html}</b>`;
 const hello = name => (name ? `Guten Tag ${esc(name)},` : 'Guten Tag,');
 const helloText = name => (name ? `Guten Tag ${name},` : 'Guten Tag,');
-// Gültigkeit in Worten: bis 1 Tag in Stunden („24 Stunden“ statt „1 Tag“), darüber in Tagen
-const dauer = min => (min > 1440 && min % 1440 === 0 ? `${min / 1440} Tage` : min % 60 === 0 ? `${min / 60} ${min === 60 ? 'Stunde' : 'Stunden'}` : `${min} Minuten`);
 /** Zeitpunkt in Worten, deutsche Zeit: „1. Dezember 2026, 13:05 Uhr“ @param {Date} d */
 const zeitpunkt = d => `${d.toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Berlin' })}, ${d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Berlin' })} Uhr`;
 
@@ -73,8 +70,6 @@ const anhaenge = anhang => tab(anhang.map(([art, text], i) => `<tr><td width="62
 const escNr = t => esc(t).replace(/\b([A-Z]{1,4}\d{2}-\d{3,6})\b/g, '<span style="white-space:nowrap">$1</span>');
 /** Eckdaten nebeneinander (auf dem Handy untereinander) @param {Array<[string, string]>} fakten */
 const eckdaten = fakten => kasten(tab(`<tr>${fakten.filter(([, v]) => v).map(([k, v], i, a) => `<td class="fakt" valign="top" width="${Math.floor(100 / a.length)}%" style="padding:0 ${i < a.length - 1 ? 16 : 0}px 0 0">${kl(k)}<div style="${f(15, 22, 600, C.ink)}">${escNr(v)}</div></td>`).join('')}</tr>`), { bg: C.fill });
-/** Großer Code (Bestätigen, Passwort) @param {string} code */
-const codeGross = code => `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0"><tr><td bgcolor="${C.brandSoft}" style="background-color:${C.brandSoft};border:1px solid ${C.brandLine};border-radius:12px;padding:16px 28px">${kl('Ihr Code', C.brandInk)}<div style="${f(34, 42, 700, C.ink, MONO)};letter-spacing:.22em">${esc(code)}</div></td></tr></table>`;
 
 /**
  * Rahmen aller E-Mails: Logo, Markenstreifen oder großes Bild, Titel, Abschnitte (fertige Zeilen aus zeile()), Fuß.
@@ -128,42 +123,17 @@ a[x-apple-data-detectors],u+#body a{color:inherit!important;text-decoration:none
 </body></html>`;
 }
 
-/**
- * Konto-E-Mails (Code, Passwort, Freischaltung) im gemeinsamen Rahmen
- * @param {{ preheader: string, title: string, body: string[], code?: string, steps?: string[], note?: string,
- *   warn?: string, after?: string[], reason: string, antwort?: string }} o body/after/steps/note/warn: fertiges HTML (Werte schon maskiert)
- */
-function layout(o) {
-  return rahmen({ preheader: o.preheader, title: o.title, reason: o.reason, antwort: o.antwort, einleitung: o.body,
-    abschnitte: [
-      o.code ? zeile(codeGross(o.code), { oben: 10 }) : '',
-      o.steps && o.steps.length ? zeile(ablauf(o.steps.map(s => /** @type {[string, string]} */ (['', s]))), { oben: 24 }) : '',
-      o.note ? zeile(kasten(`<div style="${f(14, 22)}">${o.note}</div>`), { oben: 24 }) : '',
-      o.warn ? zeile(kasten(`<div style="${f(14, 22, 400, C.warn)}">${o.warn}</div>`, { bg: C.warnSoft, linie: C.warnLine }), { oben: 20 }) : '',
-      o.after && o.after.length ? zeile(o.after.map(p).join(''), { oben: 24, unten: 0 }) : '',
-    ] });
-}
 /** Reiner Text: gleiche Aussagen, Code und Seite ausgeschrieben @param {Array<string | null>} lines */
 const plain = lines => lines.filter(l => l !== null).join('\n').replace(/\n{3,}/g, '\n\n').trim() + '\n\n-- \nSCHÄFER Werke · Konfigurator\nDiese E-Mail wurde automatisch versendet.\n';
 /** Trennlinie für den reinen Text @param {string} titel */
 const abschnittText = titel => ['', titel.toUpperCase(), '─'.repeat(Math.min(48, Math.max(12, titel.length)))];
 
-const AREA = { kunde: 'Kundenkonto', staff: 'Mitarbeiterkonto' };
-
 /** Seite als Text, fett (kein Link) @param {string} page */
 const pageB = page => `<b style="color:${C.ink}">${esc(page)}</b>`;
-const CODE_ONCE = 'Er gilt nur zusammen mit Ihrer E-Mail-Adresse und nur einmal. Geben Sie ihn nicht weiter – niemand von SCHÄFER fragt danach.';
-
-/* ---------------------------------------------------------------------
-   2. Konto anlegen
-   --------------------------------------------------------------------- */
 
 /* ---------------------------------------------------------------------
    2. Anfragen aus dem Konfigurator – eine Ausführung oder mehrere aus dem Warenkorb
    --------------------------------------------------------------------- */
-/** Tabelle Merkmal → Wert in hinterlegten Kästen (Raumanfragen) @param {Array<[string, string]>} rows */
-const factTable = rows => tab(rows.filter(([, v]) => v).map(([k, v], i) => `
-        <tr><td valign="top" style="padding:8px 12px 8px 0;${i ? `border-top:1px solid ${C.line};` : ''}${f(13, 20, 400, C.ink3)};width:42%">${esc(k)}</td><td valign="top" style="padding:8px 0;${i ? `border-top:1px solid ${C.line};` : ''}${f(13, 20, 600, C.ink)}">${esc(v)}</td></tr>`).join(''));
 
 /**
  * Eine angefragte Ausführung (ein Vorgang)
@@ -182,7 +152,7 @@ const zubehoerAus = t => {
   for (const z of zeilen.slice(i + 1)) { const m = /^(\d+) × (.+)$/.exec(z.trim()); if (!m) break; out.push([Number(m[1]), m[2]]); }
   return out;
 };
-/** Innenausstattung oder Sonderausführung angepasst? (Kopfzeile des Klartexts aus spind-innen.js) */
+/** Innenausstattung oder Sonderausführung angepasst? Erkennt die Kopfzeile, die ein Produktpaket in den Hinweis schreibt */
 const angepasst = (/** @type {string} */ t) => /^Innenausstattung und Sonderausführung|^Sonderausführung \(/m.test(String(t || ''));
 /** Mehrere Ausführungen: kurze Übersicht oben (Nr., Stückzahl, Titel, Vorgang) – der Überblick vor den Einzelheiten @param {AnfragePosition[]} pos */
 const uebersicht = pos => tab(pos.map((x, i) => {

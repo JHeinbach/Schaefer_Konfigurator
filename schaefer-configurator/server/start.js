@@ -3,8 +3,10 @@
    ---------------------------------------------------------------------
    Inhalt
      1. Seiten: / und /produkte (Auswahl), /admin, /<adresse> (Konfigurator), sonst 404
-     2. Dateien: /app/… (Oberfläche), /gemeinsam/… (Engine), /pakete/<produkt>/<stand>/… (Produktpakete)
-     3. starten(): Datenbank, mitgelieferte Produkte, erster Zugang
+     2. Dateien: /app/… (Oberfläche), /gemeinsam/… (Engine), /pakete/<produkt>/<stand>/… (Produktpakete);
+        beantworten(): Vorschauschutz, dann Schnittstellen (api.js), Dateien oder Seiten
+     3. vorbereiten(): Datenbank und mitgelieferte Produkte (auch Vercel, api/index.js)
+        starten(): eigener HTTP-Server; direkt aufgerufen (npm start) zusätzlich Link für das erste Admin-Konto
    Kein Build: Was im Ordner liegt, wird ausgeliefert.
    ===================================================================== */
 import http from 'node:http';

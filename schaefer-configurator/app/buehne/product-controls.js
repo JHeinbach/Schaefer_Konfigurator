@@ -4,11 +4,14 @@
      1. Bildratenunabhängige kurze Eingabedämpfung ohne künstlichen Nachlauf
      2. Getrennter Drehpunkt und Blickpunkt: Cursorzoom ohne automatische Kamerafahrt
      3. Maus, Stift, Touch, Zeigerverlust und unterbrechbare Bedienung
+   Ereignisse (addEventListener): start, end, change (Kamera bewegt), input (Nutzereingabe).
+   Zoom per Mausrad und Pinch rechnet product-stage.js (onZoom, dolly).
    ===================================================================== */
 import { dampedStep } from './camera-framing.js';
 
 export function createProductControls(THREE, camera, element) {
   const listeners = new Map(), pointers = new Map();
+  // Gedämpfte Eingabeachsen: 0 Drehen waagrecht, 1 Drehen senkrecht, 2/3 Verschieben x/y (in Pixeln)
   const axes = Array.from({ length: 4 }, () => ({ value: 0, velocity: 0, goal: 0 }));
   const pivot = new THREE.Vector3(), target = new THREE.Vector3();
   const up = new THREE.Vector3(0, 1, 0), right = new THREE.Vector3(), q = new THREE.Quaternion();
@@ -20,7 +23,6 @@ export function createProductControls(THREE, camera, element) {
     target, pivot, enabled: true, enableZoom: true, enablePan: true, autoRotate: false, autoRotateSpeed: .5,
     rotateSpeed: .55, panSpeed: .8, touchScroll: true, zoomSpeed: .9, minDistance: .06, maxDistance: 40,
     minPolarAngle: .025, maxPolarAngle: Math.PI - .025,
-    get _pointers() { return [...pointers.keys()]; },
     get dragged() { return moved; },
     get interacting() { return pointers.size > 0 || axes.some(a => Math.abs(a.goal - a.value) > 1e-6 || Math.abs(a.velocity) > 1e-5); },
     addEventListener(type, fn) { if (!listeners.has(type)) listeners.set(type, new Set()); listeners.get(type).add(fn); },
@@ -90,6 +92,7 @@ export function createProductControls(THREE, camera, element) {
     },
     onZoom: null,
   };
+  // Senkrechtes Wischen bleibt beim Browser (Seite scrollen), alles andere übernimmt die Bühne
   element.style.touchAction = 'pan-y';
   function point(e) { return { x: e.clientX, y: e.clientY, startX: e.clientX, startY: e.clientY, type: e.pointerType, button: e.button, pan: e.button === 2 || e.shiftKey || e.ctrlKey || e.metaKey }; }
   function pair() { const [a, b] = [...pointers.values()]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, distance: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)) }; }

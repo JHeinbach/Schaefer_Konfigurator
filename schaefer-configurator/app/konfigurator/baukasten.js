@@ -140,5 +140,6 @@ export function createBaukasten(def) {
     };
     return b;
   }
+  // Werkstoffe als Getter weiterreichen: feste Werkstoffe (k.stahl …) entstehen erst beim ersten Zugriff
   return { THREE, url, modell, bau, ...Object.defineProperties({}, Object.getOwnPropertyDescriptors(werkstoffe)), get stahl() { return werkstoffe.stahl; }, get schwarz() { return werkstoffe.schwarz; }, get verzinkt() { return werkstoffe.verzinkt; }, get alu() { return werkstoffe.alu; }, get edelstahl() { return werkstoffe.edelstahl; }, get chrom() { return werkstoffe.chrom; }, get gummi() { return werkstoffe.gummi; } };
 }

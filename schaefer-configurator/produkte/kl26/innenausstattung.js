@@ -1,7 +1,7 @@
 /* =====================================================================
-   Kleiderspind KL26 – Schritt „Sonderwunsch“ (früher „Innenausstattung“): Einteilung und Ausführung je Abteil, dann der ganze Spind.
-   Oben der Hinweis: Sonderwünsche erst ab einer bestimmten Stückzahl, Machbarkeit wird geprüft.
+   Kleiderspind KL26 – Schritt „Sonderwunsch“ (früher „Innenausstattung“): Einteilung und Ausführung je Abteil, dann der ganze Spind
    ---------------------------------------------------------------------
+   Oben der Hinweis: Sonderwünsche erst ab einer bestimmten Stückzahl, Machbarkeit wird geprüft.
    Ein Schritt, nach Abteilen geordnet: oben „Alle gleich“ oder Abteil 1, 2, 3 …; je Abteil zuerst die
    Einteilung (Türen, Fachböden, Kleiderstangen, Trennwand), dann die Türfarbe. Darunter, was den ganzen Spind betrifft
    (Schrägdach, Schloss, Wünsche). Alles ist in 3D zu sehen; Zubehör zum Dazukaufen steht in zukauf.js.
@@ -9,8 +9,8 @@
    Kleiderstange hängt unter einem Boden oder dem Deckel und wandert mit ihm, die Trennwand hängt an der obersten Stange.
    Ziehen in der Zeichnung springt von Schlitz zu Schlitz; die 3D-Bühne folgt sofort.
    Ausgangspunkt ist die Einteilung der Produktgruppe (o.gruppe): bei KL26-W4FB sind die Abteile verschieden (links Kleidung,
-   rechts 4 Fachböden) – dann beginnt der Schritt bei Abteil 1 statt bei „Alle gleich“. Zylinderschloss ist seit KL26 ein
-   eigenes Merkmal (Schritt „Tür, Schloss & Boden“) und steht hier nicht mehr zur Wahl.
+   rechts 4 Fachböden) – dann beginnt der Schritt bei Abteil 1 statt bei „Alle gleich“. Das Zylinderschloss ist ein eigenes
+   Merkmal (Schritt „Tür, Schloss & Boden“); hier erscheint es nur noch, wenn ein älterer Link es als Sonderwunsch enthält.
    Inhalt
      1. Zeichnung des Abteils (SVG)  2. Bedienfeld  3. Ereignisse (Klicks, Texteingabe, Ziehen)
    ===================================================================== */
@@ -210,5 +210,6 @@ export function createInnenausstattung(o) {
     o.setzen(innen);
     return true;
   }
-  return { html, klick, eingabe, runter, ziehen, hoch, abteil: () => (gleich ? -1 : aktiv), zuruecksetzen() { gleich = true; aktiv = 0; gewaehlt = -1; tuerWahl = 0; } };
+  // html, klick, eingabe: Schritt „Sonderwunsch“; runter, ziehen, hoch: Ziehen in der Zeichnung (zeiger in aufbau.js)
+  return { html, klick, eingabe, runter, ziehen, hoch, zuruecksetzen() { gleich = true; aktiv = 0; gewaehlt = -1; tuerWahl = 0; } };
 }

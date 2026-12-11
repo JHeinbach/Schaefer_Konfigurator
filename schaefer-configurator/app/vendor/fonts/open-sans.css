@@ -1,5 +1,9 @@
-/* Open Sans (variabel) – lokal ausgeliefert, SIL Open Font License 1.1 (LICENSE-OpenSans-OFL.txt).
-   Hausschrift der SCHÄFER-Website; genutzt im ganzen Konfigurator: Kundenansicht, Rack, Raumplaner, Portal, Mitarbeiterbereich. */
+/* =====================================================================
+   Open Sans (variable Schrift) – lokal ausgeliefert, keine fremden Server
+   Lizenz: SIL Open Font License 1.1 (LICENSE-OpenSans-OFL.txt).
+   Hausschrift der SCHÄFER-Website; eingebunden von allen Seiten in app/
+   (Produktauswahl, Konfigurator, Admin, Zugang, Fehlerseite).
+   ===================================================================== */
 @font-face {
   font-family: 'Open Sans';
   font-style: normal;

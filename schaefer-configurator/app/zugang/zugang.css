@@ -1,4 +1,9 @@
-/* Zugangsseite – Werte wie auf der Produktauswahl (app/start/start.css). Inhalt: Grundwerte · Karte · Formular · Telefon */
+/* ===================================================================
+   Zugangsseite (zugang.html): Foto links, Passwortformular rechts
+   -------------------------------------------------------------------
+   Werte wie auf der Produktauswahl (app/start/start.css).
+   Inhalt: Grundwerte · Karte · Formular · Telefon, weniger Bewegung
+   =================================================================== */
 :root { --brand: #009FE3; --brand-ink: #0077B3; --ink: #1A1A1A; --ink-3: #666A6E; --rot: #B42318; }
 *, *::before, *::after { box-sizing: border-box; }
 body { display: grid; place-items: center; min-height: 100dvh; margin: 0; padding: 24px; background: #F5F5F5; color: var(--ink); font: 400 15px/1.55 'Open Sans', 'Segoe UI', system-ui, sans-serif; letter-spacing: .02em; -webkit-font-smoothing: antialiased; }

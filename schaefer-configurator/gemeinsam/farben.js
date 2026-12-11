@@ -1,9 +1,12 @@
 /* =====================================================================
-   Zentrale Farben und Texturen (Browser und Server)
+   Zentrale Farben und Texturen (Browser; Produktpakete importieren sie als „konfigurator/farben“)
+   ---------------------------------------------------------------------
+   Die Exporte sind Vertrag mit hochgeladenen Paketen und dürfen nicht wegfallen.
    Inhalt
      1. Bekannte RAL-Farben und Holzmaserungen als Ausgangsbestand
      2. Laufzeitbestand und Auswahl aktiver Oberflächen
    ===================================================================== */
+/* ---------- 1. Ausgangsbestand ---------- */
 export const DEFAULT_COLORS = {
   '1004': { name: 'Goldgelb', hex: '#E2A70B' }, '1021': { name: 'Rapsgelb', hex: '#EEB200' }, '1023': { name: 'Verkehrsgelb', hex: '#F0B400' }, '2004': { name: 'Reinorange', hex: '#E25303' },
   '3000': { name: 'Feuerrot', hex: '#A72920' }, '3003': { name: 'Rubinrot', hex: '#9B1B24' }, '3020': { name: 'Verkehrsrot', hex: '#C1121C' },
@@ -21,13 +24,16 @@ export const DEFAULT_TEXTURES = {
   ahorn: { name: 'Ahorn', type: 'wood', early: [236,214,176], late: [214,186,142], ring: 10, pores: .12, rays: .4, warp: 5, roughness: .62 },
   kirsche: { name: 'Kirsche', type: 'wood', early: [190,120,82], late: [150,86,54], ring: 8, pores: .3, rays: .3, warp: 8, roughness: .62 },
 };
+/* ---------- 2. Laufzeitbestand ---------- */
 export const COLORS = structuredClone(DEFAULT_COLORS), TEXTURES = structuredClone(DEFAULT_TEXTURES);
+/** Bestand komplett ersetzen @param {{ colors: object, textures: object }} library */
 export function applySurfaceLibrary(library) {
   for (const [target, source] of [[COLORS, library.colors], [TEXTURES, library.textures]]) {
     for (const key of Object.keys(target)) delete target[key];
     for (const [key, value] of Object.entries(source)) target[key] = { ...value };
   }
 }
+/** Auswahlliste [id, Anzeigename] aller aktiven Oberflächen; die aktuelle bleibt auch dann drin, wenn sie gelöscht ist */
 export const surfaceOptions = (current) => [
   ...Object.entries(COLORS).filter(([id,v]) => v.active !== false || id === current).map(([id,v]) => [id, `${/^\d{4}$/.test(id) ? 'RAL ' : ''}${id} ${v.name}${v.active === false ? ' (gelöscht)' : ''}`]),
   ...Object.entries(TEXTURES).filter(([id,v]) => v.active !== false || id === current).map(([id,v]) => [id, `Textur: ${v.name}${v.active === false ? ' (gelöscht)' : ''}`]),
