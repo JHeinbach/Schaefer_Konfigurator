@@ -103,7 +103,7 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .stage-wrap:fullscreen { border-radius: 0; }
 @media (pointer: coarse) { #stage canvas { touch-action: pan-y !important; } .stage-wrap:fullscreen canvas { touch-action: none !important; } }
 
-.lader { position: absolute; inset: 0; z-index: 8; display: grid; place-items: center; background: var(--fill); transition: opacity .6s var(--ease), visibility 0s linear .6s; }
+.lader { position: absolute; inset: 0; z-index: 8; display: grid; place-items: center; background: var(--fill); transition: opacity .35s var(--ease), visibility 0s linear .35s; }
 .lader.hide { opacity: 0; visibility: hidden; pointer-events: none; }
 .lader-in { display: grid; justify-items: center; gap: 18px; padding: 0 24px; color: var(--ink-3); font-size: var(--fs-md); text-align: center; animation: lader .6s var(--ease) both; }
 .lader-in img { width: auto; height: 52px; max-width: 78%; object-fit: contain; }
