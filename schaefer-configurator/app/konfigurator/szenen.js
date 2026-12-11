@@ -26,9 +26,9 @@ const BLENDE_MS = 240;   // Dauer des Aus- und Einblendens
 export function createSzenen(o) {
   const url = name => (EINGEBAUT.includes(name) ? `/app/raeume/${name}.glb` : o.eigeneRaeume?.().find(r => r.k === name)?.datei || '');
   let api = null;
-  // Räume erst nach dem ersten Bild laden: ein Raum hat mehrere MB und nähme dem Produkt sonst die Leitung weg.
-  // Bis dahin steht das Produkt vor der Hintergrundfarbe des Raums; Renderings (bereit) laden sofort.
-  let frei = false;
+  // Räume laden erst, wenn app.js sie freigibt: Start im Studio → nach dem ersten Bild alle Räume nacheinander im Hintergrund
+  // (vorladen); Start im gemerkten Raum → sofort, das erste Bild wartet darauf. Renderings (bereit) laden immer sofort.
+  let frei = false, vorladen = null;
   const fabrik = ({ container, maxAnisotropy, onChange }) => {
     const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
     const raeume = new Map();   // name → { g, links, rechts, abstand } | Promise
@@ -93,6 +93,8 @@ export function createSzenen(o) {
       },
       fit(b) { box = b ? b.clone() : null; zeigen(); },
       nachladen() { if (aktuell !== 'studio') raum(aktuell); },
+      /** Räume nacheinander laden (einer nach dem anderen, damit die Leitung frei bleibt) */
+      async vorladen(namen) { for (const n of namen) if (url(n)) await raum(n); },
       aktualisieren: zeigen,
       /** Wartet, bis ein Raum geladen ist (für Renderings in diesem Raum) */
       bereit: name => Promise.resolve(url(name) ? raum(name) : null),
@@ -126,8 +128,10 @@ export function createSzenen(o) {
     return api;
   };
   fabrik.aktualisieren = () => api?.aktualisieren();
-  /** Nach dem ersten Bild: gewählten Raum jetzt laden (app.js) */
+  /** Räume ab jetzt laden; der gewählte sofort (app.js) */
   fabrik.freigeben = () => { if (frei) return; frei = true; api?.nachladen(); };
+  /** Alle Räume im Hintergrund nacheinander laden, damit ein Wechsel später sofort geht (app.js, nach dem ersten Bild) */
+  fabrik.vorladen = namen => { fabrik.freigeben(); return (vorladen ??= api ? api.vorladen(namen) : Promise.resolve()); };
   fabrik.bereit = name => api?.bereit(name) || Promise.resolve(null);
   return fabrik;
 }

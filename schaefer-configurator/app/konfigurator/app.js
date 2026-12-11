@@ -87,7 +87,7 @@ function speichern(blob, name) { const a = document.createElement('a'); a.href =
 const S = { def: null, werte: {}, ev: null, schritt: 0, schritte: [], tueren: false, bausatz: null, gesendet: null, bild: '', formular: {}, nummer: null, masse: null, korbId: null };
 /* Warenkorb (warenkorb.js): mehrere Ausführungen sammeln und zusammen anfragen; S.korbId = Position, die gerade bearbeitet wird */
 const Korb = createWarenkorb({ esc, api, onExtern: () => korbGeaendert(), onHinweis: t => toast(t) });
-// Erster Start im Raum statt im leeren Studio (im Raum wirkt das Produkt besser); gewählt bleibt gewählt
+// Start im Studio (schnell da); wer zuletzt einen Raum gewählt hatte, startet in diesem Raum (startUmgebung)
 const UI = { umgebung: LS.get('ks-umgebung') || '', masse: false, inhalt: LS.get('ks-inhalt') !== '0', qualitaet: LS.get('ks-qualitaet') || 'high' };
 function auswerten(eingabe, pinned) {
   const ev = evaluate(S.def, eingabe, pinned ? { pinned } : {});
@@ -149,13 +149,34 @@ let UMGEBUNGEN = [
   { k: 'buero', t: 'Personalraum', bg: 'radial-gradient(circle at 70% 36%, #3B3F43 0 10%, transparent 11%), linear-gradient(180deg, #E3E0DA 0 74%, #C9B497 74% 100%)' },
   { k: 'beton', t: 'Sichtbeton', bg: 'radial-gradient(ellipse 14% 6% at 70% 40%, #009FE3 0 98%, transparent 100%), linear-gradient(180deg, #BDBBB6 0 74%, #C7AE8E 74% 100%)' },
 ];
-/** Räume des Produkts: „umgebungen“ wählt aus den eingebauten aus, „raeume“ bringt eigene mit, „umgebung“ ist der Startraum */
+/** Räume des Produkts: „umgebungen“ wählt aus den eingebauten aus, „raeume“ bringt eigene mit, „umgebung“ ist der bevorzugte Raum
+    (Galeriebilder, wird zuerst vorgeladen). Geöffnet wird im Studio, außer der Besucher hatte zuletzt einen Raum gewählt. */
 let RAUM = 'umkleide';
 function umgebungenBilden(def) {
   const eigene = (def.raeume || []).map(r => ({ k: r.id, t: r.name, bg: r.farbe || '#D9DCDF', datei: new URL(r.datei, location.origin + def.basis).href, licht: r.licht })), alle = [...UMGEBUNGEN, ...eigene], liste = def.umgebungen?.length ? def.umgebungen : UMGEBUNGEN.map(u => u.k).concat(eigene.map(u => u.k));
   UMGEBUNGEN = alle.filter(u => u.k === 'studio' || liste.includes(u.k));
   RAUM = [def.umgebung, 'umkleide', UMGEBUNGEN.find(u => u.k !== 'studio')?.k].find(k => UMGEBUNGEN.some(u => u.k === k)) || 'studio';
-  if (!UMGEBUNGEN.some(u => u.k === UI.umgebung)) UI.umgebung = RAUM;
+  if (!UMGEBUNGEN.some(u => u.k === UI.umgebung)) UI.umgebung = 'studio';
+}
+/* Laden in zwei Stufen, damit schnell ein drehbares Bild da ist:
+   • Studio: zuerst nur das Produkt; danach laden alle Räume nacheinander im Hintergrund, ein Wechsel geht dann sofort.
+   • Gemerkter Raum: Produkt und Raum laden zusammen und erscheinen gemeinsam (kein Raum, der nachträglich auftaucht).
+   In beiden Fällen zeichnet die Bühne zuerst in „Standard“ und schaltet in Ruhe auf die gewählte Qualität hoch. */
+const Start = { qualitaet: null };
+function vorladenPlanen() {
+  if (navigator.connection?.saveData) return;   // Datensparmodus: Räume erst laden, wenn sie gewählt werden
+  const namen = [RAUM, ...UMGEBUNGEN.map(u => u.k)].filter((k, i, a) => k !== 'studio' && a.indexOf(k) === i);
+  setTimeout(() => Szenen.vorladen(namen), 2500);   // erst die Teile der Ausführung und die Beispielbestückung
+}
+function qualitaetNachschalten() {
+  const ziel = Start.qualitaet; if (!ziel) return;
+  const versuch = () => {
+    if (Start.qualitaet !== ziel) return;   // inzwischen selbst gewählt
+    if (performance.now() - (APP.lastInput || 0) < 1500 || bauLaeuft || bauTimer) { setTimeout(versuch, 700); return; }   // nicht mitten im Drehen
+    Start.qualitaet = null; GFX.quality.level = ziel; Stage.applyQuality();
+    if (!$('#szene').hidden) szeneZeichnen();
+  };
+  setTimeout(versuch, 2500);
 }
 const QUALITAET = { standard: 'Standard', high: 'Hoch', ultra: 'Ultra' };
 let ansicht = 'hero';
@@ -227,13 +248,14 @@ async function umbauen() {
   await Stage.prepare(gruppe);
   await aktuell;   // laufendes Rendering erst fertigstellen; wartende Renderings beginnen nach dem Umbau
   if (nr !== bauNr) { Stage.disposeGroup(gruppe); return; }
+  // Erstes Bild im gemerkten Raum: Produkt und Raum erscheinen zusammen
+  if (ersterAufbau && Stage.env !== 'studio') { await Szenen.bereit(Stage.env); if (nr !== bauNr) { Stage.disposeGroup(gruppe); return; } }
   Stage.setContent(gruppe);
   S.masse = gruppe.userData.masse; S.gruppe = gruppe; GALERIE = GALERIE_ALLE.filter(g => !g.offen || beweglich()); ansichtenZeichnen(); tuerKnopf(); R.punkte = punkte; Szenen.aktualisieren();
   if (ersterAufbau) {
     ersterAufbau = false;
     Stage.applyShot('hero', { dur: 0 }); Stage.setMode('3d'); Stage.ready(); rahmenMerken(); drehHinweis(true);
-    // Erst wenn das Produkt zu sehen ist, den Raum laden (szenen.js)
-    requestAnimationFrame(() => requestAnimationFrame(() => Szenen.freigeben()));
+    vorladenPlanen(); qualitaetNachschalten();
   } else rahmen(700);
   if (S.tueren) Stage.doors('all', true);
   masseZeichnen(true);
@@ -292,7 +314,7 @@ function szeneZeichnen() {
     ? `<div class="ll">${ld('mappe', ICON.mappe, 'Bildermappe', 'Alle Ansichten als ZIP')}${ld('png4k', ICON.bild, 'Bild in 4K', 'Aktueller Blickwinkel')}${ld('png8k', ICON.bild, 'Bild in 8K', 'Für Druck und Großformat')}${ld('glb', ICON.wuerfel, '3D-Modell', 'GLB, vereinfacht')}${ld('usdz', ICON.ar, istIOS() ? 'In AR ansehen' : 'AR-Modell', istIOS() ? 'Im Raum aufstellen' : 'Für iPhone und iPad')}</div>`
     : `<div class="sz-gruppe"><div class="sz-l"><span>Hintergrund</span><b>${u.t}</b></div><div class="sz-bgs">${UMGEBUNGEN.map(x => `<button type="button" class="sz-bg" data-umgebung="${x.k}" aria-pressed="${UI.umgebung === x.k}" aria-label="${x.t}" title="${x.t}"><i style="background:${x.bg}"></i></button>`).join('')}</div></div>
       ${schalter('masse', 'Bemaßung', UI.masse)}${P.inhaltLaden ? schalter('inhalt', 'Beispielbestückung', UI.inhalt) : ''}
-      <div class="sz-zeile"><span>Qualität</span>${seg('qualitaet', Object.entries(QUALITAET), GFX.quality.level, 'Darstellungsqualität')}</div>`;
+      <div class="sz-zeile"><span>Qualität</span>${seg('qualitaet', Object.entries(QUALITAET), Start.qualitaet || GFX.quality.level, 'Darstellungsqualität')}</div>`;
   // Neu zeichnen, ohne den Tastaturfokus zu verlieren
   const akt = document.activeElement, merk = akt && akt.closest('#szene') ? ['tab', 'umgebung', 'qualitaet', 'masse', 'inhalt'].map(k => [k, akt.dataset[k]]).find(([, v]) => v !== undefined) : null;
   $('#szene').innerHTML = `<div class="sz-kopf">${seg('tab', [['darstellung', 'Darstellung'], ['laden', 'Herunterladen']], tab, 'Bereich')}<button type="button" class="sz-zu" data-szene-zu aria-label="Schließen">${ICON.x}</button></div><div class="sz-inhalt">${inhalt}</div>`;
@@ -316,7 +338,7 @@ function tuerUmschalten(id) {
   if (UI.masse) masseZeichnen(true);
 }
 function umgebungSetzen(k) {
-  UI.umgebung = k; LS.set('ks-umgebung', k); Stage.setEnvironment(k);
+  UI.umgebung = k; LS.set('ks-umgebung', k); Szenen.freigeben(); Stage.setEnvironment(k);
   if (k !== 'studio' && ansicht !== 'hero') zeigeAnsicht('hero'); else rahmen(700);
   szeneZeichnen();
   // Zusammenfassung offen: Überschrift und Bilder in der neuen Umgebung
@@ -344,7 +366,7 @@ function buehneStarten() {
     else if (t.dataset.umgebung) umgebungSetzen(t.dataset.umgebung);
     else if (t.dataset.masse !== undefined) { UI.masse = t.dataset.masse === '1'; masseZeichnen(); rahmen(500); szeneZeichnen(); }
     else if (t.dataset.inhalt !== undefined) { UI.inhalt = t.dataset.inhalt === '1'; LS.set('ks-inhalt', UI.inhalt ? '1' : '0'); if (UI.inhalt) inhaltNachladen(); else bauPlanen(); szeneZeichnen(); }
-    else if (t.dataset.qualitaet) { GFX.quality.level = t.dataset.qualitaet; LS.set('ks-qualitaet', t.dataset.qualitaet); Stage.applyQuality(); szeneZeichnen(); }
+    else if (t.dataset.qualitaet) { Start.qualitaet = null; GFX.quality.level = t.dataset.qualitaet; LS.set('ks-qualitaet', t.dataset.qualitaet); Stage.applyQuality(); szeneZeichnen(); }
   });
   document.addEventListener('pointerdown', e => { if (!e.target.closest('#szene, #szeneKnopf')) szeneOffen(false); });
   $('#vollbild').addEventListener('click', () => {
@@ -1341,6 +1363,10 @@ async function start() {
   Extras.merken(zustand());
   if (Object.keys(start).length) adresseSchreiben();
   zeichnen();
+  // Erst schlicht zeichnen, die gewählte Qualität kommt nach dem ersten Bild (qualitaetNachschalten)
+  if (GFX.quality.level !== 'standard') { Start.qualitaet = GFX.quality.level; GFX.quality.level = 'standard'; }
+  // Gemerkter Raum: gleich mitladen (das erste Bild wartet darauf); sonst laden die Räume erst nach dem ersten Bild
+  if (UI.umgebung !== 'studio') Szenen.freigeben();
   try { buehneStarten(); }
   catch (e) { console.error(e); fehlerSeite('Die 3D-Darstellung konnte nicht gestartet werden. Bitte laden Sie die Seite neu.'); return; }
   try {
