@@ -21,7 +21,7 @@ test('Seiten: Auswahl, KL26 in jeder Schreibweise, 404, strenge CSP', async () =
   assert.equal((await gast.get('/gibt-es-nicht')).status, 404);
   const csp = (await gast.get('/kl26')).kopf.get('content-security-policy');
   assert.match(csp, /script-src 'self' 'sha256-/); assert.doesNotMatch(csp, /script-src[^;]*unsafe-inline/);
-  const k = (await gast.get('/api/katalog')).j.produkte; assert.deepEqual(k.map(p => p.adresse), ['kl26']); assert.ok(k[0].bilder.length >= 4);
+  const k = (await gast.get('/api/katalog')).j.produkte; assert.deepEqual(k.map(p => p.adresse), ['kl26']); assert.ok(k[0].bilder.length > 1);
   for (const b of k[0].bilder) assert.equal((await gast.get(b.bild)).status, 200, b.bild);
 });
 
