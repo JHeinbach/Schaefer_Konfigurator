@@ -1,19 +1,20 @@
 /* =====================================================================
    Kleiderspind KL26 – Zubehör zum Dazukaufen (nicht im 3D-Fenster)
    ---------------------------------------------------------------------
-   Ohne Oberfläche und ohne 3D: von Browser (Konfigurator, Warenkorb) und Tests gemeinsam genutzt.
+   Daten und Regeln ohne Oberfläche; genutzt von aufbau.js (Angabe „_zub“, Zusammenfassung, Anfrage) und zukauf.js (Schritt „Zubehör“).
    Zubehör sind lose Teile, die man zum Spind dazukauft – sie verändern den Spind nicht und erscheinen
    deshalb nur als Foto und Stückzahl. Was den Spind selbst verändert (Böden, Trennwand, Schrägdach, Türfarben),
    steht in spind-innen.js und ist in 3D zu sehen.
-   Vorlage: C+P-Zubehör für Stahlspinde im Schäfer Shop (Stand 12/2026; Seiten in produktwissen/quellen/roh/shop-spinde/seiten/,
-   Fotos unter bilder/). Ob ein Teil zum KL26 passt, bestätigt der Vertrieb mit dem Angebot – deshalb steht
-   das Zubehör als Wunsch in der Anfrage (Preise auf Anfrage). Handy-Ladeanschluss: noch ohne Quelle und Foto (Platzhalter).
-     { [id]: Stückzahl }   (nur gewählte Teile; leer = ohne Zubehör)
+   Vorlage: C+P-Zubehör für Stahlspinde im Schäfer Shop (Stand 12/2026; Fotos unter bilder/). Ob ein Teil zum KL26 passt,
+   bestätigt der Vertrieb mit dem Angebot – deshalb steht das Zubehör als Wunsch in der Anfrage (Preise auf Anfrage).
+   Handy-Ladeanschluss: noch ohne Quelle und Foto (Platzhalter).
+   Auswahl: { [id]: Stückzahl }   (nur gewählte Teile; leer = null = ohne Zubehör)
    Inhalt
      1. Katalog  2. Bereinigen  3. Kurzform für Adresse, Merkliste und Warenkorb  4. Klartext für Anfrage und Vertrieb
    ===================================================================== */
 
-/* 1. Katalog: Reihenfolge = Anzeige. jeAbteil: Vorschlag beim Hinzufügen = Anzahl der Abteile. shop = Artikelnummer Schäfer Shop */
+/* 1. Katalog: Reihenfolge = Anzeige. kurz = Buchstabe in der Kurzform (nie ändern, steht in gespeicherten Links); bild = Foto
+   bilder/<bild>.webp; shop = Artikelnummer Schäfer Shop; jeAbteil: Vorschlag beim Hinzufügen = Anzahl der Abteile */
 export const ZUBEHOER = [
   { id: 'schuhschale', kurz: 's', name: 'Schuhschale', text: 'Kunststoff schwarz, 242 × 330 mm', bild: 'schuhschale', shop: '408130', jeAbteil: true },
   { id: 'handtuchhalter', kurz: 'h', name: 'Handtuchhalter', text: 'Für die Türinnenseite', bild: 'handtuchhalter', shop: '408138', jeAbteil: true },

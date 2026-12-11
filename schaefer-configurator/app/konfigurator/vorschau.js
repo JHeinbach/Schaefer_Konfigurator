@@ -1,12 +1,13 @@
 /* =====================================================================
    Konfigurator – Vorschaublase: So sieht die Auswahl an der aktuellen Konfiguration aus
    ---------------------------------------------------------------------
-   Verweilt die Maus kurz auf einer Auswahl, erscheint eine kleine Blase mit Bild (klein gerechnet, eigener Ausschnitt je
-   Merkmal; Produktgruppe mit offenen Türen der ersten zwei Abteile, Türausführung und Schloss als Nahaufnahme) und Entscheidungshilfe. Gerechnet wird mit demselben Renderer wie die Bühne in ein eigenes kleines Bild –
-   die Bühne selbst bleibt unberührt. Bilder werden gemerkt – aber nur fertige: Lädt eine Textur noch nach (z. B. die
-   Buchenleisten der Sitzbank beim ersten Zeigen), wird das Bild nach dem Laden neu gerechnet und erst dann gemerkt.
+   Verweilt die Maus kurz auf einer Auswahl, erscheint eine kleine Blase mit Bild und Entscheidungshilfe. Den Ausschnitt
+   wählt das Paket je Merkmal (P.ausschnitt): ganz, unten, innen (alle Türen offen), teiloffen (Türen der ersten zwei Abteile
+   offen), tuer bzw. schloss (Nahaufnahme). Gerechnet wird mit demselben Renderer wie die Bühne in ein eigenes kleines Bild –
+   die Bühne selbst bleibt unberührt. Bilder werden gemerkt – aber nur fertige: Lädt eine Textur noch nach (z. B. eine
+   Holztextur beim ersten Zeigen), wird das Bild nach dem Laden neu gerechnet und erst dann gemerkt.
    Inhalt
-     1. Kleines Bild rechnen  2. Blase zeigen, platzieren, schließen
+     1. Kleines Bild rechnen  2. Blase zeigen, platzieren, schließen  3. Fertiges Bild für den Warenkorb (rechnenFertig)
    ===================================================================== */
 import * as THREE from 'three';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
@@ -34,7 +35,8 @@ export function createVorschau({ stage, bauen, darf, inhalt }) {
     technik = { scene, hdr, bild, out, streif, cam: new THREE.PerspectiveCamera(28, B / H, 0.02, 60), puffer: new Uint8Array(B * H * 4) };
     return technik;
   }
-  /** Ecken des Nahbereichs: Tür bzw. Schloss der ersten Tür, die eines hat (bei Doppel-Abteilen hält die rechte Tür das Schloss) */
+  /** Ecken des Nahbereichs: Tür bzw. Schloss der ersten Tür, die eines hat (bei Doppel-Abteilen hält die rechte Tür das Schloss).
+      Erwartet im Aufbau eine Gruppe „Schloss“ innerhalb einer Gruppe „Tür 1“, „Tür 2“ …; fehlt sie, zeigt die Blase das ganze Produkt. */
   function nahUmriss(g, art) {
     const kasten = o => { const b = new THREE.Box3(); o.traverse(m => { if (m.isMesh && m.visible && !m.userData.treffer && !m.userData.noFit) b.expandByObject(m); }); return b; };
     const ecken = b => [0, 1].flatMap(i => [0, 1].flatMap(j => [0, 1].map(k => new THREE.Vector3(i ? b.max.x : b.min.x, j ? b.max.y : b.min.y, k ? b.max.z : b.min.z))));
@@ -61,7 +63,7 @@ export function createVorschau({ stage, bauen, darf, inhalt }) {
     const S = stage(), r = S.renderer, t = aufbauen(), g = bauen(werte); if (!g) return null;
     const unfertig = offeneTexturen(g);
     const offen = ausschnitt === 'innen'; if (offen) for (const a of Object.values(g.userData.anims)) a.set(1);
-    // teiloffen (Produktgruppe): Türen der ersten zwei Abteile offen, die übrigen zu – Einteilung und geschlossene Front zugleich
+    // teiloffen: Türen der ersten zwei Abteile (Bewegungen „tuer1…“, „tuer2…“) offen, die übrigen zu – Einteilung und geschlossene Front zugleich
     const teil = ausschnitt === 'teiloffen'; if (teil) for (const [id, a] of Object.entries(g.userData.anims)) if (/^tuer[12](\D|$)/.test(id)) a.set(1);
     t.scene.environment = S.scene.environment; t.scene.environmentIntensity = 0.82;
     t.scene.add(g); g.updateMatrixWorld(true);
@@ -152,7 +154,8 @@ export function createVorschau({ stage, bauen, darf, inhalt }) {
   addEventListener('scroll', schliessen, { passive: true });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') schliessen(); });
   document.documentElement.addEventListener('pointerleave', schliessen);
-  // Für gespeicherte Bilder (Warenkorb): erst rechnen, wenn alle Texturen da sind (höchstens 8 s warten)
+  /* ---------- 3. Fertiges Bild ----------
+     Für gespeicherte Bilder (Merkliste): erst rechnen, wenn alle Texturen da sind (höchstens 8 s warten) */
   async function rechnenFertig(werte, ausschnitt) {
     let c = rechnen(werte, ausschnitt);
     for (const seit = performance.now(); c?.unfertig && performance.now() - seit < 8000;) {
@@ -161,5 +164,5 @@ export function createVorschau({ stage, bauen, darf, inhalt }) {
     }
     return c;
   }
-  return { schliessen, rechnen, rechnenFertig, leeren() { bilder.clear(); } };
+  return { rechnenFertig };
 }

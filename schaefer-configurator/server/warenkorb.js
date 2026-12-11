@@ -1,8 +1,9 @@
 /* =====================================================================
    Geteilter Warenkorb: mit einem Schlüssel auf jedem Gerät öffnen, ohne Konto
    ---------------------------------------------------------------------
-   Der Schlüssel (erzeugt, 60 Bit, oder selbst ausgedacht mit Mindeststärke) ist nur als Hash gespeichert.
-   Inhalt: 1. Schlüssel  2. Positionen prüfen  3. Anlegen, Öffnen, Speichern
+   Der Schlüssel (erzeugt, 60 Bit, oder selbst ausgedacht mit Mindeststärke) ist nur als Hash gespeichert. Wer ihn kennt,
+   kann den Warenkorb lesen und ändern – er ist das einzige Geheimnis, deshalb gelten für selbst ausgedachte Schlüssel Mindeststufen.
+   Inhalt: 1. Schlüssel  2. Positionen prüfen  3. anlegen(), oeffnen(), speichern()
    ===================================================================== */
 import crypto from 'node:crypto';
 import { q } from './db.js';
@@ -11,9 +12,9 @@ import { HttpError } from './http.js';
 /* ---------- 1. Schlüssel ---------- */
 const ZEICHEN = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';   // ohne 0/O, 1/I – gut abzulesen und abzuschreiben
 const ERZEUGT = /^[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/;
-export const MAX_POSITIONEN = 12;
+const MAX_POSITIONEN = 12;
 /** Anforderungen je Stufe (selbst ausgedachte Schlüssel) */
-export const STUFEN = [
+const STUFEN = [
   null,
   { min: 8, text: 'mindestens 8 Zeichen mit Buchstaben und Zahl' },
   { min: 10, text: 'mindestens 10 Zeichen mit Groß- und Kleinbuchstaben, Zahl und Sonderzeichen' },
@@ -22,14 +23,14 @@ export const STUFEN = [
 ];
 /** Schlüssel vereinheitlichen: Ränder weg; ein erzeugter Schlüssel darf klein, mit Leerzeichen oder ohne Striche eingegeben werden
     @param {unknown} roh */
-export function normal(roh) {
+function normal(roh) {
   const s = String(roh ?? '').trim().replace(/\s+/g, ' ');
   const kompakt = s.toUpperCase().replace(/[\s-]/g, '');
   if (/^[A-HJ-NP-Z2-9]{12}$/.test(kompakt)) return `${kompakt.slice(0, 4)}-${kompakt.slice(4, 8)}-${kompakt.slice(8)}`;
   return s;
 }
 /** Höchste erfüllte Stufe (0 = zu schwach) @param {string} s */
-export function stufe(s) {
+function stufe(s) {
   if (ERZEUGT.test(s)) return 9;
   const buchstabe = /\p{L}/u.test(s), zahl = /\d/.test(s), gross = /\p{Lu}/u.test(s), klein = /\p{Ll}/u.test(s), sonder = /[^\p{L}\d]/u.test(s);
   let n = 0;
@@ -37,8 +38,9 @@ export function stufe(s) {
   if (n && gross && klein && sonder) for (const k of [2, 3, 4]) if (s.length >= /** @type {any} */ (STUFEN[k]).min) n = k;
   return n;
 }
+// Fester Vorsatz vor dem Hash: darf sich nie ändern, sonst lassen sich gespeicherte Warenkörbe nicht mehr öffnen
 const hash = (/** @type {string} */ s) => crypto.createHash('sha256').update('skl-warenkorb|' + s).digest('hex');
-export function erzeugen() {
+function erzeugen() {
   const b = crypto.randomBytes(12); let s = '';
   for (let i = 0; i < 12; i++) s += ZEICHEN[b[i] % 32] + (i === 3 || i === 7 ? '-' : '');
   return s;
@@ -49,8 +51,8 @@ const fehlt = () => new HttpError(404, 'Zu diesem Schlüssel gibt es keinen Ware
 
 /* ---------- 2. Positionen ---------- */
 const text = (/** @type {unknown} */ v, /** @type {number} */ n) => String(v ?? '').slice(0, n);
-/** Positionen des Warenkorbs (warenkorb.js) prüfen und kürzen – fremde Felder fallen weg @param {unknown} roh */
-export function positionen(roh) {
+/** Positionen aus dem Browser prüfen und kürzen – fremde Felder fallen weg @param {unknown} roh */
+function positionen(roh) {
   if (!Array.isArray(roh)) throw new HttpError(400, 'Ungültiger Warenkorb.', { code: 'warenkorb_ungueltig', hinweis: 'Bitte die Seite neu laden.' });
   if (roh.length > MAX_POSITIONEN) throw new HttpError(400, `Höchstens ${MAX_POSITIONEN} Ausführungen je Warenkorb.`, { code: 'warenkorb_voll', hinweis: 'Bitte zuerst einen Teil anfragen.' });
   return roh.map(p => {

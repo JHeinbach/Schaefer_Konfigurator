@@ -132,7 +132,7 @@ const GFX = (() => {
       M.swing = new THREE.MeshBasicMaterial({ color: '#009FE3', transparent: true, opacity: 0.09, depthWrite: false, side: THREE.DoubleSide });
       M.swingLine = new THREE.LineDashedMaterial({ color: '#009FE3', dashSize: 0.03, gapSize: 0.02, transparent: true, opacity: 0.8 });
     },
-    maxAniso: () => aniso, canvasTex: () => null, clearCache() {},
+    maxAniso: () => aniso,
   };
 })();
 const APP = { motionUntil: 0, lastInput: 0 };
@@ -157,7 +157,7 @@ const QUALITAET = { standard: 'Standard', high: 'Hoch', ultra: 'Ultra' };
 let ansicht = 'hero';
 /* Rahmung: Das Produkt steht in jeder Fensterform mittig in der freien Fläche über der Werkzeugleiste (rahmen.js).
    Eigene Drehung und eigener Zoom bleiben erhalten; nach Umbau, Türbewegung und Größenänderung wird neu eingepasst. */
-const R = { punkte: null, letzte: null, frei: false };
+const R = { punkte: null, letzte: null };
 const punkteFuer = offen => (R.punkte ? (offen ? R.punkte.offen : R.punkte.zu) : null);
 /* Räume im Maßstab (szenen.js) */
 const Szenen = createSzenen({ produktBreite: () => (S.masse ? S.masse.breite / 1000 : 0.9), eigeneRaeume: () => UMGEBUNGEN.filter(u => u.datei) });
@@ -229,7 +229,7 @@ async function umbauen() {
     ersterAufbau = false;
     Stage.applyShot('hero', { dur: 0 }); Stage.setMode('3d'); Stage.ready(); rahmenMerken(); drehHinweis(true);
   } else rahmen(700);
-  if (S.tueren) Stage.doors('all', true); else if (R.offen) R.offen = Stage.Doors.list.some(x => x.target > 0.5);
+  if (S.tueren) Stage.doors('all', true);
   masseZeichnen(true);
   zusammenfassungAktualisieren();
   Float?.check();
@@ -308,7 +308,6 @@ function tuerUmschalten(id) {
   Stage.Doors.toggle(d); Stage.renderer.shadowMap.needsUpdate = true; Stage.invalidate(true);
   S.tueren = Stage.Doors.list.filter(x => x.door).every(x => x.target > 0.5); tuerKnopf();   // Schubladen hinter Türen zählen nicht mit
   if (UI.masse) masseZeichnen(true);
-  Stage.Doors.list.some(x => x.target > 0.5) ? (R.offen = true) : (R.offen = false);
 }
 function umgebungSetzen(k) {
   UI.umgebung = k; LS.set('ks-umgebung', k); Stage.setEnvironment(k);
@@ -350,7 +349,7 @@ function buehneStarten() {
   // Hinweisleisten über dem Kopf (z. B. lokale Testdatenbank) mitrechnen, damit die Bühne ganz ins Fenster passt
   const versatz = () => document.documentElement.style.setProperty('--versatz', Math.max(0, Math.round($('.arbeit').getBoundingClientRect().top + scrollY - $('#kopf').offsetHeight)) + 'px');
   versatz(); new ResizeObserver(versatz).observe(document.body);
-  // Telefon: Beim Scrollen löst sich die Bühne als kleines Fenster (fenster.js)
+  // Telefon: 3D-Ansicht fest oben, Großansicht per Knopf (fenster.js)
   Float = createFenster({
     wrap: $('#stageWrap'), spalte: $('.buehne-spalte'), slot: $('.stage-slot'), kopf: $('#kopf'), ctl: $('#fensterCtl'), lasche: $('#fensterLasche'), schliessen: $('#stageClose'),
     // beim Ausfüllen der Anfrage (Schrittansicht) bleibt der Platz für das Formular frei
@@ -551,8 +550,8 @@ function schritteBilden() {
   S.schritte = [...merkmalSchritte, { id: 'zusammenfassung', name: 'Zusammenfassung', merkmale: [] }, { id: 'anfrage', name: 'Anfrage', merkmale: [] }];
 }
 const zwei = n => String(n).padStart(2, '0');
-/** Sichtbar: nicht von einer Regel ausgeblendet und nicht von einer Regel fest gesetzt (nur ein möglicher Wert, z. B. „Höhen“
-    folgt der Produktgruppe) – ohne eigene Darstellungsart, damit der Produkt-Assistent im Mitarbeiterbereich nichts überschreibt */
+/** Sichtbar: nicht von einer Regel ausgeblendet und nicht von einer Regel fest gesetzt (nur ein möglicher Wert, z. B. die
+    Höhe folgt der Produktgruppe) – dann gibt es nichts zu wählen */
 function sichtbar(ch) { const st = S.ev.state[ch.id]; return !(st && st.hidden) && !(st && st.locked && Array.isArray(st.allowed) && st.allowed.length === 1); }
 const auswahlText = schritt => schritt.eigen ? schritt.eigen.text() : schritt.merkmale.filter(sichtbar).map(ch => anzeigeWert(ch, S.werte[ch.id])).join(' · ');
 const anzeigeWert = (ch, v) => P.anzeige(ch, v) ?? nameOf(ch, v);
@@ -679,7 +678,7 @@ const schluessel = () => JSON.stringify(S.werte);
 const code = () => (S.nummer && S.nummer.key === schluessel() ? S.nummer.nr : (S.ev && S.ev.numbers && S.ev.numbers.configuredNumber)) || '';
 // Typenschlüssel (Typ): Grundausführung nach SCHÄFER-Typenübersicht, z. B. „KL26-G 3/2 400 K DV SBU G7016 T5010“ – Vorlage numbering.typeKey
 const typ = () => (S.ev && S.ev.numbers && S.ev.numbers.typeKey) || '';
-/* Zusammenfassung (): Die 3D-Ansicht bleibt; rechts daneben Titel, Typ, SCHÄFER-Code und die
+/* Zusammenfassung: Die 3D-Ansicht bleibt; rechts daneben Titel, Typ, SCHÄFER-Code und die
    nächsten Schritte (Anfragen, Warenkorb, Speichern, Bilder). Darunter – über den Pfeil erreichbar – Renderings in der gewählten
    Umgebung und die gewählte Ausstattung in der Reihenfolge der Schritte (#zsUnten außerhalb der Arbeitsfläche, volle Breite). */
 // Formate passen zu den Kacheln (3 : 2 Spalten, gleiche Zeilenhöhe) – nichts wird beschnitten
@@ -746,7 +745,7 @@ function zusUntenZeichnen(an) {
   const el = $('#zsUnten'); if (!el) return;
   el.hidden = !an; el.innerHTML = an ? zusammenfassungUntenHtml() : '';
 }
-/* Renderings der Zusammenfassung: nacheinander in der gewählten Umgebung (Studio → Umkleide), je Ausführung einmal */
+/* Renderings der Zusammenfassung: nacheinander in der gewählten Umgebung (im Studio: im Startraum des Produkts), je Ausführung einmal */
 let galerieLauf = 0;
 async function galerieStarten() {
   if (!Stage || !S.gruppe || !$('#zsGalerie')) return;
@@ -802,7 +801,7 @@ function bildGross(start) {
   d.addEventListener('close', () => d.remove());
 }
 
-/* Konfiguration speichern (): großes Bild des Produkts auf einem Grund, der sich nach der
+/* Konfiguration speichern: großes Bild des Produkts auf einem Grund, der sich nach der
    Türfarbe richtet; darunter „Auf diesem Gerät merken“ und „SCHÄFER-Code kopieren“ bzw. den Link. */
 function rgbVon(hex) { const h = String(hex || '#C9CDCF').replace('#', ''); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); }
 function grundVerlauf() {
@@ -814,8 +813,7 @@ function grundVerlauf() {
   return `linear-gradient(180deg, ${rgb(oben)} 0%, ${rgb(mix(oben, [236, 238, 240], 0.5))} 52%, #F7F8F9 100%)`;
 }
 const konfigLink = () => { adresseSchreiben(); const u = new URL(location.href); return u.href; };
-/** Bodenschatten unter ein freigestelltes Bild legen: Kontaktschatten entlang der unteren Kante der Silhouette (je Spalte der
-    tiefste deckende Punkt) und ein weicher Umgebungsschatten – das Produkt steht sichtbar auf dem Boden, statt zu schweben */
+/** Freigestelltes Produktfoto für den Speichern-Dialog: je Ausführung einmal gerechnet und gemerkt */
 let freiBild = { key: '', url: '' };
 function freigestellt() {
   const key = JSON.stringify(zustand());
@@ -918,7 +916,7 @@ function codeRegistrieren() {
     .catch(() => { registriert = ''; });
 }
 
-/* ---------- 7. Anfrage (fünfter Schritt) und Warenkorb ---------- */
+/* ---------- 7. Anfrage und Warenkorb ---------- */
 /** Kurzbeschreibung für Warenkorb und Anfrage: Merkmale außer Anzahl und Breite (stehen im Titel), Farben ohne RAL-Nummer */
 function kurzText() {
   const ms = S.schritte.flatMap(s => s.merkmale).filter(sichtbar).filter(ch => !P.imTitel.includes(ch.id));
@@ -1201,13 +1199,6 @@ function dialog(html, onSubmit) {
   $('[data-schliessen]', d)?.addEventListener('click', () => d.close());
   return d;
 }
-async function teilen() {
-  adresseSchreiben();
-  const u = new URL(location.href); const url = u.href;
-  if (navigator.share && matchMedia('(pointer: coarse)').matches) { try { await navigator.share({ title: titelText(), url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
-  try { await navigator.clipboard.writeText(url); }
-  catch { dialog(`<h2>Link zu Ihrer Konfiguration</h2><p>Bitte kopieren:</p><input readonly value="${esc(url)}" class="eingabe"><div class="knoepfe"><button class="btn voll" value="ok">Fertig</button></div>`); }
-}
 function codeDialog() {
   dialog(`<h2>SCHÄFER-Code eingeben</h2><p>Mit dem Code aus Ihrer Zusammenfassung oder E-Mail öffnen Sie eine gespeicherte Ausführung.</p>
     <div class="feld"><label for="dCode">Code</label><input id="dCode" class="eingabe" required autocomplete="off" autocapitalize="characters" placeholder="z. B. KLEID-1A2B3C4D-X" style="text-transform:uppercase"></div>
@@ -1269,22 +1260,20 @@ function bedienungBinden() {
     else if (akt === 'vor') Extras.vor();
     else if (akt === 'merken') Extras.speichern();
     else if (akt === 'merkliste') Extras.liste();
-    else if (akt === 'teilen') teilen();
     else if (akt === 'speichern') speichernDialog();
     else if (akt === 'zs-runter') $('#zsUnten')?.scrollIntoView({ behavior: reduziert() ? 'auto' : 'smooth', block: 'start' });
     else if (akt === 'warenkorb') { formularLesen(); korbOffen($('#korbLeiste').hidden); }
     else if (akt === 'korb-anfragen') { formularLesen(); korbOffen(false); schrittWechseln(S.schritte.findIndex(x => x.id === 'anfrage')); }
-    else if (akt === 'korb-rein' || akt === 'korb-neu') inKorb();
+    else if (akt === 'korb-rein') inKorb();
     else if (akt === 'korb-ersetzen') inKorb({ ersetzen: true });
     else if (akt === 'korb-ende') { S.korbId = null; zeichnen(); }
     else if (akt === 'korb-weiter') { formularLesen(); korbOffen(false); S.korbId = null; S.gesendet = null; zeichnen(); schrittWechseln(0); }
     else if (akt === 'code') codeDialog();
     else if (akt === 'neu') { alleSetzen(S.def.start || {}); S.gesendet = null; S.schritt = 0; adresseSchreiben(); zeichnen(); bauPlanen(); }
     else if (akt === 'zusammenfassung' || akt === 'anfragen') schrittWechseln(S.schritte.findIndex(x => x.id === (akt === 'anfragen' ? 'anfrage' : 'zusammenfassung')));
-    else if (akt === 'downloads') { UI.tab = 'laden'; $('#szene').hidden = true; szeneOffen(true); if (Float?.enabled) window.scrollTo({ top: 0, behavior: reduziert() ? 'auto' : 'smooth' }); }
     else if (akt === 'code-kopieren' || akt === 'typ-kopieren') kopieren(e.target.closest('[data-akt]'), akt === 'code-kopieren' ? (codeRegistrieren(), code()) : typ());
   });
-  // Anfrageformular (Schritt 5): Eingaben merken, damit sie beim Wechseln der Schritte erhalten bleiben
+  // Zahlen- und Textmerkmale übernehmen; Eingaben im Anfrageformular merken, damit sie beim Wechseln der Schritte erhalten bleiben
   document.addEventListener('change', e => { const t = e.target; if (t.dataset?.mz) zahlWaehlen(t.dataset.mz, t.valueAsNumber); else if (t.dataset?.mt) waehlen(t.dataset.mt, t.value.trim()); });
   document.addEventListener('input', e => { if (e.target.closest('#anfrage')) formularLesen(); else P.schritte.forEach(x => x.eingabe?.(e)); });
   document.addEventListener('change', e => { const i = e.target.closest?.('[data-korb-eingabe]'); if (i) { i.value = Korb.setzeMenge(i.closest('[data-korb]').dataset.korb, i.value); korbSumme(); } });

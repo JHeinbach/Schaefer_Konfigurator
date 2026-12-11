@@ -7,7 +7,7 @@
      3. Cookies und Anfragekörper (mit Größenbegrenzung)
      4. Sicherheits-Kopfzeilen (CSP, HSTS, nosniff, Frame-Schutz …)
      5. Antworten: JSON, Datei
-     6. Statische Dateien (nur lokaler Server; auf Vercel liefert das CDN)
+     6. Statische Dateien (eigener Server; auf Vercel liefert das CDN /app und /gemeinsam selbst aus, siehe vercel.json)
      7. Router: route('GET', '/api/kunden/:id', handler)
 
    Fehlerprinzip: Jede Fehlermeldung an Nutzer besteht aus
@@ -41,7 +41,7 @@ export class HttpError extends Error {
     super(message); this.status = status; this.hinweis = hinweis; this.code = code; this.details = details;
   }
 }
-/** Fehler auslösen: fail(404, 'Kunde nicht gefunden.', { hinweis: 'Bitte die Liste neu laden.' }) */
+/** Fehler auslösen: fail(404, 'Diese Anfrage gibt es nicht.', { hinweis: 'Bitte die Liste neu laden.' }) */
 export const fail = (status, message, extra) => { throw new HttpError(status, message, extra); };
 
 /* ---------------------------------------------------------------------
@@ -171,5 +171,5 @@ export function createRouter() {
     }
     return pathMatched ? { wrongMethod: true } : null;
   };
-  return { get: (p, h) => add('GET', p, h), post: (p, h) => add('POST', p, h), put: (p, h) => add('PUT', p, h), del: (p, h) => add('DELETE', p, h), match, routes };
+  return { get: (p, h) => add('GET', p, h), post: (p, h) => add('POST', p, h), put: (p, h) => add('PUT', p, h), del: (p, h) => add('DELETE', p, h), match };
 }

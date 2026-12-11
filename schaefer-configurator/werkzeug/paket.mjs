@@ -6,7 +6,8 @@
    npm run paket -- verkleinern <ein> <aus> Modell für das Web aufbereiten (auch Draco-Dateien); Namen und Teile bleiben
    npm run paket -- pruefen <ordner>        gleiche Prüfung wie beim Hochladen
    npm run paket -- packen <ordner>         prüfen und als ZIP neben den Ordner legen
-   Inhalt: 1. Befehle  2. Modell lesen
+   Die Modell-Befehle brauchen die Entwickler-Abhängigkeiten (npm ci ohne --omit=dev).
+   Inhalt: 1. Ordner lesen und prüfen  2. Modell lesen und verkleinern  3. Befehle
    ===================================================================== */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -17,6 +18,8 @@ import { writeZip } from '../server/tabellen.js';
 
 const [befehl, a, b] = process.argv.slice(2), ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ende = t => { console.error(t); process.exit(1); };
+
+/* ---------- 1. Ordner lesen und prüfen ---------- */
 function lesen(ordner, rel = '') { const m = new Map(); for (const e of fs.readdirSync(path.join(ordner, rel), { withFileTypes: true })) { if (e.name.startsWith('.')) continue; const p = rel ? `${rel}/${e.name}` : e.name; if (e.isDirectory()) for (const [k, v] of lesen(ordner, p)) m.set(k, v); else m.set(p, fs.readFileSync(path.join(ordner, p))); } return m; }
 function pruefen(ordner) {
   if (!ordner || !fs.existsSync(ordner)) ende('Bitte den Produktordner angeben.');
@@ -29,7 +32,7 @@ function pruefen(ordner) {
   return { dateien, produkt: r.produkt };
 }
 
-/* ---------- 2. Modell lesen ---------- */
+/* ---------- 2. Modell lesen und verkleinern ---------- */
 async function io() {
   const [{ NodeIO }, { ALL_EXTENSIONS }, draco, { MeshoptDecoder, MeshoptEncoder }] = await Promise.all([import('@gltf-transform/core'), import('@gltf-transform/extensions'), import('draco3dgltf'), import('meshoptimizer')]);
   await MeshoptDecoder.ready; await MeshoptEncoder.ready;
@@ -51,7 +54,7 @@ async function verkleinern(ein, aus) {
   await i.write(aus, doc); console.log(`${(fs.statSync(ein).size / 1048576).toFixed(1)} MB → ${(fs.statSync(aus).size / 1048576).toFixed(1)} MB: ${aus}`);
 }
 
-/* ---------- 1. Befehle ---------- */
+/* ---------- 3. Befehle ---------- */
 if (befehl === 'neu') {
   const id = path.basename(a || ''); if (!/^[a-z0-9][a-z0-9-]{1,40}$/.test(id)) ende('Bitte einen Ordnernamen aus a–z, 0–9 und Bindestrich angeben.'); if (fs.existsSync(a)) ende(`${a} gibt es schon.`);
   fs.cpSync(path.join(ROOT, 'beispiele', 'materialschrank'), a, { recursive: true }); const f = path.join(a, 'produkt.json'), d = JSON.parse(fs.readFileSync(f, 'utf8')); fs.writeFileSync(f, JSON.stringify({ ...d, id, adresse: id, name: id }, null, 2) + '\n'); console.log(`Angelegt: ${a}. Weiter mit docs/PRODUKTPAKET.md.`);

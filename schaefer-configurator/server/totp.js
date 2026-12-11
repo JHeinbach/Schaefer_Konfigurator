@@ -4,13 +4,12 @@
    Inhalt
      1. Base32 (RFC 4648) für das Geheimnis, wie es Authenticator-Apps erwarten
      2. Einmalcodes nach RFC 6238: HMAC-SHA-1, 30 Sekunden, 6 Ziffern, ±1 Zeitschritt Toleranz
-     3. Geheimnis verschlüsseln/entschlüsseln: AES-256-GCM, Schlüssel aus TOTP_SCHLUESSEL (HKDF),
-        an das Konto gebunden (Konto-ID als zusätzliche Authentisierung)
-     4. Wiederherstellungscodes: 10 Stück „abcde-fghjk“ (50 Bit), gespeichert nur als HMAC
-     5. otpauth-Adresse und QR-Code als SVG – vollständig auf dem Server erzeugt, kein externer Dienst
+     3. Geheimnis verschlüsseln/entschlüsseln: AES-256-GCM, Schlüssel per HKDF aus geheimnis() (einstellungen.js),
+        an einen Zweck gebunden (Konto-ID bzw. „smtp“ als zusätzliche Authentisierung)
+     4. otpauth-Adresse und QR-Code als SVG – vollständig auf dem Server erzeugt, kein externer Dienst
 
-   Reine Rechenfunktionen ohne Datenbank; gespeichert wird über server/konten.js,
-   der Ablauf (Anmeldung, Einrichtung) steht in server/konten.js.
+   Reine Rechenfunktionen ohne Datenbank. Ablauf und Speichern (Anmeldung, Einrichtung) stehen in konten.js;
+   mail.js nutzt die Verschlüsselung auch für das SMTP-Passwort.
    ===================================================================== */
 import crypto from 'node:crypto';
 import qrcode from 'qrcode-generator';
@@ -20,7 +19,7 @@ import qrcode from 'qrcode-generator';
    --------------------------------------------------------------------- */
 const B32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
 /** @param {Buffer} buf */
-export function base32Encode(buf) {
+function base32Encode(buf) {
   let bits = 0, value = 0, out = '';
   for (const b of buf) {
     value = (value << 8) | b; bits += 8;
@@ -30,7 +29,7 @@ export function base32Encode(buf) {
   return out;
 }
 /** @param {string} s */
-export function base32Decode(s) {
+function base32Decode(s) {
   const clean = String(s).toUpperCase().replace(/[\s=-]/g, '');
   let bits = 0, value = 0; const out = [];
   for (const ch of clean) {
@@ -47,11 +46,11 @@ export const newSecret = () => base32Encode(crypto.randomBytes(20));
 /* ---------------------------------------------------------------------
    2. Einmalcodes
    --------------------------------------------------------------------- */
-export const PERIOD = 30, DIGITS = 6;
+const PERIOD = 30, DIGITS = 6;
 /** Zeitschritt zu einem Zeitpunkt (Millisekunden) */
-export const stepAt = (ms = Date.now()) => Math.floor(ms / 1000 / PERIOD);
+const stepAt = (ms = Date.now()) => Math.floor(ms / 1000 / PERIOD);
 /** Code zu einem Zeitschritt @param {string} secretB32 @param {number} step @param {number} [digits] */
-export function codeAt(secretB32, step, digits = DIGITS) {
+function codeAt(secretB32, step, digits = DIGITS) {
   const msg = Buffer.alloc(8);
   msg.writeBigUInt64BE(BigInt(step));
   const h = crypto.createHmac('sha1', base32Decode(secretB32)).update(msg).digest();
@@ -60,13 +59,13 @@ export function codeAt(secretB32, step, digits = DIGITS) {
   return String(bin % 10 ** digits).padStart(digits, '0');
 }
 /** Eingabe auf Ziffern reduzieren („123 456“ → „123456“); null, wenn es kein App-Code ist @param {unknown} input */
-export function normTotp(input) {
+function normTotp(input) {
   const d = String(input ?? '').replace(/[\s-]/g, '');
   return /^\d{6}$/.test(d) ? d : null;
 }
 /**
  * Code prüfen (aktueller Schritt ±1, gegen Uhrabweichung). Liefert den passenden Zeitschritt oder null.
- * Ob dieser Schritt schon verwendet wurde, entscheidet die Datenbank (mfaService.useStep).
+ * Ob dieser Schritt schon verwendet wurde, prüft konten.js über die Spalte totp_schritt (jeder Code gilt nur einmal).
  * @param {string} secretB32 @param {unknown} input @param {number} [ms]
  */
 export function matchStep(secretB32, input, ms = Date.now()) {
@@ -83,11 +82,9 @@ export function matchStep(secretB32, input, ms = Date.now()) {
 /* ---------------------------------------------------------------------
    3. Verschlüsselung des Geheimnisses
    --------------------------------------------------------------------- */
-/** Mindestlänge des Schlüssels in Zeichen (wie ZUGANG_SCHLUESSEL) */
-export const MIN_KEY = 32;
 /** @param {string} master @param {string} purpose */
 const derive = (master, purpose) => Buffer.from(crypto.hkdfSync('sha256', Buffer.from(master, 'utf8'), Buffer.from('schaefer-konfigurator-totp'), Buffer.from(purpose), 32));
-/** @param {string} master @param {string} secretB32 @param {string} profileId */
+/** @param {string} master geheimnis() @param {string} secretB32 @param {string} profileId Konto-ID oder Zweck */
 export function encryptSecret(master, secretB32, profileId) {
   const iv = crypto.randomBytes(12);
   const c = crypto.createCipheriv('aes-256-gcm', derive(master, 'secret-v1'), iv);
@@ -107,9 +104,9 @@ export function decryptSecret(master, enc, profileId) {
 }
 
 /* ---------------------------------------------------------------------
-   5. otpauth-Adresse und QR-Code
+   4. otpauth-Adresse und QR-Code
    --------------------------------------------------------------------- */
-export const ISSUER = 'SCHÄFER Konfigurator';
+const ISSUER = 'SCHÄFER Konfigurator';
 /** @param {string} secretB32 @param {string} account E-Mail-Adresse */
 export function otpauthUri(secretB32, account) {
   const label = `${encodeURIComponent(ISSUER)}:${encodeURIComponent(account)}`;

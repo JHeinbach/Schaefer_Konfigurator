@@ -1,5 +1,8 @@
 /* =====================================================================
    Kleiderspind KL26 – Strichzeichnungen der Auswahl
+   ---------------------------------------------------------------------
+   Statt Fotos zeigt die Auswahl kleine SVG-Skizzen des Spinds, die sich nach der übrigen Auswahl richten (Anzahl, Breite,
+   Fachhöhe, Unterbau). Übrige Merkmale liefern '' (ohne Bild; Farben erscheinen ohnehin als Farbfelder).
    Inhalt: piktogramm(merkmal, wert, werte) · Schloss · Türlüftung
    ===================================================================== */
 import { abteilArt, istDoppel } from './spind-innen.js';

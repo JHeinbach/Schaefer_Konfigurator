@@ -1,6 +1,9 @@
+# SCHÄFER Konfigurator als Container (eigener Server). Ein Prozess je Datenordner; /daten muss ein dauerhaftes
+# Volume sein und gesichert werden (Datenbank, Produktpakete, Schlüssel). Einstellungen per -e, siehe .env.example.
 FROM node:24-slim
 WORKDIR /konfigurator
 COPY package.json package-lock.json ./
+# Ohne Entwickler-Abhängigkeiten: die braucht nur „npm run paket“ (Modelle verkleinern)
 RUN npm ci --omit=dev
 COPY . .
 RUN mkdir /daten && chown node:node /daten

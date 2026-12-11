@@ -1,11 +1,15 @@
 /* =====================================================================
-   Verankerte Animationsbuttons für Kundenseite und Produktbearbeitung
+   KLICKPUNKTE AUF DEM MODELL – runde Knöpfe an beweglichen Teilen
+   Jeder Punkt (userData.hotspots des Modells: { anim, obj, at, n, label })
+   hängt an einem Teil, folgt ihm bei jeder Bewegung und öffnet bzw.
+   schließt es per Klick. Aussehen: model-buttons.css.
    Inhalt
-     1. Lokale Anker mit Kamera und bewegter Baugruppe projizieren
-     2. Verborgene Ziele ausblenden; Maus und Tastatur ohne Drehgeste bedienen
+     1. Sichtschutz-Quader: Korpus verdeckt Punkte dahinter
+     2. set: Knöpfe für ein neues Modell anlegen
+     3. update: Punkte auf den Bildschirm projizieren, Verdeckte ausblenden, Beschriftung
    ===================================================================== */
 import { createInteractionIndex, visibleObject } from './interaction-index.js';
-export const visibleAnchor = visibleObject;
+// activate(anim): Klick auf einen Punkt · state(anim): aktueller Stand der Bewegung · root(): aktuelles Modell
 export function createModelButtonLayer(THREE, host, camera, activate, state, root = () => null) {
   const layer = document.createElement('div'); layer.className = 'hp-layer'; host.append(layer);
   let items = [];
@@ -49,7 +53,7 @@ export function createModelButtonLayer(THREE, host, camera, activate, state, roo
       const width = host.clientWidth, height = host.clientHeight;
       if (checkOcclusion) lastOcclusion = now;
       for (const h of items) {
-        // Rack-Türen laufen in Bogenmaß bis max, alle anderen Bewegungen 0…1
+        // Bewegungen mit eigenem Höchstwert (max) auf 0…1 umrechnen; ang ist der laufende, target der Zielwert
         const animation = state(h.anim), max = animation?.max || 1;
         const progress = (animation?.ang ?? animation?.value ?? 0) / max, open = (animation?.target ?? animation?.value ?? 0) / max > .5;
         h.obj.updateWorldMatrix(true, false);
@@ -58,7 +62,8 @@ export function createModelButtonLayer(THREE, host, camera, activate, state, roo
         const facing = -toCamera.dot(direction) > camera.near * 4 && (h.twoSided || h.n.clone().transformDirection(h.obj.matrixWorld).dot(toCamera.normalize()) > .12);
         const model = root();
         // Innenpunkt einer Tür erst zeigen, wenn sie spürbar offen ist (geschlossen liegt er im Korpus)
-        const inView = visibleAnchor(h.obj) && facing && (!h.whenOpen || progress > .25) && p.z > -1 && p.z < 1 && Math.abs(p.x) < .96 && Math.abs(p.y) < .94;
+        const inView = visibleObject(h.obj) && facing && (!h.whenOpen || progress > .25) && p.z > -1 && p.z < 1 && Math.abs(p.x) < .96 && Math.abs(p.y) < .94;
+        // Verdeckung höchstens alle 150 ms prüfen (Strahl zur Kamera); durchsichtige Lochbleche zählen nicht
         if (checkOcclusion && model && inView) {
           const towards = world.clone().sub(camera.position); ray.set(camera.position, towards.clone().normalize()); ray.far = towards.length() - .004;
           h.occluded = index.hits(ray).some(hit => !(hit.object.material?.alphaTest > 0)) || boxBlocks(world, camera.position);

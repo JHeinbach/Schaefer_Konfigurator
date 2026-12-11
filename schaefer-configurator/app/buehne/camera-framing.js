@@ -1,13 +1,13 @@
 /* =====================================================================
-   KAMERAFÜHRUNG – stabiler Blickpunkt und zentrierter Produktzoom
-   Inhalt: Blickrichtungsneutrale Zentrierung, unterbrechbare Kamerafahrten,
-   zeitbasierte Kamerafahrten und bildratenunabhängige Dämpfung für Rad/Trackpad.
+   KAMERAFÜHRUNG – reine Rechenfunktionen ohne Three.js
+   Genutzt von product-stage.js (Kamerafahrten, Mausrad) und
+   product-controls.js (Dämpfung von Drehen und Verschieben).
+   Inhalt
+     1. elapsedProgress: Fortschritt 0…1 einer zeitbasierten Animation
+     2. dampedStep, createWheelMotion: bildratenunabhängige Dämpfung für Rad/Trackpad
+     3. sampleCameraPath, nearestAngle: unterbrechbare Kamerafahrten
    ===================================================================== */
-export function recenteredPose(position, target, anchor, weight) {
-  const w = Math.max(0, Math.min(1, weight));
-  const shift = anchor.map((v, i) => (v - target[i]) * w);
-  return { position: position.map((v, i) => v + shift[i]), target: target.map((v, i) => v + shift[i]) };
-}
+// Anteil (0…1) einer Animation mit Startzeit und Dauer in Millisekunden
 export function elapsedProgress(start, now, durationMs) {
   return durationMs <= 0 ? 1 : Math.min(1, Math.max(0, (now - start) / durationMs));
 }
@@ -19,6 +19,8 @@ export function dampedStep(position, velocity, target, seconds, frequency = 32) 
   const b = velocity + frequency * offset, decay = Math.exp(-frequency * dt);
   return { position: target + (offset + b * dt) * decay, velocity: (velocity - frequency * b * dt) * decay };
 }
+// Mausrad und Trackpad: Impulse sammeln (push) und je Bild gedämpft abholen (sample).
+// sample liefert die Änderung seit dem letzten Aufruf, die Bühne setzt sie in Zoom um.
 export function createWheelMotion() {
   let position = 0, velocity = 0, target = 0, time = null, delivered = 0;
   function advance(now) {
@@ -56,4 +58,5 @@ export function sampleCameraPath(from, to, velocity, progress, seconds) {
     velocity: from.map((v, i) => (to[i] - v) * dk / d + (velocity[i] || 0) * dh),
   };
 }
+// Zielwinkel auf den kürzesten Drehweg von from aus legen (nie mehr als eine halbe Umdrehung)
 export function nearestAngle(from, to) { return from + Math.atan2(Math.sin(to - from), Math.cos(to - from)); }

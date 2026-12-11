@@ -3,12 +3,11 @@
    ---------------------------------------------------------------------
    Inhalt
      1. Kleiner PDF-Schreiber: A4, Hausschrift Open Sans (pdf-schrift.js) oder Helvetica (WinAnsi, Umlaute und €), JPEG-Bilder,
-        Linien, Flächen, Pfade (gestrichelt, gefüllt), Kreise, gedrehter Text, Zeilenumbruch nach Schriftbreiten, Seitenumbruch;
-        exportiert (createDoc, wrap, widthOf, jpegOf)
-     2. angebotPdf(packet, { image, bilder, preise, bereich }): Kopf mit Logo, Rendering mittig auf ruhigem Grund, Eckdaten,
+        Linien, Flächen, Pfade (gestrichelt, gefüllt), Kreise, gedrehter Text, Zeilenumbruch nach Schriftbreiten, Seitenumbruch
+     2. angebotPdf(paket, { image, bilder, preise, marke, bereich }): Kopf mit Logo, Rendering mittig auf ruhigem Grund, Eckdaten,
         Kontakt, Ihre Ausführung, weitere Ansichten, Positionen mit Preisen oder „auf Anfrage“, Typenschlüssel, Ablauf, Fußzeile
-   Datenquelle ist immer das Exportpaket aus den gespeicherten Belegdaten (exporters.exportPacket) – keine eigenen
-   Summen. preise = false blendet alle Beträge aus (Einstellung „Preise im Konfigurator anzeigen“, Kundenfassung).
+   Datenquelle ist immer eine gespeicherte Anfrage-Position, aufbereitet von paket() in anfragen.js – das PDF rechnet nichts
+   selbst. preise = false blendet alle Beträge aus; anfragen.js ruft es immer so auf (Preise verlassen den Server nicht).
    ===================================================================== */
 import zlib from 'node:zlib';
 import fs from 'node:fs';
@@ -36,13 +35,13 @@ function ansi(s) {
   }
   return out;
 }
-export const widthOf = (s, size, bold) => ansi(s).reduce((a, c) => a + (c >= 32 && c <= 126 ? (bold ? W_BOLD : W_REG)[c - 32] : ((bold ? X_BOLD : X_REG)[c] || 556)), 0) * size / 1000;
+const widthOf = (s, size, bold) => ansi(s).reduce((a, c) => a + (c >= 32 && c <= 126 ? (bold ? W_BOLD : W_REG)[c - 32] : ((bold ? X_BOLD : X_REG)[c] || 556)), 0) * size / 1000;
 const pdfStr = bytes => '(' + bytes.map(b => b === 0x28 || b === 0x29 || b === 0x5C ? '\\' + String.fromCharCode(b) : b < 32 || b > 126 ? '\\' + b.toString(8).padStart(3, '0') : String.fromCharCode(b)).join('') + ')';
 const rgb = hex => [1, 3, 5].map(i => (parseInt(hex.slice(i, i + 2), 16) / 255).toFixed(3)).join(' ');
 
-export const PAGE_W = 595.28, PAGE_H = 841.89;
+const PAGE_W = 595.28, PAGE_H = 841.89;
 /** @param {{ schrift?: ReturnType<typeof hausschrift>, titel?: string }} [o] schrift: Hausschrift einbetten (sonst Helvetica) */
-export function createDoc({ schrift = null, titel = '' } = {}) {
+function createDoc({ schrift = null, titel = '' } = {}) {
   const pages = [], images = [];
   const gewicht = (bold, weight) => weight || (bold ? 'bold' : 'regular');
   const FONT = { regular: 'F1', bold: 'F2', light: schrift ? 'F3' : 'F1' };
@@ -125,7 +124,7 @@ export function createDoc({ schrift = null, titel = '' } = {}) {
   };
 }
 /** Text in Zeilen umbrechen (an Leerzeichen, sehr lange Wörter hart); breite/g: Schrift eines Dokuments (doc.wrap) */
-export function wrap(s, width, size, bold = false, breite = /** @type {any} */ (null), g = 'regular') {
+function wrap(s, width, size, bold = false, breite = /** @type {any} */ (null), g = 'regular') {
   const W = t => (breite ? breite(t, size, g) : widthOf(t, size, bold)), out = [];
   for (const para of String(s ?? '').split(/\n/)) {
     let line = '';
@@ -150,7 +149,7 @@ const date = s => new Date(s || Date.now()).toLocaleDateString('de-DE', { day: '
 
 /** JPEG für das PDF: beliebiges Bild (Buffer oder data:-Adresse) → RGB-JPEG auf weißem Grund
     @param {Buffer | string | null | undefined} src @param {number} maxW @param {string} [grund] */
-export async function jpegOf(src, maxW, grund = '#ffffff') {
+async function jpegOf(src, maxW, grund = '#ffffff') {
   if (!src) return null;
   try {
     const { default: sharp } = await import('sharp');

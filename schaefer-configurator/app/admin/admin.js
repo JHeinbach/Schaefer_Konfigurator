@@ -4,7 +4,10 @@
    Inhalt
      1. Anmelden, Einladung einlösen (#einladung=…)
      2. Produkte: hochladen (paket.js), Entwurf ansehen, veröffentlichen, ausblenden, Reihenfolge, Versionen, Dateien bearbeiten
-     3. Anfragen  4. Team, Zwei-Faktor, Empfänger, Protokoll  5. Seitenwechsel und Start
+     3. Anfragen: Liste, Einzelansicht mit Status und interner Notiz
+     4. Team und Einstellungen: Geschäftsbereiche, E-Mail-Versand, Entwicklerpasswort, Konten, Zwei-Faktor, Protokoll
+     5. Seitenwechsel per #produkte / #anfragen / #team, Ordner auf die Seite ziehen, Start
+   Alle Aufrufe gehen über api() aus hilfen.js an /api/admin/…
    ===================================================================== */
 import { $, $$, esc, api, toast, dialog, frage, datum, meldeFehler, arbeitet, befundeHtml } from './hilfen.js';
 import { paketDialog, einsammeln, ausEintraegen, alsZip } from './paket.js';
@@ -12,6 +15,7 @@ import { paketDialog, einsammeln, ausEintraegen, alsZip } from './paket.js';
 const ort = $('#seite'); let ich = null;
 
 /* ---------- 1. Anmelden ---------- */
+// Anmeldekarte mittig ohne Kopfleiste; formular() sperrt den Knopf während des Sendens und zeigt Fehler im Formular
 const karte = html => { $('#kopf').hidden = true; ort.className = 'mitte'; ort.innerHTML = `<form class="anmelden"><img src="/app/bilder/schaefer-werke-logo.png" alt="SCHÄFER Werke" width="983" height="195">${html}<p class="formfehler" role="alert" hidden></p></form>`; return $('form', ort); };
 function formular(f, fn, fokus = true) { f.addEventListener('submit', async e => { e.preventDefault(); const b = $('[type=submit]', f), x = $('.formfehler', f); b.disabled = true; x.hidden = true; try { await fn(Object.fromEntries(new FormData(f))); } catch (err) { x.textContent = [err.message, err.hinweis].filter(Boolean).join(' '); x.hidden = false; } finally { b.disabled = false; } }); if (fokus) $('input', f)?.focus(); }
 function anmelden() {

@@ -9,14 +9,17 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 import { einstellungen as E, ROOT } from './einstellungen.js';
 
 /** @type {any} */ let treiber = null;
+// Laufende Transaktion je Aufrufkette: q.… innerhalb von tx(fn) nutzt automatisch dieselbe Verbindung
 const laufend = new AsyncLocalStorage();
 export async function dbOeffnen() {
   if (E.datenbank) {
     const { default: pg } = await import('pg');
+    // Verschlüsselung setzt der Server selbst: lokal ohne, sonst mit Zertifikatsprüfung (für Supabase mit dessen mitgeliefertem
+    // Stammzertifikat in server/zertifikate/). Ein ?sslmode= am Ende der Adresse wird deshalb entfernt.
     const nah = /@(localhost|127\.0\.0\.1)[:/]/.test(E.datenbank), supabase = /\.supabase\.com[:/]/.test(E.datenbank);
     const pool = new pg.Pool({ connectionString: E.datenbank.replace(/\?sslmode=[^&]*$/, ''), max: E.vercel ? 4 : 10, idleTimeoutMillis: 10000, ssl: nah ? false : { rejectUnauthorized: true, ...(supabase ? { ca: fs.readFileSync(path.join(ROOT, 'server', 'zertifikate', 'supabase-root-2021-ca.pem'), 'utf8') } : {}) } });
     pool.on('error', e => console.error('Datenbankverbindung', e.message));
-    if (E.vercel) (await import('@vercel/functions')).attachDatabasePool(pool);
+    if (E.vercel) (await import('@vercel/functions')).attachDatabasePool(pool);   // Vercel schließt freie Verbindungen, bevor die Instanz einfriert
     treiber = { query: (s, p) => pool.query(s, p), ende: () => pool.end(),
       async transaktion(fn) { const c = await pool.connect(); try { await c.query('BEGIN'); const r = await fn({ query: (s, p) => c.query(s, p), exec: s => c.query(s) }); await c.query('COMMIT'); return r; } catch (e) { await c.query('ROLLBACK').catch(() => {}); throw e; } finally { c.release(); } } };
   } else {
@@ -33,6 +36,7 @@ async function schemaAnwenden() {
   const aktuell = async () => (await q.eine("SELECT to_regclass('werte') IS NOT NULL AS da")).da && (await q.eine("SELECT wert FROM werte WHERE name = 'schema'"))?.wert === stand;
   if (await aktuell()) return;
   await tx(async () => {
+    // Sperre bis zum Ende der Transaktion (beliebige feste Nummer); wer danach kommt, sieht das fertige Schema und tut nichts
     if (E.datenbank) { await q.eine('SELECT pg_advisory_xact_lock(4711003)'); if (await aktuell()) return; }
     await /** @type {any} */ (laufend.getStore()).exec(sql);
     await q.tun("INSERT INTO werte(name, wert) VALUES('schema', $1::jsonb) ON CONFLICT (name) DO UPDATE SET wert = EXCLUDED.wert", JSON.stringify(stand));

@@ -8,7 +8,7 @@ mein-schrank/
 └─ bilder/*.webp     Fotos (Startseite, Auswahl)
 ```
 
-Erlaubt: `.json .js .css .md .txt .glb .webp .png .jpg`. Namen ohne Leerzeichen und Umlaute. Höchstens 150 MB je Datei, 400 MB gesamt. 
+Erlaubt: `.json .js .css .md .txt .glb .webp .png .jpg .jpeg`. Namen ohne Leerzeichen und Umlaute. Höchstens 300 Dateien, 150 MB je Datei, 400 MB gesamt.
 
 | Vorlage | Zeigt |
 |---|---|
@@ -100,5 +100,7 @@ npm run paket -- modell ~/Downloads/schrank.glb
 ```bash
 npm run paket -- pruefen pfad/zum/ordner
 ```
+
+Weitere Befehle: `neu <ordner>` (Gerüst aus `beispiele/materialschrank`), `verkleinern <ein.glb> <aus.glb>` (Modell fürs Web, ab etwa 12 MB), `packen <ordner>` (prüfen und als ZIP neben den Ordner legen).
 
 Im Admin-Bereich den Ordner auf „Produkte“ ziehen → Entwurf ansehen → veröffentlichen. Für Änderungen genügt es, `produkt.json` und die geänderten Dateien hochzuladen; der Rest kommt aus der letzten Version. Jede ältere Version lässt sich wieder veröffentlichen.

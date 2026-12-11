@@ -2,6 +2,8 @@
    Produktpaket – Prüfregeln (Browser, Server und Werkzeug gleich)
    ---------------------------------------------------------------------
    Aufbau eines Pakets: docs/PRODUKTPAKET.md. Hier steht, was davon maschinell geprüft wird.
+   Die Code-Prüfung findet Versehen, ist aber keine Sandbox: aufbau.js läuft bei Besuchern unter derselben Adresse wie der
+   Admin-Bereich. Deshalb dürfen nur angemeldete Admins Pakete hochladen.
    Inhalt
      1. Grenzen: Dateiarten, Pfade, Größen  2. paketPruefen(dateien): Befunde { art: 'fehler' | 'hinweis', text, datei? }
      3. Einzelprüfungen: Produktdaten, Code, 3D-Modell · produktErgaenzen()
@@ -45,7 +47,7 @@ export function paketPruefen(dateien) {
     if (endung(p) === '.js') codePruefen(p, text(p), dateien, t => fehler(t, p));
     if (endung(p) === '.glb') { try { const b = dateien.get(p), m = b.modell || glbLesen(b); if (m.fehler) throw new Error(m.fehler); modelle.push({ datei: p, mb: Math.round(b.length / 104857.6) / 10, ...m }); } catch (e) { fehler(e.message, p); } }
   }
-  for (const m of modelle) if (m.mb > 12) hinweis(`Großes 3D-Modell (${m.mb} MB) – lädt auf dem Telefon langsam. Verkleinern: npm run paket -- modell <datei>.`, m.datei);
+  for (const m of modelle) if (m.mb > 12) hinweis(`Großes 3D-Modell (${m.mb} MB) – lädt auf dem Telefon langsam. Verkleinern: npm run paket -- verkleinern <ein.glb> <aus.glb>.`, m.datei);
   return { befunde, produkt, modelle };
 }
 
@@ -93,12 +95,12 @@ function codePruefen(pfad, code, dateien, fehler) {
 /** Inhaltsverzeichnis eines GLB: Teile- und Werkstoffnamen; Erweiterungen, die der Konfigurator nicht lesen kann */
 export function glbLesen(b) {
   const v = new DataView(b.buffer, b.byteOffset, b.byteLength);
-  if (b.length < 20 || v.getUint32(0, true) !== 0x46546C67) throw new Error('Keine GLB-Datei. STEP- oder andere CAD-Dateien bitte zuerst umwandeln (Claude übernimmt das).');
+  if (b.length < 20 || v.getUint32(0, true) !== 0x46546C67) throw new Error('Keine GLB-Datei. STEP- oder andere CAD-Dateien bitte zuerst als GLB exportieren, z. B. mit Blender.');
   if (v.getUint32(8, true) !== b.length) throw new Error('Die GLB-Datei ist unvollständig.');
   const json = JSON.parse(new TextDecoder().decode(b.subarray(20, 20 + v.getUint32(12, true))));
   const frei = new Set(['EXT_meshopt_compression', 'KHR_mesh_quantization', 'EXT_texture_webp', 'KHR_texture_transform']);
   const fremd = (json.extensionsRequired || []).filter(x => !frei.has(x) && !x.startsWith('KHR_materials_'));
-  if (fremd.length) throw new Error(`Das Modell nutzt ${fremd.join(', ')} – das kann der Konfigurator nicht lesen. Umwandeln: npm run paket -- modell <datei>.`);
+  if (fremd.length) throw new Error(`Das Modell nutzt ${fremd.join(', ')} – das kann der Konfigurator nicht lesen. Umwandeln: npm run paket -- verkleinern <ein.glb> <aus.glb>.`);
   return { teile: (json.nodes || []).map(n => n.name).filter(Boolean), werkstoffe: (json.materials || []).map(m => m.name).filter(Boolean) };
 }
 /** Weglassbares ergänzen: ohne Artikeltabelle gilt ein Grundartikel ohne Nummer und Preis („auf Anfrage“) */
