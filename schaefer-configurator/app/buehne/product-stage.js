@@ -976,13 +976,15 @@ export function createProductStage({ host = document.getElementById('stage'), la
     scene.background = BG[envName].clone();
     const light = {
       studio: { env: 0.82, hemi: 0.3, key: 1.65, tint: '#ffffff', rim: '#f4f6fa', exposure: 1.0 },
-      umkleide: { env: 0.8, hemi: 0.36, key: 1.9, tint: '#edf5ff', rim: '#ffffff', exposure: 1.04 },
-      werkstatt: { env: 0.72, hemi: 0.32, key: 2.0, tint: '#fff5e6', rim: '#e3ecf7', exposure: 1.02 },
-      buero: { env: 0.8, hemi: 0.35, key: 1.8, tint: '#fff3df', rim: '#eaf1ff', exposure: 1.06 },
-      beton: { env: 0.75, hemi: 0.32, key: 1.9, tint: '#fff2df', rim: '#e7efff', exposure: 1.04 },
+      umkleide: { env: 0.78, hemi: 0.32, key: 1.85, tint: '#fff5e6', rim: '#e8f4ff', exposure: 1.04, sonne: [-1.6, 8, 5] },
+      werkstatt: { env: 0.75, hemi: 0.33, key: 1.9, tint: '#eff6ff', rim: '#fff7ea', exposure: 1.03, sonne: [-2.4, 8, 5.2] },
+      buero: { env: 0.77, hemi: 0.33, key: 2.05, tint: '#fff6e8', rim: '#eaf1ff', exposure: 1.05, sonne: [-5.4, 7, 4.2] },
+      beton: { env: 0.74, hemi: 0.3, key: 2.12, tint: '#fff3de', rim: '#deedff', exposure: 1.04, sonne: [-5, 6, 4.7] },
     }[envName] || { env: 0.78, hemi: 0.34, key: 1.85, tint: '#ffffff', rim: '#eef3ff', exposure: 1.03, ...EIGEN[envName]?.licht };
     scene.environmentIntensity = light.env; renderer.toneMappingExposure = light.exposure;
-    SUN.set(room ? -3 : -2.6, 8, room ? 5 : 4.4); shadowKey = ''; fitShadow();
+    if (light.sonne) SUN.fromArray(light.sonne);
+    else SUN.set(room ? -3 : -2.6, 8, room ? 5 : 4.4);
+    shadowKey = ''; fitShadow();
     hemi.intensity = light.hemi; key.intensity = light.key; key.color.set(light.tint);
     rim.intensity = room ? 0.42 : 0.35; rim.color.set(light.rim);
     fill.intensity = light.key * 0.25;

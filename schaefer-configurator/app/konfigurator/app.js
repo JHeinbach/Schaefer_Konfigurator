@@ -144,10 +144,10 @@ let Stage = null, Float = null, bauNr = 0, ersterAufbau = true;
 const ANSICHTEN = [['hero', 'Perspektive', 'perspektive'], ['front', 'Front', 'front'], ['open', 'Innenraum', 'innen'], ['side', 'Seite', 'seite']];
 let UMGEBUNGEN = [
   { k: 'studio', t: 'Studio', bg: 'radial-gradient(circle at 50% 70%, #FAFBFC, #E2E5E8)' },
-  { k: 'umkleide', t: 'Umkleide', bg: 'radial-gradient(ellipse 14% 6% at 68% 38%, #009FE3 0 98%, transparent 100%), repeating-linear-gradient(90deg, #B48B60 0 3px, #9C774F 3px 4px) 58% 0 / 24% 74% no-repeat, linear-gradient(180deg, #DAD7D1 0 74%, #A3A19C 74% 100%)' },
-  { k: 'werkstatt', t: 'Werkhalle', bg: 'linear-gradient(90deg, transparent 0 18%, #C99A45 18% 24%, transparent 24% 100%), linear-gradient(180deg, transparent 0 46%, #33525C 46% 74%, #C4C5C2 74% 100%), repeating-linear-gradient(0deg, #F1F0EC 0 6px, #D9D7D1 6px 7px)' },
-  { k: 'buero', t: 'Personalraum', bg: 'radial-gradient(circle at 70% 36%, #3B3F43 0 10%, transparent 11%), linear-gradient(180deg, #E3E0DA 0 74%, #C9B497 74% 100%)' },
-  { k: 'beton', t: 'Sichtbeton', bg: 'radial-gradient(ellipse 14% 6% at 70% 40%, #009FE3 0 98%, transparent 100%), linear-gradient(180deg, #BDBBB6 0 74%, #C7AE8E 74% 100%)' },
+  { k: 'umkleide', t: 'Umkleide', bg: 'radial-gradient(circle at 76% 32%, #6396b5 7%, #fff5dc 8% 15%, transparent 16%), linear-gradient(#f4e3bf 0 14%, #645342 15%) left 75% / 34% 20% no-repeat, repeating-linear-gradient(90deg, #BE9669 0 3px, #78573c 3px 4px) right top / 43% 79% no-repeat, linear-gradient(#69877f 79%, #bdb8ae 79%)' },
+  { k: 'werkstatt', t: 'Werkhalle', bg: 'repeating-linear-gradient(#315d88 0 5px, #d6d9d7 5px 7px) left top / 32% 78% no-repeat, linear-gradient(#344653 46%, #daa66c 46% 54%, #245186 54%) right top / 28% 78% no-repeat, linear-gradient(90deg, transparent 36%, #edaf38 36% 42%, transparent 42%), linear-gradient(#d5dadd 42%, #4a636c 42% 78%, #a5a9ac 78%)' },
+  { k: 'buero', t: 'Personalraum', bg: 'radial-gradient(circle at 77% 26%, #df9041 8%, transparent 9%), linear-gradient(150deg, #f8eed8 52%, #56746a 53%) 87% 24% / 26% 47% no-repeat, linear-gradient(#ddc6a5 16%, #53796e 16% 59%, #ad794c 59% 68%, #675038 68%) left top / 39% 78% no-repeat, linear-gradient(#c9cdb6 78%, #d7bc94 78%)' },
+  { k: 'beton', t: 'Sichtbeton', bg: 'radial-gradient(circle at 73% 32%, #b45335 11%, transparent 12%), linear-gradient(#f5ebd6 58%, #263635 58%) 85% 22% / 28% 49% no-repeat, repeating-linear-gradient(90deg, #313a3a 0 2px, transparent 2px 10px) left top / 41% 65% no-repeat, repeating-linear-gradient(#313a3a 0 2px, transparent 2px 9px) left top / 41% 65% no-repeat, linear-gradient(#dfeaf1, #a4b498) left top / 41% 65% no-repeat, linear-gradient(#bdbbb6 78%, #b29474 78%)' },
 ];
 /** Räume des Produkts: „umgebungen“ wählt aus den eingebauten aus, „raeume“ bringt eigene mit, „umgebung“ ist der bevorzugte Raum
     (Galeriebilder, wird zuerst vorgeladen). Geöffnet wird im Studio, außer der Besucher hatte zuletzt einen Raum gewählt. */
@@ -189,7 +189,9 @@ const Szenen = createSzenen({ produktBreite: () => (S.masse ? S.masse.breite / 1
 /** Ränder der Bühne: gleichmäßig, unten die Werkzeugleiste, mit Bemaßung mehr Platz */
 function raender() {
   const w = $('#stageWrap'), b = $('#pillTools'), W = w.clientWidth || 1, H = $('#stage').clientHeight || 1;
-  const m = Math.max(16, Math.min(W, H) * 0.055), mass = UI.masse && Float?.state !== 'schwebt', q = mass ? Math.max(92, W * 0.14) : m, v = mass ? Math.max(30, H * 0.07) : m;   // q/v: Rand quer/oben (Bemaßung braucht Platz)
+  // In der Raumperspektive auch Wandgestaltung und etwas Boden zeigen. Detailansichten bleiben produktfüllend.
+  const raum = ansicht === 'hero' && UMGEBUNGEN.some(u => u.k === UI.umgebung && u.k !== 'studio' && !u.datei);
+  const m = Math.max(16, Math.min(W, H) * (raum ? 0.122 : 0.055)), mass = UI.masse && Float?.state !== 'schwebt', q = mass ? Math.max(92, W * 0.14) : m, v = mass ? Math.max(30, H * 0.07) : m;   // q/v: Rand quer/oben (Bemaßung braucht Platz)
   const da = b && b.offsetParent && b.style.visibility !== 'hidden', cs = da ? getComputedStyle(b) : null;
   // Telefon: Leiste hochkant am linken Rand → Platz links statt unten
   if (cs && cs.flexDirection === 'column') {

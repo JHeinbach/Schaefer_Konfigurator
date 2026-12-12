@@ -1,3 +1,11 @@
+<!-- codex:kl26-raeume-20261212:start -->
+## KL26 im aktuellen Konfigurator – vier neu eingerichtete Räume, 12.12.2026
+
+- In `schaefer-configurator/app/raeume/` ergänzen 3D-Objekte, Materialien und Licht die vier vorhandenen GLB-Modelle. Die Umkleide hat eine Garderobennische, die Werkhalle einen Montageplatz, der Personalraum eine Kaffeebar und der Sichtbetonraum eine Leseecke am Fenster.
+- Die Einrichtung folgt der Produktbreite. Möbel, die bei seitlicher Ansicht die Sicht versperren, blenden weich aus. Die vier Räume stehen auch anderen Produkten mit derselben Szenenauswahl zur Verfügung. Studio und Produktdaten bleiben unverändert.
+- Lokal auf `feat/configurator-startbilder` geprüft. Alle vier Räume im Browser unter `/kl26` angesehen. Zehn Auswahl- und Raumtests bestanden direkt, darunter die vier neuen Tests in `tests/raeume.test.mjs`. Bei `npm test` dürfen vier Testdateien keine Ports öffnen (`listen EPERM`). Mit HTTP und SMTP im selben Prozess bestanden alle 28 Tests. Noch nicht veröffentlicht.
+<!-- codex:kl26-raeume-20261212:end -->
+
 <!-- claude:kl26-typen-20261207:start -->
 ## Kleiderspind KL26: Produktgruppen, Typenschlüssel, Doppel-Abteile in 3D – 07.12.2026, Claude Code
 
