@@ -1,6 +1,6 @@
 /* =====================================================================
    Gesamtablauf über den echten Server
-   Inhalt: 1. Seiten  2. Konto und Rechte  3. Neues Produkt nur per Upload  4. Neue Version, Rückkehr, Bearbeiten
+   Inhalt: 1. Seiten  2. Konto und Rechte  3. Neues Produkt nur per Upload  4. Neue Version, Rückkehr, Bearbeiten, Bauteil tauschen
            5. Anfrage mit E-Mails  6. Codes und Warenkorb  7. Abwehr: kaputte Pakete, fremde Seiten, Pfadtricks
    ===================================================================== */
 import test from 'node:test';
@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { oeffnen, packen, bauteile, teilAlsGlb, neueForm, teilErsetzen } from '../gemeinsam/glb.js';
 import { server, browser, ordner, hochladen, ROOT, DATEN } from './hilfen.mjs';
 
 const s = await server(); test.after(() => s.ende());
@@ -67,6 +68,17 @@ test('Neue Version: nur geänderte Datei schicken, Rest bleibt; alte Version zur
   const kaputt = await admin.put('/api/admin/produkte/materialschrank/datei', { pfad: 'aufbau.js', text: 'export default function (k) { return {' });
   assert.equal(kaputt.status, 422); assert.match(JSON.stringify(kaputt.j.details), /Schreibfehler/);
   assert.equal((await admin.put('/api/admin/produkte/materialschrank/datei', { pfad: 'produkt.json', text: JSON.stringify({ ...d, tagline: 'Neu' }) })).j.version, 3);
+});
+
+test('Bauteil tauschen: neuer Entwurf mit nur einer geänderten Datei, veraltete Grundlage wird abgelehnt', async () => {
+  const alt = (await admin.get('/api/admin/produkte/materialschrank/dateien')).j, pfad = 'modelle/schrank.glb', g = oeffnen(new Uint8Array((await gast.get(alt.basis + pfad)).buf)), t = bauteile(g).find(x => x.name === 'Fachboden');
+  const q = oeffnen(await teilAlsGlb(g, t.nr)), form = await neueForm(q, t.name), neu = Buffer.from(packen(await teilErsetzen(g, t.nr, q, form, { anpassung: { faktor: 1, versatz: [0, 5, 0], drehen: 0, kippen: 0 } })));
+  const sha = crypto.createHash('sha256').update(neu).digest('hex'); assert.equal((await admin.put(`/api/admin/dateien/${sha}?endung=.glb`, neu)).status, 200);
+  const paket = { dateien: alt.dateien.map(f => ({ pfad: f.pfad, sha: f.pfad === pfad ? sha : f.sha })), ergaenzen: false, grundlage: alt.version, notiz: 'Bauteil „Fachboden“ ersetzt' };
+  assert.equal((await admin.post('/api/admin/pakete/uebernehmen', paket)).j.version, alt.version + 1);
+  const jetzt = (await admin.get('/api/admin/produkte/materialschrank/dateien')).j; assert.deepEqual(jetzt.dateien.filter(f => !alt.dateien.some(a => a.sha === f.sha)).map(f => f.pfad), [pfad]);
+  const zweiter = await admin.post('/api/admin/pakete/uebernehmen', paket); assert.equal(zweiter.status, 409); assert.equal(zweiter.j.code, 'version_veraltet');
+  assert.equal((await gast.get('/api/produkt/materialschrank')).j.produkt.version, 1, 'Kunden sehen den Entwurf nicht');
 });
 
 test('Große Dateien kommen in Teilen an und werden unverändert ausgeliefert', async () => {

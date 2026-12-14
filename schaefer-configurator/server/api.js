@@ -68,7 +68,7 @@ admin('post', '/dateien/fehlen', async ({ req }) => ({ fehlen: await ablage.fehl
 admin('put', '/dateien/:sha', async ({ req, p, suche }) => { const b = await readBody(req, TEIL), e = suche.get('endung') || ''; if (suche.has('teil')) await ablage.teil(p.sha, e, Number(suche.get('teil')), b); else await ablage.ablegen(b, e, p.sha); });
 admin('post', '/dateien/:sha/zusammensetzen', async ({ req, p }) => { const b = await readJson(req, 8192); await ablage.zusammensetzen(p.sha, String(b.endung || ''), b.teile); });
 admin('post', '/pakete/pruefen', async ({ req }) => { const b = await readJson(req, 256 * 1024), { intern, ...r } = await produkte.pruefen(b.dateien, b.ergaenzen !== false); return r; });
-admin('post', '/pakete/uebernehmen', async ({ req, wer }) => { const b = await readJson(req, 256 * 1024); return produkte.uebernehmen(b.dateien, { wer, notiz: b.notiz, live: b.live === true, ergaenzen: b.ergaenzen !== false }); });
+admin('post', '/pakete/uebernehmen', async ({ req, wer }) => { const b = await readJson(req, 256 * 1024); return produkte.uebernehmen(b.dateien, { wer, notiz: b.notiz, live: b.live === true, ergaenzen: b.ergaenzen !== false, grundlage: Number(b.grundlage) || undefined }); });
 admin('post', '/reihenfolge', async ({ req, wer }) => produkte.reihenfolge(((await readJson(req, 65536)).ids || []).slice(0, 500), wer));
 admin('post', '/produkte/:id/veroeffentlichen', async ({ req, p, wer }) => produkte.veroeffentlichen(p.id, (await readJson(req, 8192)).version, wer));
 admin('post', '/produkte/:id/sichtbar', async ({ req, p, wer }) => produkte.sichtbarkeit(p.id, (await readJson(req, 8192)).an === true, wer));

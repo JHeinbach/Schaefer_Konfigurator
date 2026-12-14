@@ -24,7 +24,7 @@ Dann `http://localhost:5200`. Beim ersten Start steht in der Konsole ein Link, m
 |---|---|
 | `/`, `/produkte` | Produktauswahl |
 | `/<adresse>`, z. B. `/kl26` | Konfigurator eines Produkts (Groß-/Kleinschreibung egal) – dorthin verlinkt die Website |
-| `/admin` | Produkte hochladen und veröffentlichen, Anfragen, Team |
+| `/admin` | Produkte hochladen und veröffentlichen, einzelne 3D-Teile austauschen, Anfragen, Team |
 | `/api/status` | Überwachung |
 
 ## Betrieb auf einem Server
@@ -86,6 +86,7 @@ schaefer-configurator/
 ├── gemeinsam/               läuft in Browser und Server gleich
 │   ├── engine.js            Regeln, Auswahl, Typenschlüssel
 │   ├── paket.js             Prüfregeln für Produktpakete
+│   ├── glb.js               einzelne Teile einer GLB lesen und ersetzen
 │   └── farben.js, auswahl.js
 ├── app/                     Oberfläche, ohne Build-Schritt
 │   ├── start.html, start/   Produktauswahl (/)
@@ -93,14 +94,14 @@ schaefer-configurator/
 │   ├── konfigurator/        Ablauf, Warenkorb, Vorschau, Räume; produkt.js ist der Vertrag mit den Paketen
 │   ├── buehne/              3D-Bühne (Three.js): Licht, Kamera, Bedienung, Materialien
 │   ├── raeume/              vier Raum-Umgebungen als 3D-Modell (Umkleide, Werkstatt, Büro, Sichtbeton)
-│   ├── admin.html, admin/   Admin-Bereich (/admin)
+│   ├── admin.html, admin/   Admin-Bereich (/admin); bauteile.js: 3D-Teile herunterladen und ersetzen
 │   ├── zugang.html, zugang/ Seite für das Entwicklerpasswort
 │   ├── bilder/              Logo, Zeichen, Bild der Produktauswahl
-│   └── vendor/              Three.js und Open Sans, unverändert mit Lizenz
+│   └── vendor/              Three.js, meshoptimizer und Open Sans, unverändert mit Lizenz
 ├── produkte/kl26/           mitgeliefertes Produkt; wird beim ersten Start einmalig angelegt, danach gilt der Admin-Bereich
 ├── beispiele/               Vorlagen für neue Produkte (Schrank, Tisch, Rollcontainer, Serverschrank)
 ├── werkzeug/paket.mjs       npm run paket: Paket anlegen, prüfen, packen
-├── docs/PRODUKTPAKET.md     Aufbau eines Produktordners
+├── docs/PRODUKTPAKET.md     Aufbau eines Produktordners, einzelnes 3D-Teil ändern
 ├── tests/                   npm test: gesamter Ablauf über den echten Server
 ├── api/index.js, vercel.json   nur für den Betrieb auf Vercel
 └── Dockerfile               nur für den Betrieb im Container
