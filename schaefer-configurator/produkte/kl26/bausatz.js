@@ -2,18 +2,21 @@
    Kleiderspind KL26 – 3D-Aufbau aus dem CAD-Bausatz
    ---------------------------------------------------------------------
    modelle/bausatz.glb enthält echte CAD-Teile: Abteilstücke von Boden, Deckel und Rückwand, Seiten- und Mittelwände,
-   vier Türvarianten (300/400 mm, durchgehend/halb), Innenleben und Fuß. aufbauen() setzt daraus jede Ausführung zusammen.
+   Innenleben, Schloss und die Eigenschaften der vier Türgrößen (tuer-300 …: Breite, Band, Schlosslage; ihre Form liegt in
+   tuer-*.glb). aufbauen() setzt daraus jede Ausführung zusammen.
    Verbreitert wird nur an den im Bausatz hinterlegten Ebenen (dort ist das Blech eben) – Löcher und Kanten bleiben maßhaltig.
-   Weitere Modelle: unterbau.glb (schwarze Sitzbank), tuer-*.glb (Türlüftungen), inhalt.glb und ablage.glb (Beispielbestückung).
+   Weitere Modelle: unterbau.glb (Sitzbank, Fuß, Sockel), tuer-*.glb (Türlüftungen), inhalt.glb und ablage.glb (Beispielbestückung).
+   Jedes Teil lässt sich im Admin-Bereich unter „Bauteile“ einzeln herunterladen und geändert wieder einsetzen. Deshalb gehört
+   sichtbare Form in eine GLB und nicht hierher, und Maße kommen nach Möglichkeit aus den Eigenschaften des Teils (extras).
 
    Festlegungen
    - Türlüftung (Merkmal „tuermuster“): die drei SCHÄFER-Motive S-Lochung, Kiemen und gelocht als eigene Dateien, vorab
      erzeugt mit runden Löchern statt der Vielecke aus dem CAD. Die S-Lochung lädt mit dem Bausatz, musterLaden() holt die übrigen nach.
-   - Unterbau schwarz (RAL 9005) wie auf den SCHÄFER-Fotos: Sitzbank mit Buchenleisten, konische Füße nur an den vier Ecken,
-     Sockel als geschlossener Kasten bündig mit dem Korpus.
+   - Unterbau schwarz (RAL 9005). Füße und Sockel nach den Fotos von Philipp Meyer (14.12.2026), abgemessen am CAD-Lochraster
+     der Blende (15 mm): gerader Vierkantfuß 40 × 40 mm mit Platte 80 × 80 × 5 mm, zusammen 100 mm hoch, nur an den vier
+     Ecken; Sockel 50 mm hoch, geschlossen und bündig mit dem Korpus. Bis Zeichnungen vorliegen, auf etwa ±2 mm genau.
    - Tür: Drehachse ist der feststehende Scharnierbolzen aus dem CAD (SCHARNIER). Öffnungswinkel 100° (Hersteller 100–110°);
      hängen zwei gegenläufige Türen an derselben Mittelwand, höchstens 90° – sonst schwenken ihre freien Kanten ineinander.
-     Türanschlag: je Tür zwei Gummipuffer am Korpus auf der Schließseite (Puffergröße geschätzt).
    - Schloss (Merkmal „schloss“): DV = Drehverschluss aus dem CAD („KL BA26 SPS Drehverschluss“); ZS = Zylinderschloss mit
      steckendem Schlüssel nach dem SCHÄFER-Foto, Kopf passend zum CAD-Türloch, übrige Maße GESCHÄTZT (zylinderschloss()).
    - Produktgruppen (spind-innen.js): KL26-G = zwei Türen übereinander (CAD-Türen „halb“, jede mit eigenem Schloss).
@@ -30,7 +33,7 @@
    Inhalt
      1. Bausatz laden, Türmuster nachladen  2. Werkstoffe (Pulverbeschichtung nach RAL, verzinkt, Buche)
      3. Teile platzieren und dehnen  4. Beispielbestückung (Jacke auf Bügel, Helm, Arbeitsschuhe, Handschuhe, Ablage)
-     5. Aufbau: auswahlAus(werte), Sonderteile (Puffer, Lasche, Fuß, Scharnierbolzen, Zylinderschloss) und
+     5. Aufbau: auswahlAus(werte), Sonderteile (Lasche, Scharnierbolzen, Zylinderschloss) und
         aufbauen(B, auswahl) → THREE.Group mit Türbewegungen (userData.anims), Maßen (userData.dims, .mass) und Ansichten (.views)
    ===================================================================== */
 import * as THREE from 'three';
@@ -69,7 +72,7 @@ export function bausatzLaden(onProgress) {
       .catch(() => { laden = null; throw new Error('Das 3D-Modell konnte nicht geladen werden.'); });
     const out = { teile: {}, extras: gltf.scene.userData || {}, inhalt: null, muster: {} };
     teileAus(gltf.scene, out.teile);
-    teileAus(unterbau.scene, out.teile);   // schwarze Sitzbank ersetzt die gleichnamige
+    teileAus(unterbau.scene, out.teile);   // Sitzbank, Fuß, Sockel
     teileAus(lochung.scene, out.teile);    // Standardtür mit runden Löchern
     out.loader = loader; out.muster['s-lochung'] = Promise.resolve(true);
     // Bodenblende: feste Lochung herausschneiden, aufbauen() setzt je Abteil eine mittige ein
@@ -127,7 +130,7 @@ function material(name, farben) {
   switch (name) {
     case 'gehaeuse': return powder(farben.gehaeuse);
     case 'tuer': return powder(farben.tuer);
-    case 'unterbau': return powder(farben.unterbau || '9005');
+    case 'unterbau': return powder('9005');   // Füße, Sockel und Sitzbank immer schwarz
     case 'stange': return powder('9005');   // Kleiderstange immer schwarz
     case 'zink': return verzinkt();
     case 'schwarz': return M.plasticBlack;
@@ -289,18 +292,12 @@ export const auswahlAus = (w = {}, inhalt = false) => {
     innen,
   };
 };
-const UNTERBAU_HOEHE = { bodenstehend: 0, sockel: 0.1, fuesse: 0.1 };
+/** Merkmal „unterbau“ → Teil aus unterbau.glb. Nullpunkt = Korpusunterkante; wie weit es nach unten reicht, hebt den Korpus an */
+const UNTERBAU_TEIL = { fuesse: 'fuss', sockel: 'sockel', sitzbank: 'sitzbank' };
 const TREFFER = new THREE.MeshBasicMaterial({ name: 'Trefferkörper', visible: false });
-const SOCKEL = 0.1, DACH_HOEHE = 0.23;   // Schrägdachaufsatz: H 230 mm, 26° (Schäfer Shop)
+const DACH_HOEHE = 0.23;   // Schrägdachaufsatz: H 230 mm, 26° (Schäfer Shop)
 /* Trennwand transluzent (C+P): Kunststoffplatte 1210 × 300 mm, Stärke geschätzt 3 mm */
 const WAND_MAT = new THREE.MeshPhysicalMaterial({ name: 'Trennwand Kunststoff transluzent', color: '#D5E2E8', roughness: 0.3, transmission: 0, transparent: true, opacity: 0.62, depthWrite: false, side: THREE.DoubleSide });
-/* Gummipuffer am Korpus: zylindrisch Ø 11 × 4 mm (geschätzt), Achse nach vorn */
-let pufferGeo = null;
-function puffer(x, y, z) {
-  pufferGeo ||= new THREE.CylinderGeometry(0.0055, 0.0055, 0.004, 16).rotateX(Math.PI / 2); pufferGeo.userData.shared = true;
-  const m = new THREE.Mesh(pufferGeo, M.rubber || M.plasticBlack); m.name = 'tuerpuffer'; m.position.set(x, y, z + 0.002); m.castShadow = true;
-  return m;
-}
 const KORPUS_VORN = 0.2478, KORPUS_HINTEN = -0.2522;   // Vorder- und Rückfläche des Korpus (CAD)
 /* Doppel-Abteil: Fuge zwischen den zueinanderschlagenden Türen (Vorbilder 2–4 mm) und Rücksprung der Mittelwand im Paar
    (CAD: Mittelwand-Front 246,2 mm, Türrückseite 228,3 mm). 32 mm zurück → 14 mm Luft hinter den Türen: Platz für die
@@ -361,18 +358,6 @@ function vorneKuerzen(geo, um) {
 }
 function tuerVerbreitern(flaeche, name, um) {
   flaeche.children.forEach((m, k) => { if (m.isMesh) m.geometry = dehnen(m.geometry, tuerEbene(m.geometry), um, 0, `${name}#${k}`); });
-}
-/* Fuß: 100 mm hoch (Schäfer Shop „Pure Kleiderspind … Füße“ H 1850 mm bei 1750 mm Korpus), Form nach dem SCHÄFER-Foto
-   „Füße, 3 Abteile“: quadratisch, konisch, oben 55 × 55 mm, unten 33 × 33 mm – bis die Katalogmaße vorliegen */
-const FUSS = { hoehe: 0.1, oben: 0.055, unten: 0.033 };
-let fussGeo = null;
-function fuss(farben, x, z) {
-  if (!fussGeo) {
-    fussGeo = new THREE.CylinderGeometry(FUSS.oben / Math.SQRT2, FUSS.unten / Math.SQRT2, FUSS.hoehe, 4, 1).toNonIndexed();
-    fussGeo.rotateY(Math.PI / 4); fussGeo.translate(0, FUSS.hoehe / 2, 0); fussGeo.computeVertexNormals(); fussGeo.userData.shared = true;
-  }
-  const m = new THREE.Mesh(fussGeo, material('unterbau', farben)); m.name = 'fuss'; m.position.set(x, 0, z); m.castShadow = true; m.receiveShadow = true;
-  return m;
 }
 /* Scharnier (CAD): Tür, Deckel und Boden haben je eine Bohrung für einen Bolzen, um den die Tür dreht – Tür Ø 9 mm
    (11 mm von der Bandkante, 11,5 mm vor der Türrückseite), Deckel unten und Boden oben Ø 6,2 mm genau darüber bzw. darunter
@@ -476,18 +461,14 @@ function zylinderschloss(dicke, seite, riegelZ = -0.02) {
  * @param {{ breite: number, anzahl: number, unterbau: string, fach: string, gehaeuse: string, tuer: string, inhalt?: boolean }} a Auswahl (Breite in mm; inhalt = Beispielbestückung)
  */
 export function aufbauen(B, a) {
-  // Sonderausführung: Sonderfarben für Korpus, Türen und Unterbau
-  const sx = a.innen || {};
-  const farben = { gehaeuse: sx.korpus || a.gehaeuse, tuer: sx.tuerfarbe || a.tuer };
-  // Unterbau: Standard Schwarz (RAL 9005), in der Sonderausführung eigene Farbe
-  const farbenUnterbau = { ...farben, gehaeuse: sx.sockel || farben.gehaeuse, unterbau: sx.sockel || '9005' };
+  const farben = { gehaeuse: a.gehaeuse, tuer: a.tuer };
   // Abteilbreiten: je Abteil eigene (Sonderausführung) oder alle wie gewählt
   const n = a.anzahl, breiten = Array.from({ length: n }, (_, i) => a.innen?.abteile?.[i]?.breite || a.breite);
   const ws = breiten.map(b => b / 1000), W = ws.reduce((s, x) => s + x, 0);
   const links = i => -W / 2 + ws.slice(0, i).reduce((s, x) => s + x, 0);   // linke Kante von Abteil i
   const plusVon = i => ws[i] - B.extras.abteilbreite;
-  const bank = B.teile.sitzbank.extras;
-  const y0 = a.unterbau === 'sitzbank' ? bank.hoehe : (UNTERBAU_HOEHE[a.unterbau] || 0);
+  const bank = B.teile.sitzbank.extras, unterbau = B.teile[UNTERBAU_TEIL[a.unterbau]]?.extras;
+  const y0 = unterbau ? -unterbau.min[1] : 0;   // Korpusunterkante über dem Boden
   const root = new THREE.Group(); root.name = 'Kleiderspind KL26';
   const korpus = new THREE.Group(); korpus.name = 'Korpus'; korpus.position.y = y0; root.add(korpus);
   const mitte = i => links(i) + ws[i] / 2;
@@ -522,9 +503,11 @@ export function aufbauen(B, a) {
   const fach = B.teile.fachboden.extras, stange = B.teile.kleiderstange.extras;
   const stangeY = (stange.min[1] + stange.max[1]) / 2, STANGE_HALB = (stange.max[1] - stange.min[1]) / 2;   // Ovalrohr 30 mm hoch
   const haken = B.teile.haken.extras.abstaende || [-0.06, 0, 0.06];
+  // Kleiderstangen je Abteil: nur bei offener Tür sichtbar (siehe Türen) – die schwarze Stange wäre sonst als dunkler Punkt in den Türfugen zu sehen
+  const stangen = Array.from({ length: n }, () => []);
   const kleiderstange = (x, dy, i, mitTrennwand = false) => {
     const plus = plusVon(i), w = ws[i];
-    const g = new THREE.Group(); g.position.set(x, dy, 0);
+    const g = new THREE.Group(); g.name = 'Kleiderstange'; g.position.set(x, dy, 0); g.visible = false; stangen[i].push(g);
     g.add(teil(B, 'kleiderstange', farben, { um: plus, werkstoff: 'stange' }), teil(B, 'stangenhalter-links', farben, { x: -plus / 2 }), teil(B, 'stangenhalter-rechts', farben, { x: plus / 2 }));
     // Haken sind verschiebbar: hängt die Trennwand mittig auf der Stange, rückt der mittlere Haken weg (hier: entfällt)
     for (const hx of haken) if (!(mitTrennwand && Math.abs(hx) < 1e-3)) g.add(teil(B, 'haken', farben, { x: hx * (w / B.extras.abteilbreite), werkstoff: FACHBODEN }));
@@ -583,7 +566,7 @@ export function aufbauen(B, a) {
 
   // Türen: drehen um den Scharnierbolzen an der Bandseite (SCHARNIER), öffnen nach außen
   const anims = {}, hotspots = [];
-  /* Beispielbestückung je Abteil nur bei offener Tür zeigen: Hinter der geschlossenen Tür ist es dunkel, die Bühne beleuchtet
+  /* Beispielbestückung (und Kleiderstangen) je Abteil nur bei offener Tür zeigen: Hinter der geschlossenen Tür ist es dunkel, die Bühne beleuchtet
      den Innenraum aber mit unverdecktem Umgebungslicht – sonst leuchten Jacken durch die 3-mm-Fugen (z. B. orange in der
      Frontansicht von KL26-G). Gefüllt unten bei der Beispielbestückung. */
   const bestueckung = [], offeneTueren = Array.from({ length: n }, () => new Set());
@@ -594,7 +577,7 @@ export function aufbauen(B, a) {
   const musterName = (b, h, ohne = false) => {
     const m = `tuer-${a.muster || 's-lochung'}-${b}${h ? '-halb' : ''}`, std = `tuer-s-lochung-${b}${h ? '-halb' : ''}`;
     if (ohne && B.teile[m + '-ohne']) return m + '-ohne';
-    return B.teile[m] ? m : B.teile[std] ? std : `tuer-${b}${h ? '-halb' : ''}`;
+    return B.teile[m] ? m : std;
   };
   const tuerVon = (i, ohne = false) => {
     const h = halbIn(i), b = breiten[i], tv = B.teile[`tuer-${b}${h ? '-halb' : ''}`].extras;
@@ -622,7 +605,7 @@ export function aufbauen(B, a) {
       // Bolzen oben in den Deckel, unten in den Boden (bei zwei Türen übereinander nur am Korpus, nicht in der Mitte)
       for (const oben of [true, false]) if (!halbI || (oben ? l.n === 'oben' : l.n === 'unten'))
         korpus.add(scharnierbolzen(pivot.position.x, l.y + (oben ? 1 : -1) * tv.hoehe / 2, pivot.position.z, oben ? 1 : -1));
-      const tf = frei?.[i]?.farben?.[lagen.indexOf(l)];   // Sonderfarbe dieser Tür
+      const tf = frei?.[i]?.farben?.[lagen.indexOf(l)];   // eigene Farbe dieser Tür
       const flaeche = teil(B, variante, tf ? { ...farben, tuer: tf } : farben);
       if (um) tuerVerbreitern(flaeche, variante, um);
       if (spiegel) { flaeche.scale.x = -1; flaeche.position.x = 0; }
@@ -649,10 +632,6 @@ export function aufbauen(B, a) {
       // Linke Tür im Paar: Anschlaglasche an der Schließkante (Bandkante bei x = 0, Schließkante bei x = Breite)
       else if (paar) blatt.add(anschlagLasche(tv.breite + um, tv.hoehe, material('tuer', tf ? { ...farben, tuer: tf } : farben)));
       korpus.add(pivot);
-      // Türanschlag: zwei Gummipuffer am Korpus auf der Schließseite, oben und unten
-      // Doppel-Abteil: an der Mittelfuge schlagen die Türen auf die zurückgesetzte Mittelwand – dort keine Puffer am Rahmen
-      const xs = r > 0 ? links(i) + 0.012 : links(i) + ws[i] - 0.012;
-      if (!paar) for (const dy of [tv.hoehe / 2 - 0.12, -tv.hoehe / 2 + 0.12]) korpus.add(puffer(xs, l.y + dy, KORPUS_VORN));
       const id = `tuer${i + 1}${l.n}`;
       // Knopf zum Öffnen außen auf der Tür, zum Schließen innen auf der geöffneten Tür; ein Klick auf die Tür wirkt genauso
       const knopfY = halbI ? 0 : 0.2, hoehe = tv.hoehe, breit = tv.breite + um;
@@ -668,7 +647,7 @@ export function aufbauen(B, a) {
         schloss.rotation.z = -r * weich(anteil(v, 0, 0.22)) * Math.PI / 2;
         pivot.rotation.y = r * weich(anteil(v, 0.16, 1)) * winkel;
         if (v > 0) offeneTueren[i].add(id); else offeneTueren[i].delete(id);
-        if (bestueckung[i]) bestueckung[i].visible = offeneTueren[i].size > 0;
+        for (const o of [bestueckung[i], ...stangen[i]]) if (o) o.visible = offeneTueren[i].size > 0;
       } };
     }
   }
@@ -692,7 +671,7 @@ export function aufbauen(B, a) {
   }
 
   // Innenleben, Kabeltüllen: im abgespeckten 3D-Export nicht enthalten
-  korpus.traverse(o => { if (/^(fachboden|kleiderstange|stangenhalter|haken|kabeltuelle|tuerpuffer)/.test(o.name)) o.userData.detail = true; });
+  korpus.traverse(o => { if (/^(fachboden|kleiderstange|stangenhalter|haken|kabeltuelle)/.test(o.name)) o.userData.detail = true; });
 
   // Beispielbestückung (abschaltbar): je Abteil Jacke und Schuhe, dazu Helm oder Handschuhe
   if (a.inhalt !== false) {
@@ -782,31 +761,30 @@ export function aufbauen(B, a) {
     const grund = bank.max[0] - bank.min[0], stuecke = Math.max(1, Math.ceil((W - grund) * 1.02 / bank.spiel - 1e-9));
     const lang = W / stuecke, um = lang - grund;
     if (Math.abs(um) * 1.02 > bank.spiel) throw new Error('Diese Breite passt nicht zur Sitzbank.');
-    for (let k = 0; k < stuecke; k++) root.add(teil(B, 'sitzbank', farbenUnterbau, { x: -W / 2 + lang * (k + 0.5), y: y0, um, symmetrisch: true }));
+    for (let k = 0; k < stuecke; k++) root.add(teil(B, 'sitzbank', farben, { x: -W / 2 + lang * (k + 0.5), y: y0, um, symmetrisch: true }));
   } else if (a.unterbau === 'fuesse') {
-    // Wie auf dem SCHÄFER-Foto „Füße, 3 Abteile“: schwarze, konisch zulaufende Vierkantfüße nur an den vier Ecken
-    for (const x of [-W / 2 + FUSS.oben / 2, W / 2 - FUSS.oben / 2]) for (const z of [KORPUS_VORN - FUSS.oben / 2, KORPUS_HINTEN + FUSS.oben / 2]) root.add(fuss(farbenUnterbau, x, z));
+    // Nullpunkt des Fußes = Korpusecke vorn links, er reicht nach innen und unten; an den anderen Ecken gespiegelt
+    for (const s of [1, -1]) for (const t of [1, -1]) {
+      const f = teil(B, 'fuss', farben, { x: -s * W / 2, y: y0, z: t > 0 ? KORPUS_VORN : KORPUS_HINTEN });
+      f.scale.set(s, 1, t); root.add(f);
+    }
   } else if (a.unterbau === 'sockel') {
-    // Wie auf den SCHÄFER-Fotos „Sockel“: geschlossener schwarzer Kasten, vorn und seitlich bündig mit dem Korpus
-    const tief = KORPUS_VORN - KORPUS_HINTEN, geo = new RoundedBoxGeometry(W, SOCKEL, tief, 2, 0.0015);
-    const s = new THREE.Mesh(geo, material('unterbau', farbenUnterbau)); s.position.set(0, SOCKEL / 2, (KORPUS_VORN + KORPUS_HINTEN) / 2);
-    s.castShadow = true; s.receiveShadow = true; s.userData.dispose = true; s.name = 'Sockel';
-    root.add(s);
+    // Geschlossener Kasten, rundum bündig mit dem Korpus; gezeichnet für 3 × 300 mm und in der Mitte auf die Korpusbreite gedehnt
+    root.add(teil(B, 'sockel', farben, { y: y0, um: W - (unterbau.max[0] - unterbau.min[0]), symmetrisch: true }));
   }
 
   // Außenmaße für Zusammenfassung und Bemaßung: aus Seitenwänden, Unterbau und Schrägdach – ohne Türen, Schlossknauf, Kabeltülle und Bestückung
   const box = new THREE.Box3();
   root.updateMatrixWorld(true);
   // Schrägdach (Sonderausführung): fällt nach vorn ab, damit nichts auf dem Spind abgelegt wird
-  const dachFarbe = sx.dach ? farben.gehaeuse : '';
-  if (dachFarbe) {
+  if (a.innen?.dach) {
     const vorn = 0.2478, hinten = -0.2522, hoch = DACH_HOEHE, form = new THREE.Shape();
     form.moveTo(vorn, 0); form.lineTo(hinten, 0); form.lineTo(hinten, hoch); form.closePath();
     const geo = new THREE.ExtrudeGeometry(form, { depth: W, bevelEnabled: false }); geo.rotateY(-Math.PI / 2); geo.translate(W / 2, 0, 0);   // Form liegt in (z, y), Breite entlang x
-    const d = new THREE.Mesh(geo, material('gehaeuse', { ...farben, gehaeuse: dachFarbe })); d.name = 'Schrägdach'; d.position.y = y0 + B.extras.korpusHoehe; d.castShadow = true; d.receiveShadow = true; d.userData.dispose = true;
+    const d = new THREE.Mesh(geo, material('gehaeuse', farben)); d.name = 'Schrägdach'; d.position.y = y0 + B.extras.korpusHoehe; d.castShadow = true; d.receiveShadow = true; d.userData.dispose = true;
     root.add(d);
   }
-  root.traverse(o => { if (/^(seite-|sitzbank|fuss|sockel|Sockel|Schrägdach)/.test(o.name)) box.expandByObject(o); });
+  root.traverse(o => { if (/^(seite-|sitzbank|fuss|sockel|Schrägdach)/.test(o.name)) box.expandByObject(o); });
   root.userData.dims = { w: Math.round(W * 1000), h: Math.round(box.max.y * 1000), d: Math.round((box.max.z - box.min.z) * 1000) };
   const fb = boxVorn => Math.round(boxVorn * 10000) / 10000;
   root.userData.mass = {
