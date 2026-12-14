@@ -18,8 +18,8 @@
      steckendem Schlüssel nach dem SCHÄFER-Foto, Kopf passend zum CAD-Türloch, übrige Maße GESCHÄTZT (zylinderschloss()).
    - Produktgruppen (spind-innen.js): KL26-G = zwei Türen übereinander (CAD-Türen „halb“, jede mit eigenem Schloss).
      KL26-SW, -W4FB, -W8FB = Doppel-Abteile aus je zwei Abteilen à 300 mm: die Türen schlagen zueinander und treffen sich
-     mit 3 mm Fuge ohne Steg. Dafür sind beide Türen um die halbe Stegbreite verbreitert (in einem ebenen Streifen zwischen
-     Schloss und Lüftung), die Mittelwand des Paares sitzt zurückgesetzt hinter den Türen. Rechte Tür = CAD-Tür mit dem
+     mit 3 mm Fuge ohne Steg. Dafür sind beide Türen um die halbe Stegbreite verbreitert (im ebenen Streifen an der Bandseite:
+     Lochfeld, Schloss und Schließkante rücken am Stück zur Fuge, die Bodenblende zieht ihre Lochung mit), die Mittelwand des Paares sitzt zurückgesetzt hinter den Türen. Rechte Tür = CAD-Tür mit dem
      Schloss an der Fuge; linke Tür gespiegelt, ohne Schloss und Schlossloch (tuer-…-ohne.glb, lädt nur für Doppel-Abteile),
      mit einer Anschlaglasche hinter der rechten. Zwischen zwei Paaren bleibt der normale Mittelwand-Steg.
      W4FB/W8FB: 4 Fachböden in den CAD-Schlitzen 308/643/978/1369 mm, der oberste fluchtet mit dem Hutboden.
@@ -306,14 +306,17 @@ const KORPUS_VORN = 0.2478, KORPUS_HINTEN = -0.2522;   // Vorder- und Rückfläc
    (CAD: Mittelwand-Front 246,2 mm, Türrückseite 228,3 mm). 32 mm zurück → 14 mm Luft hinter den Türen: Platz für die
    Anschlaglasche der linken Tür und den Riegel der rechten, der hinter die Lasche greift (GESCHÄTZT, ohne Zeichnung) */
 const MITTELFUGE = 0.003, MITTELWAND_ZURUECK = 0.032;
-/** Tür im Doppel-Abteil verbreitern: Ecken jenseits eines ebenen Streifens (ohne Löcher, Kiemen, Schlossloch) zwischen Schloss
-    und Lüftung verschieben – der Streifen wird je Türvariante aus den Ecken gesucht (größte Lücke bei x −235 … −170 mm) */
+/** Tür im Doppel-Abteil verbreitern: alle Ecken jenseits eines ebenen Streifens an der Bandseite verschieben – zwischen
+    Bandkante und erster Lochspalte (CAD: Lüftung ab x −41,6 mm, Rückkante des Bandfalzes bei −34 mm). Lochfeld, Schloss und
+    Versteifung bleiben ganz und rücken gemeinsam mit der Schließkante. Nicht an der Schließseite: dort liegen Lochung,
+    Versteifung und Schlossloch so dicht, dass jeder senkrechte Schnitt eines davon trifft (früher: Lücke zwischen zwei Lochspalten).
+    Der Streifen wird je Türvariante aus den Ecken gesucht (größte Lücke bei x −41 … −26 mm) */
 function tuerEbene(geo) {
   if (geo.userData.ebene !== undefined) return geo.userData.ebene;
   const p = geo.attributes.position, xs = [];
-  for (let i = 0; i < p.count; i++) { const x = p.getX(i); if (x > -0.235 && x < -0.17) xs.push(x); }
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i); if (x > -0.041 && x < -0.026) xs.push(x); }
   xs.sort((a, b) => a - b);
-  let best = [-0.2, -0.2];
+  let best = [-0.0375, -0.0375];
   for (let i = 1; i < xs.length; i++) if (xs[i] - xs[i - 1] > best[1] - best[0]) best = [xs[i - 1], xs[i]];
   return (geo.userData.ebene = (best[0] + best[1]) / 2);
 }
@@ -488,13 +491,20 @@ export function aufbauen(B, a) {
   const root = new THREE.Group(); root.name = 'Kleiderspind KL26';
   const korpus = new THREE.Group(); korpus.name = 'Korpus'; korpus.position.y = y0; root.add(korpus);
   const mitte = i => links(i) + ws[i] / 2;
+  // Doppel-Abteil: Türen bis an die Mittelfuge verbreitern (halbe Stegbreite + Luft zum Steg, abzüglich halber Fuge);
+  // gespiegelt = linke Tür des Paares (Band links)
+  const paarIn = i => istDoppel(a.gruppe) && (i % 2 === 1 || i + 1 < n);
+  const umVon = (i, tuerBreite) => (paarIn(i) ? Math.max(0, ws[i] / 2 - tuerBreite / 2 - MITTELFUGE / 2) : 0);
+  const gespiegelt = i => { const soll = bandSeite(a.gruppe, i); return !!soll && soll !== B.teile[`tuer-${breiten[i]}`].extras.band; };
 
   // Boden, Deckel, Rückwand aus Abteilstücken; Seiten- und Mittelwände, Kabeltüllen
   for (let i = 0; i < n; i++) {
     const lage = i === 0 ? 'links' : i === n - 1 ? 'rechts' : 'mitte';
     const w = ws[i];
     for (const t of ['boden', 'deckel', 'rueckwand']) korpus.add(teil(B, `${t}-${lage}`, farben, { x: mitte(i), um: plusVon(i) }));
-    const luft = new THREE.Mesh(lochblech(w, lochspalten(w)), material('gehaeuse', farben)); luft.name = 'Sockellüftung'; luft.position.x = mitte(i); luft.castShadow = true; luft.receiveShadow = true; korpus.add(luft);
+    // Lochung unter der Tür: im Doppel-Abteil rückt das Lochfeld der Tür um die Verbreiterung zur Fuge – die Blende folgt
+    const versatz = umVon(i, B.teile[`tuer-${breiten[i]}`].extras.breite) * (gespiegelt(i) ? 1 : -1);
+    const luft = new THREE.Mesh(lochblech(w, lochspalten(w).map(x => x + versatz)), material('gehaeuse', farben)); luft.name = 'Sockellüftung'; luft.position.x = mitte(i); luft.castShadow = true; luft.receiveShadow = true; korpus.add(luft);
   }
   korpus.add(teil(B, 'seite-links', farben, { x: -W / 2 }), teil(B, 'seite-rechts', farben, { x: W / 2 }));
   // Doppel-Abteil: Mittelwand im Paar (zwischen Abteil 2k und 2k+1) zurückgesetzt hinter die Türen – die Türen treffen sich davor
@@ -596,12 +606,10 @@ export function aufbauen(B, a) {
   for (let i = 0; i < n; i++) {
     // Doppel-Abteile: Türen schlagen zueinander – die linke Tür ist die gespiegelte CAD-Tür ohne Schloss, die rechte schließt
     // mit ihrem Schloss an der Mittelfuge (Vorreiber hinter der Mittelwand)
-    const soll = bandSeite(a.gruppe, i), spiegel = !!soll && soll !== voll.band, r = spiegel ? -richtung : richtung;
+    const spiegel = gespiegelt(i), r = spiegel ? -richtung : richtung;
     const { variante, tv, halbI, lagen } = tuerVon(i, spiegel);
     const winkel = THREE.MathUtils.degToRad(tuerWinkel(a.gruppe, i, n));   // 100°, gegenläufig an derselben Mittelwand 90°
-    // Doppel-Abteil: Türen bis an die Mittelfuge verbreitern (halbe Stegbreite + Luft zum Steg, abzüglich halber Fuge)
-    const paar = istDoppel(a.gruppe) && (i % 2 === 1 || i + 1 < n);
-    const um = paar ? Math.max(0, ws[i] / 2 - tv.breite / 2 - MITTELFUGE / 2) : 0;
+    const paar = paarIn(i), um = umVon(i, tv.breite);
     for (const l of lagen) {
       // Bausatz: Ursprung der Tür = Bandkante, Rückseite (tv.z). Die Achse ist der feststehende Scharnierbolzen aus dem CAD
       // (SCHARNIER): 11 mm von der Bandkante in die Tür hinein, 11,5 mm vor der Türrückseite – das Blatt hängt versetzt daran
