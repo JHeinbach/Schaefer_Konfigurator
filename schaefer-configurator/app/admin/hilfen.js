@@ -20,7 +20,10 @@ export async function api(pfad, { methode = 'GET', daten, roh } = {}) {
   if (!r.ok) { const e = Object.assign(new Error(d.fehler || 'Das hat nicht geklappt.'), { hinweis: d.hinweis || '', code: d.code || '', details: d.details, status: r.status }); if (d.code === 'anmelden') dispatchEvent(new Event('abgemeldet')); throw e; }
   return d;
 }
-export function toast(text, fehler = false) { const t = document.createElement('div'); t.className = 'toast' + (fehler ? ' fehler' : ''); t.textContent = text; $('#toasts').append(t); setTimeout(() => t.remove(), fehler ? 8000 : 3500); }
+export function toast(text, fehler = false) { const t = document.createElement('div'); t.className = 'toast' + (fehler ? ' fehler' : ''); t.textContent = text; const offen = $$('dialog[open]').at(-1);
+  let ziel = offen?.querySelector('.dialogmeldungen');
+  if (offen && !ziel) { ziel = document.createElement('div'); ziel.className = 'dialogmeldungen'; ziel.setAttribute('role','status'); offen.prepend(ziel); }
+  (ziel || $('#toasts')).append(t); setTimeout(() => t.remove(), fehler ? 8000 : 3500); }
 export const meldeFehler = e => toast([e.message, e.hinweis].filter(Boolean).join(' '), true);
 /** @returns {HTMLDialogElement} */
 export function dialog(html, klasse = '') { const d = document.createElement('dialog'); d.className = klasse; d.innerHTML = html; document.body.append(d); d.addEventListener('close', () => d.remove()); d.addEventListener('click', e => { if (e.target.closest('[data-zu]')) d.close(); }); d.showModal(); return d; }

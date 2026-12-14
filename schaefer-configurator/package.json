@@ -4,7 +4,9 @@
   "private": true,
   "description": "SCHÄFER Konfigurator: Produktauswahl, 3D-Konfigurator und Admin-Bereich. Produkte sind Ordner, die im Admin-Bereich hochgeladen werden – ohne Build, ohne Deployment.",
   "type": "module",
-  "engines": { "node": ">=24" },
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "start": "node server/start.js",
     "dev": "node --watch-path=server --watch-path=gemeinsam server/start.js",
@@ -13,19 +15,19 @@
   },
   "dependencies": {
     "@electric-sql/pglite": "0.5.8",
+    "@gltf-transform/core": "4.5.1",
+    "@gltf-transform/extensions": "4.5.1",
+    "@gltf-transform/functions": "4.5.1",
     "@vercel/blob": "2.8.0",
     "@vercel/functions": "3.9.9",
     "acorn": "8.16.0",
+    "meshoptimizer": "1.3.0",
     "nodemailer": "10.6.1",
     "pg": "8.23.0",
     "qrcode-generator": "2.0.4",
     "sharp": "0.35.5"
   },
   "devDependencies": {
-    "@gltf-transform/core": "4.5.1",
-    "@gltf-transform/extensions": "4.5.1",
-    "@gltf-transform/functions": "4.5.1",
-    "draco3dgltf": "1.5.7",
-    "meshoptimizer": "1.3.0"
+    "draco3dgltf": "1.5.7"
   }
 }
