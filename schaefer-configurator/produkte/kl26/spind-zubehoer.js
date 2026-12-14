@@ -3,7 +3,7 @@
    ---------------------------------------------------------------------
    Daten und Regeln ohne Oberfläche; genutzt von aufbau.js (Angabe „_zub“, Zusammenfassung, Anfrage) und zukauf.js (Schritt „Zubehör“).
    Zubehör sind lose Teile, die man zum Spind dazukauft – sie verändern den Spind nicht und erscheinen
-   deshalb nur als Foto und Stückzahl. Was den Spind selbst verändert (Böden, Trennwand, Schrägdach, Türfarben),
+   deshalb nur als Foto und Stückzahl. Was den Spind selbst verändert (Böden, Trennwand, Schrägdach),
    steht in spind-innen.js und ist in 3D zu sehen.
    Vorlage: C+P-Zubehör für Stahlspinde im Schäfer Shop (Stand 12/2026; Fotos unter bilder/). Ob ein Teil zum KL26 passt,
    bestätigt der Vertrieb mit dem Angebot – deshalb steht das Zubehör als Wunsch in der Anfrage (Preise auf Anfrage).

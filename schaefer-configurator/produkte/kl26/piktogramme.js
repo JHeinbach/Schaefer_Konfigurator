@@ -19,7 +19,7 @@ export function piktogramm(cid, vid, werte) {
   const halb = cid === 'fachhoehe' ? vid === 'halb' : cid === 'produktgruppe' ? vid === 'kl26-g' : werte.fachhoehe === 'halb';
   const unter = cid === 'unterbau' ? vid : 'bodenstehend';
   const w = (breit ? 13 : 10) * n * (cid === 'produktgruppe' && doppel ? 1.3 : 1), x0 = 32 - w / 2, hoch = 36;
-  const sockel = { bodenstehend: 0, fuesse: 5, sockel: 5, sitzbank: 9 }[unter] || 0;
+  const sockel = { bodenstehend: 0, fuesse: 5, sockel: 3, sitzbank: 9 }[unter] || 0;   // Sockel 50 mm, Füße 100 mm
   const y0 = 46 - sockel - hoch;
   let p = `<rect x="${x0}" y="${y0}" width="${w}" height="${hoch}" rx="1"/>`;
   for (let i = 1; i < n; i++) p += `<path d="M${x0 + i * w / n} ${y0}v${hoch}"/>`;
@@ -37,7 +37,7 @@ export function piktogramm(cid, vid, werte) {
     }
   }
   if (unter === 'fuesse') for (const x of [x0 + 1.5, x0 + w - 1.5]) p += `<path d="M${x} ${46 - sockel}v${sockel}"/>`;
-  if (unter === 'sockel') p += `<rect x="${x0 + 1}" y="${46 - sockel}" width="${w - 2}" height="${sockel}"/>`;
+  if (unter === 'sockel') p += `<rect x="${x0}" y="${46 - sockel}" width="${w}" height="${sockel}"/>`;   // bündig mit dem Korpus
   if (unter === 'sitzbank') p += `<path d="M${x0 - 3} ${46 - sockel + 2}h${w + 6}M${x0} ${46 - sockel + 2}v${sockel - 2}M${x0 + w} ${46 - sockel + 2}v${sockel - 2}"/>`;
   p += '<path d="M6 46.5h52" stroke="currentColor" stroke-opacity=".35"/>';
   return `<svg viewBox="0 0 64 52" aria-hidden="true">${p}</svg>`;

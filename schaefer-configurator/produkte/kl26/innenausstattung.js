@@ -3,7 +3,7 @@
    ---------------------------------------------------------------------
    Oben der Hinweis: Sonderwünsche erst ab einer bestimmten Stückzahl, Machbarkeit wird geprüft.
    Ein Schritt, nach Abteilen geordnet: oben „Alle gleich“ oder Abteil 1, 2, 3 …; je Abteil zuerst die
-   Einteilung (Türen, Fachböden, Kleiderstangen, Trennwand), dann die Türfarbe. Darunter, was den ganzen Spind betrifft
+   Einteilung (Türen, Fachböden, Kleiderstangen, Trennwand); Sonderfarben gibt es nicht. Darunter, was den ganzen Spind betrifft
    (Schrägdach, Schloss, Wünsche). Alles ist in 3D zu sehen; Zubehör zum Dazukaufen steht in zukauf.js.
    Regeln aus spind-innen.js: Fachböden nur in den 13 Einhängeschlitzen (CAD), eine
    Kleiderstange hängt unter einem Boden oder dem Deckel und wandert mit ihm, die Trennwand hängt an der obersten Stange.
@@ -15,8 +15,7 @@
      1. Zeichnung des Abteils (SVG)  2. Bedienfeld  3. Ereignisse (Klicks, Texteingabe, Ziehen)
    ===================================================================== */
 import { INNEN, RASTER, GRENZE_BOEDEN, SCHLOESSER, innenBereinigen, innenHinweise, standardInnen, tuerenWechseln, trennwandBereich,
-  freieSchlitze, bodenSetzen, stangeUmschalten, schlitz, farbName } from './spind-innen.js';
-import { COLORS } from 'konfigurator/farben';
+  freieSchlitze, bodenSetzen, stangeUmschalten, schlitz } from './spind-innen.js';
 
 const WEG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
 const SCHLOSS = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="11" width="12" height="9" rx="1.5"/><path d="M9 11V8a3 3 0 0 1 6 0v3"/></svg>';
@@ -28,21 +27,18 @@ const SYMBOL = {
   dach: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9 12 5l8 4"/><rect x="5" y="9" width="14" height="11" rx="1"/></svg>',
 };
 const HINWEIS = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>';
-const RAL = Object.keys(COLORS);
-const hex = c => COLORS[c]?.hex || '#C9CDCF';
-const hell = c => { const h = hex(c).slice(1); return (parseInt(h.slice(0, 2), 16) * 299 + parseInt(h.slice(2, 4), 16) * 587 + parseInt(h.slice(4, 6), 16) * 114) / 1000 > 150; };
 
 /**
  * @param {{ esc: (s: any) => string, innen: () => any, anzahl: () => number, breite: () => number, fach: () => string,
- *   tuerfarbe: () => string, gruppe: () => string, setzen: (innen: any, o?: { still?: boolean, text?: boolean }) => void, zuruecksetzen: () => void }} o
- *   innen: aktuelle Ausführung oder null (= Standard laut Fachhöhe); tuerfarbe: Türfarbe aus dem Schritt „Farben“;
+ *   gruppe: () => string, setzen: (innen: any, o?: { still?: boolean, text?: boolean }) => void, zuruecksetzen: () => void }} o
+ *   innen: aktuelle Ausführung oder null (= Standard laut Fachhöhe);
  *   setzen: still = während des Ziehens (nur 3D), text = Texteingabe (nicht neu zeichnen)
  */
 export function createInnenausstattung(o) {
-  let aktiv = 0, gewaehlt = -1, gleich = true, tuerWahl = 0;
+  let aktiv = 0, gewaehlt = -1, gleich = true;
   /** Ausführung zum Bearbeiten: die aktuelle oder der Standard */
   const arbeit = () => structuredClone(o.innen() || standardInnen(o.anzahl(), o.fach(), o.gruppe()));
-  const einteilung = a => JSON.stringify([a.tuer, a.teile, !!a.wand, a.farben]);
+  const einteilung = a => JSON.stringify([a.tuer, a.teile, !!a.wand]);
   const alleGleich = innen => innen.abteile.every(a => einteilung(a) === einteilung(innen.abteile[0]));
 
   /* 1. Zeichnung: Abteil von vorn, Einhängeschlitze an der Seite, Böden mit ihrer Stange zum Ziehen */
@@ -75,7 +71,6 @@ export function createInnenausstattung(o) {
     gleich = gleich && alleGleich(innen);
     aktiv = gleich ? 0 : Math.min(aktiv, n - 1);
     const a = innen.abteile[aktiv];
-    tuerWahl = Math.min(tuerWahl, a.farben.length - 1);
     const reiter = n > 1 ? `<div class="ia-reiter" role="tablist" aria-label="Abteil">${[`<button type="button" role="tab" data-ia="gleich" aria-selected="${gleich}">Alle gleich</button>`,
       ...innen.abteile.map((_, i) => `<button type="button" role="tab" data-ia-abteil="${i}" aria-selected="${!gleich && i === aktiv}">Abteil ${i + 1}</button>`)].join('')}</div>` : '';
     // Türen
@@ -95,11 +90,6 @@ export function createInnenausstattung(o) {
     const boeden = a.teile.filter(t => t.art === 'boden' && !t.fest).length;
     const wandGeht = !!(a.wand || trennwandBereich(a));
     const hinweise = innenHinweise({ abteile: [a] }).map(h => `<li>${esc(h.text)}</li>`).join('');
-    // Türfarbe dieses Abteils (bei zwei Türen unten / oben)
-    const grund = innen.tuerfarbe || o.tuerfarbe(), c = a.farben[tuerWahl] || '';
-    const welche = a.farben.length > 1 ? `<div class="so-chips" role="group" aria-label="Tür">${['Untere Tür', 'Obere Tür'].map((x, k) => `<button type="button" class="so-chip" data-ia-tuerwahl="${k}" aria-pressed="${k === tuerWahl}"><i style="--c:${hex(a.farben[k] || grund)}" aria-hidden="true"></i>${x}</button>`).join('')}</div>` : '';
-    const palette = [`<button type="button" role="radio" class="so-chip" data-ia-farbe="" aria-checked="${!c}"><i style="--c:${hex(grund)}" aria-hidden="true"></i>Wie gewählt</button>`,
-      ...RAL.map(r => `<button type="button" role="radio" class="farbe klein" style="--c:${hex(r)};--haken:${hell(r) ? '#1A1A1A' : '#FFFFFF'}" data-ia-farbe="${r}" aria-checked="${c === r}" aria-label="${esc(farbName(r))}"></button>`)].join('');
     const schloss = ['', ...Object.keys(SCHLOESSER).filter(k => k !== 'zylinder' || innen.schloss === k)].map(k => `<button type="button" class="so-chip" data-ia-schloss="${k}" aria-pressed="${innen.schloss === k}">${esc(k ? SCHLOESSER[k] : 'Wie gewählt')}</button>`).join('');
     const titel = gleich && n > 1 ? `Alle ${n} Abteile` : `Abteil ${aktiv + 1}`;
     // Hinweis: Sonderwünsche erst ab Stückzahl, Machbarkeit wird geprüft
@@ -117,8 +107,6 @@ export function createInnenausstattung(o) {
             ${hinweise ? `<ul class="ia-hinweise">${hinweise}</ul>` : ''}
           </div>
         </div>
-        <div class="ia-farbe"><div class="so-l">Türfarbe</div>${welche}<div class="farben so-farben" role="radiogroup" aria-label="Türfarbe">${palette}</div>
-          <small class="so-name">${esc(c ? farbName(c) : `Wie gewählt · ${farbName(grund)}`)}</small></div>
       </section>
       <section class="ia-block ia-spind" aria-label="Ganzer Spind">
         <div class="ia-kopf"><b>Ganzer Spind</b></div>
@@ -148,7 +136,7 @@ export function createInnenausstattung(o) {
     a.teile.push({ art: 'boden', h: schlitz((best[0] + best[1]) / 2, RASTER.filter(r => !frei.includes(r))) });
   }
   function klick(e) {
-    const t = e.target.closest('[data-ia], [data-ia-abteil], [data-ia-weg], [data-ia-neu], [data-ia-schritt], [data-ia-stange], [data-ia-tuer], [data-ia-tuerwahl], [data-ia-farbe], [data-ia-schloss]'); if (!t) return false;
+    const t = e.target.closest('[data-ia], [data-ia-abteil], [data-ia-weg], [data-ia-neu], [data-ia-schritt], [data-ia-stange], [data-ia-tuer], [data-ia-schloss]'); if (!t) return false;
     if (t.disabled) return true;
     const d = t.dataset;
     if (d.ia === 'gleich') {
@@ -156,13 +144,11 @@ export function createInnenausstattung(o) {
       gleich = true; const innen = arbeit(), q = innen.abteile[aktiv]; innen.abteile = innen.abteile.map(x => ({ ...structuredClone(q), breite: x.breite })); aktiv = 0; gewaehlt = -1;
       o.setzen(innenBereinigen(innen, o.anzahl()));
     } else if (d.iaAbteil !== undefined) { gleich = false; aktiv = Number(d.iaAbteil); gewaehlt = -1; o.setzen(o.innen()); }
-    else if (d.ia === 'zurueck') { gleich = true; aktiv = 0; gewaehlt = -1; tuerWahl = 0; o.zuruecksetzen(); }
+    else if (d.ia === 'zurueck') { gleich = true; aktiv = 0; gewaehlt = -1; o.zuruecksetzen(); }
     else if (d.ia === 'wand') aendern(a => { a.wand = a.wand ? null : trennwandBereich(a); });
     else if (d.ia === 'dach') { const innen = arbeit(); innen.dach = !innen.dach; o.setzen(innen); }
     else if (d.iaSchloss !== undefined) { const innen = arbeit(); innen.schloss = d.iaSchloss; o.setzen(innen); }
-    else if (d.iaTuer) { gewaehlt = -1; tuerWahl = 0; aendern(a => { tuerenWechseln(a, d.iaTuer); a.farben = a.tuer === 'zwei' ? [a.farben[0] || '', a.farben[0] || ''] : [a.farben[0] || '']; }); }
-    else if (d.iaTuerwahl !== undefined) { tuerWahl = Number(d.iaTuerwahl); o.setzen(o.innen()); }
-    else if (d.iaFarbe !== undefined) aendern(a => { a.farben[Math.min(tuerWahl, a.farben.length - 1)] = d.iaFarbe; });
+    else if (d.iaTuer) { gewaehlt = -1; aendern(a => { tuerenWechseln(a, d.iaTuer); a.farben = a.tuer === 'zwei' ? ['', ''] : ['']; }); }
     else if (d.iaWeg !== undefined) { gewaehlt = -1; aendern(a => { const b = a.teile[Number(d.iaWeg)]; a.teile = a.teile.filter(x => x !== b && !(x.art === 'stange' && x.h === b.h - INNEN.stangeUnter)); }); }
     else if (d.iaNeu !== undefined) { gewaehlt = -1; aendern(neuerBoden); }
     else if (d.iaStange) aendern(a => { stangeUmschalten(a, d.iaStange === 'deckel' ? null : Number(d.iaStange)); });
@@ -211,5 +197,5 @@ export function createInnenausstattung(o) {
     return true;
   }
   // html, klick, eingabe: Schritt „Sonderwunsch“; runter, ziehen, hoch: Ziehen in der Zeichnung (zeiger in aufbau.js)
-  return { html, klick, eingabe, runter, ziehen, hoch, zuruecksetzen() { gleich = true; aktiv = 0; gewaehlt = -1; tuerWahl = 0; } };
+  return { html, klick, eingabe, runter, ziehen, hoch, zuruecksetzen() { gleich = true; aktiv = 0; gewaehlt = -1; } };
 }

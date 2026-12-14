@@ -9,11 +9,11 @@
    Festlegungen
    - Türlüftung (Merkmal „tuermuster“): die drei SCHÄFER-Motive S-Lochung, Kiemen und gelocht als eigene Dateien, vorab
      erzeugt mit runden Löchern statt der Vielecke aus dem CAD. Die S-Lochung lädt mit dem Bausatz, musterLaden() holt die übrigen nach.
-   - Unterbau schwarz (RAL 9005) wie auf den SCHÄFER-Fotos: Sitzbank mit Buchenleisten, konische Füße nur an den vier Ecken,
-     Sockel als geschlossener Kasten bündig mit dem Korpus.
+   - Unterbau schwarz (RAL 9005) wie auf den SCHÄFER-Fotos: Sitzbank mit Buchenleisten, gerade Vierkantfüße mit Fußplatte nur
+     an den vier Ecken, Sockel 50 mm als geschlossener Kasten bündig mit dem Korpus.
    - Tür: Drehachse ist der feststehende Scharnierbolzen aus dem CAD (SCHARNIER). Öffnungswinkel 100° (Hersteller 100–110°);
      hängen zwei gegenläufige Türen an derselben Mittelwand, höchstens 90° – sonst schwenken ihre freien Kanten ineinander.
-     Türanschlag: je Tür zwei Gummipuffer am Korpus auf der Schließseite (Puffergröße geschätzt).
+     Ohne Gummipuffer am Rahmen: sie saßen vor der Türfront und waren als schwarze Punkte auf den Türen zu sehen.
    - Schloss (Merkmal „schloss“): DV = Drehverschluss aus dem CAD („KL BA26 SPS Drehverschluss“); ZS = Zylinderschloss mit
      steckendem Schlüssel nach dem SCHÄFER-Foto, Kopf passend zum CAD-Türloch, übrige Maße GESCHÄTZT (zylinderschloss()).
    - Produktgruppen (spind-innen.js): KL26-G = zwei Türen übereinander (CAD-Türen „halb“, jede mit eigenem Schloss).
@@ -30,7 +30,7 @@
    Inhalt
      1. Bausatz laden, Türmuster nachladen  2. Werkstoffe (Pulverbeschichtung nach RAL, verzinkt, Buche)
      3. Teile platzieren und dehnen  4. Beispielbestückung (Jacke auf Bügel, Helm, Arbeitsschuhe, Handschuhe, Ablage)
-     5. Aufbau: auswahlAus(werte), Sonderteile (Puffer, Lasche, Fuß, Scharnierbolzen, Zylinderschloss) und
+     5. Aufbau: auswahlAus(werte), Sonderteile (Lasche, Fuß, Scharnierbolzen, Zylinderschloss) und
         aufbauen(B, auswahl) → THREE.Group mit Türbewegungen (userData.anims), Maßen (userData.dims, .mass) und Ansichten (.views)
    ===================================================================== */
 import * as THREE from 'three';
@@ -289,18 +289,13 @@ export const auswahlAus = (w = {}, inhalt = false) => {
     innen,
   };
 };
-const UNTERBAU_HOEHE = { bodenstehend: 0, sockel: 0.1, fuesse: 0.1 };
+/* Sockel 50 mm: am SCHÄFER-Foto „Sockel“ gegen die Türunterkante gemessen (CAD 58,8 mm über der Korpusunterkante), vier
+   Messstellen 49–54 mm. Füße 100 mm (Schäfer Shop „Pure Kleiderspind … Füße“: H 1850 mm bei 1750 mm Korpus) */
+const SOCKEL = 0.05, DACH_HOEHE = 0.23;   // Schrägdachaufsatz: H 230 mm, 26° (Schäfer Shop)
+const UNTERBAU_HOEHE = { bodenstehend: 0, sockel: SOCKEL, fuesse: 0.1 };
 const TREFFER = new THREE.MeshBasicMaterial({ name: 'Trefferkörper', visible: false });
-const SOCKEL = 0.1, DACH_HOEHE = 0.23;   // Schrägdachaufsatz: H 230 mm, 26° (Schäfer Shop)
 /* Trennwand transluzent (C+P): Kunststoffplatte 1210 × 300 mm, Stärke geschätzt 3 mm */
 const WAND_MAT = new THREE.MeshPhysicalMaterial({ name: 'Trennwand Kunststoff transluzent', color: '#D5E2E8', roughness: 0.3, transmission: 0, transparent: true, opacity: 0.62, depthWrite: false, side: THREE.DoubleSide });
-/* Gummipuffer am Korpus: zylindrisch Ø 11 × 4 mm (geschätzt), Achse nach vorn */
-let pufferGeo = null;
-function puffer(x, y, z) {
-  pufferGeo ||= new THREE.CylinderGeometry(0.0055, 0.0055, 0.004, 16).rotateX(Math.PI / 2); pufferGeo.userData.shared = true;
-  const m = new THREE.Mesh(pufferGeo, M.rubber || M.plasticBlack); m.name = 'tuerpuffer'; m.position.set(x, y, z + 0.002); m.castShadow = true;
-  return m;
-}
 const KORPUS_VORN = 0.2478, KORPUS_HINTEN = -0.2522;   // Vorder- und Rückfläche des Korpus (CAD)
 /* Doppel-Abteil: Fuge zwischen den zueinanderschlagenden Türen (Vorbilder 2–4 mm) und Rücksprung der Mittelwand im Paar
    (CAD: Mittelwand-Front 246,2 mm, Türrückseite 228,3 mm). 32 mm zurück → 14 mm Luft hinter den Türen: Platz für die
@@ -362,17 +357,46 @@ function vorneKuerzen(geo, um) {
 function tuerVerbreitern(flaeche, name, um) {
   flaeche.children.forEach((m, k) => { if (m.isMesh) m.geometry = dehnen(m.geometry, tuerEbene(m.geometry), um, 0, `${name}#${k}`); });
 }
-/* Fuß: 100 mm hoch (Schäfer Shop „Pure Kleiderspind … Füße“ H 1850 mm bei 1750 mm Korpus), Form nach dem SCHÄFER-Foto
-   „Füße, 3 Abteile“: quadratisch, konisch, oben 55 × 55 mm, unten 33 × 33 mm – bis die Katalogmaße vorliegen */
-const FUSS = { hoehe: 0.1, oben: 0.055, unten: 0.033 };
+/* Fuß nach dem SCHÄFER-Foto (Kleiderspind auf Füßen, 4 Abteile): gerades Vierkantrohr, schwarz, an jeder Ecke bündig mit
+   Seite und Front bzw. Rückwand, oben eine Fußplatte unter dem Korpusboden, die zur Mitte hin übersteht; unten ein
+   Kunststoffgleiter. 100 mm hoch (Schäfer Shop „Pure Kleiderspind … Füße“: H 1850 mm bei 1750 mm Korpus). Am Foto gegen die
+   Türunterkante gemessen: Rohr 40 × 40 mm, Platte etwa doppelt so breit, 4–6 mm stark – Platte und Gleiter GESCHÄTZT. */
+const FUSS = { hoehe: 0.1, rohr: 0.04, platte: 0.08, plattenDicke: 0.005, gleiter: 0.004, einzug: 0.001 };
 let fussGeo = null;
-function fuss(farben, x, z) {
+/** Fuß an einer Ecke: x, z = Ecke des Korpus, sx, sz = Richtung zur Korpusmitte (±1) */
+function fuss(farben, x, z, sx, sz) {
   if (!fussGeo) {
-    fussGeo = new THREE.CylinderGeometry(FUSS.oben / Math.SQRT2, FUSS.unten / Math.SQRT2, FUSS.hoehe, 4, 1).toNonIndexed();
-    fussGeo.rotateY(Math.PI / 4); fussGeo.translate(0, FUSS.hoehe / 2, 0); fussGeo.computeVertexNormals(); fussGeo.userData.shared = true;
+    const F = FUSS, rohrH = F.hoehe - F.plattenDicke - F.gleiter;
+    fussGeo = {
+      rohr: new RoundedBoxGeometry(F.rohr, rohrH, F.rohr, 3, 0.0025).translate(0, F.gleiter + rohrH / 2, 0),
+      platte: new RoundedBoxGeometry(F.platte, F.plattenDicke, F.platte, 2, 0.001).translate(0, F.hoehe - F.plattenDicke / 2, 0),
+      gleiter: new RoundedBoxGeometry(F.rohr - 0.002, F.gleiter, F.rohr - 0.002, 2, 0.0012).translate(0, F.gleiter / 2, 0),
+    };
+    for (const g of Object.values(fussGeo)) g.userData.shared = true;
   }
-  const m = new THREE.Mesh(fussGeo, material('unterbau', farben)); m.name = 'fuss'; m.position.set(x, 0, z); m.castShadow = true; m.receiveShadow = true;
-  return m;
+  const g = new THREE.Group(); g.name = 'fuss'; g.position.set(x, 0, z);
+  const teilF = (geo, mat, dx, dz) => { const m = new THREE.Mesh(geo, mat); m.position.set(dx, 0, dz); m.castShadow = true; m.receiveShadow = true; g.add(m); };
+  const r = FUSS.einzug + FUSS.rohr / 2, p = FUSS.einzug + FUSS.platte / 2, stahl = material('unterbau', farben);
+  teilF(fussGeo.rohr, stahl, sx * r, sz * r);
+  teilF(fussGeo.platte, stahl, sx * p, sz * p);
+  teilF(fussGeo.gleiter, M.plasticBlack, sx * r, sz * r);
+  return g;
+}
+/* Seitenwände (CAD): je fünf Bohrungen Ø 10 mm für Spindverbinder – [Höhe, Tiefe] in m. Ohne Verbinder sind sie mit
+   flachen Stopfen in Gehäusefarbe verschlossen (SCHÄFER-Foto „Sockel“: helle Kreise statt schwarzer Löcher). Kragen Ø 13 × 0,8 mm
+   außen auf dem Blech, Schaft im Loch – Maße GESCHÄTZT nach üblichen Abdeckstopfen. */
+const SEITENLOECHER = [[1.7, 0.1778], [0.9, 0.1778], [0.1, 0.1778], [0.0378, -0.1022], [1.7, -0.1022]];
+let stopfenGeo = null;
+/** Stopfen in einem Seitenloch: x = Außenfläche, aussen = Richtung nach außen (−1 links, +1 rechts) */
+function stopfen(farben, x, y, z, aussen) {
+  if (!stopfenGeo) {
+    const kragen = [[0, 0.0008], [0.0055, 0.0008], [0.0063, 0.0005], [0.0065, 0]].map(([r, h]) => new THREE.Vector2(r, h));
+    stopfenGeo = { kragen: new THREE.LatheGeometry(kragen, 32).rotateZ(-Math.PI / 2), schaft: new THREE.CylinderGeometry(0.0049, 0.0049, 0.002, 24).rotateZ(Math.PI / 2).translate(-0.001, 0, 0) };
+    for (const g of Object.values(stopfenGeo)) g.userData.shared = true;
+  }
+  const g = new THREE.Group(); g.name = 'stopfen'; g.position.set(x, y, z); g.scale.x = aussen;
+  for (const geo of Object.values(stopfenGeo)) { const m = new THREE.Mesh(geo, material('gehaeuse', farben)); m.castShadow = true; m.receiveShadow = true; g.add(m); }
+  return g;
 }
 /* Scharnier (CAD): Tür, Deckel und Boden haben je eine Bohrung für einen Bolzen, um den die Tür dreht – Tür Ø 9 mm
    (11 mm von der Bandkante, 11,5 mm vor der Türrückseite), Deckel unten und Boden oben Ø 6,2 mm genau darüber bzw. darunter
@@ -476,11 +500,11 @@ function zylinderschloss(dicke, seite, riegelZ = -0.02) {
  * @param {{ breite: number, anzahl: number, unterbau: string, fach: string, gehaeuse: string, tuer: string, inhalt?: boolean }} a Auswahl (Breite in mm; inhalt = Beispielbestückung)
  */
 export function aufbauen(B, a) {
-  // Sonderausführung: Sonderfarben für Korpus, Türen und Unterbau
+  // Farben aus dem Schritt „Farben“ – Sonderfarben gibt es nicht (auch nicht in der Sonderausführung)
   const sx = a.innen || {};
-  const farben = { gehaeuse: sx.korpus || a.gehaeuse, tuer: sx.tuerfarbe || a.tuer };
-  // Unterbau: Standard Schwarz (RAL 9005), in der Sonderausführung eigene Farbe
-  const farbenUnterbau = { ...farben, gehaeuse: sx.sockel || farben.gehaeuse, unterbau: sx.sockel || '9005' };
+  const farben = { gehaeuse: a.gehaeuse, tuer: a.tuer };
+  // Unterbau immer Schwarz (RAL 9005)
+  const farbenUnterbau = { ...farben, unterbau: '9005' };
   // Abteilbreiten: je Abteil eigene (Sonderausführung) oder alle wie gewählt
   const n = a.anzahl, breiten = Array.from({ length: n }, (_, i) => a.innen?.abteile?.[i]?.breite || a.breite);
   const ws = breiten.map(b => b / 1000), W = ws.reduce((s, x) => s + x, 0);
@@ -507,6 +531,7 @@ export function aufbauen(B, a) {
     const luft = new THREE.Mesh(lochblech(w, lochspalten(w).map(x => x + versatz)), material('gehaeuse', farben)); luft.name = 'Sockellüftung'; luft.position.x = mitte(i); luft.castShadow = true; luft.receiveShadow = true; korpus.add(luft);
   }
   korpus.add(teil(B, 'seite-links', farben, { x: -W / 2 }), teil(B, 'seite-rechts', farben, { x: W / 2 }));
+  for (const [y, z] of SEITENLOECHER) korpus.add(stopfen(farben, -W / 2, y, z, -1), stopfen(farben, W / 2, y, z, 1));
   // Doppel-Abteil: Mittelwand im Paar (zwischen Abteil 2k und 2k+1) zurückgesetzt hinter die Türen – die Türen treffen sich davor
   const imPaar = i => istDoppel(a.gruppe) && i % 2 === 1;   // Wand links von Abteil i liegt innerhalb eines Paares
   for (let i = 1; i < n; i++) {
@@ -622,8 +647,7 @@ export function aufbauen(B, a) {
       // Bolzen oben in den Deckel, unten in den Boden (bei zwei Türen übereinander nur am Korpus, nicht in der Mitte)
       for (const oben of [true, false]) if (!halbI || (oben ? l.n === 'oben' : l.n === 'unten'))
         korpus.add(scharnierbolzen(pivot.position.x, l.y + (oben ? 1 : -1) * tv.hoehe / 2, pivot.position.z, oben ? 1 : -1));
-      const tf = frei?.[i]?.farben?.[lagen.indexOf(l)];   // Sonderfarbe dieser Tür
-      const flaeche = teil(B, variante, tf ? { ...farben, tuer: tf } : farben);
+      const flaeche = teil(B, variante, farben);
       if (um) tuerVerbreitern(flaeche, variante, um);
       if (spiegel) { flaeche.scale.x = -1; flaeche.position.x = 0; }
       blatt.add(flaeche);
@@ -647,12 +671,8 @@ export function aufbauen(B, a) {
         blatt.add(schloss);
       }
       // Linke Tür im Paar: Anschlaglasche an der Schließkante (Bandkante bei x = 0, Schließkante bei x = Breite)
-      else if (paar) blatt.add(anschlagLasche(tv.breite + um, tv.hoehe, material('tuer', tf ? { ...farben, tuer: tf } : farben)));
+      else if (paar) blatt.add(anschlagLasche(tv.breite + um, tv.hoehe, material('tuer', farben)));
       korpus.add(pivot);
-      // Türanschlag: zwei Gummipuffer am Korpus auf der Schließseite, oben und unten
-      // Doppel-Abteil: an der Mittelfuge schlagen die Türen auf die zurückgesetzte Mittelwand – dort keine Puffer am Rahmen
-      const xs = r > 0 ? links(i) + 0.012 : links(i) + ws[i] - 0.012;
-      if (!paar) for (const dy of [tv.hoehe / 2 - 0.12, -tv.hoehe / 2 + 0.12]) korpus.add(puffer(xs, l.y + dy, KORPUS_VORN));
       const id = `tuer${i + 1}${l.n}`;
       // Knopf zum Öffnen außen auf der Tür, zum Schließen innen auf der geöffneten Tür; ein Klick auf die Tür wirkt genauso
       const knopfY = halbI ? 0 : 0.2, hoehe = tv.hoehe, breit = tv.breite + um;
@@ -692,7 +712,7 @@ export function aufbauen(B, a) {
   }
 
   // Innenleben, Kabeltüllen: im abgespeckten 3D-Export nicht enthalten
-  korpus.traverse(o => { if (/^(fachboden|kleiderstange|stangenhalter|haken|kabeltuelle|tuerpuffer)/.test(o.name)) o.userData.detail = true; });
+  korpus.traverse(o => { if (/^(fachboden|kleiderstange|stangenhalter|haken|kabeltuelle)/.test(o.name)) o.userData.detail = true; });
 
   // Beispielbestückung (abschaltbar): je Abteil Jacke und Schuhe, dazu Helm oder Handschuhe
   if (a.inhalt !== false) {
@@ -784,10 +804,10 @@ export function aufbauen(B, a) {
     if (Math.abs(um) * 1.02 > bank.spiel) throw new Error('Diese Breite passt nicht zur Sitzbank.');
     for (let k = 0; k < stuecke; k++) root.add(teil(B, 'sitzbank', farbenUnterbau, { x: -W / 2 + lang * (k + 0.5), y: y0, um, symmetrisch: true }));
   } else if (a.unterbau === 'fuesse') {
-    // Wie auf dem SCHÄFER-Foto „Füße, 3 Abteile“: schwarze, konisch zulaufende Vierkantfüße nur an den vier Ecken
-    for (const x of [-W / 2 + FUSS.oben / 2, W / 2 - FUSS.oben / 2]) for (const z of [KORPUS_VORN - FUSS.oben / 2, KORPUS_HINTEN + FUSS.oben / 2]) root.add(fuss(farbenUnterbau, x, z));
+    // Wie auf dem SCHÄFER-Foto: schwarze, gerade Vierkantfüße mit Fußplatte nur an den vier Ecken
+    for (const [x, sx] of [[-W / 2, 1], [W / 2, -1]]) for (const [z, sz] of [[KORPUS_VORN, -1], [KORPUS_HINTEN, 1]]) root.add(fuss(farbenUnterbau, x, z, sx, sz));
   } else if (a.unterbau === 'sockel') {
-    // Wie auf den SCHÄFER-Fotos „Sockel“: geschlossener schwarzer Kasten, vorn und seitlich bündig mit dem Korpus
+    // Wie auf den SCHÄFER-Fotos „Sockel“: geschlossener schwarzer Kasten, 50 mm hoch, vorn und seitlich bündig mit dem Korpus
     const tief = KORPUS_VORN - KORPUS_HINTEN, geo = new RoundedBoxGeometry(W, SOCKEL, tief, 2, 0.0015);
     const s = new THREE.Mesh(geo, material('unterbau', farbenUnterbau)); s.position.set(0, SOCKEL / 2, (KORPUS_VORN + KORPUS_HINTEN) / 2);
     s.castShadow = true; s.receiveShadow = true; s.userData.dispose = true; s.name = 'Sockel';

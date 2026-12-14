@@ -26,12 +26,11 @@ export default function (k) {
   const standard = x => istStandard(x, W().fachhoehe, W()['anzahl-abteile'], gruppe());
   const sonder = () => !!innen && !standard(innen), eigen = () => einteilungEigen(innen, fach(), gruppe());
   function innenSetzen(neu) { const x = neu ? innenBereinigen(neu, anzahl()) : null; innen = x && !standard(x) ? x : null; }
-  const stichworte = () => (innen ? [eigen() && 'Eigene Einteilung', innen.abteile.some(a => a.wand) && 'Trennwand', (innen.tuerfarbe || innen.abteile.some(a => a.farben.some(Boolean))) && 'Türfarben',
-    innen.korpus && 'Korpusfarbe', innen.sockel && 'Unterbaufarbe', innen.dach && 'Schrägdach', innen.schloss && SCHLOESSER[innen.schloss], innen.wunsch && 'Weitere Wünsche'].filter(Boolean) : []);
+  const stichworte = () => (innen ? [eigen() && 'Eigene Einteilung', innen.abteile.some(a => a.wand) && 'Trennwand', innen.dach && 'Schrägdach', innen.schloss && SCHLOESSER[innen.schloss], innen.wunsch && 'Weitere Wünsche'].filter(Boolean) : []);
 
   /* ---------- 2. Eigene Schritte ---------- */
   const Innen = createInnenausstattung({
-    esc, innen: () => innen, anzahl, breite: () => (W().abteilbreite === '400' ? 400 : 300), fach, gruppe, tuerfarbe: () => W().tuerfarbe,
+    esc, innen: () => innen, anzahl, breite: () => (W().abteilbreite === '400' ? 400 : 300), fach, gruppe,
     setzen(neu, { still = false, text = false } = {}) {
       if (k.gesperrt()) return;
       if (still) { innen = neu; k.geaendert({ nur3d: true }); return; }
