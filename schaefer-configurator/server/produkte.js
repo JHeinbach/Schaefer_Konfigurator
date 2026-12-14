@@ -9,7 +9,7 @@
      1. Lesen: katalog(), produktFuer(), paketDatei()
      2. Hochladen: pruefen(), uebernehmen()
      3. Verwalten: liste(), veroeffentlichen(), sichtbarkeit(), loeschen(), dateienVon(), dateiAendern()
-     4. erstbefuellen(): mitgelieferte Produkte (Ordner produkte/) beim ersten Start anlegen; altesFormat()
+     4. erstbefuellen(): mitgelieferte Produkte (Ordner produkte/) anlegen und nach jedem neuen Stand abgleichen; altesFormat()
      5. SCHÄFER-Codes: nummerFuer(), nummerSuchen()
    ===================================================================== */
 import fs from 'node:fs';
@@ -161,13 +161,42 @@ async function ordnerAblegen(o, rel = '') {
   for (const e of fs.readdirSync(path.join(o, rel), { withFileTypes: true })) { if (e.name.startsWith('.')) continue; const p = rel ? `${rel}/${e.name}` : e.name; if (e.isDirectory()) l.push(...await ordnerAblegen(o, p)); else l.push({ pfad: p, sha: await ablegen(fs.readFileSync(path.join(o, p)), endung(p)) }); }
   return l;
 }
+/** Prüfsumme eines Ordners ohne ihn abzulegen (Pfade und Inhalte) – zum Vergleich mit dem zuletzt übernommenen Stand */
+function ordnerStand(o, rel = '', h = crypto.createHash('sha256')) {
+  for (const e of fs.readdirSync(path.join(o, rel), { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1))) {
+    if (e.name.startsWith('.')) continue; const p = rel ? `${rel}/${e.name}` : e.name;
+    if (e.isDirectory()) ordnerStand(o, p, h); else h.update(`${p}\0`).update(crypto.createHash('sha256').update(fs.readFileSync(path.join(o, p))).digest('hex')).update('\n');
+  }
+  return rel ? h : h.digest('hex');
+}
+/** Wer eine Version ablegt, die aus dem Ordner produkte/ kommt */
+const MITGELIEFERT = ['Erstbefüllung', 'Mitgeliefert'];
+/** Mitgelieferte Produkte (Ordner produkte/): beim ersten Start anlegen. Kommt mit einem Deploy ein neuer Stand eines Ordners, wird er
+    als neue Version übernommen (genau die Dateien des Ordners). Live geht sie nur, wenn die bisherige Live-Version selbst mitgeliefert
+    war – eine im Admin-Bereich hochgeladene oder geänderte Version bleibt live, die neue liegt dann als Entwurf zum Veröffentlichen
+    bereit. Ein im Admin-Bereich gelöschtes Produkt kommt nicht wieder. Mehrere Vercel-Instanzen gleichzeitig: uebernehmen() legt
+    denselben Inhalt nur einmal ab. Schlägt ein Ordner fehl, startet der Konfigurator trotzdem; der nächste Start versucht es erneut. */
 export async function erstbefuellen(ordner = path.join(ROOT, 'produkte')) {
   await altesFormat();
   const schon = new Set((await q.eine("SELECT wert FROM werte WHERE name = 'erstbefuellt'"))?.wert || []);
+  const staende = (await q.eine("SELECT wert FROM werte WHERE name = 'mitgeliefert'"))?.wert || {};
+  const merke = async (name, wert) => q.tun('INSERT INTO werte(name, wert) VALUES($1, $2::jsonb) ON CONFLICT (name) DO UPDATE SET wert = EXCLUDED.wert', name, JSON.stringify(wert));
   for (const n of fs.existsSync(ordner) ? fs.readdirSync(ordner).sort() : []) {
-    if (schon.has(n) || !fs.existsSync(path.join(ordner, n, 'produkt.json'))) continue;
-    if (!(await q.eine('SELECT 1 FROM produkte WHERE id = $1', n))) { const r = await uebernehmen(await ordnerAblegen(path.join(ordner, n)), { wer: 'Erstbefüllung', notiz: 'Mitgeliefert', live: true }); console.log(`Produkt angelegt: ${r.name} → /${r.adresse}`); }
-    schon.add(n); await q.tun("INSERT INTO werte(name, wert) VALUES('erstbefuellt', $1::jsonb) ON CONFLICT (name) DO UPDATE SET wert = EXCLUDED.wert", JSON.stringify([...schon]));
+    if (!fs.existsSync(path.join(ordner, n, 'produkt.json'))) continue;
+    const stand = ordnerStand(path.join(ordner, n));
+    if (schon.has(n) && staende[n] === stand) continue;
+    try {
+      const p = await q.eine('SELECT p.live_version, p.sichtbar, v.von FROM produkte p LEFT JOIN versionen v ON v.produkt = p.id AND v.version = p.live_version WHERE p.id = $1', n);
+      if (!p && !schon.has(n)) { const r = await uebernehmen(await ordnerAblegen(path.join(ordner, n)), { wer: 'Erstbefüllung', notiz: 'Mitgeliefert', live: true }); console.log(`Produkt angelegt: ${r.name} → /${r.adresse}`); }
+      else if (p) {
+        const live = !!p.live_version && MITGELIEFERT.includes(p.von);
+        const r = await uebernehmen(await ordnerAblegen(path.join(ordner, n)), { wer: 'Mitgeliefert', notiz: 'Neuer Stand aus dem Deploy', live, ergaenzen: false });
+        if (live && !p.sichtbar) { await q.tun('UPDATE produkte SET sichtbar = false WHERE id = $1', n); leeren(); }   // ausgeblendet bleibt ausgeblendet
+        console.log(`Produkt abgeglichen: ${r.name} → Version ${r.version}${live ? ' (live)' : ' (Entwurf – live bleibt die Version aus dem Admin-Bereich)'}`);
+      }
+      schon.add(n); staende[n] = stand;
+      await merke('erstbefuellt', [...schon]); await merke('mitgeliefert', staende);
+    } catch (e) { console.error(`Mitgeliefertes Produkt „${n}“ nicht übernommen`, e); }
   }
 }
 /** Ältere Datenbestände: Dort liegt jede Version als eigener Ordner unter DATEN/pakete und ihre Dateiliste hat noch keine Prüfsummen.
