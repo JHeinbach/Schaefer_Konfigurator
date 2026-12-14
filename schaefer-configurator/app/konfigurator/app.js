@@ -88,7 +88,7 @@ const S = { def: null, werte: {}, ev: null, schritt: 0, schritte: [], tueren: fa
 /* Warenkorb (warenkorb.js): mehrere Ausführungen sammeln und zusammen anfragen; S.korbId = Position, die gerade bearbeitet wird */
 const Korb = createWarenkorb({ esc, api, onExtern: () => korbGeaendert(), onHinweis: t => toast(t) });
 // Start im Studio (schnell da); wer zuletzt einen Raum gewählt hatte, startet in diesem Raum (startUmgebung)
-const UI = { umgebung: LS.get('ks-umgebung') || '', masse: false, inhalt: LS.get('ks-inhalt') !== '0', qualitaet: LS.get('ks-qualitaet') || 'high' };
+const UI = { laedt: '', umgebung: LS.get('ks-umgebung') || '', masse: false, inhalt: LS.get('ks-inhalt') !== '0', qualitaet: LS.get('ks-qualitaet') || 'high' };
 function auswerten(eingabe, pinned) {
   const ev = evaluate(S.def, eingabe, pinned ? { pinned } : {});
   S.ev = ev; S.werte = { ...ev.values };
@@ -144,13 +144,13 @@ let Stage = null, Float = null, bauNr = 0, ersterAufbau = true;
 const ANSICHTEN = [['hero', 'Perspektive', 'perspektive'], ['front', 'Front', 'front'], ['open', 'Innenraum', 'innen'], ['side', 'Seite', 'seite']];
 let UMGEBUNGEN = [
   { k: 'studio', t: 'Studio', bg: 'radial-gradient(circle at 50% 70%, #FAFBFC, #E2E5E8)' },
-  { k: 'umkleide', t: 'Umkleide', bg: 'radial-gradient(circle at 76% 32%, #6396b5 7%, #fff5dc 8% 15%, transparent 16%), linear-gradient(#f4e3bf 0 14%, #645342 15%) left 75% / 34% 20% no-repeat, repeating-linear-gradient(90deg, #BE9669 0 3px, #78573c 3px 4px) right top / 43% 79% no-repeat, linear-gradient(#69877f 79%, #bdb8ae 79%)' },
-  { k: 'werkstatt', t: 'Werkhalle', bg: 'repeating-linear-gradient(#315d88 0 5px, #d6d9d7 5px 7px) left top / 32% 78% no-repeat, linear-gradient(#344653 46%, #daa66c 46% 54%, #245186 54%) right top / 28% 78% no-repeat, linear-gradient(90deg, transparent 36%, #edaf38 36% 42%, transparent 42%), linear-gradient(#d5dadd 42%, #4a636c 42% 78%, #a5a9ac 78%)' },
-  { k: 'buero', t: 'Personalraum', bg: 'radial-gradient(circle at 77% 26%, #df9041 8%, transparent 9%), linear-gradient(150deg, #f8eed8 52%, #56746a 53%) 87% 24% / 26% 47% no-repeat, linear-gradient(#ddc6a5 16%, #53796e 16% 59%, #ad794c 59% 68%, #675038 68%) left top / 39% 78% no-repeat, linear-gradient(#c9cdb6 78%, #d7bc94 78%)' },
-  { k: 'beton', t: 'Sichtbeton', bg: 'radial-gradient(circle at 73% 32%, #b45335 11%, transparent 12%), linear-gradient(#f5ebd6 58%, #263635 58%) 85% 22% / 28% 49% no-repeat, repeating-linear-gradient(90deg, #313a3a 0 2px, transparent 2px 10px) left top / 41% 65% no-repeat, repeating-linear-gradient(#313a3a 0 2px, transparent 2px 9px) left top / 41% 65% no-repeat, linear-gradient(#dfeaf1, #a4b498) left top / 41% 65% no-repeat, linear-gradient(#bdbbb6 78%, #b29474 78%)' },
+  { k: 'umkleide', t: 'Umkleide', bg: '#849e98' },
+  { k: 'werkstatt', t: 'Werkhalle', bg: '#4a636c' },
+  { k: 'buero', t: 'Personalraum', bg: '#d2d7bd' },
+  { k: 'beton', t: 'Sichtbeton', bg: '#bdbbb6' },
 ];
 /** Räume des Produkts: „umgebungen“ wählt aus den eingebauten aus, „raeume“ bringt eigene mit, „umgebung“ ist der bevorzugte Raum
-    (Galeriebilder, wird zuerst vorgeladen). Geöffnet wird im Studio, außer der Besucher hatte zuletzt einen Raum gewählt. */
+    (Galeriebilder). Ein gemerkter Raum lädt parallel zum ersten Produktbild. */
 let RAUM = 'umkleide';
 function umgebungenBilden(def) {
   const eigene = (def.raeume || []).map(r => ({ k: r.id, t: r.name, bg: r.farbe || '#D9DCDF', datei: new URL(r.datei, location.origin + def.basis).href, licht: r.licht })), alle = [...UMGEBUNGEN, ...eigene], liste = def.umgebungen?.length ? def.umgebungen : UMGEBUNGEN.map(u => u.k).concat(eigene.map(u => u.k));
@@ -158,16 +158,8 @@ function umgebungenBilden(def) {
   RAUM = [def.umgebung, 'umkleide', UMGEBUNGEN.find(u => u.k !== 'studio')?.k].find(k => UMGEBUNGEN.some(u => u.k === k)) || 'studio';
   if (!UMGEBUNGEN.some(u => u.k === UI.umgebung)) UI.umgebung = 'studio';
 }
-/* Laden in zwei Stufen, damit schnell ein drehbares Bild da ist:
-   • Studio: zuerst nur das Produkt; danach laden alle Räume nacheinander im Hintergrund, ein Wechsel geht dann sofort.
-   • Gemerkter Raum: Produkt und Raum laden zusammen und erscheinen gemeinsam (kein Raum, der nachträglich auftaucht).
-   In beiden Fällen zeichnet die Bühne zuerst in „Standard“ und schaltet in Ruhe auf die gewählte Qualität hoch. */
+// Erst das drehbare Produkt, dann die höhere Bildqualität, sobald die Kamera ruht.
 const Start = { qualitaet: null };
-function vorladenPlanen() {
-  if (navigator.connection?.saveData) return;   // Datensparmodus: Räume erst laden, wenn sie gewählt werden
-  const namen = [RAUM, ...UMGEBUNGEN.map(u => u.k)].filter((k, i, a) => k !== 'studio' && a.indexOf(k) === i);
-  setTimeout(() => Szenen.vorladen(namen), 2500);   // erst die Teile der Ausführung und die Beispielbestückung
-}
 function qualitaetNachschalten() {
   const ziel = Start.qualitaet; if (!ziel) return;
   const versuch = () => {
@@ -250,18 +242,17 @@ async function umbauen() {
   await Stage.prepare(gruppe);
   await aktuell;   // laufendes Rendering erst fertigstellen; wartende Renderings beginnen nach dem Umbau
   if (nr !== bauNr) { Stage.disposeGroup(gruppe); return; }
-  // Erstes Bild im gemerkten Raum: Produkt und Raum erscheinen zusammen
-  if (ersterAufbau && Stage.env !== 'studio') { await Szenen.bereit(Stage.env); if (nr !== bauNr) { Stage.disposeGroup(gruppe); return; } }
   Stage.setContent(gruppe);
   S.masse = gruppe.userData.masse; S.gruppe = gruppe; GALERIE = GALERIE_ALLE.filter(g => !g.offen || beweglich()); ansichtenZeichnen(); tuerKnopf(); R.punkte = punkte; Szenen.aktualisieren();
   if (ersterAufbau) {
     ersterAufbau = false;
     Stage.applyShot('hero', { dur: 0 }); Stage.setMode('3d'); Stage.ready(); rahmenMerken(); drehHinweis(true);
-    vorladenPlanen(); qualitaetNachschalten();
+    qualitaetNachschalten();
   } else rahmen(700);
   if (S.tueren) Stage.doors('all', true);
   masseZeichnen(true);
   zusammenfassungAktualisieren();
+  if ($('#zsGalerie')) galerieStarten();
   Float?.check();
 }
 const inhaltNachladen = () => P.inhaltLaden && S.bausatz && Promise.resolve(P.inhaltLaden(S.bausatz)).then(da => {
@@ -310,16 +301,22 @@ function masseZeichnen(neu = false) {
 const seg = (name, items, cur, beschriftung) => `<div class="seg" role="group" aria-label="${beschriftung}" style="--n:${items.length};--i:${Math.max(0, items.findIndex(([v]) => String(v) === String(cur)))}"><i aria-hidden="true"></i>${items.map(([v, t]) => `<button type="button" data-${name}="${v}" aria-pressed="${String(v) === String(cur)}">${t}</button>`).join('')}</div>`;
 const schalter = (name, text, an) => `<button type="button" class="schalter" role="switch" aria-checked="${an}" data-${name}="${an ? 0 : 1}"><span>${text}</span><i aria-hidden="true"></i></button>`;
 function szeneZeichnen() {
+  const scroll = $('.sz-inhalt')?.scrollTop || 0;
   const tab = UI.tab || 'darstellung', u = UMGEBUNGEN.find(x => x.k === UI.umgebung) || UMGEBUNGEN[0];
   const ld = (art, icon, titel, text) => `<button type="button" data-laden="${art}">${icon}<span><b>${titel}</b><small>${text}</small></span></button>`;
   const inhalt = tab === 'laden'
     ? `<div class="ll">${ld('mappe', ICON.mappe, 'Bildermappe', 'Alle Ansichten als ZIP')}${ld('png4k', ICON.bild, 'Bild in 4K', 'Aktueller Blickwinkel')}${ld('png8k', ICON.bild, 'Bild in 8K', 'Für Druck und Großformat')}${ld('glb', ICON.wuerfel, '3D-Modell', 'GLB, vereinfacht')}${ld('usdz', ICON.ar, istIOS() ? 'In AR ansehen' : 'AR-Modell', istIOS() ? 'Im Raum aufstellen' : 'Für iPhone und iPad')}</div>`
-    : `<div class="sz-gruppe"><div class="sz-l"><span>Hintergrund</span><b>${u.t}</b></div><div class="sz-bgs">${UMGEBUNGEN.map(x => `<button type="button" class="sz-bg" data-umgebung="${x.k}" aria-pressed="${UI.umgebung === x.k}" aria-label="${x.t}" title="${x.t}"><i style="background:${x.bg}"></i></button>`).join('')}</div></div>
+    : `<div class="sz-gruppe"><div class="sz-l"><span>Umgebung</span><b role="status">${UI.laedt ? esc(UMGEBUNG_NAME(UI.laedt)) + ' lädt …' : esc(u.t)}</b></div>
+        <div class="sz-bgs">${UMGEBUNGEN.map(x => {
+          const bild = !x.datei && x.k !== 'studio' ? `<img src="/app/raeume/${x.k}.webp" alt="">` : '';
+          return `<button type="button" class="sz-bg" data-umgebung="${esc(x.k)}" aria-pressed="${UI.umgebung === x.k}" aria-busy="${UI.laedt === x.k}" title="${esc(x.t)}"><i style="background:${esc(x.bg)}">${bild}</i><span>${esc(x.t)}</span></button>`;
+        }).join('')}</div></div>
       ${schalter('masse', 'Bemaßung', UI.masse)}${P.inhaltLaden ? schalter('inhalt', 'Beispielbestückung', UI.inhalt) : ''}
       <div class="sz-zeile"><span>Qualität</span>${seg('qualitaet', Object.entries(QUALITAET), Start.qualitaet || GFX.quality.level, 'Darstellungsqualität')}</div>`;
   // Neu zeichnen, ohne den Tastaturfokus zu verlieren
   const akt = document.activeElement, merk = akt && akt.closest('#szene') ? ['tab', 'umgebung', 'qualitaet', 'masse', 'inhalt'].map(k => [k, akt.dataset[k]]).find(([, v]) => v !== undefined) : null;
   $('#szene').innerHTML = `<div class="sz-kopf">${seg('tab', [['darstellung', 'Darstellung'], ['laden', 'Herunterladen']], tab, 'Bereich')}<button type="button" class="sz-zu" data-szene-zu aria-label="Schließen">${ICON.x}</button></div><div class="sz-inhalt">${inhalt}</div>`;
+  $('.sz-inhalt').scrollTop = scroll;
   if (merk) $(['masse', 'inhalt'].includes(merk[0]) ? `#szene [data-${merk[0]}]` : `#szene [data-${merk[0]}="${merk[1]}"]`)?.focus({ preventScroll: true });
 }
 function szeneOffen(an, mitTaste = false) {
@@ -339,12 +336,23 @@ function tuerUmschalten(id) {
   S.tueren = Stage.Doors.list.filter(x => x.door).every(x => x.target > 0.5); tuerKnopf();   // Schubladen hinter Türen zählen nicht mit
   if (UI.masse) masseZeichnen(true);
 }
-function umgebungSetzen(k) {
-  UI.umgebung = k; LS.set('ks-umgebung', k); Szenen.freigeben(); Stage.setEnvironment(k);
-  if (k !== 'studio' && ansicht !== 'hero') zeigeAnsicht('hero'); else rahmen(700);
-  szeneZeichnen();
-  // Zusammenfassung offen: Überschrift und Bilder in der neuen Umgebung
-  if (S.schritte[S.schritt]?.id === 'zusammenfassung') { zusUntenZeichnen(true); galerieStarten(); }
+async function umgebungSetzen(k, beimStart = false) {
+  UI.laedt = k === 'studio' ? '' : k;
+  if (!$('#szene').hidden) szeneZeichnen();
+  const ok = await Szenen.waehlen(k);
+  if (ok === null) return;
+  UI.laedt = '';
+  if (ok) {
+    UI.umgebung = k;
+    if (!beimStart) LS.set('ks-umgebung', k);
+    // Ein laufendes Galeriebild stellt danach selbst die zuletzt gewünschte Umgebung her.
+    if (!rendert) Stage.setEnvironment(k);
+    if (k !== 'studio' && ansicht !== 'hero' && !beimStart) zeigeAnsicht('hero'); else rahmen(550);
+    if (S.schritte[S.schritt]?.id === 'zusammenfassung') { zusUntenZeichnen(true); galerieStarten(); }
+  } else {
+    toast('Die Umgebung konnte nicht geladen werden. Bitte wählen Sie sie erneut.', 'fehler');
+  }
+  if (!$('#szene').hidden) szeneZeichnen();
 }
 function buehneStarten() {
   // Fenster, Spaltenbreite, Vollbild: die Bühne meldet die neue Größe und zeichnet gleich danach – hier nur neu einpassen
@@ -465,7 +473,8 @@ const nacheinander = fn => {
     rendert++;
     const lauf = fn(); aktuell = lauf.catch(() => {});
     try { return await lauf; }
-    finally { rendert--; if (!rendert && groesseGeaendert) { groesseGeaendert = false; Stage.resize(true); } }
+    finally { rendert--; if (!rendert && Stage && Stage.env !== UI.umgebung) Stage.setEnvironment(UI.umgebung);
+      if (!rendert && groesseGeaendert) { groesseGeaendert = false; Stage.resize(true); } }
   });
   renderKette = job.catch(() => {}); return job;
 };
@@ -517,6 +526,7 @@ async function laden(art) {
       const zurueck = tuerenMerken();
       // frei = freigestellt, exakt mittig auf ruhigem Grund · nah = Detail, füllt das Bild · raum = ganzes Bild im Raum
       const raum = galerieUmgebung();
+      if (raum !== 'studio' && !await Szenen.bereit(raum)) throw new Error('Die Umgebung konnte nicht geladen werden. Bitte die Bildermappe erneut erstellen.');
       const BILDER = [['hero', 'Perspektive', 'frei'], ['v-offen', 'Perspektive-offen', 'frei'], ['front', 'Front', 'frei'], ['open', 'Innenraum', 'frei'], ['side', 'Seite', 'frei'],
         ['top', 'Von-oben', 'frei'], ['back', 'Rueckseite', 'frei'], ['v-schloss', 'Detail-Schloss', 'nah'], ['v-ablage', 'Detail-Innenraum', 'nah'],
         ['hero', 'Raum-Perspektive', 'raum'], ['open', 'Raum-Innenraum', 'raum']].filter(([id]) => Stage.shots[id]);
@@ -779,23 +789,28 @@ function zusUntenZeichnen(an) {
 let galerieLauf = 0;
 async function galerieStarten() {
   if (!Stage || !S.gruppe || !$('#zsGalerie')) return;
-  const env = galerieUmgebung(), key = JSON.stringify([zustand(), env]);
+  const env = galerieUmgebung(), key = JSON.stringify([zustand(), env, UI.inhalt]);
   if (S.galerie?.key === key) { galerieZeigen(); return; }
   const lauf = ++galerieLauf;
   S.galerie?.urls.forEach(u => u && URL.revokeObjectURL(u));
   S.galerie = { key, urls: [] };
   galerieZeigen();
+  // Netzwerk nie innerhalb der Renderwarteschlange abwarten. Die Bühne bleibt drehbar.
+  const bereit = env === 'studio' || await Szenen.bereit(env);
+  if (lauf !== galerieLauf) return;
+  if (S.schritte[S.schritt]?.id !== 'zusammenfassung') { S.galerie.key = ''; return; }
+  if (!bereit) { galerieFehler(); return; }
   await nacheinander(async () => {
+    if (lauf !== galerieLauf) return;
     const zurueck = tuerenMerken(), vorher = Stage.env;
     Stage.pause(true);   // das 3D-Fenster bleibt stehen, während im Hintergrund in der Umgebung gerechnet wird
     try {
       if (Stage.env !== env) Stage.setEnvironment(env);
-      await Szenen.bereit(env);
       for (const [i, g] of GALERIE.entries()) {
         // abbrechen, wenn eine neue Galerie startet, das Produkt umgebaut wird oder die Zusammenfassung verlassen wurde
         if (lauf !== galerieLauf) return;
         if (bauTimer || bauLaeuft || S.schritte[S.schritt]?.id !== 'zusammenfassung') { S.galerie.key = ''; return; }
-        if (Stage.env !== env) { Stage.setEnvironment(env); await Szenen.bereit(env); }
+        if (Stage.env !== env) Stage.setEnvironment(env);
         Stage.setDoors(g.offen ? 'open' : 'closed', true, true);
         const dir = new THREE.Vector3(...(g.dir || Stage.shots[g.shot]?.dir || [0.6, 0.2, 1.3]));
         const w = g.aspekt > 1.8 ? 1680 : 1120, h = Math.round(w / g.aspekt);
@@ -805,7 +820,12 @@ async function galerieStarten() {
         S.galerie.urls[i] = URL.createObjectURL(blob); galerieZeigen();
       }
     } finally { const soll = UI.umgebung || vorher; if (Stage.env !== soll) Stage.setEnvironment(soll); zurueck(); Stage.pause(false); Stage.invalidate(true); }
-  }).catch(e => { console.warn('Renderings der Zusammenfassung', e); if (lauf === galerieLauf && S.galerie) S.galerie.key = ''; });
+  }).catch(e => { console.warn('Renderings der Zusammenfassung', e); if (lauf === galerieLauf) galerieFehler(); });
+}
+function galerieFehler() {
+  S.galerie.key = '';
+  const el = $('#zsGalerie');
+  if (el) el.innerHTML = '<div class="zs-fehler" role="status">Die Bilder konnten nicht geladen werden. <button class="btn leise" type="button" data-akt="galerie-neu">Erneut versuchen</button></div>';
 }
 function galerieZeigen() {
   for (const f of $$('figure[data-zs-bild]')) {
@@ -1130,7 +1150,6 @@ function anfrageHtml() {
     <h3 class="af-teil">Ihr Bedarf</h3>
     <div class="felder">
       ${menge}
-      <div class="feld"><span class="feld-l">Montage</span><label class="wahl"><input type="checkbox" name="montage"${f.montage ? ' checked' : ''}><span>Bitte mit anbieten</span></label></div>
       <div class="feld ganz"><label for="fNotiz">Nachricht <small>optional</small></label><textarea id="fNotiz" name="kommentar" maxlength="1900" rows="3" placeholder="z. B. Liefertermin, Aufstellort, Fragen zur Ausführung">${esc(f.kommentar || '')}</textarea></div>
     </div>
     <h3 class="af-teil">Ihr Kontakt</h3>
@@ -1149,7 +1168,7 @@ function anfrageHtml() {
 function formularLesen() {
   const f = $('#anfrage'); if (!f) return;
   const d = new FormData(f);
-  S.formular = { name: d.get('name'), email: d.get('email'), unternehmen: d.get('unternehmen'), telefon: d.get('telefon'), ort: d.get('ort'), menge: d.get('menge') ?? S.formular.menge, kommentar: d.get('kommentar'), montage: !!d.get('montage'), einwilligung: !!d.get('einwilligung') };
+  S.formular = { name: d.get('name'), email: d.get('email'), unternehmen: d.get('unternehmen'), telefon: d.get('telefon'), ort: d.get('ort'), menge: d.get('menge') ?? S.formular.menge, kommentar: d.get('kommentar'), einwilligung: !!d.get('einwilligung') };
 }
 function feldFehler(input, text) {
   input.setAttribute('aria-invalid', 'true');
@@ -1178,7 +1197,7 @@ async function senden() {
   if (anfrageStand !== stand) { anfrageStand = stand; anfrageId = crypto.randomUUID?.() || String(Date.now()) + Math.random().toString(36).slice(2); }   // gleicher Inhalt erneut gesendet = gleiche Anfrage
   const [plz, ...ortTeile] = String(d.ort || '').trim().split(/\s+/), istPlz = /^\d{4,5}$/.test(plz || '');
   const kontakt = { name: d.name.trim(), email: d.email.trim(), unternehmen: String(d.unternehmen || '').trim(), telefon: String(d.telefon || '').trim(), plz: istPlz ? plz : '', ort: istPlz ? ortTeile.join(' ') : String(d.ort || '').trim() };
-  const gemeinsam = [d.montage ? 'Montage bitte mit anbieten.' : '', String(d.kommentar || '').trim()].filter(Boolean).join('\n');
+  const gemeinsam = String(d.kommentar || '').trim();
   sendet = true;
   let r = null;
   if (korb.length) {
@@ -1291,6 +1310,7 @@ function bedienungBinden() {
     else if (akt === 'merken') Extras.speichern();
     else if (akt === 'merkliste') Extras.liste();
     else if (akt === 'speichern') speichernDialog();
+    else if (akt === 'galerie-neu') { zusUntenZeichnen(true); galerieStarten(); }
     else if (akt === 'zs-runter') $('#zsUnten')?.scrollIntoView({ behavior: reduziert() ? 'auto' : 'smooth', block: 'start' });
     else if (akt === 'warenkorb') { formularLesen(); korbOffen($('#korbLeiste').hidden); }
     else if (akt === 'korb-anfragen') { formularLesen(); korbOffen(false); schrittWechseln(S.schritte.findIndex(x => x.id === 'anfrage')); }
@@ -1367,9 +1387,8 @@ async function start() {
   zeichnen();
   // Erst schlicht zeichnen, die gewählte Qualität kommt nach dem ersten Bild (qualitaetNachschalten)
   if (GFX.quality.level !== 'standard') { Start.qualitaet = GFX.quality.level; GFX.quality.level = 'standard'; }
-  // Gemerkter Raum: gleich mitladen (das erste Bild wartet darauf); sonst laden die Räume erst nach dem ersten Bild
-  if (UI.umgebung !== 'studio') Szenen.freigeben();
-  try { buehneStarten(); }
+  const gemerkt = UI.umgebung; UI.umgebung = 'studio';
+  try { buehneStarten(); if (gemerkt !== 'studio') umgebungSetzen(gemerkt, true); }
   catch (e) { console.error(e); fehlerSeite('Die 3D-Darstellung konnte nicht gestartet werden. Bitte laden Sie die Seite neu.'); return; }
   try {
     S.bausatz = await P.laden();

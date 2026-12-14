@@ -311,7 +311,7 @@ export async function angebotPdf(p, { image = null, bilder = [], beschreibung = 
     T(M + 18, y + 62, 'Gesamt brutto', { size: 11, bold: true, color: C.ink }); rechts(R - 18, y + 60, eur(p.preise.brutto), { size: 14, bold: true, color: C.ink });
   } else {
     T(M + 18, y + 15, 'Preis auf Anfrage', { size: 12, bold: true, color: C.ink });
-    T(M + 18, y + 34, 'Ihr persönliches Angebot mit Preisen, Lieferzeit und auf Wunsch Montage erstellt unser Vertrieb.', { size: 9, color: C.ink2 });
+    T(M + 18, y + 34, 'Ihr persönliches Angebot mit Preisen und Lieferzeit erstellt unser Vertrieb.', { size: 9, color: C.ink2 });
   }
   y += bh;
   // Typenschlüssel: Produkt und Ausführung in einer Zeile – für Rückfragen und die Auftragsbearbeitung
@@ -320,7 +320,7 @@ export async function angebotPdf(p, { image = null, bilder = [], beschreibung = 
   /* ---------- Nachricht und Ablauf ---------- */
   if (p.vorgang.kommentar) { section('Ihre Nachricht an uns', 20); for (const l of doc.wrap(p.vorgang.kommentar, CW, 10, 'regular')) { ensure(15); T(M, y, l, { size: 10, color: C.ink2 }); y += 15; } }
   section('So geht es weiter', 80);
-  const steps = [['Prüfung', 'Wir prüfen Ihre Konfiguration technisch und klären offene Punkte.'], ['Persönlicher Kontakt', 'Ihr Ansprechpartner meldet sich innerhalb von zwei Werktagen.'], ['Verbindliches Angebot', 'Sie erhalten Ihr Angebot mit Lieferzeit – auf Wunsch mit Montage.']];
+  const steps = [['Prüfung', 'Wir prüfen Ihre Konfiguration technisch und klären offene Punkte.'], ['Persönlicher Kontakt', 'Ihr Ansprechpartner meldet sich innerhalb von zwei Werktagen.'], ['Verbindliches Angebot', 'Sie erhalten Ihr Angebot mit Preisen und Lieferzeit.']];
   const sw = (CW - 36) / 3;
   doc.line(M + 11, y + 11, M + 2 * (sw + 18) + 11, y + 11, '#BFE3F6', 1);
   steps.forEach(([t, s], i) => {

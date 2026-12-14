@@ -100,6 +100,6 @@ export function createFenster({ wrap, spalte, slot, kopf, ctl, lasche, schliesse
     get state() { return zustand; }, get enabled() { return mq.matches; }, check: pruefen,
     toggleFull() { zustand === 'gross' ? klein() : gross(); },
     /** Höhe, die das Fenster oben verdecken wird (für Sprünge zu einem Schritt) */
-    get hoehe() { if (!mq.matches || !erlaubt()) return 0; return FEST_OBEN ? spalte.offsetHeight : zustand !== 'geparkt' && kante === 'oben' ? mass().h + ABSTAND : 0; },
+    get hoehe() { if (!mq.matches || !erlaubt()) return 0; return FEST_OBEN ? (getComputedStyle(spalte).position === 'sticky' ? spalte.offsetHeight : 0) : zustand !== 'geparkt' && kante === 'oben' ? mass().h + ABSTAND : 0; },
   };
 }

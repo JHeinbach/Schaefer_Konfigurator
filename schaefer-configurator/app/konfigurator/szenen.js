@@ -43,9 +43,7 @@ function bodenkontakt() {
 export function createSzenen(o) {
   const url = name => (EINGEBAUT.has(name) ? `/app/raeume/${name}.glb` : o.eigeneRaeume?.().find(r => r.k === name)?.datei || '');
   let api = null;
-  // Räume laden erst, wenn app.js sie freigibt: Start im Studio → nach dem ersten Bild alle Räume nacheinander im Hintergrund
-  // (vorladen); Start im gemerkten Raum → sofort, das erste Bild wartet darauf. Renderings (bereit) laden immer sofort.
-  let frei = false, vorladen = null;
+  // Erst eine Auswahl, die Galerie oder ein Export fordert den jeweiligen Raum an.
   const fabrik = ({ container, maxAnisotropy, onChange }) => {
     const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
     const raeume = new Map();   // name → { g, links, rechts, abstand } | Promise
@@ -79,8 +77,7 @@ export function createSzenen(o) {
           halb: (ex.gespeichertFuerSpindbreite ?? 0.9) / 2, L: ex.links ?? -3.3, R: ex.rechts ?? 3.3, H: ex.hoehe ?? 2.9, wandZ: ex.wandZ ?? -0.3,
           eingebaut: EINGEBAUT.has(name), sicht: sichtTeile(g), dehnbar: dehnTeile(g), W: null, dz: 0 };
         g.visible = false; container.add(g); raeume.set(name, r);
-        if (aktuell === name) zeigen();
-        onChange();
+        if (aktuell === name) { zeigen(); onChange(); }
         return r;
       }).catch(e => { console.warn('Raum nicht geladen', name, e); raeume.delete(name); return null; });
       raeume.set(name, p);
@@ -95,7 +92,7 @@ export function createSzenen(o) {
     /* 3. Setzen und einpassen */
     const breite = () => Math.max(0.3, o.produktBreite() || 0.9);
     function zeigen() {
-      studio.visible = aktuell === 'studio';
+      studio.visible = !raeume.get(aktuell)?.g;
       for (const [k, r] of raeume) if (r && r.g) r.g.visible = k === aktuell;
       const r = raeume.get(aktuell);
       kontakt.visible = !!(r?.eingebaut && box && !box.isEmpty() && box.min.y < 0.05);
@@ -116,13 +113,10 @@ export function createSzenen(o) {
     api = {
       set(name) {
         aktuell = url(name) ? name : 'studio';
-        if (aktuell !== 'studio' && frei) raum(aktuell);
+        if (aktuell !== 'studio') raum(aktuell);
         zeigen();
       },
       fit(b) { box = b ? b.clone() : null; zeigen(); },
-      nachladen() { if (aktuell !== 'studio') raum(aktuell); },
-      /** Räume nacheinander laden (einer nach dem anderen, damit die Leitung frei bleibt) */
-      async vorladen(namen) { for (const n of namen) if (url(n)) await raum(n); },
       aktualisieren: zeigen,
       /** Wartet, bis ein Raum geladen ist (für Renderings in diesem Raum) */
       bereit: name => Promise.resolve(url(name) ? raum(name) : null),
@@ -156,11 +150,15 @@ export function createSzenen(o) {
     return api;
   };
   fabrik.aktualisieren = () => api?.aktualisieren();
-  /** Räume ab jetzt laden; der gewählte sofort (app.js) */
-  fabrik.freigeben = () => { if (frei) return; frei = true; api?.nachladen(); };
-  /** Alle Räume im Hintergrund nacheinander laden, damit ein Wechsel später sofort geht (app.js, nach dem ersten Bild) */
-  fabrik.vorladen = namen => { fabrik.freigeben(); return (vorladen ??= api ? api.vorladen(namen) : Promise.resolve()); };
   fabrik.bereit = name => api?.bereit(name) || Promise.resolve(null);
+  // Während des Ladens darf die bisherige Ansicht bedienbar bleiben. Ein abgebrochener
+  // oder überholter Wunsch wechselt die sichtbare Szene auch nach späterer Antwort nicht.
+  let wechsel = 0;
+  fabrik.waehlen = async name => {
+    const lauf = ++wechsel;
+    const ok = name === 'studio' || !!(await fabrik.bereit(name));
+    return lauf === wechsel ? ok : null;
+  };
   return fabrik;
 }
 

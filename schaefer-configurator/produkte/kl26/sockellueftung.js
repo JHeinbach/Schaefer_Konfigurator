@@ -46,9 +46,9 @@ export function fensterAusschneiden(geo) {
 
 /* ---------- 2. Einsatz ---------- */
 const bleche = new Map();
-/** Lochblech für ein Abteil; spalten: Lage der Türlochung relativ zur Abteilmitte (Meter) @param {number} breite Abteilbreite in m @param {number[]} spalten */
+/** Lochblech für ein Abteil; spalten: Lage der Türlochung relativ zur Abteilmitte (Meter, im Doppel-Abteil zur Fuge versetzt) @param {number} breite Abteilbreite in m @param {number[]} spalten */
 export function lochblech(breite, spalten) {
-  const key = breite.toFixed(3) + '|' + spalten.length;
+  const key = breite.toFixed(3) + '|' + spalten.map(x => x.toFixed(4)).join(',');
   if (bleche.has(key)) return bleche.get(key);
   const halb = HALB + (breite - 0.3) / 2, s = new THREE.Shape();
   s.moveTo(-halb, Y0); s.lineTo(halb, Y0); s.lineTo(halb, Y1); s.lineTo(-halb, Y1); s.closePath();

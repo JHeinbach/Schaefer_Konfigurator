@@ -49,7 +49,6 @@ for (const [name, [links, rechts, vorne]] of Object.entries(namen)) {
     let breite = 0.9;
     const container = new THREE.Group(), fabrik = createSzenen({ produktBreite: () => breite });
     const szene = fabrik({ container, maxAnisotropy: () => 1, onChange() {} });
-    fabrik.freigeben();
     szene.set(name);
     const r = await fabrik.bereit(name);
     assert.ok(r?.g.visible);
