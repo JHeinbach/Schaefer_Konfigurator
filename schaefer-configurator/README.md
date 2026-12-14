@@ -97,7 +97,7 @@ schaefer-configurator/
 │   ├── zugang.html, zugang/ Seite für das Entwicklerpasswort
 │   ├── bilder/              Logo, Zeichen, Bild der Produktauswahl
 │   └── vendor/              Three.js und Open Sans, unverändert mit Lizenz
-├── produkte/kl26/           mitgeliefertes Produkt; wird beim ersten Start einmalig angelegt, danach gilt der Admin-Bereich
+├── produkte/kl26/           mitgeliefertes Produkt; jeder neue Stand kommt mit dem Deploy als neue Version (live nur, solange live keine Version aus dem Admin-Bereich ist)
 ├── beispiele/               Vorlagen für neue Produkte (Schrank, Tisch, Rollcontainer, Serverschrank)
 ├── werkzeug/paket.mjs       npm run paket: Paket anlegen, prüfen, packen
 ├── docs/PRODUKTPAKET.md     Aufbau eines Produktordners
