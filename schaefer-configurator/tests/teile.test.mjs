@@ -28,7 +28,9 @@ test.after(async () => { await dbSchliessen(); fs.rmSync(DATEN, { recursive: tru
 
 test('Einzel-GLB enthält nur den Fachboden und seine eigenen Materialien', async () => {
   const v = await daten(), nr = teil(v, 'fachboden'), b = await lesen(v.version, nr);
-  assert.equal(v.dateien.find(x => x.pfad === pfad).baum.length, 25);
+  // Der flache KL26-Bausatz enthält auch reine Bezugspunkte für die Türen.
+  const netze = json(original).nodes.flatMap((n, nr) => n.mesh === undefined ? [] : [[nr, n.name]]);
+  assert.deepEqual(v.dateien.find(x => x.pfad === pfad).baum.map(t => [t.nr, t.name]), netze);
   assert.deepEqual(json(b).nodes.map(n => n.name), ['fachboden']);
   assert.deepEqual(json(b).nodes[0].extras, json(original).nodes[nr].extras);
   assert.equal(json(b).meshes.length, 1);
@@ -60,7 +62,7 @@ test('Zwei GLBs am selben Teil speichern, wechseln und das Original zurückholen
   assert.deepEqual(json(aus).scenes, json(original).scenes);
   assert.deepEqual(json(aus).nodes.map(x => [x.name, x.extras]), json(original).nodes.map(x => [x.name, x.extras]));
   const stand = async bytes => (await modellLesen(bytes)).getRoot().listNodes().map(node =>
-    node.getMesh().listPrimitives().map(p => [p.getMaterial()?.getName(), p.getAttribute('POSITION').getArray()]));
+    node.getMesh()?.listPrimitives().map(p => [p.getMaterial()?.getName(), p.getAttribute('POSITION').getArray()]));
   const a = await stand(original), z = await stand(aus);
   assert.equal(z[nr][0][0], a[nr][0][0]);
   assert.ok(Math.abs(z[nr][0][1][1] - a[nr][0][1][1] - .009) < 1e-6);
