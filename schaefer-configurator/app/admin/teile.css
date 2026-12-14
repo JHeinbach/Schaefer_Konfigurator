@@ -1,0 +1,111 @@
+/* Teileverwaltung. Inhalt: Arbeitsfläche, Teileliste, 3D-Ansicht und Varianten, Tablet/Telefon. */
+dialog.teileeditor {
+  --seite: clamp(256px, 22vw, 332px);
+  width: min(1640px, calc(100vw - 48px)); max-width: none; height: min(1000px, calc(100dvh - 48px)); max-height: none;
+  padding: 0; overflow: hidden;
+}
+.teileeditor[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+.teilekopf, .teilefuss, .dateikopf { display: flex; align-items: center; gap: 14px; padding: 16px 22px; }
+.teilekopf, .dateikopf { border-bottom: 1px solid var(--line); }
+.teilekopf h2, .dateikopf h3, .dateikopf small { margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.teilekopf div, .dateikopf div { min-width: 0; }
+.teilekopf .btn, .dateikopf .btn { margin-left: auto; }
+.teilekopf i { white-space: nowrap; }
+.teilekopf .symbolknopf { background: var(--feld); border-color: var(--line); }
+.teilefuss { border-top: 1px solid var(--line); justify-content: space-between; }
+#status { color: var(--leise); font-size: 13px; overflow-wrap: anywhere; }
+#speichern { min-width: 180px; }
+.arbeitsplatz { display: grid; grid-template-columns: var(--seite) minmax(0,1fr) var(--seite); min-height: 0; position: relative; }
+.arbeitsplatz[inert] { opacity: .7; }
+.baum { min-height: 0; display: flex; flex-direction: column; border-right: 1px solid var(--line); background: var(--flaeche); }
+.teilefilter { display: grid; gap: 12px; padding: 18px 16px 14px; }
+.teilefilter .suche { background: var(--feld); width: 100%; }
+#arten button { flex: 1 1 auto; padding: 7px; }
+#verzeichnis, .inspektor { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--rand) transparent; }
+#verzeichnis { padding: 0 12px 20px; }
+#verzeichnis details { border-bottom: 1px solid var(--line); padding: 4px 0; }
+#verzeichnis summary, .eintrag, #justieren summary { display: flex; gap: 8px; align-items: center; padding: 10px 8px; border-radius: 8px; text-align: left; }
+#verzeichnis summary { font-weight: 600; }
+summary::-webkit-details-marker { display: none; }
+#verzeichnis summary .symbol { width: 15px; }
+#verzeichnis [open] summary .symbol { transform: rotate(90deg); }
+#verzeichnis :is(button,summary) span { flex: 1; overflow-wrap: anywhere; }
+#verzeichnis small { font-weight: 400; font-size: 12px; }
+.eintrag { width: 100%; background: none; border: 0; color: var(--leise); font-size: 13px; }
+details .eintrag { padding: 8px 10px 8px 25px; }
+.eintrag.kind { padding-left: 42px; }
+.eintrag .symbol { width: 15px; height: 15px; }
+#verzeichnis :is(button,summary):hover { background: var(--hover); }
+#verzeichnis [aria-current=true] { color: var(--blau); background: var(--aktiv); font-weight: 600; }
+.arbeitsflaeche { display: grid; grid-template-rows: auto minmax(0,1fr) auto; min-height: 0; }
+.dateikopf { padding: 14px 18px; }
+.dateikopf small { display: block; font-size: 12px; }
+.leinwand { position: relative; isolation: isolate; overflow: hidden; background: radial-gradient(ellipse at 50% 32%, #fff, #eff4f9 68%, #e1e9f1); }
+.leinwand canvas, .leinwand img, #quelltext { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.leinwand canvas { cursor: grab; height: calc(100% - 58px); touch-action: none; }
+.leinwand canvas:active { cursor: grabbing; }
+.leinwand img { object-fit: contain; padding: 22px; }
+#quelltext { resize: none; border: 0; padding: 18px; background: var(--feld); font: 13px/1.6 ui-monospace, Menlo, Consolas, monospace; white-space: pre; tab-size: 2; }
+#quelltext:focus-visible { outline-offset: -2px; }
+#warten { position: absolute; inset: 0; text-align: center; padding: 24px; display: grid; place-items: center; color: #43566b; overflow-wrap: anywhere; }
+#ansichten { position: absolute; left: 50%; transform: translateX(-50%); bottom: 14px; display: flex; align-items: center; gap: 3px; padding: 4px; background: #fffffff5; border: 1px solid #dfe5ec; border-radius: 11px; box-shadow: 0 3px 12px #24364e14; }
+#ansichten button { border: 0; border-radius: 7px; background: none; color: #33475b; font-size: 12px; font-weight: 600; padding: 7px 12px; }
+#ansichten button:hover { color: #006997; background: #e3f3ff; }
+#messung { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px; border-top: 1px solid var(--line); padding: 12px 18px; font-size: 12px; color: var(--leise); font-variant-numeric: tabular-nums; min-height: 43px; }
+.inspektor { padding: 20px 18px; border-left: 1px solid var(--line); }
+.inspektor h3 { margin: 0 0 4px; }
+#varianten { display: grid; gap: 8px; margin: 18px 0 12px; }
+.variante { display: flex; align-items: center; gap: 5px; background: var(--feld); border: 1px solid var(--line); border-radius: 10px; }
+.variante[data-aktiv=true] { background: var(--aktiv); border-color: var(--blau); }
+.variante label { display: flex; align-items: center; flex: 1; gap: 10px; padding: 12px; min-width: 0; cursor: pointer; }
+.variante label input { flex: none; margin: 0; width: 16px; height: 16px; }
+.variante b { font-size: 13px; overflow-wrap: anywhere; }
+.variante small { display: block; font-size: 12px; margin-top: 2px; }
+.variante .symbolknopf { margin-right: 5px; }
+#upload { width: 100%; padding: 18px 10px; }
+#upload strong, #upload .symbol { color: var(--blau); }
+#upload small { font-size: 12px; }
+#justieren, #materialien:not(:empty) { border-top: 1px solid var(--line); margin-top: 20px; padding-top: 16px; }
+#justieren summary { font-weight: 600; font-size: 13px; padding: 5px 0; }
+#justieren summary::after { content: '+'; margin-left: auto; }
+#justieren[open] summary::after { content: '−'; }
+.werte { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0; }
+.werte .feld { margin: 0; }
+.werte input:invalid { border-color: var(--rot); }
+#justieren p { margin-top: 10px; font-size: 12px; }
+#materialien i { margin: 8px 6px 0 0; overflow-wrap: anywhere; }
+#verwerfen { margin-top: 16px; }
+.mobil, .kopf-mobil { display: none; }
+#vergleich { margin-top: 16px; padding: 10px 12px; background: var(--warten); color: var(--gelb); border-radius: 9px; font-size: 13px; }
+@media (max-width: 1120px) {
+  dialog.teileeditor { width: 100%; height: 100dvh; border: 0; border-radius: 0; --seite: 242px; }
+  .inspektor, .teilefilter { padding: 14px 12px; }
+  #download span { display: none; }
+}
+@media (max-width: 900px) {
+  .arbeitsplatz { grid-template-columns: minmax(0, 1fr) 260px; }
+  .kopf-mobil { display: flex; align-items: center; justify-content: space-between; }
+  .mobil { display: inline-grid; border-color: var(--rand); }
+  .baum { display: none; }
+  .baum-offen .baum { display: flex; position: absolute; inset: 0 auto 0 0; z-index: 3; width: min(85vw, 340px); box-shadow: 0 0 40px #0004; }
+  .baum-offen .arbeitsplatz::after { content: ''; position: absolute; inset: 0; z-index: 2; background: #0e162399; }
+  .teilekopf, .teilefuss, .dateikopf { padding: 10px 14px; gap: 10px; }
+}
+@media (max-width: 680px) {
+  .arbeitsplatz { display: block; overflow-y: auto; }
+  .baum-offen .arbeitsplatz { overflow: hidden; }
+  .baum-offen .baum { position: fixed; top: 0; bottom: 0; }
+  .baum-offen .arbeitsplatz::after { position: fixed; }
+  .arbeitsflaeche { grid-template-rows: auto clamp(250px, 38dvh, 500px) auto; }
+  .inspektor { border-left: 0; border-top: 1px solid var(--line); padding: 18px 16px; }
+  .teilekopf h2, .dateikopf h3 { font-size: 15px; }
+  .teilekopf small, .dateikopf small { font-size: 11px; }
+  .teilekopf i { display: none; }
+  .teilefuss { padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+  #status { font-size: 11px; }
+  #speichern { min-width: 0; }
+  #messung { font-size: 11px; padding: 8px 12px; }
+  #download { padding: 9px; }
+  #ansichten button { padding: 6px 10px; }
+  #quelltext { font-size: 16px; }
+}

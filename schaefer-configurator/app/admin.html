@@ -9,13 +9,15 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/app/bilder/schaefer-zeichen-32.png">
 <link rel="stylesheet" href="/app/vendor/fonts/open-sans.css">
 <link rel="stylesheet" href="/app/admin/admin.css">
+<link rel="stylesheet" href="/app/admin/teile.css">
+<script type="importmap">{ "imports": { "three": "/app/vendor/three/build/three.module.js", "three/addons/": "/app/vendor/three/examples/jsm/" } }</script>
 <script type="module" src="/app/admin/admin.js"></script>
 </head>
 <body>
 <header class="kopf" id="kopf" hidden>
   <a class="logo" href="#produkte"><img src="/app/bilder/schaefer-werke-logo.png" alt="SCHÄFER Werke" width="983" height="195"><span>Admin</span></a>
   <nav aria-label="Bereiche"><a href="#produkte">Produkte</a><a href="#anfragen">Anfragen</a><a href="#team">Team &amp; Einstellungen</a></nav>
-  <div class="kopf-r"><a href="/" target="_blank" rel="noopener">Seite ansehen</a><button class="link" type="button" id="abmelden">Abmelden</button></div>
+  <div class="kopf-r"><button class="symbolknopf" id="modus" title="Erscheinungsbild wechseln" aria-label="Helles Design" aria-pressed="false"></button><a href="/" target="_blank" rel="noopener">Seite ansehen</a><button class="link" type="button" id="abmelden">Abmelden</button></div>
 </header>
 <main id="seite" tabindex="-1"><noscript>Der Admin-Bereich braucht JavaScript.</noscript></main>
 <div id="toasts" role="status" aria-live="polite"></div>

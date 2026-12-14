@@ -1,7 +1,7 @@
 /* =====================================================================
    Gesamtablauf über den echten Server
    Inhalt: 1. Seiten  2. Konto und Rechte  3. Neues Produkt nur per Upload  4. Neue Version, Rückkehr, Bearbeiten
-           5. Anfrage mit E-Mails  6. Codes und Warenkorb  7. Abwehr: kaputte Pakete, fremde Seiten, Pfadtricks
+           5. Anfrage mit E-Mails  6. Codes und Warenkorb  7. Abwehr: kaputte Pakete, fremde Seiten, Pfadtricks  8. Teileverwaltung
    ===================================================================== */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -119,4 +119,37 @@ test('Abwehr: fremde Seiten, Pfadtricks, Dateiarten', async () => {
   assert.equal((await admin.put(`/api/admin/dateien/${'0'.repeat(64)}?endung=.js`, x)).status, 400, 'falsche Prüfsumme'); assert.equal((await admin.put(`/api/admin/dateien/${xs}?endung=.js`, Buffer.alloc(5 * 1024 * 1024))).status, 413);
   for (const u of ['/pakete/kl26/..%2f..%2fgeheimnis.txt', '/app/..%2fserver%2fstart.js', '/gemeinsam/..%2f.env', '/app/admin.html']) assert.equal((await gast.get(u)).status, 404, u);
   assert.equal((await admin.del('/api/admin/produkte/materialschrank')).status, 200); assert.equal((await gast.get('/materialschrank')).status, 404); assert.equal((await admin.get('/api/admin/anfragen')).j.anfragen.length, 1);
+});
+
+test('Teileverwaltung: Adminrechte, Einzelabruf, Varianten-Upload und parallele Änderungen', async () => {
+  const basis = '/api/admin/produkte/kl26/teil';
+  for (const [m, u] of [['get', basis + 'e'], ['get', basis], ['put', basis]]) assert.equal((await gast[m](u)).status, 401);
+  const seite = await gast.get('/admin');
+  assert.match(seite.kopf.get('content-security-policy'), /script-src 'self' 'sha256-/);
+  for (const f of ['admin.js', 'teile.js', 'teile.css', 'vorschau.js', 'symbole.js']) assert.equal((await gast.get('/app/admin/' + f)).status, 200);
+  const v = (await admin.get(basis + 'e')).j, pfad = 'modelle/bausatz.glb';
+  const nr = v.dateien.find(x => x.pfad === pfad).baum.find(t => t.name === 'fachboden').nr;
+  const url = basis + '?' + new URLSearchParams({ pfad, nr, version: v.version });
+  const a = await admin.get(url);
+  assert.equal(a.status, 200); assert.equal(a.kopf.get('content-type'), 'model/gltf-binary');
+  const { anpassen, modellLesen } = await import('../server/modell.js');
+  const neu = [];
+  for (const mm of [1, 2]) {
+    const b = await anpassen(await modellLesen(a.buf), [100, 0, mm, 0]);
+    const sha = crypto.createHash('sha256').update(b).digest('hex');
+    assert.equal((await admin.put('/api/admin/dateien/' + sha + '?endung=.glb', b)).status, 200);
+    neu.push({ name: 'Fachboden ' + mm + '.glb', sha });
+  }
+  const stand = { version: v.version, stand: v.stand, pfad, nr, neu };
+  assert.equal((await admin.put(basis, stand, { 'X-SKP': '0' })).status, 403);
+  const antworten = await Promise.all(neu.map(x => admin.put(basis, { ...stand, aktiv: x.sha })));
+  assert.deepEqual(antworten.map(x => x.status).sort(), [200, 409]);
+  const entwurf = (await admin.get(basis + 'e')).j;
+  assert.equal(entwurf.version, v.version + 1);
+  assert.equal(entwurf.varianten[0].liste.length, 3);
+  assert.equal((await admin.get(url + '&sha=' + neu[0].sha)).status, 400, 'Keine Variante aus einem anderen Stand');
+  const abruf = basis + '?' + new URLSearchParams({ pfad, nr, version: entwurf.version, sha: neu[1].sha });
+  assert.equal(crypto.createHash('sha256').update((await admin.get(abruf)).buf).digest('hex'), neu[1].sha);
+  assert.equal((await gast.get('/api/produkt/kl26')).j.produkt.version, v.version);
+  assert.equal((await admin.get('/api/produkt/kl26?entwurf=1')).j.produkt.version, entwurf.version);
 });

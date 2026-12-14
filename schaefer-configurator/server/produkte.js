@@ -15,6 +15,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { isDeepStrictEqual } from 'node:util';
 import { parse } from 'acorn';
 import { einstellungen as E, ROOT } from './einstellungen.js';
 import { q, tx, protokoll } from './db.js';
@@ -33,14 +34,14 @@ const fehlt = () => fail(404, 'Dieses Produkt gibt es nicht.', { code: 'produkt_
 /** Preise bleiben auf dem Server: im Konfigurator heißt es immer „Auf Anfrage“ */
 const ohnePreise = d => ({ ...d, positions: d.positions.map(p => ({ ...p, price: null, rows: (p.rows || []).map(r => ({ ...r, price: null })) })) });
 /** Produktauswahl: alles, was Kunden sehen */
-export const katalog = () => merken('katalog', async () => (await q.alle(`SELECT p.adresse, v.* FROM produkte p JOIN versionen v ON v.produkt = p.id AND v.version = p.live_version WHERE p.sichtbar ORDER BY p.reihenfolge, p.name`))
+export const katalog = () => merken('katalog', async () => (await q.alle(`SELECT p.adresse, v.produkt, v.stand, v.version, v.produktdaten FROM produkte p JOIN versionen v ON v.produkt = p.id AND v.version = p.live_version WHERE p.sichtbar ORDER BY p.reihenfolge, p.name`))
   .map(v => { const d = v.produktdaten; return { id: v.produkt, adresse: v.adresse, name: d.name, bereich: d.bereich || '', kategorie: d.category || '', zeile: d.tagline || '', bilder: (d.startseite || []).map(s => ({ bild: basis(v) + s.bild, text: s.text || '', werte: s.werte || {} })) }; }));
 /** Beratungsnummer der Startseite: nur, wenn alle sichtbaren Produkte dieselbe haben */
 export async function telefonAller() { const t = new Set(await Promise.all((await katalog()).map(async p => (await kontaktVon(p.bereich)).telefon))); return t.size === 1 ? [...t][0] : ''; }
 /** Produktdaten für den Konfigurator @param {string} adresse Adresse oder Kennung @param {boolean} [entwurf] neueste statt veröffentlichte Version */
 export async function produktFuer(adresse, entwurf = false) {
   const laden = async () => {
-    const v = await q.eine(`SELECT p.adresse, v.* FROM produkte p JOIN versionen v ON v.produkt = p.id AND v.version = ${entwurf ? '(SELECT max(version) FROM versionen WHERE produkt = p.id)' : 'p.live_version AND p.sichtbar'} WHERE p.adresse = $1 OR p.id = $1 ORDER BY p.adresse = $1 DESC LIMIT 1`, String(adresse).toLowerCase());
+    const v = await q.eine(`SELECT p.adresse, v.produkt, v.stand, v.version, v.produktdaten FROM produkte p JOIN versionen v ON v.produkt = p.id AND v.version = ${entwurf ? '(SELECT max(version) FROM versionen WHERE produkt = p.id)' : 'p.live_version AND p.sichtbar'} WHERE p.adresse = $1 OR p.id = $1 ORDER BY p.adresse = $1 DESC LIMIT 1`, String(adresse).toLowerCase());
     return v ? { ...ohnePreise(v.produktdaten), id: v.produkt, adresse: v.adresse, basis: basis(v), version: v.version, kontakt: await kontaktVon(v.produktdaten.bereich) } : fehlt();
   };
   return entwurf ? laden() : merken('produkt:' + adresse, laden);
@@ -90,12 +91,12 @@ export async function pruefen(roh, ergaenzen = true) {
     if (belegt) r.befunde.push({ art: 'fehler', datei: 'produkt.json', text: `Die Adresse „${d.adresse}“ gehört schon zu „${belegt.name}“.` });
   }
   r.befunde.sort((a, b) => Number(a.art !== 'fehler') - Number(b.art !== 'fehler'));
-  return { ok: !r.befunde.some(b => b.art === 'fehler'), anzahl: dateien.size, befunde: r.befunde.slice(0, 80), modelle: r.modelle.map(m => ({ ...m, teile: m.teile.slice(0, 200) })), uebernommen, vorhanden,
+  return { ok: !r.befunde.some(b => b.art === 'fehler'), anzahl: dateien.size, befunde: r.befunde.slice(0, 80), modelle: r.modelle.map(({ baum, ...m }) => ({ ...m, teile: m.teile.slice(0, 200) })), uebernommen, vorhanden,
     produkt: d ? { id: d.id, adresse: d.adresse, name: d.name, merkmale: (d.characteristics || []).map(c => ({ name: c.name, werte: (c.values || []).length })) } : null,
     intern: { daten: d, liste: [...dateien].sort(([a], [b]) => (a < b ? -1 : 1)).map(([pfad, sha]) => ({ pfad, sha, groesse: inhalte.get(pfad).length })) } };
 }
-/** Geprüftes Paket als neue Version ablegen @param {Datei[]} roh @param {{ wer: string, notiz?: string, live?: boolean, ergaenzen?: boolean }} o */
-export async function uebernehmen(roh, { wer, notiz = '', live = false, ergaenzen = true }) {
+/** Geprüftes Paket als neue Version ablegen @param {Datei[]} roh @param {{ wer: string, notiz?: string, live?: boolean, ergaenzen?: boolean, basisVersion?: number, basisStand?: string, varianten?: any[] }} o */
+export async function uebernehmen(roh, { wer, notiz = '', live = false, ergaenzen = true, basisVersion, basisStand, varianten }) {
   const r = await pruefen(roh, ergaenzen), { daten: d, liste: l } = r.intern;
   if (!r.ok) fail(422, 'Das Paket hat noch Fehler und wurde nicht übernommen.', { code: 'paket_fehler', hinweis: 'Bitte die Befunde beheben und erneut hochladen.', details: r.befunde });
   const stand = crypto.createHash('sha256').update(l.map(f => `${f.pfad}\0${f.sha}`).join('\n')).digest('hex').slice(0, 32);
@@ -103,9 +104,16 @@ export async function uebernehmen(roh, { wer, notiz = '', live = false, ergaenze
     await q.tun('INSERT INTO produkte(id, adresse, name) VALUES($1, $2, $3) ON CONFLICT (id) DO NOTHING', d.id, d.adresse, d.name);
     await q.eine('SELECT 1 FROM produkte WHERE id = $1 FOR UPDATE', d.id);
     const alt = await neueste(d.id);
-    if (alt && alt.stand === stand) return alt.version;   // derselbe Inhalt noch einmal: keine neue Version
+    if (basisVersion !== undefined && (alt?.version !== basisVersion || alt?.stand !== basisStand))
+      fail(409, 'Es gibt inzwischen eine andere Version.', { code: 'stand_veraltet', hinweis: 'Bitte die Teileverwaltung neu öffnen und die Änderung prüfen.' });
+    // Bei einem neuen Gesamtpaket nur Varianten zu bytegleichen Dateien weiterführen.
+    const auswahl = varianten ?? (alt?.varianten || []).filter(v => {
+      const vorher = alt.dateien.find(f => f.pfad === v.pfad);
+      return vorher && l.some(f => f.pfad === v.pfad && f.sha === vorher.sha);
+    });
+    if (alt && alt.stand === stand && isDeepStrictEqual(auswahl, alt.varianten)) return alt.version;   // derselbe Inhalt noch einmal: keine neue Version
     const n = (alt ? alt.version : 0) + 1;
-    await q.tun('INSERT INTO versionen(produkt, version, stand, produktdaten, dateien, notiz, von) VALUES($1,$2,$3,$4::jsonb,$5::jsonb,$6,$7)', d.id, n, stand, JSON.stringify(d), JSON.stringify(l), String(notiz).slice(0, 300), wer);
+    await q.tun('INSERT INTO versionen(produkt, version, stand, produktdaten, dateien, notiz, von, varianten) VALUES($1,$2,$3,$4::jsonb,$5::jsonb,$6,$7,$8::jsonb)', d.id, n, stand, JSON.stringify(d), JSON.stringify(l), String(notiz).slice(0, 300), wer, JSON.stringify(auswahl));
     await protokoll(wer, 'Version hochgeladen', `${d.id} · ${n}`);
     return n;
   });
@@ -143,7 +151,7 @@ export async function loeschen(id, wer) {
 }
 export async function dateienVon(id, version) {
   const v = version ? await q.eine('SELECT * FROM versionen WHERE produkt = $1 AND version = $2', id, Number(version) || 0) : await neueste(id); if (!v) fehlt();
-  return { version: v.version, basis: basis(v), dateien: v.dateien };
+  return { version: v.version, stand: v.stand, basis: basis(v), dateien: v.dateien, varianten: v.varianten };
 }
 /** Eine Textdatei im Browser geändert → neue Version */
 export async function dateiAendern(id, pfad, text, o) {
@@ -151,7 +159,8 @@ export async function dateiAendern(id, pfad, text, o) {
   let neu = id; if (pfad === 'produkt.json') try { neu = JSON.parse(text).id; } catch { /* meldet die Prüfung */ }
   if (neu !== id) fail(400, 'Die Kennung („id“) eines Produkts lässt sich nicht ändern.', { code: 'id_fest', hinweis: 'Für ein neues Produkt bitte einen eigenen Ordner hochladen.' });
   const sha = await ablegen(Buffer.from(text, 'utf8'), endung(pfad));
-  return uebernehmen([...(await dateienVon(id)).dateien.filter(f => f.pfad !== pfad), { pfad, sha }], { ...o, ergaenzen: false });
+  const v = await dateienVon(id);
+  return uebernehmen([...v.dateien.filter(f => f.pfad !== pfad), { pfad, sha }], { basisVersion: v.version, basisStand: v.stand, ...o, ergaenzen: false });
 }
 
 /* ---------- 4. Erstbefüllung ---------- */
