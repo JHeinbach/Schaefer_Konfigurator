@@ -28,14 +28,13 @@ const SYMBOL = {
   dach: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9 12 5l8 4"/><rect x="5" y="9" width="14" height="11" rx="1"/></svg>',
 };
 const HINWEIS = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>';
-const RAL = Object.keys(COLORS);
 const hex = c => COLORS[c]?.hex || '#C9CDCF';
 const hell = c => { const h = hex(c).slice(1); return (parseInt(h.slice(0, 2), 16) * 299 + parseInt(h.slice(2, 4), 16) * 587 + parseInt(h.slice(4, 6), 16) * 114) / 1000 > 150; };
 
 /**
  * @param {{ esc: (s: any) => string, innen: () => any, anzahl: () => number, breite: () => number, fach: () => string,
- *   tuerfarbe: () => string, gruppe: () => string, setzen: (innen: any, o?: { still?: boolean, text?: boolean }) => void, zuruecksetzen: () => void }} o
- *   innen: aktuelle Ausführung oder null (= Standard laut Fachhöhe); tuerfarbe: Türfarbe aus dem Schritt „Farben“;
+ *   tuerfarbe: () => string, tuerfarben: string[], gruppe: () => string, setzen: (innen: any, o?: { still?: boolean, text?: boolean }) => void, zuruecksetzen: () => void }} o
+ *   innen: aktuelle Ausführung oder null (= Standard laut Fachhöhe); tuerfarbe: Türfarbe aus dem Schritt „Farben“; tuerfarben: wählbare RAL-Farben je Tür;
  *   setzen: still = während des Ziehens (nur 3D), text = Texteingabe (nicht neu zeichnen)
  */
 export function createInnenausstattung(o) {
@@ -96,10 +95,10 @@ export function createInnenausstattung(o) {
     const wandGeht = !!(a.wand || trennwandBereich(a));
     const hinweise = innenHinweise({ abteile: [a] }).map(h => `<li>${esc(h.text)}</li>`).join('');
     // Türfarbe dieses Abteils (bei zwei Türen unten / oben)
-    const grund = innen.tuerfarbe || o.tuerfarbe(), c = a.farben[tuerWahl] || '';
+    const grund = o.tuerfarbe(), c = a.farben[tuerWahl] || '';
     const welche = a.farben.length > 1 ? `<div class="so-chips" role="group" aria-label="Tür">${['Untere Tür', 'Obere Tür'].map((x, k) => `<button type="button" class="so-chip" data-ia-tuerwahl="${k}" aria-pressed="${k === tuerWahl}"><i style="--c:${hex(a.farben[k] || grund)}" aria-hidden="true"></i>${x}</button>`).join('')}</div>` : '';
     const palette = [`<button type="button" role="radio" class="so-chip" data-ia-farbe="" aria-checked="${!c}"><i style="--c:${hex(grund)}" aria-hidden="true"></i>Wie gewählt</button>`,
-      ...RAL.map(r => `<button type="button" role="radio" class="farbe klein" style="--c:${hex(r)};--haken:${hell(r) ? '#1A1A1A' : '#FFFFFF'}" data-ia-farbe="${r}" aria-checked="${c === r}" aria-label="${esc(farbName(r))}"></button>`)].join('');
+      ...o.tuerfarben.map(r => `<button type="button" role="radio" class="farbe klein" style="--c:${hex(r)};--haken:${hell(r) ? '#1A1A1A' : '#FFFFFF'}" data-ia-farbe="${r}" aria-checked="${c === r}" aria-label="${esc(farbName(r))}"></button>`)].join('');
     const schloss = ['', ...Object.keys(SCHLOESSER).filter(k => k !== 'zylinder' || innen.schloss === k)].map(k => `<button type="button" class="so-chip" data-ia-schloss="${k}" aria-pressed="${innen.schloss === k}">${esc(k ? SCHLOESSER[k] : 'Wie gewählt')}</button>`).join('');
     const titel = gleich && n > 1 ? `Alle ${n} Abteile` : `Abteil ${aktiv + 1}`;
     // Hinweis: Sonderwünsche erst ab Stückzahl, Machbarkeit wird geprüft

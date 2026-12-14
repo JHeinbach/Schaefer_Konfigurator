@@ -9,7 +9,7 @@
      4. Anzeige: Titel, Werte, Piktogramme (piktogramme.js)
    ===================================================================== */
 import { bausatzLaden, aufbauen, auswahlAus, musterLaden, musterBereit } from './bausatz.js';
-import { innenBereinigen, innenKurz, innenAusKurz, innenText, istStandard, sonderAktiv, einteilungEigen, SCHLOESSER, istDoppel } from './spind-innen.js';
+import { innenBereinigen, innenKurz, innenAusKurz, innenText, istStandard, sonderAktiv, einteilungEigen, SCHLOESSER, istDoppel, tuerfarbenFestlegen } from './spind-innen.js';
 import { zubehoerBereinigen, zubehoerKurz, zubehoerAusKurz, zubehoerListe, zubehoerText, zubehoerAnzahl, zubehoerBild, ZUBEHOER_ID } from './spind-zubehoer.js';
 import { createInnenausstattung } from './innenausstattung.js';
 import { createZukauf } from './zukauf.js';
@@ -17,6 +17,8 @@ import { piktogramm } from './piktogramme.js';
 
 export default function (k) {
   const { THREE, esc } = k, W = () => k.werte();
+  // Je Tür wählbar sind genau die Türfarben aus produkt.json, keine Sonderfarben
+  const tuerfarben = (k.def.characteristics.find(c => c.id === 'tuerfarbe')?.values || []).map(v => String(v.id)); tuerfarbenFestlegen(tuerfarben);
 
   /* ---------- 1. Eigene Angaben ---------- */
   /** @type {any} null = Standard laut Produktgruppe bzw. ohne Zubehör */
@@ -26,12 +28,12 @@ export default function (k) {
   const standard = x => istStandard(x, W().fachhoehe, W()['anzahl-abteile'], gruppe());
   const sonder = () => !!innen && !standard(innen), eigen = () => einteilungEigen(innen, fach(), gruppe());
   function innenSetzen(neu) { const x = neu ? innenBereinigen(neu, anzahl()) : null; innen = x && !standard(x) ? x : null; }
-  const stichworte = () => (innen ? [eigen() && 'Eigene Einteilung', innen.abteile.some(a => a.wand) && 'Trennwand', (innen.tuerfarbe || innen.abteile.some(a => a.farben.some(Boolean))) && 'Türfarben',
-    innen.korpus && 'Korpusfarbe', innen.sockel && 'Unterbaufarbe', innen.dach && 'Schrägdach', innen.schloss && SCHLOESSER[innen.schloss], innen.wunsch && 'Weitere Wünsche'].filter(Boolean) : []);
+  const stichworte = () => (innen ? [eigen() && 'Eigene Einteilung', innen.abteile.some(a => a.wand) && 'Trennwand', innen.abteile.some(a => a.farben.some(Boolean)) && 'Türfarben',
+    innen.dach && 'Schrägdach', innen.schloss && SCHLOESSER[innen.schloss], innen.wunsch && 'Weitere Wünsche'].filter(Boolean) : []);
 
   /* ---------- 2. Eigene Schritte ---------- */
   const Innen = createInnenausstattung({
-    esc, innen: () => innen, anzahl, breite: () => (W().abteilbreite === '400' ? 400 : 300), fach, gruppe, tuerfarbe: () => W().tuerfarbe,
+    esc, innen: () => innen, anzahl, breite: () => (W().abteilbreite === '400' ? 400 : 300), fach, gruppe, tuerfarbe: () => W().tuerfarbe, tuerfarben,
     setzen(neu, { still = false, text = false } = {}) {
       if (k.gesperrt()) return;
       if (still) { innen = neu; k.geaendert({ nur3d: true }); return; }

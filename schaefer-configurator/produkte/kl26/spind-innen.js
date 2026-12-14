@@ -4,7 +4,7 @@
    Daten und Regeln ohne Oberfläche und ohne 3D; genutzt von aufbau.js, innenausstattung.js (Schritt „Sonderwunsch“),
    bausatz.js und piktogramme.js. Gespeichert wird die Ausführung als Kurzform (Abschnitt 4) in der Angabe „_innen“.
      { abteile: [{ tuer: 'eine' | 'zwei', breite: 0 | 300 | 400, teile: [{ art: 'boden' | 'stange', h }], wand: null | { von, bis },
-                   farben: [RAL | ''] }], dach: boolean, sockel/korpus/tuerfarbe: RAL | '', schloss: '' | SCHLOESSER, wunsch: Text }
+                   farben: [RAL | ''] }], dach: boolean, schloss: '' | SCHLOESSER, wunsch: Text }
    h, von, bis = Höhe über dem Innenboden in mm (Teilmitte). Fachböden hängen nur in den 13 Einhängeschlitzen der Seiten- und
    Mittelwände (RASTER, aus dem CAD vermessen); eine Kleiderstange hängt immer unter einem Boden (Halter im selben Schlitz)
    oder unter dem Deckel. Bei zwei Türen liegt ein fester Trennboden auf Höhe der Türteilung. wand = C+P „Trennwand
@@ -69,7 +69,11 @@ const TUEREN = { eine: 'Eine Tür', zwei: 'Zwei Türen' };
 export const farbName = c => (COLORS[c] ? `${COLORS[c].name} (RAL ${c})` : `RAL ${c}`);
 const zahl = v => { const n = Number(v); return Number.isFinite(n) ? n : NaN; };
 const runden = (v, r = 5) => Math.round(v / r) * r;
-const farbe = v => { const c = String(v ?? '').replace(/^RAL\s*/i, '').trim(); return COLORS[c] ? c : ''; };
+/** Wählbare Türfarben (RAL), von aufbau.js aus produkt.json übernommen. Andere Farben gibt es nicht: In älteren Links und Warenkörben
+    werden frühere Sonderfarben zu „wie gewählt“. */
+let tuerfarben = [];
+export const tuerfarbenFestlegen = l => { tuerfarben = l.map(String); };
+const farbe = v => { const c = String(v ?? '').replace(/^RAL\s*/i, '').trim(); return tuerfarben.includes(c) ? c : ''; };
 
 /* 2. Standard */
 /** Innenleben, das der Auswahl „Fachhöhe“ bzw. der Produktgruppe entspricht (Ausgangspunkt für die freie Einteilung)
@@ -91,7 +95,7 @@ export function tuerenWechseln(a, tuer) {
   return a;
 }
 /** @param {number | string} anzahl @param {string} [fach] @param {string} [gruppe] Produktgruppe (kl26, kl26-g, kl26-sw, kl26-w4fb, kl26-w8fb) */
-export const standardInnen = (anzahl, fach, gruppe = '') => ({ abteile: Array.from({ length: abteileZahl(anzahl) }, (_, i) => standardAbteil(fach, abteilArt(gruppe, i))), dach: false, sockel: '', korpus: '', tuerfarbe: '', schloss: '', wunsch: '' });
+export const standardInnen = (anzahl, fach, gruppe = '') => ({ abteile: Array.from({ length: abteileZahl(anzahl) }, (_, i) => standardAbteil(fach, abteilArt(gruppe, i))), dach: false, schloss: '', wunsch: '' });
 const wunschText = v => String(v ?? '').replace(/[\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, INNEN.wunschMax);
 
 /* 3. Bereinigen: Böden in die Schlitze, Stangen unter einen Boden oder den Deckel; bei zwei Türen genau ein fester Trennboden */
@@ -140,8 +144,7 @@ export function innenBereinigen(roh, anzahl) {
     const breite = BREITEN.includes(Number(a?.breite)) ? Number(a.breite) : 0;
     abteile.push({ tuer, breite, teile, wand, farben: Array.from({ length: n }, (_, k) => farbe(f[k] ?? (n === 2 && f.length === 1 ? f[0] : ''))) });
   }
-  return { abteile, dach: !!roh?.dach, sockel: farbe(roh?.sockel), korpus: farbe(roh?.korpus), tuerfarbe: farbe(roh?.tuerfarbe),
-    schloss: SCHLOESSER[roh?.schloss] ? roh.schloss : '', wunsch: wunschText(roh?.wunsch) };
+  return { abteile, dach: !!roh?.dach, schloss: SCHLOESSER[roh?.schloss] ? roh.schloss : '', wunsch: wunschText(roh?.wunsch) };
 }
 /* Bearbeiten (Oberfläche): Boden verschieben (seine Stange zieht mit), Stange unter einem Boden an- und abhängen */
 /** Freie Schlitze eines Abteils (ohne den Boden k) */
@@ -169,8 +172,8 @@ export function stangeUmschalten(a, h) {
 /** Standard = genau das, was die Merkmale ohne Anfrage ergeben (anzahl = Merkmal „Anzahl Abteile“, ohne Angabe nicht geprüft) */
 export const istStandard = (innen, fach, anzahl, gruppe = '') => !innen || ((anzahl === undefined || innen.abteile.length === Number(anzahl))
   && innenKurz(innenBereinigen(innen)) === innenKurz(innenBereinigen(standardInnen(innen.abteile.length, fach, gruppe))));
-/** Sonderausführung im engeren Sinn (Farben, Schrägdach, Schloss, Wunsch) – ohne Einteilung */
-export const sonderAktiv = innen => !!innen && !!(innen.dach || innen.korpus || innen.tuerfarbe || innen.sockel || innen.schloss || innen.wunsch
+/** Sonderausführung im engeren Sinn (Türfarben, Schrägdach, Schloss, Wunsch) – ohne Einteilung */
+export const sonderAktiv = innen => !!innen && !!(innen.dach || innen.schloss || innen.wunsch
   || innen.abteile.some(a => (a.farben || []).some(Boolean)));
 /** Eigene Einteilung (Böden, Stangen, Trennwand) gegenüber dem Standard der Fachhöhe */
 export function einteilungEigen(innen, fach, gruppe = '') {
@@ -183,8 +186,9 @@ const innenBreiten = (innen, grund) => innen.abteile.map(a => a.breite || Number
 
 /* 4. Kurzform: Abteile mit „_“ getrennt, je Abteil Tür (e/z) und Teile: b = Fachboden, s = Kleiderstange (Höhe in mm),
    w = Trennwand von.bis (wird aus der Stange neu berechnet; früheres u = Schuhboden wird ignoriert), f = Türfarben von unten (0 = Standard), a = eigene Abteilbreite; danach Extras: !d Schrägdach,
-   !s Sockel-, !k Korpus-, !t Türfarbe, !l Schlossart (Buchstabe), !n Wunsch (URI-kodiert, „!“ als %21).
-   Beispiel: e-a400-s1300-b1370-w0.1250-f5010_z-b325!d!s9005!lz!nSchubladen%20unten */
+   !l Schlossart (Buchstabe), !n Wunsch (URI-kodiert, „!“ als %21). Frühere Sonderfarben (!s Sockel, !k Korpus, !t Türen) stehen noch
+   in älteren Links; sie werden gelesen und übergangen.
+   Beispiel: e-a400-s1300-b1370-w0.1250-f5010_z-b325!d!lz!nSchubladen%20unten */
 const TEIL = '(?:-(?:[bsu]\\d{1,4}|w\\d{1,4}\\.\\d{1,4}|f\\d{1,4}(?:\\.\\d{1,4})?|a\\d{3}))*';
 const KURZ = new RegExp(`^[ez]${TEIL}(_[ez]${TEIL}){0,${INNEN.abteileMax - 1}}(!(?:d|[skt]\\d{4}|l[a-z]|n[A-Za-z0-9%'()*._~-]{1,1600}))*$`);
 const wunschKodieren = t => encodeURIComponent(t).replace(/!/g, '%21');
@@ -194,8 +198,7 @@ export function innenKurz(innen) {
     ...a.teile.filter(t => !t.fest).map(t => ART_KURZ[t.art] + Math.round(t.h)),
     ...(a.wand ? [`w${a.wand.von}.${a.wand.bis}`] : []),
     ...((a.farben || []).some(Boolean) ? ['f' + a.farben.map(c => c || '0').join('.')] : [])].join('-')).join('_');
-  return abteile + (innen.dach ? '!d' : '') + (innen.sockel ? '!s' + innen.sockel : '') + (innen.korpus ? '!k' + innen.korpus : '') + (innen.tuerfarbe ? '!t' + innen.tuerfarbe : '')
-    + (innen.schloss ? '!l' + SCHLOSS_KURZ[innen.schloss] : '') + (innen.wunsch ? '!n' + wunschKodieren(innen.wunsch) : '');
+  return abteile + (innen.dach ? '!d' : '') + (innen.schloss ? '!l' + SCHLOSS_KURZ[innen.schloss] : '') + (innen.wunsch ? '!n' + wunschKodieren(innen.wunsch) : '');
 }
 /** @param {string} s @param {number} [anzahl] ohne Angabe: so viele Abteile, wie die Kurzform nennt */
 export function innenAusKurz(s, anzahl) {
@@ -214,7 +217,7 @@ export function innenAusKurz(s, anzahl) {
   const x = k => extras.find(e => e[0] === k)?.slice(1) || '';
   let wunsch = ''; try { wunsch = decodeURIComponent(x('n')); } catch { wunsch = ''; }
   const schloss = Object.keys(SCHLOSS_KURZ).find(k => SCHLOSS_KURZ[k] === x('l')) || '';
-  return innenBereinigen({ abteile, dach: extras.includes('d'), sockel: x('s'), korpus: x('k'), tuerfarbe: x('t'), schloss, wunsch }, anzahl);
+  return innenBereinigen({ abteile, dach: extras.includes('d'), schloss, wunsch }, anzahl);
 }
 
 /* 5. Hinweise je Abteil: freundlich, ohne die Eingabe zu verbieten */
@@ -249,6 +252,6 @@ export function innenText(innen, grund) {
   const liste = gleich && zeilen.length > 1 ? [`Alle ${zeilen.length} Abteile${zeilen[0].replace(/^Abteil 1/, '')}`] : zeilen;
   const breiten = innenBreiten(innen, grund), gesamt = breiten.reduce((s, b) => s + b, 0);
   const kopf = `${innen.abteile.length} ${innen.abteile.length === 1 ? 'Abteil' : 'Abteile'}${new Set(breiten).size === 1 ? ` à ${breiten[0]} mm` : ''}, Korpusbreite ${gesamt.toLocaleString('de-DE')} mm`;
-  const extras = [innen.dach ? 'Schrägdach aufgesetzt' : '', innen.schloss ? SCHLOESSER[innen.schloss] : '', innen.korpus ? `Korpus in Sonderfarbe ${farbName(innen.korpus)}` : '', innen.tuerfarbe ? `Türen in Sonderfarbe ${farbName(innen.tuerfarbe)}` : '', innen.sockel ? `Sockel/Unterbau in ${farbName(innen.sockel)}` : ''].filter(Boolean);
+  const extras = [innen.dach ? 'Schrägdach aufgesetzt' : '', innen.schloss ? SCHLOESSER[innen.schloss] : ''].filter(Boolean);
   return ['Sonderwunsch – Einteilung und Ausführung (Höhen = Mitte über Innenboden; ab Stückzahl, Machbarkeit prüfen):', kopf, ...liste, ...(extras.length ? ['Extras: ' + extras.join('; ')] : []), ...(innen.wunsch ? ['Weitere Wünsche: ' + innen.wunsch] : [])].join('\n');
 }

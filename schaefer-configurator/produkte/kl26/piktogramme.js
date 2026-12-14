@@ -19,7 +19,7 @@ export function piktogramm(cid, vid, werte) {
   const halb = cid === 'fachhoehe' ? vid === 'halb' : cid === 'produktgruppe' ? vid === 'kl26-g' : werte.fachhoehe === 'halb';
   const unter = cid === 'unterbau' ? vid : 'bodenstehend';
   const w = (breit ? 13 : 10) * n * (cid === 'produktgruppe' && doppel ? 1.3 : 1), x0 = 32 - w / 2, hoch = 36;
-  const sockel = { bodenstehend: 0, fuesse: 5, sockel: 5, sitzbank: 9 }[unter] || 0;
+  const sockel = { bodenstehend: 0, fuesse: 5, sockel: 3, sitzbank: 9 }[unter] || 0;
   const y0 = 46 - sockel - hoch;
   let p = `<rect x="${x0}" y="${y0}" width="${w}" height="${hoch}" rx="1"/>`;
   for (let i = 1; i < n; i++) p += `<path d="M${x0 + i * w / n} ${y0}v${hoch}"/>`;
