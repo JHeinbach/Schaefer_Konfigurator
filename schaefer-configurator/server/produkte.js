@@ -94,8 +94,10 @@ export async function pruefen(roh, ergaenzen = true) {
     produkt: d ? { id: d.id, adresse: d.adresse, name: d.name, merkmale: (d.characteristics || []).map(c => ({ name: c.name, werte: (c.values || []).length })) } : null,
     intern: { daten: d, liste: [...dateien].sort(([a], [b]) => (a < b ? -1 : 1)).map(([pfad, sha]) => ({ pfad, sha, groesse: inhalte.get(pfad).length })) } };
 }
-/** Geprüftes Paket als neue Version ablegen @param {Datei[]} roh @param {{ wer: string, notiz?: string, live?: boolean, ergaenzen?: boolean }} o */
-export async function uebernehmen(roh, { wer, notiz = '', live = false, ergaenzen = true }) {
+/** Geprüftes Paket als neue Version ablegen. grundlage = Version, auf der die Änderung beruht (Bauteile): Hat inzwischen jemand eine
+    neuere hochgeladen, wird abgebrochen, statt sie stillschweigend zu überschreiben.
+    @param {Datei[]} roh @param {{ wer: string, notiz?: string, live?: boolean, ergaenzen?: boolean, grundlage?: number }} o */
+export async function uebernehmen(roh, { wer, notiz = '', live = false, ergaenzen = true, grundlage }) {
   const r = await pruefen(roh, ergaenzen), { daten: d, liste: l } = r.intern;
   if (!r.ok) fail(422, 'Das Paket hat noch Fehler und wurde nicht übernommen.', { code: 'paket_fehler', hinweis: 'Bitte die Befunde beheben und erneut hochladen.', details: r.befunde });
   const stand = crypto.createHash('sha256').update(l.map(f => `${f.pfad}\0${f.sha}`).join('\n')).digest('hex').slice(0, 32);
@@ -103,6 +105,7 @@ export async function uebernehmen(roh, { wer, notiz = '', live = false, ergaenze
     await q.tun('INSERT INTO produkte(id, adresse, name) VALUES($1, $2, $3) ON CONFLICT (id) DO NOTHING', d.id, d.adresse, d.name);
     await q.eine('SELECT 1 FROM produkte WHERE id = $1 FOR UPDATE', d.id);
     const alt = await neueste(d.id);
+    if (grundlage && alt?.version !== grundlage) fail(409, 'Inzwischen gibt es eine neuere Version dieses Produkts.', { code: 'version_veraltet', hinweis: 'Bitte das Fenster schließen, neu öffnen und die Änderung wiederholen.' });
     if (alt && alt.stand === stand) return alt.version;   // derselbe Inhalt noch einmal: keine neue Version
     const n = (alt ? alt.version : 0) + 1;
     await q.tun('INSERT INTO versionen(produkt, version, stand, produktdaten, dateien, notiz, von) VALUES($1,$2,$3,$4::jsonb,$5::jsonb,$6,$7)', d.id, n, stand, JSON.stringify(d), JSON.stringify(l), String(notiz).slice(0, 300), wer);

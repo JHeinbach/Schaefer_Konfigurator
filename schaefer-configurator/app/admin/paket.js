@@ -4,7 +4,7 @@
    Ablauf: Ordner, ZIP oder einzelne Dateien ablegen → Server prüft → Vorschau oder sofort veröffentlichen. Kein Deployment.
    Inhalt
      1. Dateien einsammeln (Ordner, ZIP, einzelnes 3D-Modell)
-     2. Übertragen (nur Fehlendes, große Dateien in Teilen), alsZip()
+     2. Übertragen (nur Fehlendes, große Dateien in Teilen): dateienAblegen(), auch für bauteile.js; alsZip()
      3. Dialog: ablegen, prüfen, als Entwurf oder sofort veröffentlichen
    Dateien werden über ihre SHA-256-Prüfsumme abgelegt; der Server kennt schon Übertragenes und überspringt es.
    ===================================================================== */
@@ -49,6 +49,18 @@ async function uebertragen({ f, sha, endung: e }, dazu, zeigen) {
   for (let i = 0; i < teile; i++) { const t = f.slice(i * TEIL, (i + 1) * TEIL); await api(`${ziel}&teil=${i}`, { methode: 'PUT', roh: t }); dazu(t.size); zeigen(); }
   await api(`/dateien/${sha}/zusammensetzen`, { methode: 'POST', daten: { endung: e, teile } });
 }
+/** Dateien in die Ablage legen; übertragen wird nur, was der Server noch nicht hat
+    @param {Array<[string, Blob]>} dateien Pfad im Paket, Inhalt @param {(text: string, anteil: number) => void} zeigen Fortschritt
+    @returns {Promise<Array<{ pfad: string, sha: string }>>} */
+export async function dateienAblegen(dateien, zeigen) {
+  const gross = dateien.find(([, f]) => f.size > MAX.datei); if (gross) throw new Error(`${gross[0]} ist größer als 150 MB.`);
+  zeigen('Dateien werden gelesen …', 0);
+  const l = []; for (const [pfad, f] of dateien) l.push({ pfad, f, endung: endung(pfad), sha: await pruefsumme(f) });
+  const fehlt = new Set((await api('/dateien/fehlen', { methode: 'POST', daten: { dateien: l.map(({ sha, endung: e }) => ({ sha, endung: e })) } })).fehlen), offen = l.filter(x => fehlt.has(x.sha)), summe = offen.reduce((a, x) => a + x.f.size, 0) || 1;
+  let fertig = 0; const weiter = n => { fertig += n; };
+  for (const x of offen) { const stand = () => zeigen(`${x.pfad} wird übertragen …`, fertig / summe); stand(); await uebertragen(x, weiter, stand); }
+  return l.map(({ pfad, sha }) => ({ pfad, sha }));
+}
 /** Alle Dateien einer Version als ZIP speichern */
 export async function alsZip(p) {
   const r = await api(`/produkte/${p.id}/dateien`), z = {};
@@ -71,14 +83,7 @@ export function paketDialog({ fertig, start }) {
     if (laeuft) return; laeuft = true;
     try {
       const gut = [...neu].filter(([p]) => pfadOk(p)), schlecht = [...neu.keys()].filter(p => !pfadOk(p));
-      const gross = gut.find(([, f]) => f.size > MAX.datei); if (gross) throw new Error(`${gross[0]} ist größer als 150 MB.`);
-      balken('Dateien werden gelesen …', 0);
-      const l = []; for (const [pfad, f] of gut) l.push({ pfad, f, endung: endung(pfad), sha: await pruefsumme(f) });
-      // nur übertragen, was der Server noch nicht hat
-      const fehlt = new Set((await api('/dateien/fehlen', { methode: 'POST', daten: { dateien: l.map(({ sha, endung: e }) => ({ sha, endung: e })) } })).fehlen), offen = l.filter(x => fehlt.has(x.sha)), summe = offen.reduce((a, x) => a + x.f.size, 0) || 1;
-      let fertigB = 0; const weiter = n => { fertigB += n; };
-      for (const x of offen) { balken(`${x.pfad} wird übertragen …`, fertigB / summe); await uebertragen(x, weiter, () => balken(`${x.pfad} wird übertragen …`, fertigB / summe)); }
-      for (const x of l) dateien.set(x.pfad, x.sha);
+      for (const x of await dateienAblegen(gut, balken)) dateien.set(x.pfad, x.sha);
       await pruefen(schlecht);
     } catch (e) { ort.innerHTML = ''; meldeFehler(e); }
     finally { laeuft = false; }
@@ -87,7 +92,9 @@ export function paketDialog({ fertig, start }) {
     balken('Paket wird geprüft …', 1);
     const r = stand = await api('/pakete/pruefen', { methode: 'POST', daten: { dateien: liste(), ergaenzen } }), p = r.produkt;
     const extra = schlecht.map(x => ({ art: 'hinweis', datei: x, text: 'wurde ausgelassen (Dateiart oder Dateiname nicht erlaubt: keine Leerzeichen, keine Umlaute).' }));
-    ort.innerHTML = `${p ? `<div class="pk-produkt"><div><b>${esc(p.name || 'Ohne Namen')}</b><span>/${esc(p.adresse || '?')}</span></div><em>${r.vorhanden ? `Neue Version ${r.vorhanden.version + 1}` : 'Neues Produkt'}</em></div>
+    // Nur ein 3D-Modell abgelegt: Dafür gibt es einen eigenen, einfacheren Weg
+    const nurModelle = !p && [...dateien.keys()].every(x => endung(x) === '.glb');
+    ort.innerHTML = `${nurModelle ? '<p class="hinweis">Einzelnes 3D-Teil ändern? Das geht beim Produkt unter „Verwalten“ → „Bauteile“.</p>' : ''}${p ? `<div class="pk-produkt"><div><b>${esc(p.name || 'Ohne Namen')}</b><span>/${esc(p.adresse || '?')}</span></div><em>${r.vorhanden ? `Neue Version ${r.vorhanden.version + 1}` : 'Neues Produkt'}</em></div>
         <p class="leise">${r.anzahl} Dateien · ${p.merkmale.map(m => `${esc(m.name)} (${m.werte})`).join(', ')}${r.modelle.length ? ` · ${r.modelle.length} 3D-Modell${r.modelle.length > 1 ? 'e' : ''}` : ''}</p>` : ''}
       ${r.vorhanden ? `<label class="haken"><input type="checkbox" id="erg" ${ergaenzen ? 'checked' : ''}> Nicht mitgeschickte Dateien aus Version ${r.vorhanden.version} übernehmen${r.uebernommen.length ? ` (${r.uebernommen.length})` : ''}</label>` : ''}
       ${befundeHtml([...r.befunde, ...extra])}

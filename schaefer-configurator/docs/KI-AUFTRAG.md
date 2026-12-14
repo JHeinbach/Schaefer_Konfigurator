@@ -72,6 +72,9 @@ Vorgehen:
 - Türen drehen am Scharnier, Schubladen fahren gerade aus, keine Lücken und keine Durchdringungen in der kleinsten und der größten Ausführung.
 - **Klein halten, damit das erste Bild schnell kommt:** Modelle web-tauglich komprimiert (meshopt), möglichst unter 3 MB je Datei. Was nur manche Ausführungen brauchen, in eigene Dateien legen und über `vorbereiten` nachladen; Beispielbestückung über `inhaltLaden`.
 
+- **Austauschbar bauen:** Jedes sichtbare Teil ist ein eigener, sprechend benannter Knoten mit dem Nullpunkt am Befestigungspunkt (technische Beschreibung, „Damit sich Teile später einzeln austauschen lassen“).
+- **Nur ein Teil ändern?** Dann nur dieses Teil als GLB abgeben, mit gleichem Namen, gleichem Nullpunkt und gleichen Werkstoffnamen. Sonst nichts anfassen.
+
 **Regeln:** Jede unmögliche Kombination bekommt eine Regel mit verständlicher Begründung (`message`). Es darf keine Sackgasse geben: Jede Auswahl muss zu einer gültigen Ausführung führen.
 
 ## 5. Selbst prüfen

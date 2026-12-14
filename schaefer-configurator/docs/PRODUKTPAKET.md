@@ -89,6 +89,16 @@ Maße in **Millimetern**. Nullpunkt: Mitte des Produkts auf dem Boden, x nach re
 
 `werte` enthält alle gewählten Merkmale als Text (Zahlenmerkmale als Zahl). Weitere Möglichkeiten (Titel, eigene Bemaßung, eigene Schritte, Beispielbestückung, Piktogramme) stehen oben in `app/konfigurator/produkt.js`.
 
+### Damit sich Teile später einzeln austauschen lassen
+
+Im Admin-Bereich unter „Verwalten“ → „Bauteile“ lässt sich jedes Teil eines GLB herunterladen, bearbeiten und wieder einsetzen (Abschnitt 4). Das klappt ohne Eingriff in den Code, wenn das Paket so gebaut ist:
+
+- **Ein Teil, ein benannter Knoten.** Tür, Fuß, Sockel und Griff getrennt, mit sprechenden Namen. Teile, die niemand sieht, gehören nicht in die Datei.
+- **Form ins GLB, nicht in `aufbau.js`.** Was in `aufbau.js` aus Kästen entsteht, erscheint nicht unter „Bauteile“.
+- **Nullpunkt = Befestigungspunkt** (Scharnierkante, Korpusecke). Dort wird ein neues Teil angelegt, auch wenn es kleiner oder größer ist.
+- **Werkstoffe beim Namen nennen** („Lack“, „Kunststoff“). Über den Namen greift die Farbwahl auch beim neuen Teil.
+- **Maße aus dem Teil lesen**, zum Beispiel mit `modell.umriss('Fuss')`, statt sie im Code zu wiederholen. Wer die Außenmaße als Eigenschaft (`extras`) `min` und `max` am Knoten speichert: Sie ziehen beim Austausch mit. Alle anderen Eigenschaften bleiben unverändert.
+
 Verweise sind nur auf eigene Dateien (`./…`), `three`, `three/addons/…`, `konfigurator/kit` und `konfigurator/farben` möglich. Kein Netzwerk, kein Browser-Speicher.
 
 ## 3. Prüfen und hochladen
@@ -104,3 +114,17 @@ npm run paket -- pruefen pfad/zum/ordner
 Weitere Befehle: `neu <ordner>` (Gerüst aus `beispiele/materialschrank`), `verkleinern <ein.glb> <aus.glb>` (Modell fürs Web, ab etwa 12 MB), `packen <ordner>` (prüfen und als ZIP neben den Ordner legen).
 
 Im Admin-Bereich den Ordner auf „Produkte“ ziehen → Entwurf ansehen → veröffentlichen. Für Änderungen genügt es, `produkt.json` und die geänderten Dateien hochzuladen; der Rest kommt aus der letzten Version. Jede ältere Version lässt sich wieder veröffentlichen.
+
+## 4. Ein einzelnes 3D-Teil ändern
+
+1. Admin-Bereich → Produkte → „Verwalten“ → „Bauteile“. Links stehen alle Teile, rechts die 3D-Ansicht.
+2. Teil wählen, „Teil herunterladen“. Die GLB enthält nur dieses Teil in seiner echten Lage und Größe.
+3. In Blender oder einem anderen Programm ändern und als GLB (glTF Binary) exportieren. Name und Nullpunkt am besten lassen.
+4. Dieselbe Ansicht: „Geändertes Teil hochladen“ oder die Datei auf das 3D-Bild ziehen. „Bisher“ und „Neu“ zeigen den Unterschied.
+5. „Als Entwurf speichern und ansehen“, danach wie gewohnt veröffentlichen. Die alte Version bleibt erhalten.
+
+**Was sich ändert:** nur die Form dieses Teils. Name, Eigenschaften (Scharnierseite, Schlosslage …), Regeln und alle anderen Teile bleiben gleich. Enthält die Datei mehrere Teile, zählt nur das gleichnamige. Ein ungefragt mitgeliefertes neues Dach wird nicht übernommen.
+
+**Was der Konfigurator selbst anpasst** (und was sich umstellen lässt): Millimeter und Zentimeter rechnet er um. Teile in völlig anderem Maßstab bringt er auf die bisherige Höhe und an die bisherige Stelle. Oberflächen ordnet er nach ihrem Namen zu.
+
+**Grenzen:** Wird ein Teil im Konfigurator gestreckt, etwa ein Boden für breitere Abteile, dürfen in der Streckzone keine Löcher oder Kanten liegen. Ändern sich Außenmaße deutlich, im Entwurf prüfen, ob die Nachbarteile noch passen.
