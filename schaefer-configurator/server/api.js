@@ -6,9 +6,10 @@
      2. Admin: Anmeldung, Produkte und Pakete, Anfragen, Team – alles außer der Anmeldung nur mit Sitzung
      3. apiBeantworten(): Vorfilter, Schutz vor fremden Seiten (CSRF), Fehler einheitlich
    ===================================================================== */
-import { createRouter, readJson, readBody, sendJson, sendError, sendFile, fail, HttpError, securityHeaders } from './http.js';
+import { createRouter, readJson, readBody, sendJson, sendError, sendFile, MIME, fail, HttpError, securityHeaders } from './http.js';
 import { einstellungen as E } from './einstellungen.js';
 import { vorfilter } from './vorfilter.js';
+import * as teile from './teile.js';
 import * as produkte from './produkte.js';
 import * as ablage from './ablage.js';
 import * as anfragen from './anfragen.js';
@@ -74,7 +75,14 @@ admin('post', '/produkte/:id/veroeffentlichen', async ({ req, p, wer }) => produ
 admin('post', '/produkte/:id/sichtbar', async ({ req, p, wer }) => produkte.sichtbarkeit(p.id, (await readJson(req, 8192)).an === true, wer));
 admin('del', '/produkte/:id', ({ p, wer }) => produkte.loeschen(p.id, wer));
 admin('get', '/produkte/:id/dateien', ({ p, suche }) => produkte.dateienVon(p.id, suche.get('version')));
-admin('put', '/produkte/:id/datei', async ({ req, p, wer }) => { const b = await readJson(req, 5 * 1024 * 1024); return produkte.dateiAendern(p.id, String(b.pfad || ''), String(b.text ?? ''), { wer, notiz: `${b.pfad} im Browser geändert`, live: false }); });
+admin('get', '/produkte/:id/teile', ({ p }) => teile.verzeichnis(p.id));
+admin('get', '/produkte/:id/teil', async ({ p, suche, res }) => {
+  const e = await teile.einzeldatei(p.id, suche.get('version'), suche.get('pfad'), suche.has('nr') ? Number(suche.get('nr')) : null, suche.get('sha'));
+  if (e.url) { res.writeHead(302, { Location: e.url, 'Cache-Control': 'private, no-store' }); res.end(); return; }
+  sendFile(res, e.bytes || await ablage.inhalt(e), { type: MIME[e.endung] });
+});
+admin('put', '/produkte/:id/teil', async ({ req, p, wer }) => teile.speichern(p.id, await readJson(req, 65536), wer));
+admin('put', '/produkte/:id/datei', async ({ req, p, wer }) => { const b = await readJson(req, 5 * 1024 * 1024); return produkte.dateiAendern(p.id, String(b.pfad || ''), String(b.text ?? ''), { wer, ...(b.version === undefined ? {} : { basisVersion: b.version, basisStand: b.stand }), notiz: `${b.pfad} im Browser geändert`, live: false }); });
 admin('get', '/anfragen', async () => ({ anfragen: await anfragen.liste() }));
 admin('get', '/ki-anleitung', ({ res }) => sendFile(res, Buffer.from(kiAnleitung(), 'utf8'), { type: 'text/markdown; charset=utf-8', name: 'SCHAEFER-Produktordner-Anleitung.md' }));
 admin('get', '/anfragen/tabelle', async ({ res }) => sendFile(res, Buffer.from(await anfragen.tabelle(), 'utf8'), { type: 'text/csv; charset=utf-8', name: 'Anfragen.csv' }));

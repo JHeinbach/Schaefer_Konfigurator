@@ -49,9 +49,21 @@ async function uebertragen({ f, sha, endung: e }, dazu, zeigen) {
   for (let i = 0; i < teile; i++) { const t = f.slice(i * TEIL, (i + 1) * TEIL); await api(`${ziel}&teil=${i}`, { methode: 'PUT', roh: t }); dazu(t.size); zeigen(); }
   await api(`/dateien/${sha}/zusammensetzen`, { methode: 'POST', daten: { endung: e, teile } });
 }
+/** Prüfsummen und Übertragung für ganze Pakete und einzelne Varianten. */
+export async function dateienSenden(gut, fortschritt) {
+  if (!gut.length) return [];
+  const gross = gut.find(([, f]) => f.size > MAX.datei); if (gross) throw new Error(`${gross[0]} ist größer als 150 MB.`);
+  fortschritt('Dateien werden gelesen …', 0);
+  const l = []; for (const [pfad, f] of gut) l.push({ pfad, f, endung: endung(pfad), sha: await pruefsumme(f) });
+  // nur übertragen, was der Server noch nicht hat
+  const fehlt = new Set((await api('/dateien/fehlen', { methode: 'POST', daten: { dateien: l.map(({ sha, endung: e }) => ({ sha, endung: e })) } })).fehlen), offen = [...new Map(l.filter(x => fehlt.has(x.sha)).map(x => [x.sha + x.endung, x])).values()], summe = offen.reduce((a, x) => a + x.f.size, 0) || 1;
+  let fertigB = 0; const weiter = n => { fertigB += n; };
+  for (const x of offen) { fortschritt(`${x.pfad} wird übertragen …`, fertigB / summe); await uebertragen(x, weiter, () => fortschritt(`${x.pfad} wird übertragen …`, fertigB / summe)); }
+  return l;
+}
 /** Alle Dateien einer Version als ZIP speichern */
-export async function alsZip(p) {
-  const r = await api(`/produkte/${p.id}/dateien`), z = {};
+export async function alsZip(p, version = p.neueste) {
+  const r = await api(`/produkte/${p.id}/dateien?version=${version}`), z = {};
   await Promise.all(r.dateien.map(async f => { const a = await fetch(r.basis + f.pfad); if (!a.ok) throw new Error(`${f.pfad} konnte nicht geladen werden.`); z[`${p.id}/${f.pfad}`] = [new Uint8Array(await a.arrayBuffer()), { level: /\.(json|js|css|md|txt)$/.test(f.pfad) ? 6 : 0 }]; }));
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([zipSync(z)], { type: 'application/zip' })); a.download = `${p.id}-v${r.version}.zip`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
@@ -71,13 +83,7 @@ export function paketDialog({ fertig, start }) {
     if (laeuft) return; laeuft = true;
     try {
       const gut = [...neu].filter(([p]) => pfadOk(p)), schlecht = [...neu.keys()].filter(p => !pfadOk(p));
-      const gross = gut.find(([, f]) => f.size > MAX.datei); if (gross) throw new Error(`${gross[0]} ist größer als 150 MB.`);
-      balken('Dateien werden gelesen …', 0);
-      const l = []; for (const [pfad, f] of gut) l.push({ pfad, f, endung: endung(pfad), sha: await pruefsumme(f) });
-      // nur übertragen, was der Server noch nicht hat
-      const fehlt = new Set((await api('/dateien/fehlen', { methode: 'POST', daten: { dateien: l.map(({ sha, endung: e }) => ({ sha, endung: e })) } })).fehlen), offen = l.filter(x => fehlt.has(x.sha)), summe = offen.reduce((a, x) => a + x.f.size, 0) || 1;
-      let fertigB = 0; const weiter = n => { fertigB += n; };
-      for (const x of offen) { balken(`${x.pfad} wird übertragen …`, fertigB / summe); await uebertragen(x, weiter, () => balken(`${x.pfad} wird übertragen …`, fertigB / summe)); }
+      const l = await dateienSenden(gut, balken);
       for (const x of l) dateien.set(x.pfad, x.sha);
       await pruefen(schlecht);
     } catch (e) { ort.innerHTML = ''; meldeFehler(e); }
@@ -107,7 +113,7 @@ export function paketDialog({ fertig, start }) {
     if (b.dataset.als) {
       // Fenster sofort öffnen (sonst blockt der Browser es nach dem Warten) und danach auf die Vorschau schicken
       const live = b.dataset.als === 'live', fenster = window.open('', '_blank');
-      arbeitet(b, async () => { try { const r = await api('/pakete/uebernehmen', { methode: 'POST', daten: { dateien: liste(), live, ergaenzen, notiz: $('#notiz', d).value } }); if (fenster) fenster.location = `/${r.adresse}${live ? '' : '?entwurf=1'}`; toast(live ? `${r.name} ist online: /${r.adresse}` : `${r.name}: Version ${r.version} als Entwurf gespeichert`); d.close(); fertig(); } catch (x) { fenster?.close(); throw x; } });
+      arbeitet(b, async () => { try { const r = await api('/pakete/uebernehmen', { methode: 'POST', daten: { dateien: liste(), live, ergaenzen, notiz: $('#notiz', d).value } }); if (fenster) fenster.location = `/${r.adresse}${live ? '' : '?entwurf=1'}`; d.close(); toast(live ? `${r.name} ist online: /${r.adresse}` : `${r.name}: Version ${r.version} als Entwurf gespeichert`); fertig(); } catch (x) { fenster?.close(); throw x; } });
     }
   });
   if (start) hochladen(new Map(start));

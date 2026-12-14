@@ -17,6 +17,8 @@ CREATE TABLE IF NOT EXISTS versionen (
   produktdaten jsonb NOT NULL, dateien jsonb NOT NULL, notiz text NOT NULL DEFAULT '', von text NOT NULL DEFAULT '',
   angelegt timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (produkt, version)
 );
+-- Alternativen gehören zur jeweiligen Version. Nur die aktive Geometrie liegt im Kundenpaket.
+ALTER TABLE versionen ADD COLUMN IF NOT EXISTS varianten jsonb NOT NULL DEFAULT '[]';
 -- SCHÄFER-Codes: gleiche Auswahl, gleicher Code
 CREATE TABLE IF NOT EXISTS nummern (
   nummer text PRIMARY KEY, produkt text NOT NULL REFERENCES produkte(id), kanonisch text NOT NULL, typ text NOT NULL DEFAULT '',

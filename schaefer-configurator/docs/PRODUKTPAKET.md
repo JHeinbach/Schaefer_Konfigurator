@@ -104,3 +104,19 @@ npm run paket -- pruefen pfad/zum/ordner
 Weitere Befehle: `neu <ordner>` (Gerüst aus `beispiele/materialschrank`), `verkleinern <ein.glb> <aus.glb>` (Modell fürs Web, ab etwa 12 MB), `packen <ordner>` (prüfen und als ZIP neben den Ordner legen).
 
 Im Admin-Bereich den Ordner auf „Produkte“ ziehen → Entwurf ansehen → veröffentlichen. Für Änderungen genügt es, `produkt.json` und die geänderten Dateien hochzuladen; der Rest kommt aus der letzten Version. Jede ältere Version lässt sich wieder veröffentlichen.
+
+## Ein Teil im Adminbereich ändern
+
+1. Öffne unter **Produkte → Teile & Dateien** die neueste Version. Suche unter **3D-Teile** nach dem Namen des Bauteils oder öffne **Gesamtes Modell** und klicke doppelt auf das Teil.
+2. Lade das Teil als GLB herunter. Der Export enthält den ausgewählten Knoten und dessen Unterteile in lokalen Koordinaten. Behalte beim Bearbeiten Einheit, Ursprung, Ausrichtung und Materialnamen bei. Bei einzelnen Netzen kannst du Größe und Versatz auch direkt im Editor ändern.
+3. Über **Dateien hinzufügen** kannst du mehrere Alternativen für dasselbe Teil wählen. Prüfe jede Variante in der Vorschau. Die Maße beziehen sich auf die GLB vor der Montage und vor einer möglichen Streckung durch den Konfigurator.
+4. Wähle eine Variante aus und klicke auf **Entwurf speichern**. Die Auswahl wird unter dem bisherigen Pfad eingesetzt. Das Original und die weiteren Varianten stehen nach dem erneuten Öffnen zur Auswahl. Du kannst direkt mit dem nächsten Teil fortfahren.
+5. Öffne den gespeicherten Stand über **V… ansehen**. Prüfe am vollständigen Produkt unter anderem Breiten, Farben, Spaltmaße und bewegliche Teile. Erst **Veröffentlichen** auf der Produktübersicht ändert die Kundensicht. Unter **Verwalten** kannst du frühere Versionen als ZIP herunterladen oder wieder veröffentlichen.
+
+**Was beim Austausch erhalten bleibt**
+
+Der Editor ersetzt die Geometrie im bestehenden Knoten. Namen, Drehpunkte, hinterlegte Zusatzdaten, die anderen Teile sowie Produktregeln und Aufbaucode bleiben erhalten. Bei mehreren Netzen müssen die Namen eindeutig zugeordnet werden können. Eine einzelne Materialrolle übernimmt der Editor automatisch. Für mehrere Rollen müssen die Namen passen. Die Prüfung kann die mechanische Passung und beliebige Berechnungen in einem eigenen Produktaufbau nicht garantieren.
+
+Pro Vorgang sind bis zu 30 neue Varianten mit zusammen höchstens 400 MB und bis zu 150 MB je Datei möglich. Je Teil können bis zu 60 Varianten vorliegen. Bilder lassen sich im selben Dateiformat austauschen. Unter **Code** können Änderungen die Regeln selbst verändern.
+
+Die Produkt-ZIP enthält die im jeweiligen Stand eingesetzten Dateien. Die übrigen Varianten gehören zum Versionsverlauf in der Datenbank und zur Dateiablage. Bei einem neuen Paket-Upload werden Varianten für unveränderte Dateien übernommen. Für einen grundlegend anderen Aufbau, verformbare Netze, neue Animationen oder ausschließlich per Code erzeugte Geometrie bearbeite den Produktordner.
