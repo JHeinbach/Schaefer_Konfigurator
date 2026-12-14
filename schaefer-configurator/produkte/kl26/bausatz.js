@@ -21,8 +21,8 @@
      steckendem Schlüssel nach dem SCHÄFER-Foto, Kopf passend zum CAD-Türloch, übrige Maße GESCHÄTZT (zylinderschloss()).
    - Produktgruppen (spind-innen.js): KL26-G = zwei Türen übereinander (CAD-Türen „halb“, jede mit eigenem Schloss).
      KL26-SW, -W4FB, -W8FB = Doppel-Abteile aus je zwei Abteilen à 300 mm: die Türen schlagen zueinander und treffen sich
-     mit 3 mm Fuge ohne Steg. Dafür sind beide Türen um die halbe Stegbreite verbreitert (im ebenen Streifen an der Bandseite:
-     Lochfeld, Schloss und Schließkante rücken am Stück zur Fuge, die Bodenblende zieht ihre Lochung mit), die Mittelwand des Paares sitzt zurückgesetzt hinter den Türen. Rechte Tür = CAD-Tür mit dem
+     mit 3 mm Fuge ohne Steg. Dafür sind beide Türen um die halbe Stegbreite verbreitert (je zur Hälfte an einem ebenen Streifen an der
+     Band- und an der Schließseite: das Lochfeld bleibt am Stück und mittig, Schloss und Bodenblende-Lochung rücken mit), die Mittelwand des Paares sitzt zurückgesetzt hinter den Türen. Rechte Tür = CAD-Tür mit dem
      Schloss an der Fuge; linke Tür gespiegelt, ohne Schloss und Schlossloch (tuer-…-ohne.glb, lädt nur für Doppel-Abteile),
      mit einer Anschlaglasche hinter der rechten. Zwischen zwei Paaren bleibt der normale Mittelwand-Steg.
      W4FB/W8FB: 4 Fachböden in den CAD-Schlitzen 308/643/978/1369 mm, der oberste fluchtet mit dem Hutboden.
@@ -303,20 +303,32 @@ const KORPUS_VORN = 0.2478, KORPUS_HINTEN = -0.2522;   // Vorder- und Rückfläc
    (CAD: Mittelwand-Front 246,2 mm, Türrückseite 228,3 mm). 32 mm zurück → 14 mm Luft hinter den Türen: Platz für die
    Anschlaglasche der linken Tür und den Riegel der rechten, der hinter die Lasche greift (GESCHÄTZT, ohne Zeichnung) */
 const MITTELFUGE = 0.003, MITTELWAND_ZURUECK = 0.032;
-/** Tür im Doppel-Abteil verbreitern: alle Ecken jenseits eines ebenen Streifens an der Bandseite verschieben – zwischen
-    Bandkante und erster Lochspalte (CAD: Lüftung ab x −41,6 mm, Rückkante des Bandfalzes bei −34 mm). Lochfeld, Schloss und
-    Versteifung bleiben ganz und rücken gemeinsam mit der Schließkante. Nicht an der Schließseite: dort liegen Lochung,
-    Versteifung und Schlossloch so dicht, dass jeder senkrechte Schnitt eines davon trifft (früher: Lücke zwischen zwei Lochspalten).
-    Der Streifen wird je Türvariante aus den Ecken gesucht (größte Lücke bei x −41 … −26 mm) */
-function tuerEbene(geo) {
-  if (geo.userData.ebene !== undefined) return geo.userData.ebene;
+/** Tür im Doppel-Abteil verbreitern, Lüftungsfeld bleibt mittig: Die Tür wird an zwei ebenen, eckenfreien Streifen gedehnt,
+    je um die halbe Verbreiterung – an der Bandseite zwischen Bandkante und Lochfeld (CAD: Feld ab x −42 mm, Rückkante des
+    Bandfalzes bei −34 mm) und an der Schließseite zwischen Schließkante und Schlossloch (Schloss bei −220 mm, Loch Ø 22 mm).
+    Lochfeld und Schloss rücken so um die halbe, die Schließkante um die ganze Verbreiterung: das Feld hat links und rechts
+    wieder gleich viel Rand (CAD-Tür 300: 41,8 / 42,2 mm). Ein Schnitt durch das Lochfeld selbst ginge nicht – er risse die
+    Lochspalten auseinander. Die Streifen werden je Türvariante aus den Ecken gesucht (größte Lücke im Suchbereich) */
+const TUER_STREIFEN = { band: [-0.041, -0.026], schloss: [-0.241, -0.229] };
+function streifen(geo, [von, bis]) {
   const p = geo.attributes.position, xs = [];
-  for (let i = 0; i < p.count; i++) { const x = p.getX(i); if (x > -0.041 && x < -0.026) xs.push(x); }
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i); if (x > von && x < bis) xs.push(x); }
   xs.sort((a, b) => a - b);
-  let best = [-0.0375, -0.0375];
+  let best = [von, von];
   for (let i = 1; i < xs.length; i++) if (xs[i] - xs[i - 1] > best[1] - best[0]) best = [xs[i - 1], xs[i]];
-  return (geo.userData.ebene = (best[0] + best[1]) / 2);
+  return { x: (best[0] + best[1]) / 2, breit: best[1] - best[0] };
 }
+function tuerEbenen(geo) {
+  if (!geo.userData.ebenen) {
+    const band = streifen(geo, TUER_STREIFEN.band), schloss = streifen(geo, TUER_STREIFEN.schloss);
+    // ohne freien Streifen an der Schließseite: alles an der Bandseite dehnen (Feld rückt dann ganz mit)
+    if (schloss.breit < 0.0005) console.warn('Tür ohne freien Streifen an der Schließseite – Lochfeld nicht mittig', geo.uuid);
+    geo.userData.ebenen = { band: band.x, schloss: schloss.breit < 0.0005 ? null : schloss.x };
+  }
+  return geo.userData.ebenen;
+}
+/** Wie weit Lochfeld und Schloss beim Verbreitern um „um“ zur Schließkante rücken (halbe Verbreiterung, ohne Streifen die ganze) */
+const feldVersatz = (geo, um) => (tuerEbenen(geo).schloss === null ? um : um / 2);
 /** Mittelwand im Paar: vordere Hälfte (ab der Mitte) um „um“ stauchen – die Rückkante bleibt bündig mit der Rückwand,
     die Front sitzt hinter den Türen; Schlitze verschieben sich dabei vorn um höchstens „um“ */
 const gestaucht = new Map();
@@ -356,8 +368,20 @@ function vorneKuerzen(geo, um) {
   p.needsUpdate = true; g.computeBoundingBox(); g.computeBoundingSphere(); g.userData.shared = true;
   gekuerzt.set(k, g); return g;
 }
+const gedehntTuer = new Map();
 function tuerVerbreitern(flaeche, name, um) {
-  flaeche.children.forEach((m, k) => { if (m.isMesh) m.geometry = dehnen(m.geometry, tuerEbene(m.geometry), um, 0, `${name}#${k}`); });
+  flaeche.children.forEach((m, k) => {
+    if (!m.isMesh) return;
+    const key = `${name}#${k}|${um}`;
+    if (!gedehntTuer.has(key)) {
+      const { band, schloss } = tuerEbenen(m.geometry), feld = feldVersatz(m.geometry, um);
+      const g = m.geometry.clone(), p = g.attributes.position;
+      for (let i = 0; i < p.count; i++) { const x = p.getX(i); if (x < band) p.setX(i, x - (schloss !== null && x < schloss ? um : feld)); }
+      p.needsUpdate = true; g.computeBoundingBox(); g.computeBoundingSphere(); g.userData.shared = true; g.userData.ebenen = m.geometry.userData.ebenen;
+      gedehntTuer.set(key, g);
+    }
+    m.geometry = gedehntTuer.get(key);
+  });
 }
 /* Scharnier (CAD): Tür, Deckel und Boden haben je eine Bohrung für einen Bolzen, um den die Tür dreht – Tür Ø 9 mm
    (11 mm von der Bandkante, 11,5 mm vor der Türrückseite), Deckel unten und Boden oben Ø 6,2 mm genau darüber bzw. darunter
@@ -483,8 +507,9 @@ export function aufbauen(B, a) {
     const lage = i === 0 ? 'links' : i === n - 1 ? 'rechts' : 'mitte';
     const w = ws[i];
     for (const t of ['boden', 'deckel', 'rueckwand']) korpus.add(teil(B, `${t}-${lage}`, farben, { x: mitte(i), um: plusVon(i) }));
-    // Lochung unter der Tür: im Doppel-Abteil rückt das Lochfeld der Tür um die Verbreiterung zur Fuge – die Blende folgt
-    const versatz = umVon(i, B.teile[`tuer-${breiten[i]}`].extras.breite) * (gespiegelt(i) ? 1 : -1);
+    // Lochung unter der Tür: im Doppel-Abteil rückt das Lochfeld der Tür um die halbe Verbreiterung zur Fuge (bleibt mittig
+    // auf der breiteren Tür, tuerVerbreitern) – die Blende folgt und bleibt unter den Türspalten
+    const versatz = umVon(i, B.teile[`tuer-${breiten[i]}`].extras.breite) / 2 * (gespiegelt(i) ? 1 : -1);
     const luft = new THREE.Mesh(lochblech(w, lochspalten(w).map(x => x + versatz)), material('gehaeuse', farben)); luft.name = 'Sockellüftung'; luft.position.x = mitte(i); luft.castShadow = true; luft.receiveShadow = true; korpus.add(luft);
   }
   korpus.add(teil(B, 'seite-links', farben, { x: -W / 2 }), teil(B, 'seite-rechts', farben, { x: W / 2 }));
@@ -608,11 +633,13 @@ export function aufbauen(B, a) {
       const tf = frei?.[i]?.farben?.[lagen.indexOf(l)];   // eigene Farbe dieser Tür
       const flaeche = teil(B, variante, tf ? { ...farben, tuer: tf } : farben);
       if (um) tuerVerbreitern(flaeche, variante, um);
+      // verbreitert: Schloss rückt mit seinem Loch um die halbe Verbreiterung (wie das Lochfeld), die Schließkante um die ganze
+      const schlossUm = um ? feldVersatz(flaeche.children.find(m => m.isMesh).geometry, um) : 0;
       if (spiegel) { flaeche.scale.x = -1; flaeche.position.x = 0; }
       blatt.add(flaeche);
       const schloss = new THREE.Group(); schloss.name = 'Schloss';
       const sp = tv.schloss || [tv.mitteX * 1.7, 0, 0];
-      schloss.position.set(spiegel ? -(sp[0] - um) : sp[0] - um, sp[1], sp[2]);   // verbreitert: Schloss bleibt an der Schließkante
+      schloss.position.set(spiegel ? -(sp[0] - schlossUm) : sp[0] - schlossUm, sp[1], sp[2]);
       // Schließkante liegt vom Band aus gesehen hinter dem Schloss: gleiche Richtung wie das Schloss vom Drehpunkt.
       // Gespiegelte Tür (linke Tür im Doppel-Abteil): kein Schloss – die rechte Tür hält sie geschlossen
       // Rechte Tür im Paar: der Riegel greift hinter die Anschlaglasche der linken Tür (statt hinter die Rahmenfront)
@@ -801,7 +828,7 @@ export function aufbauen(B, a) {
   root.userData.views = [{ id: 'innen', name: 'Innenraum', open: true, dir: [0.05 * richtung, 0.1, 1] },
     // Ansichten nur für die Bildermappe
     { id: 'offen', name: 'Perspektive offen', open: true, dir: [-0.42 * richtung, 0.2, 1] },
-    { id: 'schloss', name: 'Schloss', target: [mitte(1) - tv.mitteX + (tv.schloss ? tv.schloss[0] : 0) - (istDoppel(a.gruppe) ? ws[1] / 2 - tv.breite / 2 - MITTELFUGE / 2 : 0), y0 + lagen.at(-1).y, 0.25], span: 0.42, dir: [0.55, 0.16, 1] },
+    { id: 'schloss', name: 'Schloss', target: [mitte(1) - tv.mitteX + (tv.schloss ? tv.schloss[0] : 0) - (istDoppel(a.gruppe) ? (ws[1] / 2 - tv.breite / 2 - MITTELFUGE / 2) / 2 : 0), y0 + lagen.at(-1).y, 0.25], span: 0.42, dir: [0.55, 0.16, 1] },
     { id: 'ablage', name: 'Innenraum nah', open: true, target: [mitte(1), y0 + (halb ? 1.0 : 1.28), 0.02], span: 0.86, dir: [0.02 * richtung, 0.08, 1] },
   ];
   root.userData.masse = { breite: root.userData.dims.w, hoehe: root.userData.dims.h, tiefe: root.userData.dims.d };
