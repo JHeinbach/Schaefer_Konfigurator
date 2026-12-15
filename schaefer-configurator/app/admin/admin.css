@@ -186,6 +186,9 @@ dd { margin: 0; }
   .kopf-r { margin-left: auto; }
   .bereich { grid-template-columns: 1fr 1fr; }
 }
+@media (min-width: 801px) and (max-width: 1030px) {
+  .ptun { grid-column: 2 / -1; justify-content: flex-start; }
+}
 @media (max-width: 800px) {
   main { padding: 28px 16px; }
   .produkte li { grid-template-columns: auto 95px minmax(0,1fr); gap: 12px; padding: 16px 16px 16px 9px; }

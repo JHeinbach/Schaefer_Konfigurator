@@ -153,3 +153,36 @@ test('Teileverwaltung: Adminrechte, Einzelabruf, Varianten-Upload und parallele 
   assert.equal((await gast.get('/api/produkt/kl26')).j.produkt.version, v.version);
   assert.equal((await admin.get('/api/produkt/kl26?entwurf=1')).j.produkt.version, entwurf.version);
 });
+
+test('Konfiguration und Teileregeln gemeinsam als Entwurf speichern, ändern und veröffentlichen', async () => {
+  const basis = '/api/admin/produkte/kl26', lesen = async () => (await admin.get(basis + '/teile')).j;
+  const v = await lesen(), live = (await gast.get('/api/produkt/kl26')).j.produkt;
+  const d = (await admin.get(v.basis + 'produkt.json')).j;
+  const pfad = 'modelle/bausatz.glb', { nr, name, materialien } = v.dateien.find(f => f.pfad === pfad).baum.find(t => t.name === 'fachboden');
+  const speichern = stand => admin.put(basis + '/datei', { pfad: 'produkt.json', version: stand.version, stand: stand.stand, text: JSON.stringify(d) });
+  d.rules[0].message = 'Zwei Türen je Abteil.';
+  d.teilregeln = [{ pfad, nr, name, when: [{ c: 'abteilbreite', in: ['400'] }], skalierung: [100, 100, 90],
+    versatz: [0, 10, 0], oberflaeche: { wert: '5010', material: materialien[0] } }];
+  assert.equal((await speichern(v)).status, 200);
+  const neu = await lesen();
+  assert.equal(neu.version, v.version + 1);
+  assert.deepEqual(neu.varianten, v.varianten);
+  assert.deepEqual(neu.dateien.filter(f => f.pfad !== 'produkt.json'), v.dateien.filter(f => f.pfad !== 'produkt.json'));
+  assert.deepEqual((await gast.get('/api/produkt/kl26')).j.produkt, live);
+  assert.equal((await gast.get('/api/produkt/kl26?entwurf=1')).status, 401);
+  assert.deepEqual((await admin.get('/api/produkt/kl26?entwurf=1')).j.produkt.teilregeln, d.teilregeln);
+  d.teilregeln[0].skalierung[0] = 0;
+  assert.equal((await speichern(neu)).status, 422);
+  assert.equal((await lesen()).version, neu.version);
+  d.teilregeln[0].skalierung[0] = 105;
+  d.teilregeln[0].oberflaeche = { bild: d.startseite[0].bild };
+  assert.equal((await speichern(v)).status, 409);
+  assert.equal((await speichern(neu)).status, 200);
+  const stand = await lesen();
+  assert.deepEqual((await admin.get(stand.basis + 'produkt.json')).j, d);
+  assert.equal((await admin.post(basis + '/veroeffentlichen', { version: stand.version })).status, 200);
+  const danach = (await gast.get('/api/produkt/kl26')).j.produkt;
+  assert.deepEqual(danach.teilregeln, d.teilregeln);
+  assert.deepEqual(danach.rules, d.rules);
+  assert.equal((await admin.post(basis + '/veroeffentlichen', { version: live.version })).status, 200);
+});

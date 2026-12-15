@@ -30,6 +30,7 @@
    k sind die Werkzeuge aus baukasten.js, dazu: k.def, k.esc, k.toast, k.werte(), k.kit(), k.gesperrt(), k.geaendert(art)
    Inhalt: STANDARD · produktLaden(def, rahmen)
    ===================================================================== */
+import { mitTeileregeln } from './teilregeln.js';
 import { createBaukasten } from './baukasten.js';
 
 const STANDARD = def => ({
@@ -58,5 +59,5 @@ export async function produktLaden(def, rahmen) {
   const p = await modul.default({ ...createBaukasten(def), ...rahmen, def });
   for (const f of ['laden', 'aufbauen']) if (typeof p?.[f] !== 'function') throw new Error(`aufbau.js: „${f}“ fehlt.`);
   const std = STANDARD(def);
-  return { ...std, ...p, texte: { ...std.texte, ...p.texte }, extras: { ...OHNE_EXTRAS, ...p.extras } };
+  return mitTeileregeln(def, { ...std, ...p, texte: { ...std.texte, ...p.texte }, extras: { ...OHNE_EXTRAS, ...p.extras } });
 }

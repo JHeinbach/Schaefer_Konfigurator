@@ -17,7 +17,7 @@
           fertig({ masse, ansichten })                                             Bodenkontakt, Maße, Klickpunkte
    ===================================================================== */
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { GLTFLoader } from './modell-lader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { powder, woodMaterial, perforated, perfGeometry, M, defineMaterials, rbox, boxGeo, cyl, MM } from '/app/buehne/kit.js';
 

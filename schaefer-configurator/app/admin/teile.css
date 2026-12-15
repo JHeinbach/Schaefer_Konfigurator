@@ -109,3 +109,4 @@ details .eintrag { padding: 8px 10px 8px 25px; }
   #ansichten button { padding: 6px 10px; }
   #quelltext { font-size: 16px; }
 }
+#teilregeln { margin-bottom: 20px; width: 100%; white-space: normal; }

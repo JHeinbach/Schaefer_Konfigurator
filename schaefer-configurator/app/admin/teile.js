@@ -2,6 +2,7 @@
    Inhalt: Dateibaum, Einzelvorschau und Download, Varianten und Anpassungen, geprüfter Entwurf. */
 import { $, $$, esc, api, dialog, frage, arbeitet, toast, befundeHtml } from './hilfen.js';
 import { dateienSenden } from './paket.js';
+import { konfigurationOeffnen } from './konfiguration.js';
 import { icon } from './symbole.js';
 import { ARTEN, endung, MAX } from '/gemeinsam/paket.js';
 
@@ -38,6 +39,7 @@ function rahmen(p) {
       </section>
       <aside class="inspektor">
         <section id="medien">
+          <button class="btn primaer" id="teilregeln">${icon('optionen')}Teileregeln bearbeiten</button>
           <h3>Varianten</h3><p class="leise" id="erklaerung"></p>
           <div id="varianten" role="radiogroup" aria-label="Variante für den Entwurf"></div>
           <button class="ablage" id="upload">${icon('hoch')}<strong>Dateien hinzufügen</strong><small id="format"></small></button>
@@ -88,6 +90,8 @@ export async function teileOeffnen(p, fertig) {
   function status() {
     const neu = geaendert();
     el('#entwurf').title = neu ? 'Zeigt den letzten gespeicherten Stand ohne die offenen Änderungen' : 'Gespeicherte Version im Konfigurator ansehen';
+    el('#teilregeln').disabled = busy || neu;
+    el('#teilregeln').title = neu ? 'Bitte die Änderungen am Teil zuerst speichern.' : 'Skalierung, Anordnung, Farben und Texturen für diese Auswahl';
     el('#download').disabled = angepasst();
     el('#download').title = angepasst() ? 'Vor dem Download die Anpassung als Entwurf speichern' : 'Aktuelle Auswahl herunterladen';
     el('#speichern').disabled = busy || !neu || fehler || (aenderbar && werte.some(i => !i.validity.valid));
@@ -159,6 +163,7 @@ export async function teileOeffnen(p, fertig) {
     el('#stand').textContent = (p.live === v.version ? (p.sichtbar ? 'Online' : 'Ausgeblendet') : 'Entwurf') + ' · V' + v.version;
     el('#teilname').textContent = titel(node()?.name || dateiname(f));
     el('#herkunft').textContent = f.pfad + (node() ? ' / ' + node().name : ' · ' + einheit(f.groesse));
+    el('#teilregeln').hidden = art !== 'modell';
     el('#medien').hidden = art === 'text'; el('#codeinfo').hidden = art !== 'text';
     el('#erklaerung').textContent = nr === null && art === 'modell'
       ? 'Du bearbeitest die ganze Datei. Ein Doppelklick im Modell öffnet ein Einzelteil.'
@@ -287,6 +292,24 @@ export async function teileOeffnen(p, fertig) {
   d.ondragleave = e => { if (!d.contains(e.relatedTarget)) el('#upload').classList.remove('an'); };
   d.ondrop = e => { e.preventDefault(); el('#upload').classList.remove('an'); hinzufuegen([...e.dataTransfer.files]); };
 
+  async function gesperrt(fn) {
+    busy = el('.arbeitsplatz').inert = true;
+    try { await fn(); }
+    finally { busy = el('.arbeitsplatz').inert = false; status(); }
+  }
+  el('#teilregeln').onclick = e => arbeitet(e.currentTarget, () =>
+    gesperrt(() => konfigurationOeffnen(p, r => gesperrt(() => aktualisieren(r)), { v, pfad: f.pfad, nr })));
+  async function aktualisieren(r) {
+    gespeichert = true;
+    const vorher = v.version;
+    try { v = await api(basis + '/teile'); }
+    catch { d.close(); toast('Version ' + r.version + ' gespeichert. Bitte die Teileverwaltung neu öffnen.'); return; }
+    if (!d.open) return;
+    const wieder = v.dateien.find(x => x.pfad === f.pfad);
+    if (r.version !== v.version || !wieder) { d.close(); toast('Inzwischen gibt es eine weitere Version. Bitte erneut öffnen.', true); return; }
+    el('#justieren').open = false; oeffnen(wieder, nr);
+    toast(v.version === vorher ? 'Die Datei ist unverändert.' : 'Version ' + v.version + ' als Entwurf gespeichert.');
+  }
   el('#speichern').onclick = async () => {
     if (busy || !geaendert() || fehler) return;
     busy = true; status(); el('.arbeitsplatz').inert = true;
@@ -305,15 +328,7 @@ export async function teileOeffnen(p, fertig) {
       }
       fortschritt('Entwurf wird geprüft …', 1);
       const r = await api(basis + (art === 'text' ? '/datei' : '/teil'), { methode: 'PUT', daten });
-      gespeichert = true;
-      const vorher = v.version;
-      try { v = await api(basis + '/teile'); }
-      catch { d.close(); toast('Version ' + r.version + ' gespeichert. Bitte die Teileverwaltung neu öffnen.'); return; }
-      if (!d.open) return;
-      const wieder = v.dateien.find(x => x.pfad === f.pfad);
-      if (r.version !== v.version || !wieder) { d.close(); toast('Inzwischen gibt es eine weitere Version. Bitte erneut öffnen.', true); return; }
-      el('#justieren').open = false; oeffnen(wieder, nr);
-      toast(v.version === vorher ? 'Die Datei ist unverändert.' : 'Version ' + v.version + ' als Entwurf gespeichert.');
+      await aktualisieren(r);
     } catch (e) {
       el('#befunde').innerHTML = Array.isArray(e.details) ? befundeHtml(e.details) : `<p class="formfehler">${esc(e.message)} ${esc(e.hinweis)}</p>`;
       el('#befunde').scrollIntoView({ block: 'nearest' });

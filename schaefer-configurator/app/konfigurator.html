@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="/app/konfigurator/konfigurator-mobil.css">
 <script src="/app/einwilligung.js" defer></script>
 <script src="/app/konfigurator/vorab.js"></script>
-<script type="importmap">{ "imports": { "three": "/app/vendor/three/build/three.module.js", "three/addons/": "/app/vendor/three/examples/jsm/", "konfigurator/kit": "/app/buehne/kit.js", "konfigurator/farben": "/gemeinsam/farben.js" } }</script>
+<script type="importmap">{ "imports": { "three": "/app/vendor/three/build/three.module.js", "three/addons/": "/app/vendor/three/examples/jsm/", "konfigurator/kit": "/app/buehne/kit.js", "konfigurator/farben": "/gemeinsam/farben.js" }, "scopes": { "/pakete/": { "three/addons/loaders/GLTFLoader.js": "/app/konfigurator/modell-lader.js" } } }</script>
 <script type="module" src="/app/konfigurator/app.js"></script>
 <!-- Nur fürs Tempo: Module, die app.js erst über mehrere Stufen nachlädt, gleich mitholen (fehlt einer hier, lädt er wie gewohnt) -->
 <link rel="modulepreload" href="/app/vendor/three/build/three.module.js">

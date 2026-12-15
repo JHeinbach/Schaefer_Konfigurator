@@ -2,9 +2,8 @@
    Inhalt: Verzeichnis und Einzelabruf, Varianten je Datei oder GLB-Knoten, geprüfter Entwurf.
    Die aktive Datei bleibt am bisherigen Paketpfad. Weitere Varianten liegen nur in der Admin-Ablage. */
 import { ARTEN, endung, MAX } from '../gemeinsam/paket.js';
-import { q } from './db.js';
 import { fail, HttpError } from './http.js';
-import { ablegen, eintraege, inhalt, modellBaum } from './ablage.js';
+import { ablegen, eintraege, inhalt, baumVon } from './ablage.js';
 import { dateienVon, uebernehmen } from './produkte.js';
 
 const falsch = text => fail(400, text, { code: 'teil_ungueltig' });
@@ -17,19 +16,14 @@ const element = (v, pfad, nr) => {
   return v.dateien.find(f => f.pfad === pfad) || falsch('Diese Datei gehört nicht zur Produktversion.');
 };
 
-async function baumVon(e) {
-  if (e.modell?.baum) return e.modell.baum;
-  const baum = modellBaum(await inhalt(e));
-  await q.tun("UPDATE dateien SET modell = jsonb_set(COALESCE(modell, '{}'::jsonb), '{baum}', $1::jsonb) WHERE sha = $2 AND endung = '.glb'", JSON.stringify(baum), e.sha);
-  return baum;
-}
-
 export async function verzeichnis(id) {
   const v = await dateienVon(id), modelle = v.dateien.filter(f => endung(f.pfad) === '.glb');
   const index = await eintraege(modelle.map(f => f.sha));
   // Ältere Pakete höchstens zu zweit laden, damit große Produktordner den Speicher nicht füllen.
   for (let i = 0; i < modelle.length; i += 2) await Promise.all(modelle.slice(i, i + 2).map(async f => {
-    f.baum = await baumVon(index.get(f.sha + '.glb'));
+    const e = index.get(f.sha + '.glb');
+    f.baum = await baumVon(e);
+    f.werkstoffe = e.modell.werkstoffe;
   }));
   return v;
 }
