@@ -4,7 +4,7 @@
 import { $, $$, esc, api, dialog, frage, toast, befundeHtml } from './hilfen.js';
 import { icon } from './symbole.js';
 import { charById, defaultOf, describeCond, describeRule, evaluate, condsHold } from '/gemeinsam/engine.js';
-import { achsen, farbmerkmal, materialien, regelnPruefen, wirkungen } from '/gemeinsam/regeln.js';
+import { achsen, farbmerkmal, materialien, regelnPruefen, regelZiele, wirkungen, zielId } from '/gemeinsam/regeln.js';
 import { surfaceOptions } from '/gemeinsam/farben.js';
 import { ARTEN, endung, produktErgaenzen } from '/gemeinsam/paket.js';
 
@@ -31,6 +31,52 @@ function neu(c, dann, op = erlaubte(c, dann)[0]) {
   return x;
 }
 
+// Erst beim Übernehmen in die Regel schreiben. Die Suche blendet nur Zeilen aus.
+function bauteileWaehlen(ziele, auswahl) {
+  const aktiv = new Set(auswahl.map(zielId));
+  const liste = [...ziele].sort((a, b) => aktiv.has(zielId(b)) - aktiv.has(zielId(a)));
+  const dialogTeile = dialog(`<h2 id="wahlTitel">Bauteile auswählen</h2>
+    <p class="leise">Die Regel gilt für alle ausgewählten Bauteile.</p>
+    <label class="feld">Bauteile suchen<input type="search" placeholder="Name, Modell oder Nummer" autofocus></label>
+    <div class="konf-reihe"><b role="status"></b><label class="konf-haken"><input type="checkbox">Nur Auswahl</label>
+      <button class="link">Auswahl leeren</button></div>
+    <div class="konf-ziele">${liste.map(z => `<label class="konf-haken">
+      <input type="checkbox" ${aktiv.has(zielId(z)) ? 'checked' : ''}>
+      <span>${z.nr === null ? '<b>Gesamtes Modell</b>' : esc(z.name)}<small>${esc(z.pfad)}${z.nr === null ? '' : ' · #' + z.nr}</small></span>
+    </label>`).join('')}<p class="leer" hidden>Keine Bauteile gefunden.</p></div>
+    <div class="knoepfe"><button class="btn" data-zu>Abbrechen</button><button class="btn voll">Übernehmen</button></div>`, 'konf-auswahl');
+  dialogTeile.setAttribute('aria-labelledby', 'wahlTitel');
+  const suche = $('input[type=search]', dialogTeile), nurAuswahl = $('.konf-reihe input', dialogTeile);
+  const feld = $('.konf-ziele', dialogTeile), haken = $$('input', feld);
+  const leeren = $('.link', dialogTeile), ok = $('.voll', dialogTeile);
+  const namen = haken.map(el => el.parentElement.textContent.toLowerCase());
+  function filtern() {
+    const begriffe = suche.value.toLowerCase().trim().split(/\s+/);
+    haken.forEach((el, i) => {
+      el.parentElement.hidden = (nurAuswahl.checked && !el.checked) || !begriffe.every(w => namen[i].includes(w));
+    });
+    $('.leer', feld).hidden = haken.some(el => !el.parentElement.hidden);
+  }
+  suche.oninput = () => { filtern(); feld.scrollTop = 0; };
+  nurAuswahl.onchange = () => { suche.value = ''; filtern(); feld.scrollTop = 0; };
+  function anzahl() {
+    const n = haken.filter(el => el.checked).length;
+    $('[role=status]', dialogTeile).textContent = n + ' ausgewählt';
+    ok.disabled = leeren.disabled = nurAuswahl.disabled = !n;
+    if (nurAuswahl.checked) {
+      if (!n) nurAuswahl.checked = false;
+      filtern();
+    }
+  }
+  leeren.onclick = () => { for (const el of haken) el.checked = false; anzahl(); };
+  feld.onchange = anzahl;
+  anzahl();
+  ok.onclick = () => dialogTeile.close('ok');
+  return new Promise(fertig => {
+    dialogTeile.onclose = () => fertig(dialogTeile.returnValue === 'ok' ? liste.filter((_, i) => haken[i].checked) : null);
+  });
+}
+
 export async function konfigurationOeffnen(p, fertig, teil) {
   const basis = '/produkte/' + p.id, v = teil?.v || await api(basis + '/teile');
   const antwort = await fetch(v.basis + 'produkt.json');
@@ -40,9 +86,8 @@ export async function konfigurationOeffnen(p, fertig, teil) {
   const bilder = v.dateien.filter(x => ARTEN[endung(x.pfad)] === 'bild').map(x => [x.pfad, x.pfad]);
   const ziele = modelle.flatMap(f => [{ pfad: f.pfad, nr: null }, ...f.baum.map(n => ({ pfad: f.pfad, nr: n.nr, name: n.name }))]);
   const zielName = z => z.nr === null ? z.pfad + ' · alle Teile' : z.name + ' · ' + z.pfad + ' · #' + z.nr;
-  const gleich = (a, b) => a.pfad === b.pfad && a.nr === b.nr;
   const tabs = { rules: 'Regeln', merkmale: 'Merkmale & Start', teilregeln: 'Teileregeln', test: 'Auswahl testen' };
-  let tab = teil ? 'teilregeln' : 'rules', ziel = teil ? ziele.find(z => gleich(z, teil)) : null;
+  let tab = teil ? 'teilregeln' : 'rules', ziel = teil ? ziele.find(z => zielId(z) === zielId(teil)) : null;
   if (teil && !ziel) throw new Error('Teileregeln gelten nur für das Produkt. Dieses Modell ist eine Raumumgebung.');
   let busy = false, aktionen = [], testwerte = d.start || {};
   const offen = new Set();
@@ -102,7 +147,7 @@ export async function konfigurationOeffnen(p, fertig, teil) {
   })}>
     <summary>${icon('rechts')}<span><b>${esc(titel)}</b><small>${esc(info)}</small></span>${obj.enabled === false ? '<i>Inaktiv</i>' : ''}</summary>
     ${offen.has(obj) ? `<div class="konf-form">${formular()}</div>` : ''}</details>`;
-  function bedienen(e) {
+  async function bedienen(e) {
     const el = e.target.closest('[data-aktion]');
     if (!el || busy) return;
     const direkt = el.matches('input:not([type=checkbox]), textarea');
@@ -110,7 +155,7 @@ export async function konfigurationOeffnen(p, fertig, teil) {
     if (e.type !== (direkt ? 'input' : el.matches('button') ? 'click' : 'change')) return;
     const nr = el.dataset.aktion;
     meldung.textContent = '';
-    aktionen[nr](el);
+    await aktionen[nr](el);
     if (direkt) status();
     else {
       zeichnen();
@@ -205,12 +250,32 @@ export async function konfigurationOeffnen(p, fertig, teil) {
       (d.startseite || []).map(beispiel).join('');
   }
 
-  /* Teile – Regeln für alle Instanzen des gewählten Knotens, auf Wunsch nur eine Materialrolle. */
-  const auswahlZiel = (titel, z, fn, filter = false) => wahl(titel, z ? ziele.findIndex(x => gleich(x, z)) : -1,
-    [...(filter ? [[-1, 'Alle Teile']] : []), ...ziele.map((x, i) => [i, zielName(x)])], i => fn(ziele[i]));
+  /* Teile – eine gemeinsame Regel für alle Instanzen der ausgewählten Bauteile. */
+  function gemeinsameMaterialien(auswahl) {
+    const rollen = auswahl.map(z => materialien(modelle.find(f => f.pfad === z.pfad), z.nr));
+    return rollen[0].filter(name => rollen.every(l => l.includes(name)));
+  }
+  async function bauteileAendern(r, bisher) {
+    const neu = await bauteileWaehlen(ziele, bisher ?? (ziel ? [ziel] : []));
+    if (!neu) return false;
+    if (bisher && neu.length === bisher.length) {
+      const alt = new Set(bisher.map(zielId));
+      if (neu.every(z => alt.has(zielId(z)))) return true;
+    }
+    const material = r.oberflaeche?.material;
+    if (material && !gemeinsameMaterialien(neu).includes(material)) {
+      if (!await frage('Auf alle Materialien anwenden?', '„' + material + '“ fehlt an einem der gewählten Bauteile. Die Oberfläche würde für alle Materialien der Auswahl gelten.', 'Auf alle anwenden')) return false;
+      delete r.oberflaeche.material;
+    }
+    delete r.pfad; delete r.nr; delete r.name; delete r.ziele;
+    if (neu.length === 1) Object.assign(r, neu[0]);
+    else r.ziele = neu;
+    if (!betrifft(r)) ziel = null;
+    return true;
+  }
   function oberflaeche(r) {
     const o = r.oberflaeche, farben = paare(merkmale.filter(farbmerkmal));
-    const stoffe = materialien(modelle.find(f => f.pfad === r.pfad), r.nr);
+    const stoffe = o ? gemeinsameMaterialien(regelZiele(r)) : [];
     const modus = !o ? '' : o.merkmal ? 'merkmal' : o.bild ? 'bild' : o.wert.startsWith('#') ? 'hex' : 'wert';
     const formen = [['', 'Wie im Aufbau'], ['wert', 'RAL-Farbe oder Holz'], ['hex', 'Eigene Farbe']];
     if (farben.length) formen.push(['merkmal', 'Aus Farbmerkmal']);
@@ -229,6 +294,8 @@ export async function konfigurationOeffnen(p, fertig, teil) {
     return `<div class="konf-felder">${quelle}${aus}</div>`;
   }
   function teilregel(r, i) {
+    const auswahl = regelZiele(r), namen = auswahl.map(z => z.name || z.pfad);
+    const titel = auswahl.length === 1 ? namen[0] : auswahl.length + ' Bauteile';
     const wenn = (r.when || []).map(c => describeCond(d, c)).join(' und ');
     const aenderungen = Object.entries(achsen).filter(([k]) => r[k]).map(([k, a]) => a.titel + ' ' + r[k].join(' / ') + ' ' + a.einheit);
     const o = r.oberflaeche;
@@ -236,25 +303,28 @@ export async function konfigurationOeffnen(p, fertig, teil) {
     const achsfelder = () => Object.entries(achsen).map(([k, a]) =>
       `<div class="konf-achsen">${haken(a.titel + ' (' + a.einheit + ')', !!r[k], an => { if (an) r[k] = Array(3).fill(a.start); else delete r[k]; })}
        ${r[k] ? ['X', 'Y', 'Z'].map((ax, j) => feld(ax, r[k][j], x => r[k][j] = x, 'number', `min="${a.min}" max="${a.max}" step="any" required`)).join('') : ''}</div>`).join('');
-    return karte(r, (r.name || r.pfad) + ' · ' + (wenn || 'Immer'), aenderungen.join(' · ') || 'Änderung wählen',
-      () => auswahlZiel('Modell und Teil', r, z => {
-        if (r.oberflaeche) delete r.oberflaeche.material;
-        delete r.name; Object.assign(r, z);
-      }) + bedingungen(r) + `<h4>Größe und Anordnung</h4>
+    const info = aenderungen.join(' · ') || 'Änderung wählen';
+    const kurz = namen.slice(0, 3).join(', ') + (namen.length > 3 ? ' …' : '');
+    return karte(r, titel + ' · ' + (wenn || 'Immer'), auswahl.length > 1 ? kurz + ' · ' + info : info,
+      () => `<div class="konf-reihe"><h4>Bauteile</h4>${knopf('Auswahl ändern', () => bauteileAendern(r, auswahl), 'btn primaer')}</div>
+        <ul class="konf-gewaehlt">${auswahl.map(z => `<li>${esc(zielName(z))}</li>`).join('')}</ul>
+        ${bedingungen(r)}<h4>Größe und Anordnung</h4>
         <p class="leise">X nach rechts, Y nach oben, Z nach vorn. Skalierung und Drehung um die Mitte des eingebauten Teils.</p>
         ${achsfelder()}${oberflaeche(r)}${regelFuss(r, d.teilregeln, i)}`);
   }
   function betrifft(r) {
     if (!ziel) return true;
-    if (ziel.pfad !== r.pfad) return false;
-    if (r.nr === null || ziel.nr === null) return true;
+    const auswahl = regelZiele(r).filter(z => z.pfad === ziel.pfad);
+    if (ziel.nr === null) return auswahl.length > 0;
+    if (auswahl.some(z => z.nr === null)) return true;
     const baum = modelle.find(f => f.pfad === ziel.pfad).baum;
-    for (let nr = ziel.nr; nr != null; nr = baum.find(x => x.nr === nr)?.eltern) if (nr === r.nr) return true;
+    for (let nr = ziel.nr; nr != null; nr = baum.find(x => x.nr === nr)?.eltern) if (auswahl.some(z => z.nr === nr)) return true;
     return false;
   }
-  function hinzufuegen() {
+  async function hinzufuegen() {
     const r = tab === 'rules' ? { when: [neu(merkmale[0], false)], then: neu(merkmale[1] || merkmale[0], true), message: '' }
-      : { ...(ziel || ziele[0]), when: [] };
+      : { when: [] };
+    if (tab === 'teilregeln' && !await bauteileAendern(r)) return;
     (d[tab] ||= []).push(r); offen.add(r);
     requestAnimationFrame(() => $$('.konf-karte', inhalt).at(-1)?.scrollIntoView({ block: 'nearest' }));
   }
@@ -262,8 +332,9 @@ export async function konfigurationOeffnen(p, fertig, teil) {
     const teile = tab === 'teilregeln';
     if (teile && !ziele.length) return '<p class="leise">Dieses Produkt hat keine 3D-Modelle im Paket.</p>';
     const liste = (d[tab] || []).map((r, i) => teile ? (betrifft(r) ? teilregel(r, i) : '') : regel(r, i)).join('');
-    const filter = teile ? `<div class="konf-reihe">${auswahlZiel('Regeln für', ziel, z => ziel = z, true)}</div>` : '';
-    const info = teile ? 'Der Aufbaucode gibt die Grundform vor. Danach wirken alle passenden Regeln der Reihe nach, auch die für das Modell und die Baugruppe.' :
+    const filter = teile ? `<div class="konf-reihe">${wahl('Regeln anzeigen für', ziel ? ziele.indexOf(ziel) : -1,
+      [[-1, 'Alle Teile'], ...ziele.map((x, i) => [i, zielName(x)])], i => ziel = ziele[i])}</div>` : '';
+    const info = teile ? 'Eine Regel kann für mehrere Bauteile gelten. Nach dem Aufbau wirken alle passenden Regeln der Reihe nach, auch die für das Modell und die Baugruppe.' :
       'Alle Bedingungen einer Regel müssen zutreffen. Die Begründung erklärt Kunden, warum sich ihre Auswahl ändert.';
     return filter + `<div class="konf-reihe"><p class="leise">${info}</p>${knopf('+ Regel hinzufügen', hinzufuegen, 'btn primaer')}</div>` +
       (liste || '<p class="leer">Noch keine Regeln für diese Auswahl.</p>');
@@ -283,7 +354,7 @@ export async function konfigurationOeffnen(p, fertig, teil) {
     const aktiv = r => r.enabled !== false && condsHold(r.when, e.values);
     const regeln = def.rules.filter(aktiv).map(r => r.message);
     for (const c of merkmale) if (c.showIf?.length && !condsHold(c.showIf, e.values)) regeln.push(c.name + ' ist ausgeblendet.');
-    for (const r of (d.teilregeln || []).filter(aktiv)) regeln.push('3D · ' + zielName(r));
+    for (const r of (d.teilregeln || []).filter(aktiv)) regeln.push('3D · ' + regelZiele(r).map(zielName).join(', '));
     return `<div class="konf-reihe"><p class="leise">Die Testauswahl wird nicht gespeichert. Für die 3D-Ansicht öffne den gespeicherten Entwurf.</p>
       ${knopf('Zur Startausführung', () => testwerte = d.start || {})}</div>
       <div class="konf-felder">${merkmale.map(c => {

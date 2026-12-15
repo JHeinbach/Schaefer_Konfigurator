@@ -134,6 +134,10 @@ Die Produkt-ZIP enthält die im jeweiligen Stand eingesetzten Dateien. Die übri
 
 Wähle unter **Teile & Dateien** ein 3D-Teil und öffne **Teileregeln bearbeiten**. Die Liste enthält auch Regeln für das gesamte Modell und übergeordnete Baugruppen. Über **Konfiguration → Teileregeln** erreichst du alle Regeln des Produkts. Die Einzelvorschau zeigt die GLB vor der Montage. Die Regeln wirken nach der Montage im Konfigurator und in der Vorschaublase.
 
+Mit **+ Regel hinzufügen** kannst du mehrere Bauteile ankreuzen. Die Suche behält bereits gesetzte Häkchen bei. Mit **Nur Auswahl** prüfst du alle markierten Teile. Klicke auf **Übernehmen** und lege die gemeinsamen Bedingungen und Änderungen fest. So kannst du etwa beide Stangenhalter und den Haken mit einer einzigen Regel in RAL 9005 färben.
+
+Die Regel erscheint beim Filtern nach jedem betroffenen Teil. Über **Auswahl ändern** kannst du auch bei einer bestehenden Regel Teile hinzufügen oder entfernen. Änderungen gelten für die gesamte Auswahl.
+
 Eine Regel kann für alle Ausführungen oder abhängig von Merkmalen gelten. Die folgenden Felder in `produkt.json` zeigen ein Beispiel für den Materialschrank. Wähle die Knotennummer immer aus dem jeweiligen Modell.
 
 ```json
@@ -144,10 +148,17 @@ Eine Regel kann für alle Ausführungen oder abhängig von Merkmalen gelten. Die
   "versatz": [0, 10, 0],
   "drehung": [0, 0, 0],
   "oberflaeche": { "merkmal": "korpusfarbe" }
+}, {
+  "ziele": [
+    { "pfad": "modelle/schrank.glb", "nr": 2, "name": "Tuer_links" },
+    { "pfad": "modelle/schrank.glb", "nr": 3, "name": "Tuer_rechts" }
+  ],
+  "oberflaeche": { "wert": "9005", "material": "Lack_Tuer" }
 }]
 ```
 
 - Pfad und GLB-Knotennummer identifizieren das Teil. Der Name dient zur Gegenprüfung. `nr: null` erfasst alle eingebauten Teile der Datei. `enabled: false` schaltet die Regel aus.
+- Für mehrere Teile stehen die Verweise in `ziele`. Sie können aus verschiedenen Modelldateien stammen. Ist auch eine übergeordnete Baugruppe ausgewählt, wirkt die Regel über die Baugruppe nur einmal. Ein Materialfilter muss zu allen ausgewählten Teilen passen.
 - Die drei Zahlen stehen für X, Y, Z in den lokalen Achsen am Einbauort. Prozentwerte skalieren um die Mitte, Gradwerte drehen um die Mitte, der Versatz verschiebt in Millimetern. Das gilt bei wiederholten Teilen für jede Instanz. Passende Regeln wirken in Listenreihenfolge.
 - Als Oberfläche kannst du eine Farbe oder Holztextur (`wert`, etwa `"5010"`, `"#005A92"` oder `"eiche"`), ein Farbmerkmal (`merkmal`) oder ein Texturbild aus dem Produktpaket (`bild`) wählen. Optional beschränkt `material` die Oberfläche auf eine Materialrolle der GLB. Spätere Oberflächen überschreiben frühere auf den betroffenen Flächen.
 - Der Aufbaucode liefert die Grundgeometrie. Eigene Pakete sollten beim Kopieren und Strecken von GLB-Netzen die Herkunft in `geometry.userData` erhalten. Frei programmierte Berechnungen und rein per Code erzeugte Teile bleiben unter **Teile & Dateien → Code** bearbeitbar. Die 3D-Regeln verändern weder Artikelnummern noch Katalogmaße. Prüfe Passung und bewegliche Teile vor der Freigabe.

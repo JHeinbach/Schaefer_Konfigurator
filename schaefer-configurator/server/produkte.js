@@ -25,6 +25,7 @@ import { ablegen, eintraege, inhalt, baumVon } from './ablage.js';
 import { bereiche, kontaktVon } from './bereiche.js';
 import { paketPruefen, pfadOk, endung, ARTEN, MAX } from '../gemeinsam/paket.js';
 import { extendedNumber } from '../gemeinsam/engine.js';
+import { regelZiele } from '../gemeinsam/regeln.js';
 
 const ID = /^[a-z0-9][a-z0-9-]{1,40}$/, STAND = /^[a-f0-9]{32}$/;
 const basis = v => `/pakete/${v.produkt}/${v.stand}/`;
@@ -86,7 +87,7 @@ export async function pruefen(roh, ergaenzen = true) {
   })));
   let regeln;
   try { regeln = JSON.parse(inhalte.get('produkt.json'))?.teilregeln; } catch { /* meldet die Paketprüfung */ }
-  if (Array.isArray(regeln)) for (const pfad of new Set(regeln.map(r => r?.pfad))) {
+  if (Array.isArray(regeln)) for (const pfad of new Set(regeln.flatMap(regelZiele).map(z => z?.pfad))) {
     const m = inhalte.get(pfad)?.modell;
     if (m && !m.fehler) m.baum = await baumVon(await lesen(pfad));
   }
