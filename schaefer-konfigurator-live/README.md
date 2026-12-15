@@ -1,4 +1,4 @@
-Hallo Welt
+1+1=2
 Hallo Mond
 
 # SCHÄFER Konfigurator Live
