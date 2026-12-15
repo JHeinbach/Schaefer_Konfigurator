@@ -52,6 +52,22 @@ test('Prüfung erkennt ungültige Bedingungen, fehlende Ziele, Materialien, Bild
   ]) assert.match(pruefen(aendern).befunde.filter(b => b.art === 'fehler').map(b => b.text).join(' '), muster);
 });
 
+test('Eine Teileregel prüft jedes gewählte Bauteil und dessen Material', () => {
+  const links = { pfad, nr: 2, name: 'Tuer_links' }, rechts = { pfad, nr: 3, name: 'Tuer_rechts' };
+  const gemeinsam = (ziele, extra = {}) => pruefen((_, d) => {
+    d.teilregeln = [{ ziele, oberflaeche: { wert: '9005', material: 'Lack_Tuer' }, ...extra }];
+  }).befunde.filter(b => b.art === 'fehler').map(b => b.text).join(' ');
+  assert.equal(gemeinsam([links, rechts]), '');
+  assert.match(gemeinsam([]), /mindestens ein/);
+  assert.match(gemeinsam('falsch'), /mindestens ein/);
+  assert.match(gemeinsam([links, null]), /mindestens ein/);
+  assert.match(gemeinsam([links, links]), /doppelt/);
+  assert.match(gemeinsam([links, rechts], links), /gemeinsam/);
+  assert.match(gemeinsam([links, { ...rechts, pfad: 'fehlt.glb' }]), /Tuer_rechts.*fehlt/);
+  assert.match(gemeinsam([links, { ...rechts, nr: 2 }]), /Tuer_rechts.*geändert/);
+  assert.match(gemeinsam([links, { pfad, nr: fach.nr, name: fach.name }]), /Material.*Fachboden/);
+});
+
 test('Widersprüchliche Regeln ohne erlaubten Wert werden abgelehnt', () => {
   const { befunde } = pruefen((_, d) => {
     for (const set of ['7016', '5010']) d.rules.push({ when: [], then: { c: 'tuerfarbe', set }, message: 'Vorgabe' });
@@ -89,6 +105,32 @@ test('Gleiche Namen, geteilte Geometrie und Baugruppen – nur die gewählte Ins
   assert.notEqual(b.material, holz);
   assert.equal(b.geometry.attributes.uv, undefined);
   assert.equal(b.position.x, 0);
+});
+
+test('Gemeinsame Regel wirkt je Bauteil um dessen Mitte und bei überschneidenden Zielen nur einmal', () => {
+  const root = new T.Group(), bild = new T.MeshStandardMaterial({ map: new T.Texture() });
+  const teil = (x, datei, nrs) => {
+    const o = new T.Mesh(new T.BoxGeometry());
+    o.geometry.userData.teilquelle = { pfad: datei, nrs };
+    o.position.x = x; root.add(o);
+    return o;
+  };
+  const links = teil(-1, pfad, [1, 0]), rechts = teil(1, pfad, [2]), extra = teil(2, 'extra.glb', [1]);
+  const anderes = teil(3, 'extra.glb', [2]);
+  const r = { ziele: [{ pfad, nr: 1 }, { pfad, nr: 0 }, { pfad, nr: 2 }, { pfad: 'extra.glb', nr: 1 }],
+    when: regel.when, skalierung: [120, 100, 100], drehung: [0, 0, 90], versatz: [0, 15, 0], oberflaeche: { bild: 'holz.png' } };
+  const bauen = breite => anwenden(root, [r], { breite }, new Map(), new Map([['holz.png', bild]]));
+  bauen('1000');
+  for (const o of root.children) { assert.equal(o.position.y, 0); assert.notEqual(o.material, bild); }
+  bauen('1200');
+  for (const [o, x] of [[links, -1], [rechts, 1], [extra, 2]]) {
+    assert.equal(o.material, bild);
+    assert.ok(Math.abs(o.scale.x - 1.2) < 1e-6);
+    assert.ok(Math.abs(o.rotation.z - Math.PI / 2) < 1e-6);
+    assert.ok(o.position.distanceTo(new T.Vector3(x, .015, 0)) < 1e-6);
+  }
+  assert.notEqual(anderes.material, bild);
+  assert.deepEqual(anderes.position.toArray(), [3, 0, 0]);
 });
 
 test('3D-Regeln greifen an allen Fachböden nur bei passender Breite und lassen Folgebauten unverändert', async t => {

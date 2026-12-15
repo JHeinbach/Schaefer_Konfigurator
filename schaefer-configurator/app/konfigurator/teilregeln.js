@@ -2,6 +2,7 @@
    Inhalt: Oberflächen und Texturkoordinaten, Anordnung je Einbauort, Produkt und Vorschaublase. */
 import * as T from 'three';
 import { condsHold } from '/gemeinsam/engine.js';
+import { regelZiele } from '/gemeinsam/regeln.js';
 import { powder } from '../buehne/kit.js';
 import { teilquellen } from './modell-lader.js';
 
@@ -47,9 +48,17 @@ export function anwenden(root, regeln, werte, namen = new Map(), bilder = new Ma
   });
   let bewegt = false;
   for (const r of aktiv) {
-    const gruppen = new Map(), f = r.oberflaeche;
+    const gruppen = new Map(), f = r.oberflaeche, ziele = new Map();
+    for (const z of regelZiele(r)) {
+      if (!ziele.has(z.pfad)) ziele.set(z.pfad, new Set());
+      ziele.get(z.pfad).add(z.nr);
+    }
     for (const { o, q } of teile) {
-      if (q.pfad !== r.pfad || (r.nr !== null && !q.nrs.includes(r.nr))) continue;
+      const knoten = ziele.get(q.pfad);
+      if (!knoten) continue;
+      // Bei Überschneidungen zählt nur das oberste gewählte Ziel. Jedes Netz wirkt einmal mit.
+      const nr = knoten.has(null) ? null : q.nrs.findLast(n => knoten.has(n));
+      if (nr === undefined) continue;
       if (f && (!f.material || f.material === q.material)) {
         const mat = f.bild ? bilder.get(f.bild) : powder(f.wert ?? werte[f.merkmal]);
         if (mat) {
@@ -58,8 +67,10 @@ export function anwenden(root, regeln, werte, namen = new Map(), bilder = new Ma
         }
       }
       if (r.versatz || r.skalierung || r.drehung) {
-        if (!gruppen.has(o.parent)) gruppen.set(o.parent, []);
-        gruppen.get(o.parent).push(o);
+        // Auch bei gemeinsamem Einbauort hat jedes gewählte Bauteil eine eigene Mitte.
+        const gruppe = o.parent?.id + ':' + q.pfad + '#' + nr;
+        if (!gruppen.has(gruppe)) gruppen.set(gruppe, []);
+        gruppen.get(gruppe).push(o);
       }
     }
     for (const netze of gruppen.values()) { anordnen(netze, r); bewegt = true; }

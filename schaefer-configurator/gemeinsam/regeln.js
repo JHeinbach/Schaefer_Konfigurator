@@ -4,6 +4,9 @@ import { charById, valueOf } from './engine.js';
 import { COLORS, TEXTURES } from './farben.js';
 
 export const wirkungen = r => Array.isArray(r.then) ? r.then : r.then ? [r.then] : [];
+// Bei bisherigen Einzelregeln stehen Pfad, Knotennummer und Name direkt an der Regel.
+export const regelZiele = r => r?.ziele === undefined ? [r] : Array.isArray(r.ziele) ? r.ziele : [];
+export const zielId = z => z.pfad + '#' + z.nr;
 export const istOberflaeche = id => Object.hasOwn(COLORS, id) || Object.hasOwn(TEXTURES, id) || /^#[0-9a-f]{6}$/i.test(id);
 export const farbmerkmal = c => c?.values?.length && c.values.every(v => istOberflaeche(v.id));
 export const achsen = {
@@ -58,9 +61,12 @@ export function regelnPruefen(d, fehler) {
   if (d.teilregeln === undefined) return;
   if (!Array.isArray(d.teilregeln)) return fehler('„teilregeln“ muss eine Liste sein.');
   d.teilregeln.forEach((r, i) => {
-    const wo = 'Teileregel ' + (i + 1);
-    if (!r || typeof r.pfad !== 'string' || !(r.nr === null || (Number.isInteger(r.nr) && r.nr >= 0 && typeof r.name === 'string')))
-      return fehler(wo + ' – bitte ein Modell oder ein Teil wählen.');
+    const wo = 'Teileregel ' + (i + 1), ziele = regelZiele(r);
+    if (!ziele.length || !ziele.every(z => typeof z?.pfad === 'string' && (z.nr === null || (Number.isInteger(z.nr) && z.nr >= 0 && typeof z.name === 'string'))))
+      return fehler(wo + ' – bitte mindestens ein gültiges Modell oder Bauteil wählen.');
+    if (r.ziele && (r.pfad !== undefined || r.nr !== undefined))
+      fehler(wo + ' – bitte alle Bauteile gemeinsam in „ziele“ angeben.');
+    if (new Set(ziele.map(zielId)).size !== ziele.length) fehler(wo + ' – ein Bauteil ist doppelt ausgewählt.');
     wenn(r.when, wo);
     if (!r.oberflaeche && !Object.keys(achsen).some(k => r[k])) fehler(wo + ' – bitte eine Änderung festlegen.');
     for (const [k, a] of Object.entries(achsen)) {
@@ -91,10 +97,15 @@ export function teilzielePruefen(d, modelle, dateien, fehler) {
   if (!Array.isArray(d.teilregeln)) return;
   d.teilregeln.forEach((r, i) => {
     if (!r) return;
-    const m = modelle.find(x => x.datei === r.pfad), wo = 'Teileregel ' + (i + 1);
-    if (!m || (r.nr !== null && !m.baum?.some(n => n.nr === r.nr && n.name === r.name)))
-      fehler(wo + ' – das Modell oder Teil „' + (r.name || r.pfad) + '“ fehlt oder hat sich geändert.');
+    const wo = 'Teileregel ' + (i + 1);
+    for (const z of regelZiele(r)) {
+      if (typeof z?.pfad !== 'string') continue;
+      const m = modelle.find(x => x.datei === z.pfad);
+      if (!m || (z.nr !== null && !m.baum?.some(n => n.nr === z.nr && n.name === z.name)))
+        fehler(wo + ' – das Modell oder Teil „' + (z.name || z.pfad) + '“ fehlt oder hat sich geändert.');
+      else if (r.oberflaeche?.material && !materialien(m, z.nr).includes(r.oberflaeche.material))
+        fehler(wo + ' – das Material fehlt an „' + (z.name || z.pfad) + '“.');
+    }
     if (r.oberflaeche?.bild && !dateien.has(r.oberflaeche.bild)) fehler(wo + ' – das Texturbild fehlt im Paket.');
-    if (r.oberflaeche?.material && !materialien(m, r.nr).includes(r.oberflaeche.material)) fehler(wo + ' – das Material fehlt am gewählten Teil.');
   });
 }

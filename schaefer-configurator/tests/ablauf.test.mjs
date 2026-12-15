@@ -158,11 +158,14 @@ test('Konfiguration und Teileregeln gemeinsam als Entwurf speichern, ändern und
   const basis = '/api/admin/produkte/kl26', lesen = async () => (await admin.get(basis + '/teile')).j;
   const v = await lesen(), live = (await gast.get('/api/produkt/kl26')).j.produkt;
   const d = (await admin.get(v.basis + 'produkt.json')).j;
-  const pfad = 'modelle/bausatz.glb', { nr, name, materialien } = v.dateien.find(f => f.pfad === pfad).baum.find(t => t.name === 'fachboden');
+  const pfad = 'modelle/bausatz.glb', baum = v.dateien.find(f => f.pfad === pfad).baum;
+  const { nr, name, materialien } = baum.find(t => t.name === 'fachboden');
+  const ziele = ['stangenhalter-links', 'stangenhalter-rechts', 'haken'].map(name => ({ pfad, nr: baum.find(t => t.name === name).nr, name }));
   const speichern = stand => admin.put(basis + '/datei', { pfad: 'produkt.json', version: stand.version, stand: stand.stand, text: JSON.stringify(d) });
   d.rules[0].message = 'Zwei Türen je Abteil.';
   d.teilregeln = [{ pfad, nr, name, when: [{ c: 'abteilbreite', in: ['400'] }], skalierung: [100, 100, 90],
-    versatz: [0, 10, 0], oberflaeche: { wert: '5010', material: materialien[0] } }];
+    versatz: [0, 10, 0], oberflaeche: { wert: '5010', material: materialien[0] } },
+    { ziele, oberflaeche: { wert: '9005' } }];
   assert.equal((await speichern(v)).status, 200);
   const neu = await lesen();
   assert.equal(neu.version, v.version + 1);
@@ -175,6 +178,7 @@ test('Konfiguration und Teileregeln gemeinsam als Entwurf speichern, ändern und
   assert.equal((await speichern(neu)).status, 422);
   assert.equal((await lesen()).version, neu.version);
   d.teilregeln[0].skalierung[0] = 105;
+  d.teilregeln[1].ziele.pop();
   d.teilregeln[0].oberflaeche = { bild: d.startseite[0].bild };
   assert.equal((await speichern(v)).status, 409);
   assert.equal((await speichern(neu)).status, 200);
