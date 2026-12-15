@@ -8,6 +8,7 @@
      1. Grenzen: Dateiarten, Pfade, Größen  2. paketPruefen(dateien): Befunde { art: 'fehler' | 'hinweis', text, datei? }
      3. Einzelprüfungen: Produktdaten, Code, 3D-Modell · produktErgaenzen()
    ===================================================================== */
+import { regelnPruefen, teilzielePruefen } from './regeln.js';
 import { validateDefinition, evaluate } from './engine.js';
 
 /* ---------- 1. Grenzen ---------- */
@@ -47,6 +48,7 @@ export function paketPruefen(dateien) {
     if (endung(p) === '.js') codePruefen(p, text(p), dateien, t => fehler(t, p));
     if (endung(p) === '.glb') { try { const b = dateien.get(p), m = b.modell || glbLesen(b); if (m.fehler) throw new Error(m.fehler); modelle.push({ datei: p, mb: Math.round(b.length / 104857.6) / 10, ...m }); } catch (e) { fehler(e.message, p); } }
   }
+  if (produkt) teilzielePruefen(produkt, modelle, dateien, t => fehler(t, 'produkt.json'));
   for (const m of modelle) if (m.mb > 12) hinweis(`Großes 3D-Modell (${m.mb} MB) – lädt auf dem Telefon langsam. Verkleinern: npm run paket -- verkleinern <ein.glb> <aus.glb>.`, m.datei);
   return { befunde, produkt, modelle };
 }
@@ -56,8 +58,10 @@ function produktPruefen(d, dateien, fehler, hinweis) {
   if (d.format !== 1) fehler('„format“ muss 1 sein.');
   if (!/^[a-z0-9][a-z0-9-]{1,40}$/.test(d.adresse || '')) fehler('„adresse“ fehlt oder ist ungültig (a–z, 0–9, Bindestrich, z. B. "kl26" für configurator…/kl26).');
   else if (RESERVIERT.has(d.adresse)) fehler(`Die Adresse „${d.adresse}“ braucht der Konfigurator selbst. Bitte eine andere wählen.`);
+  const probleme = [];
+  regelnPruefen(d, t => probleme.push(t));
+  if (probleme.length) { probleme.forEach(fehler); return; }
   for (const b of validateDefinition(d)) if (b.level === 'fehler') fehler(b.message); else if (b.level === 'warnung' && !/ohne Artikelnummer|ohne Preis/.test(b.message)) hinweis(b.message);
-  (d.rules || []).forEach((r, i) => { if (!String(r?.message || '').trim()) fehler(`Regel ${i + 1} hat keine Begründung („message“) – Kunden sehen sie, wenn etwas nicht wählbar ist.`); });
   const bild = (p, wo) => { if (!dateien.has(p)) fehler(`${wo}: Das Bild „${p}“ fehlt im Paket.`); };
   if (!Array.isArray(d.startseite) || !d.startseite.length) hinweis('„startseite“ ist leer – auf der Produktauswahl erscheint kein Foto.');
   else d.startseite.forEach((s, i) => { if (!s || typeof s.bild !== 'string') fehler(`„startseite“, Eintrag ${i + 1}: „bild“ fehlt.`); else bild(s.bild, 'Startseite'); });
@@ -92,6 +96,24 @@ function codePruefen(pfad, code, dateien, fehler) {
   if (/['"`](https?:)?\/\/[a-z0-9]/i.test(ohne)) fehler('Adressen im Internet sind nicht erlaubt – alle Dateien gehören ins Paket.');
   for (const [re, was] of [[/\b(fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon)\b/, 'Netzwerkzugriffe'], [/\beval\s*\(|\bnew\s+Function\b/, 'eval / new Function'], [/\b(localStorage|sessionStorage|indexedDB)\b|document\s*\.\s*cookie/, 'Zugriff auf Browser-Speicher']]) if (re.test(ohne)) fehler(`${was} gehören nicht in ein Produktpaket. Modelle lädt k.modell(…).`);
 }
+// Alte Pakete haben nur eine Namensliste. Die Position im GLB bleibt auch bei gleichen Namen eindeutig.
+function modellBaum(j) {
+  const baum = [], gesehen = new Set();
+  function besuche(nr, eltern = null, tiefe = 0) {
+    const n = j.nodes?.[nr];
+    if (!n || gesehen.has(nr) || tiefe > 100) return;
+    gesehen.add(nr);
+    const start = baum.length;
+    const mesh = j.meshes?.[n.mesh];
+    const materialien = [...new Set((mesh?.primitives || []).map(p => j.materials?.[p.material]?.name).filter(Boolean))];
+    baum.push({ nr, eltern, tiefe, name: String(n.name || mesh?.name || 'Teil ' + (nr + 1)), materialien });
+    for (const kind of n.children || []) besuche(kind, nr, tiefe + 1);
+    if (n.mesh === undefined && baum.length === start + 1) baum.pop();
+  }
+  for (const nr of j.scenes?.[j.scene || 0]?.nodes || []) besuche(nr);
+  return baum;
+}
+
 /** Inhaltsverzeichnis eines GLB: Teile- und Werkstoffnamen; Erweiterungen, die der Konfigurator nicht lesen kann */
 export function glbLesen(b) {
   const v = new DataView(b.buffer, b.byteOffset, b.byteLength);
@@ -101,7 +123,7 @@ export function glbLesen(b) {
   const frei = new Set(['EXT_meshopt_compression', 'KHR_mesh_quantization', 'EXT_texture_webp', 'KHR_texture_transform']);
   const fremd = (json.extensionsRequired || []).filter(x => !frei.has(x) && !x.startsWith('KHR_materials_'));
   if (fremd.length) throw new Error(`Das Modell nutzt ${fremd.join(', ')} – das kann der Konfigurator nicht lesen. Umwandeln: npm run paket -- verkleinern <ein.glb> <aus.glb>.`);
-  return { teile: (json.nodes || []).map(n => n.name).filter(Boolean), werkstoffe: (json.materials || []).map(m => m.name).filter(Boolean) };
+  return { baum: modellBaum(json), teile: (json.nodes || []).map(n => n.name).filter(Boolean), werkstoffe: (json.materials || []).map(m => m.name).filter(Boolean) };
 }
 /** Weglassbares ergänzen: ohne Artikeltabelle gilt ein Grundartikel ohne Nummer und Preis („auf Anfrage“) */
 export function produktErgaenzen(d) {

@@ -3,7 +3,7 @@
    ---------------------------------------------------------------------
    Inhalt
      1. Anmelden, Einladung einlösen (#einladung=…)
-     2. Produkte: hochladen (paket.js), Entwurf ansehen, veröffentlichen, ausblenden, Reihenfolge, Versionen, Dateien bearbeiten
+     2. Produkte: hochladen (paket.js), Entwurf ansehen, veröffentlichen, ausblenden, Reihenfolge, Versionen, Konfiguration und Teile bearbeiten
      3. Anfragen: Liste, Einzelansicht mit Status und interner Notiz
      4. Team und Einstellungen: Geschäftsbereiche, E-Mail-Versand, Entwicklerpasswort, Konten, Zwei-Faktor, Protokoll
      5. Seitenwechsel per #produkte / #anfragen / #team, Ordner auf die Seite ziehen, Start
@@ -12,6 +12,7 @@
 import { $, $$, esc, api, toast, dialog, frage, datum, meldeFehler, arbeitet } from './hilfen.js';
 import { paketDialog, einsammeln, ausEintraegen, alsZip } from './paket.js';
 
+import { konfigurationOeffnen } from './konfiguration.js';
 import { teileOeffnen } from './teile.js';
 import { icon } from './symbole.js';
 
@@ -86,7 +87,8 @@ async function produkte() {
       <span class="pbild">${p.bild ? `<img src="${esc(p.bild)}" draggable="false" alt="">` : icon('box')}</span>
       <div class="ptext"><span class="marken">${p.live && p.sichtbar ? `<i class="gut">Online · V${p.live}</i>` : p.live ? '<i>Ausgeblendet</i>' : ''}${entwurf ? `<i class="warten">Entwurf · V${p.neueste}</i>` : ''}</span>
         <b>${esc(p.name)}</b><span class="leise"><a href="/${esc(p.adresse)}${p.sichtbar && p.live ? '' : '?entwurf=1'}" target="_blank" rel="noopener">/${esc(p.adresse)} ${icon('aus')}</a> · ${v.dateien} Dateien</span></div>
-      <div class="ptun"><button class="btn primaer" type="button" data-teile>${icon('teile')}Teile &amp; Dateien</button>
+      <div class="ptun"><button class="btn primaer" type="button" data-konfiguration>${icon('optionen')}Konfiguration</button>
+        <button class="btn" type="button" data-teile>${icon('teile')}Teile &amp; Dateien</button>
         <button class="btn" type="button" data-mehr>${icon('zeit')}Verwalten</button></div>
       ${entwurf ? `<div class="freigabe"><span><b>V${v.version}</b> · ${esc(v.notiz || datum(v.am))}</span>
         <a class="btn" href="/${esc(p.adresse)}?entwurf=1" target="_blank" rel="noopener">Entwurf ansehen ${icon('aus')}</a>
@@ -104,6 +106,7 @@ async function produkte() {
     if (!li || !b) return;
     const p = l.find(x => x.id === li.dataset.id);
     if (b.dataset.live) arbeitet(b, () => freigeben(p, p.neueste));
+    else if (b.hasAttribute('data-konfiguration')) arbeitet(b, () => konfigurationOeffnen(p, zeigen));
     else if (b.hasAttribute('data-teile')) arbeitet(b, () => teileOeffnen(p, zeigen));
     else verwalten(p);
   };
@@ -120,7 +123,7 @@ async function freigeben(p, version, fenster) {
 }
 function verwalten(p) {
   const d = dialog(`<div class="pk-kopf"><h2>${esc(p.name)}</h2><button class="zu" type="button" data-zu aria-label="Schließen">×</button></div>
-    <div class="knoepfe links"><button class="btn" type="button" data-t="dateien">Teile &amp; Dateien</button><button class="btn" type="button" data-t="zip">Aktuelle ZIP laden</button>${p.live ? `<button class="btn" type="button" data-t="sichtbar">${p.sichtbar ? 'Ausblenden' : 'Einblenden'}</button>` : ''}<button class="btn gefahr" type="button" data-t="weg">Löschen</button></div>
+    <div class="knoepfe links"><button class="btn" type="button" data-t="konfiguration">Konfiguration</button><button class="btn" type="button" data-t="dateien">Teile &amp; Dateien</button><button class="btn" type="button" data-t="zip">Aktuelle ZIP laden</button>${p.live ? `<button class="btn" type="button" data-t="sichtbar">${p.sichtbar ? 'Ausblenden' : 'Einblenden'}</button>` : ''}<button class="btn gefahr" type="button" data-t="weg">Löschen</button></div>
     <h3>Versionen</h3><ul class="versionen">${p.versionen.map(v => `<li><div><b>Version ${v.version}</b>${v.version === p.live ? (p.sichtbar ? '<i class="gut">Online</i>' : '<i>Ausgeblendet</i>') : v.version === p.neueste ? '<i class="warten">Entwurf</i>' : ''}<span>${datum(v.am)} · ${esc(v.von)} · ${v.dateien} Dateien, ${v.mb.toLocaleString('de-DE')} MB${v.notiz ? `<br>${esc(v.notiz)}` : ''}</span></div><button class="btn" data-zip="${v.version}" aria-label="Version ${v.version} herunterladen">ZIP</button>${v.version === p.live ? '' : `<button class="btn" type="button" data-v="${v.version}">Veröffentlichen</button>`}</li>`).join('')}</ul>`, 'breit');
   d.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
@@ -129,6 +132,7 @@ function verwalten(p) {
     if (b.dataset.t === 'sichtbar') arbeitet(b, async () => { await api(`/produkte/${p.id}/sichtbar`, { methode: 'POST', daten: { an: !p.sichtbar } }); d.close(); zeigen(); });
     if (b.dataset.t === 'weg') arbeitet(b, async () => { if (!(await frage('Produkt löschen?', `„${p.name}“ verschwindet mit allen Versionen und SCHÄFER-Codes. Anfragen bleiben erhalten.`, 'Löschen', true))) return; await api(`/produkte/${p.id}`, { methode: 'DELETE' }); d.close(); toast('Produkt gelöscht'); zeigen(); });
     if (b.dataset.t === 'zip') arbeitet(b, () => alsZip(p));
+    if (b.dataset.t === 'konfiguration') { d.close(); konfigurationOeffnen(p, zeigen).catch(meldeFehler); }
     if (b.dataset.t === 'dateien') { d.close(); teileOeffnen(p, zeigen).catch(meldeFehler); }
   });
 }

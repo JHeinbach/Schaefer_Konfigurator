@@ -663,7 +663,7 @@ export function validateDefinition(def, opts = {}) {
   const checkCond = (c, where) => {
     const ch = charById(def, c.c);
     if (!ch) { add('fehler', 'Regeln', `${where}: unbekanntes Merkmal „${c.c}“.`); return; }
-    for (const list of [c.in, c.notIn, c.only, c.not]) if (Array.isArray(list)) for (const v of list) if (ch.type !== 'quantity' && !valueOf(ch, v)) add('fehler', 'Regeln', `${where}: „${ch.name}“ hat keinen Wert „${v}“.`);
+    for (const list of [c.in, c.notIn, c.only, c.not]) if (Array.isArray(list)) for (const v of list) if (ch.type !== 'quantity' && ch.type !== 'text' && !valueOf(ch, v)) add('fehler', 'Regeln', `${where}: „${ch.name}“ hat keinen Wert „${v}“.`);
     if (c.set !== undefined && ch.type !== 'quantity' && !valueOf(ch, c.set)) add('fehler', 'Regeln', `${where}: „${ch.name}“ hat keinen Wert „${c.set}“.`);
   };
   (def.rules || []).forEach((r, i) => {
@@ -704,7 +704,15 @@ export function validateDefinition(def, opts = {}) {
   // Simulation: Voreinstellung und Stichproben müssen einen Grundartikel ergeben
   if (!out.some(x => x.level === 'fehler')) {
     try {
+      const konflikte = new Set();
+      const pruefeWerte = e => {
+        for (const ch of chars) {
+          const st = e.state[ch.id];
+          if (st.allowed?.length === 0 || st.min > st.max) konflikte.add(ch.name || ch.id);
+        }
+      };
       const ev = evaluate(def, {});
+      pruefeWerte(ev);
       if (ev.bom.mainMissing) add('fehler', 'Prüfung', 'Mit den Voreinstellungen entsteht keine lieferbare Kombination (kein Grundartikel).');
       const realAdj = ev.adjustments.filter(a => !a.hidden);
       if (realAdj.length) add('warnung', 'Prüfung', `Die Voreinstellungen widersprechen den Regeln (${realAdj.map(a => (charById(def, a.c) || {}).name || a.c).join(', ')} wird automatisch angepasst).`);
@@ -713,8 +721,10 @@ export function validateDefinition(def, opts = {}) {
       for (let i = 0; i < 300; i++) {
         const inp = {}; for (const c of choiceChars) inp[c.id] = c.values[Math.floor(rnd() * c.values.length)].id;
         const e2 = evaluate(def, inp);
+        pruefeWerte(e2);
         if (e2.bom.mainMissing) bad++;
       }
+      for (const name of konflikte) add('fehler', 'Regeln', `Für „${name}“ bleibt bei mindestens einer Kombination kein zulässiger Wert. Bitte Regeln und Artikeltabelle prüfen.`);
       if (bad) add('fehler', 'Prüfung', `${bad} von 300 zufälligen Konfigurationen führen zu keinem Grundartikel. Bitte Artikeltabelle oder Regeln ergänzen.`);
       for (const pr of def.presets || []) {
         const e3 = evaluate(def, pr.values || {});

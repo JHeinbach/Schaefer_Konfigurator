@@ -120,3 +120,34 @@ Der Editor ersetzt die Geometrie im bestehenden Knoten. Namen, Drehpunkte, hinte
 Pro Vorgang sind bis zu 30 neue Varianten mit zusammen höchstens 400 MB und bis zu 150 MB je Datei möglich. Je Teil können bis zu 60 Varianten vorliegen. Bilder lassen sich im selben Dateiformat austauschen. Unter **Code** können Änderungen die Regeln selbst verändern.
 
 Die Produkt-ZIP enthält die im jeweiligen Stand eingesetzten Dateien. Die übrigen Varianten gehören zum Versionsverlauf in der Datenbank und zur Dateiablage. Bei einem neuen Paket-Upload werden Varianten für unveränderte Dateien übernommen. Für einen grundlegend anderen Aufbau, verformbare Netze, neue Animationen oder ausschließlich per Code erzeugte Geometrie bearbeite den Produktordner.
+
+## Regeln im Admin-Bereich bearbeiten
+
+Öffne **Produkte → Konfiguration**. Du bearbeitest immer die neueste Version. Unter **Regeln** kannst du bestehende Regeln aufklappen, ändern, deaktivieren oder löschen. Über **+ Regel hinzufügen** legst du eine neue an.
+
+- **Wenn** verbindet mehrere Bedingungen mit „und“. Mehrere Werte in derselben Auswahl bedeuten „einer davon“. Ohne Bedingung gilt die Regel immer.
+- **Dann** erlaubt oder sperrt Werte, legt einen Wert fest, blendet ein Merkmal aus oder begrenzt eine Zahl. Über **+ Wirkung** lassen sich mehrere Vorgaben kombinieren. Die Begründung erklärt die Änderung im Konfigurator.
+- **Merkmale & Start** enthält Schrittfolge, Namen, Hilfetexte, Standardwerte, Sichtbarkeit und die Ausführungen für Startseite und Konfigurator. Wenn ein Startbild nach einer Regeländerung nicht mehr zur hinterlegten Auswahl passt, überprüfe das betreffende Beispiel und das Bild.
+- **Auswahl testen** wertet die aktuellen Eingaben im Dialog aus. Die Testauswahl bleibt lokal. Nach **Entwurf speichern** kannst du den fertigen 3D-Aufbau über **Entwurf ansehen** prüfen. Erst **Veröffentlichen** schaltet die Version für Kunden frei.
+
+### Teileregeln für den 3D-Aufbau
+
+Wähle unter **Teile & Dateien** ein 3D-Teil und öffne **Teileregeln bearbeiten**. Die Liste enthält auch Regeln für das gesamte Modell und übergeordnete Baugruppen. Über **Konfiguration → Teileregeln** erreichst du alle Regeln des Produkts. Die Einzelvorschau zeigt die GLB vor der Montage. Die Regeln wirken nach der Montage im Konfigurator und in der Vorschaublase.
+
+Eine Regel kann für alle Ausführungen oder abhängig von Merkmalen gelten. Die folgenden Felder in `produkt.json` zeigen ein Beispiel für den Materialschrank. Wähle die Knotennummer immer aus dem jeweiligen Modell.
+
+```json
+"teilregeln": [{
+  "pfad": "modelle/schrank.glb", "nr": 1, "name": "Fachboden",
+  "when": [{ "c": "breite", "in": ["1200"] }],
+  "skalierung": [100, 100, 95],
+  "versatz": [0, 10, 0],
+  "drehung": [0, 0, 0],
+  "oberflaeche": { "merkmal": "korpusfarbe" }
+}]
+```
+
+- Pfad und GLB-Knotennummer identifizieren das Teil. Der Name dient zur Gegenprüfung. `nr: null` erfasst alle eingebauten Teile der Datei. `enabled: false` schaltet die Regel aus.
+- Die drei Zahlen stehen für X, Y, Z in den lokalen Achsen am Einbauort. Prozentwerte skalieren um die Mitte, Gradwerte drehen um die Mitte, der Versatz verschiebt in Millimetern. Das gilt bei wiederholten Teilen für jede Instanz. Passende Regeln wirken in Listenreihenfolge.
+- Als Oberfläche kannst du eine Farbe oder Holztextur (`wert`, etwa `"5010"`, `"#005A92"` oder `"eiche"`), ein Farbmerkmal (`merkmal`) oder ein Texturbild aus dem Produktpaket (`bild`) wählen. Optional beschränkt `material` die Oberfläche auf eine Materialrolle der GLB. Spätere Oberflächen überschreiben frühere auf den betroffenen Flächen.
+- Der Aufbaucode liefert die Grundgeometrie. Eigene Pakete sollten beim Kopieren und Strecken von GLB-Netzen die Herkunft in `geometry.userData` erhalten. Frei programmierte Berechnungen und rein per Code erzeugte Teile bleiben unter **Teile & Dateien → Code** bearbeitbar. Die 3D-Regeln verändern weder Artikelnummern noch Katalogmaße. Prüfe Passung und bewegliche Teile vor der Freigabe.

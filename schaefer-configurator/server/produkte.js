@@ -21,7 +21,7 @@ import { einstellungen as E, ROOT } from './einstellungen.js';
 import { q, tx, protokoll } from './db.js';
 import { fail } from './http.js';
 import { merken, leeren } from './kurzspeicher.js';
-import { ablegen, eintraege, inhalt } from './ablage.js';
+import { ablegen, eintraege, inhalt, baumVon } from './ablage.js';
 import { bereiche, kontaktVon } from './bereiche.js';
 import { paketPruefen, pfadOk, endung, ARTEN, MAX } from '../gemeinsam/paket.js';
 import { extendedNumber } from '../gemeinsam/engine.js';
@@ -79,8 +79,17 @@ export async function pruefen(roh, ergaenzen = true) {
     const alt = ID.test(id) ? await neueste(id) : null;
     if (alt) { for (const f of alt.dateien) if (!dateien.has(f.pfad)) { dateien.set(f.pfad, f.sha); uebernommen.push(f.pfad); } verz = await eintraege([...dateien.values()]); }
   }
-  // Nur Texte werden wirklich geladen; von Bildern und Modellen genügen Größe und das Ergebnis vom Hochladen
-  const inhalte = new Map(await Promise.all([...dateien.keys()].map(async p => { const e = await lesen(p); return [p, ARTEN[endung(p)] === 'text' ? await inhalt(e) : { length: Number(e.groesse), modell: e.modell }]; })));
+  // Nur Texte laden. Für Teileregeln bei älteren GLBs den Knotenbaum einmal nachtragen.
+  const inhalte = new Map(await Promise.all([...dateien.keys()].map(async p => {
+    const e = await lesen(p);
+    return [p, ARTEN[endung(p)] === 'text' ? await inhalt(e) : { length: Number(e.groesse), modell: e.modell }];
+  })));
+  let regeln;
+  try { regeln = JSON.parse(inhalte.get('produkt.json'))?.teilregeln; } catch { /* meldet die Paketprüfung */ }
+  if (Array.isArray(regeln)) for (const pfad of new Set(regeln.map(r => r?.pfad))) {
+    const m = inhalte.get(pfad)?.modell;
+    if (m && !m.fehler) m.baum = await baumVon(await lesen(pfad));
+  }
   const r = paketPruefen(inhalte), d = r.produkt;
   r.befunde.push(...syntax(inhalte));
   if (r.produkt?.bereich && !(await bereiche()).some(b => b.id === r.produkt.bereich)) r.befunde.push({ art: 'fehler', datei: 'produkt.json', text: `Den Geschäftsbereich „${r.produkt.bereich}“ gibt es noch nicht. Bitte zuerst unter „Team & Einstellungen“ anlegen.` });

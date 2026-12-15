@@ -28,19 +28,11 @@ async function schreiben(schluessel, b, typ = 'application/octet-stream') {
   fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(halb, b); fs.renameSync(halb, f);   // nie halbe Dateien
   return '';
 }
-// Alte Pakete haben nur eine Namensliste. Die Position im GLB bleibt auch bei gleichen Namen eindeutig.
-export function modellBaum(b) {
-  const j = JSON.parse(b.toString('utf8', 20, 20 + b.readUInt32LE(12))), baum = [], gesehen = new Set();
-  function besuche(nr, eltern = null, tiefe = 0) {
-    const n = j.nodes?.[nr];
-    if (!n || gesehen.has(nr) || tiefe > 100) return;
-    gesehen.add(nr);
-    const start = baum.length;
-    baum.push({ nr, eltern, tiefe, name: String(n.name || j.meshes?.[n.mesh]?.name || 'Teil ' + (nr + 1)) });
-    for (const kind of n.children || []) besuche(kind, nr, tiefe + 1);
-    if (n.mesh === undefined && baum.length === start + 1) baum.pop();
-  }
-  for (const nr of j.scenes?.[j.scene || 0]?.nodes || []) besuche(nr);
+// Ältere Dateien haben nur die Namen oder einen Baum ohne die Materialrollen.
+export async function baumVon(e) {
+  if (e.modell?.baum && (!e.modell.baum.length || e.modell.baum[0].materialien)) return e.modell.baum;
+  const { baum } = glbLesen(await inhalt(e));
+  await q.tun("UPDATE dateien SET modell = jsonb_set(COALESCE(modell, '{}'::jsonb), '{baum}', $1::jsonb) WHERE sha = $2 AND endung = '.glb'", JSON.stringify(baum), e.sha);
   return baum;
 }
 
@@ -54,7 +46,7 @@ export async function ablegen(b, endung, soll) {
   if (b.length > MAX.datei) fail(413, 'Die Datei ist größer als 150 MB.', { code: 'datei_gross' });
   if (await q.eine('SELECT 1 FROM dateien WHERE sha = $1 AND endung = $2', sha, endung)) return sha;
   // 3D-Modelle werden hier einmal gelesen; die Paketprüfung braucht danach nur noch das Ergebnis
-  let modell = null; if (endung === '.glb') { try { modell = { ...glbLesen(b), baum: modellBaum(b) }; } catch (e) { modell = { fehler: e.message }; } }
+  let modell = null; if (endung === '.glb') { try { modell = glbLesen(b); } catch (e) { modell = { fehler: e.message }; } }
   const url = await schreiben(`dateien/${sha}${endung}`, b, MIME[endung]);
   await q.tun('INSERT INTO dateien(sha, endung, groesse, url, modell) VALUES($1,$2,$3,$4,$5::jsonb) ON CONFLICT DO NOTHING', sha, endung, b.length, url, modell ? JSON.stringify(modell) : null);
   return sha;
