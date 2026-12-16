@@ -3,11 +3,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { server, browser, ordner, hochladen, ROOT, DATEN } from './hilfen.mjs';
+import { server, browser, ordner, hochladen, adminAnlegen, ROOT, DATEN } from './hilfen.mjs';
 
 const s = await server(); test.after(() => s.ende());
 const { ersterZugang } = await import('../server/konten.js'), admin = browser(s.basis), gast = browser(s.basis);
-await admin.post('/api/admin/einladung', { token: (await ersterZugang()).split('einladung=')[1], name: 'Test', email: 'admin@example.org', passwort: 'nur-fuer-tests-123' });
+await adminAnlegen(admin, (await ersterZugang()).split('einladung=')[1]);
 const paket = aendern => { const p = ordner(path.join(ROOT, 'beispiele', 'serverschrank')), d = JSON.parse(p.get('produkt.json').toString()); aendern(d); return p.set('produkt.json', Buffer.from(JSON.stringify(d))); };
 const post = () => fs.readdirSync(path.join(DATEN, 'postausgang')).sort().map(f => fs.readFileSync(path.join(DATEN, 'postausgang', f), 'utf8')), kopf = (m, n) => new RegExp(`^${n}: (.+(?:\\r?\\n[ \\t].+)*)`, 'mi').exec(m)?.[1].replace(/\r?\n[ \t]+/g, ' ') || '';
 const stand = async () => (await admin.get('/api/admin/team')).j.bereiche, setzen = bereiche => admin.put('/api/admin/bereiche', { bereiche });

@@ -10,7 +10,7 @@
    ===================================================================== */
 import { unzipSync, zipSync } from '/app/vendor/three/examples/jsm/libs/fflate.module.js';
 import { pfadOk, endung, MAX } from '/gemeinsam/paket.js';
-import { $, esc, api, dialog, meldeFehler, befundeHtml, arbeitet, toast } from './hilfen.js';
+import { $, esc, api, dialog, meldeFehler, befundeHtml, arbeitet, toast, neuesFenster } from './hilfen.js';
 
 /* ---------- 1. Einsammeln ---------- */
 const unsichtbar = p => p.split('/').some(t => t.startsWith('.') || t === '__MACOSX' || t === 'Thumbs.db');
@@ -112,7 +112,7 @@ export function paketDialog({ fertig, start }) {
     if (b.dataset.kopie !== undefined) navigator.clipboard.writeText(stand.befunde.map(x => `${x.art === 'fehler' ? 'Fehler' : 'Hinweis'}${x.datei ? ` in ${x.datei}` : ''}: ${x.text}`).join('\n')).then(() => toast('Liste kopiert'));
     if (b.dataset.als) {
       // Fenster sofort öffnen (sonst blockt der Browser es nach dem Warten) und danach auf die Vorschau schicken
-      const live = b.dataset.als === 'live', fenster = window.open('', '_blank');
+      const live = b.dataset.als === 'live', fenster = neuesFenster();
       arbeitet(b, async () => { try { const r = await api('/pakete/uebernehmen', { methode: 'POST', daten: { dateien: liste(), live, ergaenzen, notiz: $('#notiz', d).value } }); if (fenster) fenster.location = `/${r.adresse}${live ? '' : '?entwurf=1'}`; d.close(); toast(live ? `${r.name} ist online: /${r.adresse}` : `${r.name}: Version ${r.version} als Entwurf gespeichert`); fertig(); } catch (x) { fenster?.close(); throw x; } });
     }
   });

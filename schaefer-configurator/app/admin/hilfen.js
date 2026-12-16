@@ -10,15 +10,40 @@ export const $ = (s, el = document) => el.querySelector(s);
 export const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 export const datum = d => new Date(d).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' });
+/* Admin-Schlüssel dieses Tabs (Antwort der Anmeldung). Nur im sessionStorage: Er gilt für diesen Tab und geht beim Schließen verloren.
+   Code aus Produktpaketen läuft unter derselben Adresse, aber in anderen Tabs – dort fehlt der Schlüssel, Admin-Aufrufe scheitern. */
+const SCHLUESSEL = 'admin-schluessel';
+export const schluessel = () => { try { return sessionStorage.getItem(SCHLUESSEL) || ''; } catch { return ''; } };
+export const schluesselSetzen = wert => { try { if (wert) sessionStorage.setItem(SCHLUESSEL, wert); else sessionStorage.removeItem(SCHLUESSEL); } catch { /* privates Fenster */ } };
+/** Neues Fenster, das zuerst leer ist und später eine Seite (z. B. einen Entwurf mit Produktcode) zeigt. Browser kopieren beim Öffnen den
+    sessionStorage – den Schlüssel deshalb kurz herausnehmen; und das neue Fenster bekommt keinen Zugriff zurück auf diesen Tab. */
+export function neuesFenster() {
+  const s = schluessel(); schluesselSetzen('');
+  let f = null; try { f = window.open('', '_blank'); if (f) f.opener = null; } finally { schluesselSetzen(s); }
+  return f;
+}
 /** Aufruf der Schnittstelle; Fehler tragen hinweis, code, details.
- *  X-SKP bei schreibenden Aufrufen: der Server lehnt sie ohne diesen Kopf ab (Schutz gegen fremde Formulare).
- *  code 'zugang': Zugangsseite verlangt erneut das Entwicklerpasswort → neu laden. code 'anmelden': Sitzung abgelaufen. */
-export async function api(pfad, { methode = 'GET', daten, roh } = {}) {
-  const r = await fetch('/api/admin' + pfad, { method: methode, headers: { ...(methode !== 'GET' ? { 'X-SKP': '1' } : {}), ...(daten ? { 'Content-Type': 'application/json' } : {}) }, body: roh ?? (daten ? JSON.stringify(daten) : undefined) });
+ *  X-SKP bei schreibenden Aufrufen: der Server lehnt sie ohne diesen Kopf ab (Schutz gegen fremde Formulare). X-Admin: Schlüssel des Tabs.
+ *  code 'zugang': Zugangsseite verlangt erneut das Entwicklerpasswort → neu laden. code 'anmelden': Sitzung abgelaufen.
+ *  code 'zweifaktor_noetig': Zwei-Faktor zuerst einrichten. */
+export async function api(pfad, { methode = 'GET', daten, roh, antwort = false } = {}) {
+  const r = await fetch('/api/admin' + pfad, { method: methode, headers: { ...(methode !== 'GET' ? { 'X-SKP': '1' } : {}), ...(schluessel() ? { 'X-Admin': schluessel() } : {}), ...(daten ? { 'Content-Type': 'application/json' } : {}) }, body: roh ?? (daten ? JSON.stringify(daten) : undefined) });
+  if (antwort && r.ok) return r;
   const d = await r.json().catch(() => ({}));
   if (d.code === 'zugang') location.reload();
-  if (!r.ok) { const e = Object.assign(new Error(d.fehler || 'Das hat nicht geklappt.'), { hinweis: d.hinweis || '', code: d.code || '', details: d.details, status: r.status }); if (d.code === 'anmelden') dispatchEvent(new Event('abgemeldet')); throw e; }
+  if (!r.ok) {
+    const e = Object.assign(new Error(d.fehler || 'Das hat nicht geklappt.'), { hinweis: d.hinweis || '', code: d.code || '', details: d.details, status: r.status });
+    if (d.code === 'anmelden') { schluesselSetzen(''); dispatchEvent(new Event('abgemeldet')); }
+    if (d.code === 'zweifaktor_noetig') dispatchEvent(new Event('zweifaktor'));
+    throw e;
+  }
   return d;
+}
+/** Datei von /api/admin/… herunterladen (mit Schlüssel; ein einfacher Link schickt ihn nicht mit) */
+export async function herunterladen(pfad) {
+  const r = await api(pfad, { antwort: true }), name = /filename\*=UTF-8''([^;]+)/.exec(r.headers.get('content-disposition') || '')?.[1];
+  const a = document.createElement('a'); a.href = URL.createObjectURL(await r.blob()); a.download = name ? decodeURIComponent(name) : 'download';
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60_000);
 }
 export function toast(text, fehler = false) { const t = document.createElement('div'); t.className = 'toast' + (fehler ? ' fehler' : ''); t.textContent = text; const offen = $$('dialog[open]').at(-1);
   let ziel = offen?.querySelector('.dialogmeldungen');

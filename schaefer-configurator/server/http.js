@@ -85,18 +85,20 @@ export async function readJson(req, limit) {
    4. Sicherheits-Kopfzeilen
    --------------------------------------------------------------------- */
 /** Keine Inline-Skripte (außer der Importmap des Konfigurators, per Prüfsumme), Verbindungen nur zum eigenen Server und zur Dateiablage */
-export const csp = (hash = '', dateien = '') => `default-src 'self'; script-src 'self' ${hash} 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: ${dateien}; font-src 'self'; connect-src 'self' data: blob: ${dateien}; worker-src 'self' blob:; media-src 'self' blob:; object-src 'none'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'`;
-export function securityHeaders(res, { html = false, hash = '', dateien = '', secure = false, noindex = false } = {}) {
+export const csp = (hash = '', dateien = '', rahmen = "'self'") => `default-src 'self'; script-src 'self' ${hash} 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: ${dateien}; font-src 'self'; connect-src 'self' data: blob: ${dateien}; worker-src 'self' blob:; media-src 'self' blob:; object-src 'none'; frame-ancestors ${rahmen}; base-uri 'self'; form-action 'self'`;
+/** admin: Admin-Seite nie in einem Rahmen, auch nicht auf der eigenen Adresse, und ohne Verbindung zu einem öffnenden Fenster
+    (noopener-allow-popups trennt auch gleiche Herkunft – Code aus Produktpaketen soll keinen Zugriff auf den Admin-Tab bekommen) */
+export function securityHeaders(res, { html = false, hash = '', dateien = '', secure = false, noindex = false, admin = false } = {}) {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'same-origin');
-  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
-  res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
+  res.setHeader('X-Frame-Options', admin ? 'DENY' : 'SAMEORIGIN');
+  res.setHeader('Cross-Origin-Opener-Policy', admin ? 'noopener-allow-popups' : 'same-origin');
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), bluetooth=()');
   res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');     // fremde Seiten können Antworten nicht einbetten/auslesen
   res.setHeader('X-Permitted-Cross-Domain-Policies', 'none');
   if (secure) res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
   if (noindex) res.setHeader('X-Robots-Tag', 'noindex, nofollow');
-  if (html) res.setHeader('Content-Security-Policy', csp(hash, dateien));
+  if (html) res.setHeader('Content-Security-Policy', csp(hash, dateien, admin ? "'none'" : "'self'"));
 }
 
 /* ---------------------------------------------------------------------

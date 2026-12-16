@@ -1,4 +1,4 @@
-/* Tests – Server mit leerer Datenbank im Speicher. Inhalt: server(), browser(basis), ordner(pfad), hochladen() */
+/* Tests – Server mit leerer Datenbank im Speicher. Inhalt: server(), browser(basis), totp(), adminAnlegen(), ordner(pfad), hochladen() */
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -8,16 +8,34 @@ import { fileURLToPath } from 'node:url';
 Object.assign(process.env, { OHNE_ENV: '1', DATEN_IM_SPEICHER: '1', DATEN: fs.mkdtempSync(path.join(os.tmpdir(), 'konfig-test-')), SMTP_HOST: '', ADRESSE: '', ZUGANG_PASSWORT: '', DATABASE_URL: '', BLOB_READ_WRITE_TOKEN: '', VERCEL: '', GEHEIMNIS: '' });
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), DATEN = process.env.DATEN;
 export async function server() { const { starten } = await import('../server/start.js'), s = await starten({ port: 0 }); return { ...s, basis: `http://localhost:${s.port}`, async ende() { await s.ende(); fs.rmSync(DATEN, { recursive: true, force: true }); } }; }
-/** Kleiner Browser: merkt sich Cookies */
+/** Kleiner Browser: merkt sich Cookies und – wie der Admin-Tab – den Admin-Schlüssel aus der Anmeldung (Kopfzeile X-Admin) */
 export function browser(basis) {
-  let cookie = '';
+  let cookie = '', schluessel = '';
   const ruf = async (methode, pfad, daten, kopf = {}) => {
-    const roh = Buffer.isBuffer(daten), r = await fetch(basis + pfad, { method: methode, redirect: 'manual', headers: { ...(cookie ? { cookie } : {}), ...(methode !== 'GET' ? { 'X-SKP': '1' } : {}), ...(daten && !roh ? { 'Content-Type': 'application/json' } : {}), ...kopf }, body: roh ? daten : daten ? JSON.stringify(daten) : undefined });
+    const roh = Buffer.isBuffer(daten), r = await fetch(basis + pfad, { method: methode, redirect: 'manual', headers: { ...(cookie ? { cookie } : {}), ...(schluessel ? { 'X-Admin': schluessel } : {}), ...(methode !== 'GET' ? { 'X-SKP': '1' } : {}), ...(daten && !roh ? { 'Content-Type': 'application/json' } : {}), ...kopf }, body: roh ? daten : daten ? JSON.stringify(daten) : undefined });
     const c = r.headers.get('set-cookie'); if (c) cookie = c.split(';')[0];
     const buf = Buffer.from(await r.arrayBuffer()); let j = null; try { j = JSON.parse(buf.toString('utf8')); } catch { /* kein JSON */ }
+    if (j?.schluessel) schluessel = j.schluessel;
     return { status: r.status, j, buf, kopf: r.headers };
   };
-  return { get: (p, k) => ruf('GET', p, undefined, k), post: (p, d, k) => ruf('POST', p, d || {}, k), put: (p, d, k) => ruf('PUT', p, d, k), del: p => ruf('DELETE', p) };
+  return { get: (p, k) => ruf('GET', p, undefined, k), post: (p, d, k) => ruf('POST', p, d || {}, k), put: (p, d, k) => ruf('PUT', p, d, k), del: p => ruf('DELETE', p),
+    /** Admin-Schlüssel vergessen (wie ein neuer Tab) */ ohneSchluessel() { schluessel = ''; } };
+}
+/** App-Code nach RFC 6238 (unabhängig vom Server nachgerechnet); versatz in 30-Sekunden-Schritten */
+export function totp(geheimnis, versatz = 0) {
+  let bits = '', zahl = Math.floor(Date.now() / 30000) + versatz;
+  for (const z of geheimnis) bits += 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'.indexOf(z).toString(2).padStart(5, '0');
+  const schluessel = Buffer.from(bits.match(/.{8}/g).map(b => parseInt(b, 2))), msg = Buffer.alloc(8); msg.writeBigUInt64BE(BigInt(zahl));
+  const h = crypto.createHmac('sha1', schluessel).update(msg).digest(), o = h[19] & 15;
+  return String((h.readUInt32BE(o) & 0x7fffffff) % 1e6).padStart(6, '0');
+}
+/** Erstes Konto über den Einladungslink einrichten und Zwei-Faktor einschalten (Pflicht); liefert das App-Geheimnis */
+export async function adminAnlegen(b, token, daten = {}, kopf = {}) {
+  const r = await b.post('/api/admin/einladung', { token, name: 'Test', email: 'admin@example.org', passwort: 'nur-fuer-tests-123', ...daten }, kopf);
+  if (r.status !== 200) throw new Error(r.j?.fehler || String(r.status));
+  const { geheimnis } = (await b.post('/api/admin/zweifaktor', {}, kopf)).j;
+  const z = await b.put('/api/admin/zweifaktor', { code: totp(geheimnis) }, kopf); if (z.status !== 200) throw new Error(z.j?.fehler || String(z.status));
+  return geheimnis;
 }
 export function ordner(o, rel = '') { const m = new Map(); for (const e of fs.readdirSync(path.join(o, rel), { withFileTypes: true })) { const p = rel ? `${rel}/${e.name}` : e.name; if (e.isDirectory()) for (const [k, v] of ordner(o, p)) m.set(k, v); else m.set(p, fs.readFileSync(path.join(o, p))); } return m; }
 const sha = b => crypto.createHash('sha256').update(b).digest('hex'), TEIL = 4 * 1024 * 1024;

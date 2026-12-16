@@ -8,7 +8,7 @@
    ===================================================================== */
 import { createRouter, readJson, readBody, sendJson, sendError, sendFile, MIME, fail, HttpError, securityHeaders } from './http.js';
 import { einstellungen as E } from './einstellungen.js';
-import { vorfilter } from './vorfilter.js';
+import { vorfilter, netzSchluessel } from './vorfilter.js';
 import * as teile from './teile.js';
 import * as produkte from './produkte.js';
 import * as ablage from './ablage.js';
@@ -27,40 +27,54 @@ const r = createRouter();
 // Anschluss des Besuchers. Hinter einem Proxy (HINTER_PROXY=1, Vercel) zählt der letzte Eintrag in X-Forwarded-For: den hat der
 // eigene Proxy angehängt; frühere Einträge kann der Besucher selbst fälschen. Ohne Proxy gilt die Adresse der Verbindung.
 const ipVon = req => (E.proxy && String(req.headers['x-forwarded-for'] || '').split(',').at(-1).trim()) || req.socket.remoteAddress || '';
+// Für Drosseln: IPv6 als ganzes /64-Netz (wie der Vorfilter) – sonst könnte ein Anschluss mit jeder seiner vielen Adressen neu zählen
+const netz = req => netzSchluessel(ipVon(req));
 
 /* ---------- 1. Öffentlich ---------- */
 r.get('/api/status', async (req, res) => { await q.eine('SELECT 1'); sendJson(res, 200, { ok: true }); });
-r.post('/api/zugang', async (req, res) => { await zugangPruefen((await readJson(req, 4096)).passwort, ipVon(req), res); sendJson(res, 200, {}); });
+r.post('/api/zugang', async (req, res) => { await zugangPruefen((await readJson(req, 4096)).passwort, netz(req), res); sendJson(res, 200, {}); });
 r.get('/api/katalog', async (req, res) => sendJson(res, 200, { produkte: await produkte.katalog(), telefon: await produkte.telefonAller() }));
 r.get('/api/produkt/:adresse', async (req, res, { p, suche }) => {
-  const entwurf = suche.get('entwurf') === '1'; if (entwurf && !(await konten.wer(req))) fail(401, 'Entwürfe sieht nur, wer im Admin-Bereich angemeldet ist.', { code: 'anmelden' });
+  const entwurf = suche.get('entwurf') === '1'; if (entwurf && !(await konten.entwurfErlaubt(req))) fail(401, 'Entwürfe sieht nur, wer im Admin-Bereich angemeldet ist.', { code: 'anmelden' });
   sendJson(res, 200, { produkt: await produkte.produktFuer(p.adresse.toLowerCase().slice(0, 60), entwurf) });
 });
 r.post('/api/nummer', async (req, res) => {
-  await konten.drossel('nummer:' + ipVon(req), 200);
+  await konten.drossel('nummer:' + netz(req), 200);
   const b = await readJson(req, 64 * 1024), def = await produkte.datenFuerAnfrage(b.produkt); if (!def) fail(404, 'Dieses Produkt ist nicht verfügbar.', { code: 'produkt_fehlt' });
   const ev = evaluate(def, Object.fromEntries(def.characteristics.map(c => [c.id, b.werte?.[c.id]]).filter(([, v]) => ['string', 'number'].includes(typeof v))));
   sendJson(res, 200, { nummer: await produkte.nummerFuer(def, ev) });
 });
 r.get('/api/nummer/:nr', async (req, res, { p }) => {
-  await konten.drossel('code:' + ipVon(req), 60);
+  await konten.drossel('nummercode:' + netz(req), 60);
   sendJson(res, 200, (await produkte.nummerSuchen(p.nr)) || fail(404, 'Dieser Code ist nicht bekannt.', { code: 'code_unbekannt', hinweis: 'Bitte die Schreibweise prüfen.' }));
 });
+// Warenkorb: Wer Schlüssel durchprobiert, erzeugt Fehlversuche – die sind je Netz eigens und knapp begrenzt (30 je 15 Minuten)
 for (const [pfad, tun] of /** @type {const} */ ([['anlegen', b => warenkorb.anlegen(b)], ['oeffnen', b => warenkorb.oeffnen(b.schluessel)], ['speichern', b => warenkorb.speichern(b.schluessel, b.positionen)]]))
-  r.post('/api/warenkorb/' + pfad, async (req, res) => { await konten.drossel(`korb-${pfad}:${ipVon(req)}`, pfad === 'anlegen' ? 20 : 120); sendJson(res, 200, await tun(await readJson(req, 2.5 * 1024 * 1024))); });
+  r.post('/api/warenkorb/' + pfad, async (req, res) => {
+    const n = netz(req); await konten.drossel(`korb-${pfad}:${n}`, pfad === 'anlegen' ? 20 : 120); await konten.gesperrt('korb-fehl:' + n, 30);
+    try { sendJson(res, 200, await tun(await readJson(req, 2.5 * 1024 * 1024))); }
+    catch (e) { if (e instanceof HttpError && e.code === 'warenkorb_fehlt') await konten.drossel('korb-fehl:' + n, 30); throw e; }
+  });
 r.post('/api/anfrage', async (req, res) => {
-  const b = await readJson(req, 4 * 1024 * 1024);
-  await konten.drossel('anfrage:' + ipVon(req), 20); await konten.drossel('anfrage:' + String(b.kontakt?.email || '').trim().toLowerCase().slice(0, 160), 8);
+  const b = await readJson(req, 4 * 1024 * 1024), n = netz(req);
+  await konten.drossel('anfrage:' + n, 6); await konten.drossel('anfrage-tag:' + n, 30, 24 * 60); await konten.drossel('anfrage:' + String(b.kontakt?.email || '').trim().toLowerCase().slice(0, 160), 8);
   sendJson(res, 200, await anfragen.anlegen(b));
 });
 
 /* ---------- 2. Admin ---------- */
-r.get('/api/admin/einladung/:token', async (req, res, { p }) => { await konten.drossel('einladung:' + ipVon(req), 30); sendJson(res, 200, await konten.einladungLesen(p.token)); });
-r.post('/api/admin/einladung', async (req, res) => { await konten.drossel('einladung:' + ipVon(req), 30); sendJson(res, 200, { konto: await konten.einladungEinloesen(await readJson(req, 8192), res) }); });
-r.post('/api/admin/anmelden', async (req, res) => sendJson(res, 200, await konten.anmelden(await readJson(req, 8192), ipVon(req), res)));
+r.get('/api/admin/einladung/:token', async (req, res, { p }) => { await konten.drossel('einladung:' + netz(req), 30); sendJson(res, 200, await konten.einladungLesen(p.token)); });
+r.post('/api/admin/einladung', async (req, res) => { await konten.drossel('einladung:' + netz(req), 30); sendJson(res, 200, await konten.einladungEinloesen(await readJson(req, 8192), res)); });
+r.post('/api/admin/anmelden', async (req, res) => sendJson(res, 200, await konten.anmelden(await readJson(req, 8192), netz(req), res)));
 r.post('/api/admin/abmelden', async (req, res) => { await konten.abmelden(req, res); sendJson(res, 200, {}); });
-/** Route nur für Angemeldete */
-const admin = (methode, pfad, tun) => r[methode]('/api/admin' + pfad, async (req, res, o) => { const ich = await konten.wer(req); if (!ich) fail(401, 'Bitte anmelden.', { code: 'anmelden' }); const a = await tun({ req, res, ich, wer: ich.email, ...o }); if (!res.headersSent) sendJson(res, 200, a ?? {}); });
+/** Route nur für Angemeldete: Sitzungs-Cookie und Admin-Schlüssel des Tabs (X-Admin, siehe konten.js). Ohne eingerichtete Zwei-Faktor-
+    Anmeldung nur das Nötigste, um sie einzurichten – sie ist für jedes Konto Pflicht. ohneTab: nur Cookie, für reine Produktdaten, die der
+    Browser auch über Weiterleitungen zur Dateiablage lädt (dorthin darf keine eigene Kopfzeile mit). */
+const OHNE_ZWEIFAKTOR = new Set(['get /ich', 'post /zweifaktor', 'put /zweifaktor']);
+const admin = (methode, pfad, tun, { ohneTab = false } = {}) => r[methode]('/api/admin' + pfad, async (req, res, o) => {
+  const ich = await konten.wer(req, { tab: !ohneTab }); if (!ich) fail(401, 'Bitte anmelden.', { code: 'anmelden' });
+  if (!ich.totp && !OHNE_ZWEIFAKTOR.has(`${methode} ${pfad}`)) fail(403, 'Bitte zuerst die Zwei-Faktor-Anmeldung einrichten.', { code: 'zweifaktor_noetig', hinweis: 'Sie ist für jedes Konto Pflicht.' });
+  const a = await tun({ req, res, ich, wer: ich.email, ...o }); if (!res.headersSent) sendJson(res, 200, a ?? {});
+});
 admin('get', '/ich', ({ ich }) => ({ konto: konten.oeffentlich(ich) }));
 admin('get', '/produkte', async () => ({ produkte: await produkte.liste() }));
 // Hochladen: 1. was fehlt?  2. fehlende Dateien (in Teilen bis 4 MB)  3. Liste prüfen  4. übernehmen
@@ -80,7 +94,7 @@ admin('get', '/produkte/:id/teil', async ({ p, suche, res }) => {
   const e = await teile.einzeldatei(p.id, suche.get('version'), suche.get('pfad'), suche.has('nr') ? Number(suche.get('nr')) : null, suche.get('sha'));
   if (e.url) { res.writeHead(302, { Location: e.url, 'Cache-Control': 'private, no-store' }); res.end(); return; }
   sendFile(res, e.bytes || await ablage.inhalt(e), { type: MIME[e.endung] });
-});
+}, { ohneTab: true });
 admin('put', '/produkte/:id/teil', async ({ req, p, wer }) => teile.speichern(p.id, await readJson(req, 65536), wer));
 admin('put', '/produkte/:id/datei', async ({ req, p, wer }) => { const b = await readJson(req, 5 * 1024 * 1024); return produkte.dateiAendern(p.id, String(b.pfad || ''), String(b.text ?? ''), { wer, ...(b.version === undefined ? {} : { basisVersion: b.version, basisStand: b.stand }), notiz: `${b.pfad} im Browser geändert`, live: false }); });
 admin('get', '/anfragen', async () => ({ anfragen: await anfragen.liste() }));

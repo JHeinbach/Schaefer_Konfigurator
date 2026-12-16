@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import net from 'node:net';
-import { server, browser } from './hilfen.mjs';
+import { server, browser, totp } from './hilfen.mjs';
 process.env.ZUGANG_PASSWORT = 'startpasswort';
 const s = await server();
 
@@ -22,6 +22,7 @@ const { ersterZugang } = await import('../server/konten.js'), { q } = await impo
 let cookie = ''; const mit = async (m, p, d) => { const r = await admin[m](p, ...(m === 'get' ? [{ cookie }] : [d, { cookie }])); const c = r.kopf.get('set-cookie'); if (c) { const [n] = c.split('='); cookie = [...cookie.split('; ').filter(x => x && !x.startsWith(n + '=')), c.split(';')[0]].join('; '); } return r; };
 await mit('post', '/api/zugang', { passwort: 'startpasswort' });
 await mit('post', '/api/admin/einladung', { token: (await ersterZugang()).split('einladung=')[1], name: 'Test', email: 'admin@example.org', passwort: 'nur-fuer-tests-123' });
+await mit('put', '/api/admin/zweifaktor', { code: totp((await mit('post', '/api/admin/zweifaktor', {})).j.geheimnis) });
 
 test('E-Mail-Versand: geprüft, verschlüsselt, sofort aktiv', async () => {
   const b = { host: '127.0.0.1', port: 2525, benutzer: 'login', passwort: 'falsch', name: 'SCHÄFER Konfigurator', adresse: 'absender@example.org' };
