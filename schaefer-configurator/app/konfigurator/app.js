@@ -473,7 +473,7 @@ function tuerenMerken() {
   return () => {
     for (const [d, t, a] of stand) { d.target = t; d.ang = a; d.anim.value = a; d.set(a); }
     if (S.tueren !== wunsch) Stage.doors('all', S.tueren);
-    Stage.renderer.shadowMap.needsUpdate = true; Stage.CS.mark(); Stage.invalidate(true);   // Schatten der Aufnahme nicht stehen lassen
+    Stage.renderer.shadowMap.needsUpdate = true; Stage.invalidate(true);   // Schatten der Aufnahme nicht stehen lassen
   };
 }
 /* Produktbild für Zusammenfassung, Anfrage, E-Mail und Angebotsunterlagen: Perspektive, freigestellt (unabhängig vom
