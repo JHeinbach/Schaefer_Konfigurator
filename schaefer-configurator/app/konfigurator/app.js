@@ -15,6 +15,7 @@ import { createProductStage } from '/app/buehne/product-stage.js';
 import { createFenster } from './fenster.js';
 import { initKit, defineMaterials as kitMaterials } from '/app/buehne/kit.js';
 import { evaluate, charById, nameOf } from '/gemeinsam/engine.js';
+import { esc } from '/gemeinsam/html.js';
 import { widerspruch } from '/gemeinsam/auswahl.js';
 import { COLORS } from '/gemeinsam/farben.js';
 import { produktLaden } from './produkt.js';
@@ -31,7 +32,6 @@ let P = null, PRODUKT = '';
 const DATENSCHUTZ = 'https://www.schaefer-werke.de/de/datenschutz/';
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const reduziert = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const LS = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch { /* privat */ } } };
 const ICON = {

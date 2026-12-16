@@ -6,9 +6,11 @@
      3. Rückmeldung: toast, meldeFehler, dialog, frage (Ja/Nein), arbeitet (Knopf sperren)
      4. befundeHtml: Prüfergebnis eines Produktpakets als Liste
    ===================================================================== */
+import { esc } from '/gemeinsam/html.js';
+
 export const $ = (s, el = document) => el.querySelector(s);
 export const $$ = (s, el = document) => [...el.querySelectorAll(s)];
-export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+export { esc };
 export const datum = d => new Date(d).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' });
 /** Aufruf der Schnittstelle; Fehler tragen hinweis, code, details.
  *  X-SKP bei schreibenden Aufrufen: der Server lehnt sie ohne diesen Kopf ab (Schutz gegen fremde Formulare).

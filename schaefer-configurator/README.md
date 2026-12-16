@@ -75,23 +75,28 @@ schaefer-configurator/
 │   ├── db.js, schema.sql    PostgreSQL oder eingebaute Datenbank; Schema ergänzt sich selbst
 │   ├── ablage.js            Dateien der Produktpakete: Ordner DATEN oder Vercel Blob
 │   ├── produkte.js          Pakete hochladen, prüfen, Versionen veröffentlichen
+│   ├── teile.js, modell.js  Teileverwaltung: Dateien und GLB-Teile einzeln austauschen
 │   ├── anfragen.js          Kundenanfragen mit E-Mail und PDF
 │   ├── warenkorb.js         geteilter Warenkorb ohne Konto
 │   ├── konten.js, totp.js   Admin-Konten, Einladung, Zwei-Faktor
 │   ├── zugang.js            Entwicklerpasswort vor der ganzen Seite (Vorschau)
 │   ├── vorfilter.js         bremst Anfragefluten vor der Datenbank
 │   ├── bereiche.js          Geschäftsbereiche und ihre Kontaktadressen
+│   ├── kurzspeicher.js      hält öffentliche Antworten kurz im Speicher
+│   ├── ki-anleitung.js      Anleitung für KI-Werkzeuge (aus docs/ zusammengesetzt)
 │   ├── mail.js, vorlagen/   E-Mail-Versand, E-Mail- und PDF-Vorlagen
 │   └── …                    Schrift und Logo für PDF/E-Mail, Tabellen-Export, Zertifikat der Datenbank
 ├── gemeinsam/               läuft in Browser und Server gleich
 │   ├── engine.js            Regeln, Auswahl, Typenschlüssel
-│   ├── paket.js             Prüfregeln für Produktpakete
-│   └── farben.js, auswahl.js
+│   ├── paket.js, regeln.js  Prüfregeln für Produktpakete und ihre Teileregeln
+│   ├── farben.js            Farben und Holz (für Pakete: konfigurator/farben)
+│   ├── auswahl.js           welcher Wert gerade wählbar ist
+│   └── html.js              HTML maskieren
 ├── app/                     Oberfläche, ohne Build-Schritt
 │   ├── start.html, start/   Produktauswahl (/)
 │   ├── konfigurator.html    Konfigurator (/<produkt>)
 │   ├── konfigurator/        Ablauf, Warenkorb, Vorschau, Räume; produkt.js ist der Vertrag mit den Paketen
-│   ├── buehne/              3D-Bühne (Three.js): Licht, Kamera, Bedienung, Materialien
+│   ├── buehne/              3D-Bühne (Three.js): Licht, Kamera, Bedienung; kit.js laden Pakete als konfigurator/kit
 │   ├── raeume/              vier Raum-Umgebungen als 3D-Modell (Umkleide, Werkstatt, Büro, Sichtbeton)
 │   ├── admin.html, admin/   Admin-Bereich (/admin)
 │   ├── zugang.html, zugang/ Seite für das Entwicklerpasswort
@@ -101,6 +106,7 @@ schaefer-configurator/
 ├── beispiele/               Vorlagen für neue Produkte (Schrank, Tisch, Rollcontainer, Serverschrank)
 ├── werkzeug/paket.mjs       npm run paket: Paket anlegen, prüfen, packen
 ├── docs/PRODUKTPAKET.md     Aufbau eines Produktordners
+├── docs/KI-AUFTRAG.md       Auftrag für KI-Werkzeuge, die ein Produkt bauen
 ├── tests/                   npm test: gesamter Ablauf über den echten Server
 ├── api/index.js, vercel.json   nur für den Betrieb auf Vercel
 └── Dockerfile               nur für den Betrieb im Container
