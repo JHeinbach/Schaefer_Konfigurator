@@ -933,6 +933,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
     buildShots(group);
     interactionIndex.set(root);
     HS.set(group.userData.hotspots);
+    const b = new THREE.Box3().setFromObject(root);
     baseBox = contentBox();
     { const o = orbit(); Scenery.fit(baseBox); reach = o ? o.dist : 5; }
     controls.maxDistance = Math.max(3.5, reach * 2.4); updateFog();
