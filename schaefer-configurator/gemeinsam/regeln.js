@@ -7,7 +7,7 @@ export const wirkungen = r => Array.isArray(r.then) ? r.then : r.then ? [r.then]
 // Bei bisherigen Einzelregeln stehen Pfad, Knotennummer und Name direkt an der Regel.
 export const regelZiele = r => r?.ziele === undefined ? [r] : Array.isArray(r.ziele) ? r.ziele : [];
 export const zielId = z => z.pfad + '#' + z.nr;
-export const istOberflaeche = id => Object.hasOwn(COLORS, id) || Object.hasOwn(TEXTURES, id) || /^#[0-9a-f]{6}$/i.test(id);
+const istOberflaeche = id => Object.hasOwn(COLORS, id) || Object.hasOwn(TEXTURES, id) || /^#[0-9a-f]{6}$/i.test(id);
 export const farbmerkmal = c => c?.values?.length && c.values.every(v => istOberflaeche(v.id));
 export const achsen = {
   skalierung: { titel: 'Skalierung', einheit: '%', start: 100, min: 1, max: 1000 },
