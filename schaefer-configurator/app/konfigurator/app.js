@@ -189,7 +189,7 @@ const Szenen = createSzenen({ produktBreite: () => (S.masse ? S.masse.breite / 1
 /** Ränder der Bühne: gleichmäßig, unten die Werkzeugleiste, mit Bemaßung mehr Platz */
 function raender() {
   const w = $('#stageWrap'), b = $('#pillTools'), W = w.clientWidth || 1, H = $('#stage').clientHeight || 1;
-  const m = Math.max(16, Math.min(W, H) * 0.055), mass = UI.masse && Float?.state !== 'schwebt', q = mass ? Math.max(92, W * 0.14) : m, v = mass ? Math.max(30, H * 0.07) : m;   // q/v: Rand quer/oben (Bemaßung braucht Platz)
+  const m = Math.max(16, Math.min(W, H) * 0.055), mass = UI.masse, q = mass ? Math.max(92, W * 0.14) : m, v = mass ? Math.max(30, H * 0.07) : m;   // q/v: Rand quer/oben (Bemaßung braucht Platz)
   const da = b && b.offsetParent && b.style.visibility !== 'hidden', cs = da ? getComputedStyle(b) : null;
   // Telefon: Leiste hochkant am linken Rand → Platz links statt unten
   if (cs && cs.flexDirection === 'column') {
@@ -260,7 +260,6 @@ async function umbauen() {
   if (S.tueren) Stage.doors('all', true);
   masseZeichnen(true);
   zusammenfassungAktualisieren();
-  Float?.check();
 }
 const inhaltNachladen = () => P.inhaltLaden && S.bausatz && Promise.resolve(P.inhaltLaden(S.bausatz)).then(da => {
   if (!UI.inhalt) return;
@@ -297,7 +296,7 @@ function tuerKnopf() { const b = $('#tuerKnopf'); b.setAttribute('aria-pressed',
 /* Bemaßung: außen immer Breite, Höhe, Tiefe; weitere Maße zeichnet das Paket (bemassen) */
 function masseZeichnen(neu = false) {
   if (!Stage) return;
-  if (!UI.masse || Float?.state === 'schwebt' || Float?.state === 'geparkt') { Stage.Dims.show(false, neu); if (neu) Stage.Dims.clear(); return; }
+  if (!UI.masse) { Stage.Dims.show(false, neu); if (neu) Stage.Dims.clear(); return; }
   Stage.Dims.clear();
   if (!S.gruppe) return;
   P.bemassen({ THREE, gruppe: S.gruppe, dim: Stage.Dims.dim, offen: Stage.Doors.list.some(t => t.target > 0.5), eng: $('#stage').clientWidth < 520, ansicht });
@@ -379,10 +378,10 @@ function buehneStarten() {
   versatz(); new ResizeObserver(versatz).observe(document.body);
   // Telefon: 3D-Ansicht fest oben, Großansicht per Knopf (fenster.js)
   Float = createFenster({
-    wrap: $('#stageWrap'), spalte: $('.buehne-spalte'), slot: $('.stage-slot'), kopf: $('#kopf'), ctl: $('#fensterCtl'), lasche: $('#fensterLasche'), schliessen: $('#stageClose'),
+    wrap: $('#stageWrap'), spalte: $('.buehne-spalte'), schliessen: $('#stageClose'),
     // beim Ausfüllen der Anfrage (Schrittansicht) bleibt der Platz für das Formular frei
     erlaubt: () => !!S.bausatz && S.schritte[S.schritt]?.id !== 'anfrage',
-    onWechsel(z) { Stage.controls.touchScroll = z === 'angedockt'; masseZeichnen(true); if (z === 'schwebt') szeneOffen(false); },
+    onWechsel(z) { Stage.controls.touchScroll = z === 'angedockt'; masseZeichnen(true); },
   });
 }
 
@@ -652,7 +651,6 @@ function zeichnen({ neu = false, fokus = null } = {}) {
   zusUntenZeichnen(jetzt === 'zusammenfassung');
   if (jetzt === 'zusammenfassung') galerieStarten();
   if (fokus) { const el = $(`[data-m="${CSS.escape(fokus.m)}"][data-v="${CSS.escape(fokus.v)}"]`); el?.focus({ preventScroll: true }); window.scrollTo(0, scroll); }
-  Float?.check();
 }
 function schrittWechseln(i) {
   if (sendet) return;
