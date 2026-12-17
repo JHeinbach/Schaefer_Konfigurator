@@ -8,6 +8,7 @@
 import { q, tx, protokoll } from './db.js';
 import { fail } from './http.js';
 import { mailSenden } from './mail.js';
+import { zaehlen } from './konten.js';
 import { bereichVon, emailOk, PLATTFORM } from './bereiche.js';
 import { einstellungen as E } from './einstellungen.js';
 import { datenFuerAnfrage, nummerFuer } from './produkte.js';
@@ -17,12 +18,14 @@ import { toCsv } from './tabellen.js';
 import { evaluate, summarize, bomTotals } from '../gemeinsam/engine.js';
 
 const kurz = (v, n) => String(v ?? '').trim().slice(0, n), MAX_POSITIONEN = 12;
+/** Einzeilige Angaben (Name, Firma …): ohne Zeilenumbrüche und Steuerzeichen – sie landen in Betreff, Anrede und Tabellen */
+const zeile = (v, n) => String(v ?? '').replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g, ' ').trim().slice(0, n);
 const bildOk = (b, max) => (typeof b === 'string' && b.length <= max && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(b) ? b : '');
 
 /* ---------- 1. Anlegen ---------- */
 export async function anlegen(b) {
   if (kurz(b.website, 10)) return { vorgang: 'A00-00000', vorgaenge: [], bestaetigung: true };   // Falle für Formular-Roboter
-  const k = b.kontakt || {}, kontakt = { name: kurz(k.name, 120), email: kurz(k.email, 160).toLowerCase(), unternehmen: kurz(k.unternehmen, 160), telefon: kurz(k.telefon, 60), plz: kurz(k.plz, 12), ort: kurz(k.ort, 120) };
+  const k = b.kontakt || {}, kontakt = { name: zeile(k.name, 120), email: zeile(k.email, 160).toLowerCase(), unternehmen: zeile(k.unternehmen, 160), telefon: zeile(k.telefon, 60), plz: zeile(k.plz, 12), ort: zeile(k.ort, 120) };
   if (!kontakt.name) fail(400, 'Bitte Ihren Namen angeben.', { code: 'name_fehlt' });
   if (!emailOk(kontakt.email)) fail(400, 'Bitte eine gültige E-Mail-Adresse angeben.', { code: 'email_ungueltig' });
   if (b.einwilligung !== true) fail(400, 'Bitte stimmen Sie der Verarbeitung Ihrer Angaben zu.', { code: 'einwilligung_fehlt' });
@@ -31,12 +34,14 @@ export async function anlegen(b) {
   const kennung = /^[\w-]{8,64}$/.test(String(b.anfrageId || '')) ? `${b.anfrageId}|${kontakt.email}` : null;
   const antwort = a => ({ vorgang: a.nr, nummer: a.positionen[0].code, bestaetigung: a.mail_kunde !== false, vorgaenge: a.positionen.map((_, i) => ({ vorgang: a.positionen.length > 1 ? `${a.nr}-${i + 1}` : a.nr })) });
   if (kennung) { const da = await q.eine('SELECT * FROM anfragen WHERE kennung = $1', kennung); if (da) return antwort(da); }   // doppelt gesendet
+  // Harte Obergrenze für alle Absender zusammen (ANFRAGEN_PRO_TAG): schützt Datenbank und Postfächer auch vor verteilten Fluten
+  if (!(await zaehlen('anfragen-tag', E.grenzen.anfragen, 24 * 60))) fail(429, 'Gerade kommen ungewöhnlich viele Anfragen an.', { code: 'anfragen_grenze', hinweis: 'Bitte später erneut senden oder uns direkt anrufen.' });
   const positionen = [];
   for (const p of roh) {
     const def = await datenFuerAnfrage(p?.produkt); if (!def) fail(404, 'Ein Produkt Ihrer Anfrage ist nicht mehr verfügbar.', { code: 'produkt_fehlt', hinweis: 'Bitte die Position aus dem Warenkorb entfernen.' });
     const werte = Object.fromEntries(def.characteristics.filter(c => ['string', 'number'].includes(typeof p.werte?.[c.id])).map(c => [c.id, String(p.werte[c.id]).slice(0, 200)]));
     const ev = evaluate(def, werte), menge = Math.max(1, Math.min(999, Math.round(Number(p.menge)) || 1)), summe = bomTotals(ev.bom, menge);
-    positionen.push({ produkt: def.id, name: def.name, bereich: (await bereichVon(def.bereich)).id, beschreibung: kurz(def.description, 2000), titel: kurz(p.titel, 200) || def.name, menge, werte: ev.values, hinweis: kurz(p.hinweis, 3000), bild: bildOk(p.bild, 400000), code: await nummerFuer(def, ev), typ: ev.numbers.typeKey || '', katalog: ev.numbers.isCatalogItem,
+    positionen.push({ produkt: def.id, name: def.name, bereich: (await bereichVon(def.bereich)).id, beschreibung: kurz(def.description, 2000), titel: zeile(p.titel, 200) || def.name, menge, werte: ev.values, hinweis: kurz(p.hinweis, 3000), bild: bildOk(p.bild, 400000), code: await nummerFuer(def, ev), typ: ev.numbers.typeKey || '', katalog: ev.numbers.isCatalogItem,
       merkmale: summarize(def, ev), stueckliste: ev.bom.lines.map(l => ({ rolle: l.role, gruppe: l.group, sap: l.sap || '', shop: l.shop || '', text: l.text || def.name, menge: (l.qty || 1) * menge })), nettoCent: summe.netCents });
   }
   const kommentar = kurz(b.kommentar, 4000);
@@ -74,7 +79,8 @@ async function mails(a, bilder) {
     const k = a.kontakt, gruppen = new Map();
     for (const [i, p] of a.positionen.entries()) { const b = await bereichVon(p.bereich); if (!gruppen.has(b.id)) gruppen.set(b.id, { b, nr: [] }); gruppen.get(b.id).nr.push(i); }
     const beteiligt = [...gruppen.values()].map(g => g.b), einzig = beteiligt.length === 1 ? beteiligt[0] : null, antwortAn = [...new Set(beteiligt.map(b => b.email).filter(Boolean))].join(', ');
-    const kunde = await mailSenden({ an: k.email, antwortAn, ...requestReceived({ name: k.name, eingang, telefon: [...new Set(beteiligt.map(b => b.telefon))].join(' oder '), kontakt: einzig ? `Ihr Ansprechpartner von ${einzig.name}` : 'Ihr persönlicher Ansprechpartner', bereich: beteiligt.map(b => b.name).join(' und '), antwortbar: !!antwortAn, positionen: pos }), anhaenge: anhaenge.flat() });
+    // Höchstens wenige Bestätigungen je Empfänger und Tag: Das Formular soll niemandem fremde E-Mails schicken können
+    const kunde = (await zaehlen('mail-an:' + k.email, E.grenzen.mailsJeEmpfaenger, 24 * 60)) && await mailSenden({ an: k.email, antwortAn, ...requestReceived({ name: k.name, eingang, telefon: [...new Set(beteiligt.map(b => b.telefon))].join(' oder '), kontakt: einzig ? `Ihr Ansprechpartner von ${einzig.name}` : 'Ihr persönlicher Ansprechpartner', bereich: beteiligt.map(b => b.name).join(' und '), antwortbar: !!antwortAn, positionen: pos }), anhaenge: anhaenge.flat() });
     for (const { b, nr } of gruppen.values()) if (b.email) {
       const teil = nr.map(i => pos[i]), allein = teil.length === 1 && a.positionen.length > 1;
       await mailSenden({ an: b.email, antwortAn: k.email, ...requestToSales({ bereich: b.name, page: `${(E.adresse || 'Konfigurator').replace(/^https?:\/\//, '')}/admin`, eingang, kommentar: teil.length > 1 ? a.kommentar : '', kontakt: [['Firma', k.unternehmen], ['Name', k.name], ['E-Mail', k.email], ['Telefon', k.telefon], ['Ort', [k.plz, k.ort].filter(Boolean).join(' ')]].filter(x => x[1]),

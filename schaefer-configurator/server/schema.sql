@@ -51,3 +51,5 @@ CREATE TABLE IF NOT EXISTS papierkorb (id bigint GENERATED ALWAYS AS IDENTITY PR
 ALTER TABLE konten ADD COLUMN IF NOT EXISTS totp_neu text;
 -- Einzelwerte: Schema-Stand, Geschäftsbereiche, E-Mail-Versand, Entwicklerpasswort (Prüfwert), erster Zugang, Erstbefüllung
 CREATE TABLE IF NOT EXISTS werte (name text PRIMARY KEY, wert jsonb NOT NULL);
+-- Sitzungen laufen nach Leerlauf ab (bis wird bei jedem Aufruf verlängert), spätestens eine feste Zeit nach der Anmeldung
+ALTER TABLE sitzungen ADD COLUMN IF NOT EXISTS angelegt timestamptz NOT NULL DEFAULT now();

@@ -16,7 +16,7 @@ const MAX_POSITIONEN = 12;
 /** Anforderungen je Stufe (selbst ausgedachte Schlüssel) */
 const STUFEN = [
   null,
-  { min: 8, text: 'mindestens 8 Zeichen mit Buchstaben und Zahl' },
+  { min: 10, text: 'mindestens 10 Zeichen mit Buchstaben und Zahl' },
   { min: 10, text: 'mindestens 10 Zeichen mit Groß- und Kleinbuchstaben, Zahl und Sonderzeichen' },
   { min: 14, text: 'mindestens 14 Zeichen mit Groß- und Kleinbuchstaben, Zahl und Sonderzeichen' },
   { min: 18, text: 'mindestens 18 Zeichen mit Groß- und Kleinbuchstaben, Zahl und Sonderzeichen' },
@@ -34,7 +34,7 @@ function stufe(s) {
   if (ERZEUGT.test(s)) return 9;
   const buchstabe = /\p{L}/u.test(s), zahl = /\d/.test(s), gross = /\p{Lu}/u.test(s), klein = /\p{Ll}/u.test(s), sonder = /[^\p{L}\d]/u.test(s);
   let n = 0;
-  if (s.length >= 8 && buchstabe && zahl) n = 1;
+  if (s.length >= /** @type {any} */ (STUFEN[1]).min && buchstabe && zahl) n = 1;
   if (n && gross && klein && sonder) for (const k of [2, 3, 4]) if (s.length >= /** @type {any} */ (STUFEN[k]).min) n = k;
   return n;
 }

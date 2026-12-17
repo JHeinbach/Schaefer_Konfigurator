@@ -23,7 +23,7 @@ const zaehler = new Map();
 
 /* 2. Netzadresse → Schlüssel (IPv4 ganz, IPv6 als /64) */
 /** @param {string} ip */
-function netzSchluessel(ip) {
+export function netzSchluessel(ip) {
   let a = String(ip || '').trim().toLowerCase().replace(/^::ffff:(?=\d+\.\d+\.\d+\.\d+$)/, '');
   if (!a.includes(':')) return a || 'unbekannt';
   a = a.split('%')[0];

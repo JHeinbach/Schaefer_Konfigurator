@@ -29,5 +29,8 @@
   },
   "devDependencies": {
     "draco3dgltf": "1.5.7"
+  },
+  "overrides": {
+    "zod": "4.6.7"
   }
 }

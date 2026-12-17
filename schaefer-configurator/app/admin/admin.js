@@ -9,7 +9,7 @@
      5. Seitenwechsel per #produkte / #anfragen / #team, Ordner auf die Seite ziehen, Start
    Alle Aufrufe gehen über api() aus hilfen.js an /api/admin/…
    ===================================================================== */
-import { $, $$, esc, api, toast, dialog, frage, datum, meldeFehler, arbeitet } from './hilfen.js';
+import { $, $$, esc, api, toast, dialog, frage, datum, meldeFehler, arbeitet, schluessel, schluesselSetzen, herunterladen } from './hilfen.js';
 import { paketDialog, einsammeln, ausEintraegen, alsZip } from './paket.js';
 
 import { konfigurationOeffnen } from './konfiguration.js';
@@ -37,12 +37,18 @@ const karte = html => { $('#kopf').hidden = true; ort.className = 'mitte'; ort.i
 function formular(f, fn, fokus = true) { f.addEventListener('submit', async e => { e.preventDefault(); const b = $('[type=submit]', f), x = $('.formfehler', f); b.disabled = true; x.hidden = true; try { await fn(Object.fromEntries(new FormData(f))); } catch (err) { x.textContent = [err.message, err.hinweis].filter(Boolean).join(' '); x.hidden = false; } finally { b.disabled = false; } }); if (fokus) $('input', f)?.focus(); }
 function anmelden() {
   const f = karte('<h1>Admin-Bereich</h1><label class="feld">E-Mail <input name="email" type="email" autocomplete="username" required></label><label class="feld">Passwort <input name="passwort" type="password" autocomplete="current-password" required></label><label class="feld" id="zwei" hidden>Code aus der App <input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7"></label><button class="btn voll" type="submit">Anmelden</button>');
-  formular(f, async d => { const r = await api('/anmelden', { methode: 'POST', daten: d }); if (r.zweiterSchritt) { $('#zwei').hidden = false; $('#zwei input').focus(); return; } ich = r.konto; zeigen(); });
+  formular(f, async d => { const r = await api('/anmelden', { methode: 'POST', daten: d }); if (r.zweiterSchritt) { $('#zwei').hidden = false; $('#zwei input').focus(); return; } schluesselSetzen(r.schluessel); ich = r.konto; zeigen(); });
+}
+/** Zwei-Faktor ist für jedes Konto Pflicht: Ohne sie zeigt der Admin-Bereich nur diese Einrichtung */
+async function zweiFaktorPflicht() {
+  const r = await api('/zweifaktor', { methode: 'POST' });
+  const f = karte(`<h1>Zwei-Faktor einrichten</h1><p>Für den Admin-Bereich ist sie Pflicht. QR-Code mit einer Authenticator-App scannen und den angezeigten Code eingeben.</p><div class="qr">${r.qr}</div><p class="leise">Ohne Kamera: <code>${esc(r.geheimnis)}</code></p><label class="feld">Code <input name="code" inputmode="numeric" autocomplete="one-time-code" required></label><button class="btn voll" type="submit">Einschalten</button>`);
+  formular(f, async d => { await api('/zweifaktor', { methode: 'PUT', daten: { code: d.code } }); ich.zweiFaktor = true; toast('Zwei-Faktor ist an'); zeigen(); });
 }
 async function einladung(token) {
   let e; try { e = await api('/einladung/' + encodeURIComponent(token)); } catch (x) { history.replaceState(null, '', '/admin'); anmelden(); meldeFehler(x); return; }
   const f = karte(`<h1>${e.erster ? 'Erstes Konto einrichten' : 'Konto einrichten'}</h1>${e.erster ? '<label class="feld">Name <input name="name" autocomplete="name" required></label><label class="feld">E-Mail <input name="email" type="email" autocomplete="username" required></label>' : `<p>${esc(e.name)}<br>${esc(e.email)}</p><input name="email" type="hidden" value="${esc(e.email)}">`}<label class="feld">Passwort (mindestens 12 Zeichen) <input name="passwort" type="password" autocomplete="new-password" minlength="12" required></label><label class="feld">Passwort wiederholen <input name="nochmal" type="password" autocomplete="new-password" required></label><button class="btn voll" type="submit">Konto anlegen</button>`);
-  formular(f, async d => { if (d.passwort !== d.nochmal) throw new Error('Die beiden Passwörter sind verschieden.'); ich = (await api('/einladung', { methode: 'POST', daten: { token, ...d } })).konto; history.replaceState(null, '', '/admin'); zeigen(); });
+  formular(f, async d => { if (d.passwort !== d.nochmal) throw new Error('Die beiden Passwörter sind verschieden.'); const r = await api('/einladung', { methode: 'POST', daten: { token, ...d } }); schluesselSetzen(r.schluessel); ich = r.konto; history.replaceState(null, '', '/admin'); zeigen(); });
 }
 
 /* ---------- 2. Produkte ---------- */
@@ -97,9 +103,10 @@ async function produkte() {
     ${l.length ? '<p class="leer" id="keinTreffer" hidden>Keine passenden Produkte.</p>' : '<p class="leer">Noch kein Produkt. Lade den ersten Produktordner hoch.</p>'}
     <details class="ki"><summary>Neues Produkt mit KI vorbereiten ${icon('unten')}</summary>
       <p class="leise">Gib deiner KI die Anleitung, den kopierten Auftrag und deine Produktunterlagen. Lade anschließend den fertigen Produktordner oder die ZIP-Datei hoch.</p>
-      <div class="knoepfe links"><a class="btn" href="/api/admin/ki-anleitung" download>${icon('laden')}Anleitung herunterladen</a><button class="btn" type="button" id="auftrag">Auftrag kopieren</button></div></details>`;
+      <div class="knoepfe links"><button class="btn" type="button" id="anleitung">${icon('laden')}Anleitung herunterladen</button><button class="btn" type="button" id="auftrag">Auftrag kopieren</button></div></details>`;
   if (l.length) filtern(l, gruppen, $$('.produkte li', ort), p => [p.name, p.id, p.adresse, p.kategorie].join(' '));
   $('#neu').onclick = () => paketDialog({ fertig: zeigen });
+  $('#anleitung').onclick = e => arbeitet(e.currentTarget, () => herunterladen('/ki-anleitung'));
   $('#auftrag').onclick = () => navigator.clipboard.writeText(AUFTRAG).then(() => toast('Auftrag kopiert'), () => toast('Kopieren ging nicht.', true));
   $('.produkte', ort).onclick = async e => {
     const li = e.target.closest('li'), b = e.target.closest('button');
@@ -142,11 +149,12 @@ async function anfragen() {
   const { anfragen: l } = await api('/anfragen');
   if (!ich || seite() !== 'anfragen') return;
   const gruppen = [['Alle', () => true], ...Object.entries(STATUS).map(([k, t]) => [t, a => a.status === k])];
-  ort.innerHTML = `<div class="titelzeile"><h1>Anfragen</h1>${l.length ? `<a class="btn" href="/api/admin/anfragen/tabelle">${icon('laden')}Tabelle laden</a>` : ''}</div>
+  ort.innerHTML = `<div class="titelzeile"><h1>Anfragen</h1>${l.length ? `<button class="btn" type="button" id="tabelle">${icon('laden')}Tabelle laden</button>` : ''}</div>
     ${l.length ? `${filterleiste(l, gruppen, 'Nummer, Kunde oder Produkt')}
     <div class="tabelle"><table><thead><tr><th>Nummer</th><th>Eingang</th><th>Kunde</th><th>Ausführungen</th><th>Status</th></tr></thead>
     <tbody>${l.map(a => `<tr data-nr="${esc(a.nr)}"><td><button type="button" class="link">${esc(a.nr)}</button></td><td>${datum(a.eingang)}</td><td>${esc(a.kontakt.unternehmen || a.kontakt.name)}</td><td>${a.positionen.map(p => `${p.menge} × ${esc(p.titel)}`).join('<br>')}</td><td><i class="${a.status === 'neu' ? 'warten' : a.status === 'erledigt' ? 'gut' : ''}">${STATUS[a.status]}</i></td></tr>`).join('')}</tbody></table>
     <p class="leer" id="keinTreffer" hidden>Keine passenden Anfragen.</p></div>` : '<p class="leer">Noch keine Anfragen.</p>'}`;
+  if ($('#tabelle', ort)) $('#tabelle', ort).onclick = e => arbeitet(e.currentTarget, () => herunterladen('/anfragen/tabelle'));
   if (l.length) filtern(l, gruppen, $$('tbody tr', ort), a => [a.nr, a.kontakt.unternehmen, a.kontakt.name, a.kontakt.email, ...a.positionen.map(p => p.titel)].join(' '));
   $('tbody', ort)?.addEventListener('click', e => { const tr = e.target.closest('tr'); if (tr) anfrage(tr.dataset.nr).catch(meldeFehler); });
 }
@@ -154,9 +162,10 @@ async function anfrage(nr) {
   const { anfrage: a } = await api('/anfragen/' + encodeURIComponent(nr)), k = a.kontakt;
   const d = dialog(`<div class="pk-kopf"><h2>Anfrage ${esc(a.nr)}</h2><button class="zu" type="button" data-zu aria-label="Schließen">×</button></div>
     <p class="leise">${datum(a.eingang)}${a.mail_kunde === false ? ' · Bestätigung an den Kunden wurde nicht versendet' : ''}</p><p><b>${esc(k.name)}</b>${k.unternehmen ? `, ${esc(k.unternehmen)}` : ''}<br><a href="mailto:${esc(k.email)}">${esc(k.email)}</a>${k.telefon ? `<br>${esc(k.telefon)}` : ''}${k.ort ? `<br>${esc(k.plz)} ${esc(k.ort)}` : ''}</p>${a.kommentar ? `<p class="zitat">${esc(a.kommentar)}</p>` : ''}
-    ${a.positionen.map((p, i) => `<section class="position">${p.bild ? `<img src="${esc(p.bild)}" alt="">` : ''}<div><b>${p.menge} × ${esc(p.titel)}</b><span class="leise">${esc(p.typ)}${p.typ ? ' · ' : ''}${esc(p.code)}</span><dl>${p.merkmale.map(m => `<div><dt>${esc(m.name)}</dt><dd>${esc(m.valueName)}</dd></div>`).join('')}</dl>${p.hinweis ? `<p class="zitat">${esc(p.hinweis)}</p>` : ''}<a href="/api/admin/anfragen/${esc(a.nr)}/pdf/${i}">Angebotsunterlagen (PDF)</a></div></section>`).join('')}
+    ${a.positionen.map((p, i) => `<section class="position">${p.bild ? `<img src="${esc(p.bild)}" alt="">` : ''}<div><b>${p.menge} × ${esc(p.titel)}</b><span class="leise">${esc(p.typ)}${p.typ ? ' · ' : ''}${esc(p.code)}</span><dl>${p.merkmale.map(m => `<div><dt>${esc(m.name)}</dt><dd>${esc(m.valueName)}</dd></div>`).join('')}</dl>${p.hinweis ? `<p class="zitat">${esc(p.hinweis)}</p>` : ''}<button class="link" type="button" data-pdf="${i}">Angebotsunterlagen (PDF)</button></div></section>`).join('')}
     <div class="zwei"><label class="feld">Status <select id="st">${Object.entries(STATUS).map(([v, t]) => `<option value="${v}"${v === a.status ? ' selected' : ''}>${t}</option>`).join('')}</select></label><label class="feld">Interne Notiz <textarea id="no" rows="3" maxlength="4000">${esc(a.notiz)}</textarea></label></div><div class="knoepfe"><button class="btn voll" type="button" id="sp">Speichern</button></div>`, 'breit');
   $('#sp', d).onclick = e => arbeitet(e.target, async () => { await api('/anfragen/' + encodeURIComponent(nr), { methode: 'PUT', daten: { status: $('#st', d).value, notiz: $('#no', d).value } }); d.close(); zeigen(); });
+  for (const b of $$('[data-pdf]', d)) b.onclick = () => arbeitet(b, () => herunterladen(`/anfragen/${encodeURIComponent(a.nr)}/pdf/${b.dataset.pdf}`));
 }
 
 /* ---------- 4. Team und Einstellungen ---------- */
@@ -218,14 +227,16 @@ const SEITEN = { produkte, anfragen, team };
 const seite = () => Object.hasOwn(SEITEN, location.hash.slice(1)) ? location.hash.slice(1) : 'produkte';
 async function zeigen() {
   if (!ich) return;
+  if (!ich.zweiFaktor) { $$('dialog[open]').forEach(d => d.close()); await zweiFaktorPflicht().catch(meldeFehler); return; }
   const s = seite();
   $('#kopf').hidden = false; ort.className = ''; ort.onclick = null;
   $$('#kopf nav a').forEach(a => (a.hash === '#' + s ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
   try { await SEITEN[s](); } catch (e) { if (ich && seite() === s && e.code !== 'anmelden') ort.innerHTML = `<p class="leer">${esc(e.message)} ${esc(e.hinweis)}</p>`; }
 }
 addEventListener('hashchange', () => { const t = /^#einladung=(.+)$/.exec(location.hash); if (t) einladung(t[1]); else if (ich) zeigen(); });
+addEventListener('zweifaktor', () => { if (ich) { ich.zweiFaktor = false; zeigen(); } });
 addEventListener('abgemeldet', () => { if (ich) toast('Bitte erneut anmelden.', true); ich = null; $$('dialog[open]').forEach(d => d.close()); anmelden(); });
-$('#abmelden').onclick = async () => { await api('/abmelden', { methode: 'POST' }).catch(() => {}); ich = null; anmelden(); };
+$('#abmelden').onclick = async () => { await api('/abmelden', { methode: 'POST' }).catch(() => {}); schluesselSetzen(''); ich = null; anmelden(); };
 // Ordner direkt auf die Produktseite ziehen
 addEventListener('dragover', e => { if (ich && e.dataTransfer?.types.includes('Files')) e.preventDefault(); });
 addEventListener('drop', async e => {
@@ -234,4 +245,5 @@ addEventListener('drop', async e => {
   try { const m = await einsammeln(await ausEintraegen(eintraege)); if (m.size) paketDialog({ fertig: zeigen, start: m }); } catch (x) { meldeFehler(x); }
 });
 const t = /^#einladung=(.+)$/.exec(location.hash);
-if (t) einladung(t[1]); else fetch('/api/admin/ich').then(async r => { if (r.ok) { ich = (await r.json()).konto; zeigen(); } else anmelden(); }, () => anmelden());
+// Ohne Schlüssel in diesem Tab (neuer Tab, Fenster geschlossen) gleich zur Anmeldung – Admin-Aufrufe gingen ohnehin nicht
+if (t) einladung(t[1]); else if (!schluessel()) anmelden(); else api('/ich').then(r => { ich = r.konto; zeigen(); }, () => anmelden());

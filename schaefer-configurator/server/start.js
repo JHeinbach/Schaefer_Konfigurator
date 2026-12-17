@@ -20,7 +20,7 @@ import { securityHeaders, serveStatic, sendJson, MIME } from './http.js';
 import { zugangOffen } from './zugang.js';
 import { apiBeantworten } from './api.js';
 import { erstbefuellen, produktFuer, paketDatei } from './produkte.js';
-import { ersterZugang } from './konten.js';
+import { ersterZugang, entwurfErlaubt } from './konten.js';
 import { inhalt, pfadVon } from './ablage.js';
 import { ARTEN } from '../gemeinsam/paket.js';
 
@@ -29,15 +29,17 @@ const APP = path.join(ROOT, 'app'), GEMEINSAM = path.join(ROOT, 'gemeinsam');
 /* ---------- 1. Seiten ---------- */
 function seite(req, res, name, status = 200) {
   const html = fs.readFileSync(path.join(APP, name), 'utf8'), map = /<script type="importmap">([\s\S]*?)<\/script>/.exec(html);
-  securityHeaders(res, { html: true, hash: map ? `'sha256-${crypto.createHash('sha256').update(map[1]).digest('base64')}'` : '', dateien: E.blob ? 'https://*.public.blob.vercel-storage.com' : '', secure: E.sicher, noindex: !!E.zugang || name === 'admin.html' || status !== 200 });
+  securityHeaders(res, { html: true, hash: map ? `'sha256-${crypto.createHash('sha256').update(map[1]).digest('base64')}'` : '', dateien: E.blob ? 'https://*.public.blob.vercel-storage.com' : '', secure: E.sicher, noindex: !!E.zugang || name === 'admin.html' || status !== 200, admin: name === 'admin.html' });
   res.writeHead(status, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' }); res.end(req.method === 'HEAD' ? undefined : html);
 }
 /* ---------- 2. Dateien ---------- */
 async function paket(req, res, teile) {
   const pfad = teile.slice(2).join('/'), e = await paketDatei(teile[0], teile[1], pfad); if (!e) return false;
-  securityHeaders(res, { secure: E.sicher });
-  // Adresse enthält die Prüfsumme des Inhalts: dürfen Browser und CDN für immer behalten
-  const kopf = { 'Cache-Control': 'public, max-age=31536000, immutable', ...(E.vercel && !E.zugang ? { 'Vercel-CDN-Cache-Control': 'max-age=31536000' } : {}) };
+  // Entwürfe (noch nicht veröffentlichte Versionen) nur für Angemeldete – wie /api/produkt/…?entwurf=1; sonst wie nicht vorhanden
+  if (!e.oeffentlich && !(await entwurfErlaubt(req))) return false;
+  securityHeaders(res, { secure: E.sicher, noindex: !e.oeffentlich });
+  // Adresse enthält die Prüfsumme des Inhalts: dürfen Browser und CDN für immer behalten. Entwürfe nie in einem gemeinsamen Zwischenspeicher
+  const kopf = !e.oeffentlich ? { 'Cache-Control': 'private, no-store' } : { 'Cache-Control': 'public, max-age=31536000, immutable', ...(E.vercel && !E.zugang ? { 'Vercel-CDN-Cache-Control': 'max-age=31536000' } : {}) };
   // Vercel Blob: Modelle und Bilder direkt von dort; Code und Daten immer von der eigenen Adresse (Content-Security-Policy)
   if (e.url && ARTEN[e.endung] !== 'text') { res.writeHead(302, { ...kopf, Location: e.url }); res.end(); return true; }
   res.writeHead(200, { ...kopf, 'Content-Type': MIME[e.endung] || 'application/octet-stream', 'Content-Length': Number(e.groesse) });
@@ -81,11 +83,13 @@ export async function starten({ port = E.port, produkte = true } = {}) {
   await vorbereiten(produkte);
   const server = http.createServer((req, res) => beantworten(req, res).catch(e => { console.error(e); if (!res.headersSent) res.writeHead(500); res.end(); }));
   server.requestTimeout = 10 * 60 * 1000;   // große 3D-Modelle über langsame Leitungen
+  server.headersTimeout = 30 * 1000;        // wer die Kopfzeilen nicht zügig schickt, hält keine Verbindung offen
   await new Promise(ok => server.listen(port, () => ok(0)));
   return { server, port: /** @type {any} */ (server.address()).port, async ende() { server.closeAllConnections(); await new Promise(ok => server.close(ok)); await dbSchliessen(); } };
 }
 if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
   const s = await starten(), link = await ersterZugang();
+  if (!E.sicher && process.env.NODE_ENV === 'production') console.warn('\nWARNUNG: ADRESSE beginnt nicht mit https://. Ohne https sind Anmeldung und Cookies nicht geschützt (docs/SICHERHEIT.md).');
   console.log(`\nSCHÄFER Konfigurator läuft: http://localhost:${s.port}   Admin-Bereich: http://localhost:${s.port}/admin`);
   if (link) console.log(`\nNoch kein Admin-Konto. Erstes Konto hier einrichten (Link gilt bis zum nächsten Start):\n  ${link}\n`);
   for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => s.ende().then(() => process.exit(0)));

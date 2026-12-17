@@ -42,7 +42,7 @@ docker run -d -p 5200:5200 -v konfigurator-daten:/daten -e ADRESSE=https://confi
 - **Einstellungen:** `.env` nach Vorlage `.env.example` (Adresse, SMTP, Proxy, optional eigene PostgreSQL-Datenbank).
 - **Dauerhafter Speicher ist Pflicht:** Der Ordner `DATEN` enthält Datenbank, hochgeladene Produktpakete und den Schlüssel der Zwei-Faktor-Daten. **Diesen Ordner sichern** (für die eingebaute Datenbank den Dienst kurz anhalten; mit `DATABASE_URL` die Datenbank zusätzlich per `pg_dump`).
 - **Genau ein Prozess** je `DATEN`-Ordner.
-- **Proxy:** Uploads bis 150 MB je Datei zulassen (nginx: `client_max_body_size 160m;`), `X-Forwarded-For` setzen, `HINTER_PROXY=1`.
+- **Proxy:** Uploads bis 150 MB je Datei zulassen (nginx: `client_max_body_size 160m;`), `X-Forwarded-For` setzen, `Host` unverändert weitergeben, `HINTER_PROXY=1`. Mehr in `docs/SICHERHEIT.md`.
 - **E-Mail:** Zugangsdaten eines SMTP-Dienstes (z. B. Brevo) im Admin-Bereich unter „Team & Einstellungen“ eintragen; sie gelten sofort und gehen `SMTP_…`/`MAIL_VON` aus der Umgebung vor. Ohne beides landen E-Mails als Dateien in `DATEN/postausgang`.
 - **Entwicklerpasswort:** `ZUGANG_PASSWORT` schaltet die Zugangsseite ein und ist das Startpasswort; ändern im Admin-Bereich.
 - **Neue Softwareversion:** Ordner ersetzen, `npm ci`, neu starten. `DATEN` bleibt, das Datenbankschema ergänzt sich selbst.
@@ -122,7 +122,10 @@ git archive --format=zip --prefix=schaefer-configurator/ -o ~/Desktop/schaefer-c
 
 ## Sicherheit
 
-- Produktpakete enthalten JavaScript (`aufbau.js`), das bei Besuchern läuft, und zwar unter derselben Adresse wie der Admin-Bereich. Die Prüfung beim Hochladen findet Versehen, sie ist keine Sandbox. **Hochladen dürfen nur Admin-Konten; nur Pakete aus vertrauter Quelle verwenden und Zwei-Faktor einschalten.**
+Ausführlich für Prüfung und Betrieb: [`docs/SICHERHEIT.md`](docs/SICHERHEIT.md).
+
+- Admin-Bereich nur mit Konto (Einladung) und Zwei-Faktor-Anmeldung; jede Admin-Schnittstelle verlangt Sitzung und Admin-Schlüssel des Tabs.
+- Produktpakete enthalten JavaScript (`aufbau.js`), das unter derselben Adresse wie der Admin-Bereich läuft. Die Prüfung beim Hochladen lehnt Netz-, Speicher- und Navigationszugriffe ab, ist aber keine Sandbox. **Nur Pakete aus vertrauter Quelle hochladen.**
 - Strenge Content-Security-Policy: keine fremden Skripte, Verbindungen nur zum eigenen Server.
-- Passwörter mit scrypt; Sitzungen, Einladungen und Warenkorb-Schlüssel nur als Hash; Drosselung je Anschluss und Konto.
+- Passwörter mit scrypt; Sitzungen, Einladungen und Warenkorb-Schlüssel nur als Hash; Drosselung je Netz und Konto, Tagesgrenzen für Anfragen und E-Mails.
 - Auswahl, Regeln und Codes rechnet der Server bei jeder Anfrage neu. Preise verlassen den Server nicht.

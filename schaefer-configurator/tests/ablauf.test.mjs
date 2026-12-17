@@ -8,12 +8,13 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { server, browser, ordner, hochladen, ROOT, DATEN } from './hilfen.mjs';
+import { server, browser, ordner, hochladen, totp, ROOT, DATEN } from './hilfen.mjs';
 
 const s = await server(); test.after(() => s.ende());
 const { ersterZugang } = await import('../server/konten.js');
 const admin = browser(s.basis), gast = browser(s.basis), beispiel = () => ordner(path.join(ROOT, 'beispiele', 'materialschrank'));
 const PW = 'nur-fuer-tests-' + Math.random().toString(36).slice(2);
+let geheimnis = '';
 
 test('Seiten: Auswahl, KL26 in jeder Schreibweise, 404, strenge CSP', async () => {
   for (const p of ['/', '/produkte', '/kl26', '/KL26', '/admin']) assert.equal((await gast.get(p)).status, 200, p);
@@ -31,8 +32,19 @@ test('Konto: erster Zugang gilt einmal, ohne Anmeldung kein Admin', async () => 
   assert.equal((await admin.post('/api/admin/einladung', daten)).status, 200);
   assert.equal((await gast.post('/api/admin/einladung', { ...daten, email: 'boese@example.org' })).status, 404);
   assert.equal(await ersterZugang(), null);
+  // Zwei-Faktor ist Pflicht: vorher nur die Einrichtung, sonst nichts
+  assert.equal((await admin.get('/api/admin/produkte')).j.code, 'zweifaktor_noetig');
+  geheimnis = (await admin.post('/api/admin/zweifaktor')).j.geheimnis;
+  assert.equal((await admin.put('/api/admin/zweifaktor', { code: '000000' === totp(geheimnis) ? '111111' : '000000' })).status, 400);
+  assert.equal((await admin.put('/api/admin/zweifaktor', { code: totp(geheimnis) })).status, 200);
+  assert.equal((await admin.post('/api/admin/zweifaktor')).status, 409, 'eine eingerichtete App lässt sich nicht still austauschen');
+  assert.equal((await admin.get('/api/admin/produkte')).status, 200);
   assert.equal((await gast.post('/api/admin/anmelden', { email: 'admin@example.org', passwort: 'falsch' })).status, 401);
-  assert.equal((await browser(s.basis).post('/api/admin/anmelden', { email: 'admin@example.org', passwort: PW })).j.konto.email, 'admin@example.org');
+  const b = browser(s.basis);
+  assert.equal((await b.post('/api/admin/anmelden', { email: 'admin@example.org', passwort: PW })).j.zweiterSchritt, true);
+  assert.equal((await b.post('/api/admin/anmelden', { email: 'admin@example.org', passwort: PW, code: totp(geheimnis) })).status, 401, 'derselbe Code gilt nur einmal');
+  assert.equal((await b.post('/api/admin/anmelden', { email: 'admin@example.org', passwort: PW, code: totp(geheimnis, 1) })).j.konto.email, 'admin@example.org');
+  assert.equal((await b.get('/api/admin/team')).status, 200);
 });
 
 test('Konto des früheren Konfigurators meldet sich mit seinem alten Passwort an', async () => {
@@ -42,6 +54,7 @@ test('Konto des früheren Konfigurators meldet sich mit seinem alten Passwort an
   assert.equal((await b.post('/api/admin/anmelden', { email: 'alt@example.org', passwort: 'falsch' })).status, 401);
   assert.equal((await b.post('/api/admin/anmelden', { email: 'Alt@example.org', passwort: 'altes-passwort' })).j.konto.email, 'alt@example.org');
   assert.equal((await b.get('/api/admin/ich')).status, 200);
+  assert.equal((await b.get('/api/admin/anfragen')).status, 403, 'ohne Zwei-Faktor keine Daten');
 });
 
 test('Neues Produkt nur per Upload: Entwurf, Veröffentlichen, Startseite – ohne Neustart', async () => {
@@ -73,7 +86,7 @@ test('Große Dateien kommen in Teilen an und werden unverändert ausgeliefert', 
   const m = beispiel(), gross = Buffer.concat([m.get('modelle/schrank.glb'), crypto.randomBytes(9 * 1024 * 1024)]); gross.writeUInt32LE(gross.length, 8);
   m.set('modelle/gross.glb', gross); const { pruefung, uebernehmen } = await hochladen(admin, m); assert.ok(pruefung.ok, JSON.stringify(pruefung.befunde));
   await uebernehmen({}); const { basis } = (await admin.get('/api/admin/produkte/materialschrank/dateien')).j;
-  assert.ok((await gast.get(basis + 'modelle/gross.glb')).buf.equals(gross)); assert.deepEqual(fs.readdirSync(path.join(DATEN, 'teile')), []);
+  assert.ok((await admin.get(basis + 'modelle/gross.glb')).buf.equals(gross)); assert.equal((await gast.get(basis + 'modelle/gross.glb')).status, 404, 'Entwurf nur für Angemeldete'); assert.deepEqual(fs.readdirSync(path.join(DATEN, 'teile')), []);
 });
 
 test('Anfrage: zwei Produkte in einer Anfrage, Bestätigung und Vertriebsmail mit PDF, doppelt gesendet nur einmal', async () => {

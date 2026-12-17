@@ -15,6 +15,7 @@ import { fail } from './http.js';
 import { merken, leeren } from './kurzspeicher.js';
 import { encryptSecret, decryptSecret } from './totp.js';
 import { mailLogoAttachment } from './mail-logo.js';
+import { zaehlen } from './konten.js';
 
 /* ---------- 1. Einstellungen ---------- */
 const kurz = (v, n) => String(v ?? '').trim().slice(0, n), ADRESSE = /^[^\s@<>",;]+@[^\s@<>",;]+\.[a-z]{2,}$/i, PORTS = [465, 587, 2525];
@@ -45,12 +46,17 @@ const lokal = h => /^(localhost|127\.0\.0\.1)(\.|$)/.test(h);
 const erklaeren = e => (e.code === 'EAUTH' ? 'Login oder Schlüssel stimmt nicht.' : ['EDNS', 'ENOTFOUND'].includes(e.code) ? 'Diesen Server gibt es nicht.' : ['ETIMEDOUT', 'ECONNECTION', 'ESOCKET', 'ECONNREFUSED'].includes(e.code) ? 'Der Mailserver ist nicht erreichbar. Bitte Server und Port prüfen.' : `Der Mailserver meldet: ${kurz(e.response || e.message, 200)}`);
 /** @param {{ an: string, subject: string, html: string, text: string, antwortAn?: string, anhaenge?: any[] }} n */
 async function senden(m, { an, subject, html, text, antwortAn = '', anhaenge = [] }) {
-  const r = await (m.host ? versand(m) : nodemailer.createTransport({ streamTransport: true, buffer: true })).sendMail({ from: { name: m.name, address: m.adresse }, to: an, replyTo: antwortAn || undefined, subject, html, text, attachments: [mailLogoAttachment(), ...anhaenge], disableFileAccess: true, disableUrlAccess: true });
+  // Kopfzeilen ohne Zeilenumbrüche und Steuerzeichen (nodemailer entschärft sie auch; doppelt hält besser)
+  const kopf = v => String(v ?? '').replace(/[\u0000-\u001f\u007f]+/g, ' ').slice(0, 300);
+  const r = await (m.host ? versand(m) : nodemailer.createTransport({ streamTransport: true, buffer: true })).sendMail({ from: { name: kopf(m.name), address: m.adresse }, to: kopf(an), replyTo: kopf(antwortAn) || undefined, subject: kopf(subject), html, text, attachments: [mailLogoAttachment(), ...anhaenge], disableFileAccess: true, disableUrlAccess: true });
   if (!m.host) { const o = path.join(E.daten, 'postausgang'); fs.mkdirSync(o, { recursive: true }); fs.writeFileSync(path.join(o, `${new Date().toISOString().replace(/[:.]/g, '-')}-${Math.random().toString(36).slice(2, 6)}.eml`), /** @type {any} */ (r).message); }
 }
-/** @returns {Promise<boolean>} true, wenn der Mailserver die Nachricht angenommen hat */
+/** Obergrenze aller automatischen E-Mails je 24 Stunden (MAILS_PRO_TAG): Eine Flut über das Anfrageformular kann so weder das Kontingent
+    beim Maildienst aufbrauchen noch den Ruf der Absenderadresse ruinieren. Darüber hinaus wird nichts versendet; die Anfragen stehen
+    trotzdem im Admin-Bereich. @returns {Promise<boolean>} true, wenn der Mailserver die Nachricht angenommen hat */
 export async function mailSenden(n) {
   const m = await lesen(); if (!m.host && E.vercel) return false;
+  if (!(await zaehlen('mails-tag', E.grenzen.mails, 24 * 60))) { console.error('E-Mail nicht versendet: Tagesgrenze erreicht', n.subject); return false; }
   try { await senden(m, n); return true; } catch (e) { console.error('E-Mail nicht versendet:', n.subject, e.code || '', e.message); return false; }
 }
 export async function testmail(an) {
