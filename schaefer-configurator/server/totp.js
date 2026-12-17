@@ -11,6 +11,7 @@
    Reine Rechenfunktionen ohne Datenbank. Ablauf und Speichern (Anmeldung, Einrichtung) stehen in konten.js;
    mail.js nutzt die Verschlüsselung auch für das SMTP-Passwort.
    ===================================================================== */
+// Aufgerufen von: server/konten.js (Codes, Einrichtung) und server/mail.js (encryptSecret/decryptSecret für das SMTP-Passwort).
 import crypto from 'node:crypto';
 import qrcode from 'qrcode-generator';
 
@@ -19,6 +20,7 @@ import qrcode from 'qrcode-generator';
    --------------------------------------------------------------------- */
 const B32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
 /** @param {Buffer} buf */
+// Bytes → Base32 ohne Auffüllzeichen (=)
 function base32Encode(buf) {
   let bits = 0, value = 0, out = '';
   for (const b of buf) {
@@ -29,6 +31,7 @@ function base32Encode(buf) {
   return out;
 }
 /** @param {string} s */
+// Base32 → Bytes; Leerzeichen, Striche und = werden ignoriert
 function base32Decode(s) {
   const clean = String(s).toUpperCase().replace(/[\s=-]/g, '');
   let bits = 0, value = 0; const out = [];
@@ -46,6 +49,8 @@ export const newSecret = () => base32Encode(crypto.randomBytes(20));
 /* ---------------------------------------------------------------------
    2. Einmalcodes
    --------------------------------------------------------------------- */
+/* PERIOD 30 s und DIGITS 6: Standard aller Authenticator-Apps. Nicht ändern – die App des Nutzers rechnet mit den Werten,
+   die beim Einrichten im QR-Code standen; vorhandene Konten würden ungültig. Toleranz ±1 Schritt = ±30 s Uhrabweichung (matchStep). */
 const PERIOD = 30, DIGITS = 6;
 /** Zeitschritt zu einem Zeitpunkt (Millisekunden) */
 const stepAt = (ms = Date.now()) => Math.floor(ms / 1000 / PERIOD);
@@ -54,6 +59,7 @@ function codeAt(secretB32, step, digits = DIGITS) {
   const msg = Buffer.alloc(8);
   msg.writeBigUInt64BE(BigInt(step));
   const h = crypto.createHmac('sha1', base32Decode(secretB32)).update(msg).digest();
+  // Dynamische Kürzung nach RFC 4226: 4 Byte ab Versatz o, oberstes Bit gelöscht
   const o = h[h.length - 1] & 15;
   const bin = ((h[o] & 0x7f) << 24) | (h[o + 1] << 16) | (h[o + 2] << 8) | h[o + 3];
   return String(bin % 10 ** digits).padStart(digits, '0');
@@ -83,8 +89,10 @@ export function matchStep(secretB32, input, ms = Date.now()) {
    3. Verschlüsselung des Geheimnisses
    --------------------------------------------------------------------- */
 /** @param {string} master @param {string} purpose */
+// Schlüssel für AES-256 (32 Byte) aus dem Hauptgeheimnis; Salz und Zweck fest. Ändern macht alle gespeicherten Geheimnisse unlesbar.
 const derive = (master, purpose) => Buffer.from(crypto.hkdfSync('sha256', Buffer.from(master, 'utf8'), Buffer.from('schaefer-konfigurator-totp'), Buffer.from(purpose), 32));
 /** @param {string} master geheimnis() @param {string} secretB32 @param {string} profileId Konto-ID oder Zweck */
+// Rückgabe: 'v1.<iv>.<tag>.<daten>' (base64url). IV 12 Byte zufällig je Aufruf. profileId bindet den Text an Konto bzw. Zweck.
 export function encryptSecret(master, secretB32, profileId) {
   const iv = crypto.randomBytes(12);
   const c = crypto.createCipheriv('aes-256-gcm', derive(master, 'secret-v1'), iv);
@@ -106,6 +114,7 @@ export function decryptSecret(master, enc, profileId) {
 /* ---------------------------------------------------------------------
    4. otpauth-Adresse und QR-Code
    --------------------------------------------------------------------- */
+// Name, unter dem der Eintrag in der Authenticator-App erscheint
 const ISSUER = 'SCHÄFER Konfigurator';
 /** @param {string} secretB32 @param {string} account E-Mail-Adresse */
 export function otpauthUri(secretB32, account) {
@@ -114,6 +123,7 @@ export function otpauthUri(secretB32, account) {
 }
 /** QR-Code als SVG (eine Pfad-Form, Ruhezone 4 Module); Text nur ASCII (otpauth-Adresse ist prozentkodiert) @param {string} text */
 export function qrSvg(text) {
+  // Version 0 = Größe automatisch, Fehlerkorrektur M (≈ 15 %). Ausgabe 220 × 220 px, m = Ruhezone in Modulen.
   const qr = qrcode(0, 'M');
   qr.addData(text, 'Byte');
   qr.make();

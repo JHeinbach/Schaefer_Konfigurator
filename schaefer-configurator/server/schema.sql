@@ -1,5 +1,6 @@
 -- Datenbank des SCHÄFER Konfigurators (PostgreSQL). Wird bei jedem Start angewendet und ist wiederholbar:
 -- Änderungen nur ergänzend (CREATE … IF NOT EXISTS, ALTER TABLE … ADD COLUMN IF NOT EXISTS).
+-- Eingespielt von server/db.js (schemaAnwenden), nur wenn sich dieser Text geändert hat (Prüfsumme in werte.schema).
 
 -- Produkte: live_version ist, was Kunden sehen; die neueste Version kann ein noch nicht veröffentlichter Entwurf sein
 CREATE TABLE IF NOT EXISTS produkte (
@@ -43,6 +44,7 @@ CREATE TABLE IF NOT EXISTS konten (
 );
 -- Anmeldungen (Cookie nur als Hash), Drosselung von Versuchen, Protokoll der Admin-Aktionen
 CREATE TABLE IF NOT EXISTS sitzungen (hash text PRIMARY KEY, konto uuid NOT NULL REFERENCES konten(id) ON DELETE CASCADE, bis timestamptz NOT NULL);
+-- drossel: Zähler je Schlüssel (z. B. anmelden:<ip>, anfragen-tag) bis zum Zeitpunkt bis; zaehlen() in server/konten.js
 CREATE TABLE IF NOT EXISTS drossel (schluessel text PRIMARY KEY, anzahl integer NOT NULL, bis timestamptz NOT NULL);
 CREATE TABLE IF NOT EXISTS protokoll (id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, am timestamptz NOT NULL DEFAULT now(), wer text NOT NULL, was text NOT NULL, objekt text NOT NULL DEFAULT '');
 -- Gelöschte Produkte samt Versionen (Dateien bleiben in der Ablage)

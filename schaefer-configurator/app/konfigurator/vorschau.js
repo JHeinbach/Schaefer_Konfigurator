@@ -9,10 +9,15 @@
    Inhalt
      1. Kleines Bild rechnen  2. Blase zeigen, platzieren, schließen  3. Fertiges Bild für den Warenkorb (rechnenFertig)
    ===================================================================== */
+/* Aufgerufen von: app/konfigurator/app.js (createVorschau, rechnenFertig für Merkliste und Warenkorb).
+   Abhängigkeit vom Aufbau der Pakete (Namenskonvention, keine Pflicht): Gruppen „Tür 1“, „Tür 2“ … mit einer Gruppe „Schloss“
+   für die Nahaufnahmen, Bewegungen „tuer1…“, „tuer2…“ für „teiloffen“. Fehlen sie, zeigt die Blase das ganze Produkt. */
 import * as THREE from 'three';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { umriss, pose } from './rahmen.js';
 
+/* B × H = 520 × 390 px Bildgröße der Blase (4:3); größer = schärfer, aber mehr Rechenzeit beim Zeigen.
+   GRUND Hintergrundfarbe. MERKEN 80 Bilder im Speicher (je ~0,8 MB als Canvas), älteste fallen heraus. */
 const B = 520, H = 390, GRUND = '#EEF0F1', MERKEN = 80;
 
 /**
@@ -22,16 +27,21 @@ const B = 520, H = 390, GRUND = '#EEF0F1', MERKEN = 80;
 export function createVorschau({ stage, bauen, darf, inhalt }) {
   /* ---------- 1. Bild ---------- */
   let technik = null; const bilder = new Map();
+  // Eigene kleine Szene (Lichter der Bühne, Schattenboden, Streiflicht) und Puffer einmal anlegen
   function aufbauen() {
     if (technik) return technik;
     const S = stage(), scene = new THREE.Scene();
     scene.background = new THREE.Color(GRUND);
+    // Lichter der Bühne übernehmen; Schatten nur in 1024 px und festem Ausschnitt (x ±2,2 m, y −1,6 bis 2,6 m) – sehr große Produkte werfen am Rand keinen Schatten
     S.scene.traverse(o => { if (o.isLight) { const l = o.clone(); if (o.isDirectionalLight) { scene.add(l, l.target); if (l.castShadow) { l.shadow.mapSize.set(1024, 1024); Object.assign(l.shadow.camera, { left: -2.2, right: 2.2, top: 2.6, bottom: -1.6, near: 0.5, far: 30 }); l.position.set(-2.6, 8, 4.4); l.target.position.set(0, 0.8, 0); l.shadow.camera.updateProjectionMatrix(); } } else scene.add(l); } });
+    // Schattenboden 40 × 40 m, Deckkraft 0,16 (etwas heller als auf der Bühne, 0,2)
     const boden = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ opacity: 0.16 })); boden.rotation.x = -Math.PI / 2; boden.receiveShadow = true; scene.add(boden);
     const hdr = new THREE.WebGLRenderTarget(B, H, { type: THREE.HalfFloatType, samples: 4 }), bild = new THREE.WebGLRenderTarget(B, H, { type: THREE.UnsignedByteType, depthBuffer: false });
     const out = new OutputPass(); out.renderToScreen = false; out.setSize(B, H);
     // Streiflicht nur für Nahaufnahmen: flach von der Seite, damit Prägung, Lochung und Schloss Relief zeigen
+    // Streiflicht: nur in Nahaufnahmen an, Stärke 1,6, von rechts (1,6 | 0,5 | 0,45 m neben dem Ziel)
     const streif = new THREE.DirectionalLight('#ffffff', 0); scene.add(streif, streif.target);
+    // Kamera wie die Bühne: 28° Öffnungswinkel; near 0,02 m, far 60 m
     technik = { scene, hdr, bild, out, streif, cam: new THREE.PerspectiveCamera(28, B / H, 0.02, 60), puffer: new Uint8Array(B * H * 4) };
     return technik;
   }
@@ -59,14 +69,17 @@ export function createVorschau({ stage, bauen, darf, inhalt }) {
     g.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) for (const v of Object.values(m)) if (v && v.isTexture && !v.image) offen.add(v); });
     return [...offen];
   }
+  // Bild der Auswahl werte im Ausschnitt rechnen → Canvas (c.unfertig: Texturen laden noch). Nutzt den Renderer der Bühne.
   function rechnen(werte, ausschnitt) {
     const S = stage(), r = S.renderer, t = aufbauen(), g = bauen(werte); if (!g) return null;
     const unfertig = offeneTexturen(g);
     const offen = ausschnitt === 'innen'; if (offen) for (const a of Object.values(g.userData.anims)) a.set(1);
     // teiloffen: Türen der ersten zwei Abteile (Bewegungen „tuer1…“, „tuer2…“) offen, die übrigen zu – Einteilung und geschlossene Front zugleich
     const teil = ausschnitt === 'teiloffen'; if (teil) for (const [id, a] of Object.entries(g.userData.anims)) if (/^tuer[12](\D|$)/.test(id)) a.set(1);
+    // Umgebungslicht 0,82 wie die freigestellten Bilder der Bühne
     t.scene.environment = S.scene.environment; t.scene.environmentIntensity = 0.82;
     t.scene.add(g); g.updateMatrixWorld(true);
+    // Blickrichtungen je Ausschnitt (Vektor zur Kamera): ganz schräg von rechts, innen fast frontal, teiloffen leicht von links, unten mit Obergrenze 0,95 m
     let p = umriss(g), dir = new THREE.Vector3(0.62, 0.2, 1.4);
     if (offen) dir = new THREE.Vector3(0.06, 0.1, 1);
     if (teil) dir = new THREE.Vector3(-0.2, 0.14, 1);
@@ -93,6 +106,7 @@ export function createVorschau({ stage, bauen, darf, inhalt }) {
     return c;
   }
   // Fehlende Texturen abwarten (höchstens 8 s), dann neu rechnen und das Bild in der offenen Blase tauschen
+  // Wartet höchstens 8000 ms auf Texturen, prüft alle 120 ms
   function nachreichen(el, i, unfertig, seit = performance.now()) {
     if (unfertig.some(tx => !tx.image)) { if (performance.now() - seit < 8000) setTimeout(() => nachreichen(el, i, unfertig, seit), 120); return; }
     let c = null; try { c = rechnen(i.werte, i.ausschnitt); } catch (e) { console.warn('Vorschau', e); }
@@ -104,6 +118,7 @@ export function createVorschau({ stage, bauen, darf, inhalt }) {
   /* ---------- 2. Blase ---------- */
   const blase = document.createElement('div'); blase.className = 'vorschau'; blase.setAttribute('role', 'tooltip'); blase.id = 'vorschau'; blase.hidden = true; document.body.append(blase);
   let uhr = 0, ziel = null, warm = 0, zu = 0;
+  // Blase über, unter oder links neben die Auswahl setzen, im Fenster halten; Pfeil zeigt auf die Auswahl
   function platzieren(el) {
     const r = el.getBoundingClientRect(), b = blase.getBoundingClientRect(), rand = 12;
     let x = r.left + r.width / 2 - b.width / 2, unten = false, y = r.top - b.height - 12;
@@ -115,6 +130,7 @@ export function createVorschau({ stage, bauen, darf, inhalt }) {
     blase.style.left = Math.round(gx) + 'px'; blase.style.top = Math.round(y) + 'px';
     blase.style.setProperty('--pfeil', Math.round(Math.max(18, Math.min(b.width - 18, r.left + r.width / 2 - gx))) + 'px');
   }
+  // Blase für die Auswahl el zeigen (Bild aus dem Speicher oder neu gerechnet)
   function zeigen(el) {
     if (!el.isConnected || !darf()) return;
     const i = inhalt(el.dataset.m, el.dataset.v); if (!i) return;
@@ -136,6 +152,7 @@ export function createVorschau({ stage, bauen, darf, inhalt }) {
     ziel = el; warm = performance.now();
     blase.classList.add('an');
   }
+  // Blase schließen
   function schliessen() { clearTimeout(uhr); uhr = 0; zu = performance.now(); if (blase.hidden) return; ziel = null; warm = performance.now(); blase.classList.remove('an'); blase.hidden = true; }
   document.addEventListener('pointerover', e => {
     if (e.pointerType !== 'mouse') return;
@@ -145,6 +162,7 @@ export function createVorschau({ stage, bauen, darf, inhalt }) {
     clearTimeout(uhr);
     // kurz verweilen; wandert die Maus von Auswahl zu Auswahl, folgt die Blase schneller
     const schnell = !blase.hidden || performance.now() - warm < 350;
+    // Verweildauer bis zur Blase: 240 ms, beim Wandern von Auswahl zu Auswahl (Blase offen oder vor < 350 ms geschlossen) 90 ms
     uhr = setTimeout(() => { uhr = 0; zeigen(el); }, schnell ? 90 : 240);
     if (ziel && ziel !== el) { blase.classList.remove('an'); }
   });

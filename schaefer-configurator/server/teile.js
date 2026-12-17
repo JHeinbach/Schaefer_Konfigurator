@@ -1,14 +1,21 @@
 /* Admin – Teile eines Produktordners.
    Inhalt: Verzeichnis und Einzelabruf, Varianten je Datei oder GLB-Knoten, geprüfter Entwurf.
    Die aktive Datei bleibt am bisherigen Paketpfad. Weitere Varianten liegen nur in der Admin-Ablage. */
+/* Aufgerufen von: server/api.js (GET /produkte/:id/teile, GET/PUT /produkte/:id/teil). Oberfläche: app/admin/teile.js.
+   Eine Variante ist { pfad, nr, aktiv, liste: [{ sha, name, groesse }] }; nr = Knotennummer in der GLB oder null (ganze Datei/Bild).
+   Jede Änderung ergibt eine neue Version (Entwurf), live geht sie erst mit Veröffentlichen. */
 import { ARTEN, endung, MAX } from '../gemeinsam/paket.js';
 import { fail, HttpError } from './http.js';
 import { ablegen, eintraege, inhalt, baumVon } from './ablage.js';
 import { dateienVon, uebernehmen } from './produkte.js';
 
+// Wirft 400
 const falsch = text => fail(400, text, { code: 'teil_ungueltig' });
+// Filter: Variante zu pfad und Knotennummer
 const schluessel = (pfad, nr) => v => v.pfad === pfad && v.nr === nr;
+// Ablage-Eintrag zur Prüfsumme oder 400
 const datei = async (sha, typ) => (await eintraege([sha])).get(sha + typ) || falsch('Die Datei fehlt in der Ablage.');
+// Datei der Version zu pfad, nur Bilder und GLB (nr nur bei GLB); sonst 400
 const element = (v, pfad, nr) => {
   const typ = endung(pfad);
   if (!['bild', 'modell'].includes(ARTEN[typ]) || (nr !== null && (typ !== '.glb' || !Number.isInteger(nr) || nr < 0)))
@@ -16,6 +23,7 @@ const element = (v, pfad, nr) => {
   return v.dateien.find(f => f.pfad === pfad) || falsch('Diese Datei gehört nicht zur Produktversion.');
 };
 
+// Dateien und Varianten der neuesten Version, bei GLBs mit Knotenbaum und Werkstoffen
 export async function verzeichnis(id) {
   const v = await dateienVon(id), modelle = v.dateien.filter(f => endung(f.pfad) === '.glb');
   const index = await eintraege(modelle.map(f => f.sha));
@@ -29,6 +37,7 @@ export async function verzeichnis(id) {
 }
 
 /** Nur Dateien der angeforderten Version. Große GLBs laufen auf Vercel direkt über den Dateispeicher. */
+// Rückgabe: Ablage-Eintrag (Datei, Variante oder auf Vercel abgelegter Einzelteil-Export) oder { bytes, endung } für den Download
 export async function einzeldatei(id, version, pfad, nr, sha) {
   const v = await dateienVon(id, version), f = element(v, pfad, nr), typ = endung(pfad);
   if (sha) {
@@ -44,6 +53,7 @@ export async function einzeldatei(id, version, pfad, nr, sha) {
   return e.url ? datei(await ablegen(b, typ), typ) : { bytes: b, endung: typ };
 }
 
+// Ersatzbild prüfen: Format passt zur Endung und lässt sich dekodieren. Grenze 64 000 000 Pixel (64 MP); höher kostet Speicher auf dem Server.
 async function bildPruefen(bytes, typ) {
   const { default: sharp } = await import('sharp');
   try {
@@ -66,6 +76,9 @@ function verwandt(baum, a, b) {
   return enthaelt(a, b) || enthaelt(b, a);
 }
 
+/* Varianten eines Teils ändern: neu (höchstens 30 Prüfsummen schon abgelegter Dateien, zusammen höchstens 400 MB), entfernen, aktiv wählen,
+   lage (Größe/Versatz, nur GLB-Knoten). Höchstens 60 Varianten je Teil. Konflikt mit neuerer Version → 409.
+   Rückgabe wie uebernehmen() in produkte.js. Nebenwirkung: Ablage, neue Version, Protokoll. */
 export async function speichern(id, b, wer) {
   const { pfad, nr, neu = [], entfernen = [], lage } = b || {};
   if (!Number.isInteger(b?.version) || !Array.isArray(neu) || neu.length > 30 || !Array.isArray(entfernen) ||
@@ -93,6 +106,7 @@ export async function speichern(id, b, wer) {
     if (!liste.has(sha) || sha === bisher) falsch('Die verwendete Variante muss erhalten bleiben.');
     liste.delete(sha);
   }
+  // aktiv '' = bisherige Variante behalten
   let aktiv = b.aktiv === '' ? bisher : b.aktiv;
   let summe = 0;
   for (const x of neu) {

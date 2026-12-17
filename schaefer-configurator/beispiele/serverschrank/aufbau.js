@@ -8,6 +8,7 @@ export default function (k) {
   return {
     laden: async () => ({}),
     aufbauen(_, w) {
+      // Maße in mm: H Gesamthöhe (42 HE → 2000, sonst 2200), y0 Unterkante der ersten Höheneinheit, x19 halber Abstand der 19-Zoll-Profile
       const b = k.bau(), n = Number(w.hoehe), H = n === 42 ? 2000 : 2200, B = Number(w.breite), T = Number(w.tiefe), v = T / 2, lack = k.lack(w.farbe), y0 = 70, x19 = 241;
       for (const x of [-1, 1]) for (const z of [-1, 1]) b.kasten(lack, x * (B / 2 - 25) - 25, x * (B / 2 - 25) + 25, 20, H, z * (v - 45) - 25, z * (v - 45) + 25, { radius: 3, name: 'Rahmen' });
       b.kasten(lack, -B / 2, B / 2, H - 30, H, -v + 20, v - 20, { radius: 3, name: 'Dach' }); b.kasten(lack, -B / 2, B / 2, 20, 50, -v + 20, v - 20, { radius: 3, name: 'Boden' });

@@ -8,6 +8,7 @@
      1. umriss(gruppe): Eckpunkte aller sichtbaren Teile  2. pose(): Kamera für Blickrichtung, Format und Ränder
      3. rand(): Abstände des abgebildeten Umrisses (Prüfhilfe, nur lokal über window.__ks erreichbar)
    ===================================================================== */
+// Aufgerufen von: app/konfigurator/app.js (umriss, pose für Kamera und Bildausschnitt; rand nur zum Prüfen über window.__ks auf localhost).
 import * as THREE from 'three';
 
 /* ---------- 1. Umriss ---------- */
@@ -18,6 +19,7 @@ export function umriss(gruppe) {
   gruppe.updateMatrixWorld(true);
   gruppe.traverse(o => {
     if (!o.isMesh || !o.visible || o.userData.noFit) return;
+    // Teile mit userData.beispiel (Beispielbestückung) zählen nicht zum Umriss
     for (let p = o; p && p !== gruppe; p = p.parent) if (p.userData.beispiel) return;   // Bestückung liegt innen
     if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
     const b = o.geometry.boundingBox;
@@ -38,6 +40,7 @@ function grenzen(punkte, target, dist, ax, tx, ty) {
   let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
   for (const p of punkte) {
     const dx = p.x - target.x, dy = p.y - target.y, dz = p.z - target.z;
+    // Punkte näher als 5 cm vor der Kamera werden so behandelt, als lägen sie 5 cm davor (keine Division durch null)
     const tiefe = Math.max(0.05, dist - (dx * ax.d.x + dy * ax.d.y + dz * ax.d.z));
     const x = (dx * ax.rechts.x + dy * ax.rechts.y + dz * ax.rechts.z) / (tiefe * tx), y = (dx * ax.oben.x + dy * ax.oben.y + dz * ax.oben.z) / (tiefe * ty);
     if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
@@ -50,12 +53,14 @@ function grenzen(punkte, target, dist, ax, tx, ty) {
  * @param {{ fov: number, aspect: number, raender?: { links: number, rechts: number, oben: number, unten: number } }} o Ränder als Anteil (0…1) der Breite bzw. Höhe
  * @returns {{ position: THREE.Vector3, target: THREE.Vector3, dist: number }}
  */
+// Standardränder 6 % je Seite; app.js übergibt eigene (raender(): Platz für Werkzeugleiste und Titel)
 export function pose(punkte, dir, { fov, aspect, raender = { links: 0.06, rechts: 0.06, oben: 0.06, unten: 0.06 } }) {
   const ax = achsen(dir), ty = Math.tan(THREE.MathUtils.degToRad(fov) / 2), tx = ty * aspect;
   const target = new THREE.Box3().setFromPoints(punkte).getCenter(new THREE.Vector3());
   // Mitte und Größe der freien Fläche in −1…1
   const mx = raender.links - raender.rechts, my = raender.unten - raender.oben;
   const bx = Math.max(0.2, 2 - 2 * (raender.links + raender.rechts)), by = Math.max(0.2, 2 - 2 * (raender.oben + raender.unten));
+  // Näherung in höchstens 24 Schritten: Abstand je Schritt um Faktor 0,6–1,8 anpassen, dann Mitte verschieben; Startabstand 4 m
   let dist = 4;
   for (let k = 0; k < 24; k++) {
     const g = grenzen(punkte, target, dist, ax, tx, ty);

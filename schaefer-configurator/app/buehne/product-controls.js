@@ -7,8 +7,10 @@
    Ereignisse (addEventListener): start, end, change (Kamera bewegt), input (Nutzereingabe).
    Zoom per Mausrad und Pinch rechnet product-stage.js (onZoom, dolly).
    ===================================================================== */
+// Aufgerufen von: app/buehne/product-stage.js (createProductControls). Eigene Steuerung statt OrbitControls von three.js.
 import { dampedStep } from './camera-framing.js';
 
+// Rückgabe: api (unten); Einstellungen sind Felder von api und werden von product-stage.js nach dem Anlegen überschrieben.
 export function createProductControls(THREE, camera, element) {
   const listeners = new Map(), pointers = new Map();
   // Gedämpfte Eingabeachsen: 0 Drehen waagrecht, 1 Drehen senkrecht, 2/3 Verschieben x/y (in Pixeln)
@@ -20,6 +22,10 @@ export function createProductControls(THREE, camera, element) {
   const orient = () => { camera.lookAt(target); camera.updateMatrixWorld(); };
   const clearMotion = () => { for (const a of axes) a.value = a.velocity = a.goal = 0; };
   const api = {
+    /* Standardwerte (product-stage.js setzt eigene: minDistance 0,08, maxDistance 40 …):
+       autoRotateSpeed 0,5 → 0,5 × π/30 rad/s = 3°/s. rotateSpeed 0,55: Bühnenhöhe ziehen = 0,55 × 360°. panSpeed 0,8: Verschieben je Pixel
+       im Verhältnis zur Bildebene. zoomSpeed 0,9: Faktor für Rad und Pinch. minDistance/maxDistance in m. Polwinkel in rad (0,025 ≈ 1,4°).
+       touchScroll: senkrechtes Wischen auf dem Handy scrollt die Seite statt zu drehen. */
     target, pivot, enabled: true, enableZoom: true, enablePan: true, autoRotate: false, autoRotateSpeed: .5,
     rotateSpeed: .55, panSpeed: .8, touchScroll: true, zoomSpeed: .9, minDistance: .06, maxDistance: 40,
     minPolarAngle: .025, maxPolarAngle: Math.PI - .025,
@@ -34,12 +40,14 @@ export function createProductControls(THREE, camera, element) {
     panBy(x, y) { axes[2].goal += x; axes[3].goal += y; emit('input'); },
     userInput() { emit('input'); },
     stopMotion: clearMotion,
+    // Zoom um den Punkt focus: factor < 1 = näher. Rückgabe: tatsächliches Verhältnis neu/alt (1 = nichts geändert).
     dolly(factor, focus = pivot) {
       const distance = camera.position.distanceTo(focus);
       let next = distance * factor;
       // Weiches Ende statt harter Anschlag: im letzten Drittel vor der Höchstweite läuft das Herauszoomen
       // quadratisch aus – die Kamera kommt sanft zum Stehen, das Produkt bleibt im Bild. Steht die Kamera
       // (z. B. nach einer festen Ansicht) schon weiter weg, springt sie nie nach innen.
+      // Ab 62 % der Höchstweite bremst das Herauszoomen quadratisch ab
       const soft = api.maxDistance * .62;
       if (factor > 1 && distance > soft) { const k = Math.max(0, (api.maxDistance - distance) / (api.maxDistance - soft)); next = distance + (next - distance) * k * k; }
       next = Math.max(api.minDistance, Math.min(Math.max(api.maxDistance, distance), next));
@@ -51,10 +59,12 @@ export function createProductControls(THREE, camera, element) {
       target.sub(focus).multiplyScalar(ratio).add(focus);
       orient(); emit('change'); return ratio;
     },
+    // Einmal je Bild aufrufen (seconds = Bildzeit). Rückgabe true, wenn sich die Kamera bewegt hat.
     update(seconds = 1 / 60, immediate = false) {
       if (!api.enabled) { orient(); return false; }
       const ds = axes.map(a => {
         const prev = a.value;
+        // Steifigkeit 65 (camera-framing.js): Eingaben folgen in wenigen Hundertstelsekunden; kleiner = weicher, mehr Nachlauf
         const step = dampedStep(a.value, a.velocity, a.goal, Math.max(0, seconds), 65);
         a.value = step.position; a.velocity = step.velocity;
         if (immediate || (Math.abs(a.goal - a.value) < 1e-7 && Math.abs(a.velocity) < 1e-5)) { a.value = a.goal; a.velocity = 0; }
@@ -94,7 +104,9 @@ export function createProductControls(THREE, camera, element) {
   };
   // Senkrechtes Wischen bleibt beim Browser (Seite scrollen), alles andere übernimmt die Bühne
   element.style.touchAction = 'pan-y';
+  // Zeigerdaten merken; Verschieben mit rechter Taste, Shift, Strg oder Cmd
   function point(e) { return { x: e.clientX, y: e.clientY, startX: e.clientX, startY: e.clientY, type: e.pointerType, button: e.button, pan: e.button === 2 || e.shiftKey || e.ctrlKey || e.metaKey }; }
+  // Mitte und Abstand zweier Finger (Pinch)
   function pair() { const [a, b] = [...pointers.values()]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, distance: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)) }; }
   element.addEventListener('pointerdown', e => {
     if (!api.enabled || (e.pointerType !== 'touch' && ![0, 1, 2].includes(e.button))) return;
@@ -109,6 +121,7 @@ export function createProductControls(THREE, camera, element) {
     const before = pointers.size > 1 ? pair() : null;
     const dx = e.clientX - prev.x, dy = e.clientY - prev.y;
     prev.x = e.clientX; prev.y = e.clientY;
+    // Ab 4 px Bewegung gilt es als Ziehen (kein Klick); auf Touch entscheidet die Richtung erst ab 5 px
     if (Math.hypot(prev.x - prev.startX, prev.y - prev.startY) > 4) moved = true;
     if (before) {
       touchMode = 'pinch'; const after = pair();
@@ -126,6 +139,7 @@ export function createProductControls(THREE, camera, element) {
     }
     e.preventDefault();
   });
+  // Zeiger loslassen; ohne Zeiger endet die Geste
   function end(e) {
     if (!pointers.has(e.pointerId)) return;
     pointers.delete(e.pointerId);

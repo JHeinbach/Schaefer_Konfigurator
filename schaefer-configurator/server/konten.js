@@ -5,6 +5,7 @@
    Einladungslink beim Start ins Protokoll (Konsole). Passwörter: scrypt; Sitzungen und Einladungen nur als Hash gespeichert.
    Inhalt: 1. Hilfen und Drossel  2. Einladung  3. Anmelden, Sitzung  4. Zwei-Faktor  5. Team
    ===================================================================== */
+// Aufgerufen von: server/api.js (alle Konto-Schnittstellen, drossel), server/start.js (ersterZugang, entwurfErlaubt), zugang.js, anfragen.js, mail.js (drossel/zaehlen).
 import crypto from 'node:crypto';
 import { promisify } from 'node:util';
 import { q, tx, protokoll } from './db.js';
@@ -14,31 +15,53 @@ import { emailOk } from './bereiche.js';
 import { newSecret, matchStep, encryptSecret, decryptSecret, otpauthUri, qrSvg } from './totp.js';
 
 /* ---------- 1. Hilfen ---------- */
+// token(): 32 Zufallsbytes als base64url (43 Zeichen) für Sitzungen und Einladungen. sha(): SHA-256 als Hex, so landen Tokens in der Datenbank.
 const scrypt = promisify(crypto.scrypt), sha = s => crypto.createHash('sha256').update(s).digest('hex'), token = () => crypto.randomBytes(32).toString('base64url');
 // __Host-: nur diese Adresse (kein Domain=, Path=/, Secure) – das Cookie gilt nie für andere Adressen unter derselben Hauptdomain
+/* Sitzungszeiten:
+   TAGE 7: längste Dauer einer Anmeldung in Tagen, auch bei ständiger Aktivität; danach neu anmelden. Gilt auch als Cookie-Max-Age.
+           Kürzer = sicherer, aber häufiger anmelden. Sinnvoll 1–30. (Die Einladung gilt fest 7 Tage, siehe einladen().)
+   LEERLAUF_STUNDEN 12: so lange ohne Aufruf bleibt eine Sitzung gültig. Sinnvoll 1–24. Beides nicht über .env einstellbar. */
 const COOKIE = E.sicher ? '__Host-admin' : 'admin', TAGE = 7, LEERLAUF_STUNDEN = 12;
+/* scrypt-Parameter: N 32768 (2^15, Rechenaufwand), r 8 (Blockgröße), 64 Byte Ergebnis, 16 Byte Salz, maxmem 128 MB.
+   Höheres N macht Durchprobieren teurer, verlangsamt aber jede Anmeldung und braucht mehr Speicher (128·N·r Byte).
+   Ändern: alte Hashes passen dann nicht mehr (stimmt() rechnet mit denselben Werten) – nur mit Übergangsregel. */
 async function hashen(pw) { const salz = crypto.randomBytes(16); return `${salz.toString('base64url')}.${(await scrypt(pw, salz, 64, { N: 32768, r: 8, maxmem: 1 << 27 })).toString('base64url')}`; }
 // Länge wie gespeichert: aus einem Vorgängersystem übernommene Konten haben 32 statt 64 Byte, sonst dasselbe Verfahren.
 // Ohne Konto wird gegen einen Zufallswert gerechnet, damit die Antwortzeit nicht verrät, ob es die E-Mail-Adresse gibt.
+// true, wenn pw zum gespeicherten Hash „salz.wert“ passt. Vergleich in konstanter Zeit.
 async function stimmt(pw, h) { const [s, v] = String(h || `${token()}.${token()}`).split('.'), soll = Buffer.from(v, 'base64url'), ist = await scrypt(String(pw), Buffer.from(s, 'base64url'), Math.max(32, Math.min(64, soll.length)), { N: 32768, r: 8, maxmem: 1 << 27 }); return soll.length === ist.length && crypto.timingSafeEqual(soll, ist); }
+/* Drosseln (je Schlüssel, Anzahl erlaubter Versuche, Zeitfenster; überschritten → 429). Alle Stellen im Überblick:
+     anmelden:<ip> 30 / 15 min · anmelden:<email> 10 / 15 min · code:<konto> 5 / 15 min · code-tag:<konto> 30 / 24 h
+     code-neu:<konto> 10 / 15 min (alles hier) · zugang:<ip> 20 / 15 min (zugang.js)
+     nummer, nummercode, korb-…, anfrage…, einladung, mail: server/api.js · Tagesgrenzen der Anfragen und Mails: einstellungen.js
+   Das Fenster ist fest: es beginnt mit dem ersten Versuch und endet nach „minuten“, dann zählt es neu.
+   Kleinere max = strenger, aber echte Nutzer hinter einer gemeinsamen IP (Firma, Mobilfunk) stoßen eher an die Grenze. */
 /** Höchstens max Versuche je Zeitfenster (Standard 15 Minuten; in der Datenbank, gilt über Neustarts und Instanzen hinweg).
     Abgelaufene Einträge räumt gelegentlich ein Aufruf weg, damit die Tabelle bei vielen Absendern nicht wächst. */
 export async function drossel(schluessel, max, minuten = 15) {
+  // Hinweis über 60 Minuten: „morgen“, weil dann die Tagesgrenzen gemeint sind
   if (!(await zaehlen(schluessel, max, minuten))) fail(429, 'Zu viele Versuche.', { code: 'gedrosselt', hinweis: minuten > 60 ? 'Bitte morgen erneut versuchen.' : `Bitte in ${minuten} Minuten erneut versuchen.` });
 }
 /** Sperre prüfen, ohne zu zählen (z. B. nach zu vielen Fehlversuchen: dann auch richtige Versuche erst später) */
 export async function gesperrt(schluessel, max) {
   const r = await q.eine('SELECT anzahl FROM drossel WHERE schluessel = $1 AND bis > now()', String(schluessel).slice(0, 300));
+  // Der Hinweis nennt fest 15 Minuten; gesperrt() wird nur mit Schlüsseln aus 15-Minuten-Fenstern benutzt (korb-fehl in api.js)
   if (r && r.anzahl >= max) fail(429, 'Zu viele Versuche.', { code: 'gedrosselt', hinweis: 'Bitte in 15 Minuten erneut versuchen.' });
 }
 /** Wie drossel(), wirft aber nicht: true, solange die Grenze nicht überschritten ist */
 export async function zaehlen(schluessel, max, minuten = 15) {
+  // Bei etwa 1 % der Aufrufe abgelaufene Zeilen löschen. Höher = kleinere Tabelle, mehr Schreiblast.
   if (Math.random() < 0.01) await q.tun('DELETE FROM drossel WHERE bis < now()');
+  // Ein Befehl zählt und setzt das Fenster zurück, wenn es abgelaufen ist; so gibt es keinen Wettlauf zwischen Instanzen. Schlüssel auf 300 Zeichen gekürzt.
   const r = await q.eine(`INSERT INTO drossel(schluessel, anzahl, bis) VALUES($1, 1, now() + make_interval(mins => $2)) ON CONFLICT (schluessel) DO UPDATE SET anzahl = CASE WHEN drossel.bis < now() THEN 1 ELSE drossel.anzahl + 1 END, bis = CASE WHEN drossel.bis < now() THEN now() + make_interval(mins => $2) ELSE drossel.bis END RETURNING anzahl`, String(schluessel).slice(0, 300), minuten);
   return r.anzahl <= max;
 }
 
 /* ---------- 2. Einladung ---------- */
+/** Einladung für eine E-Mail-Adresse (neues oder bestehendes Konto). Link gilt 7 Tage und einmal.
+    @returns {Promise<{link: string}>} Link auf /admin#einladung=… (im Fragment, damit er nicht in Server-Logs landet).
+    Nebenwirkung: Datenbank, Protokoll. Verschickt keine Mail; der Admin gibt den Link selbst weiter. */
 export async function einladen(b, wer) {
   const email = String(b.email || '').trim().toLowerCase(), name = String(b.name || '').trim().slice(0, 120);
   if (!emailOk(email)) fail(400, 'Bitte eine gültige E-Mail-Adresse angeben.', { code: 'email_ungueltig' });
@@ -54,12 +77,16 @@ export async function ersterZugang() {
   const t = token(); await q.tun("INSERT INTO werte(name, wert) VALUES('erster_zugang', $1::jsonb) ON CONFLICT (name) DO UPDATE SET wert = EXCLUDED.wert", JSON.stringify(sha(t)));
   return `${E.adresse || `http://localhost:${E.port}`}/admin#einladung=${t}`;
 }
+// true, wenn noch kein Konto ein Passwort hat und h der Hash des Links aus ersterZugang() ist
 const erster = async h => !(await q.eine('SELECT 1 FROM konten WHERE passwort IS NOT NULL')) && (await q.eine("SELECT wert FROM werte WHERE name = 'erster_zugang'"))?.wert === h;
+/** Daten zum Einladungslink für das Formular (E-Mail und Name), beim ersten Konto { erster: true }; sonst 404 */
 export async function einladungLesen(t) {
   const h = sha(String(t || '')); if (await erster(h)) return { erster: true, email: '', name: '' };
   const k = await q.eine('SELECT email, name FROM konten WHERE einladung = $1 AND einladung_bis > now()', h);
   return k || fail(404, 'Dieser Link ist abgelaufen oder wurde schon benutzt.', { code: 'einladung_ungueltig', hinweis: 'Bitte einen neuen Link anfordern.' });
 }
+/** Löst die Einladung ein: Passwort (12–200 Zeichen) setzen, Zwei-Faktor und alte Sitzungen zurücksetzen, anmelden.
+    @returns {Promise<{konto: object, schluessel: string}>} wie sitzung(). Nebenwirkung: Datenbank, Cookie, Protokoll. */
 export async function einladungEinloesen(b, res) {
   const pw = String(b.passwort || ''), h = sha(String(b.token || ''));
   if (pw.length < 12 || pw.length > 200) fail(400, 'Das Passwort braucht mindestens 12 Zeichen.', { code: 'passwort_kurz' });
@@ -79,12 +106,15 @@ export async function einladungEinloesen(b, res) {
 }
 
 /* ---------- 3. Anmelden ---------- */
+// Kontodaten, die an die Oberfläche gehen dürfen (ohne Hashes und Geheimnisse)
 const oeffentlich = k => ({ id: k.id, email: k.email, name: k.name, zweiFaktor: !!k.totp });
+// SameSite=Strict: das Admin-Cookie wird bei Aufrufen von fremden Seiten nie mitgeschickt
 const cookie = (wert, sek) => `${COOKIE}=${wert}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${sek}${E.sicher ? '; Secure' : ''}`;
 /* Admin-Schlüssel je Tab: Neben dem Cookie verlangt jeder Admin-Aufruf die Kopfzeile X-Admin. Den Wert bekommt nur die Seite, auf der
    man sich gerade angemeldet hat (Antwort der Anmeldung, im sessionStorage dieses Tabs). Code aus Produktpaketen (aufbau.js) läuft unter
    derselben Adresse und könnte das Cookie mitschicken lassen, kennt diesen Wert aber nicht. Er hängt am Cookie und am Geheimnis. */
 const tabSchluessel = t => crypto.createHmac('sha256', geheimnis()).update('admin-tab|' + t).digest('base64url');
+// Vergleich in konstanter Zeit (nur gleich lange Werte)
 const gleich = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && crypto.timingSafeEqual(x, y); };
 /** Neue Sitzung: läuft nach LEERLAUF_STUNDEN ohne Aktivität ab, spätestens nach TAGE Tagen */
 async function sitzung(k, res) {
@@ -92,6 +122,9 @@ async function sitzung(k, res) {
   await q.tun(`INSERT INTO sitzungen(hash, konto, bis, angelegt) VALUES($1, $2, now() + interval '${LEERLAUF_STUNDEN} hours', now())`, sha(t), k.id); await q.tun('UPDATE konten SET zuletzt = now() WHERE id = $1', k.id);
   res.setHeader('Set-Cookie', cookie(t, TAGE * 86400)); return { konto: oeffentlich(k), schluessel: tabSchluessel(t) };
 }
+/** Anmeldung mit E-Mail und Passwort, bei aktiver Zwei-Faktor-Anmeldung zusätzlich b.code (6 Ziffern).
+    @returns {Promise<{zweiterSchritt: true} | {konto: object, schluessel: string}>} zweiterSchritt: Passwort stimmt, Code fehlt noch.
+    Nebenwirkung: Drosseln, Datenbank, Cookie, Protokoll. Ein Erfolg setzt die Drosseln für diese E-Mail und den Code zurück. */
 export async function anmelden(b, ip, res) {
   const email = String(b.email || '').trim().toLowerCase();
   await drossel('anmelden:' + ip, 30); await drossel('anmelden:' + email, 10);
@@ -107,6 +140,7 @@ export async function anmelden(b, ip, res) {
   }
   await q.tun('DELETE FROM drossel WHERE schluessel = ANY($1::text[])', ['anmelden:' + email, 'code:' + k.id]); await protokoll(k.email, 'Angemeldet'); return sitzung(k, res);
 }
+// Wert des Admin-Cookies oder ''
 const ausCookie = req => parseCookies(req)[COOKIE] || '';
 /** Angemeldetes Konto oder null. tab: zusätzlich die Kopfzeile X-Admin prüfen (alle Admin-Schnittstellen). Jeder Aufruf verlängert die
     Sitzung um LEERLAUF_STUNDEN, höchstens bis TAGE Tage nach der Anmeldung. */
@@ -117,15 +151,18 @@ export async function wer(req, { tab = false } = {}) {
 }
 /** Für Entwürfe (Produktdaten, Paketdateien): angemeldet und mit Zwei-Faktor; ohne X-Admin, weil der Konfigurator sie per Cookie lädt */
 export const entwurfErlaubt = async req => !!(await wer(req))?.totp;
+// Löscht die Sitzung in der Datenbank und das Cookie (Max-Age=0)
 export async function abmelden(req, res) { const t = ausCookie(req); if (t) await q.tun('DELETE FROM sitzungen WHERE hash = $1', sha(t)); res.setHeader('Set-Cookie', cookie('', 0)); }
 export { oeffentlich };
 
 /* ---------- 4. Zwei-Faktor ---------- */
 /** Einrichten nur, solange noch keine Zwei-Faktor-Anmeldung aktiv ist. Zurücksetzen geht nur über einen neuen Einladungslink –
     so kann niemand mit einer übernommenen Sitzung die App des Kontos austauschen. */
+/* Erzeugt ein neues Geheimnis (verschlüsselt in totp_neu, noch nicht aktiv). Rückgabe: Geheimnis als Text und QR-Code als SVG. */
 export async function zweiFaktorNeu(k) {
   if (k.totp) fail(409, 'Die Zwei-Faktor-Anmeldung ist schon eingerichtet.', { code: 'zweifaktor_da', hinweis: 'Für ein neues Gerät bitte einen neuen Einladungslink erstellen lassen.' });
   const s = newSecret(); await q.tun('UPDATE konten SET totp_neu = $2 WHERE id = $1', k.id, encryptSecret(geheimnis(), s, k.id)); return { geheimnis: s, qr: qrSvg(otpauthUri(s, k.email)) }; }
+/** Erster richtiger Code aus der App macht totp_neu zu totp. Drossel 10 Versuche je 15 min. Nebenwirkung: Datenbank, Protokoll. */
 export async function zweiFaktorBestaetigen(k, code) {
   if (k.totp) fail(409, 'Die Zwei-Faktor-Anmeldung ist schon eingerichtet.', { code: 'zweifaktor_da' });
   await drossel('code-neu:' + k.id, 10);
@@ -134,5 +171,7 @@ export async function zweiFaktorBestaetigen(k, code) {
 }
 
 /* ---------- 5. Team ---------- */
+// Alle Konten für „Team & Einstellungen“ (ohne Hashes): aktiv = Einladung eingelöst
 export const team = async () => (await q.alle('SELECT id, email, name, zuletzt, totp IS NOT NULL AS "zweiFaktor", passwort IS NOT NULL AS aktiv FROM konten ORDER BY name'));
+// Konto löschen (nicht das eigene). Sitzungen fallen mit (ON DELETE CASCADE). Nebenwirkung: Datenbank, Protokoll.
 export async function entfernen(id, ich) { if (id === ich.id) fail(400, 'Das eigene Konto lässt sich nicht entfernen.', { code: 'eigenes_konto' }); const k = await q.eine('DELETE FROM konten WHERE id::text = $1 RETURNING email', String(id)); if (!k) fail(404, 'Dieses Konto gibt es nicht.', { code: 'konto_fehlt' }); await protokoll(ich.email, 'Konto entfernt', k.email); }

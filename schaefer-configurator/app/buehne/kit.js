@@ -13,11 +13,16 @@
      5. Geometrie-Helfer (rbox, block, profile, extrude …), clickTarget (Trefferkörper + Klickpunkt)
      6. mergeStatic: statische Teile gleichen Materials zusammenfassen
    ===================================================================== */
+/* Aufgerufen von: Produktpaketen (import … from 'konfigurator/kit'), app/konfigurator/app.js (initKit, defineMaterials über GFX),
+   app/konfigurator/baukasten.js (Bausteine für aufbau.js), app/buehne/product-stage.js über GFX.
+   Materialwerte (Farbe Hex, roughness 0 glatt–1 matt, metalness 0–1, clearcoat Klarlack 0–1, envMapIntensity Stärke der Spiegelungen)
+   sind auf die Produktfotos abgestimmt. Ändern wirkt in allen Produkten zugleich. */
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { TEXTURES, DEFAULT_TEXTURES, COLORS as RAL_COLORS } from '/gemeinsam/farben.js';
 
+// Millimeter → Meter (alle Maße der Pakete sind mm)
 export const MM = v => v / 1000;
 const cache = new Map();
 const surfaceLoads = new Set();   // laufende Ladevorgänge von Holz-/Oberflächenbildern
@@ -29,9 +34,13 @@ export async function waitForSurfaceTextures() {
   if (results.some(r => r.status === 'rejected')) throw new Error('Das Texturbild konnte nicht geladen werden. Bitte die Oberfläche in der Verwaltung prüfen und erneut versuchen.');
 }
 // zwischengespeicherte Geometrien sind „geteilt“: Bühne und Vorschaubilder geben sie beim Modellwechsel nicht frei
+// Einmal erzeugen, danach aus dem Zwischenspeicher (Materialien, Geometrien, Texturen); k = eindeutiger Schlüssel
 const memo = (k, fn) => { let v = cache.get(k); if (v === undefined) { v = fn(); if (v && v.isBufferGeometry) v.userData.shared = true; cache.set(k, v); } return v; };
+// Anisotrope Filterung der Texturen (schärfer bei flachem Blick); 8 bis initKit() den Wert der Grafikkarte liest
 let maxAniso = 8;
+// Einmal mit dem Renderer aufrufen (app.js GFX.init): größte Anisotropie der Grafikkarte übernehmen
 export function initKit(renderer) { maxAniso = renderer.capabilities.getMaxAnisotropy(); }
+// RAL-Nummer oder Hex → '#RRGGBB'; unbekannt → #C8CBC8 (neutrales Grau)
 export function ralHex(code) { const c = RAL_COLORS[String(code)]; return c ? c.hex : (/^#?[0-9a-f]{6}$/i.test(code) ? (code[0] === '#' ? code : '#' + code) : '#C8CBC8'); }
 
 /* ---------- Shader-Erweiterung: Pulverbeschichtung (feine Orangenhaut) und Verzinkung ----------
@@ -48,6 +57,8 @@ const WPOS = `#include <begin_vertex>
 #else
   vWPos = (modelMatrix * vec4(position, 1.0)).xyz;
 #endif`;
+/* Pulverbeschichtung: scale = Rauschfrequenz je m (650 → Körnung ~1,5 mm; höher = feiner), rough = Schwankung der Rauheit,
+   bump = Stärke der Orangenhaut auf der Normalen. Größere Werte = unruhigere, rauere Oberfläche. */
 function powderPatch(m, scale = 650, rough = 0.06, bump = 0.03) {
   m.onBeforeCompile = sh => {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWPos;').replace('#include <begin_vertex>', WPOS);
@@ -61,6 +72,7 @@ function powderPatch(m, scale = 650, rough = 0.06, bump = 0.03) {
   m.customProgramCacheKey = () => `powder${scale}${rough}${bump}`;
   return m;
 }
+// Verzinkung: Flecken mit Frequenz 34 und 105 je m (Zinkblumen), Helligkeit ±5 %, Rauheit ±0,07
 function zincPatch(m) {
   m.onBeforeCompile = sh => {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWPos;').replace('#include <begin_vertex>', WPOS);
@@ -75,6 +87,8 @@ function zincPatch(m) {
 }
 
 /* ---------- Materialien ---------- */
+/* Material für eine RAL-Farbe (oder Holzdekor, wenn code eine Textur-Kennung ist). opt.matte: Rauheit 0,62 statt 0,48.
+   Metallic-Farben (9006, 9007): Rauheit 0,45, metalness 0,28, Körnung 900. Klarlack 0,28 (metallic 0,15) gibt den seidigen Glanz. */
 export function powder(code, opt = {}) {
   if (TEXTURES[String(code)]) return woodMaterial(String(code));
   const c = RAL_COLORS[String(code)] || {};
@@ -85,7 +99,9 @@ export function powder(code, opt = {}) {
     clearcoat: metallic ? 0.15 : 0.28, clearcoatRoughness: 0.42, envMapIntensity: 1.0,
   }), metallic ? 900 : 650, 0.04, metallic ? 0.008 : 0.012));   // feine, ruhige Pulverstruktur wie auf den Fotos
 }
+// Feste Materialien (M.zinc, M.chrome …) und Fabriken für Farbvarianten (M.textile(farbe) …); einmal angelegt in defineMaterials()
 export const M = {};
+// Feste Materialien einmal anlegen (mehrfacher Aufruf schadet nicht)
 export function defineMaterials() {
   if (M.zinc) return M;
   // Bandverzinkter Stahl wie auf den Produktfotos: hell, silbrig, leicht matt
@@ -102,6 +118,7 @@ export function defineMaterials() {
   M.rubber = new THREE.MeshStandardMaterial({ name: 'Gummi', color: '#111214', roughness: 0.92 });
   M.glass = new THREE.MeshPhysicalMaterial({ name: 'Sichtfenster (Acrylglas)', color: '#E9F1F3', roughness: 0.04, metalness: 0, transparent: true, opacity: 0.18, side: THREE.DoubleSide, depthWrite: false, envMapIntensity: 1.5, ior: 1.49, specularIntensity: 1 });
   M.screen = new THREE.MeshPhysicalMaterial({ name: 'Bildschirm', color: '#08090B', roughness: 0.18, metalness: 0.1, clearcoat: 1, clearcoatRoughness: 0.06 });
+  // emissiveIntensity 2,2: leuchtet über Weiß hinaus (sichtbar trotz Tonwertabbildung)
   M.ledWhite = new THREE.MeshStandardMaterial({ name: 'LED', color: '#FFFFFF', emissive: '#FFF6E8', emissiveIntensity: 2.2, roughness: 0.4 });
   M.cardboard = new THREE.MeshStandardMaterial({ name: 'Karton', color: '#C49A6C', roughness: 0.9 });
   M.cardboardDark = new THREE.MeshStandardMaterial({ name: 'Karton dunkel', color: '#A9825A', roughness: 0.92 });
@@ -114,15 +131,18 @@ export function defineMaterials() {
 }
 
 /* ---------- Prozedurale Texturen ---------- */
+// Textur aus einem gezeichneten Canvas (w × h px), kachelbar, sRGB für Farben
 function canvasTex(w, h, draw, { srgb = true, repeat = true } = {}) {
   const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); draw(g, w, h);
   const t = new THREE.CanvasTexture(c); t.anisotropy = maxAniso; if (srgb) t.colorSpace = THREE.SRGBColorSpace;
   if (repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; } t.needsUpdate = true; return t;
 }
+// Zufallszahlen mit Startwert (Mulberry32), damit Texturen bei jedem Laden gleich aussehen
 function rnd(seed) { let a = seed | 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 /* Wertrauschen (2D, kachelbar über die Periode px/py) für prozedurale Holz-, Leder- und Stoffoberflächen */
 function hash2(x, y, s) { let h = (x * 374761393 + y * 668265263 + s * 2147483647) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
+// Wertrauschen 0–1 an (x, y), kachelbar mit Periode px × py; s = Startwert
 export function vnoise(x, y, px, py, s = 0) {
   const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
   const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
@@ -157,6 +177,7 @@ export function woodMaterial(kind = 'buche') {
       map.repeat.set(p.repeat, p.repeat); map.anisotropy = maxAniso;
       return new THREE.MeshPhysicalMaterial({ name: p.name, map, roughness: p.roughness, clearcoat: .2 });
     }
+    // Kachel 2048 × 512 px (≈ 1000 × 250 mm), im Hauptthread berechnet (gut 1 Mio. Pixel, einmal je Holzart). Kleiner = schneller, gröber.
     const W = 2048, H = 512, seed = kind.length * 31 + 7;
     // Holzstrahlen (Buche): kleine linsenförmige Flecken quer zur Faser – vorab als Liste, damit Farbe und Relief übereinstimmen
     const rays = new Float32Array(W * H);
@@ -198,6 +219,7 @@ export function woodMaterial(kind = 'buche') {
     }, { srgb: false, gray: true });
     for (const t of [map, bump, rough]) t.wrapS = t.wrapT = THREE.RepeatWrapping;
     // geölte/lackierte Oberfläche: leichter Klarlack, Rauheit aus der Maserung (Poren matter)
+    // bumpScale 0,9 Relief der Maserung; Klarlack 0,35 (Rauheit 0,32) für geölte/lackierte Oberfläche; sheen 0,15 leichter Samtschimmer
     return new THREE.MeshPhysicalMaterial({ name: `Holz ${kind}`, map, bumpMap: bump, bumpScale: 0.9, roughnessMap: rough, roughness: p.roughness, clearcoat: 0.35, clearcoatRoughness: 0.32, sheen: 0.15, sheenRoughness: 0.6, sheenColor: new THREE.Color('#ffe7c8') });
   });
 }
@@ -245,6 +267,8 @@ export function plyEdgeMaterial() {
   });
 }
 /** Lochung als echte Durchbrüche (Alphamaske, kantenglättend über Alpha-to-Coverage) */
+/* Lochblech: hole Lochgröße in mm (10), pitch Teilung in mm (38), shape square | round | slot | vslot | louvre, stagger 60° versetzt.
+   metal: verzinkt statt Pulver. Die Löcher sind eine Alphamaske (128 px je Kachel), keine echte Geometrie. */
 export function perforated(code, { shape = 'square', hole = 10, pitch = 38, stagger = false, side = THREE.DoubleSide, metal = false } = {}) {
   const key = ['perf', code, JSON.stringify(RAL_COLORS[code]), shape, hole, pitch, stagger].join('|');
   return memo(key, () => {
@@ -280,6 +304,7 @@ export function perfGeometry(w, h, mat, offset = [0, 0]) {
   return g;
 }
 /** Etikett / Schild als Textur */
+// kind: plate (Typenschild mit opt.text), t30 (Aufkleber Sicherheitsschrank), name (Namensschild), gefahrstoff/oel, umwelt; Canvas 512 px
 export function labelMaterial(kind, opt = {}) {
   return memo('lbl' + kind + JSON.stringify(opt), () => {
     const t = canvasTex(512, kind === 'plate' ? 128 : 512, (g, w, h) => {
@@ -320,11 +345,14 @@ export function labelMaterial(kind, opt = {}) {
 
 /* ---------- Geometrie ---------- */
 /** Quader mit gerundeten Kanten (realistische Glanzkanten). Maße in mm, Mittelpunkt im Ursprung */
+// r: Kantenradius in mm (Standard 1,5; unter 0,2 mm normale Kanten). Gleiche Maße teilen sich eine Geometrie.
 export function rbox(w, h, d, r = 1.5) {
   const rr = Math.min(r, w / 2 - 0.01, h / 2 - 0.01, d / 2 - 0.01);
   return memo(`rb${w.toFixed(1)}|${h.toFixed(1)}|${d.toFixed(1)}|${rr.toFixed(2)}`, () => rr > 0.2 ? new RoundedBoxGeometry(MM(w), MM(h), MM(d), 2, MM(rr)) : new THREE.BoxGeometry(MM(w), MM(h), MM(d)));
 }
+// Quader ohne Rundung (w, h, d in mm)
 export function boxGeo(w, h, d) { return memo(`bx${w.toFixed(1)}|${h.toFixed(1)}|${d.toFixed(1)}`, () => new THREE.BoxGeometry(MM(w), MM(h), MM(d))); }
+// Zylinder: Radius unten r, oben r2 (Standard r), Höhe h in mm, seg Segmente (mehr = runder, mehr Dreiecke)
 export function cyl(r, h, seg = 24, r2) { return memo(`cy${r}|${h}|${seg}|${r2}`, () => new THREE.CylinderGeometry(MM(r2 ?? r), MM(r), MM(h), seg)); }
 /** Mesh platzieren: Position der Mitte in mm */
 export function mesh(geo, mat, x = 0, y = 0, z = 0, name) {
@@ -333,6 +361,7 @@ export function mesh(geo, mat, x = 0, y = 0, z = 0, name) {
 /** Quader von Ecke zu Ecke (x0..x1, y0..y1, z0..z1 in mm) */
 export function block(parent, mat, x0, x1, y0, y1, z0, z1, { r = 1.2, name } = {}) {
   const w = Math.abs(x1 - x0), h = Math.abs(y1 - y0), d = Math.abs(z1 - z0);
+  // Unter 0,05 mm Kantenlänge entsteht kein Teil (Rückgabe null)
   if (w < 0.05 || h < 0.05 || d < 0.05) return null;
   const m = mesh(r > 0 ? rbox(w, h, d, r) : boxGeo(w, h, d), mat, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, name);
   parent.add(m); return m;
@@ -354,16 +383,19 @@ export function clickTarget(parent, anim, label, x0, x1, y0, y1, z0, z1, at) {
   hit.userData = { keep: true, noFit: true, pick: { anim, label } }; parent.add(hit);
   return { anim, obj: parent, at: new THREE.Vector3(MM(at[0]), MM(at[1]), MM(at[2])), n: new THREE.Vector3(0, 0, 1), label };
 }
+// Profil aus einer 2D-Form (shapeFn zeichnet in mm) mit Tiefe depth in mm; bevel = Fase in mm
 export function extrude(shapeFn, depth, { bevel = 0.6 } = {}) {
   const s = new THREE.Shape(); shapeFn(s);
   const g = new THREE.ExtrudeGeometry(s, { depth: MM(depth), bevelEnabled: bevel > 0, bevelThickness: MM(bevel), bevelSize: MM(bevel), bevelSegments: 2, curveSegments: 10 });
   g.scale(0.001, 0.001, 1); return g;
 }
+// Formen für extrude(): roundRect(s, x, y, w, h, r) – Rechteck mit Eckradius, alles in mm
 export const shape = { roundRect(s, x, y, w, h, r) { s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r); s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h); s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r); s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y); } };
 
 /* ---------- Zusammenfassen ---------- */
 /** Statische Teile gleichen Materials zusammenfassen (weniger Zeichenaufrufe).
  *  Ausgenommen: userData.keep, durchsichtige Teile und alles unter einer Gruppe mit userData.dynamic (bewegliche Teile). */
+// Nebenwirkung: entfernt die Einzelteile aus group und hängt je Material ein zusammengefasstes Netz an. Danach sind sie nicht mehr einzeln ansprechbar.
 export function mergeStatic(group) {
   const byMat = new Map(); const remove = [];
   group.updateMatrixWorld(true);
@@ -388,4 +420,5 @@ export function mergeStatic(group) {
     geos.forEach(g => g.dispose());
   }
 }
+// three.js für Pakete, damit sie dieselbe Instanz wie die Bühne nutzen
 export { THREE };

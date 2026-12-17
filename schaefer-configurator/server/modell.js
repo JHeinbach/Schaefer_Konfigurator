@@ -1,6 +1,8 @@
 /* Einzelteile aus GLB-Baugruppen.
    Inhalt: GLB lesen, ein Teil für die Bearbeitung exportieren, Geometrie in bestehende Knoten einsetzen.
    Die Namen, Drehpunkte, Extras und Materialrollen des Zielmodells gehören zum Vertrag mit aufbau.js. */
+/* Aufgerufen von: server/teile.js (Teileverwaltung im Admin), nur bei Bedarf geladen (import()), weil gltf-transform groß ist.
+   Einheiten: GLB-Koordinaten in Metern; Versatz in anpassen() in mm, Größe in Prozent. */
 import { Document, Logger, NodeIO, PropertyType } from '@gltf-transform/core';
 import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extensions';
 import { copyToDocument, prune, transformMesh, unpartition } from '@gltf-transform/functions';
@@ -8,12 +10,17 @@ import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer';
 import { fail, HttpError } from './http.js';
 import { glbLesen, MAX } from '../gemeinsam/paket.js';
 
+// Nur Fehler von gltf-transform ausgeben. io liest/schreibt GLB mit allen Erweiterungen, Meshopt für komprimierte Geometrie.
 const logger = new Logger(Logger.Verbosity.ERROR);
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).setLogger(logger)
   .registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder });
+// Wirft 422 „Teil passt nicht“ mit Hinweis für den Admin
 const unpassend = (text, hinweis = 'Lade das bisherige Teil herunter und verwende es als Vorlage.') =>
   fail(422, text, { code: 'teil_unpassend', hinweis });
 
+/* GLB prüfen und als gltf-transform-Dokument laden. Prüft vorher grob, ob Größen und Anzahlen plausibel sind,
+   damit eine präparierte Datei den Server nicht mit riesigen Puffern lahmlegt (Grenze: MAX.paket = 400 MB entpackt,
+   höchstens MAX.paket/2 Zahlenwerte). Wirft 422 bei jedem Problem. */
 export async function modellLesen(bytes) {
   try {
     glbLesen(bytes);
@@ -45,12 +52,15 @@ export async function modellLesen(bytes) {
   }
 }
 
+// Standardszene des Dokuments, sonst die erste
 const szene = doc => doc.getRoot().getDefaultScene() || doc.getRoot().listScenes()[0];
+// Knoten Nummer nr (Reihenfolge wie in der GLB, so nummeriert auch baumVon/glbLesen) oder 422
 function knoten(doc, nr) {
   const node = doc.getRoot().listNodes()[nr];
   if (!node) unpassend('Dieses Teil fehlt im Modell.');
   return node;
 }
+// Alle Knoten mit Netz unter nr (null = ganze Szene); verformbare Netze (Skin, Morph-Ziele) werden abgelehnt
 function netze(doc, nr) {
   const liste = [];
   (nr === null ? szene(doc) : knoten(doc, nr)).traverse(n => {
@@ -62,6 +72,7 @@ function netze(doc, nr) {
   if (!liste.length) unpassend('Dieses Teil hat keine Geometrie.');
   return liste;
 }
+// Erweiterungen der Quelle im Ziel anmelden (ohne Meshopt; geschrieben wird unkomprimiert)
 function erweiterungen(ziel, quelle) {
   for (const e of quelle.getRoot().listExtensionsUsed()) {
     if (e.extensionName === EXTMeshoptCompression.EXTENSION_NAME) continue;
@@ -69,6 +80,7 @@ function erweiterungen(ziel, quelle) {
     if (e.isRequired()) ext.setRequired(true);
   }
 }
+// Ungenutzte Netze, Materialien, Texturen usw. entfernen und als eine GLB mit einem Puffer schreiben
 async function schreiben(doc) {
   await MeshoptEncoder.ready;
   // Keine Knoten entfernen oder umnummerieren. Andere Varianten verweisen auf die Knoten der Ausgangsdatei.
@@ -88,15 +100,19 @@ export async function einzeln(doc, nr) {
 }
 
 // Die Lage bezieht sich auf den gewählten Teilbaum. Zusätzliche leere Gruppen ohne Transformation sind unschädlich.
+// Liste aller Transformationsmatrizen von node bis stopp (Einheitsmatrizen ausgelassen), zum Vergleich von Drehpunkten
 function lageVon(node, stopp) {
   const folge = [];
   for (let n = node; n && n !== stopp; n = n.getParentNode()) {
     const m = n.getMatrix();
+    // i % 5 === 0 sind die Diagonalstellen einer 4×4-Matrix; Toleranz 1e-6
     if (m.some((x, i) => Math.abs(x - (i % 5 === 0 ? 1 : 0)) > 1e-6)) folge.push(...m);
   }
   return folge;
 }
 
+/* Prüft, ob ein Ersatznetz an die Stelle des alten passt: gleiche Transformation (Toleranz 1e-5), gleiche Materialrollen
+   (bei mehreren), Dreiecksnetz, gültige Koordinaten und Indizes, Normalen, wenn das Original welche hat. Wirft 422. */
 function zuordnen(ziel, quelle, stopp) {
   const alt = ziel.getMesh().listPrimitives(), neu = quelle.getMesh().listPrimitives();
   const rollen = new Set(alt.map(p => p.getMaterial()?.getName() || ''));
@@ -119,6 +135,7 @@ function zuordnen(ziel, quelle, stopp) {
 }
 
 /** Vorhandene Knoten und ihre Hierarchie bleiben bestehen. Mehrere Netze nur nach eindeutigen Namen zuordnen. */
+// Rückgabe: Paare [alter Knoten, neuer Knoten]. Ein einzelnes Netz passt immer zum einzigen Netz; mehrere nach Namen.
 export function passung(doc, nr, quelle) {
   const alt = netze(doc, nr), neu = netze(quelle, null);
   if (quelle.getRoot().listAnimations().length) unpassend('Die Ersatzdatei enthält eigene Animationen.', 'Exportiere nur das statische Netz. Die vorhandenen Animationen bleiben am Produkt.');
@@ -135,6 +152,7 @@ export function passung(doc, nr, quelle) {
   return paare;
 }
 
+// Setzt die Netze der Quelle in doc ein; Name und Extras des alten Netzes bleiben (Vertrag mit aufbau.js). Rückgabe: neue GLB als Buffer.
 export async function einsetzen(doc, nr, quelle) {
   const paare = passung(doc, nr, quelle);
   erweiterungen(doc, quelle);
@@ -154,6 +172,7 @@ export async function einsetzen(doc, nr, quelle) {
 }
 
 /** Skalierung um den lokalen Ursprung und Versatz in mm als eigene, wieder wählbare Datei. */
+// lage = [größe in % (1–1000), x, y, z in mm (je höchstens ±10 000)]. Nur ein einzelnes Netz mit Float-Koordinaten (5126 = FLOAT).
 export async function anpassen(doc, lage) {
   const [k, x, y, z] = lage;
   if (lage.length !== 4 || !lage.every(Number.isFinite) || k < 1 || k > 1000 || lage.slice(1).some(v => Math.abs(v) > 10000))

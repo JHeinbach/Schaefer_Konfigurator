@@ -16,14 +16,20 @@
           hub(gruppe, { id, name, weg, texte })                                    Höhenverstellung
           fertig({ masse, ansichten })                                             Bodenkontakt, Maße, Klickpunkte
    ===================================================================== */
+/* Aufgerufen von: app/konfigurator/produkt.js (createBaukasten: „k“ für aufbau.js). Jede Funktion hier ist Vertrag mit Paketen
+   (nur ergänzen, nichts umbenennen). Standardwerte unten: Türwinkel 100°, Auszug und Hub 400 mm, Lochfeld Ø 5 mm in 8 mm Teilung,
+   Kastenradius 1,2 mm – jeweils je Aufruf im Paket überschreibbar. */
 import * as THREE from 'three';
 import { GLTFLoader } from './modell-lader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { powder, woodMaterial, perforated, perfGeometry, M, defineMaterials, rbox, boxGeo, cyl, MM } from '/app/buehne/kit.js';
 
+// Grad → Bogenmaß; ACHSE: Index der Koordinate für strecken()
 const RAD = Math.PI / 180, ACHSE = { x: 0, y: 1, z: 2 };
+// Unsichtbares Material der Trefferkörper (Klicks), wird nie gezeichnet
 const TREFFER = new THREE.MeshBasicMaterial({ name: 'Trefferkörper', visible: false });
 
+// Rückgabe: k ohne die Teile, die produkt.js aus der Oberfläche ergänzt (def, esc, toast, werte …)
 export function createBaukasten(def) {
   /* ---------- 1. Modelle ---------- */
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), geladen = new Map(), gestreckt = new Map();
@@ -81,6 +87,7 @@ export function createBaukasten(def) {
     lochblech: (ral, o) => { defineMaterials(); return perforated(String(ral), o); },
     kunststoff: farbe => { defineMaterials(); return M.plastic(farbe); },
     get stahl() { return stoff('steel'); }, get verzinkt() { return stoff('zinc'); }, get alu() { return stoff('alu'); }, get edelstahl() { return stoff('stainless'); }, get chrom() { return stoff('chrome'); }, get schwarz() { return stoff('plasticBlack'); }, get gummi() { return stoff('rubber'); },
+    // Glas: Deckkraft 0,22 (höher = milchiger), wirft keinen Schatten (siehe netz())
     glas: new THREE.MeshPhysicalMaterial({ name: 'Glas', color: '#EEF4F5', roughness: 0.05, transparent: true, opacity: 0.22, depthWrite: false }),
   };
 
@@ -103,6 +110,7 @@ export function createBaukasten(def) {
         const w = x1 - x0, h = y1 - y0, d = z1 - z0; if (w <= 0 || h <= 0 || d <= 0) throw new Error(`kasten „${name}“: Maße müssen größer als 0 sein (${w} × ${h} × ${d}).`);
         const n = netz(radius && Math.min(w, h, d) > radius * 2 ? rbox(w, h, d, radius) : boxGeo(w, h, d), mat, name, ziel); n.position.set(MM((x0 + x1) / 2), MM((y0 + y1) / 2), MM((z0 + z1) / 2)); return n;
       },
+      // 28 Segmente je Zylinder; achse: Richtung der Länge (y senkrecht, x quer, z nach vorn)
       zylinder(mat, radius, laenge, x, y, z, { achse = 'y', name = '', in: ziel = wurzel } = {}) { const n = netz(cyl(radius, laenge, 28), mat, name, ziel); n.position.set(MM(x), MM(y), MM(z)); if (achse === 'x') n.rotation.z = Math.PI / 2; if (achse === 'z') n.rotation.x = Math.PI / 2; return n; },
       lochfeld(ral, breite, hoehe, x, y, z, { loch = 5, teilung = 8, form = 'round', versetzt = false, dreh = 0, name = 'Lochblech', in: ziel = wurzel } = {}) { defineMaterials(); const m = perforated(String(ral), { shape: form, hole: loch, pitch: teilung, stagger: versetzt }), n = netz(perfGeometry(breite, hoehe, m), m, name, ziel); n.position.set(MM(x), MM(y), MM(z)); n.rotation.y = dreh * RAD; return n; },
       /** Tür/Klappe: dreht sich um den Nullpunkt der Gruppe. winkel > 0: Anschlag links (öffnet nach vorn), < 0: Anschlag rechts; Klappe: achse 'x' */
@@ -115,12 +123,14 @@ export function createBaukasten(def) {
           ansichten: zusätzliche Blickwinkel { id, name, richtung: [x, y, z], offen?, ziel?: [x, y, z] in mm, groesse?: Bildausschnitt in mm } */
       fertig({ masse = null, ansichten = [] } = {}) {
         if (hinterTuer.length) {
+          // Auszüge hinter Türen fahren erst, wenn alle Türen davor zu über 80 % offen sind; zwischen 80 und 100 % wächst der Weg mit
           const stand = {}, fahren = hinterTuer.map(([id, vor]) => [id, vor, anims[id].set]), frei = vor => Math.max(0, Math.min(1, (Math.min(1, ...vor.filter(t => anims[t]).map(t => stand[t] || 0)) - 0.8) / 0.2));
           const stellen = () => { for (const [id, vor, set] of fahren) set((stand[id] || 0) * frei(vor)); };
           for (const t of new Set(hinterTuer.flatMap(([, vor]) => vor))) if (anims[t]) { const set = anims[t].set; anims[t].set = v => { stand[t] = v; set(v); stellen(); }; }
           for (const [id] of fahren) anims[id].set = v => { stand[id] = v; stellen(); };
         }
         wurzel.updateMatrixWorld(true);
+        // Türen im hinteren Fünftel des Produkts gelten als Rücktüren (Klickpunkt zeigt nach hinten)
         const alles = new THREE.Box3().setFromObject(wurzel), mitteZ = alles.min.z + (alles.max.z - alles.min.z) * 0.2;
         const hotspots = klick.map(([anim, label, g]) => {
           // Trefferkörper und Klickpunkt: Umriss des beweglichen Teils in seiner eigenen Lage, Punkt vorn in der Mitte
@@ -130,9 +140,11 @@ export function createBaukasten(def) {
           const hit = new THREE.Mesh(new THREE.BoxGeometry(s.x, s.y, s.z), TREFFER); hit.position.copy(c); hit.layers.set(1); hit.name = 'Trefferkörper';
           hit.userData = { keep: true, noFit: true, pick: { anim, label }, dispose: true, treffer: true }; g.add(hit);
           const hinten = rueck.has(anim) && g.localToWorld(c.clone()).z < mitteZ;   // Rücktür: Klickpunkt zeigt nach hinten
+          // Klickpunkt 4 mm vor der Fläche, damit er nicht in ihr verschwindet
           return { anim, label, obj: g, at: new THREE.Vector3(c.x, c.y, hinten ? box.min.z - 0.004 : box.max.z + 0.004), n: new THREE.Vector3(0, 0, hinten ? -1 : 1) };
         });
         const rahmen = new THREE.Box3(); wurzel.traverse(o => { if (o.isMesh && !o.userData.noFit) rahmen.expandByObject(o); });
+        // Maße in mm: aus masse (Katalog) oder gemessen; Höhe ab Boden (y = 0), nicht ab Unterkante
         const s = rahmen.getSize(new THREE.Vector3()), m = masse || { breite: Math.round(s.x * 1000), hoehe: Math.round(rahmen.max.y * 1000), tiefe: Math.round(s.z * 1000) };
         Object.assign(wurzel.userData, { anims, hotspots, rahmen, masse: m, dims: { w: m.breite, h: m.hoehe, d: m.tiefe }, views: ansichten.map(a => (a.richtung ? { id: a.id, name: a.name, knopf: true, dir: a.richtung, open: !!a.offen, ...(a.ziel ? { target: a.ziel.map(MM), span: MM(a.groesse || 400) } : {}) } : a)) });
         return wurzel;

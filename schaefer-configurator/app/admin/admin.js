@@ -9,6 +9,7 @@
      5. Seitenwechsel per #produkte / #anfragen / #team, Ordner auf die Seite ziehen, Start
    Alle Aufrufe gehen über api() aus hilfen.js an /api/admin/…
    ===================================================================== */
+// Geladen von app/admin.html (<script type="module">). Nebenwirkungen: DOM, Netz (/api/admin/…), localStorage „admin-ansicht“ (hell/dunkel), sessionStorage (Tab-Schlüssel, hilfen.js).
 import { $, $$, esc, api, toast, dialog, frage, datum, meldeFehler, arbeitet, schluessel, schluesselSetzen, herunterladen } from './hilfen.js';
 import { paketDialog, einsammeln, ausEintraegen, alsZip } from './paket.js';
 
@@ -18,6 +19,7 @@ import { icon } from './symbole.js';
 
 const modus = $('#modus');
 modus.innerHTML = icon('licht');
+// Hell- oder Dunkelansicht des Admin-Bereichs (gemerkt unter admin-ansicht)
 function design(hell) {
   document.documentElement.classList.toggle('hell', hell);
   modus.setAttribute('aria-pressed', hell);
@@ -34,7 +36,9 @@ const ort = $('#seite'); let ich = null;
 /* ---------- 1. Anmelden ---------- */
 // Anmeldekarte mittig ohne Kopfleiste; formular() sperrt den Knopf während des Sendens und zeigt Fehler im Formular
 const karte = html => { $('#kopf').hidden = true; ort.className = 'mitte'; ort.innerHTML = `<form class="anmelden"><img src="/app/bilder/schaefer-werke-logo.png" alt="SCHÄFER Werke" width="983" height="195">${html}<p class="formfehler" role="alert" hidden></p></form>`; return $('form', ort); };
+// Formular absenden: Knopf sperren, fn(Daten) ausführen, Fehler im Formular zeigen
 function formular(f, fn, fokus = true) { f.addEventListener('submit', async e => { e.preventDefault(); const b = $('[type=submit]', f), x = $('.formfehler', f); b.disabled = true; x.hidden = true; try { await fn(Object.fromEntries(new FormData(f))); } catch (err) { x.textContent = [err.message, err.hinweis].filter(Boolean).join(' '); x.hidden = false; } finally { b.disabled = false; } }); if (fokus) $('input', f)?.focus(); }
+// Anmeldeformular (E-Mail, Passwort, bei Bedarf Zwei-Faktor-Code)
 function anmelden() {
   const f = karte('<h1>Admin-Bereich</h1><label class="feld">E-Mail <input name="email" type="email" autocomplete="username" required></label><label class="feld">Passwort <input name="passwort" type="password" autocomplete="current-password" required></label><label class="feld" id="zwei" hidden>Code aus der App <input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7"></label><button class="btn voll" type="submit">Anmelden</button>');
   formular(f, async d => { const r = await api('/anmelden', { methode: 'POST', daten: d }); if (r.zweiterSchritt) { $('#zwei').hidden = false; $('#zwei input').focus(); return; } schluesselSetzen(r.schluessel); ich = r.konto; zeigen(); });
@@ -45,6 +49,7 @@ async function zweiFaktorPflicht() {
   const f = karte(`<h1>Zwei-Faktor einrichten</h1><p>Für den Admin-Bereich ist sie Pflicht. QR-Code mit einer Authenticator-App scannen und den angezeigten Code eingeben.</p><div class="qr">${r.qr}</div><p class="leise">Ohne Kamera: <code>${esc(r.geheimnis)}</code></p><label class="feld">Code <input name="code" inputmode="numeric" autocomplete="one-time-code" required></label><button class="btn voll" type="submit">Einschalten</button>`);
   formular(f, async d => { await api('/zweifaktor', { methode: 'PUT', daten: { code: d.code } }); ich.zweiFaktor = true; toast('Zwei-Faktor ist an'); zeigen(); });
 }
+// Einladungslink einlösen: Konto einrichten (beim ersten Konto mit Name und E-Mail), danach angemeldet
 async function einladung(token) {
   let e; try { e = await api('/einladung/' + encodeURIComponent(token)); } catch (x) { history.replaceState(null, '', '/admin'); anmelden(); meldeFehler(x); return; }
   const f = karte(`<h1>${e.erster ? 'Erstes Konto einrichten' : 'Konto einrichten'}</h1>${e.erster ? '<label class="feld">Name <input name="name" autocomplete="name" required></label><label class="feld">E-Mail <input name="email" type="email" autocomplete="username" required></label>' : `<p>${esc(e.name)}<br>${esc(e.email)}</p><input name="email" type="hidden" value="${esc(e.email)}">`}<label class="feld">Passwort (mindestens 12 Zeichen) <input name="passwort" type="password" autocomplete="new-password" minlength="12" required></label><label class="feld">Passwort wiederholen <input name="nochmal" type="password" autocomplete="new-password" required></label><button class="btn voll" type="submit">Konto anlegen</button>`);
@@ -58,13 +63,16 @@ Unterlagen: [3D-Modell, Fotos, Katalogseiten]
 Wählbar sein soll: [z. B. Breiten, Farben, Türen, Ausstattung, Zubehör]
 Stelle offene Fragen gesammelt in einer Nachricht. Gib am Ende den Ordner als ZIP ab und schreib in zwei Sätzen, was wählbar ist und was du angenommen hast.`;
 // Gemeinsame Suche und Statusfilter für Produkte und Anfragen.
+// gruppen: [[Name, Prüffunktion]]; je Gruppe wird die Anzahl angezeigt
 function filterleiste(l, gruppen, platzhalter) {
   return `<div class="filterleiste"><label class="suche">${icon('suche')}<input type="search" placeholder="${platzhalter}" aria-label="${platzhalter}"></label>
     <div class="segmente">${gruppen.map(([name, test], i) => `<button type="button" aria-pressed="${i === 0}" data-filter="${i}">${name} <small>${l.filter(test).length}</small></button>`).join('')}</div></div>`;
 }
+// Zeilen nach Gruppe und Suchtext ausblenden; Ziehen zum Sortieren nur ohne Filter
 function filtern(l, gruppen, zeilen, index) {
   const feld = $('.filterleiste input', ort), knoepfe = $$('[data-filter]', ort);
   let wert = 0;
+  // Filter anwenden: Gruppe und Suchtext
   function anwenden() {
     const q = feld.value.trim().toLowerCase();
     for (const [i, b] of knoepfe.entries()) b.setAttribute('aria-pressed', i === wert);
@@ -81,6 +89,7 @@ function filtern(l, gruppen, zeilen, index) {
   knoepfe.forEach((b, i) => b.onclick = () => { wert = i; anwenden(); });
 }
 
+// Seite „Produkte“: Liste mit Status (Online, Entwurf, Ausgeblendet), Hochladen, KI-Anleitung, Reihenfolge per Ziehen
 async function produkte() {
   const { produkte: l } = await api('/produkte');
   if (!ich || seite() !== 'produkte') return;
@@ -123,11 +132,13 @@ async function produkte() {
   ul.addEventListener('dragover', e => { if (!zieht) return; e.preventDefault(); const ziel = e.target.closest('li'); if (ziel && ziel !== zieht) { const r = ziel.getBoundingClientRect(); ziel[e.clientY > r.top + r.height / 2 ? 'after' : 'before'](zieht); } });
   ul.addEventListener('dragend', () => { if (!zieht) return; zieht.classList.remove('zieht'); zieht = null; api('/reihenfolge', { methode: 'POST', daten: { ids: $$('li', ul).map(x => x.dataset.id) } }).then(() => toast('Reihenfolge gespeichert'), meldeFehler); });
 }
+// Version veröffentlichen nach Rückfrage; Nebenwirkung: Netz, Liste neu
 async function freigeben(p, version, fenster) {
   if (!await frage('Version ' + version + ' veröffentlichen?', '„' + p.name + '“ wird in dieser Version für alle Besucher sichtbar.', 'Veröffentlichen')) return;
   await api('/produkte/' + p.id + '/veroeffentlichen', { methode: 'POST', daten: { version } });
   fenster?.close(); toast('Version ' + version + ' ist online'); zeigen();
 }
+// Dialog „Verwalten“: Versionen, Veröffentlichen, Ausblenden, Löschen, ZIP herunterladen
 function verwalten(p) {
   const d = dialog(`<div class="pk-kopf"><h2>${esc(p.name)}</h2><button class="zu" type="button" data-zu aria-label="Schließen">×</button></div>
     <div class="knoepfe links"><button class="btn" type="button" data-t="konfiguration">Konfiguration</button><button class="btn" type="button" data-t="dateien">Teile &amp; Dateien</button><button class="btn" type="button" data-t="zip">Aktuelle ZIP laden</button>${p.live ? `<button class="btn" type="button" data-t="sichtbar">${p.sichtbar ? 'Ausblenden' : 'Einblenden'}</button>` : ''}<button class="btn gefahr" type="button" data-t="weg">Löschen</button></div>
@@ -145,6 +156,7 @@ function verwalten(p) {
 }
 /* ---------- 3. Anfragen ---------- */
 const STATUS = { neu: 'Neu', in_arbeit: 'In Arbeit', erledigt: 'Erledigt' };
+// Seite „Anfragen“: Tabelle mit Filter nach Status, CSV-Export
 async function anfragen() {
   const { anfragen: l } = await api('/anfragen');
   if (!ich || seite() !== 'anfragen') return;
@@ -158,6 +170,7 @@ async function anfragen() {
   if (l.length) filtern(l, gruppen, $$('tbody tr', ort), a => [a.nr, a.kontakt.unternehmen, a.kontakt.name, a.kontakt.email, ...a.positionen.map(p => p.titel)].join(' '));
   $('tbody', ort)?.addEventListener('click', e => { const tr = e.target.closest('tr'); if (tr) anfrage(tr.dataset.nr).catch(meldeFehler); });
 }
+// Einzelne Anfrage: Kontakt, Positionen mit Bild, PDF je Position, Status und interne Notiz speichern
 async function anfrage(nr) {
   const { anfrage: a } = await api('/anfragen/' + encodeURIComponent(nr)), k = a.kontakt;
   const d = dialog(`<div class="pk-kopf"><h2>Anfrage ${esc(a.nr)}</h2><button class="zu" type="button" data-zu aria-label="Schließen">×</button></div>
@@ -172,6 +185,8 @@ async function anfrage(nr) {
 /** Die Kennung steht in produkt.json („bereich“) und bleibt deshalb fest, sobald der Bereich gespeichert ist */
 const bereichZeile = b => `<div class="bereich"><label class="feld">Name <input name="name" value="${esc(b.name)}" placeholder="SCHÄFER …" maxlength="80" required></label><label class="feld">Anfragen an <input name="email" type="email" value="${esc(b.email)}" placeholder="vertrieb@…"></label><label class="feld">Beratung <input name="telefon" value="${esc(b.telefon)}" placeholder="+49 …" required></label><label class="feld">Kennung <input name="id" value="${esc(b.id)}" placeholder="z. B. it" pattern="[a-z0-9][a-z0-9\\-]{1,29}" ${b.id ? 'readonly' : 'required'}></label><button class="btn" type="button" data-ab aria-label="${esc(b.name || 'Bereich')} entfernen">Entfernen</button>${b.id && !b.email ? '<p class="hinweis">Ohne Empfänger stehen Anfragen an diesen Bereich nur hier im Admin-Bereich.</p>' : ''}</div>`;
 let bereich = 'Geschäftsbereiche';
+/* Seite „Team & Einstellungen“: Geschäftsbereiche, E-Mail-Versand (Ports 587/465/2525 wie PORTS in server/mail.js),
+   Entwicklerpasswort (nur mit ZUGANG_PASSWORT), Konten und Einladungen, Protokoll (letzte 60 Einträge, server/api.js). */
 async function team() {
   const r = await api('/team');
   if (!ich || seite() !== 'team') return;
@@ -216,6 +231,7 @@ async function team() {
     if (b.dataset['2fa'] !== undefined) arbeitet(b, zweiFaktor);
   };
 }
+// Zwei-Faktor für das eigene Konto einrichten (Dialog mit QR-Code)
 async function zweiFaktor() {
   const r = await api('/zweifaktor', { methode: 'POST' });
   const d = dialog(`<h2>Zwei-Faktor einrichten</h2><p>QR-Code mit einer Authenticator-App scannen und den angezeigten Code eingeben.</p><div class="qr">${r.qr}</div><p class="leise">Ohne Kamera: <code>${esc(r.geheimnis)}</code></p><form id="zf"><label class="feld">Code <input name="code" inputmode="numeric" autocomplete="one-time-code" required></label><div class="knoepfe"><button class="btn" type="button" data-zu>Abbrechen</button><button class="btn voll" type="submit">Einschalten</button></div></form>`);
@@ -224,7 +240,9 @@ async function zweiFaktor() {
 
 /* ---------- 5. Seiten ---------- */
 const SEITEN = { produkte, anfragen, team };
+// Aktuelle Seite aus der Adresse (#produkte, #anfragen, #team), Standard Produkte
 const seite = () => Object.hasOwn(SEITEN, location.hash.slice(1)) ? location.hash.slice(1) : 'produkte';
+// Aktuelle Seite zeigen (#produkte, #anfragen, #team); ohne Zwei-Faktor nur deren Einrichtung
 async function zeigen() {
   if (!ich) return;
   if (!ich.zweiFaktor) { $$('dialog[open]').forEach(d => d.close()); await zweiFaktorPflicht().catch(meldeFehler); return; }

@@ -1,16 +1,22 @@
 /* Herkunft der Teile im zusammengebauten Produkt.
    Inhalt: GLB-Knotennummern am Netz behalten, auch wenn ein Paket es streckt, klont oder neu lackiert.
    Die Importmap benutzt diesen Lader auch für bestehende Pakete mit eigenem GLTFLoader. */
+/* Aufgerufen von: app/konfigurator/baukasten.js (k.modell) und über die Importmap in app/konfigurator.html: Pakete, die
+   three/addons/loaders/GLTFLoader.js selbst importieren, bekommen diese Klasse (scopes → /pakete/). app/konfigurator/teilregeln.js
+   braucht die Knotennummern, um Teileregeln auf das richtige Bauteil anzuwenden. */
 import { GLTFLoader as Basis } from 'three/addons/loaders/GLTFLoader.js';
 
+// Paketordner (def.basis) → Map Knotenname → Herkunft (null, wenn der Name mehrfach vorkommt)
 const pakete = new Map();
 
+// Ein Paket anmelden; ab dann markiert der Lader alle GLBs unter seiner Adresse
 export function teilquellen(def) {
   const namen = new Map();
   pakete.set(def.basis, namen);
   return namen;
 }
 
+// Hängt an jede Geometrie userData.teilquelle = { pfad, nrs (Knotennummern vom Netz bis zur Wurzel), material }
 export function markieren(gltf, pfad, namen) {
   const gesehen = new Set();
   gltf.scene.traverse(o => {

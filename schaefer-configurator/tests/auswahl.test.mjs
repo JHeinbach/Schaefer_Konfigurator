@@ -10,6 +10,7 @@ import { paketPruefen } from '../gemeinsam/paket.js';
 import { ordner, ROOT } from './hilfen.mjs';
 
 const pakete = [...['kl26'].map(p => `produkte/${p}`), ...fs.readdirSync(path.join(ROOT, 'beispiele')).filter(x => !x.startsWith('.')).map(p => `beispiele/${p}`), ...(process.env.PAKET ? [process.env.PAKET] : [])];
+// Zufallszahlen mit Startwert s (Mulberry32): gleiche Folge bei jedem Lauf
 const wuerfel = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 
 for (const ort of pakete) test(`${ort}: fehlerfrei, jeder Wert im ersten Schritt bleibt immer wählbar`, () => {

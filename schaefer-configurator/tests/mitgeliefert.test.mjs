@@ -13,7 +13,9 @@ const s = await server(); test.after(() => s.ende());
 const produkte = await import('../server/produkte.js'), { q } = await import('../server/db.js');
 const ordner = fs.mkdtempSync(path.join(os.tmpdir(), 'mitgeliefert-')), ziel = path.join(ordner, 'materialschrank');
 fs.cpSync(path.join(ROOT, 'beispiele', 'materialschrank'), ziel, { recursive: true });
+// Kurztext (tagline) in produkt.json des kopierten Ordners ändern = neuer Stand des mitgelieferten Produkts
 const zeile = t => { const f = path.join(ziel, 'produkt.json'), d = JSON.parse(fs.readFileSync(f, 'utf8')); fs.writeFileSync(f, JSON.stringify({ ...d, tagline: t }, null, 1)); };
+// Versionen und Live-Version des Produkts aus der Datenbank
 const stand = async () => {
   const p = await q.eine('SELECT live_version, sichtbar, (SELECT max(version) FROM versionen WHERE produkt = $1) AS neueste FROM produkte WHERE id = $1', 'materialschrank');
   const v = await q.eine('SELECT produktdaten FROM versionen WHERE produkt = $1 AND version = $2', 'materialschrank', p.live_version);

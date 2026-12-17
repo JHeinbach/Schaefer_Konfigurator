@@ -17,8 +17,11 @@ const s = await server(); test.after(() => s.ende());
 const { ersterZugang } = await import('../server/konten.js'), { q } = await import('../server/db.js'), { netzSchluessel } = await import('../server/vorfilter.js');
 const admin = browser(s.basis), gast = browser(s.basis);
 const geheimnis = await adminAnlegen(admin, (await ersterZugang()).split('einladung=')[1]);
+// Alle Drosseln zurücksetzen (zwischen den Fällen)
 const drosselLeeren = () => q.tun('DELETE FROM drossel');
+// Anfrage als Gast mit dieser E-Mail-Adresse senden
 const anfrage = (email, extra = {}) => gast.post('/api/anfrage', { einwilligung: true, kontakt: { name: 'Eva', email }, positionen: [{ produkt: 'kl26', werte: {}, menge: 1 }], ...extra });
+// Inhalte aller Mails im Postausgang
 const post = () => (fs.existsSync(path.join(DATEN, 'postausgang')) ? fs.readdirSync(path.join(DATEN, 'postausgang')).sort().map(f => fs.readFileSync(path.join(DATEN, 'postausgang', f), 'utf8')) : []);
 
 /* ---------- 1. Admin ---------- */

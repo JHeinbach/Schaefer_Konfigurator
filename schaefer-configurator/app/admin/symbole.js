@@ -1,4 +1,5 @@
 /* Admin – gemeinsame Symbole. Inhalt: Konturen für die Navigation und die Teileverwaltung. */
+// Aufgerufen von: app/admin/admin.js, teile.js, konfiguration.js. Pfade im Raster 24 × 24, nur Linien (stroke).
 const formen = {
   box: 'M12 2 2.8 7v10l9.2 5 9.2-5V7L12 2Zm0 20V12l9-5M3 7l9 5M7.5 4.5l9 5',
   teile: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
@@ -18,4 +19,5 @@ const formen = {
   optionen: 'M4 6h6m4 0h6M4 12h11m4 0h1M4 18h1m4 0h11M10 4v4m5 2v4M9 16v4',
   ordner: 'M2 5h8l2 2h10v13H2zM2 10h20',
 };
+// Symbol als SVG-Text (Farbe aus currentColor, Strich 1,7)
 export const icon = key => `<svg class="symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${formen[key]}"/></svg>`;

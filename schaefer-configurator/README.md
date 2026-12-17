@@ -107,10 +107,13 @@ schaefer-configurator/
 ├── werkzeug/paket.mjs       npm run paket: Paket anlegen, prüfen, packen
 ├── docs/PRODUKTPAKET.md     Aufbau eines Produktordners
 ├── docs/KI-AUFTRAG.md       Auftrag für KI-Werkzeuge, die ein Produkt bauen
+├── docs/EINSTELLUNGEN.md    Übersicht aller Stellschrauben (Licht, Kamera, Räume, Mail, Grenzen, Umgebung)
 ├── tests/                   npm test: gesamter Ablauf über den echten Server
 ├── api/index.js, vercel.json   nur für den Betrieb auf Vercel
 └── Dockerfile               nur für den Betrieb im Container
 ```
+
+Alle einstellbaren Werte stehen mit Datei, Zeile, Einheit und Wirkung in [`docs/EINSTELLUNGEN.md`](docs/EINSTELLUNGEN.md). Jede Code-Datei beginnt mit einem Kopfkommentar (Zweck, Abschnitte, Aufrufer).
 
 ## Ordner weitergeben
 

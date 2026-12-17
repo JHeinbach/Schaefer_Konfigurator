@@ -5,6 +5,7 @@
    Läuft, bevor der 3D-Code geladen ist, und holt deshalb schon jetzt, was das erste Bild braucht.
    Inhalt: 1. WebGL-Prüfung  2. Produktdaten vorab anfragen
    ===================================================================== */
+// Eingebunden in app/konfigurator.html (<script src>), app.js liest window.__ksWebGL und window.__ksProdukt.
 (function () {
   /* 1. Kann der Browser WebGL 2? app.js zeigt sonst die Fehlerseite (window.__ksWebGL) */
   var gl = false; try { var c = document.createElement('canvas'); gl = !!(window.WebGL2RenderingContext && c.getContext('webgl2')); } catch (e) {}

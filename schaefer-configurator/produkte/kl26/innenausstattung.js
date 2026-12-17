@@ -28,7 +28,9 @@ const SYMBOL = {
   dach: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9 12 5l8 4"/><rect x="5" y="9" width="14" height="11" rx="1"/></svg>',
 };
 const HINWEIS = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>';
+// Farbfeld einer RAL-Farbe (unbekannt: Grau). hell(): Helligkeit nach YIQ über 150 von 255 → dunkle Schrift
 const hex = c => COLORS[c]?.hex || '#C9CDCF';
+// Ist die Farbe hell (YIQ über 150 von 255)? Dann dunkle Schrift
 const hell = c => { const h = hex(c).slice(1); return (parseInt(h.slice(0, 2), 16) * 299 + parseInt(h.slice(2, 4), 16) * 587 + parseInt(h.slice(4, 6), 16) * 114) / 1000 > 150; };
 
 /**
@@ -47,6 +49,7 @@ export function createInnenausstattung(o) {
   /* 1. Zeichnung: Abteil von vorn, Einhängeschlitze an der Seite, Böden mit ihrer Stange zum Ziehen */
   const RAND_L = 150, RAND_O = 30, H = INNEN.hoehe;
   const yVon = h => RAND_O + H - h;
+  // Zeichnung eines Abteils (Türen, Böden, Stangen, Trennwand) als SVG, Höhen maßstäblich
   function svg(a) {
     const b = a.breite || o.breite(), W = RAND_L + b + 40, x0 = RAND_L, teile = a.teile;
     const schlitze = RASTER.map(h => `<path class="ia-loch" d="M${x0 + 8} ${yVon(h) + 6}v12M${x0 + b - 8} ${yVon(h) + 6}v12"/>`).join('');
@@ -69,6 +72,7 @@ export function createInnenausstattung(o) {
 
   /* 2. Bedienfeld */
   const schalter = (attr, an, sym, text, aus = '') => `<button type="button" class="ia-wahl" role="switch" ${attr} aria-checked="${an}"${aus ? ' disabled' : ''}><span class="ia-sym">${SYMBOL[sym]}</span><span>${text}${aus ? `<small>${aus}</small>` : ''}</span><i aria-hidden="true"></i></button>`;
+  // Inhalt des Schritts „Sonderwunsch“: Hinweis, Abteilwahl, Zeichnung und Bedienfeld, Spind-Optionen
   function html() {
     const esc = o.esc, innen = arbeit(), n = innen.abteile.length;
     gleich = gleich && alleGleich(innen);
@@ -146,6 +150,7 @@ export function createInnenausstattung(o) {
     for (let k = 1; k < hs.length; k++) if (hs[k] - hs[k - 1] > gross && frei.some(r => r > hs[k - 1] && r < hs[k])) { gross = hs[k] - hs[k - 1]; best = [hs[k - 1], hs[k]]; }
     a.teile.push({ art: 'boden', h: schlitz((best[0] + best[1]) / 2, RASTER.filter(r => !frei.includes(r))) });
   }
+  // Klicks im Schritt auswerten; true, wenn der Klick hierher gehörte (app.js fragt alle Schritte)
   function klick(e) {
     const t = e.target.closest('[data-ia], [data-ia-abteil], [data-ia-weg], [data-ia-neu], [data-ia-schritt], [data-ia-stange], [data-ia-tuer], [data-ia-tuerwahl], [data-ia-farbe], [data-ia-schloss]'); if (!t) return false;
     if (t.disabled) return true;
@@ -179,6 +184,7 @@ export function createInnenausstattung(o) {
   }
   // Ziehen in der Zeichnung: springt von Schlitz zu Schlitz; während des Ziehens nur 3D und Zeichnung, beim Loslassen alles
   let zug = null;
+  // Ziehen eines Bodens in der Zeichnung beginnen
   function runter(e) {
     const g = e.target.closest('[data-ia-teil]'), svgEl = e.target.closest('[data-ia-svg]');
     if (!g || !svgEl || g.classList.contains('fest')) return false;
@@ -188,6 +194,7 @@ export function createInnenausstattung(o) {
     svgEl.setPointerCapture?.(e.pointerId); g.classList.add('an', 'zieht');
     return true;
   }
+  // Boden beim Ziehen von Schlitz zu Schlitz verschieben (3D folgt still)
   function ziehen(e) {
     if (!zug || e.pointerId !== zug.id) return;
     const m = zug.svgEl.getScreenCTM(); if (!m) return;
@@ -200,6 +207,7 @@ export function createInnenausstattung(o) {
     const mass = zug.g.querySelector('.ia-mass'); if (mass) mass.textContent = String(h);
     const k = zug.k; aendern(x => { bodenSetzen(x, k, h); }, { still: true });
   }
+  // Ziehen beenden und Ergebnis übernehmen
   function hoch(e) {
     if (!zug || e.pointerId !== zug.id) return false;
     const h = zug.h; zug = null;

@@ -15,12 +15,17 @@
    maskiert – eine Firma „<script>…“ erscheint als Text, nie als HTML.
    Das offizielle SCHÄFER-Logo steckt eingebettet in der E-Mail (mail-logo.js).
    ===================================================================== */
+// Aufgerufen von: server/anfragen.js (requestReceived, requestToSales). Die Testmail (mail.js) nutzt diesen Rahmen nicht.
 import { MAIL_LOGO_CID } from '../mail-logo.js';
 import { esc } from '../../gemeinsam/html.js';
 
 /* ---------------------------------------------------------------------
    1. Grundgerüst
    --------------------------------------------------------------------- */
+/* Farben (Hex). brand = SCHÄFER-Blau, brandInk dunkler für Text auf Weiß, brandSoft/brandLine Hintergrund und Linie hellblauer Kästen;
+   ink/ink2/ink3 Text von dunkel nach hell; line Linien; bg Seitenhintergrund; fill/foot/bild Flächen; warn… Kasten „Nachricht des Kunden“.
+   Dasselbe Blau steht auch in pdf-angebot.js (eigene Liste C) und als --brand in app/konfigurator/konfigurator.css;
+   die dunkleren Töne (brandInk) unterscheiden sich zwischen den drei Stellen leicht. */
 const C = { brand: '#009FE3', brandInk: '#0079AD', brandSoft: '#EAF6FD', brandLine: '#BFE4F6', ink: '#1D1D1B', ink2: '#4A4D52', ink3: '#6B6F75',
   line: '#E6E7EA', bg: '#EEF0F2', fill: '#F6F7F8', foot: '#F8F9FA', bild: '#F4F5F6', warnSoft: '#FBF1DE', warnLine: '#F1DDB5', warn: '#8A5A10' };
 // Hausschrift Open Sans, wo installiert; E-Mail-Programme laden keine Webschriften – dann die Systemschrift
@@ -29,22 +34,28 @@ const MONO = "'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace";
 /** Schrift ausgeschrieben statt Kurzform „font:“ – die versteht Outlook für Windows nicht zuverlässig
     @param {number} size @param {number} lh Zeilenhöhe in px @param {number} [weight] @param {string} [color] @param {string} [family] */
 const f = (size, lh, weight = 400, color = C.ink2, family = FONT) => `font-family:${family};font-size:${size}px;line-height:${lh}px;font-weight:${weight};color:${color};mso-line-height-rule:exactly`;
+// Absatz 15/24 px. Wird derzeit nirgends aufgerufen.
 const p = (/** @type {string} */ html) => `<p style="margin:0 0 16px;${f(15, 24)}">${html}</p>`;
 /** Hervorhebung im Fließtext (Inhalt schon maskiert) @param {string} html */
 const B = html => `<b style="color:${C.ink};font-weight:600">${html}</b>`;
+// Anrede in HTML (Name maskiert) bzw. im reinen Text
 const hello = name => (name ? `Guten Tag ${esc(name)},` : 'Guten Tag,');
+// Anrede im reinen Text (ohne Maskierung)
 const helloText = name => (name ? `Guten Tag ${name},` : 'Guten Tag,');
 /** Zeitpunkt in Worten, deutsche Zeit: „1. Dezember 2026, 13:05 Uhr“ @param {Date} d */
 const zeitpunkt = d => `${d.toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Berlin' })}, ${d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Berlin' })} Uhr`;
 
 /* Bausteine: nur Tabellen und Inline-Stile (Gmail, Outlook, Apple Mail, Handy) */
+// Seitlicher Innenabstand der Karte in px (auf dem Handy 22 px über die Klasse rand, siehe <style> in rahmen())
 const PAD = 40;
 /** Zeile der Karte mit Innenabstand; auf dem Handy schmaler (Klasse rand)
     @param {string} inhalt @param {{ oben?: number, unten?: number, bg?: string }} [o] */
 const zeile = (inhalt, { oben = 0, unten = 0, bg = '#ffffff' } = {}) => `<tr><td class="rand" bgcolor="${bg}" style="background-color:${bg};padding:${oben}px ${PAD}px ${unten}px ${PAD}px">${inhalt}</td></tr>`;
+// Tabelle ohne Abstände (Grundbaustein aller Mails; Outlook braucht Tabellen statt div-Layout)
 const tab = (/** @type {string} */ inhalt, stil = '') => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:separate;mso-table-lspace:0pt;mso-table-rspace:0pt;${stil}">${inhalt}</table>`;
 /** Kleine Überschrift in Großbuchstaben @param {string} t */
 const kl = (t, farbe = C.ink3) => `<div style="${f(11, 16, 700, farbe)};letter-spacing:.08em;text-transform:uppercase;margin:0 0 6px">${esc(t)}</div>`;
+// Abschnittsüberschrift 19/26 px
 const h2 = (/** @type {string} */ t) => `<h2 style="margin:0 0 14px;${f(19, 26, 600, C.ink)}">${esc(t)}</h2>`;
 /** Hinterlegter Kasten @param {string} inhalt @param {{ bg?: string, linie?: string }} [o] */
 const kasten = (inhalt, { bg = C.fill, linie = '' } = {}) => tab(`<tr><td bgcolor="${bg}" style="background-color:${bg};border-radius:10px;padding:16px 20px;${linie ? `border:1px solid ${linie};` : ''}">${inhalt}</td></tr>`);
@@ -65,6 +76,7 @@ const ablauf = steps => tab(steps.map(([t, s], i) => {
 }).join(''));
 /** Dateien im Anhang @param {Array<[string, string]>} anhang Dateiart, Beschreibung */
 const anhaenge = anhang => tab(anhang.map(([art, text], i) => `<tr><td width="62" valign="middle" style="width:62px;padding:${i ? 10 : 0}px 0 0"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" bgcolor="${C.brandSoft}" style="background-color:${C.brandSoft};border-radius:6px;padding:7px 9px;${f(11, 12, 700, C.brandInk)};letter-spacing:.04em">${esc(art)}</td></tr></table></td><td valign="middle" style="padding:${i ? 10 : 0}px 0 0;${f(14, 21)}">${esc(text)}</td></tr>`).join(''));
+// Muster: 1–4 Großbuchstaben, 2 Ziffern, Bindestrich, 3–6 Ziffern; trifft auch die Anfragenummern A26-00012 aus anfragen.js
 /** Text maskiert; Vorgangsnummern (K26-00012) brechen nie am Bindestrich um @param {string} t */
 const escNr = t => esc(t).replace(/\b([A-Z]{1,4}\d{2}-\d{3,6})\b/g, '<span style="white-space:nowrap">$1</span>');
 /** Eckdaten nebeneinander (auf dem Handy untereinander) @param {Array<[string, string]>} fakten */
@@ -77,6 +89,8 @@ const eckdaten = fakten => kasten(tab(`<tr>${fakten.filter(([, v]) => v).map(([k
  *   reason: string, antwort?: string, telefon?: string, bereich?: string }} o bereich: Geschäftsbereich in der Fußzeile; einleitung/abschnitte: fertiges HTML (Werte schon maskiert)
  */
 function rahmen(o) {
+  // 60 unsichtbare Füllzeichen nach dem Vorschautext (preheader): sonst zeigen Mailprogramme dort den Anfang des Inhalts.
+  // Breiten: Karte höchstens 640 px, auf Bildschirmen bis 620 px randlos (@media im <style> unten). Logo 190 × 38 px, Bild höchstens 520 px.
   const fuell = '&#847;&zwnj;&nbsp;'.repeat(60);   // hält die Vorschauzeile frei von nachrutschendem Text
   return `<!doctype html>
 <html lang="de" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
@@ -123,6 +137,7 @@ a[x-apple-data-detectors],u+#body a{color:inherit!important;text-decoration:none
 }
 
 /** Reiner Text: gleiche Aussagen, Code und Seite ausgeschrieben @param {Array<string | null>} lines */
+// Zeilen mit null fallen weg, mehr als eine Leerzeile wird zusammengefasst; Fußzeile im Mail-Standard „-- “
 const plain = lines => lines.filter(l => l !== null).join('\n').replace(/\n{3,}/g, '\n\n').trim() + '\n\n-- \nSCHÄFER Werke · Konfigurator\nDiese E-Mail wurde automatisch versendet.\n';
 /** Trennlinie für den reinen Text @param {string} titel */
 const abschnittText = titel => ['', titel.toUpperCase(), '─'.repeat(Math.min(48, Math.max(12, titel.length)))];
@@ -145,6 +160,8 @@ const pageB = page => `<b style="color:${C.ink}">${esc(page)}</b>`;
 const nummernText = pos => (pos.length === 1 ? pos[0].nummer : `${pos[0].nummer} bis ${pos[pos.length - 1].nummer}`);
 /** Zubehör-Zeilen aus dem Hinweis einer Position („Zubehör (…):“, dann „3 × Name (Schäfer Shop …)“) @param {string} t
     @returns {Array<[number, string]>} */
+/* Vertrag mit Produktpaketen: Der Hinweis einer Position (extras.hinweis in aufbau.js, z. B. produkte/kl26/spind-zubehoer.js) enthält
+   eine Zeile, die mit „Zubehör (“ beginnt, darunter Zeilen „<anzahl> × <name>“. Ändert ein Paket diese Form, fehlt das Zubehör in den Mails. */
 const zubehoerAus = t => {
   const zeilen = String(t || '').split('\n'), i = zeilen.findIndex(z => /^Zubehör \(/.test(z.trim())); if (i < 0) return [];
   const out = /** @type {Array<[number, string]>} */ ([]);
@@ -152,6 +169,8 @@ const zubehoerAus = t => {
   return out;
 };
 /** Innenausstattung oder Sonderausführung angepasst? Erkennt die Kopfzeile, die ein Produktpaket in den Hinweis schreibt */
+/* Vertrag mit Produktpaketen: erkennt eine Zeile, die mit „Innenausstattung und Sonderausführung“ oder „Sonderausführung (“ beginnt.
+   Achtung: KL26 (produkte/kl26/spind-innen.js, innenText) beginnt seinen Text derzeit mit „Sonderwunsch – …“; dann bleibt „Anpassungen“ leer. */
 const angepasst = (/** @type {string} */ t) => /^Innenausstattung und Sonderausführung|^Sonderausführung \(/m.test(String(t || ''));
 /** Mehrere Ausführungen: kurze Übersicht oben (Nr., Stückzahl, Titel, Vorgang) – der Überblick vor den Einzelheiten @param {AnfragePosition[]} pos */
 const uebersicht = pos => tab(pos.map((x, i) => {
@@ -172,6 +191,7 @@ function positionKarte(x, i, n, intern) {
   // Kunde: dazu in einer Zeile, was angepasst ist und welches Zubehör dabei ist (der Vertrieb sieht den vollen Text unten)
   const zub = zubehoerAus(x.hinweis).map(([m, n]) => `${m} × ${n.replace(/ \(Schäfer Shop \d+\)$/, '')}`).join(', ');
   const extra = intern ? [] : [['Anpassungen', angepasst(x.hinweis) ? 'Sonderwunsch (Machbarkeit wird geprüft)' : ''], ['Zubehör', zub]];
+  // Kunde sieht höchstens 12 Merkmale je Ausführung, der Vertrieb 20
   const zeilen = /** @type {Array<[string, string]>} */ ([['Stückzahl', String(x.menge)], ...x.auswahl.slice(0, intern ? 20 : 12), ...extra, ['Preis', x.preis]]).filter(([, v]) => v);
   const liste = tab(zeilen.map(([k, v]) => `<tr><td valign="top" style="padding:3px 12px 3px 0;${f(13, 19, 400, C.ink3)};width:44%">${esc(k)}</td><td valign="top" style="padding:3px 0;${f(13, 19, 600, C.ink)}">${esc(v)}</td></tr>`).join(''));
   const angaben = `${kl(`Position ${i + 1} von ${n} · ${x.nummer}`, C.brandInk)}<div style="margin:0 0 12px;${f(16, 23, 600, C.ink)}">${esc(x.titel)}</div>${liste}`;
@@ -198,6 +218,7 @@ export function requestReceived({ name, positionen: pos, kontakt, telefon, berei
   const n = pos.length, eins = pos[0], summe = pos.reduce((a, x) => a + (Number(x.menge) || 1), 0);
   const nummern = nummernText(pos);
   const was = n === 1 ? `Ihre Konfiguration ${B(esc(eins.titel))}` : `Ihre ${B(`${n} Ausführungen`)}`;
+  // Die Zusage „innerhalb von zwei Werktagen“ steht auch in requestToSales (Einleitung und Text); bei Änderung beide anpassen.
   const steps = /** @type {Array<[string, string]>} */ ([['Prüfung', `Wir prüfen ${n === 1 ? 'Ihre Konfiguration' : 'alle Ausführungen'} technisch und klären offene Punkte.`],
     ['Persönlicher Kontakt', `${esc(kontakt)} meldet sich ${B('innerhalb von zwei Werktagen')} bei Ihnen.`],
     ['Verbindliches Angebot', `Sie erhalten Ihr Angebot mit Preisen und Lieferzeit${n > 1 ? ' für alle Ausführungen' : ''}.`]]);

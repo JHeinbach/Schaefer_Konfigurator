@@ -1,11 +1,14 @@
 /* Admin – 3D-Vorschau ohne Ausführen von Produktcode.
    Inhalt: GLB laden und Knoten isolieren, Kamera und Messwerte, Ressourcen beim Wechsel freigeben. */
+/* Aufgerufen von: app/admin/teile.js (Vorschau einzelner Teile und Varianten). Eigenes, einfaches Licht (nicht das der Bühne):
+   Bilder hier sehen deshalb nicht genau so aus wie im Konfigurator. Einheiten: Meter, Anzeige der Maße in mm. */
 import * as T from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { glbLesen } from '/gemeinsam/paket.js';
 
+// Geometrien, Materialien und Texturen eines geladenen GLB freigeben (Grafikspeicher)
 function freigeben(gltf) {
   const ressourcen = new Set();
   for (const szene of gltf?.scenes || []) szene.traverse(o => {
@@ -19,6 +22,7 @@ function freigeben(gltf) {
 }
 
 // Helle Flächen zum Spiegeln für blanke Metalle und Glas. Bleibt unabhängig vom Hintergrund.
+// Spiegelbild 256 × 128 px: Softbox oben (Helligkeit 255), Streifen in der Mitte, dunkler Horizont, Boden 90 (0–255)
 function umgebung() {
   const w = 256, h = 128, pixel = new Uint8Array(w * h * 4);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
@@ -31,7 +35,10 @@ function umgebung() {
   return map;
 }
 
+// canvas: Zeichenfläche; messung(werte): Maße, Dreiecke, Materialrollen; auswaehlen(nr): Doppelklick wählt ein Teil
 export function vorschau(canvas, messung, auswaehlen) {
+  /* Kamera 32° Öffnungswinkel. Licht: Umgebung 0,85, Himmel 0,52 (Boden #abbad0), drei Richtungslichter 2,2 / 1,1 / 1,5.
+     Tonwerte ACES mit Belichtung 1,14 (die Bühne nutzt Neutral und 1,0). Pixeldichte höchstens 2. */
   const szene = new T.Scene(), kamera = new T.PerspectiveCamera(32, 1, .001, 100);
   szene.environment = umgebung(); szene.environmentIntensity = .85;
   const himmel = new T.HemisphereLight(0xffffff, 0xabbad0, .52);
@@ -52,6 +59,7 @@ export function vorschau(canvas, messung, auswaehlen) {
   let quelle, daten, objekt, mesh, original, nr, lauf = 0, richtung = 'iso';
   const box = new T.Box3(), mitte = new T.Vector3(), mass = new T.Vector3();
   const blicke = { iso: [1, .68, 1.65], vorne: [0, 0, 1], seite: [1, 0, 0], oben: [0, 1, .00001] };
+  // Kamera auf eine Ansicht (iso, vorne, seite, oben) um das Teil stellen
   function ansicht(name = 'iso') {
     richtung = name;
     if (!objekt) return;
@@ -59,10 +67,12 @@ export function vorschau(canvas, messung, auswaehlen) {
     const winkel = Math.atan(Math.tan(kamera.fov * Math.PI / 360) * Math.min(1, kamera.aspect));
     kamera.near = r / 1000; kamera.far = r * 200; kamera.updateProjectionMatrix();
     steuerung.target.copy(mitte);
+    // Abstand: Hüllkugel ganz im Bild plus 9 %; Zoom von 4 % bis 80-fach des Radius
     kamera.position.set(...blicke[name]).normalize().multiplyScalar(1.09 * r / Math.sin(winkel)).add(mitte);
     steuerung.minDistance = .04 * r; steuerung.maxDistance = 80 * r;
     steuerung.update(); zeige();
   }
+  // Zeichenfläche an die Größe im Fenster anpassen
   function groesse() {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h) return;
@@ -71,6 +81,7 @@ export function vorschau(canvas, messung, auswaehlen) {
   }
   const beobachter = new ResizeObserver(groesse);
   beobachter.observe(canvas);
+  // Rahmen, Dreiecke und Materialrollen ermitteln und melden (messung)
   function messen() {
     box.setFromObject(objekt, true);
     if (box.isEmpty() || !Number.isFinite(box.getSize(mass).length())) throw new Error('Das Teil enthält keine sichtbare Geometrie.');
@@ -84,17 +95,20 @@ export function vorschau(canvas, messung, auswaehlen) {
     });
     messung({ masse: mass.toArray().map(n => (n * 1000).toLocaleString('de-DE', { maximumFractionDigits: 1 })), dreiecke, rollen: [...rollen], aenderbar: !!mesh });
   }
+  // Größe in % und Versatz in mm am einzelnen Netz vorführen (wie server/modell.js anpassen)
   function anpassen([k, x, y, z]) {
     if (!mesh) return;
     mesh.position.copy(original.position).add(new T.Vector3(x, y, z).multiplyScalar(.001).multiply(original.scale).applyQuaternion(original.quaternion));
     mesh.scale.copy(original.scale).multiplyScalar(k / 100);
     messen(); zeige();
   }
+  // Angezeigtes Teil entfernen
   function leeren() {
     ++lauf;
     if (objekt) szene.remove(objekt);
     objekt = mesh = null; zeige();
   }
+  // src: Kennung der Datei, index: Knotennummer oder null (ganzes Modell), hole(): lädt die Bytes. gleicherBlick: Ansicht behalten.
   async function laden(src, index, hole, gleicherBlick = false) {
     leeren();
     const id = lauf;

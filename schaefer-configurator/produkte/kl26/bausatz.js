@@ -36,6 +36,8 @@
      5. Aufbau: auswahlAus(werte), Sonderteile (Lasche, Scharnierbolzen, Zylinderschloss) und
         aufbauen(B, auswahl) → THREE.Group mit Türbewegungen (userData.anims), Maßen (userData.dims, .mass) und Ansichten (.views)
    ===================================================================== */
+/* Geladen von aufbau.js dieses Pakets (laden, vorbereiten, bereit, vorabLaden, aufbauen). Einheiten in dieser Datei: Meter (wie die GLB),
+   Maße in Texten und Konstantennamen mit „mm“ in Millimetern. Werte mit „GESCHÄTZT“ sind Annahmen ohne Zeichnung. */
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
@@ -56,6 +58,7 @@ const TUERMUSTER = { 's-lochung': datei('modelle/tuer-s-lochung.glb'), kiemen: d
 /** Türen ohne Schloss und Schlossloch (linke Tür der Doppel-Abteile, nur 300 mm): Muster → Datei */
 const TUERMUSTER_OHNE = { 's-lochung': datei('modelle/tuer-s-lochung-ohne.glb'), kiemen: datei('modelle/tuer-kiemen-ohne.glb'), lochung: datei('modelle/tuer-lochung-ohne.glb') };
 let laden = null;
+// Jeder Knoten auf oberster Ebene einer GLB wird ein Bausatzteil (Name = Knotenname); extras aus Blender stehen in userData
 /** Knoten einer Datei als Bausatzteile: Name → { liste: [{ geo, mat }], extras } */
 function teileAus(scene, ziel) {
   for (const node of scene.children) {
@@ -96,6 +99,7 @@ export function bausatzLaden(onProgress) {
     ohne = auch die Türen ohne Schloss (Doppel-Abteile); fehlen sie, bekommt die linke Tür die normale Tür ohne Schloss.
     @param {any} B geladener Bausatz @param {string} muster Wert des Merkmals „tuermuster“ @param {boolean} [ohne]
     @returns {Promise<boolean>} true, wenn bereit */
+// Türmuster nachladen (Promise<boolean>); ohne = auch die Türen ohne Schloss für Doppel-Abteile. Fehler → false, beim nächsten Mal neu.
 export function musterLaden(B, muster, ohne = false) {
   const nachladen = (url, schluessel) => {
     if (!url) return Promise.resolve(true);
@@ -116,8 +120,10 @@ export const musterBereit = (B, muster, ohne = false) => {
 /* Buchenleisten der Sitzbank: lackierte Buche aus texturen/buche-*.webp (Maserung aus Poly Haven „white_maple_veneer“, CC0),
    Kachel 1 m × 1 m, Faser entlang der Leiste; scheitert das Anlegen, bleibt das gerechnete Holz aus konfigurator/kit */
 let bucheMat = null;
+// Material „Buche lackiert“ einmal anlegen (Texturbilder), sonst gerechnetes Holz aus dem Kit
 const holz = () => {
   if (bucheMat) return bucheMat;
+  // Texturen der Buche: Farbe (sRGB), Normalen (Stärke 0,6), Rauheit; Anisotropie 8
   const lade = (f, farbe) => { const t = new THREE.TextureLoader().load(datei(`texturen/${f}.webp`)); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (farbe) t.colorSpace = THREE.SRGBColorSpace; return t; };
   try {
     bucheMat = new THREE.MeshPhysicalMaterial({ name: 'Buche lackiert', map: lade('buche-farbe', true), normalMap: lade('buche-normal'), normalScale: new THREE.Vector2(0.6, 0.6),
@@ -125,6 +131,7 @@ const holz = () => {
   } catch { bucheMat = woodMaterial('buche'); }
   return bucheMat;
 };
+// Werkstoffname aus der GLB (gehaeuse, tuer, unterbau, stange, zink, buche …) → Material mit den gewählten Farben
 function material(name, farben) {
   defineMaterials();
   switch (name) {
@@ -159,8 +166,10 @@ const FACHBODEN = 'gehaeuse';
 /* Bandverzinkter Stahl (Kleinteile): neutral silbergrau, seidenmatt, mit feinen Zinkblumen (Zellen 1–3 cm,
    leicht unterschiedlich hell und glänzend) – wie auf den Fotos der verzinkten Böden (Schäfer Shop Select 137015B) */
 let verzinktMat = null;
+// Material „Stahl bandverzinkt“ mit Zinkblumen (eigener Shader-Zusatz), einmal angelegt
 function verzinkt() {
   if (verzinktMat) return verzinktMat;
+  // Zinkblumen: Zellen mit Frequenz 55 je m (≈ 1,8 cm), Helligkeit ±4,5 %, Rauheit ±0,08 (0,2–0,8)
   const m = new THREE.MeshStandardMaterial({ name: 'Stahl bandverzinkt', color: '#C3C5C6', metalness: 0.45, roughness: 0.46, envMapIntensity: 0.75 });
   m.onBeforeCompile = sh => {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vZW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvZW = (modelMatrix * vec4(position, 1.0)).xyz;');
@@ -183,6 +192,7 @@ function verzinkt() {
 /* ---------- 3. Teile platzieren und dehnen ---------- */
 // Geometrie an einer Ebene dehnen: Eckpunkte jenseits der Ebene verschieben (Ebene liegt in einem ebenen Bereich)
 const gedehnt = new Map();
+// Geometrie an einer Ebene (x in m) dehnen: Punkte rechts davon um rechts, links davon um −links; Ergebnis gemerkt
 function dehnen(geo, ebene, links, rechts, key) {
   const k = key + '|' + links + '|' + rechts;
   if (gedehnt.has(k)) return gedehnt.get(k);
@@ -191,6 +201,7 @@ function dehnen(geo, ebene, links, rechts, key) {
   p.needsUpdate = true; g.computeBoundingBox(); g.computeBoundingSphere(); g.userData.shared = true;
   gedehnt.set(k, g); return g;
 }
+// Mesh aus einem Bausatzeintrag; Buche bekommt Texturkoordinaten in Metern (holzUV)
 function netz(eintrag, farben, geo = eintrag.geo) {
   const mat = material(eintrag.mat, farben);
   const m = new THREE.Mesh(eintrag.mat === 'buche' ? holzUV(geo) : geo, mat);
@@ -215,6 +226,7 @@ function teil(B, name, farben, { x = 0, y = 0, z = 0, um = 0, symmetrisch = fals
 /* ---------- 4. Beispielbestückung ----------
    Teile aus inhalt.glb und ablage.glb (inhaltLaden). Arbeitshandschuhe: echter Scan (Poly Haven, CC0). Arbeitsjacke auf
    Kleiderbügel (Stoffsimulation), Schutzhelm und Arbeitsschuhe: eigene Modelle. Bei zwei Fächern eine Nummer kleiner. */
+// Kopie eines Modells der Beispielbestückung mit Schatten
 function klon(node) { const c = node.clone(true); c.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); return c; }
 /** Arbeitsschuhe als Paar, Spitzen nach vorn, auf dem Boden des Abteils */
 function schuhe(B) { const q = B.inhalt && B.inhalt.schuhe; if (!q) return null; const g = klon(q); g.name = 'Arbeitsschuhe'; g.position.set(0, 0, 0); return g; }
@@ -224,10 +236,12 @@ function handschuhe(B) {
   const s = klon(q), g = new THREE.Group(); g.name = 'Arbeitshandschuhe'; g.add(s);
   const bx = new THREE.Box3().setFromObject(s), c = bx.getCenter(new THREE.Vector3());
   s.position.sub(new THREE.Vector3(c.x, bx.min.y, c.z));
+  // Handschuhe auf höchstens 20 cm Breite verkleinern
   const sz = bx.getSize(new THREE.Vector3()), f = Math.min(1, 0.2 / Math.max(sz.x, 0.001));
   g.scale.setScalar(f);
   return g;
 }
+// Helme abwechselnd weiß und gelb (Hex)
 const HELMFARBEN = ['#F1F0EC', '#F2B600'];
 const helmMat = new Map();
 /** Schutzhelm in glänzendem ABS; Innenausstattung dunkel */
@@ -246,6 +260,7 @@ function helm(B, i) {
    auch wenn die Jacke kleiner gesetzt wird. Nullpunkt = Nacken des Bügels; Stange: Mitte z = 0, Oberkante HAKEN_HOCH darüber. */
 const HAKEN_HOCH = 0.075, STANGE_RUND = 0.0075;
 let hakenGeo = null;
+// Drahthaken des Kleiderbügels als Rohr entlang einer Kurve (Maße siehe Kommentar oben)
 function buegelhaken() {
   if (!hakenGeo) {
     const r = 0.0095, cy = HAKEN_HOCH - STANGE_RUND, p = [[0.002, 0], [0.02, 0.0004], [0.033, 0.0028], [0.042, 0.0072], [cy - 0.012, r], [cy - 0.004, r]];
@@ -269,6 +284,7 @@ function jacke(B, art, w, gespiegelt, groesse = 1) {
 
 /* Ablage auf Fachböden (ablage.glb): Kleidungsstapel, Handtücher, Brotdose mit Thermoskanne; Nullpunkt = Mitte unten */
 function ablageTeil(B, name) { const q = B.inhalt && B.inhalt[name]; if (!q) return null; const g = klon(q); g.name = name; g.position.set(0, 0, 0); return g; }
+// Beispiele für freie Fachböden: [Teil aus ablage.glb, benötigte Höhe in mm]; der Reihe nach, bis eines ins Fach passt
 /** Teile für freie Fächer in wechselnder Reihenfolge: [Name, nötige Höhe über der Ablage in mm] */
 const ABLAGE = [['stapel-arbeit', 120], ['handtuecher', 100], ['pause', 245], ['stapel-dunkel', 120]];
 
@@ -298,6 +314,7 @@ const TREFFER = new THREE.MeshBasicMaterial({ name: 'Trefferkörper', visible: f
 const DACH_HOEHE = 0.23;   // Schrägdachaufsatz: H 230 mm, 26° (Schäfer Shop)
 /* Trennwand transluzent (C+P): Kunststoffplatte 1210 × 300 mm, Stärke geschätzt 3 mm */
 const WAND_MAT = new THREE.MeshPhysicalMaterial({ name: 'Trennwand Kunststoff transluzent', color: '#D5E2E8', roughness: 0.3, transmission: 0, transparent: true, opacity: 0.62, depthWrite: false, side: THREE.DoubleSide });
+// in m relativ zur Mitte des Korpus (Tiefe also 500 mm)
 const KORPUS_VORN = 0.2478, KORPUS_HINTEN = -0.2522;   // Vorder- und Rückfläche des Korpus (CAD)
 /* Doppel-Abteil: Fuge zwischen den zueinanderschlagenden Türen (Vorbilder 2–4 mm) und Rücksprung der Mittelwand im Paar
    (CAD: Mittelwand-Front 246,2 mm, Türrückseite 228,3 mm). 32 mm zurück → 14 mm Luft hinter den Türen: Platz für die
@@ -310,6 +327,7 @@ const MITTELFUGE = 0.003, MITTELWAND_ZURUECK = 0.032;
     wieder gleich viel Rand (CAD-Tür 300: 41,8 / 42,2 mm). Ein Schnitt durch das Lochfeld selbst ginge nicht – er risse die
     Lochspalten auseinander. Die Streifen werden je Türvariante aus den Ecken gesucht (größte Lücke im Suchbereich) */
 const TUER_STREIFEN = { band: [-0.041, -0.026], schloss: [-0.241, -0.229] };
+// x-Lage eines ebenen Streifens ohne Ecken zwischen von und bis (größte Lücke), dort wird die Tür gedehnt
 function streifen(geo, [von, bis]) {
   const p = geo.attributes.position, xs = [];
   for (let i = 0; i < p.count; i++) { const x = p.getX(i); if (x > von && x < bis) xs.push(x); }
@@ -318,6 +336,7 @@ function streifen(geo, [von, bis]) {
   for (let i = 1; i < xs.length; i++) if (xs[i] - xs[i - 1] > best[1] - best[0]) best = [xs[i - 1], xs[i]];
   return { x: (best[0] + best[1]) / 2, breit: best[1] - best[0] };
 }
+// Dehn-Ebenen einer Tür an Band- und Schließseite (x in m); schloss = null, wenn dort kein freier Streifen ist (dann rückt das Feld ganz mit)
 function tuerEbenen(geo) {
   if (!geo.userData.ebenen) {
     const band = streifen(geo, TUER_STREIFEN.band), schloss = streifen(geo, TUER_STREIFEN.schloss);
@@ -332,6 +351,7 @@ const feldVersatz = (geo, um) => (tuerEbenen(geo).schloss === null ? um : um / 2
 /** Mittelwand im Paar: vordere Hälfte (ab der Mitte) um „um“ stauchen – die Rückkante bleibt bündig mit der Rückwand,
     die Front sitzt hinter den Türen; Schlitze verschieben sich dabei vorn um höchstens „um“ */
 const gestaucht = new Map();
+// Mittelwand vorn um „um“ m zurücksetzen (nur die vorderen Punkte), Ergebnis gemerkt
 function vorneStauchen(geo, um) {
   if (gestaucht.has(geo)) return gestaucht.get(geo);
   const g = geo.clone(), p = g.attributes.position;
@@ -347,7 +367,9 @@ function vorneStauchen(geo, um) {
    hinter die Lasche. Von außen unsichtbar (die Fuge bleibt wie auf dem Select-Foto). Maße GESCHÄTZT bis eine Zeichnung
    vorliegt: Blech 1,5 mm in Türfarbe, 20 mm auf der eigenen Tür, 15 mm hinter der rechten, oben und unten 45 mm kürzer
    als das Türblatt; liegt in der Luft zwischen Türrückseite und zurückgesetzter Mittelwand (MITTELWAND_ZURUECK). */
+// in m: eigen = Breite auf der eigenen Tür, ueber = hinter der rechten, dicke Blech, kuerzer = oben und unten kürzer, luft = Abstand zur Tür
 const LASCHE = { eigen: 0.02, ueber: 0.015, dicke: 0.0015, kuerzer: 0.045, luft: 0.0003 };
+// Anschlaglasche hinter der Fuge eines Doppel-Abteils (Maße LASCHE)
 function anschlagLasche(kante, hoehe, mat) {
   const breit = LASCHE.eigen + MITTELFUGE + LASCHE.ueber;
   const geo = new RoundedBoxGeometry(breit, hoehe - 2 * LASCHE.kuerzer, LASCHE.dicke, 2, LASCHE.dicke * 0.45);
@@ -359,6 +381,7 @@ function anschlagLasche(kante, hoehe, mat) {
 /** Fachboden im Doppel-Abteil vorn kürzen, bis er bündig mit der zurückgesetzten Mittelwand ist (stand
     sonst 4 mm über): nur die Ecken der vorderen Kantung (letzte 30 mm) rücken nach hinten, die Kantung behält ihre Form */
 const gekuerzt = new Map();
+// Fachboden vorn kürzen (nur die Ecken der vorderen Kantung rücken nach hinten), Ergebnis gemerkt
 function vorneKuerzen(geo, um) {
   const k = geo.uuid + '|' + um.toFixed(5);
   if (gekuerzt.has(k)) return gekuerzt.get(k);
@@ -369,6 +392,7 @@ function vorneKuerzen(geo, um) {
   gekuerzt.set(k, g); return g;
 }
 const gedehntTuer = new Map();
+// Tür im Doppel-Abteil um „um“ m verbreitern, je zur Hälfte an Band- und Schließseite (Lochfeld bleibt mittig)
 function tuerVerbreitern(flaeche, name, um) {
   flaeche.children.forEach((m, k) => {
     if (!m.isMesh) return;
@@ -388,6 +412,7 @@ function tuerVerbreitern(flaeche, name, um) {
    (Teile 21001348, 21001337, 21001675). Der Bolzen steht fest im Korpus, die Tür dreht darum – nicht um ihre Vorderkante,
    sonst schwenkt sie zu weit vor den Korpus. Bolzen Ø 6 mm verzinkt mit Gleitscheibe in der 3-mm-Fuge –
    Bolzenlänge und Scheibe GESCHÄTZT (nicht im CAD). */
+// in m: einzug = Abstand der Achse von der Türkante, tiefe = Lage hinter der Front, r = Bolzenradius 3 mm, inTuer/inKorpus = Länge je Seite
 const SCHARNIER = { einzug: 0.011, tiefe: 0.0115, r: 0.003, inTuer: 0.012, inKorpus: 0.012 };
 let bolzenGeo = null;
 /** Feststehender Scharnierbolzen an der Kante einer Tür: y = Türkante, richtung +1 nach oben (in den Deckel), −1 nach unten */
@@ -414,8 +439,10 @@ function scharnierbolzen(x, y, z, richtung) {
    Ursprung = Achse, z = Türinnenseite (Türfront bei z = dicke). seite = Richtung zur Schließkante der Tür (−1 links, +1 rechts,
    in Koordinaten der ungespiegelten CAD-Tür): dorthin greift der Riegel. Die ganze Gruppe dreht beim Öffnen eine Vierteldrehung
    (Schlüssel, Kern und Riegel; der runde Kopf sieht dabei unverändert aus). */
+// in m: Kopfradius 14 mm, Kopfhöhe 4,5 mm, Kernradius 7 mm, Höhe des Schlüsselkanals 7,5 mm
 const ZS = { kopfR: 0.014, kopfH: 0.0045, kernR: 0.007, kanalH: 0.0075 };
 let zsGeo = null;
+// Geometrien des Zylinderschlosses (Drehkörper und Schlüssel), einmal angelegt
 function zsGeometrien() {
   const dreh = (punkte, seg = 64) => new THREE.LatheGeometry(punkte.map(([r, h]) => new THREE.Vector2(r, h)), seg).rotateX(Math.PI / 2);
   // Kopf: Kontur (Radius, Höhe über der Türfront) von der Bohrung außen herum bis zur Ringfuge am Kern
@@ -457,6 +484,7 @@ function zsGeometrien() {
   };
 }
 let neusilber = null;
+// Zylinderschloss als Gruppe; dicke = Türstärke in m, seite = Richtung zur Schließkante (−1/+1), riegelZ = Lage des Riegels
 function zylinderschloss(dicke, seite, riegelZ = -0.02) {
   if (!zsGeo) { zsGeo = zsGeometrien(); for (const geo of Object.values(zsGeo)) geo.userData.shared = true; }
   neusilber ||= new THREE.MeshStandardMaterial({ name: 'Neusilber (Schlüssel)', color: '#ECEDEA', metalness: 1, roughness: 0.26 });
@@ -712,6 +740,7 @@ export function aufbauen(B, a) {
        Jacke an jede Stange mit genug Platz darunter (Größe nach Platz; Trennwand: je Seite eine schmale Jacke, links Straße, rechts Arbeit),
        Schuhe auf den Boden bzw. die unterste freie Ablage, Helm oben, Handschuhe auf eine weitere Ablage – nichts ragt in Jacken oder Böden. */
     const JACKE = 767, SCHUH = 180, HELM = 200, HAND = 110;   // Fallhöhe der Jacke ab Stangenmitte bzw. nötige Höhe über der Ablage
+    // Beispielbestückung eines frei eingeteilten Abteils ab (Index i, Mitte x in m); art = i % 3 wählt die Abwechslung, versatz = Lage des Bügelhakens
     function bestuecken(ab, i, x, art, versatz) {
       // Die Trennwand hängt an der Stange und teilt die Jacken: je Seite eine
       const t = ab.teile, wd = ab.wand, saeume = [], w = ws[i];
@@ -834,6 +863,7 @@ export function aufbauen(B, a) {
   root.userData.masse = { breite: root.userData.dims.w, hoehe: root.userData.dims.h, tiefe: root.userData.dims.d };
   return root;
 }
+// Innenraum von 0,0698 m bis 1,75 m über Korpusunterkante (feste Werte aus dem CAD); dazwischen die gesetzten Böden
 /** Fächer zwischen den Böden eines frei eingeteilten Abteils: [[Name, von, bis]] in Metern über Korpusunterkante */
 function lichteFaecher(teile, innenY, dicke) {
   const grenzen = [0.0698, ...teile.filter(t => t.art === 'boden').flatMap(t => [innenY(t.h) - dicke / 2, innenY(t.h) + dicke / 2]), 1.75];

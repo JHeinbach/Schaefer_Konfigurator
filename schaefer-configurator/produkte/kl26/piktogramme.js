@@ -8,6 +8,7 @@
 import { abteilArt, istDoppel } from './spind-innen.js';
 
 // Piktogramme der Auswahl: schlichte Strichzeichnungen des Spinds
+// Aufgerufen von aufbau.js (piktogramm im Vertrag produkt.js). Rückgabe: SVG als Text oder '' (kein Bild)
 export function piktogramm(cid, vid, werte) {
   if (!['produktgruppe', 'anzahl-abteile', 'abteilbreite', 'fachhoehe', 'unterbau', 'tuermuster', 'schloss'].includes(cid)) return '';
   if (cid === 'tuermuster') return tuerPiktogramm(vid);

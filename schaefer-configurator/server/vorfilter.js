@@ -15,14 +15,22 @@
      1. Grenzen  2. netzSchluessel(ip)  3. vorfilter(ip, schreiben) → null | Sekunden bis wieder erlaubt
    ===================================================================== */
 
+/* Aufgerufen von: server/api.js (vorfilter vor jeder /api/-Route außer Upload-Teilen, netzSchluessel für alle Drosseln). */
 /* 1. Grenzen */
+/* fenster 60 000 ms = 1 Minute; festes Fenster ab dem ersten Aufruf, kein gleitendes.
+   lesen 600 Aufrufe (GET/HEAD) und schreiben 120 Aufrufe (POST/PUT/DELETE) je Netz und Fenster.
+   Senken: Fluten werden früher gestoppt, aber viele Personen hinter einer Firmen-IP stoßen eher an. Der Konfigurator macht
+   beim Laden nur wenige /api-Aufrufe; sinnvoll lesen 200–2000, schreiben 60–600. Gilt je Instanz (auf Vercel mehrere).
+   Nicht über .env einstellbar. */
 const GRENZEN = { fenster: 60_000, lesen: 600, schreiben: 120 };
+// Höchstens 50 000 Netze im Speicher (etwa einige MB). Voll → älteste 10 % fallen heraus und beginnen neu bei null.
 const MAX_EINTRAEGE = 50_000;
 /** @type {Map<string, { start: number, lesen: number, schreiben: number }>} */
 const zaehler = new Map();
 
 /* 2. Netzadresse → Schlüssel (IPv4 ganz, IPv6 als /64) */
 /** @param {string} ip */
+// Rückgabe z. B. '203.0.113.7' oder '2001:db8:0:1::/64'; IPv4 in IPv6-Schreibweise (::ffff:…) wird als IPv4 gezählt, %zone entfernt.
 export function netzSchluessel(ip) {
   let a = String(ip || '').trim().toLowerCase().replace(/^::ffff:(?=\d+\.\d+\.\d+\.\d+$)/, '');
   if (!a.includes(':')) return a || 'unbekannt';

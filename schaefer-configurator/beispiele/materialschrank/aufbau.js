@@ -5,10 +5,12 @@
    Ausführungen: andere Breiten durch Strecken an glatten Stellen, Fachböden durch Wiederholen, Farben über die Werkstoffnamen.
    Inhalt: laden · aufbauen(modell, werte) · titel und Anzeige
    ===================================================================== */
+// Maße des Modells in mm: gebaute Breite, Tiefe, Höhe, Wandstärke
 const GEBAUT = 1000, TIEFE = 420, HOEHE = 1950, WAND = 20;
 
 export default function (k) {
   return {
+    // massstab 0.001: Datei in mm → Meter; oben 'z': CAD-Hochachse z wird zu y
     laden: () => k.modell('modelle/schrank.glb', { massstab: 0.001, oben: 'z' }),
 
     aufbauen(modell, werte) {
@@ -27,6 +29,7 @@ export default function (k) {
       for (const [seite, name, ebene] of [[-1, 'Tuer_links', -250], [1, 'Tuer_rechts', 250]]) {
         const g = b.gruppe(`Tür ${seite < 0 ? 'links' : 'rechts'}`, seite * band, 0, vorn);
         b.teil(modell, name, { in: g, farben, x: -seite * band + (seite < 0 ? -mehr / 2 : 0), z: -vorn, strecken: [{ achse: 'x', ebene, um: mehr / 2 }] });
+        // Öffnungswinkel 105° (negativ = Anschlag rechts, öffnet andersherum)
         b.tuer(g, { id: seite < 0 ? 'links' : 'rechts', name: g.name, winkel: seite < 0 ? 105 : -105 });
       }
       return b.fertig({ masse: { breite, hoehe: HOEHE, tiefe: TIEFE } });

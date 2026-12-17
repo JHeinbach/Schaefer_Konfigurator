@@ -8,18 +8,23 @@
      3. Dialog: ablegen, prüfen, als Entwurf oder sofort veröffentlichen
    Dateien werden über ihre SHA-256-Prüfsumme abgelegt; der Server kennt schon Übertragenes und überspringt es.
    ===================================================================== */
+// Aufgerufen von: app/admin/admin.js (paketDialog, einsammeln, ausEintraegen, alsZip), app/admin/teile.js (dateienSenden für Varianten).
 import { unzipSync, zipSync } from '/app/vendor/three/examples/jsm/libs/fflate.module.js';
 import { pfadOk, endung, MAX } from '/gemeinsam/paket.js';
 import { $, esc, api, dialog, meldeFehler, befundeHtml, arbeitet, toast, neuesFenster } from './hilfen.js';
 
 /* ---------- 1. Einsammeln ---------- */
+// Systemdateien (versteckte Dateien, __MACOSX, Thumbs.db) werden nie hochgeladen
 const unsichtbar = p => p.split('/').some(t => t.startsWith('.') || t === '__MACOSX' || t === 'Thumbs.db');
+// Ordner aus Drag & Drop rekursiv lesen → [[Pfad, Datei]]
 async function ausEintrag(e, pfad = '') {
   if (e.isFile) return [[pfad + e.name, await new Promise((ok, f) => e.file(ok, f))]];
   const leser = e.createReader(), kinder = []; for (;;) { const teil = await new Promise((ok, f) => leser.readEntries(ok, f)); if (!teil.length) break; kinder.push(...teil); }
   return (await Promise.all(kinder.map(k => ausEintrag(k, `${pfad}${e.name}/`)))).flat();
 }
+// Mehrere Einträge aus Drag & Drop → [[Pfad, Datei]]
 export const ausEintraegen = async l => (await Promise.all(l.map(x => ausEintrag(x)))).flat();
+// ZIP im Browser entpacken; Abbruch, sobald entpackt mehr als MAX.paket (400 MB) zusammenkommt
 async function ausZip(datei) {
   let summe = 0;
   const z = unzipSync(new Uint8Array(await datei.arrayBuffer()), { filter: f => { summe += f.originalSize; if (summe > MAX.paket) throw new Error('Das ZIP ist entpackt größer als 400 MB.'); return !f.name.endsWith('/') && !unsichtbar(f.name); } });
@@ -40,8 +45,11 @@ export async function einsammeln(liste) {
 }
 
 /* ---------- 2. Übertragen ---------- */
+// Muss gleich TEIL in server/api.js sein (4 MB); kleiner als die 4,5-MB-Grenze von Vercel je Anfrage
 const TEIL = 4 * 1024 * 1024;   // wie server/api.js
+// SHA-256 im Browser (liest die ganze Datei in den Speicher; bei 150 MB spürbar)
 const pruefsumme = async f => [...new Uint8Array(await crypto.subtle.digest('SHA-256', await f.arrayBuffer()))].map(b => b.toString(16).padStart(2, '0')).join('');
+// Eine Datei übertragen: bis 4 MB am Stück, sonst in Teilen und danach zusammensetzen lassen
 async function uebertragen({ f, sha, endung: e }, dazu, zeigen) {
   const ziel = `/dateien/${sha}?endung=${encodeURIComponent(e)}`;
   if (f.size <= TEIL) { await api(ziel, { methode: 'PUT', roh: f }); dazu(f.size); return; }
@@ -49,6 +57,7 @@ async function uebertragen({ f, sha, endung: e }, dazu, zeigen) {
   for (let i = 0; i < teile; i++) { const t = f.slice(i * TEIL, (i + 1) * TEIL); await api(`${ziel}&teil=${i}`, { methode: 'PUT', roh: t }); dazu(t.size); zeigen(); }
   await api(`/dateien/${sha}/zusammensetzen`, { methode: 'POST', daten: { endung: e, teile } });
 }
+// Rückgabe: [{ pfad, f, endung, sha }]. Nebenwirkung: Netz (nur fehlende Dateien), fortschritt(text, anteil 0–1)
 /** Prüfsummen und Übertragung für ganze Pakete und einzelne Varianten. */
 export async function dateienSenden(gut, fortschritt) {
   if (!gut.length) return [];
@@ -69,6 +78,7 @@ export async function alsZip(p, version = p.neueste) {
 }
 
 /* ---------- 3. Dialog ---------- */
+// Dialog „Produkt hochladen“; fertig() wird nach dem Übernehmen aufgerufen, start = schon eingesammelte Dateien (Ziehen auf die Seite)
 /** @param {{ fertig: () => void, start?: Map<string, File> }} o */
 export function paketDialog({ fertig, start }) {
   const dateien = new Map();   // Pfad → Prüfsumme der schon übertragenen Dateien
@@ -79,6 +89,7 @@ export function paketDialog({ fertig, start }) {
     <div id="pkStand" aria-live="polite"></div>`, 'breit');
   const ort = $('#pkStand', d), balken = (t, a) => { ort.innerHTML = `<div class="lauf"><span>${esc(t)}</span><progress max="1" value="${a}"></progress></div>`; };
   const liste = () => [...dateien].map(([pfad, sha]) => ({ pfad, sha }));
+  // Dateien mit gültigem Namen übertragen, danach prüfen; ungültige Namen erscheinen als Hinweis
   async function hochladen(neu) {
     if (laeuft) return; laeuft = true;
     try {
@@ -89,6 +100,7 @@ export function paketDialog({ fertig, start }) {
     } catch (e) { ort.innerHTML = ''; meldeFehler(e); }
     finally { laeuft = false; }
   }
+  // Paket beim Server prüfen lassen und Ergebnis mit Knöpfen „Entwurf“ / „Sofort veröffentlichen“ zeigen
   async function pruefen(schlecht = []) {
     balken('Paket wird geprüft …', 1);
     const r = stand = await api('/pakete/pruefen', { methode: 'POST', daten: { dateien: liste(), ergaenzen } }), p = r.produkt;

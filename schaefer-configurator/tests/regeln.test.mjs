@@ -12,6 +12,7 @@ const dateien = ordner(ROOT + '/beispiele/materialschrank'), bytes = dateien.get
 const fach = glbLesen(bytes).baum.find(t => t.name === 'Fachboden');
 const regel = { pfad, nr: fach.nr, name: fach.name, when: [{ c: 'breite', in: ['1200'] }], skalierung: [90, 100, 100],
   versatz: [0, 15, 0], drehung: [0, 0, 5], oberflaeche: { merkmal: 'tuerfarbe' } };
+// Beispielpaket prüfen, nachdem aendern(d) produkt.json verändert hat → Befunde
 function pruefen(aendern = () => {}) {
   const d = JSON.parse(dateien.get('produkt.json'));
   d.teilregeln = [structuredClone(regel)];

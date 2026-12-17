@@ -6,9 +6,11 @@
    wegfallen oder erst erscheinen, zählen nicht.
    Inhalt: widerspruch(def, ev, merkmal, wert) → null (wählbar) oder das Merkmal, das im Weg steht
    ===================================================================== */
+// Aufgerufen von: app/konfigurator/app.js (welche Werte in einem Schritt anwählbar sind), tests/auswahl.test.mjs.
 import { evaluate } from './engine.js';
 
 /** Merkmale nach Schritt: Nummer der Gruppe, ohne Gruppe ganz hinten */
+// 999: Merkmale ohne Gruppe zählen als letzter Schritt
 const schritt = (def, ch) => { const i = (def.groups || []).findIndex(g => g.id === ch.group); return i < 0 ? 999 : i; };
 /** @param {any} def Produktdaten @param {any} ev Ergebnis von evaluate() für die jetzige Auswahl @param {any} ch Merkmal @param {any} wert */
 export function widerspruch(def, ev, ch, wert) {
