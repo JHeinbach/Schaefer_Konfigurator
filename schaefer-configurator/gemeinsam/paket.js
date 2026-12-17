@@ -8,18 +8,29 @@
      1. Grenzen: Dateiarten, Pfade, Größen  2. paketPruefen(dateien): Befunde { art: 'fehler' | 'hinweis', text, datei? }
      3. Einzelprüfungen: Produktdaten, Code, 3D-Modell · produktErgaenzen()
    ===================================================================== */
+/* Aufgerufen von: server/produkte.js (Prüfung beim Hochladen), server/ablage.js, server/modell.js, server/teile.js, server/start.js (ARTEN),
+   app/admin/*.js (Prüfung schon im Browser, vor dem Upload), werkzeug/paket.mjs (npm run paket -- pruefen). */
 import { regelnPruefen, teilzielePruefen } from './regeln.js';
 import { validateDefinition, evaluate } from './engine.js';
 
 /* ---------- 1. Grenzen ---------- */
+// Erlaubte Dateiendungen und ihre Art: text (wird als Text gelesen und geprüft), modell (GLB), bild. Neue Art hier und in MIME (server/http.js) ergänzen.
 export const ARTEN = { '.json': 'text', '.js': 'text', '.css': 'text', '.md': 'text', '.txt': 'text', '.glb': 'modell', '.webp': 'bild', '.png': 'bild', '.jpg': 'bild', '.jpeg': 'bild' };
+/* Grenzen je Paket: dateien 300 Stück, datei 150 MB je Datei, paket 400 MB zusammen (in Byte).
+   Die Meldungen unten nennen 150 MB und 400 MB als festen Text; bei Änderung mit anpassen (auch server/ablage.js, server/teile.js).
+   Höher: größere Uploads, mehr Speicher und längere Ladezeit beim Kunden. Gilt auch für das Werkzeug. */
 export const MAX = { dateien: 300, datei: 150 * 1024 * 1024, paket: 400 * 1024 * 1024 };
+// Endung kleingeschrieben mit Punkt (z. B. '.glb') oder ''
 export const endung = p => (/\.[a-z0-9]+$/i.exec(p) || [''])[0].toLowerCase();
+// Pfad im Paket: höchstens 160 Zeichen, nur A–Z a–z 0–9 _ . / -, kein „..“, erlaubte Endung
 export const pfadOk = p => typeof p === 'string' && p.length <= 160 && /^[A-Za-z0-9_][A-Za-z0-9_./-]*$/.test(p) && p.split('/').every(t => t && t !== '.' && t !== '..') && endung(p) in ARTEN;
 /** Adressen, die der Server selbst braucht */
+// Diese Adressen darf kein Produkt bekommen (Pfade des Servers, siehe server/start.js)
 const RESERVIERT = new Set(['admin', 'api', 'app', 'gemeinsam', 'pakete', 'produkte', 'konfigurator', 'start', 'index', 'robots', 'favicon']);
 /** Eingebaute Umgebungen des Konfigurators */
+// Muss zu den eingebauten Räumen in app/konfigurator/szenen.js passen (dort mit Modell, Licht und Kamera)
 const RAEUME = ['studio', 'umkleide', 'werkstatt', 'buero', 'beton'];
+// Erlaubte Importe in Paket-Code außer eigenen Dateien: three, three/addons/…, konfigurator/kit, konfigurator/farben (Importmap in app/konfigurator.html)
 const IMPORT_FREI = /^(three|three\/addons\/[\w./-]+|konfigurator\/(kit|farben))$/;
 
 /* ---------- 2. Gesamtprüfung ---------- */
@@ -49,11 +60,13 @@ export function paketPruefen(dateien) {
     if (endung(p) === '.glb') { try { const b = dateien.get(p), m = b.modell || glbLesen(b); if (m.fehler) throw new Error(m.fehler); modelle.push({ datei: p, mb: Math.round(b.length / 104857.6) / 10, ...m }); } catch (e) { fehler(e.message, p); } }
   }
   if (produkt) teilzielePruefen(produkt, modelle, dateien, t => fehler(t, 'produkt.json'));
+  // Hinweis (kein Fehler) ab 12 MB je Modell: so groß lädt es über Mobilfunk merklich langsam
   for (const m of modelle) if (m.mb > 12) hinweis(`Großes 3D-Modell (${m.mb} MB) – lädt auf dem Telefon langsam. Verkleinern: npm run paket -- verkleinern <ein.glb> <aus.glb>.`, m.datei);
   return { befunde, produkt, modelle };
 }
 
 /* ---------- 3. Einzelprüfungen ---------- */
+// Prüft produkt.json: format, adresse, Regeln, Engine-Prüfung, Bilder, bereich, raeume/umgebung, Startausführung und Startseiten-Beispiele
 function produktPruefen(d, dateien, fehler, hinweis) {
   if (d.format !== 1) fehler('„format“ muss 1 sein.');
   if (!/^[a-z0-9][a-z0-9-]{1,40}$/.test(d.adresse || '')) fehler('„adresse“ fehlt oder ist ungültig (a–z, 0–9, Bindestrich, z. B. "kl26" für configurator…/kl26).');
@@ -86,6 +99,7 @@ function produktPruefen(d, dateien, fehler, hinweis) {
 }
 /** Verweise müssen im Paket liegen; nichts aus dem Internet; keine Zugriffe, die ein 3D-Aufbau nicht braucht.
     Das fängt Versehen ab, ist aber keine Sandbox: Pakete darf nur hochladen, wer im Admin-Bereich angemeldet ist. */
+// Kommentare werden vor der Suche entfernt (damit erklärender Text keine Fehler auslöst); dann Importe, Internetadressen, verbotene Zugriffe
 function codePruefen(pfad, code, dateien, fehler) {
   const ohne = code.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[^:'"`\\])\/\/[^\n]*/g, '$1');
   for (const m of ohne.matchAll(/(?:\bfrom\s*|\bimport\s*\(?\s*)(['"])([^'"\n]+)\1/g)) {
@@ -97,6 +111,7 @@ function codePruefen(pfad, code, dateien, fehler) {
   for (const [re, was] of [[/\b(fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon)\b/, 'Netzwerkzugriffe'], [/\beval\s*\(|\bnew\s+Function\b/, 'eval / new Function'], [/\b(localStorage|sessionStorage|indexedDB)\b|document\s*\.\s*cookie/, 'Zugriff auf Browser-Speicher']]) if (re.test(ohne)) fehler(`${was} gehören nicht in ein Produktpaket. Modelle lädt k.modell(…).`);
 }
 // Alte Pakete haben nur eine Namensliste. Die Position im GLB bleibt auch bei gleichen Namen eindeutig.
+// Knotenbaum [{ nr, eltern, tiefe, name, materialien }] ab der Standardszene; nr = Index in nodes der GLB. Knoten ohne Netz, unter denen auch kein Netz hängt, fallen weg; Tiefe höchstens 100.
 function modellBaum(j) {
   const baum = [], gesehen = new Set();
   function besuche(nr, eltern = null, tiefe = 0) {
@@ -120,6 +135,7 @@ export function glbLesen(b) {
   if (b.length < 20 || v.getUint32(0, true) !== 0x46546C67) throw new Error('Keine GLB-Datei. STEP- oder andere CAD-Dateien bitte zuerst als GLB exportieren, z. B. mit Blender.');
   if (v.getUint32(8, true) !== b.length) throw new Error('Die GLB-Datei ist unvollständig.');
   const json = JSON.parse(new TextDecoder().decode(b.subarray(20, 20 + v.getUint32(12, true))));
+  // Erweiterungen, die three.js im Konfigurator lesen kann (dazu alle KHR_materials_…). Neue nur ergänzen, wenn der Lader sie kann.
   const frei = new Set(['EXT_meshopt_compression', 'KHR_mesh_quantization', 'EXT_texture_webp', 'KHR_texture_transform']);
   const fremd = (json.extensionsRequired || []).filter(x => !frei.has(x) && !x.startsWith('KHR_materials_'));
   if (fremd.length) throw new Error(`Das Modell nutzt ${fremd.join(', ')} – das kann der Konfigurator nicht lesen. Umwandeln: npm run paket -- verkleinern <ein.glb> <aus.glb>.`);

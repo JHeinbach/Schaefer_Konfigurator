@@ -25,6 +25,11 @@
     10. Hochauflösende Renderings (Export)
     11. Öffentliche Funktionen
    ===================================================================== */
+/* Aufgerufen von: app/konfigurator/app.js (createProductStage einmal je Seite).
+   Einheiten: Meter (three.js), Winkel im Bogenmaß, sofern nicht anders genannt; Zeiten in ms; Lichtstärken ohne Einheit
+   (three.js-Intensität, bei Richtungslicht etwa Lux-ähnlich). Qualitätsstufen GFX.quality.level: 'standard', 'high' (Standard), 'ultra';
+   gewählt in app.js (Einstellungen der Bühne), gemerkt im Browser. Kein Produktpaket überschreibt Licht, Kamera oder Nachbearbeitung;
+   eigene Räume dürfen Hintergrundfarbe (bg) und Licht (licht) mitbringen, siehe Abschnitt 9. */
 import * as THREE from 'three';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
@@ -42,11 +47,16 @@ const yieldTask = () => new Promise(r => { const c = new MessageChannel(); c.por
 // sonst entstehen bei flachem Blickwinkel konzentrische Ringe auf dem Boden
 { const ov = GTAOPass.prototype.overrideVisibility; GTAOPass.prototype.overrideVisibility = function () { ov.call(this); this.scene.traverse(o => { if (o.userData.noAO) o.visible = false; }); }; }
 export function createProductStage({ host = document.getElementById('stage'), labelHost = document.getElementById('stageLabels'), GFX, getApp = () => ({}), setGlbOptions = () => {}, adapter = {} }) {
+  // antialias aus: Kanten glättet MSAA in den Puffern der Nachbearbeitung. preserveDrawingBuffer: Standbilder und Renderings lesen die Leinwand aus.
   const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
+  // Startwert höchstens 1,5-fache Pixeldichte; applyQuality() setzt ihn danach je Qualitätsstufe neu
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+  /* Tonwertabbildung „Neutral“ (Khronos PBR Neutral): Farben bleiben nahe an den RAL-Werten, Lichter laufen weich aus.
+     Belichtung: höher = heller (ganze Szene, auch Räume), sinnvoll 0,8–1,3. 1,0 ist nur der Startwert; je Raum gilt „exposure“ in Abschnitt 9. */
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = 1.0;   // hell und neutral wie die SCHÄFER-Produktfotografie
   renderer.shadowMap.enabled = true;
+  // Weiche Schattenkanten (PCF); key.shadow.radius bestimmt die Weichheit
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   host.prepend(renderer.domElement);
   renderer.domElement.setAttribute('aria-label', '3D-Ansicht der Konfiguration');
@@ -57,13 +67,19 @@ export function createProductStage({ host = document.getElementById('stage'), la
   if (!labelHost) { labels.domElement.className = 'stage-labels'; host.append(labels.domElement); }
   const scene = new THREE.Scene();
   // Hintergrundfarbe je Raum (eingebaute Räume, dazu die Räume des Produktpakets)
+  // Hintergrundfarbe je Raum (Hex). studio muss zum Studioboden in app/konfigurator/szenen.js passen (beide #ECEEF0), sonst sieht man eine Kante.
   const BG = { studio: new THREE.Color('#ECEEF0'), werkstatt: new THREE.Color('#DADDDF'), buero: new THREE.Color('#E9E6E1'), umkleide: new THREE.Color('#E6E8E9'), beton: new THREE.Color('#C9CAC7') };
   const EIGEN = Object.fromEntries((adapter.umgebungen || []).map(u => [u.k, u])); for (const u of Object.values(EIGEN)) BG[u.k] = new THREE.Color(u.bg);   // Räume aus dem Produktpaket
   scene.background = BG.studio.clone();
   let envName = 'studio';
+  /* Kamera: Öffnungswinkel 28° senkrecht (wie ein leichtes Tele, wenig Verzerrung; größer = mehr Raum im Bild, stärkere Perspektive).
+     near 0,03 m / far 200 m: Bereich, in dem gezeichnet wird; near kleiner macht Nahsicht möglich, aber Tiefe ungenauer (Flimmern).
+     Startposition (3,4 | 2,1 | 4,6) m, gilt nur bis zum ersten Einpassen. */
   const camera = new THREE.PerspectiveCamera(28, 1, 0.03, 200);
   camera.position.set(3.4, 2.1, 4.6);
   const controls = createProductControls(THREE, camera, renderer.domElement);
+  /* Bedienung: minDistance 0,08 m / maxDistance 40 m Abstand zum Drehpunkt; Polwinkel 0,025 rad (≈ 1,4°) Abstand von senkrecht oben/unten.
+     rotateSpeed 0,55, zoomSpeed 0,9, panSpeed 0,8: Faktoren (1 = three.js-Standard); höher = empfindlicher. */
   Object.assign(controls, { minDistance: .08, maxDistance: 40, enablePan: true, minPolarAngle: .025, maxPolarAngle: Math.PI - .025, rotateSpeed: .55, zoomSpeed: .9, panSpeed: .8 });
   controls.target.set(0, 1, 0);
   /* Freies Drehen wie in Blender: linke (oder mittlere) Maustaste ziehen → stufenlos rundherum, auch über und unter
@@ -75,6 +91,9 @@ export function createProductStage({ host = document.getElementById('stage'), la
      sie liefert Spiegelungen und weiches Licht für alle Materialien. */
   function studioEnv() {
     const s = new THREE.Scene();
+    /* Lichtraum für die Spiegelungen: 16 × 9 × 16 m, Wände #909294 (mittelgrau; heller = mehr Grundlicht in allen Spiegelungen).
+       soft(breite, höhe, x, y, z, drehX, drehY, stärke): helle Fläche in m; stärke multipliziert die Farbe (> 1 = heller als Weiß, HDR).
+       Höhere Stärke = hellere Glanzlichter und mehr Umgebungslicht auf dem Produkt. */
     const room = new THREE.Mesh(new THREE.BoxGeometry(16, 9, 16), new THREE.MeshBasicMaterial({ color: '#909294', side: THREE.BackSide }));
     room.position.y = 3.5; s.add(room);
     const soft = (w, h, x, y, z, rx, ry, intensity, color = '#ffffff') => {
@@ -88,6 +107,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
     soft(9, 4, 0, 3, 7.9, 0, Math.PI, 2.4);                // Aufheller vorn (Fotostudio: Fronten hell und gleichmäßig)
     soft(7, 1, 0, 0.4, -7.9, 0, 0, 0.8);                   // Horizont hinten
     const pm = new THREE.PMREMGenerator(renderer);
+    // 0,02 = Unschärfe der Umgebung (sigma); größer = weichere, verwaschene Spiegelungen
     const rt = pm.fromScene(s, 0.02); pm.dispose();
     s.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } });
     return rt;
@@ -97,12 +117,23 @@ export function createProductStage({ host = document.getElementById('stage'), la
   const ENV = { get studio() { return ENV_RT.studio.texture; } };
   // nach einem Kontextverlust gehören die alten Objekte nicht mehr zum Kontext – nur ersetzen, nicht freigeben
   function rebuildEnv() { for (const k of Object.keys(ENV_RT)) ENV_RT[k] = studioEnv(); }
+  // environmentIntensity: Stärke von Umgebungslicht und Spiegelungen für alle Materialien. 1,0 ist nur der Startwert; wirksam ist der Wert je Raum (Abschnitt 9, „env“).
   scene.environment = ENV.studio; scene.environmentIntensity = 1.0;
 
   /* ---------- Licht ---------- */
+  /* Licht (Stärken ohne Einheit, Positionen in m). Die Zahlen hier sind nur Startwerte bis zum ersten setEnvironment()
+     (Abschnitt 9); dort stehen die wirksamen Werte je Raum (Tabelle „light“). Was hier steht:
+     hemi 0,35   Himmel weiß / Boden #b8bcc2: Grundhelligkeit von oben und unten; höher = flacher, weniger Kontrast
+     key  1,9    Hauptlicht, wirft als einziges Schatten. Seine Lage setzt fitShadow() (Abschnitt 5): Blickmitte + SUN,
+                 also von links vorn oben; (3 | 7 | 4,5) gilt nur bis dahin
+     rim  0,5    Kantenlicht von hinten links (−4 | 3 | −4), trennt das Produkt vom Hintergrund
+     fill 0,4    Aufheller von rechts (5 | 2,2 | 1,5), ohne Schatten; in Abschnitt 9 immer 25 % von key */
   const hemi = new THREE.HemisphereLight('#ffffff', '#b8bcc2', 0.35); scene.add(hemi);
   const key = new THREE.DirectionalLight('#ffffff', 1.9);
   key.position.set(3, 7, 4.5); key.castShadow = true;
+  /* Schatten des Hauptlichts: mapSize Auflösung der Schattenkarte in px (applyQuality: 1024 / 2048 / 4096 je Stufe; höher = schärfer,
+     kostet Grafikspeicher). bias −0,00025 und normalBias 0,015 (m) gegen Streifen auf Flächen (Schattenakne); zu groß → Schatten lösen
+     sich von den Kanten. radius 6: Weichzeichnung in Texeln. Der Ausschnitt der Schattenkamera folgt dem Modell (Abschnitt 5). */
   key.shadow.mapSize.set(4096, 4096); key.shadow.bias = -0.00025; key.shadow.normalBias = 0.015; key.shadow.radius = 6;
   scene.add(key, key.target);
   const rim = new THREE.DirectionalLight('#f4f6fa', 0.5); rim.position.set(-4, 3, -4); scene.add(rim);
@@ -111,6 +142,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
   const fill = new THREE.DirectionalLight('#f2f5fa', 0.4); fill.position.set(5, 2.2, 1.5); scene.add(fill);
 
   /* ---------- Boden: Schatten ---------- */
+  // Unsichtbarer Boden, der nur Schatten zeigt: 80 × 80 m, opacity 0,2 = Deckkraft des Schattens (höher = dunkler, sinnvoll 0,1–0,4)
   const floorShadow = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.ShadowMaterial({ opacity: 0.2 }));
   floorShadow.rotation.x = -Math.PI / 2; floorShadow.receiveShadow = true; floorShadow.userData.noAO = true; floorShadow.name = 'Boden'; scene.add(floorShadow);
   const scenery = new THREE.Group(); scenery.name = 'Szene'; scene.add(scenery);
@@ -133,6 +165,10 @@ export function createProductStage({ host = document.getElementById('stage'), la
   let acc = 0, dirty = true;   // akkumulierte Standbild-Durchläufe / Live-Bild veraltet
   // Beide Pfade nutzen dieselbe Verdeckung (gleiche Werte), damit Live- und Standbild gleich verschattet sind
   // (Live mit halb so vielen Abtastungen – das Entrauschen glättet es, die Helligkeit der Schatten bleibt gleich)
+  /* Umgebungsverdeckung (GTAO): radius in m (wird je Abstand neu gesetzt, aoFor), distanceExponent 1,4 (Abfall mit dem Abstand),
+     thickness 1,2 (angenommene Dicke der Flächen), samples Abtastungen (Standbild 16, Live 8; mehr = ruhiger, langsamer).
+     Entrauschen (Pd): lumaPhi/depthPhi/normalPhi = wie stark Helligkeits-, Tiefen- und Normalenkanten erhalten bleiben; radius 6 px.
+     blendIntensity 0,55: Stärke der Verschattung (0 = aus, 1 = voll); höher = dunklere Fugen und Ecken. */
   function aoPass(samples = 16) {
     const p = new GTAOPass(scene, camera, W, H);
     p.updateGtaoMaterial({ radius: 0.12, distanceExponent: 1.4, thickness: 1.2, scale: 1.0, samples });
@@ -141,6 +177,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
     return p;
   }
   function buildComposer() {
+    // HalfFloat-Puffer (weiche Übergänge ohne Stufen); Live mit 4-fachem MSAA, Standbild ohne (glättet durch Subpixel-Akkumulation)
     liveComp = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));
     liveComp.renderToScreen = false;
     liveComp.addPass(new RenderPass(scene, camera));
@@ -158,12 +195,15 @@ export function createProductStage({ host = document.getElementById('stage'), la
   // fern weiche Verschattung zwischen Baugruppen – ein fester Radius wäre nah fleckig und fern zu schwach
   function aoFor(comp, dist) {
     const g = comp.passes.find(p => p instanceof GTAOPass); if (!g) return;
+    // Radius = 4,5 % des Kameraabstands, begrenzt auf 0,012–0,12 m; Dicke = 10 × Radius
     const r = THREE.MathUtils.clamp(dist * 0.045, 0.012, 0.12);
     g.updateGtaoMaterial({ radius: r, thickness: r * 10 });
   }
   /* Adaptive Auflösung (nur Live-Pfad): sinkt die Bildrate beim Drehen unter ~45 Bilder/s, wird die Live-
      Auflösung in kleinen Stufen gesenkt; läuft es länger flüssig, steigt sie wieder. Das Standbild bleibt
      davon unberührt und entsteht immer in voller Auflösung. */
+  /* dyn: Faktor der Live-Auflösung 0,6–1 (setDyn). frameEma: geglättete Bildzeit in ms (Start 16,7 ms = 60 Bilder/s).
+     basePR/stillPR: Pixeldichte live bzw. im Standbild (applyQuality). */
   let pendingDyn = null, basePR = 1, stillPR = 1, dyn = 1, frameEma = 16.7, lastLiveT = 0, fastFrames = 0, lastDynUp = 0;
   function sizeComposers() {
     if (!liveComp) return;
@@ -179,6 +219,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
     // Live (Bewegung) sparsam: höchstens 1,25-fache Pixeldichte (Ultra 1,5-fach) – MSAA hält die Kanten ruhig,
     // die Umgebungsverdeckung kostet so wenig zusätzlich. Das ruhende Bild in nativer Schärfe
     // (Ultra bis 3-fach – auf Retina-/4K-Bildschirmen gestochen scharf, dazu 4096-px-Texturen und 32 Glättungsdurchläufe)
+    // Pixeldichte live: standard 1, high bis 1,25, ultra bis 1,5; Standbild: standard 1, high bis 2, ultra bis 3 (begrenzt auf die des Geräts)
     basePR = q === 'standard' ? 1 : q === 'ultra' ? Math.min(dpr, 1.5) : Math.min(dpr, 1.25);
     stillPR = q === 'standard' ? 1 : q === 'ultra' ? Math.min(dpr, 3) : Math.min(dpr, 2);
     setGlbOptions({ quality: q, maxAnisotropy: GFX.maxAniso() });
@@ -208,6 +249,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
       snapshot() { return { list }; },
       restore(x) { list = x.list; },
       register(id, a) {
+        // Höhenverstellung (id 'hoehe') zählt nicht als Tür; alle anderen schon, außer a.door sagt es anders
         const door = a.door !== undefined ? !!a.door : id !== 'hoehe';
         // opens: Bewegung gehört zum Tür-Knopf „Öffnen“ (alles außer Höhenverstellung, auch eigene GLB-Animationen)
         const opens = a.opens !== undefined ? !!a.opens : door;
@@ -223,6 +265,8 @@ export function createProductStage({ host = document.getElementById('stage'), la
       toggle(d) { d.target = d.target > 0.01 ? 0 : d.max; },
       anyMoving: () => list.some(d => Math.abs(d.vel) > 1e-3 || Math.abs(d.target - d.ang) > 1e-3),
       step(dt) {
+        /* Feder je Bewegung (Zeit in s): Steifigkeit k 34 (höher = schneller am Ziel, sinnvoll 15–80), Dämpfung c = 0,9 × kritisch
+           (unter 1 = ein Hauch Nachschwingen; 1 = kein Überschwingen). Am Anschlag (max) prallt die Tür mit 18 % der Geschwindigkeit zurück. */
         const k = 34, c = 2 * Math.sqrt(k) * 0.9;
         for (const d of list) {
           if (Math.abs(d.target - d.ang) < 1e-4 && Math.abs(d.vel) < 1e-4) { if (d.ang !== d.target) { d.ang = d.target; d.vel = 0; d.anim.value = d.ang; try { d.set(d.ang); } catch (e) {} } continue; }
@@ -240,6 +284,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
   /* ---------- Bemaßung (technische Darstellung) ----------
      Maßketten aus Linien, Pfeilen und HTML-Beschriftungen (CSS2DRenderer); show() blendet weich ein und aus. */
   const Dims = (() => {
+    // Pfeilspitze der Maßkette: Kegel 9 mm Radius, 34 mm lang, 14 Segmente. Ein- und Ausblenden in 280 ms (step()).
     const arrowGeo = new THREE.ConeGeometry(mm(9), mm(34), 14);
     const materials = new Map(); let opacity = 0, transition = null, wanted = false;
     function fadeMaterial(source) { if (!materials.has(source)) { const m = source.clone(); m.transparent = true; m.depthWrite = false; m.opacity = opacity; materials.set(source, m); } return materials.get(source); }
@@ -268,8 +313,12 @@ export function createProductStage({ host = document.getElementById('stage'), la
   })();
 
   /* ---------- 4. Kamera ---------- */
+  /* Blickrichtungen je Ansicht (Vektor vom Produkt zur Kamera, wird normiert): front leicht von oben (y 0,08), iso schräg von rechts oben,
+     iso2 von links, side/left seitlich, rear hinten, top/bottom senkrecht (0,0001 verhindert eine unbestimmte Richtung).
+     Eigene Ansichten der Produkte kommen über adapter.shotPose bzw. userData.views. */
   const VIEWS = { front: [0, 0.08, 1], iso: [0.92, 0.46, 1.28], iso2: [-0.92, 0.46, 1.28], side: [1, 0.08, 0.0001], left: [-1, 0.08, 0.0001], rear: [0, 0.1, -1], top: [0.0001, 1, 0.0001], bottom: [0.0001, -1, 0.0001], detail: [0.55, 0.12, 1] };
   let tween = null, current = 'iso';
+  // Kamera auf eine Box ausrichten. dur: Dauer der Fahrt in ms (900; 0 = sofort). pad 1,08 = 8 % Luft um das Produkt (größer = kleiner im Bild).
   function frameBox(box, view = current, dur = 900, pad = 1.08) {
     controls.stopMotion();
     if (typeof view === 'string') current = view;
@@ -294,20 +343,24 @@ export function createProductStage({ host = document.getElementById('stage'), la
     }
     dist *= pad;
     const pos = c.clone().addScaledVector(dir, dist);
+    // Kamera nie tiefer als 0,12 m über dem Boden, außer bei einer Ansicht von unten
     if (pos.y < 0.12 && dir.y > -0.5) pos.y = 0.12;   // Ansichten über dem Boden – außer ausdrücklich von unten
     return { position: pos, target: c };
   }
   // Kamerarahmen: nur Produkte, keine Hilfsobjekte (Wand, Boden)
   let baseBox = null;   // Rahmen des aktuellen Modells, gesetzt in setContent()
+  // Rahmen aller Netze unter root, ohne Teile mit userData.noFit (vor allem unsichtbare Trefferkörper für Klicks, kit.js clickTarget)
   function contentBox() {
     const b = new THREE.Box3(); root.updateMatrixWorld(true);
     root.traverse(o => { if (!o.isMesh && !o.isInstancedMesh) return; let p = o; while (p && p !== root) { if (p.userData.noFit) return; p = p.parent; } b.expandByObject(o, false); });
     return b;
   }
   // Freiraum für Titelblock (oben) und Werkzeugleiste (unten) der Bühne
+  // Je 5 % der Höhe oben und unten Luft (Platz für Titel und Werkzeugleiste); tight = ohne diese Luft
   function fit(view = current, dur = 900, tight = false) { const b = contentBox(); if (b.isEmpty()) return; const h = b.max.y - b.min.y; if (view !== 'top' && !tight) { b.max.y += h * 0.05; b.min.y -= h * 0.05; } frameBox(b, view, dur, tight ? 1.04 : 1.08); }
 
   /* ---------- Interaktion ---------- */
+  // Linien zählen als Treffer bis 4 mm Abstand
   const ray = new THREE.Raycaster(); ray.params.Line.threshold = 0.004; ray.layers.set(1);   // nur Trefferkörper auf Ebene 1 (siehe kit.js clickTarget) – Mikrosekunden statt ~150 ms
   const ptr = new THREE.Vector2(), interactionIndex = createInteractionIndex();
   let onPick = () => {}, onHover = () => {}, down = null, hoverEvt = null;
@@ -370,6 +423,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
     const distance = camera.position.distanceTo(controls.target);
     const dir = camera.position.clone().sub(controls.target).normalize();
     const fit = baseBox && !baseBox.isEmpty() ? fitFrame(baseBox, dir).dist : distance * 1.5;
+    // Beim Herauszoomen zurück zur Mitte, spätestens beim 1,35-fachen Abstand bzw. 92 % des Einpassabstands
     zoomReturn = { start: distance, finish: Math.max(distance * 1.35, fit * .92), weight: 0 };
   }
   renderer.domElement.addEventListener('pointerdown', () => {
@@ -381,15 +435,18 @@ export function createProductStage({ host = document.getElementById('stage'), la
   renderer.domElement.addEventListener('wheel', e => {
     e.preventDefault(); e.stopImmediatePropagation();
     if (!controls.enabled || !controls.enableZoom) return;
+    // Rad in Pixel umrechnen: Zeilen × 16, Seiten × 100; Strg (Trackpad-Pinch) × 10
     const px = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 100 : 1) * (e.ctrlKey ? 10 : 1);
     tween = null; cameraVelocity = null; controls.autoRotate = false; if (!wheelMotion.active) controls.stopMotion();
     const now = performance.now();
     if (px < 0) {
+      // Neuer Zoompunkt, wenn seit dem letzten Radimpuls über 220 ms vergangen sind oder der Zeiger über 18 px gewandert ist
       if (!wheelFocus || now - wheelFocus.time > 220 || Math.hypot(e.clientX - wheelFocus.x, e.clientY - wheelFocus.y) > 18) {
         wheelFocus = { x: e.clientX, y: e.clientY, point: cursorFocus(e.clientX, e.clientY), time: now };
       }
       wheelFocus.time = now; zoomReturn = null; controls.setPivot(wheelFocus.point);
     } else if (px > 0) { wheelFocus = null; beginReturn(); }
+    // Ein Impuls höchstens ±480 px, damit ein schneller Wurf nicht durch das Produkt fliegt
     wheelMotion.push(Math.max(-480, Math.min(480, px)), now);
     invalidate();
   }, { capture: true, passive: false });
@@ -410,8 +467,10 @@ export function createProductStage({ host = document.getElementById('stage'), la
     if (!['+', '=', '-', '0'].includes(e.key)) return;
     e.preventDefault(); e.stopPropagation();
     if (e.key === '0') { applyShot(SHOTS[current] ? current : 'hero', { dur: 700 }); return; }
+    // Strg/Cmd + Minus: 18 % weiter weg; Plus: 15 % näher; 0: Ansicht zurücksetzen
     zoomBy(e.key === '-' ? 1.18 : 0.85);
   }, { capture: true });
+  // Zoom je Pixel Rad: 100 px = 5 % näher (0,95). Mit controls.zoomSpeed multipliziert.
   const zoomCoefficient = -Math.log(.95) * .01;
   // Touch und Tastatur benutzen denselben zeitbasierten Zoom wie das Mausrad.
   controls.onZoom = (logFactor, x, y) => {
@@ -495,10 +554,14 @@ export function createProductStage({ host = document.getElementById('stage'), la
      das Verdichten auf den Nahbereich folgt erst, wenn die Ansicht ruht. */
   let shadowFull = null, shadowKey = '', shadowE = 0;
   const shadowC = new THREE.Vector3();
+  /* Richtung zum Hauptlicht (Vektor in m, von der Blickmitte aus): x −2,6 = von links, y 8 = steil von oben, z 4,4 = von vorn.
+     Bestimmt Schattenrichtung und -länge (kleineres y = längere Schatten). setEnvironment() setzt im Raum (−3 | 8 | 5);
+     freigestellte Bilder (renderShotNow, editorial) verwackeln ihn je Durchlauf für weiche Halbschatten. */
   const SUN = new THREE.Vector3(-2.6, 8, 4.4);
   function fitShadow(pos = camera.position, tgt = controls.target, moving = false) {
     if (!shadowFull) return;
     let e = shadowFull.e, c = shadowFull.c;
+    // Gewünschte halbe Kantenlänge des Schattenausschnitts: 1,5 × Kameraabstand, mindestens 0,45 m. Stufen in Faktor 1,4, Mitte auf ¼ der Größe gerastert.
     const want = Math.max(0.45, pos.distanceTo(tgt) * 1.5);
     if (want < e * 0.6) {
       e = Math.pow(1.4, Math.ceil(Math.log(want) / Math.log(1.4)));
@@ -509,6 +572,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
       e = shadowFull.e; c = shadowFull.c;
     }
     const k = `${c.x.toFixed(3)}|${c.y.toFixed(3)}|${c.z.toFixed(3)}|${e.toFixed(3)}`; if (k === shadowKey) return; shadowKey = k; shadowE = e; shadowC.copy(c);
+    // Schattenkamera: quadratischer Ausschnitt ±e m, Tiefe 0,5–40 m. normalBias schrumpft mit dem Ausschnitt (mindestens 0,0025 m).
     const sc = key.shadow.camera; sc.left = -e; sc.right = e; sc.top = e; sc.bottom = -e; sc.near = 0.5; sc.far = 40; sc.updateProjectionMatrix();
     key.position.copy(c).add(SUN); key.target.position.copy(c); key.target.updateMatrixWorld();
     key.shadow.normalBias = Math.max(0.0025, 0.015 * e / shadowFull.e);
@@ -551,8 +615,11 @@ export function createProductStage({ host = document.getElementById('stage'), la
      gemittelt in einem Float-Puffer → rauschfreies, perfekt geglättetes Standbild.
      Ist das Standbild fertig, ruht die GPU bis zur nächsten Änderung.            */
   renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
+  // REST_MS 140 ms: kürzer = Standbild beginnt früher (kann bei kurzen Pausen flackern), länger = Schärfe kommt später.
+  // FADE 6: Überblendung Live → Standbild über 6 Durchläufe; mehr = weicher, aber langsamer.
   const REST_MS = 140;   // so lange ohne Änderung gilt die Ansicht als ruhend → Standbild wird verfeinert
   const FADE = 6;        // Standbild-Durchläufe, über die aus dem Live-Bild überblendet wird
+  // Durchläufe für das ruhende Bild je Qualitätsstufe (standard 4, high 20, ultra 32): mehr = glattere Kanten und weniger Rauschen, länger GPU-Last nach jedem Stopp
   const accSamples = () => ({ standard: 4, high: 20, ultra: 32 }[GFX.quality.level] || 12);
   function invalidate(shadows = false) { dirty = true; acc = 0; if (shadows) { renderer.shadowMap.needsUpdate = true; } }
   controls.addEventListener('change', () => invalidate());
@@ -602,6 +669,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
     if (now < (getApp().motionUntil || 0) && !tween && !wheelMotion.active && !controls.interacting && !Doors.anyMoving()) return;
     // Ein fehlerhaftes Einzelbild darf die Bühne nie anhalten: Zustand bereinigen, kurz aussetzen, erneut versuchen
     try { frame(now); errN = 0; }
+    // Nach Fehlern 120 ms × Anzahl aussetzen, höchstens 2 s
     catch (e) { recoverFrame(e); errUntil = now + Math.min(2000, 120 * errN); }
   }
   function recoverFrame(e) {
@@ -624,6 +692,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
     if (controls.update(inputDt, reduceMotion())) moving = true;
     if (Dims.step(now)) moving = true;
     // Nahbereich: Clipping-Ebenen mit dem Abstand mitführen (Makro bis 3 cm ohne Abschneiden, fern ohne Z-Flimmern)
+    // near = 1,2 % des Abstands (0,0015–0,05 m), far = 60 × Abstand (mindestens 60 m); nur neu setzen, wenn sich near um über 10 % ändert
     { const d = camera.position.distanceTo(controls.target); const n = THREE.MathUtils.clamp(d * 0.012, 0.0015, 0.05); if (Math.abs(n - camera.near) / camera.near > 0.1) { camera.near = n; camera.far = Math.max(60, d * 60); camera.updateProjectionMatrix(); } }
     if (Doors.anyMoving()) { Doors.step(dt); renderer.shadowMap.needsUpdate = true; moving = true; }
     if (hoverEvt) { onHover(pick(hoverEvt), hoverEvt); hoverEvt = null; }
@@ -633,6 +702,9 @@ export function createProductStage({ host = document.getElementById('stage'), la
     if (dirty) {
       dirty = false; acc = 0;
       // Bildrate messen, solange ohne Pause gerendert wird; Live-Auflösung behutsam anpassen
+      /* Adaptive Auflösung: gemessen wird erst 1,5 s nach Beginn des Live-Modus, nur bei Bildern im Abstand unter 80 ms.
+         frameEma > 24 ms (unter ~42 Bilder/s): Auflösung um 0,15 senken (sofort, wenn > 40 ms); < 18,5 ms über 90 Bilder: um 0,1 heben,
+         höchstens alle 2 s. Untergrenze 0,6. Schwellen senken = schärfer, aber eher ruckelig auf schwachen Geräten. */
       if (lastLiveT && now - lastLiveT < 80 && now - liveSince > 1500) {   // Anlaufphase (Shader, Uploads) nicht werten
         frameEma = frameEma * 0.85 + (now - lastLiveT) * 0.15;
         // Neue Puffergrößen nie mitten in einer Geste anlegen (sichtbares Stocken): erst in der nächsten Ruhepause –
@@ -678,12 +750,16 @@ export function createProductStage({ host = document.getElementById('stage'), la
   function orbit() {
     const b = baseBox && !baseBox.isEmpty() ? baseBox : contentBox(); if (b.isEmpty()) return null;
     const sph = b.getBoundingSphere(new THREE.Sphere());
+    // Abstand, aus dem die Hüllkugel des Modells ganz ins Bild passt, plus 12 %
     return { c: sph.center.clone(), dist: sph.radius / Math.sin(THREE.MathUtils.degToRad(camera.fov) / 2) * 1.12 };
   }
   /* ---------- 7. Ansichten: feste Kameraposen für vorberechnete Standbilder ----------
      Jede Ansicht legt Kamerarichtung, Bildausschnitt und Türstellung fest. Die Standbilder werden
      im Leerlauf in Häppchen berechnet (keine Ruckler) und von der Oberfläche überblendet; darunter
      steht die Live-Kamera exakt an derselben Stelle, sodass Ziehen/Zoomen nahtlos übernimmt. */
+  /* Ansichten: dir = Blickrichtung (wie VIEWS), doors = Türstellung, pad = Luft um das Produkt (1,15 = 15 %).
+     SHOT_ASPECT 1,5: breiter als 3:2 wird der Rahmen nicht berechnet, damit schmale Produkte in breiten Fenstern nicht winzig werden.
+     Eigene Ansichten bringt das Produkt über userData.views (dir, zoom, dy, target, span, open, name). */
   const SHOT_ASPECT = 1.5;
   const BASE_SHOTS = {
     hero: { dir: [0.72, 0.23, 1.4], doors: 'closed', pad: 1.15, label: 'Perspektive' },
@@ -711,6 +787,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
   }
   function shotDoors(id) { return adapter.shotDoors ? adapter.shotDoors(id) : SHOTS[id] && SHOTS[id].doors; }
   // Anteil der Bühnenhöhe, den die schwebende Werkzeugleiste unten verdeckt (0, wenn nicht sichtbar)
+  // Höchstens 30 % der Höhe gelten als verdeckt
   function toolbarCover() {
     const wrap = host.closest('.stage-wrap, #stageWrap') || host.parentElement, bar = wrap?.querySelector('.pill-tools');
     if (!wrap || !bar || !bar.offsetParent) return 0;
@@ -728,6 +805,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
     }
     // Unten Platz für die schwebende Werkzeugleiste: so viel, wie sie die Bühne tatsächlich verdeckt (mind. 8 %)
     const cover = toolbarCover(), box = baseBox.clone(), hh = box.max.y - box.min.y;
+    // Oben 2 % Luft, unten mindestens 8 % (oder so viel, wie die Werkzeugleiste verdeckt, plus 10 %)
     box.max.y += hh * 0.02; box.min.y -= hh * Math.max(0.08, cover / Math.max(0.5, 1 - cover) * 1.1);
     const p = poseForBox(box, sh.dir, sh.pad || 1.06, Math.min(SHOT_ASPECT, aspect));
     if (!sh.zoom && !sh.dy) return p;
@@ -756,6 +834,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
     if (dur === 'auto') {
       const a = camera.position.clone().sub(controls.target), b = p.position.clone().sub(p.target);
       const ang = a.lengthSq() > 1e-10 ? a.angleTo(b) : 0, zoom = Math.abs(Math.log(Math.max(1e-4, b.length()) / Math.max(1e-4, a.length())));
+      // 480 ms Grundzeit + bis 360 ms je halbe Drehung + bis 180 ms für Zoom; höchstens 1050 ms
       dur = Math.round(Math.min(1050, 480 + 360 * ang / Math.PI + 180 * Math.min(1, zoom)));
     }
     if (reduceMotion()) dur = 0;
@@ -773,6 +852,9 @@ export function createProductStage({ host = document.getElementById('stage'), la
   }
   // fov: eigene Optik nur für dieses Bild (z. B. lange Brennweite fürs Produktfoto) – gilt allein innerhalb der Rechenschritte,
   // die Bühnenkamera behält zwischen den Häppchen ihre Optik (Ansichtswechsel währenddessen rechnen richtig)
+  /* Standbild einer Ansicht als Canvas. samples: Durchläufe (Standard 24; mehr = glatter, langsamer). chunk: Durchläufe je Bild des
+     Browsers (mehr = schneller fertig, aber eher Ruckler). presentation 'editorial': freigestellt auf Schwarz mit Maske und Schatten
+     (für Galerie und Titelbilder), eigenes Studiolicht (Werte unten). Nebenwirkung: stellt Kamera, Türen und Licht danach wieder her. */
   async function renderShotNow(id, w, h, { samples = 24, chunk = 1, alive = () => true, gate = null, allowPaused = false, presentation = 'scene', fov = null } = {}) {
     const fov0 = camera.fov; if (fov) { camera.fov = fov; camera.updateProjectionMatrix(); }
     let pose; try { pose = shotPose(id, w / h); } finally { if (fov) { camera.fov = fov0; camera.updateProjectionMatrix(); } }
@@ -799,6 +881,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
           if (editorial) {
             scenery.visible = false; floorShadow.visible = true; floorShadow.material.color.set('#000000'); floorShadow.material.opacity = .19; scene.background = new THREE.Color(0); scene.fog = null;
             root.traverse(o => { if (o.userData.noFit && o.visible) { hidden.push(o); o.visible = false; } });
+            // Licht freigestellter Bilder (unabhängig vom gewählten Raum): env 0,82, Belichtung 1, hemi 0,25, key 1,65, rim 0,35, fill 0,4; Bodenschatten 0,19
             scene.environmentIntensity = .82; renderer.toneMappingExposure = 1; hemi.intensity = .25;
             key.intensity = 1.65; key.color.set('#ffffff'); rim.intensity = .35; rim.color.set('#f4f6fa'); fill.intensity = .4; // Große Studioleuchte: mehrere Lichtpositionen ergeben eine weiche, am Boden verankerte Halbschattenkante.
             SUN.set(-3 + (halton(i + 1, 2) - .5) * 5, 10, 4 + (halton(i + 1, 3) - .5) * 4); shadowKey = '';
@@ -859,6 +942,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
     e.preventDefault();   // erlaubt dem Browser die Wiederherstellung
     ctxLost = true; ctxEpoch++;
     showGlNote('lost');
+    // Kommt der Kontext nach 6 s nicht zurück, Hinweis „angehalten“ zeigen
     clearTimeout(lostTimer); lostTimer = setTimeout(() => { if (ctxLost) showGlNote('failed'); }, 6000);
   }, false);
   renderer.domElement.addEventListener('webglcontextrestored', () => {
@@ -881,6 +965,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
     if (glLost()) return;
     // compileAsync wartet ohne Zeitlimit auf den Shader-Status – bei Kontextverlust käme die Antwort nie.
     // Nach spätestens 4 s geht es weiter; offene Shader entstehen dann beim ersten Bild.
+    // 4000 ms Höchstwartezeit für das Übersetzen der Shader
     try { await Promise.race([renderer.compileAsync(group, camera, scene), new Promise(r => setTimeout(r, 4000))]); } catch (e) { try { if (!glLost()) renderer.compile(group, camera, scene); } catch (_) {} }
     if (!upload || glLost()) return;
     // Geometrie inkl. aller LOD-Stufen vorab in den Grafikspeicher laden (unsichtbarer 4×4-Durchlauf)
@@ -910,6 +995,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
     });
   }
   // Einpass-Abstand und Mitte eines Inhalts in einer Blickrichtung (Ziel der Rückführung beim Herauszoomen)
+  // 24 % Luft beim Einpassen für die Rückführung (größer als pad der Ansichten: ganz herausgezoomt etwas mehr Umgebung)
   const FIT_PAD = 1.24;
   function fitFrame(box, dir) {
     const b = box.clone(), h = b.max.y - b.min.y; b.max.y += h * 0.02; b.min.y -= h * 0.08;
@@ -936,17 +1022,21 @@ export function createProductStage({ host = document.getElementById('stage'), la
     const b = new THREE.Box3().setFromObject(root);
     baseBox = contentBox();
     { const o = orbit(); Scenery.fit(baseBox); reach = o ? o.dist : 5; }
+    // Weitester Kameraabstand: 2,4 × Einpassabstand, mindestens 3,5 m
     controls.maxDistance = Math.max(3.5, reach * 2.4); updateFog();
+    // Schattenausschnitt der Gesamtansicht: 80 % der größeren Grundfläche + 2 m, mittig auf dem Boden
     shadowFull = { e: Math.max(b.max.x - b.min.x, b.max.z - b.min.z) * 0.8 + 2, c: b.getCenter(new THREE.Vector3()).setY(0) }; shadowKey = ''; fitShadow();
     invalidate(true);
   }
   /* Horizont: Nebel in der Hintergrundfarbe beginnt erst hinter der weitesten Kameraposition. Boden und Raum
      laufen dadurch weich in den Hintergrund aus – auch ganz herausgezoomt gibt es keine sichtbare Kante. */
   let reach = 5;
+  // Nebel in Hintergrundfarbe; die Werte 20/60 m sind Startwerte, updateFog() setzt sie je Modell
   const fog = new THREE.Fog(BG.studio.clone(), 20, 60); scene.fog = fog;
   function updateFog() {
     const near = controls.maxDistance + reach * 0.9;
     fog.color.copy(BG[envName] || BG.studio);   // nicht scene.background: das ist während freigestellter Renderings schwarz
+    // Nebel beginnt hinter der weitesten Kameraposition (+ 0,9 × Reichweite) und ist nach mindestens 8 m bzw. 3,2 × Reichweite dicht
     fog.near = near; fog.far = near + Math.max(8, reach * 3.2);
   }
   function setEnvironment(name) {
@@ -954,6 +1044,16 @@ export function createProductStage({ host = document.getElementById('stage'), la
     const room = envName !== 'studio';
     scene.environment = ENV.studio;
     scene.background = BG[envName].clone();
+    /* Licht je Raum (wirksame Werte):
+       env       Stärke von Umgebungslicht und Spiegelungen (scene.environmentIntensity), sinnvoll 0,5–1,2
+       hemi      Grundhelligkeit (HemisphereLight)
+       key       Hauptlicht; fill = 25 % davon. Höher = hellere Fronten und kräftigere Schatten
+       tint      Farbe des Hauptlichts (wärmer = gelblicher, z. B. #fff3df im Personalraum)
+       rim       Farbe des Kantenlichts (Stärke fest: Raum 0,42, Studio 0,35)
+       exposure  Belichtung der Tonwertabbildung
+       Eigene Räume aus Produktpaketen: Standard in der letzten Zeile, überschreibbar mit „licht“ in produkt.json → raeume[]
+       (Felder wie hier; wird von gemeinsam/paket.js nicht geprüft und ist in docs/PRODUKTPAKET.md nicht beschrieben).
+       Hintergrundfarben: BG in Abschnitt 1. */
     const light = {
       studio: { env: 0.82, hemi: 0.3, key: 1.65, tint: '#ffffff', rim: '#f4f6fa', exposure: 1.0 },
       umkleide: { env: 0.8, hemi: 0.36, key: 1.9, tint: '#edf5ff', rim: '#ffffff', exposure: 1.04 },
@@ -962,9 +1062,11 @@ export function createProductStage({ host = document.getElementById('stage'), la
       beton: { env: 0.75, hemi: 0.32, key: 1.9, tint: '#fff2df', rim: '#e7efff', exposure: 1.04 },
     }[envName] || { env: 0.78, hemi: 0.34, key: 1.85, tint: '#ffffff', rim: '#eef3ff', exposure: 1.03, ...EIGEN[envName]?.licht };
     scene.environmentIntensity = light.env; renderer.toneMappingExposure = light.exposure;
+    // Im Raum kommt das Licht etwas flacher von vorn (z 5 statt 4,4) und weiter von links (x −3)
     SUN.set(room ? -3 : -2.6, 8, room ? 5 : 4.4); shadowKey = ''; fitShadow();
     hemi.intensity = light.hemi; key.intensity = light.key; key.color.set(light.tint);
     rim.intensity = room ? 0.42 : 0.35; rim.color.set(light.rim);
+    // Bodenschatten: Deckkraft 0,2 in allen Räumen
     fill.intensity = light.key * 0.25;
     floorShadow.visible = !room || !!adapter.createScenery; floorShadow.material.opacity = 0.2;
     Scenery.set(envName); updateFog();
@@ -1012,6 +1114,8 @@ export function createProductStage({ host = document.getElementById('stage'), la
   /* Großes Rendering (4K/8K, Titelbild): unabhängig von der Darstellungsqualität immer mit voller Detailstufe,
      4096er-Schatten und Umgebungsverdeckung – sonst hätte ein 8K-Bild nur die Details der Live-Ansicht.
      framing: 'current' = Blickrichtung der Live-Ansicht, aber passend auf das Bildformat eingerahmt (nichts abgeschnitten). */
+  /* Großes Rendering als Canvas. samples 64 Durchläufe je Kachel (mehr = glatter, länger). transparent: Hintergrund, Boden und Kulisse
+     weg, Alpha aus einer Maske. view/pose/framing: Kamera. onProgress(0–1). Wirft, wenn schon eines läuft oder der Kontext fehlt. */
   async function renderLarge(w, h, { transparent = false, samples = 64, view = null, pose = null, framing = null, onProgress = null } = {}) {
     if (exporting) throw new Error('Es wird bereits ein Rendering berechnet');
     if (glLost()) throw new Error('3D-Darstellung ist gerade nicht verfügbar');
@@ -1036,6 +1140,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
       fitShadow(); renderer.shadowMap.needsUpdate = true;
       hideForAlpha.forEach(o => { o.visible = false; });
       if (transparent) { scene.background = new THREE.Color(0x000000); scene.fog = null; }
+      // Kacheln höchstens 2048 × 2048 px. Überlappung (pad) 48–320 px nach Radius der Umgebungsverdeckung, nur bei mehreren Kacheln.
       const cols = Math.ceil(w / 2048), rows = Math.ceil(h / 2048), cw = Math.ceil(w / cols), ch = Math.ceil(h / rows);
       const aoR = THREE.MathUtils.clamp(dist * 0.045, 0.012, 0.12), pxPerM = h / (2 * dist * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2));
       const pad = cols * rows > 1 ? Math.min(320, Math.max(48, Math.ceil(aoR * pxPerM * 1.4))) : 0;
@@ -1064,6 +1169,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
           }
           camera.clearViewOffset();
           done++;
+          // Spätestens alle 40 ms an den Browser abgeben (Seite bleibt bedienbar, kein GPU-Watchdog)
           if (performance.now() - lastYield > 40 || i === samples - 1) {
             await syncGPU(out); if (onProgress) try { onProgress(done / total); } catch (e) {}
             await yieldTask(); lastYield = performance.now();
@@ -1106,6 +1212,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
   function targetToCanvas(rt, w, h) {
     const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
     const ctx = cv.getContext('2d'); const img = ctx.createImageData(w, h);
+    // Zeilen je Lesestreifen: etwa 4 Mio. Pixel auf einmal
     const band = Math.max(1, Math.floor(4e6 / w)); const buf = new Float32Array(w * band * 4);
     const mask = rt.alphaMask, mbuf = mask ? new Float32Array(w * band * 4) : null;
     for (let y0 = 0; y0 < h; y0 += band) {
@@ -1149,6 +1256,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
     /** Ziel der laufenden Kamerafahrt bzw. aktuelle Kamera */
     get ziel() { return { position: (tween ? tween.p1 : camera.position).clone(), target: (tween ? tween.t1 : controls.target).clone() }; },
     onPick(fn) { onPick = fn; }, onHover(fn) { onHover = fn; }, onHotspot(fn) { HS.onHit(fn); }, hoverHotspot: a => HS.hover(a),
+    // Automatische Drehung: 0,5 × π/30 rad/s = 3° je Sekunde, eine Umdrehung in 120 s (product-controls.js, update())
     set autoRotate(v) { controls.autoRotate = v; controls.autoRotateSpeed = 0.5; },
     pause(v) { paused = v; },
     // Türen öffnen oder schließen: side 'all' bzw. 'front' oder die id einer Bewegung

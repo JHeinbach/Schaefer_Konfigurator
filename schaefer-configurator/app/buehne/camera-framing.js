@@ -14,6 +14,8 @@ export function elapsedProgress(start, now, durationMs) {
 
 // Geschlossene Lösung einer kritisch gedämpften Feder: unabhängig von der Bildrate,
 // ohne Überschwingen und mit durchgehender Geschwindigkeit zwischen Radimpulsen.
+/* frequency: Steifigkeit in 1/s (Standard 32, Mausrad; product-controls.js nutzt 65). Höher = folgt schneller, weniger Nachlauf.
+   Nach etwa 5/frequency Sekunden ist das Ziel praktisch erreicht (32 → ~0,16 s). Rückgabe: neue Position und Geschwindigkeit. */
 export function dampedStep(position, velocity, target, seconds, frequency = 32) {
   const dt = Math.max(0, seconds), offset = position - target;
   const b = velocity + frequency * offset, decay = Math.exp(-frequency * dt);
@@ -36,6 +38,7 @@ export function createWheelMotion() {
     },
     sample(now, immediate = false) {
       advance(now);
+      // Unter 0,015 px Rest und 0,15 px/s gilt die Bewegung als beendet
       if (immediate || (Math.abs(target - position) < .015 && Math.abs(velocity) < .15)) { position = target; velocity = 0; }
       const delta = position - delivered; delivered = position;
       return delta;
@@ -47,6 +50,7 @@ export function createWheelMotion() {
 
 // Quintische Bahn mit übernommener Anfangsgeschwindigkeit: erneute Auswahl fährt
 // ohne Zwischenstopp weiter. Am Ziel sind Geschwindigkeit und Beschleunigung null.
+// from/to: Zahlenlisten (Winkel, Höhe, log. Abstand, Ziel x/y/z); velocity: Anfangsgeschwindigkeit je Wert; progress 0–1; seconds: Dauer
 export function sampleCameraPath(from, to, velocity, progress, seconds) {
   const t = Math.max(0, Math.min(1, progress)), d = Math.max(.001, seconds);
   const k = t * t * t * (10 + t * (-15 + 6 * t));

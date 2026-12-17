@@ -8,6 +8,7 @@
      2. set: Knöpfe für ein neues Modell anlegen
      3. update: Punkte auf den Bildschirm projizieren, Verdeckte ausblenden, Beschriftung
    ===================================================================== */
+// Aufgerufen von: app/buehne/product-stage.js (createModelButtonLayer). Die Punkte selbst legt das Produktpaket an (z. B. über clickTarget in kit.js).
 import { createInteractionIndex, visibleObject } from './interaction-index.js';
 // activate(anim): Klick auf einen Punkt · state(anim): aktueller Stand der Bewegung · root(): aktuelles Modell
 export function createModelButtonLayer(THREE, host, camera, activate, state, root = () => null) {
@@ -28,6 +29,7 @@ export function createModelButtonLayer(THREE, host, camera, activate, state, roo
       const len = local.direction.length(); if (len < 1e-6) continue; local.direction.divideScalar(len);
       for (const entry of boxes) {
         const box = entry.box || entry; if (entry.mesh && !visibleObject(entry.mesh)) continue;
+        // 4 mm Toleranz vor dem Punkt, damit die eigene Oberfläche nicht als Hindernis zählt
         if (!box.containsPoint(anchor) && local.intersectBox(box, hit) && hit.distanceTo(local.origin) < len - .004) return true;
       }
     }
@@ -49,6 +51,7 @@ export function createModelButtonLayer(THREE, host, camera, activate, state, roo
     update(force = false) {
       camera.updateMatrixWorld();
       camera.getWorldDirection(direction);
+      // Verdeckung höchstens alle 150 ms prüfen (Strahlen kosten Zeit); kleiner = genauer beim schnellen Drehen
       const now = performance.now(), checkOcclusion = force || now - lastOcclusion > 150;
       const width = host.clientWidth, height = host.clientHeight;
       if (checkOcclusion) lastOcclusion = now;
@@ -59,9 +62,11 @@ export function createModelButtonLayer(THREE, host, camera, activate, state, roo
         h.obj.updateWorldMatrix(true, false);
         const world = h.obj.localToWorld(h.at.clone()), p = world.clone().project(camera);
         const toCamera = camera.position.clone().sub(world);
+        // Punkt sichtbar, wenn er mehr als 4 × near vor der Kamera liegt und seine Fläche der Kamera zugewandt ist (Kosinus > 0,12 ≈ unter 83°)
         const facing = -toCamera.dot(direction) > camera.near * 4 && (h.twoSided || h.n.clone().transformDirection(h.obj.matrixWorld).dot(toCamera.normalize()) > .12);
         const model = root();
         // Innenpunkt einer Tür erst zeigen, wenn sie spürbar offen ist (geschlossen liegt er im Korpus)
+        // Innenpunkt erst ab 25 % Öffnung; Rand des Bildes (4 % links/rechts, 6 % oben/unten) bleibt frei
         const inView = visibleObject(h.obj) && facing && (!h.whenOpen || progress > .25) && p.z > -1 && p.z < 1 && Math.abs(p.x) < .96 && Math.abs(p.y) < .94;
         // Verdeckung höchstens alle 150 ms prüfen (Strahl zur Kamera); durchsichtige Lochbleche zählen nicht
         if (checkOcclusion && model && inView) {

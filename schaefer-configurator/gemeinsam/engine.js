@@ -26,11 +26,17 @@
 /* ---------------------------------------------------------------------
    Hilfsfunktionen
    --------------------------------------------------------------------- */
+/* Aufgerufen von: app/konfigurator/app.js (Auswertung bei jeder Auswahl), gemeinsam/auswahl.js, gemeinsam/paket.js (Prüfung),
+   server/api.js, server/anfragen.js, server/produkte.js (Neuberechnung, Codes), app/admin/*.js (Vorschau, Prüfbericht).
+   Darf deshalb nur reines JavaScript ohne Browser- oder Node-Bibliotheken nutzen. Das Datenformat (def) beschreibt docs/PRODUKTPAKET.md. */
 const isNum = v => typeof v === 'number' && Number.isFinite(v);
 const str = v => (v === undefined || v === null) ? '' : String(v);
+// Tiefe Kopie über JSON (nur für reine Daten)
 const clone = o => JSON.parse(JSON.stringify(o));
 
+// Merkmal zur Kennung oder null
 export function charById(def, id) { return (def.characteristics || []).find(c => c.id === id) || null; }
+// Wert eines Merkmals zur Wert-ID (als Text verglichen) oder null
 export function valueOf(char, id) { return char && char.values ? char.values.find(v => String(v.id) === String(id)) || null : null; }
 
 /** Startwert, wenn die Eingabe für ein Auswahl-Merkmal fehlt oder ungültig ist: zuerst „defaultWhen“ (Liste von
@@ -75,6 +81,7 @@ function renderTemplate(tpl, def, values) {
 }
 
 /** Sichere Rechnung ohne Codeausführung: Zahlen, + - * /, Klammern (z. B. „4 + 2“, „3 * (1 + 1)“). Ungültig → NaN */
+// Rekursiver Abstieg: sum → prod → factor → num. Division durch 0 ergibt NaN, damit eine kaputte Menge nicht unendlich wird.
 function calc(expr) {
   const s = String(expr).replace(/\s+/g, '').replace(/,/g, '.');
   let i = 0;
@@ -89,6 +96,7 @@ function calc(expr) {
 /** Menge einer Position: Zahl, Platzhalter „{merkmal}“ oder kleine Rechnung „{a} * 2“ */
 function evalQty(q, def, values) {
   if (isNum(q)) return q;
+  // Keine Angabe = 1 Stück; nicht rechenbar = 0 (Position entfällt dann in computeBom)
   if (q === undefined || q === null || q === '') return 1;
   const v = calc(renderTemplate(q, def, values));
   return Number.isFinite(v) ? v : 0;
@@ -99,6 +107,7 @@ function evalQty(q, def, values) {
    Eine Bedingung: { c: 'merkmal', in: [...] } | { c, notIn: [...] } | { c, min: n } | { c, max: n } | { c, filled: true }
    Eine Liste von Bedingungen gilt, wenn ALLE erfüllt sind („und“).
    --------------------------------------------------------------------- */
+// true, wenn eine einzelne Bedingung auf die Werte zutrifft (Werte als Text verglichen, min/max als Zahl)
 function condHolds(cond, values) {
   if (!cond || !cond.c) return true;
   const v = values[cond.c];
@@ -109,6 +118,7 @@ function condHolds(cond, values) {
   if (cond.filled === true && !str(v).trim()) return false;
   return true;
 }
+// Alle Bedingungen erfüllt (leere Liste = immer)
 export function condsHold(conds, values) { return (conds || []).every(c => condHolds(c, values)); }
 
 /** Lesbare Beschreibung einer Bedingung (für den Prüfbericht) */
@@ -123,6 +133,7 @@ export function describeCond(def, cond) {
   if (cond.filled) return `${n} ist ausgefüllt`;
   return n;
 }
+// Lesbare Beschreibung einer Wirkung („Breite: nur „400 mm““)
 function describeEffect(def, eff) {
   const ch = charById(def, eff.c); const n = ch ? ch.name : eff.c;
   const names = ids => ids.map(id => { const v = valueOf(ch, id); return '„' + (v ? v.name : id) + '“'; }).join(', ');
@@ -135,16 +146,19 @@ function describeEffect(def, eff) {
   if (eff.min !== undefined) return `${n}: mindestens ${eff.min}`;
   return n;
 }
+// Ganze Regel als Satz („Wenn …, dann …“); Text, wenn die Regel keine eigene message hat
 export function describeRule(def, rule) {
   const w = (rule.when || []).map(c => describeCond(def, c)).join(' und ');
   const t = effectsOf(rule).map(e => describeEffect(def, e)).join('; ');
   return (w ? `Wenn ${w}, dann ${t}` : `Immer: ${t}`);
 }
+// „then“ darf eine Wirkung oder eine Liste sein
 const effectsOf = rule => Array.isArray(rule.then) ? rule.then : (rule.then ? [rule.then] : []);
 
 /* ---------------------------------------------------------------------
    Artikeltabellen (Positionen)
    --------------------------------------------------------------------- */
+// Passt eine Tabellenzeile zu den Werten? „*“, leer oder fehlend = beliebig; ignoreKey wird übersprungen
 function rowMatches(row, values, ignoreKey) {
   const v = row.v || {};
   for (const k of Object.keys(v)) {
@@ -156,12 +170,15 @@ function rowMatches(row, values, ignoreKey) {
   }
   return true;
 }
+// Erlaubt die Zeile für Merkmal key den Wert val?
 function rowAllows(row, key, val) {
   const want = (row.v || {})[key];
   if (want === '*' || want === undefined || want === null || want === '') return true;
   return Array.isArray(want) ? want.map(String).includes(String(val)) : String(want) === String(val);
 }
+// Erste passende Zeile einer Position oder null
 function findRow(pos, values) { return (pos.rows || []).find(r => rowMatches(r, values)) || null; }
+// Hauptposition (role 'main', der Grundartikel)
 const mainPosition = def => (def.positions || []).find(p => p.role === 'main') || null;
 
 /* ---------------------------------------------------------------------
@@ -169,6 +186,9 @@ const mainPosition = def => (def.positions || []).find(p => p.role === 'main') |
    evaluate(def, eingabe, { pinned: ['merkmal'], priceList: {sap: preis}, discount: 0.1 })
    → { values, state, adjustments, valid, problems, bom, numbers }
    --------------------------------------------------------------------- */
+/* opts.pinned: Merkmale, die die Person gerade gewählt hat; sie bleiben, stattdessen weichen andere (breakCondition).
+   opts.priceList: Preise je SAP-Nummer (gehen vor row.price). opts.discount: Rabatt als Anteil (0.1 = 10 %).
+   Nebenwirkung: keine. Gleiche Eingabe → gleiches Ergebnis in Browser und Server. */
 export function evaluate(def, input = {}, opts = {}) {
   const chars = def.characteristics || [];
   const pinned = new Set(opts.pinned || []);
@@ -181,6 +201,7 @@ export function evaluate(def, input = {}, opts = {}) {
       if (isNum(ch.max)) v = Math.min(ch.max, v);
       const step = isNum(ch.step) && ch.step > 0 ? ch.step : 1; v = Math.round(v / step) * step;
     } else if (ch.type === 'text') {
+      // Freitext höchstens maxLength Zeichen (Standard 200, je Merkmal in produkt.json einstellbar)
       v = str(v ?? defaultOf(ch)).slice(0, ch.maxLength || 200);
     } else {
       v = (v !== undefined && valueOf(ch, v)) ? String(v) : defaultFor(ch, input);
@@ -195,6 +216,8 @@ export function evaluate(def, input = {}, opts = {}) {
   const drivers = new Set();
   for (const r of rules) for (const c of (r.when || r._show || [])) drivers.add(c.c);
   // Fixpunkt-Iteration: 1. Regeln (inkl. Ausblenden) durchsetzen, 2. Artikeltabelle (nächstgelegene lieferbare Zeile)
+  // Höchstens 16 Durchgänge: reicht für Ketten von Regeln, die sich gegenseitig auslösen. Endet die Schleife ohne Ruhe, gilt der letzte
+  // Stand; validateDefinition() deckt solche Kreisläufe meist auf. Mehr Durchgänge kosten bei jeder Auswahl Rechenzeit.
   for (let pass = 0; pass < 16; pass++) {
     state = computeState(def, rules, values);
     let changed = false;
@@ -244,6 +267,7 @@ export function evaluate(def, input = {}, opts = {}) {
   return { values, state: publicState(state), adjustments: adj, valid: !problems.some(p => p.level === 'fehler'), problems, bom, numbers };
 }
 
+// Aktive Regeln (enabled !== false) plus eine Ausblende-Regel je Merkmal mit showIf
 function compileRules(def) {
   const out = [];
   for (const r of def.rules || []) if (r && r.enabled !== false) out.push(r);
@@ -253,11 +277,14 @@ function compileRules(def) {
   }
   return out;
 }
+// Gilt die Regel für die jetzigen Werte?
 function ruleActive(rule, values) {
   if (rule._show) return !condsHold(rule._show, values);   // ausblenden, wenn Sichtbarkeitsbedingung NICHT erfüllt
   return condsHold(rule.when, values);
 }
 
+/* Zustand je Merkmal aus Regeln und Artikeltabelle: allowed (erlaubte Wert-IDs, bei Mengen null), reasons (Begründung je
+   gesperrtem Wert), hidden, set (erzwungener Wert), min/max (Mengen), by… (auslösende Regel). Nebenwirkung: keine. */
 function computeState(def, rules, values) {
   const state = {};
   for (const ch of def.characteristics || []) {
@@ -316,6 +343,7 @@ function tableReason(def, main, values, key, val) {
   return `${vName} gibt es laut Lieferprogramm nicht zusammen mit ${parts.join(' und ')}.`;
 }
 
+// Ersatzwert, wenn der jetzige gesperrt ist: Voreinstellung, sonst der in der Liste nächstgelegene erlaubte Wert
 function pickAllowed(ch, st, cur) {
   if (ch.type === 'quantity') {
     let v = Number(cur);
@@ -335,6 +363,7 @@ function pickAllowed(ch, st, cur) {
 }
 
 /** Fester Wert (von der Person gewählt) verletzt eine Regel → eine Bedingung dieser Regel durch Ändern eines anderen Merkmals aufheben */
+// Die Regel, die den Wert cur sperrt oder erzwingt (für Begründung und breakCondition), sonst null
 function ruleFor(st, cur) {
   if (st.by[String(cur)]) return st.by[String(cur)];
   if (st.allowed) return null;
@@ -343,6 +372,7 @@ function ruleFor(st, cur) {
   if (isNum(st.min) && Number(cur) < st.min) return st.byMin || null;
   return null;
 }
+// Ändert das erste nicht festgehaltene Merkmal in der Bedingung der sperrenden Regel so, dass die Regel nicht mehr greift
 function breakCondition(def, rules, values, cid, cur, pinned, state) {
   const rule = ruleFor(state[cid], cur);
   if (!rule || rule._show) return null;
@@ -360,6 +390,9 @@ function breakCondition(def, rules, values, cid, cur, pinned, state) {
 }
 
 /** Hauptartikel-Tabelle: passt die Kombination nicht, die nächstgelegene gültige Zeile wählen (feste Werte bleiben) */
+/* Bewertung je Zeile: jedes abweichende Merkmal kostet 10, ein Merkmal aus Regelbedingungen 100 (soll stehen bleiben),
+   ein ausgeblendetes 5 mehr; dazu der Abstand in der Werteliste / 100 als Feinsortierung. Festgehaltene Merkmale dürfen nicht abweichen.
+   Die Gewichte sind Rangfolgen, keine Mengen: nur ihr Verhältnis zählt. */
 function fixMainTable(def, values, pinned, state, drivers = new Set()) {
   const main = mainPosition(def);
   if (!main || main.restrict === false || !condsHold(main.when, values) || !(main.rows || []).length) return [];
@@ -390,6 +423,7 @@ function fixMainTable(def, values, pinned, state, drivers = new Set()) {
   return adj;
 }
 
+// Zustand ohne Funktionen und Regelobjekte (für Oberfläche und JSON)
 function publicState(state) {
   const out = {};
   for (const [id, st] of Object.entries(state)) {
@@ -404,11 +438,14 @@ function publicState(state) {
 /* Geld rechnet die Engine in ganzen Cent (keine Gleitkomma-Rundungsfehler). Rabatt und MwSt.
    als Basispunkte (1 % = 100). Rundung kaufmännisch: Nettoeinzelpreis = round(Liste × (10000 − Rabatt) / 10000).
    Preise bleiben auf dem Server; im Browser sind sie leer („auf Anfrage“). */
+// Euro → Cent (gerundet). toBasisPoints: Anteil → Basispunkte (0,19 → 1900)
 const toCents = v => Math.round(Number(v) * 100);
 const toBasisPoints = fraction => Math.round(Number(fraction || 0) * 10000);
 /** cents × (10000 − bp) / 10000, kaufmännisch gerundet, exakt mit Ganzzahlen (negative bp = Aufschlag, z. B. MwSt.) */
 function applyBasisPoints(cents, bp) { const n = cents * (10000 - bp); return n >= 0 ? Math.floor((n + 5000) / 10000) : -Math.floor((-n + 5000) / 10000); }
 
+/* Stückliste: je Position mit erfüllter Bedingung und Menge > 0 eine Zeile (Artikelnummer, Text, Menge, Preise in Cent).
+   Fehlt bei der Hauptposition die Zeile, ist mainMissing true (Kombination nicht lieferbar). */
 function computeBom(def, values, state, opts = {}) {
   const lines = [];
   let mainMissing = false;
@@ -441,6 +478,7 @@ function computeBom(def, values, state, opts = {}) {
   const priced = lines.filter(l => l.totalCents !== null);
   const netCents = priced.reduce((s, l) => s + (l.totalCents || 0), 0);
   const complete = lines.length > 0 && priced.length === lines.length;
+  // MwSt. als Anteil, Standard 0,19 (19 %); je Produkt über pricing.vat in produkt.json
   const vat = isNum(def.pricing && def.pricing.vat) ? def.pricing.vat : 0.19;
   const grossCents = applyBasisPoints(netCents, -toBasisPoints(vat));
   return { lines, net: netCents / 100, netCents, complete, gross: grossCents / 100, grossCents, vat, currency: (def.pricing && def.pricing.currency) || 'EUR', mainMissing, discount: opts.discount || 0 };
@@ -453,6 +491,7 @@ function computeBom(def, values, state, opts = {}) {
  * Unvollständig (Preis auf Anfrage oder kein Artikel) → Summen null.
  */
 export function bomTotals(bom, quantity = 1) {
+  // Stückzahl 1–9999 (die Anfrage begrenzt selbst auf 999). Positionsnummern in Zehnerschritten wie in SAP.
   const q = Math.max(1, Math.min(9999, Math.round(Number(quantity) || 1)));
   const lines = bom.lines.map((l, i) => {
     const qty = Math.round(l.qty * q);
@@ -472,10 +511,12 @@ export function bomTotals(bom, quantity = 1) {
    Nummern: Typenschlüssel, Basisartikel, Endproduktnummer
    --------------------------------------------------------------------- */
 /** Merkmale, die in die Konfigurationsnummer eingehen (sichtbar, nicht nur Darstellung, Freitext nur auf Wunsch) */
+// Nach Kennung sortiert, damit die Reihenfolge in produkt.json den Code nicht verändert
 function numberChars(def, state) {
   return [...(def.characteristics || [])].sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
     .filter(ch => !(state && state[ch.id] && state[ch.id].hidden) && !(ch.type === 'text' && !ch.affectsNumber) && ch.affectsNumber !== false && !ch.scene);
 }
+// Eindeutiger Text der Auswahl, z. B. „kl26|abteile=3;breite=400“; Grundlage von Code und Datenbankschlüssel (nummern.kanonisch)
 function canonicalString(def, values, state) {
   return (def.id || 'produkt') + '|' + numberChars(def, state).map(ch => ch.id + '=' + str(values[ch.id])).join(';');
 }
@@ -489,6 +530,9 @@ function rowFixesSelection(def, values, state) {
   const fixed = k => { const w = v[k]; return w !== undefined && w !== null && w !== '' && w !== '*' && (!Array.isArray(w) || w.length === 1); };
   return numberChars(def, state).every(ch => fixed(ch.id) || (ch.type === 'choice' || !ch.type ? (ch.values || []).length <= 1 : false));
 }
+/* Rückgabe: canonical, base (Artikelnummer des Grundartikels), typeKey, endNumber (Katalognummer oder Konfigurationscode),
+   configuredNumber (immer der Code), isCatalogItem. Code: <Präfix bis 6 Zeichen>-<8 Zeichen>-<Prüfzeichen>.
+   Achtung: Änderungen hier ändern alle Codes; gespeicherte Codes in der Tabelle nummern blieben dann ohne Gegenstück. */
 function computeNumbers(def, values, state, bom) {
   const canonical = canonicalString(def, values, state);
   const main = bom.lines.find(l => l.role === 'main') || null;
@@ -506,12 +550,14 @@ function computeNumbers(def, values, state, bom) {
 }
 /** Längere Nummer für den seltenen Fall, dass zwei Auswahlen denselben Code ergeben (siehe nummerFuer() in server/produkte.js).
     Katalog-Materialnummern bleiben davon unberührt eigene Felder der Stückliste. */
+// bytes: Länge des Hash-Anteils in Byte (Vielfaches von 5, damit bytes·8/5 Zeichen ganzzahlig sind)
 export function extendedNumber(prefix, canonical, bytes = 10) {
   const hash = sha256Bytes(canonical); let number = 0n;
   for (let i=0;i<bytes;i++) number = (number << 8n) | BigInt(hash[i]);
   const body = toBase32(number, bytes * 8 / 5);
   return `${prefix}-${body}-${checkChar(body)}`;
 }
+// Typenschlüssel: freie Vorlage numbering.typeKey oder die Codes aus typeKeyParts() mit Leerzeichen
 function buildTypeKey(def, values, state, base) {
   const tpl = def.numbering && def.numbering.typeKey;
   if (tpl) return renderTemplate(tpl, def, values).replace(/\s+/g, ' ').trim();
@@ -550,14 +596,17 @@ function typeKeyParts(def, values, state) {
 
 /* Crockford-Base32 (ohne I, L, O, U – am Telefon eindeutig) */
 const B32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+// Die unteren len·5 Bit von n als Crockford-Base32, vorne mit 0 aufgefüllt
 function toBase32(n, len) { let s = ''; for (let i = 0; i < len; i++) { s = B32[Number(n & 31n)] + s; n >>= 5n; } return s; }
 /** Prüfzeichen nach dem Damm-Verfahren über GF(32): x∘y = 2·x ⊕ y ist eine total antisymmetrische Quasigruppe
     → jeder einzelne Tippfehler und jeder Zahlendreher benachbarter Zeichen wird erkannt; Ergebnis nur Buchstaben/Ziffern. */
 const gfMul2 = v => ((v << 1) ^ (v & 16 ? 0x25 : 0)) & 31; // Multiplikation mit x modulo x⁵ + x² + 1
+// Prüfzeichen über alle Zeichen des Rumpfs
 function checkChar(body) { let x = 0; for (const ch of body) x = gfMul2(x) ^ B32.indexOf(ch); return B32[gfMul2(x)]; }
 
 /* SHA-256 (synchron, für Browser und Server identisch) */
 const K256 = new Uint32Array([0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2]);
+// SHA-256 eines Textes (UTF-8) als 32 Bytes. Eigene Umsetzung, weil crypto.subtle im Browser nur asynchron ist.
 function sha256Bytes(text) {
   const msg = new TextEncoder().encode(text);
   const l = msg.length, bitLen = l * 8;
@@ -581,6 +630,7 @@ function sha256Bytes(text) {
   }
   const out = new Uint8Array(32); const ov = new DataView(out.buffer); H.forEach((x, i) => ov.setUint32(i * 4, x)); return out;
 }
+// Anzeigename eines Werts (Mengen mit Einheit)
 export function nameOf(ch, v) {
   if (!ch) return str(v);
   if (ch.type === 'quantity') return `${v}${ch.unit ? ' ' + ch.unit : ''}`;
@@ -592,6 +642,7 @@ export function nameOf(ch, v) {
    Prüfung einer Produktdefinition („Prüfen vor dem Livegang“)
    Ergebnis: Liste { level: 'fehler'|'warnung'|'hinweis', area, message }
    --------------------------------------------------------------------- */
+// opts.catalogBase: Katalogartikel ohne Merkmale erlauben; opts.priceList: wie bei evaluate(). Nebenwirkung: keine (rechnet nur).
 export function validateDefinition(def, opts = {}) {
   const out = [];
   const add = (level, area, message, ref) => out.push({ level, area, message, ref });
@@ -682,6 +733,8 @@ export function validateDefinition(def, opts = {}) {
       if (realAdj.length) add('warnung', 'Prüfung', `Die Voreinstellungen widersprechen den Regeln (${realAdj.map(a => (charById(def, a.c) || {}).name || a.c).join(', ')} wird automatisch angepasst).`);
       let bad = 0, rnd = mulberry(7);
       const choiceChars = chars.filter(c => (c.type || 'choice') === 'choice' && (c.values || []).length);
+      // 300 zufällige Auswahlen (fester Startwert 7, damit der Bericht bei gleicher Definition gleich bleibt).
+      // Mehr Stichproben finden seltene Lücken eher, verlängern aber die Prüfung beim Hochladen.
       for (let i = 0; i < 300; i++) {
         const inp = {}; for (const c of choiceChars) inp[c.id] = c.values[Math.floor(rnd() * c.values.length)].id;
         const e2 = evaluate(def, inp);
@@ -700,9 +753,11 @@ export function validateDefinition(def, opts = {}) {
   }
   return out;
 }
+// Kleiner Zufallsgenerator mit Startwert (Mulberry32): gleiche Folge bei gleichem Startwert
 function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 /** Zusammenfassung für Listen, Export und E-Mail */
+// Zeilen { group, c, name, value, valueName, sapName, code } in der Reihenfolge der Gruppen; ausgeblendete, interne und Szenen-Merkmale fehlen
 export function summarize(def, ev) {
   const rows = [];
   for (const g of def.groups && def.groups.length ? def.groups : [{ id: undefined, name: '' }]) {

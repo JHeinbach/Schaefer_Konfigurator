@@ -1,14 +1,23 @@
 /* Konfigurator und Teile – gemeinsame Regeln für Editor und Paketprüfung.
    Inhalt: Bedingungen, Wirkungen, Verweise auf Bauteile und Oberflächen. */
+/* Aufgerufen von: gemeinsam/paket.js (Paketprüfung), server/produkte.js (regelZiele), app/admin/konfiguration.js (Editor),
+   app/konfigurator/teilregeln.js (Anwendung im 3D-Modell). Format der Regeln: docs/PRODUKTPAKET.md. */
 import { charById, valueOf } from './engine.js';
 import { COLORS, TEXTURES } from './farben.js';
 
+// „then“ einer Regel als Liste
 export const wirkungen = r => Array.isArray(r.then) ? r.then : r.then ? [r.then] : [];
 // Bei bisherigen Einzelregeln stehen Pfad, Knotennummer und Name direkt an der Regel.
 export const regelZiele = r => r?.ziele === undefined ? [r] : Array.isArray(r.ziele) ? r.ziele : [];
+// Eindeutige Kennung eines Bauteils: „<pfad>#<knotennummer>“
 export const zielId = z => z.pfad + '#' + z.nr;
+// Oberfläche = bekannte RAL-Nummer, Textur-Kennung (gemeinsam/farben.js) oder Hex-Farbe #RRGGBB
 const istOberflaeche = id => Object.hasOwn(COLORS, id) || Object.hasOwn(TEXTURES, id) || /^#[0-9a-f]{6}$/i.test(id);
+// Merkmal, dessen Werte alle Oberflächen sind (z. B. Korpusfarbe) – kann eine Teileregel direkt färben
 export const farbmerkmal = c => c?.values?.length && c.values.every(v => istOberflaeche(v.id));
+/* Änderungen, die eine Teileregel an einem Bauteil vornehmen kann, je drei Zahlen (x, y, z):
+   skalierung in % (100 = unverändert, erlaubt 1–1000), versatz in mm (±10 000), drehung in Grad (±360).
+   Die Grenzen prüft regelnPruefen(); der Editor (app/admin/konfiguration.js) baut seine Felder aus dieser Liste. */
 export const achsen = {
   skalierung: { titel: 'Skalierung', einheit: '%', start: 100, min: 1, max: 1000 },
   versatz: { titel: 'Versatz', einheit: 'mm', start: 0, min: -10000, max: 10000 },
@@ -16,10 +25,12 @@ export const achsen = {
 };
 const zahl = Number.isFinite;
 const liste = x => Array.isArray(x) && x.length > 0;
+// Ist x ein gültiger Wert für Merkmal c? (Menge: Zahl, Text: Zeichenkette, Auswahl: vorhandene Wert-ID)
 const vorhanden = (c, x) => c.type === 'quantity' ? (typeof x === 'string' && x.trim() !== '' && zahl(Number(x))) || zahl(x) : c.type === 'text' ? typeof x === 'string' : !!valueOf(c, x);
 
 /** Fehler vor der Auswertung melden. Eine leere Bedingung darf nicht unbemerkt für alle gelten. */
 export function regelnPruefen(d, fehler) {
+  // Prüft eine Bedingung (dann=false) oder Wirkung (dann=true); meldet über fehler(text)
   function eintrag(x, dann, wo) {
     const c = charById(d, x?.c);
     if (!c) return fehler(wo + ' – unbekanntes Merkmal „' + (x?.c || '') + '“.');
@@ -38,6 +49,7 @@ export function regelnPruefen(d, fehler) {
     if (dann && (x.min !== undefined || x.max !== undefined) && c.type !== 'quantity') falsch('Grenzen gelten nur für Zahlen.');
     if (dann && c.type === 'quantity' && [x.min, x.max, x.set].some(v => v !== undefined && (v < c.min || v > c.max))) falsch('Die Angabe liegt außerhalb des Wertebereichs.');
   }
+  // Prüft eine Liste von Bedingungen
   function wenn(l, wo) {
     if (l === undefined) return;
     if (!Array.isArray(l)) return fehler(wo + ' – Bedingungen bitte als Liste angeben.');
