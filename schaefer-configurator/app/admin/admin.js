@@ -4,9 +4,9 @@
    Inhalt
      1. Anmelden, Einladung einlösen (#einladung=…)
      2. Produkte: hochladen (paket.js), Entwurf ansehen, veröffentlichen, ausblenden, Reihenfolge, Versionen, Konfiguration und Teile bearbeiten
-     3. Anfragen: Liste, Einzelansicht mit Status und interner Notiz
-     4. Team und Einstellungen: Geschäftsbereiche, E-Mail-Versand, Entwicklerpasswort, Konten, Zwei-Faktor, Protokoll
-     5. Seitenwechsel per #produkte / #anfragen / #team, Ordner auf die Seite ziehen, Start
+     3. Anfragen: Liste, Einzelansicht (#anfragen/Nummer) mit Kunde, Ausführungen, Sprung in den Konfigurator, Status, Notiz, Verlauf
+     4. Team und Einstellungen: Geschäftsbereiche, E-Mail-Versand, Entwicklerpasswort, Konten mit Zugriff (Rolle), Zwei-Faktor, Protokoll
+     5. Seitenwechsel per #produkte / #anfragen / #team je nach Rechten des Kontos, Ordner auf die Seite ziehen, Start
    Alle Aufrufe gehen über api() aus hilfen.js an /api/admin/…
    ===================================================================== */
 // Geladen von app/admin.html (<script type="module">). Nebenwirkungen: DOM, Netz (/api/admin/…), localStorage „admin-ansicht“ (hell/dunkel), sessionStorage (Tab-Schlüssel, hilfen.js).
@@ -156,29 +156,68 @@ function verwalten(p) {
 }
 /* ---------- 3. Anfragen ---------- */
 const STATUS = { neu: 'Neu', in_arbeit: 'In Arbeit', erledigt: 'Erledigt' };
-// Seite „Anfragen“: Tabelle mit Filter nach Status, CSV-Export
+// Seite „Anfragen“: Tabelle mit Filter nach Status, CSV-Export; #anfragen/Nummer öffnet die Einzelansicht
+const statusMarke = s => `<i class="${s === 'neu' ? 'warten' : s === 'erledigt' ? 'gut' : ''}">${STATUS[s]}</i>`;
+const nrAusAdresse = () => decodeURIComponent(location.hash.split('/')[1] || '');
+let reihe = [];   // Reihenfolge der zuletzt gezeigten Liste, für das Blättern in der Einzelansicht
 async function anfragen() {
+  const nr = nrAusAdresse(); if (nr) return anfrageSeite(nr);
   const { anfragen: l } = await api('/anfragen');
-  if (!ich || seite() !== 'anfragen') return;
+  if (!ich || seite() !== 'anfragen' || nrAusAdresse()) return;
   const gruppen = [['Alle', () => true], ...Object.entries(STATUS).map(([k, t]) => [t, a => a.status === k])];
   ort.innerHTML = `<div class="titelzeile"><h1>Anfragen</h1>${l.length ? `<button class="btn" type="button" id="tabelle">${icon('laden')}Tabelle laden</button>` : ''}</div>
     ${l.length ? `${filterleiste(l, gruppen, 'Nummer, Kunde oder Produkt')}
     <div class="tabelle"><table><thead><tr><th>Nummer</th><th>Eingang</th><th>Kunde</th><th>Ausführungen</th><th>Status</th></tr></thead>
-    <tbody>${l.map(a => `<tr data-nr="${esc(a.nr)}"><td><button type="button" class="link">${esc(a.nr)}</button></td><td>${datum(a.eingang)}</td><td>${esc(a.kontakt.unternehmen || a.kontakt.name)}</td><td>${a.positionen.map(p => `${p.menge} × ${esc(p.titel)}`).join('<br>')}</td><td><i class="${a.status === 'neu' ? 'warten' : a.status === 'erledigt' ? 'gut' : ''}">${STATUS[a.status]}</i></td></tr>`).join('')}</tbody></table>
+    <tbody>${l.map(a => `<tr data-nr="${esc(a.nr)}"><td><a class="link" href="#anfragen/${encodeURIComponent(a.nr)}">${esc(a.nr)}</a></td><td>${datum(a.eingang)}</td><td><b>${esc(a.kontakt.unternehmen || a.kontakt.name)}</b>${a.kontakt.unternehmen ? `<small>${esc(a.kontakt.name)}</small>` : ''}${a.kontakt.ort ? `<small>${esc(a.kontakt.plz)} ${esc(a.kontakt.ort)}</small>` : ''}</td><td>${a.positionen.map(p => `${p.menge} × ${esc(p.titel)}`).join('<br>')}<small>${esc([...new Set(a.positionen.map(p => p.bereich).filter(Boolean))].join(' · '))}</small></td><td>${statusMarke(a.status)}</td></tr>`).join('')}</tbody></table>
     <p class="leer" id="keinTreffer" hidden>Keine passenden Anfragen.</p></div>` : '<p class="leer">Noch keine Anfragen.</p>'}`;
   if ($('#tabelle', ort)) $('#tabelle', ort).onclick = e => arbeitet(e.currentTarget, () => herunterladen('/anfragen/tabelle'));
-  if (l.length) filtern(l, gruppen, $$('tbody tr', ort), a => [a.nr, a.kontakt.unternehmen, a.kontakt.name, a.kontakt.email, ...a.positionen.map(p => p.titel)].join(' '));
-  $('tbody', ort)?.addEventListener('click', e => { const tr = e.target.closest('tr'); if (tr) anfrage(tr.dataset.nr).catch(meldeFehler); });
+  if (l.length) filtern(l, gruppen, $$('tbody tr', ort), a => [a.nr, a.kontakt.unternehmen, a.kontakt.name, a.kontakt.email, a.kontakt.ort, ...a.positionen.flatMap(p => [p.titel, p.code, p.bereich])].join(' '));
+  $('tbody', ort)?.addEventListener('click', e => {
+    const tr = e.target.closest('tr'); if (!tr) return;
+    reihe = $$('tbody tr:not([hidden])', ort).map(z => z.dataset.nr);
+    if (!e.target.closest('a')) location.hash = 'anfragen/' + encodeURIComponent(tr.dataset.nr);
+  });
 }
-// Einzelne Anfrage: Kontakt, Positionen mit Bild, PDF je Position, Status und interne Notiz speichern
-async function anfrage(nr) {
+/** Einzelansicht: links die Ausführungen (Bild oder Knopf öffnet sie im Konfigurator), rechts Kunde, Bearbeitung und Verlauf */
+async function anfrageSeite(nr) {
   const { anfrage: a } = await api('/anfragen/' + encodeURIComponent(nr)), k = a.kontakt;
-  const d = dialog(`<div class="pk-kopf"><h2>Anfrage ${esc(a.nr)}</h2><button class="zu" type="button" data-zu aria-label="Schließen">×</button></div>
-    <p class="leise">${datum(a.eingang)}${a.mail_kunde === false ? ' · Bestätigung an den Kunden wurde nicht versendet' : ''}</p><p><b>${esc(k.name)}</b>${k.unternehmen ? `, ${esc(k.unternehmen)}` : ''}<br><a href="mailto:${esc(k.email)}">${esc(k.email)}</a>${k.telefon ? `<br>${esc(k.telefon)}` : ''}${k.ort ? `<br>${esc(k.plz)} ${esc(k.ort)}` : ''}</p>${a.kommentar ? `<p class="zitat">${esc(a.kommentar)}</p>` : ''}
-    ${a.positionen.map((p, i) => `<section class="position">${p.bild ? `<img src="${esc(p.bild)}" alt="">` : ''}<div><b>${p.menge} × ${esc(p.titel)}</b><span class="leise">${esc(p.typ)}${p.typ ? ' · ' : ''}${esc(p.code)}</span><dl>${p.merkmale.map(m => `<div><dt>${esc(m.name)}</dt><dd>${esc(m.valueName)}</dd></div>`).join('')}</dl>${p.hinweis ? `<p class="zitat">${esc(p.hinweis)}</p>` : ''}<button class="link" type="button" data-pdf="${i}">Angebotsunterlagen (PDF)</button></div></section>`).join('')}
-    <div class="zwei"><label class="feld">Status <select id="st">${Object.entries(STATUS).map(([v, t]) => `<option value="${v}"${v === a.status ? ' selected' : ''}>${t}</option>`).join('')}</select></label><label class="feld">Interne Notiz <textarea id="no" rows="3" maxlength="4000">${esc(a.notiz)}</textarea></label></div><div class="knoepfe"><button class="btn voll" type="button" id="sp">Speichern</button></div>`, 'breit');
-  $('#sp', d).onclick = e => arbeitet(e.target, async () => { await api('/anfragen/' + encodeURIComponent(nr), { methode: 'PUT', daten: { status: $('#st', d).value, notiz: $('#no', d).value } }); d.close(); zeigen(); });
-  for (const b of $$('[data-pdf]', d)) b.onclick = () => arbeitet(b, () => herunterladen(`/anfragen/${encodeURIComponent(a.nr)}/pdf/${b.dataset.pdf}`));
+  if (!ich || seite() !== 'anfragen' || nrAusAdresse() !== nr) return;
+  const stueck = a.positionen.reduce((n, p) => n + p.menge, 0), i = reihe.indexOf(nr), vor = i > 0 ? reihe[i - 1] : '', nach = i >= 0 ? reihe[i + 1] || '' : '';
+  const blaettern = (ziel, symbol, text) => ziel ? `<a class="btn rund" href="#anfragen/${encodeURIComponent(ziel)}" title="${text}" aria-label="${text}">${icon(symbol)}</a>` : '';
+  const mail = `mailto:${esc(k.email)}?subject=${encodeURIComponent(`Ihre Anfrage ${a.nr}`)}`;
+  // Eigener Tab ohne Verbindung zurück (noopener): so kopiert der Browser den Admin-Schlüssel nicht in den Tab mit dem Produktcode
+  const offen = p => p.konfigurator ? `href="${esc(p.konfigurator)}" target="_blank" rel="noopener"` : '';
+  ort.innerHTML = `<a class="zurueck" href="#anfragen">${icon('links')}Alle Anfragen</a>
+    <div class="titelzeile"><div><h1>Anfrage ${esc(a.nr)} ${statusMarke(a.status)}</h1><p class="leise">${datum(a.eingang)} · ${a.positionen.length} ${a.positionen.length === 1 ? 'Ausführung' : 'Ausführungen'}, ${stueck} Stück</p></div>
+      <div class="knoepfe">${blaettern(vor, 'links', 'Vorherige Anfrage')}${blaettern(nach, 'rechts', 'Nächste Anfrage')}<a class="btn voll" href="${mail}">${icon('mail')}Antworten</a></div></div>
+    <div class="anfrage">
+      <div class="positionen">${a.positionen.map((p, n) => `<article class="pos">
+        <${p.konfigurator ? 'a' : 'span'} class="pos-bild" ${offen(p)}>${p.bild ? `<img src="${esc(p.bild)}" alt="">` : icon('box')}${p.konfigurator ? `<span>${icon('aus')}Im Konfigurator öffnen</span>` : ''}</${p.konfigurator ? 'a' : 'span'}>
+        <div class="pos-text"><span class="marken">${p.bereichName ? `<i>${esc(p.bereichName)}</i>` : ''}${a.positionen.length > 1 ? `<i>${esc(a.nr)}-${n + 1}</i>` : ''}</span>
+          <h2>${p.menge} × ${esc(p.titel)}</h2>
+          <p class="leise">${esc(p.name)}${p.typ ? ` · ${esc(p.typ)}` : ''}</p>
+          <p class="code"><span>${p.katalog ? 'Artikelnummer' : 'SCHÄFER-Code'}</span><code>${esc(p.code)}</code><button class="link" type="button" data-kopie="${esc(p.code)}">Kopieren</button></p>
+          <dl class="merkmale">${p.merkmale.filter(m => m.valueName !== '' && m.valueName != null).map(m => `<div><dt>${esc(m.name)}</dt><dd>${esc(m.valueName)}</dd></div>`).join('')}</dl>
+          ${p.hinweis ? `<p class="zitat">${esc(p.hinweis)}</p>` : ''}
+          ${p.stueckliste?.length ? `<details class="stueckliste"><summary>Stückliste · ${p.stueckliste.length} ${p.stueckliste.length === 1 ? 'Teil' : 'Teile'} ${icon('unten')}</summary><table><thead><tr><th>Menge</th><th>Material</th><th>Bezeichnung</th></tr></thead><tbody>${p.stueckliste.map(l => `<tr><td>${l.menge}</td><td><code>${esc(l.sap || l.shop || '–')}</code></td><td>${esc(l.text)}</td></tr>`).join('')}</tbody></table></details>` : ''}
+          <div class="knoepfe links">${p.konfigurator ? `<a class="btn primaer" ${offen(p)}>${icon('aus')}Im Konfigurator öffnen</a>` : '<span class="leise">Dieses Produkt gibt es nicht mehr.</span>'}<button class="btn" type="button" data-pdf="${n}">${icon('laden')}Angebotsunterlagen</button></div>
+        </div></article>`).join('')}</div>
+      <aside class="seitenleiste">
+        <section class="karte"><h3>Kunde</h3><p class="kunde"><b>${esc(k.unternehmen || k.name)}</b>${k.unternehmen ? `<span>${esc(k.name)}</span>` : ''}${k.ort ? `<span>${esc(k.plz)} ${esc(k.ort)}</span>` : ''}</p>
+          <p class="kontakt"><a href="${mail}">${esc(k.email)}</a>${k.telefon ? `<a href="tel:${esc(k.telefon.replace(/[^\d+]/g, ''))}">${esc(k.telefon)}</a>` : ''}</p>
+          ${a.kommentar ? `<p class="zitat">${esc(a.kommentar)}</p>` : ''}
+          ${a.mail_kunde === false ? '<p class="hinweis">Die Bestätigung an den Kunden wurde nicht versendet.</p>' : ''}</section>
+        <section class="karte"><h3>Bearbeitung</h3><div class="segmente" id="st">${Object.entries(STATUS).map(([v, t]) => `<button type="button" data-status="${v}" aria-pressed="${v === a.status}">${t}</button>`).join('')}</div>
+          <label class="feld">Interne Notiz <textarea id="no" rows="4" maxlength="4000" placeholder="Nur im Admin-Bereich sichtbar">${esc(a.notiz)}</textarea></label><div class="knoepfe"><button class="btn" type="button" id="sp" disabled>Notiz speichern</button></div></section>
+        <section class="karte"><h3>Verlauf</h3><ul class="verlauf">${a.verlauf.map(v => `<li><b>${esc(v.was)}</b><span>${datum(v.am)} · ${esc(v.wer)}</span></li>`).join('')}<li><b>Eingegangen</b><span>${datum(a.eingang)}</span></li></ul></section>
+      </aside>
+    </div>`;
+  const speichern = daten => api('/anfragen/' + encodeURIComponent(nr), { methode: 'PUT', daten });
+  $('#st', ort).onclick = e => { const b = e.target.closest('[data-status]'); if (b && b.getAttribute('aria-pressed') !== 'true') arbeitet(b, async () => { await speichern({ status: b.dataset.status }); toast('Status: ' + STATUS[b.dataset.status]); zeigen(); }); };
+  $('#no', ort).oninput = () => { $('#sp', ort).disabled = $('#no', ort).value === a.notiz; };
+  $('#sp', ort).onclick = e => arbeitet(e.target, async () => { await speichern({ notiz: $('#no', ort).value }); toast('Notiz gespeichert'); zeigen(); });
+  for (const b of $$('[data-pdf]', ort)) b.onclick = () => arbeitet(b, () => herunterladen(`/anfragen/${encodeURIComponent(a.nr)}/pdf/${b.dataset.pdf}`));
+  ort.onclick = e => { const b = e.target.closest('[data-kopie]'); if (b) navigator.clipboard.writeText(b.dataset.kopie).then(() => toast('Kopiert'), () => toast('Kopieren ging nicht.', true)); };
 }
 
 /* ---------- 4. Team und Einstellungen ---------- */
@@ -187,9 +226,20 @@ const bereichZeile = b => `<div class="bereich"><label class="feld">Name <input 
 let bereich = 'Geschäftsbereiche';
 /* Seite „Team & Einstellungen“: Geschäftsbereiche, E-Mail-Versand (Ports 587/465/2525 wie PORTS in server/mail.js),
    Entwicklerpasswort (nur mit ZUGANG_PASSWORT), Konten und Einladungen, Protokoll (letzte 60 Einträge, server/api.js). */
+/** Was ein Konto darf; die Rechte selbst prüft der Server (konten.js, ROLLEN) */
+const ROLLEN = { admin: 'Alles', produkte: 'Produkte & Anfragen', anfragen: 'Nur Anfragen' };
+const rollenwahl = (wert, attr = '') => `<select ${attr}>${Object.entries(ROLLEN).map(([v, t]) => `<option value="${v}"${v === wert ? ' selected' : ''}>${t}</option>`).join('')}</select>`;
+const kontoText = k => `${esc(k.email)} · ${k.aktiv ? (k.zuletzt ? `zuletzt ${datum(k.zuletzt)}` : 'aktiv') : 'eingeladen'}${k.zweiFaktor ? ' · Zwei-Faktor an' : ''}`;
 async function team() {
   const r = await api('/team');
   if (!ich || seite() !== 'team') return;
+  if (!ich.rechte.includes('team')) {
+    const k = r.team[0];
+    ort.innerHTML = `<div class="titelzeile"><h1>Mein Konto</h1></div><section class="block"><ul class="versionen"><li><div><b>${esc(k.name)}</b><span>${kontoText(k)}</span></div>${k.zweiFaktor ? '' : '<button class="btn" type="button" data-2fa>Zwei-Faktor einrichten</button>'}</li></ul>
+      <p class="leise">Zugriff: ${ROLLEN[ich.rolle]}. Mehr Rechte vergibt jemand mit vollem Zugriff.</p></section>`;
+    ort.onclick = e => { const b = e.target.closest('[data-2fa]'); if (b) arbeitet(b, zweiFaktor); };
+    return;
+  }
   ort.innerHTML = `<div class="titelzeile"><h1>Team &amp; Einstellungen</h1></div>
     <div class="segmente" id="einstellungen"></div><section class="block"><h2>Geschäftsbereiche</h2><p class="leise">Jedes Produkt gehört zu einem Bereich. Dorthin gehen seine Anfragen, von dort kommt die Beratungsnummer.</p>
       <form id="be"><div id="bl">${r.bereiche.map(bereichZeile).join('')}</div><p class="formfehler" role="alert" hidden></p><div class="knoepfe links"><button class="btn voll" type="submit">Speichern</button><button class="btn" type="button" id="bn">Bereich hinzufügen</button></div></form></section>
@@ -200,8 +250,9 @@ async function team() {
         <label class="feld">Server <input name="host" value="${esc(r.mail.host || 'smtp-relay.brevo.com')}" required></label><label class="feld">Port <select name="port">${[587, 465, 2525].map(p => `<option${p === r.mail.port ? ' selected' : ''}>${p}</option>`).join('')}</select></label></div>
         <p class="formfehler" role="alert" hidden></p><div class="knoepfe links"><button class="btn voll" type="submit">Prüfen und speichern</button><button class="btn" type="button" id="mt"${r.mail.bereit ? '' : ' disabled'}>Testmail an mich</button></div></form></section>
     ${r.vorschau ? '<section class="block"><h2>Entwicklerpasswort</h2><form id="vp" class="zeile"><label class="feld">Neues Passwort für die Zugangsseite <input name="passwort" type="text" minlength="8" autocomplete="off" spellcheck="false" required></label><button class="btn" type="submit">Ändern</button></form><p class="leise">Gilt sofort. Alle anderen Geräte müssen es neu eingeben.</p></section>' : ''}
-    <section class="block"><h2>Konten</h2><ul class="versionen">${r.team.map(k => `<li><div><b>${esc(k.name)}</b><span>${esc(k.email)} · ${k.aktiv ? (k.zuletzt ? `zuletzt ${datum(k.zuletzt)}` : 'aktiv') : 'eingeladen'}${k.zweiFaktor ? ' · Zwei-Faktor an' : ''}</span></div>${k.id === ich.id ? (k.zweiFaktor ? '' : '<button class="btn" type="button" data-2fa>Zwei-Faktor einrichten</button>') : `<button class="btn" type="button" data-neu="${esc(k.email)}" data-name="${esc(k.name)}">Neuer Link</button><button class="btn gefahr" type="button" data-weg="${esc(k.id)}" data-name="${esc(k.name)}">Entfernen</button>`}</li>`).join('')}</ul>
-      <form id="ein" class="zeile"><label class="feld">Name <input name="name" required></label><label class="feld">E-Mail <input name="email" type="email" required></label><button class="btn" type="submit">Einladen</button></form></section>
+    <section class="block"><h2>Konten</h2><p class="leise">Alles: auch Team und Einstellungen. Produkte &amp; Anfragen: hochladen, bearbeiten, veröffentlichen. Nur Anfragen: Anfragen ansehen und bearbeiten.</p>
+      <ul class="versionen konten">${r.team.map(k => `<li><div><b>${esc(k.name)}</b><span>${kontoText(k)}</span></div>${k.id === ich.id ? `<span class="leise">${ROLLEN[k.rolle]} · du</span>${k.zweiFaktor ? '' : '<button class="btn" type="button" data-2fa>Zwei-Faktor einrichten</button>'}` : `<label class="rolle"><span class="unsichtbar">Zugriff für ${esc(k.name)}</span>${rollenwahl(k.rolle, `data-rolle="${esc(k.id)}" data-name="${esc(k.name)}"`)}</label><button class="btn" type="button" data-neu="${esc(k.email)}" data-name="${esc(k.name)}">Neuer Link</button><button class="btn gefahr" type="button" data-weg="${esc(k.id)}" data-name="${esc(k.name)}">Entfernen</button>`}</li>`).join('')}</ul>
+      <form id="ein" class="zeile"><label class="feld">Name <input name="name" required></label><label class="feld">E-Mail <input name="email" type="email" required></label><label class="feld">Zugriff ${rollenwahl('anfragen', 'name="rolle"')}</label><button class="btn" type="submit">Einladen</button></form></section>
     <section class="block"><h2>Protokoll</h2><ul class="protokoll">${r.protokoll.map(p => `<li><time>${datum(p.am)}</time><span>${esc(p.was)}${p.objekt ? `: ${esc(p.objekt)}` : ''}</span><small>${esc(p.wer)}</small></li>`).join('')}</ul></section>`;
   const tabs = $('#einstellungen'), bloecke = $$('.block', ort);
   const titel = b => $('h2', b).firstChild.textContent.trim();
@@ -223,7 +274,12 @@ async function team() {
   formular($('#ml'), async d => { await api('/mail', { methode: 'PUT', daten: { ...d, port: Number(d.port) } }); toast('Verbindung geprüft und gespeichert'); zeigen(); }, false);
   $('#mt').onclick = e => arbeitet(e.target, async () => toast(`Testmail ist unterwegs an ${(await api('/mail/test', { methode: 'POST' })).an}`));
   if ($('#vp')) $('#vp').onsubmit = e => { e.preventDefault(); arbeitet(e.submitter, async () => { await api('/vorschaupasswort', { methode: 'PUT', daten: { passwort: e.target.passwort.value } }); toast('Entwicklerpasswort geändert'); zeigen(); }); };
-  $('#ein').onsubmit = e => { e.preventDefault(); arbeitet(e.submitter, () => link({ name: e.target.elements.name.value, email: e.target.elements.email.value })); };
+  $('#ein').onsubmit = e => { e.preventDefault(); arbeitet(e.submitter, () => link({ name: e.target.elements.name.value, email: e.target.elements.email.value, rolle: e.target.elements.rolle.value })); };
+  ort.onchange = e => {
+    const s = e.target.closest('[data-rolle]'); if (!s) return;
+    s.disabled = true;
+    api('/team/' + s.dataset.rolle, { methode: 'PUT', daten: { rolle: s.value } }).then(() => toast(`${s.dataset.name}: ${ROLLEN[s.value]}`), x => { meldeFehler(x); zeigen(); }).finally(() => { s.disabled = false; });
+  };
   ort.onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.neu) arbeitet(b, async () => { if (await frage('Neuen Link erstellen?', `${b.dataset.name} setzt damit Passwort und Zwei-Faktor neu.`, 'Link erstellen')) await link({ email: b.dataset.neu, name: b.dataset.name }); });
@@ -239,26 +295,30 @@ async function zweiFaktor() {
 }
 
 /* ---------- 5. Seiten ---------- */
-const SEITEN = { produkte, anfragen, team };
-// Aktuelle Seite aus der Adresse (#produkte, #anfragen, #team), Standard Produkte
-const seite = () => Object.hasOwn(SEITEN, location.hash.slice(1)) ? location.hash.slice(1) : 'produkte';
-// Aktuelle Seite zeigen (#produkte, #anfragen, #team); ohne Zwei-Faktor nur deren Einrichtung
+// Seite → [nötiges Recht, Aufbau]; #anfragen/A26-00012 ist die Einzelansicht einer Anfrage
+const SEITEN = { produkte: ['produkte', produkte], anfragen: ['anfragen', anfragen], team: [null, team] };
+const darf = s => !SEITEN[s][0] || !!ich?.rechte?.includes(SEITEN[s][0]);
+function seite() { const s = location.hash.slice(1).split('/')[0]; return Object.hasOwn(SEITEN, s) && darf(s) ? s : darf('produkte') ? 'produkte' : 'anfragen'; }
+// Aktuelle Seite zeigen; ohne Zwei-Faktor nur deren Einrichtung
 async function zeigen() {
   if (!ich) return;
   if (!ich.zweiFaktor) { $$('dialog[open]').forEach(d => d.close()); await zweiFaktorPflicht().catch(meldeFehler); return; }
   const s = seite();
-  $('#kopf').hidden = false; ort.className = ''; ort.onclick = null;
+  $('#kopf').hidden = false; ort.className = ''; ort.onclick = null; ort.onchange = null;
+  const [zuProdukte, , zuTeam] = $$('#kopf nav a');
+  zuProdukte.hidden = !darf('produkte'); $('#kopf .logo').hash = darf('produkte') ? 'produkte' : 'anfragen';
+  zuTeam.lastChild.textContent = ich.rechte.includes('team') ? 'Team & Einstellungen' : 'Mein Konto';
   $$('#kopf nav a').forEach(a => (a.hash === '#' + s ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
-  try { await SEITEN[s](); } catch (e) { if (ich && seite() === s && e.code !== 'anmelden') ort.innerHTML = `<p class="leer">${esc(e.message)} ${esc(e.hinweis)}</p>`; }
+  try { await SEITEN[s][1](); } catch (e) { if (ich && seite() === s && e.code !== 'anmelden') ort.innerHTML = `<p class="leer">${esc(e.message)} ${esc(e.hinweis)}</p>`; }
 }
 addEventListener('hashchange', () => { const t = /^#einladung=(.+)$/.exec(location.hash); if (t) einladung(t[1]); else if (ich) zeigen(); });
 addEventListener('zweifaktor', () => { if (ich) { ich.zweiFaktor = false; zeigen(); } });
 addEventListener('abgemeldet', () => { if (ich) toast('Bitte erneut anmelden.', true); ich = null; $$('dialog[open]').forEach(d => d.close()); anmelden(); });
 $('#abmelden').onclick = async () => { await api('/abmelden', { methode: 'POST' }).catch(() => {}); schluesselSetzen(''); ich = null; anmelden(); };
 // Ordner direkt auf die Produktseite ziehen
-addEventListener('dragover', e => { if (ich && e.dataTransfer?.types.includes('Files')) e.preventDefault(); });
+addEventListener('dragover', e => { if (ich && darf('produkte') && e.dataTransfer?.types.includes('Files')) e.preventDefault(); });
 addEventListener('drop', async e => {
-  if (!ich || !e.dataTransfer?.types.includes('Files') || document.querySelector('dialog[open]')) return; e.preventDefault();
+  if (!ich || !darf('produkte') || !e.dataTransfer?.types.includes('Files') || document.querySelector('dialog[open]')) return; e.preventDefault();
   const eintraege = [...e.dataTransfer.items].map(x => x.webkitGetAsEntry?.()).filter(Boolean);
   try { const m = await einsammeln(await ausEintraegen(eintraege)); if (m.size) paketDialog({ fertig: zeigen, start: m }); } catch (x) { meldeFehler(x); }
 });

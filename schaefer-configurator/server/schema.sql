@@ -55,3 +55,5 @@ ALTER TABLE konten ADD COLUMN IF NOT EXISTS totp_neu text;
 CREATE TABLE IF NOT EXISTS werte (name text PRIMARY KEY, wert jsonb NOT NULL);
 -- Sitzungen laufen nach Leerlauf ab (bis wird bei jedem Aufruf verlängert), spätestens eine feste Zeit nach der Anmeldung
 ALTER TABLE sitzungen ADD COLUMN IF NOT EXISTS angelegt timestamptz NOT NULL DEFAULT now();
+-- Rolle je Konto: admin (alles), produkte (Produkte und Anfragen), anfragen (nur Anfragen). Bestehende Konten behalten alles.
+ALTER TABLE konten ADD COLUMN IF NOT EXISTS rolle text NOT NULL DEFAULT 'admin' CHECK (rolle IN ('admin', 'produkte', 'anfragen'));

@@ -26,7 +26,7 @@ const post = () => (fs.existsSync(path.join(DATEN, 'postausgang')) ? fs.readdirS
 
 /* ---------- 1. Admin ---------- */
 test('Jede Admin-Schnittstelle verlangt eine Anmeldung', async () => {
-  const quelle = fs.readFileSync(path.join(ROOT, 'server', 'api.js'), 'utf8'), routen = [...quelle.matchAll(/^admin\('(\w+)', '([^']+)'/gm)].map(m => [m[1], '/api/admin' + m[2].replace(/:\w+/g, 'x')]);
+  const quelle = fs.readFileSync(path.join(ROOT, 'server', 'api.js'), 'utf8'), routen = [...quelle.matchAll(/^(?:admin|produkt|anfrage|team)\('(\w+)', '([^']+)'/gm)].map(m => [m[1], '/api/admin' + m[2].replace(/:\w+/g, 'x')]);
   assert.ok(routen.length > 25, 'Routen gefunden');
   for (const [m, p] of routen) assert.equal((await gast[m](p, ...(m === 'get' ? [] : [{}]))).status, 401, `${m} ${p}`);
 });

@@ -102,6 +102,31 @@ test('Anfrage: zwei Produkte in einer Anfrage, Bestätigung und Vertriebsmail mi
   assert.equal((await admin.get(`/api/admin/anfragen/${a.nr}/pdf/1`)).buf.subarray(0, 4).toString(), '%PDF');
   assert.match((await admin.get('/api/admin/anfragen/tabelle')).buf.toString(), /'=1\+1/);
   assert.equal((await admin.put('/api/admin/anfragen/' + a.nr, { status: 'erledigt' })).status, 200);
+  // Einzelansicht: Sprung in den Konfigurator mit der gewählten Ausführung, Geschäftsbereich, Verlauf
+  const v = (await admin.get('/api/admin/anfragen/' + a.nr)).j.anfrage, ziel = new URL(v.positionen[0].konfigurator, s.basis);
+  assert.equal(ziel.pathname, '/kl26'); assert.equal(ziel.searchParams.get('anzahl-abteile'), '4'); assert.equal(ziel.searchParams.has('entwurf'), false);
+  assert.equal(v.positionen[0].bereichName, 'SCHÄFER Betriebseinrichtungen'); assert.equal(v.kennung, undefined);
+  assert.deepEqual(v.verlauf.map(x => [x.was, x.wer]), [['Status: Erledigt', 'Test']]);
+  assert.equal((await admin.get('/api/admin/anfragen')).j.anfragen[0].positionen[0].bereich, 'SCHÄFER Betriebseinrichtungen');
+});
+
+test('Rollen: nur Anfragen, Produkte & Anfragen, Alles', async () => {
+  const { link } = (await admin.post('/api/admin/team', { name: 'Vertrieb', email: 'vertrieb-konto@example.org', rolle: 'anfragen' })).j;
+  const v = browser(s.basis), konto = (await v.post('/api/admin/einladung', { token: link.split('einladung=')[1], passwort: PW })).j.konto;
+  assert.equal(konto.rolle, 'anfragen'); assert.deepEqual(konto.rechte, ['anfragen']);
+  // Zwei-Faktor ist Pflicht; ohne sie gäbe es überall „zweifaktor_noetig“ statt der Prüfung der Rolle
+  const { geheimnis: g } = (await v.post('/api/admin/zweifaktor', {})).j; assert.equal((await v.put('/api/admin/zweifaktor', { code: totp(g) })).status, 200);
+  assert.equal((await v.get('/api/admin/anfragen')).status, 200);
+  for (const [m, p] of [['get', '/api/admin/produkte'], ['post', '/api/admin/pakete/pruefen'], ['post', '/api/admin/dateien/fehlen'], ['del', '/api/admin/produkte/kl26'], ['get', '/api/admin/ki-anleitung'], ['post', '/api/admin/team'], ['put', '/api/admin/bereiche'], ['put', '/api/admin/team/' + konto.id]]) assert.equal((await v[m](p, {})).status, 403, p);
+  const eigen = (await v.get('/api/admin/team')).j; assert.deepEqual(eigen.team.map(k => k.email), ['vertrieb-konto@example.org']); assert.equal(eigen.bereiche, undefined);
+  assert.equal((await admin.put('/api/admin/team/' + konto.id, { rolle: 'produkte' })).status, 200);
+  assert.equal((await v.get('/api/admin/produkte')).status, 200); assert.equal((await v.post('/api/admin/team', { email: 'x@example.org' })).status, 403);
+  assert.equal((await admin.put('/api/admin/team/' + konto.id, { rolle: 'chef' })).status, 400);
+  const ich = (await admin.get('/api/admin/ich')).j.konto; assert.equal(ich.rolle, 'admin');
+  assert.equal((await admin.put('/api/admin/team/' + ich.id, { rolle: 'anfragen' })).status, 400, 'eigene Rolle bleibt');
+  // Neuer Link für ein bestehendes Konto lässt die Rolle, wie sie ist
+  await admin.post('/api/admin/team', { name: 'Vertrieb', email: 'vertrieb-konto@example.org', rolle: 'admin' });
+  assert.equal((await admin.get('/api/admin/team')).j.team.find(k => k.id === konto.id).rolle, 'produkte');
 });
 
 test('Codes und geteilter Warenkorb', async () => {

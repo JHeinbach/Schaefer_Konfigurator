@@ -225,3 +225,78 @@ dd { margin: 0; }
   dialog { padding: 20px 16px; }
   .feld input, .feld textarea, .feld select, .suche input { font-size: 16px; }
 }
+
+/* Anfragen: Liste und Einzelansicht */
+.tabelle td small { display: block; margin-top: 3px; color: var(--leise); font-size: 12px; }
+.zurueck { display: inline-flex; align-items: center; gap: 4px; margin-bottom: 14px; color: var(--leise); font-size: 13px; font-weight: 600; text-decoration: none; }
+.zurueck:hover { color: var(--blau); text-decoration: none; }
+.zurueck .symbol { width: 16px; height: 16px; }
+.titelzeile h1 { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.titelzeile h1 i { font-size: 13px; }
+.titelzeile .leise { margin-top: 4px; }
+.titelzeile .knoepfe { margin-top: 0; }
+.btn.rund { width: 40px; padding: 0; justify-content: center; }
+.anfrage { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 22px; align-items: start; }
+.positionen { display: grid; gap: 16px; }
+.pos, .karte { background: var(--flaeche); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--schatten); }
+.pos { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 24px; padding: 22px; }
+.pos-bild { position: relative; display: grid; place-items: center; align-self: start; aspect-ratio: 4 / 5; border-radius: var(--r); background: #f3f6fa; color: #63839f; overflow: hidden; text-decoration: none; }
+.pos-bild img { width: 100%; height: 100%; object-fit: contain; transition: transform .25s; }
+.pos-bild > .symbol { width: 52px; height: 52px; }
+.pos-bild span { position: absolute; inset: auto 10px 10px; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 8px; border-radius: 9px; background: #0d2234d9; color: white; font-size: 13px; font-weight: 600; opacity: 0; transform: translateY(4px); transition: .2s; }
+.pos-bild span .symbol { width: 15px; height: 15px; }
+a.pos-bild:hover, a.pos-bild:focus-visible { text-decoration: none; }
+a.pos-bild:hover img { transform: scale(1.03); }
+a.pos-bild:hover span, a.pos-bild:focus-visible span { opacity: 1; transform: none; }
+.pos-text { min-width: 0; }
+.pos-text h2 { margin: 10px 0 2px; font-size: 20px; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.code { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 12px 0; font-size: 13px; }
+.code > span { color: var(--leise); }
+.code code { padding: 3px 8px; border-radius: 6px; background: var(--feld); border: 1px solid var(--line); font-size: 14px; color: var(--ink); overflow-wrap: anywhere; }
+.code .link { font-size: 13px; }
+.merkmale { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 1px; margin: 14px 0; border: 1px solid var(--line); border-radius: var(--r); background: var(--line); overflow: hidden; }
+.merkmale div { display: grid; gap: 2px; padding: 9px 12px; background: var(--flaeche); }
+.merkmale dt { width: auto; font-size: 12px; }
+.merkmale dd { font-weight: 600; overflow-wrap: anywhere; }
+.stueckliste { margin: 14px 0 0; border-top: 1px solid var(--line); }
+.stueckliste summary { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; color: var(--leise); font-size: 13px; font-weight: 600; cursor: pointer; }
+.stueckliste[open] summary svg { transform: rotate(180deg); }
+.stueckliste .symbol { width: 16px; height: 16px; }
+.stueckliste table { font-size: 13px; }
+.stueckliste :is(th, td) { padding: 8px 10px; }
+.stueckliste td:first-child { width: 60px; text-align: right; }
+.stueckliste tbody tr { cursor: default; }
+.stueckliste tbody tr:hover { background: none; }
+.pos .knoepfe { margin-top: 16px; }
+.seitenleiste { display: grid; gap: 16px; position: sticky; top: 96px; }
+.karte { padding: 20px 22px; }
+.karte h3 { margin: 0 0 12px; font-size: 13px; color: var(--leise); text-transform: uppercase; letter-spacing: .06em; }
+.kunde, .kontakt { display: grid; gap: 3px; margin: 0 0 12px; overflow-wrap: anywhere; }
+.kunde b { font-size: 17px; }
+.kunde span { color: var(--leise); }
+.karte .segmente { display: flex; }
+.karte .segmente button { flex: 1; }
+.karte .feld { margin-bottom: 0; }
+.karte .knoepfe { margin-top: 10px; }
+.verlauf li { display: grid; gap: 2px; padding: 10px 0 10px 16px; border-left: 2px solid var(--line); position: relative; }
+.verlauf li::before { content: ''; position: absolute; left: -5px; top: 15px; width: 8px; height: 8px; border-radius: 50%; background: var(--rand); }
+.verlauf li:first-child::before { background: var(--blau); }
+.verlauf span { color: var(--leise); font-size: 12px; }
+.karte .hinweis { margin: 10px 0 0; font-size: 13px; }
+
+/* Konten mit Zugriff */
+.konten .rolle select { min-height: 38px; padding: 6px 10px; border: 1px solid var(--rand); border-radius: 8px; background: var(--feld); color: var(--ink); font-size: 13px; }
+.unsichtbar { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.zeile .feld select { min-height: 42px; }
+
+@media (max-width: 1100px) {
+  .anfrage { grid-template-columns: 1fr; }
+  .seitenleiste { position: static; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+}
+@media (max-width: 800px) {
+  .tabelle td small { font-weight: 400; }
+  .pos { grid-template-columns: 1fr; padding: 16px; gap: 16px; }
+  .pos-bild { aspect-ratio: 4 / 3; }
+  .pos-bild span { opacity: 1; transform: none; }
+  .konten li { flex-wrap: wrap; }
+}
