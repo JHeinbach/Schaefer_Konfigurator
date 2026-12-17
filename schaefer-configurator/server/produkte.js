@@ -16,7 +16,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
-import { parse } from 'acorn';
+import { parse, tokenizer } from 'acorn';
 import { einstellungen as E, ROOT } from './einstellungen.js';
 import { q, tx, protokoll } from './db.js';
 import { fail } from './http.js';
@@ -47,7 +47,9 @@ export async function produktFuer(adresse, entwurf = false) {
   };
   return entwurf ? laden() : merken('produkt:' + adresse, laden);
 }
-/** Datei eines Pakets für die Auslieferung: Eintrag der Ablage oder null. Versionen ändern sich nie – einmal gelesen genügt */
+/** Datei eines Pakets für die Auslieferung: Eintrag der Ablage (mit oeffentlich) oder null. Versionen ändern sich nie – einmal gelesen genügt.
+    oeffentlich: Das Produkt ist sichtbar und die Version ist die veröffentlichte oder eine ältere. Neuere Versionen sind Entwürfe; die
+    liefert start.js nur an Angemeldete aus. Ob öffentlich, ändert sich mit dem Veröffentlichen und gilt deshalb nur kurz (Kurzspeicher). */
 const verzeichnis = new Map();
 export async function paketDatei(id, stand, pfad) {
   if (!ID.test(id) || !STAND.test(stand) || !pfadOk(pfad)) return null;
@@ -57,15 +59,36 @@ export async function paketDatei(id, stand, pfad) {
     const e = await eintraege(v.dateien.map(f => f.sha)); if (verzeichnis.size > 200) verzeichnis.clear();
     verzeichnis.set(k, new Map(v.dateien.map(f => [f.pfad, e.get(f.sha + endung(f.pfad))])));
   }
-  return verzeichnis.get(k).get(pfad) || null;
+  const e = verzeichnis.get(k).get(pfad); if (!e) return null;
+  const oeffentlich = await merken('stand:' + k, async () => !!(await q.eine('SELECT 1 FROM versionen v JOIN produkte p ON p.id = v.produkt WHERE v.produkt = $1 AND v.stand = $2 AND p.sichtbar AND v.version <= p.live_version LIMIT 1', id, stand)));
+  return { ...e, oeffentlich };
 }
 
 /* ---------- 2. Hochladen ---------- */
 const neueste = id => q.eine('SELECT v.* FROM versionen v WHERE v.produkt = $1 ORDER BY version DESC LIMIT 1', id);
+/* Produktcode läuft unter derselben Adresse wie Konfigurator und Admin-Bereich. Er baut nur das 3D-Modell (Vertrag: app/konfigurator/produkt.js)
+   und braucht weder Netz noch Speicher des Browsers noch Navigation. Wer solche Namen benutzt, bekommt einen Fehler statt einer Version.
+   Das ist eine Hürde gegen fremden oder versehentlich übernommenen Code, keine vollständige Prüfung (siehe docs/SICHERHEIT.md). */
+const VERBOTEN = new Set(['fetch', 'XMLHttpRequest', 'WebSocket', 'EventSource', 'sendBeacon', 'localStorage', 'sessionStorage', 'indexedDB', 'cookie', 'serviceWorker',
+  'Worker', 'SharedWorker', 'importScripts', 'BroadcastChannel', 'postMessage', 'opener', 'location', 'eval', 'Function', 'createContextualFragment', 'innerHTML', 'outerHTML', 'insertAdjacentHTML', 'write', 'writeln']);
+function verbotenIn(text) {
+  const namen = new Set(); let vorher = null;
+  for (const t of tokenizer(text, { ecmaVersion: 'latest', sourceType: 'module' })) {
+    if (t.type.label === 'name' && VERBOTEN.has(t.value)) namen.add(t.value);
+    if (vorher?.type.keyword === 'import' && t.type.label === '(') namen.add('import()');
+    vorher = t;
+  }
+  return [...namen];
+}
 /** Schreibfehler im Code finden, bevor Kunden sie sehen (nur lesen, nichts ausführen) */
 function syntax(dateien) {
   const aus = [];
-  for (const [p, b] of dateien) if (endung(p) === '.js') { try { parse(Buffer.from(b).toString('utf8'), { ecmaVersion: 'latest', sourceType: 'module' }); } catch (e) { aus.push({ art: 'fehler', datei: p, text: `Schreibfehler${e.loc ? ` in Zeile ${e.loc.line}` : ''}: ${e.message.replace(/ \(\d+:\d+\)$/, '')}` }); } }
+  for (const [p, b] of dateien) if (endung(p) === '.js') {
+    const text = Buffer.from(b).toString('utf8');
+    try { parse(text, { ecmaVersion: 'latest', sourceType: 'module' }); } catch (e) { aus.push({ art: 'fehler', datei: p, text: `Schreibfehler${e.loc ? ` in Zeile ${e.loc.line}` : ''}: ${e.message.replace(/ \(\d+:\d+\)$/, '')}` }); continue; }
+    const namen = verbotenIn(text);
+    if (namen.length) aus.push({ art: 'fehler', datei: p, text: `Produktcode darf nicht ins Netz, in den Browserspeicher oder auf andere Seiten zugreifen. Gefunden: ${namen.join(', ')}.` });
+  }
   return aus;
 }
 /** @typedef {{ pfad: string, sha: string }} Datei

@@ -89,7 +89,7 @@ Maße in **Millimetern**. Nullpunkt: Mitte des Produkts auf dem Boden, x nach re
 
 `werte` enthält alle gewählten Merkmale als Text (Zahlenmerkmale als Zahl). Weitere Möglichkeiten (Titel, eigene Bemaßung, eigene Schritte, Beispielbestückung, Piktogramme) stehen oben in `app/konfigurator/produkt.js`.
 
-Verweise sind nur auf eigene Dateien (`./…`), `three`, `three/addons/…`, `konfigurator/kit` und `konfigurator/farben` möglich. Kein Netzwerk, kein Browser-Speicher.
+Verweise sind nur auf eigene Dateien (`./…`), `three`, `three/addons/…`, `konfigurator/kit` und `konfigurator/farben` möglich. Kein Netzwerk, kein Browser-Speicher, keine Navigation: Die Prüfung beim Hochladen lehnt Code mit `fetch`, `XMLHttpRequest`, `localStorage`, `sessionStorage`, `cookie`, `location`, `eval`, `import()` und ähnlichen Namen ab.
 
 ## 3. Prüfen und hochladen
 
