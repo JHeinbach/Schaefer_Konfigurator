@@ -81,7 +81,7 @@ r.post('/api/anfrage', async (req, res) => {
 // Einladung, Anmeldung und Abmeldung laufen ohne Sitzung und ohne X-Admin; alles andere unter /api/admin über admin().
 r.get('/api/admin/einladung/:token', async (req, res, { p }) => { await konten.drossel('einladung:' + netz(req), 30); sendJson(res, 200, await konten.einladungLesen(p.token)); });
 r.post('/api/admin/einladung', async (req, res) => { await konten.drossel('einladung:' + netz(req), 30); sendJson(res, 200, await konten.einladungEinloesen(await readJson(req, 8192), res)); });
-r.post('/api/admin/anmelden', async (req, res) => sendJson(res, 200, await konten.anmelden(await readJson(req, 8192), netz(req), res)));
+r.post('/api/admin/anmelden', async (req, res) => sendJson(res, 200, await konten.anmelden(await readJson(req, 8192), netz(req), res, req)));
 r.post('/api/admin/abmelden', async (req, res) => { await konten.abmelden(req, res); sendJson(res, 200, {}); });
 /** Route nur für Angemeldete mit passendem Recht der Rolle (konten.ROLLEN; recht null = jedes Konto): Sitzungs-Cookie und Admin-Schlüssel des Tabs (X-Admin, siehe konten.js). Ohne eingerichtete Zwei-Faktor-
     Anmeldung nur das Nötigste, um sie einzurichten – sie ist für jedes Konto Pflicht. ohneTab: nur Cookie, für reine Produktdaten, die der

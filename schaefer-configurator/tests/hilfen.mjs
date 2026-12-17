@@ -11,10 +11,11 @@ export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '
 export async function server() { const { starten } = await import('../server/start.js'), s = await starten({ port: 0 }); return { ...s, basis: `http://localhost:${s.port}`, async ende() { await s.ende(); fs.rmSync(DATEN, { recursive: true, force: true }); } }; }
 /** Kleiner Browser: merkt sich Cookies und – wie der Admin-Tab – den Admin-Schlüssel aus der Anmeldung (Kopfzeile X-Admin) */
 export function browser(basis) {
-  let cookie = '', schluessel = '';
+  const cookies = new Map(); let schluessel = '';
   const ruf = async (methode, pfad, daten, kopf = {}) => {
-    const roh = Buffer.isBuffer(daten), r = await fetch(basis + pfad, { method: methode, redirect: 'manual', headers: { ...(cookie ? { cookie } : {}), ...(schluessel ? { 'X-Admin': schluessel } : {}), ...(methode !== 'GET' ? { 'X-SKP': '1' } : {}), ...(daten && !roh ? { 'Content-Type': 'application/json' } : {}), ...kopf }, body: roh ? daten : daten ? JSON.stringify(daten) : undefined });
-    const c = r.headers.get('set-cookie'); if (c) cookie = c.split(';')[0];
+    const roh = Buffer.isBuffer(daten), r = await fetch(basis + pfad, { method: methode, redirect: 'manual', headers: { ...(cookies.size ? { cookie: [...cookies].map(([k, v]) => `${k}=${v}`).join('; ') } : {}), ...(schluessel ? { 'X-Admin': schluessel } : {}), ...(methode !== 'GET' ? { 'X-SKP': '1' } : {}), ...(daten && !roh ? { 'Content-Type': 'application/json' } : {}), ...kopf }, body: roh ? daten : daten ? JSON.stringify(daten) : undefined });
+    // Alle Cookies merken (Sitzung und gemerktes Gerät); leerer Wert oder Max-Age=0 löscht
+    for (const c of r.headers.getSetCookie()) { const [kv] = c.split(';'), i = kv.indexOf('='), name = kv.slice(0, i), wert = kv.slice(i + 1); if (!wert || /Max-Age=0\b/i.test(c)) cookies.delete(name); else cookies.set(name, wert); }
     const buf = Buffer.from(await r.arrayBuffer()); let j = null; try { j = JSON.parse(buf.toString('utf8')); } catch { /* kein JSON */ }
     if (j?.schluessel) schluessel = j.schluessel;
     return { status: r.status, j, buf, kopf: r.headers };

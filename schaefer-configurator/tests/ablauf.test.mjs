@@ -45,6 +45,14 @@ test('Konto: erster Zugang gilt einmal, ohne Anmeldung kein Admin', async () => 
   assert.equal((await b.post('/api/admin/anmelden', { email: 'admin@example.org', passwort: PW, code: totp(geheimnis) })).status, 401, 'derselbe Code gilt nur einmal');
   assert.equal((await b.post('/api/admin/anmelden', { email: 'admin@example.org', passwort: PW, code: totp(geheimnis, 1) })).j.konto.email, 'admin@example.org');
   assert.equal((await b.get('/api/admin/team')).status, 200);
+  // Gemerktes Gerät: nach der Anmeldung mit Code reicht hier eine Woche lang das Passwort, auf einem anderen Gerät nicht
+  assert.equal((await b.post('/api/admin/abmelden', {})).status, 200);
+  const wieder = await b.post('/api/admin/anmelden', { email: 'admin@example.org', passwort: PW });
+  assert.equal(wieder.j.konto?.email, 'admin@example.org', 'gemerktes Gerät braucht keinen Code'); assert.equal((await b.get('/api/admin/team')).status, 200);
+  assert.equal((await b.post('/api/admin/anmelden', { email: 'admin@example.org', passwort: 'falsch' })).status, 401, 'das Passwort bleibt Pflicht');
+  assert.equal((await browser(s.basis).post('/api/admin/anmelden', { email: 'admin@example.org', passwort: PW })).j.zweiterSchritt, true, 'neues Gerät braucht den Code');
+  const { q } = await import('../server/db.js'); await q.tun("UPDATE geraete SET bis = now() - interval '1 minute'");
+  assert.equal((await b.post('/api/admin/anmelden', { email: 'admin@example.org', passwort: PW })).j.zweiterSchritt, true, 'nach Ablauf wieder der Code');
 });
 
 test('Konto des früheren Konfigurators meldet sich mit seinem alten Passwort an', async () => {
