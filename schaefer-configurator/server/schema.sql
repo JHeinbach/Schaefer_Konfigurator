@@ -57,3 +57,5 @@ CREATE TABLE IF NOT EXISTS werte (name text PRIMARY KEY, wert jsonb NOT NULL);
 ALTER TABLE sitzungen ADD COLUMN IF NOT EXISTS angelegt timestamptz NOT NULL DEFAULT now();
 -- Rolle je Konto: admin (alles), produkte (Produkte und Anfragen), anfragen (nur Anfragen). Bestehende Konten behalten alles.
 ALTER TABLE konten ADD COLUMN IF NOT EXISTS rolle text NOT NULL DEFAULT 'admin' CHECK (rolle IN ('admin', 'produkte', 'anfragen'));
+-- Gemerkte Geräte: nach einer Anmeldung mit Zwei-Faktor-Code fragt die Anmeldung auf diesem Browser bis „bis“ nur das Passwort (Cookie nur als Hash)
+CREATE TABLE IF NOT EXISTS geraete (hash text PRIMARY KEY, konto uuid NOT NULL REFERENCES konten(id) ON DELETE CASCADE, bis timestamptz NOT NULL);

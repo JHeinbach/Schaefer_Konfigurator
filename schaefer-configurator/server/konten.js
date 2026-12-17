@@ -24,6 +24,11 @@ const scrypt = promisify(crypto.scrypt), sha = s => crypto.createHash('sha256').
            Kürzer = sicherer, aber häufiger anmelden. Sinnvoll 1–30. (Die Einladung gilt fest 7 Tage, siehe einladen().)
    LEERLAUF_STUNDEN 12: so lange ohne Aufruf bleibt eine Sitzung gültig. Sinnvoll 1–24. Beides nicht über .env einstellbar. */
 const COOKIE = E.sicher ? '__Host-admin' : 'admin', TAGE = 7, LEERLAUF_STUNDEN = 12;
+/* Gemerktes Gerät: Nach einer Anmeldung mit Code merkt sich der Browser GERAET_TAGE Tage lang, dass er bestätigt ist. Solange fragt die
+   Anmeldung nur E-Mail und Passwort; danach und auf jedem neuen Gerät wieder den Code. Das Passwort bleibt immer Pflicht.
+   Cookie nur als Hash in der Tabelle geraete, je Konto; ein neuer Einladungslink oder das Löschen des Kontos macht alle gemerkten Geräte ungültig.
+   GERAET_TAGE 7: länger = seltener ein Code, aber wer das Passwort kennt, kommt auf einem bestätigten Gerät länger hinein. Sinnvoll 1–30. */
+const GERAET = E.sicher ? '__Host-geraet' : 'geraet', GERAET_TAGE = 7;
 /* scrypt-Parameter: N 32768 (2^15, Rechenaufwand), r 8 (Blockgröße), 64 Byte Ergebnis, 16 Byte Salz, maxmem 128 MB.
    Höheres N macht Durchprobieren teurer, verlangsamt aber jede Anmeldung und braucht mehr Speicher (128·N·r Byte).
    Ändern: alte Hashes passen dann nicht mehr (stimmt() rechnet mit denselben Werten) – nur mit Übergangsregel. */
@@ -102,7 +107,7 @@ export async function einladungEinloesen(b, res) {
       return q.eine("INSERT INTO konten(email, name, passwort, rolle) VALUES($1, $2, $3, 'admin') ON CONFLICT (email) DO UPDATE SET passwort = EXCLUDED.passwort, name = EXCLUDED.name, rolle = 'admin' RETURNING *", email, String(b.name || '').trim().slice(0, 120) || email, passwort);
     }
     const r = await q.eine('UPDATE konten SET passwort = $2, totp = NULL, totp_schritt = 0, einladung = NULL, einladung_bis = NULL WHERE einladung = $1 AND einladung_bis > now() RETURNING *', h, passwort);
-    if (r) await q.tun('DELETE FROM sitzungen WHERE konto = $1', r.id);
+    if (r) { await q.tun('DELETE FROM sitzungen WHERE konto = $1', r.id); await q.tun('DELETE FROM geraete WHERE konto = $1', r.id); }
     return r;
   });
   if (!k) fail(404, 'Dieser Link ist abgelaufen oder wurde schon benutzt.', { code: 'einladung_ungueltig' });
@@ -126,15 +131,24 @@ async function sitzung(k, res) {
   await q.tun(`INSERT INTO sitzungen(hash, konto, bis, angelegt) VALUES($1, $2, now() + interval '${LEERLAUF_STUNDEN} hours', now())`, sha(t), k.id); await q.tun('UPDATE konten SET zuletzt = now() WHERE id = $1', k.id);
   res.setHeader('Set-Cookie', cookie(t, TAGE * 86400)); return { konto: oeffentlich(k), schluessel: tabSchluessel(t) };
 }
-/** Anmeldung mit E-Mail und Passwort, bei aktiver Zwei-Faktor-Anmeldung zusätzlich b.code (6 Ziffern).
+// Gerät für GERAET_TAGE Tage merken: zweites Cookie neben dem der Sitzung (sitzung() setzt Set-Cookie neu, deshalb danach aufrufen)
+async function geraetMerken(k, res) {
+  const t = token(); await q.tun('DELETE FROM geraete WHERE bis < now()');
+  await q.tun(`INSERT INTO geraete(hash, konto, bis) VALUES($1, $2, now() + interval '${GERAET_TAGE} days')`, sha(t), k.id);
+  res.setHeader('Set-Cookie', [].concat(res.getHeader('Set-Cookie') || [], `${GERAET}=${t}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${GERAET_TAGE * 86400}${E.sicher ? '; Secure' : ''}`));
+}
+// true, wenn dieser Browser für das Konto k schon mit Code bestätigt wurde und die Frist noch läuft
+async function geraetBekannt(req, k) { const t = parseCookies(req)[GERAET]; return !!t && !!(await q.eine('SELECT 1 FROM geraete WHERE hash = $1 AND konto = $2 AND bis > now()', sha(t), k.id)); }
+/** Anmeldung mit E-Mail und Passwort, bei aktiver Zwei-Faktor-Anmeldung zusätzlich b.code (6 Ziffern), außer auf einem gemerkten Gerät.
     @returns {Promise<{zweiterSchritt: true} | {konto: object, schluessel: string}>} zweiterSchritt: Passwort stimmt, Code fehlt noch.
     Nebenwirkung: Drosseln, Datenbank, Cookie, Protokoll. Ein Erfolg setzt die Drosseln für diese E-Mail und den Code zurück. */
-export async function anmelden(b, ip, res) {
+export async function anmelden(b, ip, res, req) {
   const email = String(b.email || '').trim().toLowerCase();
   await drossel('anmelden:' + ip, 30); await drossel('anmelden:' + email, 10);
   const k = await q.eine('SELECT * FROM konten WHERE email = $1', email), ok = await stimmt(b.passwort, k?.passwort);   // rechnet auch ohne Konto gleich lang
   if (!k || !k.passwort || !ok) fail(401, 'E-Mail-Adresse oder Passwort stimmt nicht.', { code: 'anmeldung_falsch', hinweis: 'Bitte die Eingaben prüfen.' });
-  if (k.totp) {
+  const bestaetigen = !!k.totp && !(await geraetBekannt(req, k));
+  if (bestaetigen) {
     if (!b.code) return { zweiterSchritt: true };
     // Codes eigens drosseln: wer das Passwort kennt, soll die 6 Ziffern nicht durchprobieren können (je Konto, auch über viele Adressen)
     await drossel('code:' + k.id, 5); await drossel('code-tag:' + k.id, 30, 24 * 60);
@@ -142,7 +156,10 @@ export async function anmelden(b, ip, res) {
     // jeder Code gilt nur einmal
     if (!schritt || !(await q.tun('UPDATE konten SET totp_schritt = $2 WHERE id = $1 AND totp_schritt < $2', k.id, schritt))) fail(401, 'Der Code stimmt nicht oder wurde schon benutzt.', { code: 'code_falsch', hinweis: 'Bitte den aktuellen Code aus der App eingeben.' });
   }
-  await q.tun('DELETE FROM drossel WHERE schluessel = ANY($1::text[])', ['anmelden:' + email, 'code:' + k.id]); await protokoll(k.email, 'Angemeldet'); return sitzung(k, res);
+  await q.tun('DELETE FROM drossel WHERE schluessel = ANY($1::text[])', ['anmelden:' + email, 'code:' + k.id]);
+  await protokoll(k.email, bestaetigen ? 'Angemeldet' : 'Angemeldet (gemerktes Gerät)');
+  const s = await sitzung(k, res); if (bestaetigen) await geraetMerken(k, res);
+  return s;
 }
 // Wert des Admin-Cookies oder ''
 const ausCookie = req => parseCookies(req)[COOKIE] || '';

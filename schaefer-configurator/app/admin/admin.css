@@ -82,6 +82,7 @@ button, a { transition: background .15s, color .15s, border-color .15s; }
 .segmente small { font-size: 11px; margin-left: 4px; color: inherit; }
 .feld { display: block; margin: 14px 0; font-size: 13px; font-weight: 500; color: var(--leise); min-width: 0; }
 .feld input, .feld textarea, .feld select { display: block; width: 100%; min-height: 42px; margin-top: 6px; padding: 9px 12px; border: 1px solid var(--rand); border-radius: 8px; background: var(--feld); color: var(--ink); font-size: 14px; font-weight: 400; }
+.feld small { display: block; margin-top: 6px; font-size: 12px; font-weight: 400; }
 .formfehler { color: var(--rot); margin: 10px 0; overflow-wrap: anywhere; }
 .leer { padding: 35px 20px; color: var(--leise); text-align: center; border: 1px dashed var(--rand); border-radius: var(--r); }
 
