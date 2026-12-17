@@ -8,16 +8,19 @@
  * @param {{ esc: (s: any) => string, toast: (t: string, art?: string) => void, dialog: (html: string, f?: Function) => HTMLDialogElement, werte: () => Record<string, string>, setzen: (w: Record<string, string>) => void,
  *   titel: () => string, bild: (w: Record<string, string>) => Promise<string>, produkt: () => string }} o
  */
+// Aufgerufen von: app/konfigurator/app.js. Nebenwirkung: localStorage (Merkliste), DOM (Knöpfe, Dialog).
 export function createExtras(o) {
   /* 1. Verlauf */
   let stapel = [], vor = [], aktuell = null, still = false;
   const knoepfe = () => { for (const [a, an] of [['rueck', stapel.length], ['vor', vor.length]]) { const b = document.querySelector(`[data-akt="${a}"]`); if (b) b.disabled = !an; } };
+  // Verlauf: höchstens 60 Schritte zurück; älteste fallen heraus
   function merken(w) { const s = JSON.stringify(w); if (s === aktuell) return; if (aktuell !== null && !still) { stapel.push(aktuell); if (stapel.length > 60) stapel.shift(); vor = []; } aktuell = s; knoepfe(); }
   function gehen(von, nach) { const s = von.pop(); if (!s) return; nach.push(aktuell); aktuell = s; still = true; try { o.setzen(JSON.parse(s)); } finally { still = false; } knoepfe(); }
 
   /* 2. Merkliste */
   const key = () => 'merkliste-' + o.produkt();
   const lesen = () => { try { const l = JSON.parse(localStorage.getItem(key()) || '[]'); return Array.isArray(l) ? l : []; } catch { return []; } };
+  // Merkliste: höchstens 24 Einträge je Produkt (mit Vorschaubild als data:-Adresse; mehr füllt den Browserspeicher, meist 5 MB je Seite)
   const schreiben = l => { try { localStorage.setItem(key(), JSON.stringify(l.slice(0, 24))); return true; } catch { return false; } };
   const anzahl = () => { const b = document.querySelector('[data-akt="merkliste"] .zahl'), n = lesen().length; if (b) { b.textContent = n ? String(n) : ''; b.hidden = !n; } };
   // still: aus dem Dialog „Speichern“ – schon Gemerktes nicht noch einmal anlegen und keine Liste öffnen

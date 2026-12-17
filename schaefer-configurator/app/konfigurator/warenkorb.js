@@ -16,9 +16,11 @@
    und Stückzahl. Einmal hineingelegt, ändert sie sich nur über „Ersetzen“ nach dem Bearbeiten. Die Anfrage
    (app.js) sendet alle Positionen an /api/anfrage – der Server legt je Position einen Vorgang an.
    ===================================================================== */
+// Aufgerufen von: app/konfigurator/app.js (createWarenkorb). Nebenwirkung: localStorage, Netz (/api/warenkorb/*), DOM (Zähler).
 const KEY = 'warenkorb', VERB = 'warenkorb-schluessel';
 const STIFT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>';
 const EIMER = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/></svg>';
+// MAX 12 steht dreimal: hier, MAX_POSITIONEN in server/warenkorb.js und in server/anfragen.js; bei Änderung alle anpassen.
 /** So viele Ausführungen gehen in eine Anfrage (wie MAX_POSITIONEN in server/warenkorb.js) */
 const MAX = 12;
 
@@ -48,6 +50,7 @@ export function createWarenkorb(o) {
   const verbindung = () => { try { const v = JSON.parse(localStorage.getItem(VERB) || 'null'); return v && v.schluessel ? v : null; } catch { return null; } };
   const verbSetzen = (/** @type {any} */ v) => { try { if (v) localStorage.setItem(VERB, JSON.stringify(v)); else localStorage.removeItem(VERB); } catch { /* privat */ } };
   let uhr = 0, laedt = false;
+  // Änderungen 600 ms nach der letzten Änderung hochladen (mehrere Klicks = ein Aufruf); kürzer = schneller auf anderen Geräten, mehr Aufrufe
   const planen = () => { clearTimeout(uhr); uhr = setTimeout(hochladen, 600); };
   async function hochladen() {
     uhr = 0; const v = verbindung(); if (!v || !o.api) return;
@@ -76,6 +79,7 @@ export function createWarenkorb(o) {
   addEventListener('pageshow', e => { if (/** @type {PageTransitionEvent} */ (e).persisted) aktualisieren(); });
 
   /* 2. Positionen */
+  // Stückzahl 1–999 (wie server/anfragen.js und server/warenkorb.js)
   const menge = (/** @type {unknown} */ n) => Math.max(1, Math.min(999, Math.round(Number(n)) || 1));
   const api = {
     MAX, zaehler, lesen,
@@ -110,6 +114,7 @@ export function createWarenkorb(o) {
     async verbinden(s) {
       const r = await /** @type {any} */ (o.api)('/api/warenkorb/oeffnen', { method: 'POST', body: { schluessel: s } });
       const { l, dazu } = zusammen(r.positionen, lesen());
+      // Muster eines erzeugten Schlüssels wie ERZEUGT in server/warenkorb.js
       verbSetzen({ schluessel: r.schluessel, nummer: r.nummer, eigen: !/^[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/.test(r.schluessel) });
       schreiben(l, false); if (dazu) await hochladen();
       return { nummer: r.nummer, dazu, anzahl: l.length };

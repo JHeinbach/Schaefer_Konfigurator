@@ -1,5 +1,7 @@
 /* 3D-Regeln auf die fertig montierte Ausführung anwenden.
    Inhalt: Oberflächen und Texturkoordinaten, Anordnung je Einbauort, Produkt und Vorschaublase. */
+/* Aufgerufen von: app/konfigurator/produkt.js (mitTeileregeln um laden/aufbauen des Pakets). Regeln: „teilregeln“ in produkt.json,
+   gepflegt im Admin (app/admin/konfiguration.js), geprüft in gemeinsam/regeln.js. Einheiten: versatz mm, skalierung %, drehung Grad. */
 import * as T from 'three';
 import { condsHold } from '/gemeinsam/engine.js';
 import { regelZiele } from '/gemeinsam/regeln.js';
@@ -15,6 +17,7 @@ function mitUV(geo) {
   const n = g.attributes.normal;
   for (let i = 0; i < p.count; i++) {
     const x = Math.abs(n.getX(i)), y = Math.abs(n.getY(i)), z = Math.abs(n.getZ(i));
+    // Projektion in Metern; die senkrechte Koordinate × 4, passend zu Holzkacheln 1000 × 250 mm (Faser waagrecht)
     uv.setXY(i, x > y && x > z ? p.getZ(i) : p.getX(i), (y > x && y > z ? p.getZ(i) : p.getY(i)) * 4);
   }
   return g.setAttribute('uv', uv);
@@ -37,6 +40,8 @@ function anordnen(netze, regel) {
   for (const o of netze) o.applyMatrix4(m);
 }
 
+/* Wendet alle aktiven Regeln auf die montierte Gruppe an: Oberfläche (RAL, Textur, Farbmerkmal, Bild) und Lage (versatz,
+   skalierung, drehung um die Mitte des Bauteils). Nebenwirkung: ändert Material, Geometrie und Matrizen der Netze in root. */
 export function anwenden(root, regeln, werte, namen = new Map(), bilder = new Map()) {
   const aktiv = regeln.filter(r => r.enabled !== false && condsHold(r.when, werte));
   if (!aktiv.length) return root;
@@ -86,6 +91,7 @@ export function anwenden(root, regeln, werte, namen = new Map(), bilder = new Ma
   return root;
 }
 
+// Ohne Teileregeln bleibt das Paket unverändert. Texturbilder der Regeln laden einmal mit laden(); Rauheit 0,55.
 export function mitTeileregeln(def, produkt) {
   const regeln = def.teilregeln?.filter(r => r.enabled !== false);
   if (!regeln?.length) return produkt;

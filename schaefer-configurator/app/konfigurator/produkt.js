@@ -30,9 +30,13 @@
    k sind die Werkzeuge aus baukasten.js, dazu: k.def, k.esc, k.toast, k.werte(), k.kit(), k.gesperrt(), k.geaendert(art)
    Inhalt: STANDARD · produktLaden(def, rahmen)
    ===================================================================== */
+// Aufgerufen von: app/konfigurator/app.js (produktLaden).
+// Achtung: Der Kopfkommentar oben wird wörtlich in die KI-Anleitung übernommen (server/ki-anleitung.js liest den ersten /* … */).
+// Davor keinen anderen Blockkommentar einfügen; Ergänzungen für Pakete gehören in diesen Kopf.
 import { mitTeileregeln } from './teilregeln.js';
 import { createBaukasten } from './baukasten.js';
 
+// Antworten für alles, was ein Paket weglässt. Bemaßung: Maßketten 0,16 m vor bzw. 0,14 m neben dem Produkt (bei offenen Türen 0,3 m weiter vorn).
 const STANDARD = def => ({
   vorbereiten: async () => {}, bereit: () => true, alteWerte: w => w, imTitel: [], ausschnitt: {}, schritte: [],
   titel: () => def.name, anzeige: () => undefined, zusatz: (ch, v) => (v && v.zusatz) || '',
@@ -49,11 +53,13 @@ const STANDARD = def => ({
     if (!frontal) dim(V(box.max.x, 0.002, box.max.z), V(box.max.x, 0.002, box.min.z), V(offen ? 0.34 : 0.18, 0, 0), mm(d.d));
   },
 });
+// Standard für „extras“: keine eigenen Angaben
 const OHNE_EXTRAS = { schluessel: [], lesen: () => ({}), setzen() {}, gewaehlt() {}, hinweis: () => '', kurz: () => [], fuerVorschau: () => ({}) };
 
 /** Aufbau-Modul des Pakets laden und mit den Standardantworten ergänzen
     @param {any} def Produktdaten samt def.basis (Adresse des Paketordners) @param {Record<string, any>} rahmen Verbindung zur Oberfläche (app.js) */
 export async function produktLaden(def, rahmen) {
+  // Lädt fremden Code des Pakets (gleiche Adresse wie die Seite); Grenzen setzt die Prüfung beim Hochladen (gemeinsam/paket.js, server/produkte.js)
   const modul = await import(new URL('aufbau.js', location.origin + def.basis).href);
   if (typeof modul.default !== 'function') throw new Error('aufbau.js liefert keine Standardfunktion (export default function (k) { … }).');
   const p = await modul.default({ ...createBaukasten(def), ...rahmen, def });

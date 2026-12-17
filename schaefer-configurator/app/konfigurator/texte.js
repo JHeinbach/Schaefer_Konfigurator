@@ -4,6 +4,7 @@
    Gelten für alle Produkte; Produkttexte stehen im Paket (produkt.json).
    Inhalt: TEXT.anfrage (Knopf, Hinweis, Dank, Ablauf nach dem Senden)
    ===================================================================== */
+// Aufgerufen von: app/konfigurator/app.js (Anfrageformular). „zwei Werktage“ steht auch in den Mails und im PDF (server/vorlagen/).
 export const TEXT = {
   anfrage: {
     knopf: 'Unverbindlich anfragen',

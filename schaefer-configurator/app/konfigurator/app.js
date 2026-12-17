@@ -10,6 +10,9 @@
      4. Bilder und 3D-Modell herunterladen  5. Schritte und Auswahl  6. Zusammenfassung
      7. Anfrage und Warenkorb (warenkorb.js)  8. Leiste, Dialoge, Ansicht  9. Start
    ===================================================================== */
+/* Geladen von app/konfigurator.html (<script type="module">). Nebenwirkungen überall: DOM, Netz (/api/…), localStorage
+   (Schlüssel „ks-…“ nur mit Einwilligung, siehe app/einwilligung.js; Warenkorb und Merkliste ohne), Verlauf (history.replaceState).
+   Feste Zeiten und Grenzen dieser Datei stehen jeweils an der Stelle; Übersicht: docs/EINSTELLUNGEN.md. */
 import * as THREE from 'three';
 import { createProductStage } from '/app/buehne/product-stage.js';
 import { createFenster } from './fenster.js';
@@ -29,11 +32,14 @@ import { createSzenen } from './szenen.js';
 /* ---------- 1. Grundlagen ---------- */
 /** Produktpaket (produkt.js) und Kennung des Produkts – gesetzt in start() */
 let P = null, PRODUKT = '';
+// Link zur Datenschutzerklärung im Anfrageformular (feste Adresse der SCHÄFER Werke)
 const DATENSCHUTZ = 'https://www.schaefer-werke.de/de/datenschutz/';
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const reduziert = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+// localStorage ohne Fehler, wenn der Browser ihn sperrt (privates Fenster)
 const LS = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch { /* privat */ } } };
+// Symbole als SVG (24 × 24, Strichzeichnung; Farbe und Strichstärke aus CSS)
 const ICON = {
   pfeilL: '<svg viewBox="0 0 30 12" aria-hidden="true"><path d="M29 6H1M6 1 1 6l5 5"/></svg>',
   pfeilR: '<svg viewBox="0 0 30 12" aria-hidden="true"><path d="M1 6h28M24 1l5 5-5 5"/></svg>',
@@ -62,14 +68,17 @@ const ICON = {
   links: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg>',
   rechts: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg>',
 };
+// Merkmal mit lauter RAL-Werten → Farbfelder statt Liste
 const istFarbe = ch => (ch.values || []).length > 0 && (ch.values || []).every(v => COLORS[String(v.id)]);
 /** Bild einer Auswahl: gezeichnet vom Paket (piktogramm) oder Foto aus dem Paket (Wert mit „bild“) */
 const piktogramm = (cid, vid, werte) => P.piktogramm(cid, vid, werte);
 const mitPiktogramm = ch => (ch.values || []).some(v => piktogramm(ch.id, String(v.id), S.werte));
+// Kurzmeldung unten: 3400 ms sichtbar, Fehler 6500 ms; Ausblenden 300 ms
 function toast(text, art = '') {
   const t = document.createElement('div'); t.className = 'toast ' + art; t.innerHTML = (art === 'fehler' ? ICON.info : ICON.haken) + `<span>${esc(text)}</span>`;
   $('#toasts').append(t); setTimeout(() => { t.style.transition = 'opacity .3s'; t.style.opacity = '0'; setTimeout(() => t.remove(), 320); }, art === 'fehler' ? 6500 : 3400);
 }
+// Aufruf der Server-Schnittstelle; mit body als JSON und Kopfzeile X-SKP (Pflicht für ändernde Aufrufe, server/api.js). Wirft Error mit hinweis, code, status.
 async function api(url, opt = {}) {
   const r = await fetch(url, { method: opt.method || 'GET', credentials: 'same-origin', headers: { 'Accept': 'application/json', ...(opt.body ? { 'Content-Type': 'application/json', 'X-SKP': '1' } : {}) }, body: opt.body ? JSON.stringify(opt.body) : undefined });
   let d = {}; try { d = await r.json(); } catch { /* keine Daten */ }
@@ -81,14 +90,19 @@ function antwort(r, d) {
   if (!r.ok) { const e = new Error(d.fehler || 'Die Anfrage ist fehlgeschlagen.'); e.hinweis = d.hinweis || ''; e.code = d.code || ''; e.status = r.status; throw e; }
   return d;
 }
+// Datei herunterladen (Blob, Name); Nebenwirkung: kurzzeitiger Link im DOM
 function speichern(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); }
 
 /* ---------- 2. Zustand und Adresse ---------- */
+/* Zustand der Seite: def Produktdaten, werte gewählte Merkmale, ev Ergebnis der Engine, schritt/schritte Assistent,
+   tueren offen?, gesendet letzte Anfrage, formular Eingaben, nummer SCHÄFER-Code, korbId bearbeitete Warenkorb-Position. */
 const S = { def: null, werte: {}, ev: null, schritt: 0, schritte: [], tueren: false, bausatz: null, gesendet: null, bild: '', formular: {}, nummer: null, masse: null, korbId: null };
 /* Warenkorb (warenkorb.js): mehrere Ausführungen sammeln und zusammen anfragen; S.korbId = Position, die gerade bearbeitet wird */
 const Korb = createWarenkorb({ esc, api, onExtern: () => korbGeaendert(), onHinweis: t => toast(t) });
 // Start im Studio (schnell da); wer zuletzt einen Raum gewählt hatte, startet in diesem Raum (startUmgebung)
+// Einstellungen der Ansicht (Raum, Maße, Beispielbestückung, Qualität), gemerkt im Browser unter „ks-…“
 const UI = { umgebung: LS.get('ks-umgebung') || '', masse: false, inhalt: LS.get('ks-inhalt') !== '0', qualitaet: LS.get('ks-qualitaet') || 'high' };
+// Engine rechnen und Ergebnis übernehmen; pinned = gerade gewählte Merkmale (sie bleiben, andere weichen)
 function auswerten(eingabe, pinned) {
   const ev = evaluate(S.def, eingabe, pinned ? { pinned } : {});
   S.ev = ev; S.werte = { ...ev.values };
@@ -105,6 +119,7 @@ function alleSetzen(w = {}) {
   auswerten(ohneExtras(alt));
   P.extras.setzen(alt);
 }
+// Auswahl in die Adresse schreiben (?merkmal=wert…), damit Link und Neu-Laden dieselbe Ausführung zeigen; auch Verlauf für Rückgängig
 function adresseSchreiben() {
   const q = new URLSearchParams(location.search);
   for (const ch of S.def.characteristics) q.set(ch.id, S.werte[ch.id]);
@@ -125,6 +140,8 @@ const anfrageHinweis = () => P.extras.hinweis();
 const dateiname = endung => `SCHAEFER_${S.def.name.replace(/[^A-Za-z0-9ÄÖÜäöüß]+/g, '-')}_${code() || 'Konfiguration'}${endung}`;
 
 /* ---------- 3. 3D-Bühne ---------- */
+/* Grafik-Einstellungen für die Bühne: Qualitätsstufe (standard | high | ultra, Standard high, gemerkt unter ks-qualitaet)
+   und Materialien der Bemaßung in SCHÄFER-Blau #009FE3 (Schwenkbereich der Türen 9 % deckend, Strichlinie 30 mm / 20 mm Lücke). */
 const GFX = (() => {
   const M = {}; let aniso = 8;
   return {
@@ -139,9 +156,12 @@ const GFX = (() => {
     maxAniso: () => aniso,
   };
 })();
+// motionUntil: bis dahin pausiert die Standbild-Verfeinerung (Einblendungen der Oberfläche); lastInput: letzte Eingabe auf der Bühne
 const APP = { motionUntil: 0, lastInput: 0 };
 let Stage = null, Float = null, bauNr = 0, ersterAufbau = true;
+// Feste Ansichtsknöpfe [id der Bühne (product-stage.js SHOTS), Name, Symbol]
 const ANSICHTEN = [['hero', 'Perspektive', 'perspektive'], ['front', 'Front', 'front'], ['open', 'Innenraum', 'innen'], ['side', 'Seite', 'seite']];
+// Eingebaute Räume: k = Kennung (wie szenen.js und product-stage.js BG), t = Name, bg = kleines CSS-Vorschaubild im Menü
 let UMGEBUNGEN = [
   { k: 'studio', t: 'Studio', bg: 'radial-gradient(circle at 50% 70%, #FAFBFC, #E2E5E8)' },
   { k: 'umkleide', t: 'Umkleide', bg: 'radial-gradient(ellipse 14% 6% at 68% 38%, #009FE3 0 98%, transparent 100%), repeating-linear-gradient(90deg, #B48B60 0 3px, #9C774F 3px 4px) 58% 0 / 24% 74% no-repeat, linear-gradient(180deg, #DAD7D1 0 74%, #A3A19C 74% 100%)' },
@@ -166,12 +186,14 @@ const Start = { qualitaet: null };
 function vorladenPlanen() {
   if (navigator.connection?.saveData) return;   // Datensparmodus: Räume erst laden, wenn sie gewählt werden
   const namen = [RAUM, ...UMGEBUNGEN.map(u => u.k)].filter((k, i, a) => k !== 'studio' && a.indexOf(k) === i);
+  // 2500 ms nach dem ersten Bild; kürzer = Raumwechsel früher sofort möglich, aber Konkurrenz mit den Teilen der Ausführung
   setTimeout(() => Szenen.vorladen(namen), 2500);   // erst die Teile der Ausführung und die Beispielbestückung
 }
 function qualitaetNachschalten() {
   const ziel = Start.qualitaet; if (!ziel) return;
   const versuch = () => {
     if (Start.qualitaet !== ziel) return;   // inzwischen selbst gewählt
+    // Höhere Qualität erst nach 2,5 s und 1,5 s ohne Eingabe, sonst alle 0,7 s erneut versuchen
     if (performance.now() - (APP.lastInput || 0) < 1500 || bauLaeuft || bauTimer) { setTimeout(versuch, 700); return; }   // nicht mitten im Drehen
     Start.qualitaet = null; GFX.quality.level = ziel; Stage.applyQuality();
     if (!$('#szene').hidden) szeneZeichnen();
@@ -189,6 +211,7 @@ const Szenen = createSzenen({ produktBreite: () => (S.masse ? S.masse.breite / 1
 /** Ränder der Bühne: gleichmäßig, unten die Werkzeugleiste, mit Bemaßung mehr Platz */
 function raender() {
   const w = $('#stageWrap'), b = $('#pillTools'), W = w.clientWidth || 1, H = $('#stage').clientHeight || 1;
+  // Rand 5,5 % der kürzeren Seite, mindestens 16 px; mit Bemaßung quer 14 % (≥ 92 px), oben 7 % (≥ 30 px). Je Seite höchstens 30 % (unten 42 %).
   const m = Math.max(16, Math.min(W, H) * 0.055), mass = UI.masse, q = mass ? Math.max(92, W * 0.14) : m, v = mass ? Math.max(30, H * 0.07) : m;   // q/v: Rand quer/oben (Bemaßung braucht Platz)
   const da = b && b.offsetParent && b.style.visibility !== 'hidden', cs = da ? getComputedStyle(b) : null;
   // Telefon: Leiste hochkant am linken Rand → Platz links statt unten
@@ -206,6 +229,7 @@ function posieren(dir, { offen = S.tueren, aspect = null, ra = null } = {}) {
 /** Ansicht einer Bühnenaufnahme: auf der Bühne mit den echten Rändern, für Bilder (anderes Format) mit gleichem Rand ringsum */
 function shotPose(id, { aspect }) {
   // Produktfoto (Speichern-Dialog): Blick leicht von vorn rechts aus etwa Augenhöhe; mit langer Brennweite gerechnet (siehe produktfoto)
+  // Produktfoto: Blickrichtung (0,58 | 0,1 | 1,5), Ränder 10 % (oben 8 %)
   if (id === 'portrait') return posieren(new THREE.Vector3(0.58, 0.1, 1.5), { offen: false, aspect, ra: { links: 0.1, rechts: 0.1, oben: 0.08, unten: 0.1 } });
   const sh = Stage?.shots[id]; if (!sh) return null;
   if (sh.target && sh.span) {
@@ -222,6 +246,7 @@ function rahmen(dur = 600) {
   const z = Stage.ziel, dir = z.position.clone().sub(z.target), dist = dir.length(); if (dist < 1e-4) return;
   let zoom = 1;
   if (R.letzte && R.letzte.punkte) zoom = dist / pose(R.letzte.punkte, dir, { fov: Stage.camera.fov, aspect: R.letzte.aspect, raender: R.letzte.ra }).dist;
+  // Eigener Zoom unter 8 % Abweichung wird verworfen (Produkt rastet auf die Einpassung); erlaubt 0,3–2,5-fach
   if (Math.abs(zoom - 1) < 0.08) zoom = 1;
   const neu = posieren(dir); if (!neu) return;
   zoom = THREE.MathUtils.clamp(zoom, 0.3, 2.5);
@@ -268,6 +293,7 @@ const inhaltNachladen = () => P.inhaltLaden && S.bausatz && Promise.resolve(P.in
   toast('Die Beispielbestückung konnte nicht geladen werden.', 'fehler');
 });
 let bauTimer = 0;
+// Umbau 40 ms nach der letzten Änderung (mehrere Klicks = ein Umbau)
 const bauPlanen = () => { clearTimeout(bauTimer); bauTimer = setTimeout(() => { bauTimer = 0; neuAufbauen(); }, 40); };
 /* Hinweis nach dem Laden: wie sich das Modell bedienen lässt (verschwindet von selbst oder beim ersten Anfassen) */
 let hinweisUhr = 0;
@@ -277,6 +303,7 @@ function drehHinweis(an) {
   const touch = matchMedia('(hover: none)').matches;
   $('b', h).textContent = touch ? 'Waagrecht ziehen zum Drehen' : 'Klicken und ziehen Sie zum Drehen';
   $('small', h).textContent = touch ? `Zwei Finger: zoomen${beweglich() ? ' · Punkte antippen: ' + P.texte.oeffnen : ''}` : `Mausrad: zoomen${beweglich() ? ' · Punkte anklicken: ' + P.texte.oeffnen : ''}`;
+  // Bedienhinweis nach 750 ms einblenden, 3200 ms stehen lassen
   hinweisUhr = setTimeout(() => { h.classList.add('an'); hinweisUhr = setTimeout(() => h.classList.remove('an'), 3200); }, 750);
 }
 /** Hat das Produkt etwas zum Öffnen (Türen, Schubladen)? Sonst fallen Knopf und Ansicht „Innenraum“ weg */
@@ -299,6 +326,7 @@ function masseZeichnen(neu = false) {
   if (!UI.masse) { Stage.Dims.show(false, neu); if (neu) Stage.Dims.clear(); return; }
   Stage.Dims.clear();
   if (!S.gruppe) return;
+  // eng: Bühne schmaler als 520 px (Paket kann dann weniger Maße zeichnen)
   P.bemassen({ THREE, gruppe: S.gruppe, dim: Stage.Dims.dim, offen: Stage.Doors.list.some(t => t.target > 0.5), eng: $('#stage').clientWidth < 520, ansicht });
   Stage.Dims.show(true, neu); Stage.invalidate();
 }
@@ -327,6 +355,7 @@ function szeneOffen(an, mitTaste = false) {
   el.hidden = !auf; b.setAttribute('aria-expanded', String(auf));
   if (auf && mitTaste) $('#szene [data-tab][aria-pressed="true"]')?.focus({ preventScroll: true });
   if (!auf && drin) b.focus({ preventScroll: true });
+  // Menü „Szene“ öffnet in 200 ms
   if (auf && !reduziert()) el.animate([{ opacity: 0, transform: 'translateY(8px) scale(.985)' }, { opacity: 1, transform: 'none' }], { duration: 200, easing: 'cubic-bezier(.22,1,.36,1)' });
 }
 /** Einzelne Tür umschalten (Knopf oder Klick auf die Tür) */
@@ -347,6 +376,7 @@ function buehneStarten() {
   // Fenster, Spaltenbreite, Vollbild: die Bühne meldet die neue Größe und zeichnet gleich danach – hier nur neu einpassen
   // (kein eigenes Zeichnen, kein Kamera-Flug: Modell und Blick bleiben, nur das Format ändert sich)
   const groesseNeu = () => { if (!Stage) return; if (rendert) { groesseGeaendert = true; return; } rahmen(0); masseZeichnen(); };
+  // Adapter der Bühne: eigene Räume des Pakets, Kameraposen (shotPose, rahmen.js), Kulisse (szenen.js), neu einpassen bei Größenänderung
   Stage = createProductStage({ host: $('#stage'), labelHost: $('#stageLabels'), GFX, getApp: () => APP, adapter: { umgebungen: UMGEBUNGEN.filter(u => u.datei), shotPose, createScenery: Szenen, onResize: groesseNeu } });
   Stage.applyQuality();
   Stage.setEnvironment(UMGEBUNGEN.some(u => u.k === UI.umgebung) ? UI.umgebung : 'studio');
@@ -372,6 +402,7 @@ function buehneStarten() {
     if (Float && Float.enabled) { Float.toggleFull(); return; }
     const w = $('#stageWrap'); if (document.fullscreenElement) document.exitFullscreen(); else w.requestFullscreen?.().catch(() => {});
   });
+  // 60 ms warten, bis der Browser die neue Größe gemeldet hat
   document.addEventListener('fullscreenchange', () => setTimeout(() => Stage.resize(), 60));
   // Hinweisleisten über dem Kopf (z. B. lokale Testdatenbank) mitrechnen, damit die Bühne ganz ins Fenster passt
   const versatz = () => document.documentElement.style.setProperty('--versatz', Math.max(0, Math.round($('.arbeit').getBoundingClientRect().top + scrollY - $('#kopf').offsetHeight)) + 'px');
@@ -417,6 +448,7 @@ function vorschauStarten() {
 
 /* ---------- 4. Bilder und 3D-Modell herunterladen ---------- */
 const istIOS = () => /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+// Fortschrittsleiste während langer Arbeiten (Renderings, ZIP); fn bekommt p(0–1). Fehler als Meldung, Rückgabe dann null.
 async function arbeiten(text, fn) {
   const el = $('#arbeitet'), bal = $('#arbeitetBalken');
   $('#arbeitetText').textContent = text; bal.style.width = '0%'; el.hidden = false;
@@ -425,6 +457,8 @@ async function arbeiten(text, fn) {
   finally { el.hidden = true; }
 }
 // Bild so zuschneiden bzw. auffüllen, dass das Produkt mittig steht (gleicher Rand links und rechts)
+/* Produkt im Bild suchen (Pixel, die mehr als 40 Farbstufen vom Eckpixel abweichen bzw. Alpha > 24) und mittig mit rand (Anteil, 10 %)
+   ins Zielformat w × h setzen. Abgetastet wird jedes n-te Pixel (etwa 900 Stellen je Zeile). qualitaet: JPEG 0–1. */
 async function zentriert(quelle, w, h, { rand = 0.1, typ = 'image/jpeg', qualitaet = 0.9, grund = '#F4F5F6' } = {}) {
   const img = new Image(); img.src = typeof quelle === 'string' ? quelle : URL.createObjectURL(quelle); await img.decode();
   const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
@@ -477,6 +511,7 @@ function tuerenMerken() {
 }
 /* Produktbild für Zusammenfassung, Anfrage, E-Mail und Angebotsunterlagen: Perspektive, freigestellt (unabhängig vom
    gewählten Hintergrund), Türen geschlossen, mittig mit gleichmäßigem Rand */
+// Produktbild in w × h px: gerechnet in 1,5-facher Größe mit samples Durchläufen (Standard 12), dann zentriert mit 7 % Rand
 function produktbild(w, h, { samples = 12, shot = 'hero', qualitaet = 0.9 } = {}) {
   return nacheinander(async () => {
     const zurueck = tuerenMerken();
@@ -488,6 +523,7 @@ function produktbild(w, h, { samples = 12, shot = 'hero', qualitaet = 0.9 } = {}
   });
 }
 // Vereinfachtes Modell für den Export: ohne Innenleben, Beispielbestückung und Kleinteile, Türen geschlossen
+// Teile mit userData.detail fallen im Export weg (Paket entscheidet, was Detail ist)
 function exportGruppe() {
   const src = S.gruppe; if (!src) throw new Error('Das 3D-Modell ist noch nicht geladen.');
   const tueren = Stage.Doors.list.map(d => [d, d.ang]); for (const [d] of tueren) d.anim.set(0);
@@ -505,6 +541,7 @@ async function laden(art) {
   if (!Stage || !S.gruppe) { toast('Das 3D-Modell wird noch geladen.', 'fehler'); return; }
   await aufbauFertig(); await renderKette;   // Geometrie, Code und Dateiname gehören zum selben Stand
   if (art === 'png4k' || art === 'png8k') {
+    // 8K = 7680 × 4320 px mit 32 Durchläufen, 4K = 3840 × 2160 px mit 48 (weniger bei 8K, weil jeder Durchlauf viermal so viele Pixel hat)
     const [w, h] = art === 'png8k' ? [7680, 4320] : [3840, 2160];
     const blob = await arbeiten(`Bild in ${art === 'png8k' ? '8K' : '4K'} wird berechnet …`, p => nacheinander(() => Stage.renderBlob(w, h, { samples: art === 'png8k' ? 32 : 48, pose: posieren(Stage.ziel.position.clone().sub(Stage.ziel.target), { aspect: w / h, ra: { links: 0.07, rechts: 0.07, oben: 0.07, unten: 0.07 } }), onProgress: p })));
     if (blob) { speichern(blob, dateiname(art === 'png8k' ? '_8K.png' : '_4K.png')); }
@@ -514,6 +551,8 @@ async function laden(art) {
       const zurueck = tuerenMerken();
       // frei = freigestellt, exakt mittig auf ruhigem Grund · nah = Detail, füllt das Bild · raum = ganzes Bild im Raum
       const raum = galerieUmgebung();
+      /* Bildermappe: [Ansicht, Dateiname, Art]. Freigestellt 3200 × 2400 → 2560 × 1920 px, Raum 2560 × 1920 px, je 32 Durchläufe.
+         Die Ansichten v-offen, v-schloss, v-ablage stammen aus einem Paket (KL26); fehlen sie in einem Produkt, entfallen die Bilder. */
       const BILDER = [['hero', 'Perspektive', 'frei'], ['v-offen', 'Perspektive-offen', 'frei'], ['front', 'Front', 'frei'], ['open', 'Innenraum', 'frei'], ['side', 'Seite', 'frei'],
         ['top', 'Von-oben', 'frei'], ['back', 'Rueckseite', 'frei'], ['v-schloss', 'Detail-Schloss', 'nah'], ['v-ablage', 'Detail-Innenraum', 'nah'],
         ['hero', 'Raum-Perspektive', 'raum'], ['open', 'Raum-Innenraum', 'raum']].filter(([id]) => Stage.shots[id]);
@@ -541,6 +580,7 @@ async function laden(art) {
   } else if (art === 'glb') {
     const blob = await arbeiten('3D-Modell wird erstellt …', async () => {
       const { GLTFExporter } = await import('three/addons/exporters/GLTFExporter.js');
+      // Texturen im Export höchstens 1024 px (kleinere Datei; für 3D-Ansicht in CAD und Präsentationen genügt das)
       const data = await new GLTFExporter().parseAsync(exportGruppe(), { binary: true, onlyVisible: true, maxTextureSize: 1024 });
       return new Blob([data], { type: 'model/gltf-binary' });
     });
@@ -556,10 +596,12 @@ async function laden(art) {
       // AR Quick Look: Verweis mit rel="ar" und Bild als erstes Kind öffnet das Produkt direkt in der Kamera
       if (arAdresse) URL.revokeObjectURL(arAdresse);   // vorheriges AR-Modell freigeben
       const a = document.createElement('a'); a.rel = 'ar'; a.href = arAdresse = URL.createObjectURL(blob); a.download = dateiname('.usdz');
+      // Link 4000 ms im DOM lassen, damit Safari ihn sicher verarbeitet
       const img = document.createElement('img'); img.alt = ''; a.append(img); document.body.append(a); a.click(); setTimeout(() => a.remove(), 4000);
     } else { speichern(blob, dateiname('.usdz')); }
   }
 }
+// Text der Konfiguration (Konfiguration.txt in der Bildermappe), Zeilenende \r\n für Windows-Editoren
 function beschreibung() {
   const zeilen = S.schritte.flatMap(s => s.merkmale).filter(sichtbar).map(ch => `${ch.name}: ${anzeigeWert(ch, S.werte[ch.id])}`);
   return [`${S.def.kontakt?.name || 'SCHÄFER Werke'} – ${S.def.name}`, '', titelText(), `Typ: ${typ()}`, `SCHÄFER-Code: ${code()}`,
@@ -568,6 +610,7 @@ function beschreibung() {
 }
 
 /* ---------- 5. Schritte und Auswahl ---------- */
+// Schritte des Assistenten: je Gruppe aus produkt.json einer (leere fallen weg), dann eigene Schritte des Pakets, dann Zusammenfassung und Anfrage
 function schritteBilden() {
   const gruppen = (S.def.groups || []).filter(g => S.def.characteristics.some(c => c.group === g.id));
   const ohne = S.def.characteristics.filter(c => !gruppen.some(g => g.id === c.group));
@@ -585,6 +628,7 @@ const anzeigeWert = (ch, v) => P.anzeige(ch, v) ?? nameOf(ch, v);
 /* Wählbar: gemeinsam/auswahl.js – frühere Schritte und dieser Schritt bleiben, wie sie sind; spätere passen sich an */
 const wertKonflikt = (ch, vid) => widerspruch(S.def, S.ev, ch, vid), wertFrei = (ch, vid) => !wertKonflikt(ch, vid);
 // Erklärung für nicht wählbare Werte: Regeltext, sonst aus der Regel abgeleitet (kein „Geht nicht“)
+// Regeltexte unter 15 Zeichen gelten als zu knapp; dann wird ein Satz aus der Bedingung gebildet
 function grund(ch, vid) {
   const al = S.ev.state[ch.id]?.allowed, m = !al || al.map(String).includes(String(vid)) ? wertKonflikt(ch, vid) : null;
   if (m && m.id !== ch.id) return `${anzeigeWert(ch, vid)} gibt es nicht mit ${anzeigeWert(m, S.werte[m.id])} – erst ${m.name} ändern.`;
@@ -598,6 +642,7 @@ function grund(ch, vid) {
   }
   return (S.ev.state[ch.id]?.reasons || {})[vid] || 'Diese Kombination ist nicht möglich.';
 }
+// HTML eines Merkmals: Zahl (Stepper), Text (Eingabefeld), Farbfelder (lauter RAL-Werte) oder Wahlknöpfe mit Piktogramm
 function merkmalHtml(ch) {
   const st = S.ev.state[ch.id] || {}, aktuell = S.werte[ch.id];
   const kopf = `<div class="gruppe-kopf"><h3 id="m-${esc(ch.id)}">${esc(ch.name)}</h3><span class="gewaehlt">${esc(anzeigeWert(ch, aktuell))}</span></div>`;
@@ -611,6 +656,7 @@ function merkmalHtml(ch) {
   const info = v => frei(v) ? '' : `<span class="opt-i" tabindex="0" role="note" aria-label="${esc(grund(ch, v.id))}">i<span class="opt-tip" role="tooltip">${esc(grund(ch, v.id))}</span></span>`;
   if (istFarbe(ch)) {
     const knoepfe = ch.values.map(v => {
+      // Haken dunkel auf hellen Farben: Helligkeit nach YIQ (0,299 R + 0,587 G + 0,114 B) über 150 von 255
       const c = COLORS[String(v.id)], h = c.hex.replace('#', ''), hell = (parseInt(h.slice(0, 2), 16) * 299 + parseInt(h.slice(2, 4), 16) * 587 + parseInt(h.slice(4, 6), 16) * 114) / 1000 > 150;
       return `<button type="button" role="radio" class="farbe${c.metallic ? ' metall' : ''}" style="--c:${esc(c.hex)};--haken:${hell ? '#1A1A1A' : '#FFFFFF'}" data-m="${esc(ch.id)}" data-v="${esc(v.id)}" aria-checked="${String(v.id) === String(aktuell)}"${frei(v) ? '' : ' aria-disabled="true"'} aria-label="${esc(v.name)}">${info(v)}</button>`;
     }).join('');
@@ -638,6 +684,7 @@ function navHtml() {
     <button class="ds-cur" type="button" aria-haspopup="true" aria-expanded="false" id="dsCur"><span class="n">${zwei(S.schritt + 1)} / ${zwei(n)}</span><span class="t">${esc(s.name)}</span>${ICON.runter}</button>
     <button class="ds-arr" type="button" data-ds="weiter" aria-label="Nächster Schritt"${S.schritt === n - 1 ? ' disabled' : ''}>${ICON.pfeilR}</button></div><div class="ds-segs">${segs}</div>`;
 }
+// Schrittleiste und aktuellen Schritt neu zeichnen (ganzer Inhalt wird ersetzt); fokus: Auswahl, die danach den Fokus bekommt
 function zeichnen({ neu = false, fokus = null } = {}) {
   if (!S.def) return;
   const scroll = window.scrollY, hier = S.schritte[S.schritt]?.id;
@@ -662,6 +709,7 @@ function schrittWechseln(i) {
   const schmal = !!Float?.enabled, fenster = schmal ? Float.hoehe : 0;
   // gemessen am Inhalt – die Schrittleiste selbst haftet und hat beim Scrollen keine feste Lage
   const kopfH = getComputedStyle($('#kopf')).position === 'sticky' ? $('#kopf').offsetHeight : 0;   // Telefon: Kopf scrollt mit weg
+  // 8 px Luft unter Kopf, Schrittleiste und (Telefon) 3D-Fenster
   const nav = $('#schritte'), top = Math.max(0, $('#inhalt').getBoundingClientRect().top - nav.offsetHeight + window.scrollY - kopfH - fenster - 8);
   if (schmal ? Math.abs(window.scrollY - top) > 8 : window.scrollY > top) window.scrollTo({ top, behavior: reduziert() ? 'auto' : 'smooth' });
   if (['zusammenfassung', 'anfrage'].includes(S.schritte[i].id)) { codeRegistrieren(); if (Stage && ansicht === 'open') zeigeAnsicht('hero'); else if (S.tueren) { S.tueren = false; Stage?.doors('all', false); tuerKnopf(); } }
@@ -680,6 +728,7 @@ function mitWahl(vorher, cid, vid) {
   }
   return ev;
 }
+// Auswahl übernehmen: Engine rechnen, Adresse schreiben, neu zeichnen, 3D-Umbau planen
 function waehlen(cid, vid) {
   if (sendet) return;
   const ch = charById(S.def, cid); if (!ch) return;
@@ -708,6 +757,8 @@ const typ = () => (S.ev && S.ev.numbers && S.ev.numbers.typeKey) || '';
    nächsten Schritte (Anfragen, Warenkorb, Speichern, Bilder). Darunter – über den Pfeil erreichbar – Renderings in der gewählten
    Umgebung und die gewählte Ausstattung in der Reihenfolge der Schritte (#zsUnten außerhalb der Arbeitsfläche, volle Breite). */
 // Formate passen zu den Kacheln (3 : 2 Spalten, gleiche Zeilenhöhe) – nichts wird beschnitten
+/* Renderings der Zusammenfassung: aspekt = Breite/Höhe (2,1 breit, 1,4 schmal), dir oder shot = Blick, rand = Luft um das Produkt (Anteil),
+   offen = Türen offen. Gerechnet im gewählten Raum (Studio → bevorzugter Raum des Pakets). */
 const GALERIE_ALLE = [
   { alt: 'Im Raum', aspekt: 2.1, dir: [0.62, 0.2, 1.3], rand: 0.14, offen: false, klasse: 'breit' },
   { alt: 'Innenraum', aspekt: 1.4, shot: 'open', rand: 0.07, offen: true, klasse: 'schmal' },
@@ -773,6 +824,7 @@ function zusUntenZeichnen(an) {
 }
 /* Renderings der Zusammenfassung: nacheinander in der gewählten Umgebung (im Studio: im Startraum des Produkts), je Ausführung einmal */
 let galerieLauf = 0;
+// Je Ausführung und Raum einmal gerechnet; Bühne pausiert solange. Fehler nur im Log, die Kacheln bleiben leer.
 async function galerieStarten() {
   if (!Stage || !S.gruppe || !$('#zsGalerie')) return;
   const env = galerieUmgebung(), key = JSON.stringify([zustand(), env]);
@@ -794,6 +846,7 @@ async function galerieStarten() {
         if (Stage.env !== env) { Stage.setEnvironment(env); await Szenen.bereit(env); }
         Stage.setDoors(g.offen ? 'open' : 'closed', true, true);
         const dir = new THREE.Vector3(...(g.dir || Stage.shots[g.shot]?.dir || [0.6, 0.2, 1.3]));
+        // Breite Kacheln 1680 px, schmale 1120 px; 14 Durchläufe je Bild (mehr = glatter, länger)
         const w = g.aspekt > 1.8 ? 1680 : 1120, h = Math.round(w / g.aspekt);
         const pose = posieren(dir, { offen: g.offen, aspect: g.aspekt, ra: { links: g.rand, rechts: g.rand, oben: g.rand, unten: g.rand } });
         const blob = await Stage.renderBlob(w, h, { pose, samples: 14 });
@@ -823,6 +876,7 @@ function bildGross(start) {
   document.body.append(d); d.showModal(); zeigen();
   d.addEventListener('click', e => { const b = e.target.closest('[data-bd]'); if (b) { if (b.dataset.bd === 'zu') d.close(); else gehe(Number(b.dataset.bd)); } else if (e.target === d || e.target.tagName === 'FIGURE') d.close(); });
   d.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') gehe(-1); else if (e.key === 'ArrowRight') gehe(1); });
+  // Wischen ab 50 px blättert
   let x0 = null; d.addEventListener('pointerdown', e => { x0 = e.clientX; }); d.addEventListener('pointerup', e => { if (x0 !== null && Math.abs(e.clientX - x0) > 50) gehe(e.clientX < x0 ? 1 : -1); x0 = null; }); d.addEventListener('pointercancel', () => { x0 = null; });
   d.addEventListener('close', () => d.remove());
 }
@@ -830,6 +884,8 @@ function bildGross(start) {
 /* Konfiguration speichern: großes Bild des Produkts auf einem Grund, der sich nach der
    Türfarbe richtet; darunter „Auf diesem Gerät merken“ und „SCHÄFER-Code kopieren“ bzw. den Link. */
 function rgbVon(hex) { const h = String(hex || '#C9CDCF').replace('#', ''); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); }
+/* Hintergrund des Speichern-Dialogs aus der letzten Farbe im Ablauf: helle Türen (Helligkeit > 0,62) auf Grau #70767D (55 % gemischt),
+   dunkle/farbige auf ihrer um 48 % aufgehellten Farbe; nach unten Verlauf zu #F7F8F9. */
 function grundVerlauf() {
   const farbe = S.def.characteristics.filter(istFarbe).at(-1);   // letzte Farbe im Ablauf prägt die Front
   const c = rgbVon(COLORS[String(farbe && S.werte[farbe.id])]?.hex), L = (c[0] * 299 + c[1] * 587 + c[2] * 114) / 255000;
@@ -853,6 +909,7 @@ function freigestellt() {
       /* Produktfoto wie im Katalog: lange Brennweite (18° statt der Bühnenoptik) aus etwa Augenhöhe – senkrechte Kanten bleiben
          senkrecht, nichts kippt. Gerechnet im Fotomodus der Bühne: Studiolicht und ein echter, weicher Schatten auf dem Boden,
          der an Füßen, Sockel oder Sitzbank ansetzt; freigestellt (Alpha), damit der Hintergrund des Dialogs durchscheint. */
+      // Produktfoto 2100 × 1500 px, 24 Durchläufe in Häppchen zu 4, Brennweite 18° (Bühne 28°), dann 1500 × 1000 px mit 4,5 % Rand
       const roh = await Stage.renderShot('portrait', 2100, 1500, { samples: 24, chunk: 4, presentation: 'editorial', allowPaused: true, fov: 18 });
       if (!roh) throw new Error('Bild nicht gerechnet');
       const blob = await zentriert(await new Promise(r => roh.toBlob(r, 'image/png')), 1500, 1000, { rand: 0.045, typ: 'blob' });
@@ -867,6 +924,7 @@ async function kopieren(knopf, text) {
   if (knopf.classList.contains('kopiert')) return true;   // doppelt geklickt: Anzeige läuft schon
   try { await navigator.clipboard.writeText(text); } catch { if (!knopf.closest('dialog')) toast(text); return false; }
   const vorher = knopf.innerHTML; knopf.classList.add('kopiert'); knopf.innerHTML = `${ICON.haken}<span>Kopiert</span>`;
+  // „Kopiert“ 1600 ms zeigen
   setTimeout(() => { if (knopf.isConnected) { knopf.classList.remove('kopiert'); knopf.innerHTML = vorher; } }, 1600);
   return true;
 }
@@ -920,6 +978,7 @@ function bildAktualisieren() {
   clearTimeout(bildTimer);
   bildTimer = setTimeout(async () => {
     const nr = ++bildNr;
+    // Bild der Zusammenfassung 800 × 600 px mit 10 Durchläufen, 150 ms nach der letzten Änderung
     try { const b = await produktbild(800, 600, { samples: 10 }); if (nr !== bildNr) return; S.bild = b; for (const id of ['#zusBild', '#anfrageBild', '[data-bild-aktuell]']) { const img = $(id); if (img) img.src = b; } } catch (e) { console.warn('Vorschaubild', e); }
   }, 150);
 }
@@ -933,6 +992,7 @@ function zusammenfassungAktualisieren() {
   bildAktualisieren();
 }
 let registriert = '';
+// Code beim Server vergeben lassen (einmal je Auswahl). Nebenwirkung: Netz, schreibt in der Datenbank (nummern).
 function codeRegistrieren() {
   const key = schluessel(); if (registriert === key) return;
   registriert = key;
@@ -1019,6 +1079,7 @@ function korbOffen(an, { neu = null } = {}) {
   } else if (!leiste.hidden) {
     leiste.classList.toggle('an', false); schleier.classList.toggle('an', false); document.documentElement.classList.toggle('korb-offen', false);
     $$('[data-akt="warenkorb"]').forEach(b => b.setAttribute('aria-expanded', 'false'));
+    // 260 ms = Dauer der Ausblende-Animation der Seitenleiste (.korb-leiste, .26s in konfigurator.css); bei Änderung beide anpassen
     setTimeout(() => { if (!leiste.classList.contains('an')) { leiste.hidden = true; schleier.hidden = true; } }, reduziert() ? 0 : 260);
     if (korbFokus && document.contains(korbFokus)) korbFokus.focus({ preventScroll: true });
     korbFokus = null;
@@ -1080,6 +1141,8 @@ async function inKorb({ ersetzen = false } = {}) {
     formularLesen();
     let bild = '';
     if (Stage && S.gruppe) {
+      // Positionsbild: 640 × 480 px JPEG 0,82; über 70 000 Zeichen (≈ 52 KB) zweiter Versuch 480 × 360 px, sonst ohne Bild.
+      // Grenze klein halten: der Warenkorb liegt im localStorage (meist 5 MB) und der Server nimmt höchstens 160 000 Zeichen je Bild an.
       try { bild = await produktbild(640, 480, { samples: 10, qualitaet: 0.82 }); if (bild.length > 70000) bild = await produktbild(480, 360, { samples: 8, qualitaet: 0.76 }); } catch { /* ohne Bild */ }
       if (bild.length > 70000) bild = '';
     }
@@ -1103,6 +1166,8 @@ function korbBearbeiten(id) {
   alleSetzen(x.zustand); S.korbId = id; S.gesendet = null; korbOffen(false); adresseSchreiben(); zeichnen(); bauPlanen(); schrittWechseln(0);
 }
 
+/* Formular „Anfrage“ (bzw. Dank nach dem Senden). Längen im Formular: Nachricht 1900, Name 120, E-Mail 160, Firma 160, Telefon 60,
+   PLZ/Ort 90 Zeichen; der Server kürzt unabhängig davon (server/anfragen.js). Feld „website“ ist die Falle für Roboter (unsichtbar). */
 function anfrageHtml() {
   if (S.gesendet) {
     const g = S.gesendet, viele = (g.positionen || []).length > 1;
@@ -1155,6 +1220,7 @@ function feldFehler(input, text) {
   input.addEventListener('input', () => { input.removeAttribute('aria-invalid'); m.remove(); }, { once: true });
 }
 let sendet = false, anfrageId = '', anfrageStand = '';
+// Anfrage absenden (Warenkorb oder einzelne Ausführung). Nebenwirkung: Netz (/api/anfrage), danach Warenkorb leeren, Dank anzeigen.
 async function senden() {
   const f = $('#anfrage'); if (!f || sendet) return;
   formularLesen();
@@ -1171,6 +1237,7 @@ async function senden() {
   const werte = { ...S.werte }, titel = titelText(), key = schluessel(), extras = anfrageHinweis();
   const stand = JSON.stringify([zustand(), d, menge, korb.map(x => [x.id, x.menge, x.zeit])]);
   if (anfrageStand !== stand) { anfrageStand = stand; anfrageId = crypto.randomUUID?.() || String(Date.now()) + Math.random().toString(36).slice(2); }   // gleicher Inhalt erneut gesendet = gleiche Anfrage
+  // Erstes Wort mit 4–5 Ziffern gilt als PLZ, der Rest als Ort
   const [plz, ...ortTeile] = String(d.ort || '').trim().split(/\s+/), istPlz = /^\d{4,5}$/.test(plz || '');
   const kontakt = { name: d.name.trim(), email: d.email.trim(), unternehmen: String(d.unternehmen || '').trim(), telefon: String(d.telefon || '').trim(), plz: istPlz ? plz : '', ort: istPlz ? ortTeile.join(' ') : String(d.ort || '').trim() };
   const gemeinsam = String(d.kommentar || '').trim();
@@ -1189,6 +1256,8 @@ async function senden() {
     await arbeiten('Ihre Anfrage wird gesendet …', async p => {
       let bild = ''; const bilder = [];
       if (Stage && S.gruppe) {
+        /* Bilder für Mail und PDF: Hauptbild 1200 × 900 px (16 Durchläufe), über 390 000 Zeichen kleiner 800 × 600; Zusatzansichten Front und
+           Innenraum je 900 × 900 px, nur bis 220 000 Zeichen. Server-Grenzen: 400 000 bzw. 300 000 Zeichen (server/anfragen.js). */
         try { bild = await produktbild(1200, 900, { samples: 16 }); if (bild.length > 390000) bild = await produktbild(800, 600, { samples: 10 }); } catch { /* ohne Bild */ }
         p(0.4);
         for (const [shot, t] of [['front', 'Front'], ...(beweglich() ? [['open', 'Innenraum']] : [])]) {
@@ -1216,6 +1285,7 @@ async function senden() {
 }
 
 /* ---------- 8. Leiste, Dialoge, Ansicht ---------- */
+// Modaler Dialog mit Formular; onSubmit gibt false zurück, um offen zu bleiben
 function dialog(html, onSubmit) {
   const d = document.createElement('dialog'); d.className = 'dlg'; d.innerHTML = `<form method="dialog">${html}</form>`;
   document.body.append(d); d.showModal();
@@ -1224,6 +1294,7 @@ function dialog(html, onSubmit) {
   $('[data-schliessen]', d)?.addEventListener('click', () => d.close());
   return d;
 }
+// Code eingeben: gehört er zu einem anderen Produkt, wird dorthin weitergeleitet
 function codeDialog() {
   dialog(`<h2>SCHÄFER-Code eingeben</h2><p>Mit dem Code aus Ihrer Zusammenfassung oder E-Mail öffnen Sie eine gespeicherte Ausführung.</p>
     <div class="feld"><label for="dCode">Code</label><input id="dCode" class="eingabe" required autocomplete="off" autocapitalize="characters" placeholder="z. B. KLEID-1A2B3C4D-X" style="text-transform:uppercase"></div>
@@ -1247,11 +1318,13 @@ function listeOffen(an) {
   $('#schritte').append(box);
   setTimeout(() => document.addEventListener('click', e => { if (!e.target.closest('.ds-liste, #dsCur')) listeOffen(false); }, { once: true }), 0);
 }
+// Alle Klicks, Eingaben und Tasten der Seite über wenige Listener am document (Inhalte werden ständig neu gezeichnet)
 function bedienungBinden() {
   // Begründung am „i“: innerhalb des Fensters halten
   const tippHalten = e => {
     const i = e.target.closest?.('.opt-i'); if (!i) return;
     const t = $('.opt-tip', i); t.style.removeProperty('--dx');
+    // 12 px Abstand zum Fensterrand
     const r = t.getBoundingClientRect(), dx = r.left < 12 ? 12 - r.left : r.right > innerWidth - 12 ? innerWidth - 12 - r.right : 0;
     t.style.setProperty('--dx', dx + 'px');
   };
@@ -1324,6 +1397,8 @@ function kontaktZeigen(k) {
   if (!k) return;
   for (const a of $$('[data-tel]')) { const klein = $('small', a), ziel = klein ? klein.parentElement : a; a.href = 'tel:' + k.telefon.replace(/[^+0-9]/g, ''); a.title = `${k.name}, Beratung ${k.telefon}`; if (klein) klein.textContent = a.classList.contains('fuss-tel') ? k.name : 'Beratung'; ziel.replaceChildren(...(klein ? [klein] : []), k.telefon); }
 }
+/* Ablauf: WebGL prüfen, Produktdaten (meist schon von vorab.js geholt), Paket laden, Startausführung bestimmen (Warenkorb-Position,
+   ?code=, Werte in der Adresse, sonst „start“ aus produkt.json), zeichnen, Bühne starten, 3D aufbauen. Fehler zeigen die Fehlerseite. */
 async function start() {
   if (!window.__ksWebGL) { fehlerSeite(); return; }
   // Schlüsselfeld: Eingabe merken, Enter = Öffnen bzw. Speichern
@@ -1371,6 +1446,7 @@ async function start() {
     await neuAufbauen();
     vorschauStarten();
     if (UI.inhalt) inhaltNachladen();
+    // 1500 ms nach dem ersten Bild lädt das Paket weitere Teile im Hintergrund (vorabLaden)
     setTimeout(() => P.vorabLaden?.(S.bausatz, S.werte), 1500);
   } catch (e) {
     console.error(e);
