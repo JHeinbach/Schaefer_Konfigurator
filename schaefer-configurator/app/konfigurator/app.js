@@ -169,13 +169,16 @@ const APP = { motionUntil: 0, lastInput: 0 };
 let Stage = null, Float = null, bauNr = 0, ersterAufbau = true;
 // Feste Ansichtsknöpfe [id der Bühne (product-stage.js SHOTS), Name, Symbol]
 const ANSICHTEN = [['hero', 'Perspektive', 'perspektive'], ['front', 'Front', 'front'], ['open', 'Innenraum', 'innen'], ['side', 'Seite', 'seite']];
-// Eingebaute Räume: k = Kennung (wie szenen.js und product-stage.js BG), t = Name, bg = kleines CSS-Vorschaubild im Menü
+// Eingebaute Räume: k = Kennung (wie szenen.js und product-stage.js BG), t = Name, bg = Vorschau im Menü „Szene“.
+// Die Raumbilder (app/raeume/<k>-vorschau.webp, 240 × 160 px) sind aus den GLB-Räumen mit dem Licht der Bühne gerechnet, ohne Produkt,
+// damit sie für jedes Produkt stimmen. Nach Änderungen an einem Raum neu rechnen. Die Farbe dahinter gilt, solange das Bild lädt.
+const vorschau = (k, farbe) => `url(/app/raeume/${k}-vorschau.webp) center / cover no-repeat, ${farbe}`;
 let UMGEBUNGEN = [
   { k: 'studio', t: 'Studio', bg: 'radial-gradient(circle at 50% 70%, #FAFBFC, #E2E5E8)' },
-  { k: 'umkleide', t: 'Umkleide', bg: 'radial-gradient(ellipse 14% 6% at 68% 38%, #009FE3 0 98%, transparent 100%), repeating-linear-gradient(90deg, #B48B60 0 3px, #9C774F 3px 4px) 58% 0 / 24% 74% no-repeat, linear-gradient(180deg, #DAD7D1 0 74%, #A3A19C 74% 100%)' },
-  { k: 'werkstatt', t: 'Werkhalle', bg: 'linear-gradient(90deg, transparent 0 18%, #C99A45 18% 24%, transparent 24% 100%), linear-gradient(180deg, transparent 0 46%, #33525C 46% 74%, #C4C5C2 74% 100%), repeating-linear-gradient(0deg, #F1F0EC 0 6px, #D9D7D1 6px 7px)' },
-  { k: 'buero', t: 'Personalraum', bg: 'radial-gradient(circle at 70% 36%, #3B3F43 0 10%, transparent 11%), linear-gradient(180deg, #E3E0DA 0 74%, #C9B497 74% 100%)' },
-  { k: 'beton', t: 'Sichtbeton', bg: 'radial-gradient(ellipse 14% 6% at 70% 40%, #009FE3 0 98%, transparent 100%), linear-gradient(180deg, #BDBBB6 0 74%, #C7AE8E 74% 100%)' },
+  { k: 'umkleide', t: 'Umkleide', bg: vorschau('umkleide', '#DAD7D1') },
+  { k: 'werkstatt', t: 'Werkhalle', bg: vorschau('werkstatt', '#D9D7D1') },
+  { k: 'buero', t: 'Personalraum', bg: vorschau('buero', '#E3E0DA') },
+  { k: 'beton', t: 'Sichtbeton', bg: vorschau('beton', '#BDBBB6') },
 ];
 /** Räume des Produkts: „umgebungen“ wählt aus den eingebauten aus, „raeume“ bringt eigene mit, „umgebung“ ist der bevorzugte Raum
     (Galeriebilder, wird zuerst vorgeladen). Geöffnet wird im Studio, außer der Besucher hatte zuletzt einen Raum gewählt. */
