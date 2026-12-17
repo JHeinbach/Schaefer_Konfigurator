@@ -48,7 +48,7 @@ export function createFenster({ wrap, spalte, schliessen, erlaubt, onWechsel = (
   return {
     get state() { return zustand; }, get enabled() { return mq.matches; },
     toggleFull() { zustand === 'gross' ? klein() : gross(); },
-    /** Höhe, die die 3D-Ansicht oben verdeckt (für Sprünge zu einem Schritt); nur wenn sie per CSS oben klebt */
-    get hoehe() { return mq.matches && erlaubt() && getComputedStyle(spalte).position === 'sticky' ? spalte.offsetHeight : 0; },
+    /** Höhe, die die 3D-Ansicht oben verdeckt (für Sprünge zu einem Schritt) */
+    get hoehe() { return mq.matches && erlaubt() ? spalte.offsetHeight : 0; },
   };
 }

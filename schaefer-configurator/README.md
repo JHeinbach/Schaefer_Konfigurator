@@ -97,7 +97,7 @@ schaefer-configurator/
 │   ├── konfigurator.html    Konfigurator (/<produkt>)
 │   ├── konfigurator/        Ablauf, Warenkorb, Vorschau, Räume; produkt.js ist der Vertrag mit den Paketen
 │   ├── buehne/              3D-Bühne (Three.js): Licht, Kamera, Bedienung; kit.js laden Pakete als konfigurator/kit
-│   ├── raeume/              Umkleide, Werkhalle, Personalraum und Sichtbeton (GLB, Einrichtung und Licht)
+│   ├── raeume/              vier Raum-Umgebungen als 3D-Modell (Umkleide, Werkstatt, Büro, Sichtbeton)
 │   ├── admin.html, admin/   Admin-Bereich (/admin)
 │   ├── zugang.html, zugang/ Seite für das Entwicklerpasswort
 │   ├── bilder/              Logo, Zeichen, Bild der Produktauswahl
@@ -114,10 +114,6 @@ schaefer-configurator/
 ```
 
 Alle einstellbaren Werte stehen mit Datei, Zeile, Einheit und Wirkung in [`docs/EINSTELLUNGEN.md`](docs/EINSTELLUNGEN.md). Jede Code-Datei beginnt mit einem Kopfkommentar (Zweck, Abschnitte, Aufrufer).
-
-## Eingebaute Räume anpassen
-
-Zu jedem Modell in `app/raeume/` gehört ein gleichnamiges JS-Modul. Es ergänzt die GLB beim Laden einmalig. Die Maße in `ausbau.js` und den vier Modulen beziehen sich auf Meter bei 0,90 m Produktbreite. `konfigurator/szenen.js` verschiebt die Gruppen `links` und `rechts` mit der Produktbreite. Deko und Möbel gehören in dieselbe Gruppe, damit die Kamera sie zusammen ausblendet. `licht.js` berechnet die Lichtverläufe auf Boden und Wand. Nach einem Modelltausch die Namen von Bauteilen und Werkstoffen mit `node --test tests/raeume.test.mjs` prüfen. Räume aus Produktpaketen brauchen nur ihre eigene GLB.
 
 ## Ordner weitergeben
 
