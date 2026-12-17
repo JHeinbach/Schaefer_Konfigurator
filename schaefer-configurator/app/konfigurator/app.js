@@ -102,8 +102,8 @@ const S = { def: null, werte: {}, ev: null, schritt: 0, schritte: [], tueren: fa
 /* Warenkorb (warenkorb.js): mehrere Ausführungen sammeln und zusammen anfragen; S.korbId = Position, die gerade bearbeitet wird */
 const Korb = createWarenkorb({ esc, api, onExtern: () => korbGeaendert(), onHinweis: t => toast(t) });
 // Start im Studio (schnell da); wer zuletzt einen Raum gewählt hatte, startet in diesem Raum (startUmgebung)
-// Einstellungen der Ansicht (Raum, Maße, Beispielbestückung, Qualität), gemerkt im Browser unter „ks-…“
-const UI = { umgebung: LS.get('ks-umgebung') || '', masse: false, inhalt: LS.get('ks-inhalt') !== '0', qualitaet: LS.get('ks-qualitaet') || 'high' };
+// Einstellungen der Ansicht (Raum, Maße, Beispielbestückung, Qualität), gemerkt im Browser unter „ks-…“; laedt = Raum, der gerade lädt
+const UI = { laedt: '', umgebung: LS.get('ks-umgebung') || '', masse: false, inhalt: LS.get('ks-inhalt') !== '0', qualitaet: LS.get('ks-qualitaet') || 'high' };
 // Engine rechnen und Ergebnis übernehmen; pinned = gerade gewählte Merkmale (sie bleiben, andere weichen)
 function auswerten(eingabe, pinned) {
   const ev = evaluate(S.def, eingabe, pinned ? { pinned } : {});
@@ -172,13 +172,13 @@ const ANSICHTEN = [['hero', 'Perspektive', 'perspektive'], ['front', 'Front', 'f
 // Eingebaute Räume: k = Kennung (wie szenen.js und product-stage.js BG), t = Name, bg = kleines CSS-Vorschaubild im Menü
 let UMGEBUNGEN = [
   { k: 'studio', t: 'Studio', bg: 'radial-gradient(circle at 50% 70%, #FAFBFC, #E2E5E8)' },
-  { k: 'umkleide', t: 'Umkleide', bg: 'radial-gradient(ellipse 14% 6% at 68% 38%, #009FE3 0 98%, transparent 100%), repeating-linear-gradient(90deg, #B48B60 0 3px, #9C774F 3px 4px) 58% 0 / 24% 74% no-repeat, linear-gradient(180deg, #DAD7D1 0 74%, #A3A19C 74% 100%)' },
-  { k: 'werkstatt', t: 'Werkhalle', bg: 'linear-gradient(90deg, transparent 0 18%, #C99A45 18% 24%, transparent 24% 100%), linear-gradient(180deg, transparent 0 46%, #33525C 46% 74%, #C4C5C2 74% 100%), repeating-linear-gradient(0deg, #F1F0EC 0 6px, #D9D7D1 6px 7px)' },
-  { k: 'buero', t: 'Personalraum', bg: 'radial-gradient(circle at 70% 36%, #3B3F43 0 10%, transparent 11%), linear-gradient(180deg, #E3E0DA 0 74%, #C9B497 74% 100%)' },
-  { k: 'beton', t: 'Sichtbeton', bg: 'radial-gradient(ellipse 14% 6% at 70% 40%, #009FE3 0 98%, transparent 100%), linear-gradient(180deg, #BDBBB6 0 74%, #C7AE8E 74% 100%)' },
+  { k: 'umkleide', t: 'Umkleide', bg: '#849e98' },
+  { k: 'werkstatt', t: 'Werkhalle', bg: '#4a636c' },
+  { k: 'buero', t: 'Personalraum', bg: '#d2d7bd' },
+  { k: 'beton', t: 'Sichtbeton', bg: '#bdbbb6' },
 ];
 /** Räume des Produkts: „umgebungen“ wählt aus den eingebauten aus, „raeume“ bringt eigene mit, „umgebung“ ist der bevorzugte Raum
-    (Galeriebilder, wird zuerst vorgeladen). Geöffnet wird im Studio, außer der Besucher hatte zuletzt einen Raum gewählt. */
+    (Galeriebilder). Ein gemerkter Raum lädt parallel zum ersten Produktbild. */
 let RAUM = 'umkleide';
 // Räume des Produkts zusammenstellen (eingebaute, ausgewählte, eigene) und den bevorzugten Raum RAUM bestimmen
 function umgebungenBilden(def) {
@@ -187,18 +187,8 @@ function umgebungenBilden(def) {
   RAUM = [def.umgebung, 'umkleide', UMGEBUNGEN.find(u => u.k !== 'studio')?.k].find(k => UMGEBUNGEN.some(u => u.k === k)) || 'studio';
   if (!UMGEBUNGEN.some(u => u.k === UI.umgebung)) UI.umgebung = 'studio';
 }
-/* Laden in zwei Stufen, damit schnell ein drehbares Bild da ist:
-   • Studio: zuerst nur das Produkt; danach laden alle Räume nacheinander im Hintergrund, ein Wechsel geht dann sofort.
-   • Gemerkter Raum: Produkt und Raum laden zusammen und erscheinen gemeinsam (kein Raum, der nachträglich auftaucht).
-   In beiden Fällen zeichnet die Bühne zuerst in „Standard“ und schaltet in Ruhe auf die gewählte Qualität hoch. */
+// Erst das drehbare Produkt, dann die höhere Bildqualität, sobald die Kamera ruht.
 const Start = { qualitaet: null };
-// Räume nach dem ersten Bild nacheinander im Hintergrund laden
-function vorladenPlanen() {
-  if (navigator.connection?.saveData) return;   // Datensparmodus: Räume erst laden, wenn sie gewählt werden
-  const namen = [RAUM, ...UMGEBUNGEN.map(u => u.k)].filter((k, i, a) => k !== 'studio' && a.indexOf(k) === i);
-  // 2500 ms nach dem ersten Bild; kürzer = Raumwechsel früher sofort möglich, aber Konkurrenz mit den Teilen der Ausführung
-  setTimeout(() => Szenen.vorladen(namen), 2500);   // erst die Teile der Ausführung und die Beispielbestückung
-}
 // Nach dem schlichten ersten Bild auf die gewählte Qualität umschalten, sobald niemand dreht und nichts umgebaut wird
 function qualitaetNachschalten() {
   const ziel = Start.qualitaet; if (!ziel) return;
@@ -223,8 +213,10 @@ const Szenen = createSzenen({ produktBreite: () => (S.masse ? S.masse.breite / 1
 /** Ränder der Bühne: gleichmäßig, unten die Werkzeugleiste, mit Bemaßung mehr Platz */
 function raender() {
   const w = $('#stageWrap'), b = $('#pillTools'), W = w.clientWidth || 1, H = $('#stage').clientHeight || 1;
-  // Rand 5,5 % der kürzeren Seite, mindestens 16 px; mit Bemaßung quer 14 % (≥ 92 px), oben 7 % (≥ 30 px). Je Seite höchstens 30 % (unten 42 %).
-  const m = Math.max(16, Math.min(W, H) * 0.055), mass = UI.masse, q = mass ? Math.max(92, W * 0.14) : m, v = mass ? Math.max(30, H * 0.07) : m;   // q/v: Rand quer/oben (Bemaßung braucht Platz)
+  // Rand 5,5 % der kürzeren Seite (in der Raumperspektive 12,2 %, damit Wand und Boden zu sehen sind), mindestens 16 px;
+  // mit Bemaßung quer 14 % (≥ 92 px), oben 7 % (≥ 30 px). Je Seite höchstens 30 % (unten 42 %). Detailansichten bleiben produktfüllend.
+  const raum = ansicht === 'hero' && UMGEBUNGEN.some(u => u.k === UI.umgebung && u.k !== 'studio' && !u.datei);
+  const m = Math.max(16, Math.min(W, H) * (raum ? 0.122 : 0.055)), mass = UI.masse, q = mass ? Math.max(92, W * 0.14) : m, v = mass ? Math.max(30, H * 0.07) : m;   // q/v: Rand quer/oben (Bemaßung braucht Platz)
   const da = b && b.offsetParent && b.style.visibility !== 'hidden', cs = da ? getComputedStyle(b) : null;
   // Telefon: Leiste hochkant am linken Rand → Platz links statt unten
   if (cs && cs.flexDirection === 'column') {
@@ -290,18 +282,17 @@ async function umbauen() {
   await Stage.prepare(gruppe);
   await aktuell;   // laufendes Rendering erst fertigstellen; wartende Renderings beginnen nach dem Umbau
   if (nr !== bauNr) { Stage.disposeGroup(gruppe); return; }
-  // Erstes Bild im gemerkten Raum: Produkt und Raum erscheinen zusammen
-  if (ersterAufbau && Stage.env !== 'studio') { await Szenen.bereit(Stage.env); if (nr !== bauNr) { Stage.disposeGroup(gruppe); return; } }
   Stage.setContent(gruppe);
   S.masse = gruppe.userData.masse; S.gruppe = gruppe; GALERIE = GALERIE_ALLE.filter(g => !g.offen || beweglich()); ansichtenZeichnen(); tuerKnopf(); R.punkte = punkte; Szenen.aktualisieren();
   if (ersterAufbau) {
     ersterAufbau = false;
     Stage.applyShot('hero', { dur: 0 }); Stage.setMode('3d'); Stage.ready(); rahmenMerken(); drehHinweis(true);
-    vorladenPlanen(); qualitaetNachschalten();
+    qualitaetNachschalten();
   } else rahmen(700);
   if (S.tueren) Stage.doors('all', true);
   masseZeichnen(true);
   zusammenfassungAktualisieren();
+  if ($('#zsGalerie')) galerieStarten();
 }
 // Beispielbestückung nachladen und neu aufbauen; geht das nicht, Schalter auf „Aus“
 const inhaltNachladen = () => P.inhaltLaden && S.bausatz && Promise.resolve(P.inhaltLaden(S.bausatz)).then(da => {
@@ -359,16 +350,22 @@ const seg = (name, items, cur, beschriftung) => `<div class="seg" role="group" a
 const schalter = (name, text, an) => `<button type="button" class="schalter" role="switch" aria-checked="${an}" data-${name}="${an ? 0 : 1}"><span>${text}</span><i aria-hidden="true"></i></button>`;
 // Menü „Szene“ zeichnen: Reiter Darstellung (Raum, Bemaßung, Beispielbestückung, Qualität) und Herunterladen
 function szeneZeichnen() {
+  const scroll = $('.sz-inhalt')?.scrollTop || 0;
   const tab = UI.tab || 'darstellung', u = UMGEBUNGEN.find(x => x.k === UI.umgebung) || UMGEBUNGEN[0];
   const ld = (art, icon, titel, text) => `<button type="button" data-laden="${art}">${icon}<span><b>${titel}</b><small>${text}</small></span></button>`;
   const inhalt = tab === 'laden'
     ? `<div class="ll">${ld('mappe', ICON.mappe, 'Bildermappe', 'Alle Ansichten als ZIP')}${ld('png4k', ICON.bild, 'Bild in 4K', 'Aktueller Blickwinkel')}${ld('png8k', ICON.bild, 'Bild in 8K', 'Für Druck und Großformat')}${ld('glb', ICON.wuerfel, '3D-Modell', 'GLB, vereinfacht')}${ld('usdz', ICON.ar, istIOS() ? 'In AR ansehen' : 'AR-Modell', istIOS() ? 'Im Raum aufstellen' : 'Für iPhone und iPad')}</div>`
-    : `<div class="sz-gruppe"><div class="sz-l"><span>Hintergrund</span><b>${u.t}</b></div><div class="sz-bgs">${UMGEBUNGEN.map(x => `<button type="button" class="sz-bg" data-umgebung="${x.k}" aria-pressed="${UI.umgebung === x.k}" aria-label="${x.t}" title="${x.t}"><i style="background:${x.bg}"></i></button>`).join('')}</div></div>
+    : `<div class="sz-gruppe"><div class="sz-l"><span>Umgebung</span><b role="status">${UI.laedt ? esc(UMGEBUNG_NAME(UI.laedt)) + ' lädt …' : esc(u.t)}</b></div>
+        <div class="sz-bgs">${UMGEBUNGEN.map(x => {
+          const bild = !x.datei && x.k !== 'studio' ? `<img src="/app/raeume/${x.k}.webp" alt="">` : '';
+          return `<button type="button" class="sz-bg" data-umgebung="${esc(x.k)}" aria-pressed="${UI.umgebung === x.k}" aria-busy="${UI.laedt === x.k}" title="${esc(x.t)}"><i style="background:${esc(x.bg)}">${bild}</i><span>${esc(x.t)}</span></button>`;
+        }).join('')}</div></div>
       ${schalter('masse', 'Bemaßung', UI.masse)}${P.inhaltLaden ? schalter('inhalt', 'Beispielbestückung', UI.inhalt) : ''}
       <div class="sz-zeile"><span>Qualität</span>${seg('qualitaet', Object.entries(QUALITAET), Start.qualitaet || GFX.quality.level, 'Darstellungsqualität')}</div>`;
   // Neu zeichnen, ohne den Tastaturfokus zu verlieren
   const akt = document.activeElement, merk = akt && akt.closest('#szene') ? ['tab', 'umgebung', 'qualitaet', 'masse', 'inhalt'].map(k => [k, akt.dataset[k]]).find(([, v]) => v !== undefined) : null;
   $('#szene').innerHTML = `<div class="sz-kopf">${seg('tab', [['darstellung', 'Darstellung'], ['laden', 'Herunterladen']], tab, 'Bereich')}<button type="button" class="sz-zu" data-szene-zu aria-label="Schließen">${ICON.x}</button></div><div class="sz-inhalt">${inhalt}</div>`;
+  $('.sz-inhalt').scrollTop = scroll;
   if (merk) $(['masse', 'inhalt'].includes(merk[0]) ? `#szene [data-${merk[0]}]` : `#szene [data-${merk[0]}="${merk[1]}"]`)?.focus({ preventScroll: true });
 }
 // Menü „Szene“ öffnen/schließen (an: true/false, undefined = umschalten); mitTaste: Fokus in das Menü setzen
@@ -390,13 +387,24 @@ function tuerUmschalten(id) {
   S.tueren = Stage.Doors.list.filter(x => x.door).every(x => x.target > 0.5); tuerKnopf();   // Schubladen hinter Türen zählen nicht mit
   if (UI.masse) masseZeichnen(true);
 }
-// Raum wechseln und merken (ks-umgebung); im Raum zur Perspektive wechseln
-function umgebungSetzen(k) {
-  UI.umgebung = k; LS.set('ks-umgebung', k); Szenen.freigeben(); Stage.setEnvironment(k);
-  if (k !== 'studio' && ansicht !== 'hero') zeigeAnsicht('hero'); else rahmen(700);
-  szeneZeichnen();
-  // Zusammenfassung offen: Überschrift und Bilder in der neuen Umgebung
-  if (S.schritte[S.schritt]?.id === 'zusammenfassung') { zusUntenZeichnen(true); galerieStarten(); }
+// Raum wechseln: erst laden (szenen.js waehlen), dann zeigen und merken (ks-umgebung, nicht beim Start); im Raum zur Perspektive wechseln
+async function umgebungSetzen(k, beimStart = false) {
+  UI.laedt = k === 'studio' ? '' : k;
+  if (!$('#szene').hidden) szeneZeichnen();
+  const ok = await Szenen.waehlen(k);
+  if (ok === null) return;
+  UI.laedt = '';
+  if (ok) {
+    UI.umgebung = k;
+    if (!beimStart) LS.set('ks-umgebung', k);
+    // Ein laufendes Galeriebild stellt danach selbst die zuletzt gewünschte Umgebung her.
+    if (!rendert) Stage.setEnvironment(k);
+    if (k !== 'studio' && ansicht !== 'hero' && !beimStart) zeigeAnsicht('hero'); else rahmen(550);
+    if (S.schritte[S.schritt]?.id === 'zusammenfassung') { zusUntenZeichnen(true); galerieStarten(); }
+  } else {
+    toast('Die Umgebung konnte nicht geladen werden. Bitte wählen Sie sie erneut.', 'fehler');
+  }
+  if (!$('#szene').hidden) szeneZeichnen();
 }
 // Bühne anlegen und alle Bedienelemente rund um das 3D-Fenster verbinden
 function buehneStarten() {
@@ -525,7 +533,8 @@ const nacheinander = fn => {
     rendert++;
     const lauf = fn(); aktuell = lauf.catch(() => {});
     try { return await lauf; }
-    finally { rendert--; if (!rendert && groesseGeaendert) { groesseGeaendert = false; Stage.resize(true); } }
+    finally { rendert--; if (!rendert && Stage && Stage.env !== UI.umgebung) Stage.setEnvironment(UI.umgebung);
+      if (!rendert && groesseGeaendert) { groesseGeaendert = false; Stage.resize(true); } }
   });
   renderKette = job.catch(() => {}); return job;
 };
@@ -583,6 +592,7 @@ async function laden(art) {
       const raum = galerieUmgebung();
       /* Bildermappe: [Ansicht, Dateiname, Art]. Freigestellt 3200 × 2400 → 2560 × 1920 px, Raum 2560 × 1920 px, je 32 Durchläufe.
          Die Ansichten v-offen, v-schloss, v-ablage stammen aus einem Paket (KL26); fehlen sie in einem Produkt, entfallen die Bilder. */
+      if (raum !== 'studio' && !await Szenen.bereit(raum)) throw new Error('Die Umgebung konnte nicht geladen werden. Bitte die Bildermappe erneut erstellen.');
       const BILDER = [['hero', 'Perspektive', 'frei'], ['v-offen', 'Perspektive-offen', 'frei'], ['front', 'Front', 'frei'], ['open', 'Innenraum', 'frei'], ['side', 'Seite', 'frei'],
         ['top', 'Von-oben', 'frei'], ['back', 'Rueckseite', 'frei'], ['v-schloss', 'Detail-Schloss', 'nah'], ['v-ablage', 'Detail-Innenraum', 'nah'],
         ['hero', 'Raum-Perspektive', 'raum'], ['open', 'Raum-Innenraum', 'raum']].filter(([id]) => Stage.shots[id]);
@@ -869,23 +879,28 @@ let galerieLauf = 0;
 // Je Ausführung und Raum einmal gerechnet; Bühne pausiert solange. Fehler nur im Log, die Kacheln bleiben leer.
 async function galerieStarten() {
   if (!Stage || !S.gruppe || !$('#zsGalerie')) return;
-  const env = galerieUmgebung(), key = JSON.stringify([zustand(), env]);
+  const env = galerieUmgebung(), key = JSON.stringify([zustand(), env, UI.inhalt]);
   if (S.galerie?.key === key) { galerieZeigen(); return; }
   const lauf = ++galerieLauf;
   S.galerie?.urls.forEach(u => u && URL.revokeObjectURL(u));
   S.galerie = { key, urls: [] };
   galerieZeigen();
+  // Netzwerk nie innerhalb der Renderwarteschlange abwarten. Die Bühne bleibt drehbar.
+  const bereit = env === 'studio' || await Szenen.bereit(env);
+  if (lauf !== galerieLauf) return;
+  if (S.schritte[S.schritt]?.id !== 'zusammenfassung') { S.galerie.key = ''; return; }
+  if (!bereit) { galerieFehler(); return; }
   await nacheinander(async () => {
+    if (lauf !== galerieLauf) return;
     const zurueck = tuerenMerken(), vorher = Stage.env;
     Stage.pause(true);   // das 3D-Fenster bleibt stehen, während im Hintergrund in der Umgebung gerechnet wird
     try {
       if (Stage.env !== env) Stage.setEnvironment(env);
-      await Szenen.bereit(env);
       for (const [i, g] of GALERIE.entries()) {
         // abbrechen, wenn eine neue Galerie startet, das Produkt umgebaut wird oder die Zusammenfassung verlassen wurde
         if (lauf !== galerieLauf) return;
         if (bauTimer || bauLaeuft || S.schritte[S.schritt]?.id !== 'zusammenfassung') { S.galerie.key = ''; return; }
-        if (Stage.env !== env) { Stage.setEnvironment(env); await Szenen.bereit(env); }
+        if (Stage.env !== env) Stage.setEnvironment(env);
         Stage.setDoors(g.offen ? 'open' : 'closed', true, true);
         const dir = new THREE.Vector3(...(g.dir || Stage.shots[g.shot]?.dir || [0.6, 0.2, 1.3]));
         // Breite Kacheln 1680 px, schmale 1120 px; 14 Durchläufe je Bild (mehr = glatter, länger)
@@ -896,7 +911,12 @@ async function galerieStarten() {
         S.galerie.urls[i] = URL.createObjectURL(blob); galerieZeigen();
       }
     } finally { const soll = UI.umgebung || vorher; if (Stage.env !== soll) Stage.setEnvironment(soll); zurueck(); Stage.pause(false); Stage.invalidate(true); }
-  }).catch(e => { console.warn('Renderings der Zusammenfassung', e); if (lauf === galerieLauf && S.galerie) S.galerie.key = ''; });
+  }).catch(e => { console.warn('Renderings der Zusammenfassung', e); if (lauf === galerieLauf) galerieFehler(); });
+}
+function galerieFehler() {
+  S.galerie.key = '';
+  const el = $('#zsGalerie');
+  if (el) el.innerHTML = '<div class="zs-fehler" role="status">Die Bilder konnten nicht geladen werden. <button class="btn leise" type="button" data-akt="galerie-neu">Erneut versuchen</button></div>';
 }
 // Fertige Renderings in die Kacheln setzen
 function galerieZeigen() {
@@ -1420,6 +1440,7 @@ function bedienungBinden() {
     else if (akt === 'merken') Extras.speichern();
     else if (akt === 'merkliste') Extras.liste();
     else if (akt === 'speichern') speichernDialog();
+    else if (akt === 'galerie-neu') { zusUntenZeichnen(true); galerieStarten(); }
     else if (akt === 'zs-runter') $('#zsUnten')?.scrollIntoView({ behavior: reduziert() ? 'auto' : 'smooth', block: 'start' });
     else if (akt === 'warenkorb') { formularLesen(); korbOffen($('#korbLeiste').hidden); }
     else if (akt === 'korb-anfragen') { formularLesen(); korbOffen(false); schrittWechseln(S.schritte.findIndex(x => x.id === 'anfrage')); }
@@ -1499,9 +1520,8 @@ async function start() {
   zeichnen();
   // Erst schlicht zeichnen, die gewählte Qualität kommt nach dem ersten Bild (qualitaetNachschalten)
   if (GFX.quality.level !== 'standard') { Start.qualitaet = GFX.quality.level; GFX.quality.level = 'standard'; }
-  // Gemerkter Raum: gleich mitladen (das erste Bild wartet darauf); sonst laden die Räume erst nach dem ersten Bild
-  if (UI.umgebung !== 'studio') Szenen.freigeben();
-  try { buehneStarten(); }
+  const gemerkt = UI.umgebung; UI.umgebung = 'studio';
+  try { buehneStarten(); if (gemerkt !== 'studio') umgebungSetzen(gemerkt, true); }
   catch (e) { console.error(e); fehlerSeite('Die 3D-Darstellung konnte nicht gestartet werden. Bitte laden Sie die Seite neu.'); return; }
   try {
     S.bausatz = await P.laden();

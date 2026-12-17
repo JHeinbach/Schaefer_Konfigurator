@@ -53,7 +53,7 @@ h1 { margin: 0; font-size: clamp(30px, 3.2vw, 42px); font-weight: 300; line-heig
 .produkte[data-anzahl="1"] { grid-template-columns: minmax(0, 1080px); justify-content: center; }
 .produkte[data-anzahl="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .platzhalter { height: 480px; border-radius: var(--r); background: var(--fill); }
-.kachel { display: flex; flex-direction: column; height: 100%; border-radius: var(--r); background: var(--fill); color: var(--ink); text-decoration: none; transition: background-color .22s; animation: rein .5s var(--ease) both; }
+.kachel { position: relative; display: flex; flex-direction: column; height: 100%; border-radius: var(--r); background: var(--fill); color: var(--ink); text-decoration: none; transition: background-color .22s; animation: rein .5s var(--ease) both; }
 /* Bühne: alle Ausführungen liegen übereinander, eine ist zu sehen; jede steht auf derselben Bodenlinie */
 .kachel-bild { position: relative; height: 380px; overflow: hidden; }
 .kachel-bild img { position: absolute; inset: 40px 24px 0; width: calc(100% - 48px); height: calc(100% - 40px); object-fit: contain; object-position: 50% 100%; mix-blend-mode: multiply; opacity: 0; transform: translateX(26px); transition: opacity .7s var(--ease), transform .9s var(--ease); }
@@ -61,31 +61,36 @@ h1 { margin: 0; font-size: clamp(30px, 3.2vw, 42px); font-weight: 300; line-heig
 .kachel-bild img.da { opacity: 1; transform: none; }
 .kachel-bild img.weg { transform: translateX(-26px); }
 .kachel-text { display: flex; flex: 1; flex-direction: column; padding: 34px 30px 30px; }
-.kachel-name { font-size: 19px; font-weight: 600; line-height: 1.35; }
+.kachel-name { margin: 0; overflow-wrap: anywhere; font-size: 19px; font-weight: 600; line-height: 1.35; }
 .kachel-zeile { margin-top: 2px; color: var(--ink-2); font-size: 16px; }
-.kachel-jetzt { display: flex; align-items: center; gap: 12px; min-height: 22px; margin-top: 14px; color: var(--ink-3); font-size: 14px; }
-.kachel-jetzt span { transition: opacity .3s; }
-.kachel-jetzt span.wechselt { opacity: 0; }
-.punkte { display: inline-flex; gap: 5px; }
-.punkte i { width: 6px; height: 6px; border-radius: 3px; background: var(--line-2); transition: width .5s var(--ease), background-color .5s; }
-.punkte i.da { width: 18px; background: var(--brand); }
-.kachel-los { display: inline-flex; align-items: center; gap: 12px; margin-top: auto; padding-top: 26px; color: var(--brand-ink); font-size: 17px; }
-.kachel-los > i { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--brand); color: #fff; transition: background-color .22s; }
+.kachel-jetzt { position: relative; z-index: 1; display: flex; align-items: center; flex-wrap: wrap; align-self: flex-start; margin: 12px -6px 0; }
+.kachel-jetzt button { display: grid; place-items: center; width: 30px; height: 36px; border: 0; border-radius: 999px; padding: 0; background: none; color: var(--ink-2); cursor: pointer; }
+.kachel-jetzt button:hover { background: #e2e8ec; }
+.punkt::before { content: ''; width: 8px; height: 8px; border-radius: 4px; background: #99a6ae; transition: width .3s var(--ease), background-color .3s; }
+.punkt[aria-pressed="true"]::before { width: 22px; background: var(--brand-ink); }
+.kachel-jetzt .pause { margin-left: 6px; }
+.pause::before { content: ''; width: 9px; height: 12px; border-inline: 3px solid currentColor; }
+.pause.start::before { width: 0; border: 6px solid transparent; border-left: 9px solid currentColor; margin-left: 7px; }
+.kachel-los { display: inline-flex; align-items: center; align-self: flex-start; gap: 12px; min-height: 46px; margin-top: 22px; padding: 0 20px; border-radius: 999px; background: var(--brand-ink); color: #fff; font-size: 16px; font-weight: 600; text-decoration: none; transition: background-color .2s; }
+.kachel-los::after { content: ''; position: absolute; inset: 0; border-radius: var(--r); }
+.kachel-los > i { order: 2; }
+.kachel.ohne-bild { display: flex; min-height: 0; }
 .kachel-los svg { width: 22px; height: 22px; stroke-width: 1.8; transition: transform .38s var(--ease); }
 /* Ein einzelnes Produkt: Text links, große Bühne rechts */
 @media (min-width: 701px) {
-  [data-anzahl="1"] .kachel { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); min-height: 480px; }
+  [data-anzahl="1"] .kachel { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); min-height: clamp(390px, 55vh, 500px); }
+  [data-anzahl="1"] .kachel.ohne-bild { grid-template-columns: 1fr; min-height: 0; }
   [data-anzahl="1"] .kachel-bild { order: 2; height: auto; }
   [data-anzahl="1"] .kachel-bild img { inset: 44px 44px 0 0; width: calc(100% - 44px); height: calc(100% - 92px); }
-  [data-anzahl="1"] .kachel-text { justify-content: center; padding: 48px; }
-  [data-anzahl="1"] .kachel-name { font-size: 30px; font-weight: 300; }
+  [data-anzahl="1"] .kachel-text { justify-content: center; padding: clamp(30px, 4vw, 56px); }
+  [data-anzahl="1"] .kachel-name { font-size: clamp(28px, 3vw, 38px); font-weight: 400; }
   [data-anzahl="1"] .kachel-zeile { margin-top: 6px; font-size: 17px; }
-  [data-anzahl="1"] .kachel-jetzt { margin-top: 30px; }
-  [data-anzahl="1"] .kachel-los { margin-top: 0; padding-top: 30px; }
+  [data-anzahl="1"] .kachel-jetzt { margin-top: 16px; }
+  [data-anzahl="1"] .kachel-los { margin-top: 22px; }
 }
 @media (hover: hover) {
   .kachel:hover { background: #F0F1F2; }
-  .kachel:hover .kachel-los > i { background: var(--brand-ink); }
+  .kachel-los:hover { background: #005e8c; }
   .kachel:hover .kachel-los svg { transform: translate(2px, -2px); }
 }
 @keyframes rein { from { opacity: 0; } to { opacity: 1; } }
@@ -108,9 +113,10 @@ h1 { margin: 0; font-size: clamp(30px, 3.2vw, 42px); font-weight: 300; line-heig
 @media (max-width: 700px) {
   .produkte, .produkte[data-anzahl] { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   .kopf-innen { height: 52px; } .logo img { height: 33px; } .logo-trenner, .logo-wort { display: none; }
-  .kachel-bild { height: 300px; } .kachel-bild img { inset: 28px 20px 0; width: calc(100% - 40px); height: calc(100% - 28px); }
-  .kachel-text { padding: 24px 22px 22px; } .kachel-los { padding-top: 20px; }
+  .kachel-bild { height: clamp(210px, 34svh, 300px); } .kachel-bild img { inset: 28px 20px 0; width: calc(100% - 40px); height: calc(100% - 28px); }
+  .kachel-text { padding: 24px 22px 22px; } .kachel-los { width: 100%; justify-content: center; margin-top: 14px; }
   .platzhalter { height: 366px; }
 }
+@media (max-width: 395px) { .tel span { display: none; } .tel { padding: 12px; } }
 @media (max-width: 430px) { .tel small { display: none; } .tel { gap: 8px; font-size: 13px; } .tel svg { width: 18px; height: 18px; } }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .kachel-jetzt .pause { display: none; } *, *::before, *::after { animation: none !important; transition: none !important; } }

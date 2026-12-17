@@ -3,7 +3,7 @@
    ---------------------------------------------------------------------
    Inhalt
      1. Öffentlich: Katalog, Produkt, Codes, Warenkorb, Anfrage (gedrosselt)
-     2. Admin: Anmeldung, Produkte und Pakete, Anfragen, Team – alles außer der Anmeldung nur mit Sitzung
+     2. Admin: Anmeldung, Produkte und Pakete, Anfragen, Team – alles außer der Anmeldung nur mit Sitzung und passendem Recht der Rolle
      3. apiBeantworten(): Vorfilter, Schutz vor fremden Seiten (CSRF), Fehler einheitlich
    ===================================================================== */
 /* Aufgerufen von: server/start.js (apiBeantworten für alle Pfade unter /api/).
@@ -83,56 +83,59 @@ r.get('/api/admin/einladung/:token', async (req, res, { p }) => { await konten.d
 r.post('/api/admin/einladung', async (req, res) => { await konten.drossel('einladung:' + netz(req), 30); sendJson(res, 200, await konten.einladungEinloesen(await readJson(req, 8192), res)); });
 r.post('/api/admin/anmelden', async (req, res) => sendJson(res, 200, await konten.anmelden(await readJson(req, 8192), netz(req), res)));
 r.post('/api/admin/abmelden', async (req, res) => { await konten.abmelden(req, res); sendJson(res, 200, {}); });
-/** Route nur für Angemeldete: Sitzungs-Cookie und Admin-Schlüssel des Tabs (X-Admin, siehe konten.js). Ohne eingerichtete Zwei-Faktor-
+/** Route nur für Angemeldete mit passendem Recht der Rolle (konten.ROLLEN; recht null = jedes Konto): Sitzungs-Cookie und Admin-Schlüssel des Tabs (X-Admin, siehe konten.js). Ohne eingerichtete Zwei-Faktor-
     Anmeldung nur das Nötigste, um sie einzurichten – sie ist für jedes Konto Pflicht. ohneTab: nur Cookie, für reine Produktdaten, die der
     Browser auch über Weiterleitungen zur Dateiablage lädt (dorthin darf keine eigene Kopfzeile mit). */
 // Admin-Routen, die auch ohne eingerichtete Zwei-Faktor-Anmeldung erlaubt sind („methode pfad“)
 const OHNE_ZWEIFAKTOR = new Set(['get /ich', 'post /zweifaktor', 'put /zweifaktor']);
 // Rückgabe von tun wird als JSON gesendet, außer tun hat selbst geantwortet (Datei, Weiterleitung). wer = E-Mail für das Protokoll.
-const admin = (methode, pfad, tun, { ohneTab = false } = {}) => r[methode]('/api/admin' + pfad, async (req, res, o) => {
+const route = recht => (methode, pfad, tun, { ohneTab = false } = {}) => r[methode]('/api/admin' + pfad, async (req, res, o) => {
   const ich = await konten.wer(req, { tab: !ohneTab }); if (!ich) fail(401, 'Bitte anmelden.', { code: 'anmelden' });
   if (!ich.totp && !OHNE_ZWEIFAKTOR.has(`${methode} ${pfad}`)) fail(403, 'Bitte zuerst die Zwei-Faktor-Anmeldung einrichten.', { code: 'zweifaktor_noetig', hinweis: 'Sie ist für jedes Konto Pflicht.' });
+  if (recht && !konten.darf(ich, recht)) fail(403, 'Dafür fehlt Ihrem Konto die Berechtigung.', { code: 'recht', hinweis: 'Bitte jemanden mit vollem Zugriff fragen.' });
   const a = await tun({ req, res, ich, wer: ich.email, ...o }); if (!res.headersSent) sendJson(res, 200, a ?? {});
 });
+const admin = route(null), produkt = route('produkte'), anfrage = route('anfragen'), team = route('team');
 admin('get', '/ich', ({ ich }) => ({ konto: konten.oeffentlich(ich) }));
-admin('get', '/produkte', async () => ({ produkte: await produkte.liste() }));
+produkt('get', '/produkte', async () => ({ produkte: await produkte.liste() }));
 // Hochladen: 1. was fehlt?  2. fehlende Dateien (in Teilen bis 4 MB)  3. Liste prüfen  4. übernehmen
 // Größe eines Upload-Teils: 4 MB in Byte. Muss zu TEIL in app/admin/paket.js passen und unter der Grenze für den
 // Inhalt einer Vercel-Funktion (4,5 MB) bleiben. Größer = weniger Aufrufe, aber auf Vercel abgelehnt.
 const TEIL = 4 * 1024 * 1024;
 // Höchstzahl Dateien je Paket: MAX.dateien aus gemeinsam/paket.js
-admin('post', '/dateien/fehlen', async ({ req }) => ({ fehlen: await ablage.fehlende(((await readJson(req, 256 * 1024)).dateien || []).slice(0, MAX.dateien)) }));
-admin('put', '/dateien/:sha', async ({ req, p, suche }) => { const b = await readBody(req, TEIL), e = suche.get('endung') || ''; if (suche.has('teil')) await ablage.teil(p.sha, e, Number(suche.get('teil')), b); else await ablage.ablegen(b, e, p.sha); });
-admin('post', '/dateien/:sha/zusammensetzen', async ({ req, p }) => { const b = await readJson(req, 8192); await ablage.zusammensetzen(p.sha, String(b.endung || ''), b.teile); });
-admin('post', '/pakete/pruefen', async ({ req }) => { const b = await readJson(req, 256 * 1024), { intern, ...r } = await produkte.pruefen(b.dateien, b.ergaenzen !== false); return r; });
-admin('post', '/pakete/uebernehmen', async ({ req, wer }) => { const b = await readJson(req, 256 * 1024); return produkte.uebernehmen(b.dateien, { wer, notiz: b.notiz, live: b.live === true, ergaenzen: b.ergaenzen !== false }); });
-admin('post', '/reihenfolge', async ({ req, wer }) => produkte.reihenfolge(((await readJson(req, 65536)).ids || []).slice(0, 500), wer));
-admin('post', '/produkte/:id/veroeffentlichen', async ({ req, p, wer }) => produkte.veroeffentlichen(p.id, (await readJson(req, 8192)).version, wer));
-admin('post', '/produkte/:id/sichtbar', async ({ req, p, wer }) => produkte.sichtbarkeit(p.id, (await readJson(req, 8192)).an === true, wer));
-admin('del', '/produkte/:id', ({ p, wer }) => produkte.loeschen(p.id, wer));
-admin('get', '/produkte/:id/dateien', ({ p, suche }) => produkte.dateienVon(p.id, suche.get('version')));
-admin('get', '/produkte/:id/teile', ({ p }) => teile.verzeichnis(p.id));
-admin('get', '/produkte/:id/teil', async ({ p, suche, res }) => {
+produkt('post', '/dateien/fehlen', async ({ req }) => ({ fehlen: await ablage.fehlende(((await readJson(req, 256 * 1024)).dateien || []).slice(0, MAX.dateien)) }));
+produkt('put', '/dateien/:sha', async ({ req, p, suche }) => { const b = await readBody(req, TEIL), e = suche.get('endung') || ''; if (suche.has('teil')) await ablage.teil(p.sha, e, Number(suche.get('teil')), b); else await ablage.ablegen(b, e, p.sha); });
+produkt('post', '/dateien/:sha/zusammensetzen', async ({ req, p }) => { const b = await readJson(req, 8192); await ablage.zusammensetzen(p.sha, String(b.endung || ''), b.teile); });
+produkt('post', '/pakete/pruefen', async ({ req }) => { const b = await readJson(req, 256 * 1024), { intern, ...r } = await produkte.pruefen(b.dateien, b.ergaenzen !== false); return r; });
+produkt('post', '/pakete/uebernehmen', async ({ req, wer }) => { const b = await readJson(req, 256 * 1024); return produkte.uebernehmen(b.dateien, { wer, notiz: b.notiz, live: b.live === true, ergaenzen: b.ergaenzen !== false }); });
+produkt('post', '/reihenfolge', async ({ req, wer }) => produkte.reihenfolge(((await readJson(req, 65536)).ids || []).slice(0, 500), wer));
+produkt('post', '/produkte/:id/veroeffentlichen', async ({ req, p, wer }) => produkte.veroeffentlichen(p.id, (await readJson(req, 8192)).version, wer));
+produkt('post', '/produkte/:id/sichtbar', async ({ req, p, wer }) => produkte.sichtbarkeit(p.id, (await readJson(req, 8192)).an === true, wer));
+produkt('del', '/produkte/:id', ({ p, wer }) => produkte.loeschen(p.id, wer));
+produkt('get', '/produkte/:id/dateien', ({ p, suche }) => produkte.dateienVon(p.id, suche.get('version')));
+produkt('get', '/produkte/:id/teile', ({ p }) => teile.verzeichnis(p.id));
+produkt('get', '/produkte/:id/teil', async ({ p, suche, res }) => {
   const e = await teile.einzeldatei(p.id, suche.get('version'), suche.get('pfad'), suche.has('nr') ? Number(suche.get('nr')) : null, suche.get('sha'));
   if (e.url) { res.writeHead(302, { Location: e.url, 'Cache-Control': 'private, no-store' }); res.end(); return; }
   sendFile(res, e.bytes || await ablage.inhalt(e), { type: MIME[e.endung] });
 }, { ohneTab: true });
-admin('put', '/produkte/:id/teil', async ({ req, p, wer }) => teile.speichern(p.id, await readJson(req, 65536), wer));
-admin('put', '/produkte/:id/datei', async ({ req, p, wer }) => { const b = await readJson(req, 5 * 1024 * 1024); return produkte.dateiAendern(p.id, String(b.pfad || ''), String(b.text ?? ''), { wer, ...(b.version === undefined ? {} : { basisVersion: b.version, basisStand: b.stand }), notiz: `${b.pfad} im Browser geändert`, live: false }); });
-admin('get', '/anfragen', async () => ({ anfragen: await anfragen.liste() }));
-admin('get', '/ki-anleitung', ({ res }) => sendFile(res, Buffer.from(kiAnleitung(), 'utf8'), { type: 'text/markdown; charset=utf-8', name: 'SCHAEFER-Produktordner-Anleitung.md' }));
-admin('get', '/anfragen/tabelle', async ({ res }) => sendFile(res, Buffer.from(await anfragen.tabelle(), 'utf8'), { type: 'text/csv; charset=utf-8', name: 'Anfragen.csv' }));
-admin('get', '/anfragen/:nr', async ({ p }) => { const { kennung, ...a } = await anfragen.eine(p.nr); return { anfrage: a }; });
-admin('put', '/anfragen/:nr', async ({ req, p, wer }) => anfragen.aendern(p.nr, await readJson(req, 16384), wer));
-admin('get', '/anfragen/:nr/pdf/:i', async ({ res, p }) => { const a = await anfragen.eine(p.nr), i = Number(p.i); if (!a.positionen[i]) fail(404, 'Diese Position gibt es nicht.'); sendFile(res, await anfragen.pdfFuer(a, i), { type: 'application/pdf', name: `SCHAEFER_Angebotsunterlagen_${a.nr}${a.positionen.length > 1 ? '-' + (i + 1) : ''}.pdf` }); });
-// Team-Seite: Konten, Bereiche, Mailstand, ob Vorschauschutz aktiv ist, letzte 60 Protokolleinträge
-admin('get', '/team', async () => ({ team: await konten.team(), bereiche: await bereiche(), mail: await mailStand(), vorschau: !!E.zugang, protokoll: await q.alle('SELECT am, wer, was, objekt FROM protokoll ORDER BY id DESC LIMIT 60') }));
-admin('post', '/team', async ({ req, wer }) => konten.einladen(await readJson(req, 8192), wer));
-admin('del', '/team/:id', ({ p, ich }) => konten.entfernen(p.id, ich));
-admin('put', '/bereiche', async ({ req, wer }) => bereicheSetzen((await readJson(req, 16384)).bereiche, wer));
-admin('put', '/mail', async ({ req, wer }) => { await konten.drossel('mail:' + wer, 30); await mailSpeichern(await readJson(req, 8192), wer); });
-admin('post', '/mail/test', async ({ ich, wer }) => { await konten.drossel('mail:' + wer, 30); await testmail(ich.email); return { an: ich.email }; });
-admin('put', '/vorschaupasswort', async ({ req, res, wer }) => zugangAendern((await readJson(req, 4096)).passwort, wer, res));
+produkt('put', '/produkte/:id/teil', async ({ req, p, wer }) => teile.speichern(p.id, await readJson(req, 65536), wer));
+produkt('put', '/produkte/:id/datei', async ({ req, p, wer }) => { const b = await readJson(req, 5 * 1024 * 1024); return produkte.dateiAendern(p.id, String(b.pfad || ''), String(b.text ?? ''), { wer, ...(b.version === undefined ? {} : { basisVersion: b.version, basisStand: b.stand }), notiz: `${b.pfad} im Browser geändert`, live: false }); });
+anfrage('get', '/anfragen', async () => ({ anfragen: await anfragen.liste() }));
+produkt('get', '/ki-anleitung', ({ res }) => sendFile(res, Buffer.from(kiAnleitung(), 'utf8'), { type: 'text/markdown; charset=utf-8', name: 'SCHAEFER-Produktordner-Anleitung.md' }));
+anfrage('get', '/anfragen/tabelle', async ({ res }) => sendFile(res, Buffer.from(await anfragen.tabelle(), 'utf8'), { type: 'text/csv; charset=utf-8', name: 'Anfragen.csv' }));
+anfrage('get', '/anfragen/:nr', async ({ p }) => ({ anfrage: await anfragen.ansicht(p.nr) }));
+anfrage('put', '/anfragen/:nr', async ({ req, p, wer }) => anfragen.aendern(p.nr, await readJson(req, 16384), wer));
+anfrage('get', '/anfragen/:nr/pdf/:i', async ({ res, p }) => { const a = await anfragen.eine(p.nr), i = Number(p.i); if (!a.positionen[i]) fail(404, 'Diese Position gibt es nicht.'); sendFile(res, await anfragen.pdfFuer(a, i), { type: 'application/pdf', name: `SCHAEFER_Angebotsunterlagen_${a.nr}${a.positionen.length > 1 ? '-' + (i + 1) : ''}.pdf` }); });
+// Team-Seite: Konten, Bereiche, Mailstand, ob Vorschauschutz aktiv ist, letzte 60 Protokolleinträge. Ohne Teamrecht nur das eigene Konto.
+admin('get', '/team', async ({ ich }) => (konten.darf(ich, 'team') ? { team: await konten.team(), bereiche: await bereiche(), mail: await mailStand(), vorschau: !!E.zugang, protokoll: await q.alle('SELECT am, wer, was, objekt FROM protokoll ORDER BY id DESC LIMIT 60') } : { team: [{ ...konten.oeffentlich(ich), aktiv: true, zuletzt: ich.zuletzt }] }));
+team('post', '/team', async ({ req, wer }) => konten.einladen(await readJson(req, 8192), wer));
+team('put', '/team/:id', async ({ req, p, ich }) => konten.rolleSetzen(p.id, (await readJson(req, 4096)).rolle, ich));
+team('del', '/team/:id', ({ p, ich }) => konten.entfernen(p.id, ich));
+team('put', '/bereiche', async ({ req, wer }) => bereicheSetzen((await readJson(req, 16384)).bereiche, wer));
+team('put', '/mail', async ({ req, wer }) => { await konten.drossel('mail:' + wer, 30); await mailSpeichern(await readJson(req, 8192), wer); });
+team('post', '/mail/test', async ({ ich, wer }) => { await konten.drossel('mail:' + wer, 30); await testmail(ich.email); return { an: ich.email }; });
+team('put', '/vorschaupasswort', async ({ req, res, wer }) => zugangAendern((await readJson(req, 4096)).passwort, wer, res));
 admin('post', '/zweifaktor', ({ ich }) => konten.zweiFaktorNeu(ich));
 admin('put', '/zweifaktor', async ({ req, ich }) => konten.zweiFaktorBestaetigen(ich, (await readJson(req, 8192)).code));
 

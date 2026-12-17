@@ -3,14 +3,14 @@
    ---------------------------------------------------------------------
    Der Browser schickt nur die Auswahl. Merkmale, Codes, Stückliste und Preise rechnet der Server mit derselben Engine neu und
    speichert sie mit der Anfrage – spätere Änderungen am Produkt verändern alte Anfragen nicht.
-   Inhalt: 1. anlegen(body)  2. E-Mails und PDF  3. Admin: liste(), eine(), aendern(), tabelle() (CSV)
+   Inhalt: 1. anlegen(body)  2. E-Mails und PDF  3. Admin: liste(), eine(), ansicht(), aendern(), tabelle() (CSV)
    ===================================================================== */
 // Aufgerufen von: server/api.js (/api/anfrage und Admin-Routen zu Anfragen).
 import { q, tx, protokoll } from './db.js';
 import { fail } from './http.js';
 import { mailSenden } from './mail.js';
 import { zaehlen } from './konten.js';
-import { bereichVon, emailOk, PLATTFORM } from './bereiche.js';
+import { bereiche, bereichVon, emailOk, PLATTFORM } from './bereiche.js';
 import { einstellungen as E } from './einstellungen.js';
 import { datenFuerAnfrage, nummerFuer } from './produkte.js';
 import { requestReceived, requestToSales } from './vorlagen/mail-vorlagen.js';
@@ -110,14 +110,33 @@ async function mails(a, bilder) {
 }
 
 /* ---------- 3. Admin ---------- */
-// Admin-Liste: die neuesten 1000 Anfragen, Positionen nur mit Titel und Menge
-export const liste = async () => (await q.alle('SELECT nr, status, kontakt, kommentar, eingang, positionen FROM anfragen ORDER BY eingang DESC LIMIT 1000')).map(a => ({ nr: a.nr, status: a.status, eingang: a.eingang, kontakt: a.kontakt, positionen: a.positionen.map(p => ({ titel: p.titel, menge: p.menge })) }));
+const STATUS = { neu: 'Neu', in_arbeit: 'In Arbeit', erledigt: 'Erledigt' };
+// Admin-Liste: die neuesten 1000 Anfragen, Positionen mit Titel, Menge, Code und Name des Geschäftsbereichs
+export async function liste() {
+  const name = new Map((await bereiche()).map(b => [b.id, b.name]));
+  return (await q.alle('SELECT nr, status, kontakt, eingang, positionen FROM anfragen ORDER BY eingang DESC LIMIT 1000')).map(a => ({ nr: a.nr, status: a.status, eingang: a.eingang, kontakt: a.kontakt,
+    positionen: a.positionen.map(p => ({ titel: p.titel, menge: p.menge, code: p.code, bereich: name.get(p.bereich) || '' })) }));
+}
 // Ganze Anfrage oder 404
 export const eine = async nr => (await q.eine('SELECT * FROM anfragen WHERE nr = $1', nr)) || fail(404, 'Diese Anfrage gibt es nicht.', { code: 'anfrage_fehlt' });
-// Status (neu, in_arbeit, erledigt) und interne Notiz (höchstens 4000 Zeichen) ändern. Nebenwirkung: Datenbank, Protokoll.
+/** Einzelansicht im Admin: dazu je Position der Geschäftsbereich und die Adresse, unter der sie sich im Konfigurator öffnen lässt
+ *  (Auswahl als Werte in der Adresse; ist das Produkt nicht online, als Entwurf), außerdem der Verlauf aus dem Protokoll */
+export async function ansicht(nr) {
+  const { kennung, ...a } = await eine(nr), produkte = new Map((await q.alle('SELECT id, adresse, sichtbar, live_version FROM produkte')).map(p => [p.id, p]));
+  for (const p of a.positionen) {
+    const pr = produkte.get(p.produkt), werte = Object.entries(p.werte || {}).map(([k, v]) => [k, String(v)]);
+    p.konfigurator = pr ? `/${pr.adresse}?${new URLSearchParams([...(pr.sichtbar && pr.live_version ? [] : [['entwurf', '1']]), ...werte])}` : '';
+    p.bereichName = (await bereichVon(p.bereich)).name;
+  }
+  a.verlauf = await q.alle("SELECT p.am, COALESCE(k.name, p.wer) AS wer, p.was FROM protokoll p LEFT JOIN konten k ON k.email = p.wer WHERE p.objekt = $1 OR p.objekt LIKE $2 ORDER BY p.id DESC LIMIT 30", a.nr, a.nr + ' ·%');
+  return a;
+}
+// Status (neu, in_arbeit, erledigt) und interne Notiz (höchstens 4000 Zeichen) ändern. Nebenwirkung: Datenbank, Protokoll (je Änderung ein Eintrag).
 export async function aendern(nr, b, wer) {
-  const a = await eine(nr), status = ['neu', 'in_arbeit', 'erledigt'].includes(b.status) ? b.status : a.status;
-  await q.tun('UPDATE anfragen SET status = $2, notiz = $3 WHERE nr = $1', nr, status, b.notiz === undefined ? a.notiz : kurz(b.notiz, 4000)); await protokoll(wer, 'Anfrage geändert', `${nr} · ${status}`);
+  const a = await eine(nr), status = Object.hasOwn(STATUS, b.status) ? b.status : a.status, notiz = b.notiz === undefined ? a.notiz : kurz(b.notiz, 4000);
+  await q.tun('UPDATE anfragen SET status = $2, notiz = $3 WHERE nr = $1', nr, status, notiz);
+  if (status !== a.status) await protokoll(wer, `Status: ${STATUS[status]}`, nr);
+  if (notiz !== a.notiz) await protokoll(wer, 'Notiz geändert', nr);
 }
 // CSV aller Anfragen, eine Zeile je Position, Zeiten in deutscher Zeit
 export async function tabelle() {

@@ -3,7 +3,8 @@
    ---------------------------------------------------------------------
    Konten entstehen nur über eine Einladung (Link, 7 Tage, einmal gültig). Gibt es noch kein Konto, schreibt der Server den ersten
    Einladungslink beim Start ins Protokoll (Konsole). Passwörter: scrypt; Sitzungen und Einladungen nur als Hash gespeichert.
-   Inhalt: 1. Hilfen und Drossel  2. Einladung  3. Anmelden, Sitzung  4. Zwei-Faktor  5. Team
+   Jedes Konto hat eine Rolle (ROLLEN): was sie darf, prüft api.js bei jedem Aufruf. Nur „Alles“ verwaltet Team und Einstellungen.
+   Inhalt: 1. Hilfen, Drossel, Rollen  2. Einladung  3. Anmelden, Sitzung  4. Zwei-Faktor  5. Team
    ===================================================================== */
 // Aufgerufen von: server/api.js (alle Konto-Schnittstellen, drossel), server/start.js (ersterZugang, entwurfErlaubt), zugang.js, anfragen.js, mail.js (drossel/zaehlen).
 import crypto from 'node:crypto';
@@ -57,17 +58,20 @@ export async function zaehlen(schluessel, max, minuten = 15) {
   const r = await q.eine(`INSERT INTO drossel(schluessel, anzahl, bis) VALUES($1, 1, now() + make_interval(mins => $2)) ON CONFLICT (schluessel) DO UPDATE SET anzahl = CASE WHEN drossel.bis < now() THEN 1 ELSE drossel.anzahl + 1 END, bis = CASE WHEN drossel.bis < now() THEN now() + make_interval(mins => $2) ELSE drossel.bis END RETURNING anzahl`, String(schluessel).slice(0, 300), minuten);
   return r.anzahl <= max;
 }
+/** Rolle → Rechte. produkte: hochladen, bearbeiten, veröffentlichen · anfragen: ansehen, bearbeiten · team: Konten, Geschäftsbereiche, E-Mail */
+export const ROLLEN = { admin: ['produkte', 'anfragen', 'team'], produkte: ['produkte', 'anfragen'], anfragen: ['anfragen'] };
+export const darf = (k, recht) => !!k && (ROLLEN[k.rolle] || []).includes(recht);
 
 /* ---------- 2. Einladung ---------- */
 /** Einladung für eine E-Mail-Adresse (neues oder bestehendes Konto). Link gilt 7 Tage und einmal.
     @returns {Promise<{link: string}>} Link auf /admin#einladung=… (im Fragment, damit er nicht in Server-Logs landet).
     Nebenwirkung: Datenbank, Protokoll. Verschickt keine Mail; der Admin gibt den Link selbst weiter. */
 export async function einladen(b, wer) {
-  const email = String(b.email || '').trim().toLowerCase(), name = String(b.name || '').trim().slice(0, 120);
+  const email = String(b.email || '').trim().toLowerCase(), name = String(b.name || '').trim().slice(0, 120), rolle = Object.hasOwn(ROLLEN, b.rolle) ? b.rolle : 'anfragen';
   if (!emailOk(email)) fail(400, 'Bitte eine gültige E-Mail-Adresse angeben.', { code: 'email_ungueltig' });
   const t = token();
-  // auch für bestehende Konten: neuer Link setzt Passwort und Zwei-Faktor zurück, sobald er eingelöst wird
-  await q.tun(`INSERT INTO konten(email, name, einladung, einladung_bis) VALUES($1, $2, $3, now() + interval '7 days') ON CONFLICT (email) DO UPDATE SET einladung = EXCLUDED.einladung, einladung_bis = EXCLUDED.einladung_bis`, email, name || email, sha(t));
+  // auch für bestehende Konten: neuer Link setzt Passwort und Zwei-Faktor zurück, sobald er eingelöst wird; die Rolle bleibt dann, wie sie ist
+  await q.tun(`INSERT INTO konten(email, name, einladung, einladung_bis, rolle) VALUES($1, $2, $3, now() + interval '7 days', $4) ON CONFLICT (email) DO UPDATE SET einladung = EXCLUDED.einladung, einladung_bis = EXCLUDED.einladung_bis`, email, name || email, sha(t), rolle);
   await protokoll(wer, 'Einladung erstellt', email);
   return { link: `${E.adresse || `http://localhost:${E.port}`}/admin#einladung=${t}` };
 }
@@ -95,7 +99,7 @@ export async function einladungEinloesen(b, res) {
     if (await erster(h)) {
       const email = String(b.email || '').trim().toLowerCase(); if (!emailOk(email)) fail(400, 'Bitte eine gültige E-Mail-Adresse angeben.', { code: 'email_ungueltig' });
       await q.tun("DELETE FROM werte WHERE name = 'erster_zugang'");
-      return q.eine('INSERT INTO konten(email, name, passwort) VALUES($1, $2, $3) ON CONFLICT (email) DO UPDATE SET passwort = EXCLUDED.passwort, name = EXCLUDED.name RETURNING *', email, String(b.name || '').trim().slice(0, 120) || email, passwort);
+      return q.eine("INSERT INTO konten(email, name, passwort, rolle) VALUES($1, $2, $3, 'admin') ON CONFLICT (email) DO UPDATE SET passwort = EXCLUDED.passwort, name = EXCLUDED.name, rolle = 'admin' RETURNING *", email, String(b.name || '').trim().slice(0, 120) || email, passwort);
     }
     const r = await q.eine('UPDATE konten SET passwort = $2, totp = NULL, totp_schritt = 0, einladung = NULL, einladung_bis = NULL WHERE einladung = $1 AND einladung_bis > now() RETURNING *', h, passwort);
     if (r) await q.tun('DELETE FROM sitzungen WHERE konto = $1', r.id);
@@ -106,8 +110,8 @@ export async function einladungEinloesen(b, res) {
 }
 
 /* ---------- 3. Anmelden ---------- */
-// Kontodaten, die an die Oberfläche gehen dürfen (ohne Hashes und Geheimnisse)
-const oeffentlich = k => ({ id: k.id, email: k.email, name: k.name, zweiFaktor: !!k.totp });
+// Kontodaten, die an die Oberfläche gehen dürfen (ohne Hashes und Geheimnisse); rechte: was die Rolle darf
+const oeffentlich = k => ({ id: k.id, email: k.email, name: k.name, zweiFaktor: !!k.totp, rolle: k.rolle, rechte: ROLLEN[k.rolle] || [] });
 // SameSite=Strict: das Admin-Cookie wird bei Aufrufen von fremden Seiten nie mitgeschickt
 const cookie = (wert, sek) => `${COOKIE}=${wert}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${sek}${E.sicher ? '; Secure' : ''}`;
 /* Admin-Schlüssel je Tab: Neben dem Cookie verlangt jeder Admin-Aufruf die Kopfzeile X-Admin. Den Wert bekommt nur die Seite, auf der
@@ -172,6 +176,13 @@ export async function zweiFaktorBestaetigen(k, code) {
 
 /* ---------- 5. Team ---------- */
 // Alle Konten für „Team & Einstellungen“ (ohne Hashes): aktiv = Einladung eingelöst
-export const team = async () => (await q.alle('SELECT id, email, name, zuletzt, totp IS NOT NULL AS "zweiFaktor", passwort IS NOT NULL AS aktiv FROM konten ORDER BY name'));
+export const team = async () => (await q.alle('SELECT id, email, name, rolle, zuletzt, totp IS NOT NULL AS "zweiFaktor", passwort IS NOT NULL AS aktiv FROM konten ORDER BY name'));
+/** Rolle ändern. Die eigene nicht: so bleibt immer mindestens ein Konto, das alles darf. */
+export async function rolleSetzen(id, rolle, ich) {
+  if (!Object.hasOwn(ROLLEN, rolle)) fail(400, 'Diese Rolle gibt es nicht.', { code: 'rolle' });
+  if (String(id) === ich.id) fail(400, 'Die eigene Rolle lässt sich nicht ändern.', { code: 'eigenes_konto', hinweis: 'Das kann ein anderes Konto mit vollem Zugriff.' });
+  const k = await q.eine('UPDATE konten SET rolle = $2 WHERE id::text = $1 RETURNING email', String(id), rolle); if (!k) fail(404, 'Dieses Konto gibt es nicht.', { code: 'konto_fehlt' });
+  await protokoll(ich.email, 'Rolle geändert', `${k.email} · ${rolle}`);
+}
 // Konto löschen (nicht das eigene). Sitzungen fallen mit (ON DELETE CASCADE). Nebenwirkung: Datenbank, Protokoll.
 export async function entfernen(id, ich) { if (id === ich.id) fail(400, 'Das eigene Konto lässt sich nicht entfernen.', { code: 'eigenes_konto' }); const k = await q.eine('DELETE FROM konten WHERE id::text = $1 RETURNING email', String(id)); if (!k) fail(404, 'Dieses Konto gibt es nicht.', { code: 'konto_fehlt' }); await protokoll(ich.email, 'Konto entfernt', k.email); }

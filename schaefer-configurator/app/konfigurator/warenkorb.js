@@ -35,7 +35,17 @@ export function createWarenkorb(o) {
   /** @returns {Position[]} */
   const lesen = () => { try { const l = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(l) ? l.filter(x => x && x.id && x.zustand) : []; } catch { return []; } };
   /** @param {Position[]} l */
-  const schreiben = (l, abgleichen = true) => { try { localStorage.setItem(KEY, JSON.stringify(l.slice(0, MAX))); } catch { return false; } zaehler(); if (abgleichen && verbindung()) planen(); return true; };
+  const schreiben = (l, abgleichen = true) => {
+    try { localStorage.setItem(KEY, JSON.stringify(l)); } catch { return false; }
+    stand++; zaehler();
+    const v = verbindung();
+    if (abgleichen && v) {
+      // Auch nach einem Seitenwechsel hat eine noch nicht übertragene Änderung Vorrang.
+      verbSetzen({ ...v, offen: crypto.randomUUID?.() || String(Date.now()) });
+      planen();
+    }
+    return true;
+  };
   const schluessel = (/** @type {Record<string, string>} */ z) => JSON.stringify(Object.keys(z).sort().map(k => [k, z[k]]));
   // Zähler und Beschriftung der Warenkorb-Knöpfe auffrischen
   function zaehler() {
@@ -49,35 +59,65 @@ export function createWarenkorb(o) {
   /* 4. Schlüssel (Teil 1: Abgleich) */
   /** @returns {{ schluessel: string, nummer: number, eigen?: boolean } | null} */
   const verbindung = () => { try { const v = JSON.parse(localStorage.getItem(VERB) || 'null'); return v && v.schluessel ? v : null; } catch { return null; } };
-  const verbSetzen = (/** @type {any} */ v) => { try { if (v) localStorage.setItem(VERB, JSON.stringify(v)); else localStorage.removeItem(VERB); } catch { /* privat */ } };
-  let uhr = 0, laedt = false;
+  const verbSetzen = (/** @type {any} */ v) => {
+    try { if (v) localStorage.setItem(VERB, JSON.stringify(v)); else localStorage.removeItem(VERB); }
+    catch { throw new Error('Der Browser kann den Warenkorbschlüssel nicht speichern. Bitte den Browserspeicher prüfen.'); }
+  };
+  let uhr = 0, laedt = false, sendet = false, stand = 0;
   // Änderungen 600 ms nach der letzten Änderung hochladen (mehrere Klicks = ein Aufruf); kürzer = schneller auf anderen Geräten, mehr Aufrufe
   const planen = () => { clearTimeout(uhr); uhr = setTimeout(hochladen, 600); };
+  // Verbindung lösen; die Auswahl auf diesem Gerät bleibt
+  function trennen() { clearTimeout(uhr); uhr = 0; stand++; verbSetzen(null); zaehler(); }
+  function fehlt() {
+    trennen(); o.onHinweis?.('Der gespeicherte Warenkorb wurde nicht gefunden. Die lokale Auswahl bleibt erhalten.'); o.onExtern?.();
+  }
   // Verbundenen Warenkorb auf dem Server speichern; fehlt er dort, Verbindung lösen
   async function hochladen() {
-    uhr = 0; const v = verbindung(); if (!v || !o.api) return;
-    try { const r = await o.api('/api/warenkorb/speichern', { method: 'POST', body: { schluessel: v.schluessel, positionen: lesen() } }); verbSetzen({ ...v, nummer: r.nummer }); }
-    catch (e) { if (/** @type {any} */ (e).code === 'warenkorb_fehlt') { verbSetzen(null); o.onHinweis?.('Der gespeicherte Warenkorb wurde nicht gefunden – die Verbindung ist aufgehoben.'); o.onExtern?.(); } }
+    clearTimeout(uhr); uhr = 0;
+    const v = verbindung();
+    if (!v?.offen || !o.api || sendet) return;
+    sendet = true;
+    try {
+      const r = await o.api('/api/warenkorb/speichern', { method: 'POST', body: { schluessel: v.schluessel, positionen: lesen() } });
+      if (verbindung()?.offen === v.offen) verbSetzen({ ...v, nummer: r.nummer, offen: undefined });
+    } catch (e) {
+      if (verbindung()?.offen !== v.offen) return;
+      if (/** @type {any} */ (e).code === 'warenkorb_fehlt') fehlt();
+      else o.onHinweis?.('Die Änderung ist auf diesem Gerät gespeichert. Der Abgleich wird bei der nächsten Verbindung wiederholt.');
+    } finally {
+      sendet = false;
+      const neu = verbindung()?.offen;
+      if (neu && neu !== v.offen) planen();
+    }
   }
   /** Server-Stand und Warenkorb dieses Geräts zusammenführen: Server zuerst, dazu was hier neu ist (gleiche Ausführung nur einmal) */
   const zusammen = (/** @type {Position[]} */ server, /** @type {Position[]} */ hier) => {
     const l = [...server], da = new Set(server.map(x => schluessel(x.zustand))); let dazu = 0;
-    for (const x of hier) if (!da.has(schluessel(x.zustand)) && l.length < MAX) { l.push(x); da.add(schluessel(x.zustand)); dazu++; }
+    for (const x of hier) if (!da.has(schluessel(x.zustand))) {
+      if (l.length >= MAX) throw new Error(`Zusammen wären es mehr als ${MAX} Ausführungen. Bitte zuerst einige Positionen anfragen oder entfernen. Beide Warenkörbe bleiben erhalten.`);
+      l.push(x); da.add(schluessel(x.zustand)); dazu++;
+    }
     return { l, dazu };
   };
   /** Neuesten Stand holen (beim Start und beim Zurückkehren zur Seite) – nicht, solange eine eigene Änderung unterwegs ist */
   async function aktualisieren() {
-    const v = verbindung(); if (!v || !o.api || uhr || laedt) return;
+    const v = verbindung(); if (!v || !o.api || uhr || laedt || sendet) return;
+    if (v.offen) return hochladen();
+    const vorher = stand, alt = JSON.stringify(lesen());
+    const gleich = () => vorher === stand && verbindung()?.schluessel === v.schluessel && !verbindung()?.offen && alt === JSON.stringify(lesen());
     laedt = true;
     try {
       const r = await o.api('/api/warenkorb/oeffnen', { method: 'POST', body: { schluessel: v.schluessel } });
-      if (uhr) return;
-      const alt = JSON.stringify(lesen()); verbSetzen({ ...v, nummer: r.nummer });
-      if (JSON.stringify(r.positionen) !== alt) { schreiben(r.positionen, false); o.onExtern?.(); }
-    } catch (e) { if (/** @type {any} */ (e).code === 'warenkorb_fehlt') { verbSetzen(null); o.onExtern?.(); } }
+      if (!gleich()) return;
+      if (JSON.stringify(r.positionen) !== alt) {
+        if (schreiben(r.positionen, false)) o.onExtern?.();
+        else o.onHinweis?.('Der Browser hat zu wenig Speicher für den aktualisierten Warenkorb.');
+      }
+    } catch (e) { if (gleich() && /** @type {any} */ (e).code === 'warenkorb_fehlt') fehlt(); }
     finally { laedt = false; }
   }
   addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') aktualisieren(); });
+  addEventListener('online', aktualisieren);
   addEventListener('pageshow', e => { if (/** @type {PageTransitionEvent} */ (e).persisted) aktualisieren(); });
 
   /* 2. Positionen */
@@ -100,7 +140,13 @@ export function createWarenkorb(o) {
     },
     /** Bearbeitete Position übernehmen (Stückzahl und Platz in der Liste bleiben) @param {string} id @param {Omit<Position, 'id' | 'zeit' | 'menge'>} p */
     ersetzen(id, p) { const l = lesen(), i = l.findIndex(x => x.id === id); if (i < 0) return null; l[i] = { ...l[i], ...p, zeit: Date.now() }; return schreiben(l) ? l[i] : null; },
-    setzeMenge(/** @type {string} */ id, /** @type {unknown} */ n) { const l = lesen(), x = l.find(q => q.id === id); if (!x) return 0; x.menge = menge(n); schreiben(l); return x.menge; },
+    setzeMenge(/** @type {string} */ id, /** @type {unknown} */ n) {
+      const l = lesen(), x = l.find(q => q.id === id); if (!x) return 0;
+      const alt = x.menge; x.menge = menge(n);
+      if (schreiben(l)) return x.menge;
+      o.onHinweis?.('Die Stückzahl konnte nicht gespeichert werden. Bitte den Browserspeicher prüfen.');
+      return alt;
+    },
     entfernen: (/** @type {string} */ id) => schreiben(lesen().filter(x => x.id !== id)),
     leeren: () => schreiben([]),
 
@@ -108,8 +154,11 @@ export function createWarenkorb(o) {
     verbindung, aktualisieren,
     /** Warenkorb unter einem Schlüssel speichern; eigen leer = Schlüssel erzeugen lassen @param {string} [eigen] */
     async anlegen(eigen = '') {
+      const vorher = stand;
       const r = await /** @type {any} */ (o.api)('/api/warenkorb/anlegen', { method: 'POST', body: { schluessel: eigen, positionen: lesen() } });
-      verbSetzen({ schluessel: r.schluessel, nummer: r.nummer, eigen: !!eigen }); zaehler();
+      const offen = vorher !== stand ? crypto.randomUUID?.() || String(Date.now()) : undefined;
+      verbSetzen({ schluessel: r.schluessel, nummer: r.nummer, eigen: !!eigen, offen });
+      stand++; zaehler(); if (offen) planen();
       return r;
     },
     /** Warenkorb mit Schlüssel öffnen – der Warenkorb dieses Geräts wird dazugelegt @param {string} s @returns {Promise<{ nummer: number, dazu: number, anzahl: number }>} */
@@ -117,12 +166,13 @@ export function createWarenkorb(o) {
       const r = await /** @type {any} */ (o.api)('/api/warenkorb/oeffnen', { method: 'POST', body: { schluessel: s } });
       const { l, dazu } = zusammen(r.positionen, lesen());
       // Muster eines erzeugten Schlüssels wie ERZEUGT in server/warenkorb.js
-      verbSetzen({ schluessel: r.schluessel, nummer: r.nummer, eigen: !/^[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/.test(r.schluessel) });
-      schreiben(l, false); if (dazu) await hochladen();
+      if (!schreiben(l, false)) throw new Error('Dieser Warenkorb passt nicht in den Browserspeicher. Ihre Auswahl bleibt erhalten.');
+      verbSetzen({ schluessel: r.schluessel, nummer: r.nummer, offen: dazu ? crypto.randomUUID?.() || String(Date.now()) : undefined, eigen: !/^[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/.test(r.schluessel) });
+      if (dazu) await hochladen();
       return { nummer: r.nummer, dazu, anzahl: l.length };
     },
     /** Verbindung lösen – der Warenkorb bleibt auf diesem Gerät und gespeichert */
-    trennen() { clearTimeout(uhr); uhr = 0; verbSetzen(null); zaehler(); },
+    trennen,
 
     /* 3. Ansicht */
     /** Liste für Seitenleiste und Schritt „Anfrage“ (code: Konfigurationscode zeigen)
