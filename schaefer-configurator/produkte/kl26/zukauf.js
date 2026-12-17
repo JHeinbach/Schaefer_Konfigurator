@@ -13,6 +13,7 @@ import { ZUBEHOER, ZUBEHOER_ID, ZUBEHOER_MAX, zubehoerBild } from './spind-zubeh
 const OHNE_BILD = '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="15" y="6" width="18" height="34" rx="3"/><path d="M21 35h6"/><path d="M24 40v4M20 44h8"/></svg>';
 const PLUS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
 
+// Aufgerufen von aufbau.js (Schritt „Zubehör“). Rückgabe: { html, klick } für app/konfigurator/app.js. Stückzahl je Teil 1–ZUBEHOER_MAX (99).
 /** @param {{ esc: (s: any) => string, zub: () => Record<string, number> | null, anzahl: () => number, setzen: (z: Record<string, number> | null) => void }} o */
 export function createZukauf(o) {
   /* 1. Karten */

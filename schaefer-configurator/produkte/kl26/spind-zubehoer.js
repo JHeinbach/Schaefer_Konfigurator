@@ -27,6 +27,7 @@ export const ZUBEHOER = [
   { id: 'ladeanschluss', kurz: 'u', name: 'Handy-Ladeanschluss', text: 'USB, im Abteil', bild: '', shop: '', jeAbteil: true },
 ];
 export const ZUBEHOER_ID = Object.fromEntries(ZUBEHOER.map(z => [z.id, z]));
+// Höchstens 99 Stück je Zubehörteil (Kurzform: zwei Ziffern)
 export const ZUBEHOER_MAX = 99;
 /** Pfad des Fotos ('' = noch keins) */
 export const zubehoerBild = z => (z.bild ? new URL(`bilder/${z.bild}.webp`, import.meta.url).href : '');
@@ -46,6 +47,7 @@ export function zubehoerBereinigen(roh) {
 export const zubehoerAnzahl = z => (z ? Object.keys(z).length : 0);
 
 /* 3. Kurzform: je Teil Buchstabe und Stückzahl, mit „-“ getrennt – Beispiel „s3-h3-v1“ */
+// Kurzform „_zub“: <Buchstabe><Stückzahl>, mit „-“ getrennt, höchstens 16 Teile (z. B. s3-h3-v1)
 const KURZ = /^[a-z]\d{1,2}(-[a-z]\d{1,2}){0,15}$/;
 export function zubehoerKurz(z) {
   const x = zubehoerBereinigen(z); if (!x) return '';
@@ -62,6 +64,7 @@ export function zubehoerAusKurz(s) {
 /* 4. Klartext */
 /** Zeilen für Zusammenfassung und Warenkorb @returns {{ id: string, name: string, menge: number }[]} */
 export const zubehoerListe = z => (z ? ZUBEHOER.filter(t => z[t.id]).map(t => ({ id: t.id, name: t.name, menge: z[t.id] })) : []);
+// Achtung: Die Kopfzeile „Zubehör (…):“ und die Zeilen „<n> × <Name>“ liest server/vorlagen/mail-vorlagen.js (zubehoerAus); Form beibehalten
 /** Text für Anfrage und E-Mail an den Vertrieb */
 export function zubehoerText(z) {
   const l = zubehoerListe(z); if (!l.length) return '';

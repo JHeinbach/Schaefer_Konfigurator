@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 // Vor dem ersten Import des Servers: keine .env, Datenbank im Speicher, eigener leerer DATEN-Ordner, kein Versand, kein Vercel
 Object.assign(process.env, { OHNE_ENV: '1', DATEN_IM_SPEICHER: '1', DATEN: fs.mkdtempSync(path.join(os.tmpdir(), 'konfig-test-')), SMTP_HOST: '', ADRESSE: '', ZUGANG_PASSWORT: '', DATABASE_URL: '', BLOB_READ_WRITE_TOKEN: '', VERCEL: '', GEHEIMNIS: '' });
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), DATEN = process.env.DATEN;
+// Server auf freiem Port (0) starten; ende() schließt ihn und löscht den DATEN-Ordner
 export async function server() { const { starten } = await import('../server/start.js'), s = await starten({ port: 0 }); return { ...s, basis: `http://localhost:${s.port}`, async ende() { await s.ende(); fs.rmSync(DATEN, { recursive: true, force: true }); } }; }
 /** Kleiner Browser: merkt sich Cookies und – wie der Admin-Tab – den Admin-Schlüssel aus der Anmeldung (Kopfzeile X-Admin) */
 export function browser(basis) {
@@ -21,6 +22,7 @@ export function browser(basis) {
   return { get: (p, k) => ruf('GET', p, undefined, k), post: (p, d, k) => ruf('POST', p, d || {}, k), put: (p, d, k) => ruf('PUT', p, d, k), del: p => ruf('DELETE', p),
     /** Admin-Schlüssel vergessen (wie ein neuer Tab) */ ohneSchluessel() { schluessel = ''; } };
 }
+// Aktueller Zwei-Faktor-Code zum Geheimnis; versatz in Zeitschritten (30 s)
 /** App-Code nach RFC 6238 (unabhängig vom Server nachgerechnet); versatz in 30-Sekunden-Schritten */
 export function totp(geheimnis, versatz = 0) {
   let bits = '', zahl = Math.floor(Date.now() / 30000) + versatz;
@@ -37,6 +39,7 @@ export async function adminAnlegen(b, token, daten = {}, kopf = {}) {
   const z = await b.put('/api/admin/zweifaktor', { code: totp(geheimnis) }, kopf); if (z.status !== 200) throw new Error(z.j?.fehler || String(z.status));
   return geheimnis;
 }
+// Ordner als Map Pfad → Buffer (wie das Hochladen im Browser)
 export function ordner(o, rel = '') { const m = new Map(); for (const e of fs.readdirSync(path.join(o, rel), { withFileTypes: true })) { const p = rel ? `${rel}/${e.name}` : e.name; if (e.isDirectory()) for (const [k, v] of ordner(o, p)) m.set(k, v); else m.set(p, fs.readFileSync(path.join(o, p))); } return m; }
 const sha = b => crypto.createHash('sha256').update(b).digest('hex'), TEIL = 4 * 1024 * 1024;
 /** Wie der Admin-Dialog: Prüfsummen, nur Fehlendes übertragen (Großes in Teilen), Liste prüfen */

@@ -10,6 +10,9 @@
 import * as THREE from 'three';
 
 // Vorderes Blech der Blende (Meter): Außen- und Innenseite, Öffnung, Lochraster aus dem CAD-Modell
+/* Alles in Metern aus dem CAD: Z_AUSSEN/Z_INNEN Vorder- und Rückseite des Blechs (0,8 mm dick), HALB halbe Breite der Öffnung
+   bei 300 mm Abteil (128 mm), Y0/Y1 Unter- und Oberkante der Öffnung. REIHEN Höhe der drei Lochreihen, RADIUS Lochradius
+   3,35 mm, RASTER Spaltenabstand 15 mm. Geändertes CAD → hier neu abmessen, sonst liegen Löcher neben der Tür-Lochung. */
 const Z_AUSSEN = 0.24725, Z_INNEN = 0.24645, HALB = 0.128, Y0 = 0.0052, Y1 = 0.0478;
 const REIHEN = [0.0107, 0.0257, 0.0407], RADIUS = 0.00335, RASTER = 0.015;
 
@@ -45,6 +48,7 @@ export function fensterAusschneiden(geo) {
 }
 
 /* ---------- 2. Einsatz ---------- */
+// Einsätze je Breite und Spaltenlage, einmal erzeugt
 const bleche = new Map();
 /** Lochblech für ein Abteil; spalten: Lage der Türlochung relativ zur Abteilmitte (Meter, im Doppel-Abteil zur Fuge versetzt) @param {number} breite Abteilbreite in m @param {number[]} spalten */
 export function lochblech(breite, spalten) {
@@ -59,6 +63,7 @@ export function lochblech(breite, spalten) {
 }
 /** Spalten der Türlochung relativ zur Abteilmitte – aus dem CAD der Tür (300: 12 Spalten, 400: 18 Spalten im 15-mm-Raster) */
 export const lochspalten = breite => {
+  // rechts −0,045 m: Lage der rechten Lochspalte relativ zur Türmitte (CAD der Tür)
   const n = breite > 0.35 ? 18 : 12, mitteTuer = breite > 0.35 ? 0.178 : 0.128, rechts = -0.045;
   return Array.from({ length: n }, (_, i) => rechts - (n - 1 - i) * RASTER + mitteTuer);
 };

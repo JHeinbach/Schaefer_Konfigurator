@@ -7,6 +7,7 @@ export default function (k) {
   return {
     laden: async () => ({}),
     aufbauen(_, w) {
+      // Maße in mm: B Breite, T Tiefe, UNTEN Höhe von Rollen (90) bzw. Sockel (60), H Gesamthöhe
       const b = k.bau(), B = 420, T = 580, UNTEN = w.stand === 'rollen' ? 90 : 60, H = UNTEN + 520, lack = k.lack(w.korpus), front = k.lack(w.front), v = T / 2;
       for (const s of [-1, 1]) b.kasten(lack, s < 0 ? -B / 2 : B / 2 - 14, s < 0 ? -B / 2 + 14 : B / 2, UNTEN, H, -v, v - 2, { name: 'Seite' });
       b.kasten(lack, -B / 2, B / 2, H - 16, H, -v, v, { radius: 3, name: 'Deckel' }); b.kasten(lack, -B / 2 + 14, B / 2 - 14, UNTEN, UNTEN + 14, -v, v - 2, { name: 'Boden' }); b.kasten(lack, -B / 2 + 14, B / 2 - 14, UNTEN, H - 16, -v, -v + 2, { name: 'Rückwand' });
@@ -19,6 +20,7 @@ export default function (k) {
         b.kasten(front, -B / 2 + 2, B / 2 - 2, y0, y1, v - 2, v + 16, { radius: 2, in: g, name: 'Front' }); b.kasten(k.alu, -60, 60, y1 - 22, y1 - 12, v + 16, v + 30, { radius: 3, in: g, name: 'Griff' });
         b.kasten(k.verzinkt, -B / 2 + 24, B / 2 - 24, y0 + 8, y0 + 10, -v + 20, v - 2, { radius: 0, in: g }); for (const s of [-1, 1]) b.kasten(k.verzinkt, s * (B / 2 - 25) - 1, s * (B / 2 - 25) + 1, y0 + 8, y1 - 14, -v + 20, v - 2, { radius: 0, in: g }); b.kasten(k.verzinkt, -B / 2 + 24, B / 2 - 24, y0 + 8, y1 - 14, -v + 20, -v + 22, { radius: 0, in: g });
         if (!i && w.schild) schild(g, String(w.schild), (y0 + y1) / 2 - 8, v + 16.4);
+        // Auszug 420 mm nach vorn
         b.auszug(g, { id: `schub${i + 1}`, name: `Schublade ${i + 1}`, weg: 420 });
       }
       return b.fertig({ masse: { breite: B, hoehe: H, tiefe: T } });

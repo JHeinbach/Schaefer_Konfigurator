@@ -30,12 +30,16 @@ export const INNEN = {
   stangeUnten: 746, stangeOben: 1602,   // Standard zwei Fächer
   stangeAbstand: 55,    // Kleiderstange so weit unter der Unterkante des Bodens darüber (wie im CAD)
   stangeUnter: 67,      // Stangenmitte unter Bodenmitte (CAD: Hutboden 1369 → Stange 1302; unter dem Deckel 1602)
+  // min/max: erlaubte Höhe eines Teils über dem Innenboden in mm. abteileMin/Max: 1–6 Abteile bei Sonderausführung.
+  // wunschMax: freier Wunschtext höchstens 400 Zeichen (in der Adresse URI-kodiert, daher bis 1600 Zeichen in KURZ unten).
   min: 80, max: 1600,
   abteileMin: 1, abteileMax: 6, wunschMax: 400,
 };
+// Abteilbreiten in mm, die die Sonderausführung je Abteil erlaubt
 const BREITEN = [300, 400];
 export const SCHLOESSER = { zylinder: 'Zylinderschloss', vorhaenge: 'Vorhängeschloss-Überfalle', zahlen: 'Zahlenschloss', pfand: 'Münzpfandschloss', elektronik: 'Elektronikschloss (RFID)' };
 const SCHLOSS_KURZ = { zylinder: 'z', vorhaenge: 'v', zahlen: 'c', pfand: 'p', elektronik: 'e' };
+// Anzahl Abteile auf 1–6 begrenzen; ungültig → 3
 const abteileZahl = n => Math.min(INNEN.abteileMax, Math.max(INNEN.abteileMin, Math.round(Number(n)) || 3));
 /** Einhängeschlitze (Bodenmitte über dem Innenboden): CAD „KL Mittelwand BA26“, 13 Schlitze 13 mm hoch vorn und hinten;
     der Fachboden liegt 1,5 mm über der Schlitzmitte (Hutboden im CAD: 1369). Dazwischen geht kein Boden. */
@@ -64,10 +68,12 @@ const ART_KURZ = { boden: 'b', stange: 's' };
 const istBoden = art => art === 'boden';
 /** Trennwand transluzent (C+P): 1210 mm hoch, hängt an der Kleiderstange */
 const TRENNWAND_H = 1210;
+// Höchstens 5 frei gesetzte Fachböden je Abteil (innenausstattung.js sperrt dann „Boden dazu“)
 export const GRENZE_BOEDEN = 5;
 const TUEREN = { eine: 'Eine Tür', zwei: 'Zwei Türen' };
 export const farbName = c => (COLORS[c] ? `${COLORS[c].name} (RAL ${c})` : `RAL ${c}`);
 const zahl = v => { const n = Number(v); return Number.isFinite(n) ? n : NaN; };
+// Auf r mm runden (Standard 5 mm)
 const runden = (v, r = 5) => Math.round(v / r) * r;
 /** Wählbare Türfarben (RAL), von aufbau.js aus produkt.json übernommen. Andere Farben gibt es nicht: In älteren Links und Warenkörben
     werden frühere Sonderfarben zu „wie gewählt“. */

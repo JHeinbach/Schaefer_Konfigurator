@@ -1,4 +1,5 @@
 /* Admin – gemeinsame Symbole. Inhalt: Konturen für die Navigation und die Teileverwaltung. */
+// Aufgerufen von: app/admin/admin.js, teile.js, konfiguration.js. Pfade im Raster 24 × 24, nur Linien (stroke).
 const formen = {
   box: 'M12 2 2.8 7v10l9.2 5 9.2-5V7L12 2Zm0 20V12l9-5M3 7l9 5M7.5 4.5l9 5',
   teile: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',

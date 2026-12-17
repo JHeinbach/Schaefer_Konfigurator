@@ -16,11 +16,15 @@ import { parse } from 'acorn';
 import { paketPruefen, endung } from '../gemeinsam/paket.js';
 import { writeZip } from '../server/tabellen.js';
 
+// Aufruf: npm run paket -- <befehl> … (package.json). Läuft lokal mit Node, nicht im Server.
 const [befehl, a, b] = process.argv.slice(2), ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ende = t => { console.error(t); process.exit(1); };
 
 /* ---------- 1. Ordner lesen und prüfen ---------- */
+// Ordner rekursiv lesen (ohne versteckte Dateien) → Map Pfad → Buffer
 function lesen(ordner, rel = '') { const m = new Map(); for (const e of fs.readdirSync(path.join(ordner, rel), { withFileTypes: true })) { if (e.name.startsWith('.')) continue; const p = rel ? `${rel}/${e.name}` : e.name; if (e.isDirectory()) for (const [k, v] of lesen(ordner, p)) m.set(k, v); else m.set(p, fs.readFileSync(path.join(ordner, p))); } return m; }
+// Wie die Prüfung beim Hochladen (gemeinsam/paket.js + Syntax). Die strengere Namensliste VERBOTEN aus server/produkte.js
+// (z. B. location, innerHTML, import()) prüft erst der Server – ein Paket kann hier „in Ordnung“ sein und beim Hochladen scheitern.
 function pruefen(ordner) {
   if (!ordner || !fs.existsSync(ordner)) ende('Bitte den Produktordner angeben.');
   const dateien = lesen(ordner), r = paketPruefen(dateien);
@@ -33,6 +37,7 @@ function pruefen(ordner) {
 }
 
 /* ---------- 2. Modell lesen und verkleinern ---------- */
+// gltf-transform mit allen Erweiterungen, Draco zum Lesen alter Dateien, Meshopt zum Lesen und Schreiben
 async function io() {
   const [{ NodeIO }, { ALL_EXTENSIONS }, draco, { MeshoptDecoder, MeshoptEncoder }] = await Promise.all([import('@gltf-transform/core'), import('@gltf-transform/extensions'), import('draco3dgltf'), import('meshoptimizer')]);
   await MeshoptDecoder.ready; await MeshoptEncoder.ready;
@@ -47,6 +52,8 @@ async function modell(datei) {
   const zeile = (n, t) => { const u = getBounds(n), w = n.getMesh() ? ` [${[...new Set(n.getMesh().listPrimitives().map(p => p.getMaterial()?.getName() || '–'))].join(', ')}]` : ''; console.log(`${'  '.repeat(t + 1)}${n.getName() || '(ohne Namen)'}${w}  x ${z(u.min[0])}…${z(u.max[0])}  y ${z(u.min[1])}…${z(u.max[1])}  z ${z(u.min[2])}…${z(u.max[2])}`); if (t < 6) n.listChildren().forEach(k => zeile(k, t + 1)); };
   for (const s of doc.getRoot().listScenes()) s.listChildren().forEach(n => zeile(n, 0));
 }
+// Doppelte Daten zusammenfassen, Punkte verschweißen, Ungenutztes entfernen, Texturen als WebP mit höchstens 2048 × 2048 px,
+// Geometrie mit Meshopt (Stufe „medium“) komprimieren. Größere Texturen = schärfer, aber längere Ladezeit auf dem Telefon.
 async function verkleinern(ein, aus) {
   const f = await import('@gltf-transform/functions'), { MeshoptEncoder } = await import('meshoptimizer'), { default: sharp } = await import('sharp'), i = await io(), doc = await i.read(ein);
   for (const x of doc.getRoot().listExtensionsUsed()) if (x.extensionName === 'KHR_draco_mesh_compression') x.dispose();

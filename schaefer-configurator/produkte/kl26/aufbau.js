@@ -15,6 +15,7 @@ import { createInnenausstattung } from './innenausstattung.js';
 import { createZukauf } from './zukauf.js';
 import { piktogramm } from './piktogramme.js';
 
+// Geladen von app/konfigurator/produkt.js (import der Datei aus dem Paketordner). k: Werkzeuge der Oberfläche (baukasten.js + rahmen aus app.js).
 export default function (k) {
   const { THREE, esc } = k, W = () => k.werte();
   // Je Tür wählbar sind genau die Türfarben aus produkt.json, keine Sonderfarben
@@ -23,6 +24,7 @@ export default function (k) {
   /* ---------- 1. Eigene Angaben ---------- */
   /** @type {any} null = Standard laut Produktgruppe bzw. ohne Zubehör */
   let innen = null, zub = null;
+  // Anzahl Abteile 2–4 (Standard 3), wie im Merkmal „anzahl-abteile“ in produkt.json
   const anzahl = () => Math.min(4, Math.max(2, Number(W()['anzahl-abteile']) || 3));
   const fach = () => (W().fachhoehe === 'halb' ? 'halb' : 'durchgehend'), gruppe = () => String(W().produktgruppe || 'kl26');
   const standard = x => istStandard(x, W().fachhoehe, W()['anzahl-abteile'], gruppe());
@@ -33,6 +35,7 @@ export default function (k) {
 
   /* ---------- 2. Eigene Schritte ---------- */
   const Innen = createInnenausstattung({
+    // Abteilbreite in mm: 400 oder 300 (Merkmal „abteilbreite“)
     esc, innen: () => innen, anzahl, breite: () => (W().abteilbreite === '400' ? 400 : 300), fach, gruppe, tuerfarbe: () => W().tuerfarbe, tuerfarben,
     setzen(neu, { still = false, text = false } = {}) {
       if (k.gesperrt()) return;
@@ -56,6 +59,8 @@ export default function (k) {
         Grundlage: userData.dims (mm) und userData.mass (bausatz.js; Lagen in m, Maße in mm); eng = schmale Bühne, ansicht = Blickrichtung */
     bemassen({ gruppe, dim, offen, eng, ansicht }) {
     const d = gruppe.userData.dims, m = gruppe.userData.mass, V = (x, y, z) => new THREE.Vector3(x, y, z);
+    /* Bemaßung: Maße aus userData.dims in mm, Lagen aus userData.mass in m (bausatz.js). Abstände der Maßketten in m: 0,16 vor dem Spind,
+       0,14 (mit Unterbau 0,22) links, 0,18 bzw. 0,34 (offen) rechts. „licht“ = Abteilbreite − 38 mm (2 × 19 mm Wand, aus dem CAD). */
     const x0 = -d.w / 2000, x1 = d.w / 2000, hoch = d.h / 1000, zb = m.hinten, zf = m.vorn, zk = m.korpusVorn;
     const mm = v => `${Math.round(v).toLocaleString('de-DE')} mm`;
     const vor = offen ? Math.max(zf, zk + 0.3) : zf;   // vor den offenen Türen
@@ -88,6 +93,7 @@ export default function (k) {
     // Doppel-Abteile (SW, W4FB, W8FB): Anzahl auch als Doppel-Abteile nennen
     zusatz(ch, v, w) { if (ch.id === 'anzahl-abteile') return istDoppel(w.produktgruppe) && Number(v.id) % 2 === 0 ? `${Number(v.id) / 2} Doppel-Abteil${Number(v.id) > 2 ? 'e' : ''}` : ''; return v?.zusatz || ''; },
     piktogramm,
+    // Vorschaublase je Merkmal (app/konfigurator/vorschau.js): unten, innen, teiloffen, tuer, schloss
     ausschnitt: { unterbau: 'unten', fachhoehe: 'innen', produktgruppe: 'teiloffen', tuermuster: 'tuer', schloss: 'schloss' },
     schritte: [
       { id: 'innen', name: 'Sonderwunsch', ansicht: 'open', html: Innen.html, klick: Innen.klick, eingabe: Innen.eingabe, text: () => stichworte().join(' · ') || 'Keiner',
@@ -105,6 +111,8 @@ export default function (k) {
       setzen(w) { innen = null; zub = null; if (w._innen) innenSetzen(innenAusKurz(w._innen, anzahl())); if (w._zub) zub = zubehoerBereinigen(zubehoerAusKurz(w._zub)); Innen.zuruecksetzen(); },
       // Innenausstattung folgt der Anzahl der Abteile; eine andere Produktgruppe beginnt mit ihrer Standardeinteilung
       gewaehlt(cid) { if (!innen) return; if (cid === 'fachhoehe' || cid === 'produktgruppe') innen = null; else { if (cid === 'abteilbreite') innen.abteile.forEach(a => { a.breite = 0; }); innenSetzen(innen); } },
+      // Text für Mail und PDF. Achtung: Die Mail-Vorlage erkennt „Sonderausführung“ an einer anderen Kopfzeile, als innenText() schreibt
+      // (server/vorlagen/mail-vorlagen.js, angepasst()); Zubehör erkennt sie an „Zubehör (“ (spind-zubehoer.js).
       hinweis: () => [sonder() ? innenText(innen, W().abteilbreite) : '', zubehoerText(zub)].filter(Boolean).join('\n\n'),
       kurz: () => [...(eigen() ? ['Eigene Einteilung'] : []), ...(sonderAktiv(innen) ? ['Sonderausführung'] : []), ...(zub ? [`Zubehör (${zubehoerAnzahl(zub)})`] : [])],
       fuerVorschau(cid) { return { ...(innen && !['produktgruppe', 'fachhoehe'].includes(cid) ? { _innen: innenKurz(innen) } : {}), ...(zub ? { _zub: zubehoerKurz(zub) } : {}) }; },

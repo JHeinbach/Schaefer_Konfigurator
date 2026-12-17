@@ -4,6 +4,7 @@
    Nach dem Anmelden lädt die aufgerufene Adresse neu (samt #…); bei falschem Passwort wackelt das Feld.
    Inhalt: Passwort anzeigen · Anmelden
    ===================================================================== */
+// Geladen von app/zugang.html. Fehlversuche drosselt der Server (20 je 15 Minuten und IP, server/zugang.js).
 const $ = id => document.getElementById(id), f = $('f'), pw = $('pw'), los = f.querySelector('[type=submit]'), fehler = $('fehler');
 $('zeigen').addEventListener('click', e => { const an = pw.type === 'password'; pw.type = an ? 'text' : 'password'; e.currentTarget.setAttribute('aria-pressed', String(an)); pw.focus(); });
 pw.addEventListener('input', () => { fehler.textContent = ''; f.classList.remove('falsch'); });

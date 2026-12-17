@@ -1,6 +1,8 @@
 /* Admin – Konfigurationsdetails eines Produkts.
    Inhalt: Version und Entwurf, gemeinsame Eingabefelder, Wenn/Dann, Merkmale, 3D-Teile, Testauswahl.
    Immer die originale produkt.json bearbeiten, damit auch eigene Paketfelder und Artikeldaten erhalten bleiben. */
+/* Aufgerufen von: app/admin/admin.js und app/admin/teile.js (konfigurationOeffnen). Speichert über PUT /api/admin/produkte/:id/datei
+   (server/produkte.js dateiAendern) als neuen Entwurf. Prüfungen kommen aus gemeinsam/regeln.js und gemeinsam/engine.js. */
 import { $, $$, esc, api, dialog, frage, toast, befundeHtml } from './hilfen.js';
 import { icon } from './symbole.js';
 import { charById, defaultOf, describeCond, describeRule, evaluate, condsHold } from '/gemeinsam/engine.js';
@@ -8,19 +10,23 @@ import { achsen, farbmerkmal, materialien, regelnPruefen, regelZiele, wirkungen,
 import { surfaceOptions } from '/gemeinsam/farben.js';
 import { ARTEN, endung, produktErgaenzen } from '/gemeinsam/paket.js';
 
+// Merkmalsart: choice (Auswahl), quantity (Zahl) oder text
 const art = c => c.type || 'choice';
 const paare = liste => liste.map(x => [x.id, x.name || x.id]);
 const optionen = (liste, wert) => liste.map(([id, name]) =>
   `<option value="${esc(id)}" ${String(id) === String(wert) ? 'selected' : ''}>${esc(name)}</option>`).join('');
+// Bedingungen und Wirkungen mit deutschen Namen (Schlüssel wie im Regelformat von produkt.json)
 const ops = { in: 'ist', notIn: 'ist nicht', filled: 'ist ausgefüllt', min: 'mindestens', max: 'höchstens', bereich: 'zwischen',
   only: 'nur erlauben', not: 'ausschließen', set: 'festlegen', hide: 'ausblenden' };
 const operator = x => x.min !== undefined && x.max !== undefined ? 'bereich' : Object.keys(ops).find(k => Object.hasOwn(x, k));
+// Welche Bedingungen (dann=false) bzw. Wirkungen (dann=true) zu einer Merkmalsart passen
 const erlaubte = (c, dann) => {
   if (art(c) === 'quantity') return dann ? ['min', 'max', 'bereich', 'set', 'hide'] : ['min', 'max', 'bereich', 'in', 'notIn', 'filled'];
   if (art(c) === 'text') return dann ? ['hide'] : ['filled', 'in', 'notIn'];
   if (dann) return ['only', 'not', 'set', 'hide'];
   return c.values.every(v => Number.isFinite(Number(v.id))) ? ['in', 'notIn', 'min', 'max', 'bereich'] : ['in', 'notIn'];
 };
+// Neue Bedingung bzw. Wirkung mit Standardwerten für Merkmal c
 function neu(c, dann, op = erlaubte(c, dann)[0]) {
   const x = { c: c.id };
   if (op === 'bereich') return { ...x, min: c.min ?? 0, max: c.max ?? 1 };
@@ -32,6 +38,7 @@ function neu(c, dann, op = erlaubte(c, dann)[0]) {
 }
 
 // Erst beim Übernehmen in die Regel schreiben. Die Suche blendet nur Zeilen aus.
+// Dialog: Bauteile (GLB-Knoten) für eine Teileregel wählen; Rückgabe der Auswahl als Promise
 function bauteileWaehlen(ziele, auswahl) {
   const aktiv = new Set(auswahl.map(zielId));
   const liste = [...ziele].sort((a, b) => aktiv.has(zielId(b)) - aktiv.has(zielId(a)));
@@ -77,6 +84,8 @@ function bauteileWaehlen(ziele, auswahl) {
   });
 }
 
+/* Editor für produkt.json: Regeln, Merkmale und Start, Teileregeln, Testauswahl. teil: direkt mit Teileregeln für dieses Bauteil öffnen.
+   Bearbeitet die Originaldatei als Objekt (unbekannte Felder bleiben erhalten). Räume (raeume[].datei) sind keine Ziele für Teileregeln. */
 export async function konfigurationOeffnen(p, fertig, teil) {
   const basis = '/produkte/' + p.id, v = teil?.v || await api(basis + '/teile');
   const antwort = await fetch(v.basis + 'produkt.json');
@@ -340,6 +349,7 @@ export async function konfigurationOeffnen(p, fertig, teil) {
       (liste || '<p class="leer">Noch keine Regeln für diese Auswahl.</p>');
   }
 
+  // Testauswahl ohne 3D: Engine rechnen, Konflikte und geltende Regeln anzeigen (nichts wird gespeichert)
   /* Nur lokal mit der echten Engine durchspielen. Die Startwerte bleiben unverändert. */
   function testen() {
     const probleme = [], def = produktErgaenzen(d);

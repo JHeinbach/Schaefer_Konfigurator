@@ -3,8 +3,10 @@
    Zeigt: Höhenverstellung (b.hub), Zahlenmerkmal (steckdosen), Holz, gelochte Wand, eigene Detailansicht, Startraum Werkhalle
    Inhalt: aufbauen(_, werte) · titel
    ===================================================================== */
+// k: Werkzeuge des Konfigurators (k.bau, k.lack, k.holz, k.alu …; siehe app/konfigurator/baukasten.js). Alle Maße in mm.
 export default function (k) {
   return {
+    // Ohne 3D-Modell: nichts zu laden
     laden: async () => ({}),
     aufbauen(_, w) {
       // Maße in mm: B Breite, T Tiefe, H Plattenoberkante (höhenverstellbar: unterste Stellung), x Abstand der Säulen von der Mitte
@@ -19,6 +21,7 @@ export default function (k) {
       const n = Number(w.steckdosen), l = n * 62 + 40;
       if (n) { b.kasten(k.alu, -l / 2, l / 2, H, H + 58, -T / 2 + 14, -T / 2 + 64, { radius: 3, in: g, name: 'Steckdosenleiste' }); for (let i = 0; i < n; i++) b.zylinder(k.schwarz, 21, 3, (i - (n - 1) / 2) * 62, H + 29, -T / 2 + 65, { achse: 'z', in: g, name: 'Steckdose' }); }
       if (w.aufbau === 'lochwand') { for (const s of [-1, 1]) b.kasten(lack, s * x - 20, s * x + 20, H, H + 900, -T / 2, -T / 2 + 12, { in: g, name: 'Pfosten' }); b.lochfeld(w.farbe, 2 * x - 40, 560, 0, H + 600, -T / 2 + 13, { loch: 10, teilung: 38, form: 'square', in: g }); }
+      // Hub 400 mm: Platte fährt von 700 auf 1100 mm
       if (motor) b.hub(g, { name: 'Tischhöhe', weg: 400 });
       return b.fertig({ masse: { breite: B, hoehe: w.aufbau === 'lochwand' ? H + 900 : H, tiefe: T }, ansichten: n ? [{ id: 'strom', name: 'Steckdosen', richtung: [0.3, 0.5, 1], ziel: [0, H + 20, -T / 2 + 60], groesse: 700 }] : [] });
     },

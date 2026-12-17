@@ -5,11 +5,13 @@
    kurzer Text, Auswahl). Ein Klick öffnet den Konfigurator genau mit der Ausführung, die gerade zu sehen ist.
    Inhalt: 1. Kachel mit wechselnden Ausführungen  2. Kategorien  3. Laden und Meldungen
    ===================================================================== */
+// Geladen von app/start.html. Daten: GET /api/katalog (server/produkte.js katalog, telefonAller). Nebenwirkung: nur DOM.
 const liste = document.getElementById('produkte'), meldung = document.getElementById('meldung');
 const el = (tag, klasse, text) => { const e = document.createElement(tag); if (klasse) e.className = klasse; if (text) e.textContent = text; return e; };
 const ruhig = matchMedia('(prefers-reduced-motion: reduce)');
 
 /* ---------- 1. Kachel ---------- */
+// WECHSEL 3600 ms: so lange steht jede Ausführung in der Kachel; länger = ruhiger. Kacheln starten je 700 ms versetzt, Ausblenden 900 ms.
 const WECHSEL = 3600, PFEIL = '<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></i>Konfigurieren';
 function kachel(p, nr) {
   const li = el('li'), a = el('a', 'kachel'), flaeche = el('span', 'kachel-bild'), text = el('span', 'kachel-text'), los = el('span', 'kachel-los');
@@ -43,6 +45,7 @@ function kachel(p, nr) {
 
 /* ---------- 2. Kategorien ----------
    Ab fünf Produkten aus mindestens zwei Kategorien: Auswahl über den Kacheln. Die Kategorie steht in der Adresse (/#werkstattschraenke), so lässt sie sich verlinken. */
+// Kategorie-Leiste erst ab 5 Produkten aus mindestens 2 Kategorien; kennung(): Kategorie → Adressteil (#werkstattschraenke)
 const AB = 5, kennung = t => t.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 function zeichnen(produkte) {
   const kategorien = [...new Set(produkte.map(p => p.kategorie).filter(Boolean))], filtern = produkte.length >= AB && kategorien.length > 1, gewaehlt = filtern && kategorien.find(k => kennung(k) === location.hash.slice(1)) || '';
@@ -55,6 +58,7 @@ function zeichnen(produkte) {
 /* ---------- 3. Laden und Meldungen ---------- */
 function melden(text, knopf) {
   liste.hidden = true; meldung.hidden = false;
+  // Beratungsnummer bei Fehlern fest im Code (wie STANDARD in server/bereiche.js); ändert sich die Nummer, auch hier anpassen
   const p = el('p', '', text + ' Wir beraten Sie gern persönlich: '), tel = el('a', '', '+49 2741 283-770'); tel.href = 'tel:+492741283770';
   p.append(tel); meldung.replaceChildren(p);
   if (knopf) { const b = el('button', 'knopf', 'Erneut versuchen'); b.type = 'button'; b.addEventListener('click', () => { meldung.hidden = true; liste.hidden = false; laden(); }); meldung.append(b); }

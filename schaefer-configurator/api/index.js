@@ -8,6 +8,7 @@
    ===================================================================== */
 import { vorbereiten, beantworten } from '../server/start.js';
 
+// Promise der Vorbereitung je Instanz (einmal, bei Fehler beim nächsten Aufruf erneut); Retry-After 20 s in der Antwort 503
 let bereit = null;
 export default async function handler(req, res) {
   // vercel.json reicht die ursprüngliche Adresse als __pfad weiter

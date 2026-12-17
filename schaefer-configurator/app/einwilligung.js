@@ -10,6 +10,8 @@
      4. Erneut öffnen über [data-einwilligung]
    ===================================================================== */
 (() => {
+  /* Eingebunden in app/start.html und app/konfigurator.html (<script defer>). KEY: Speicherort der Wahl (gilt, bis der Browser sie löscht;
+     kein Ablaufdatum). KOMFORT: alle localStorage-Schlüssel, die mit „ks-“ beginnen (Raum, Qualität, Beispielbestückung in app.js). */
   const KEY = 'skp:einwilligung', DATENSCHUTZ = 'https://www.schaefer-werke.de/de/datenschutz/';
   const KOMFORT = /^ks-/;
   /* 1. Wahl lesen und Komfort-Werte sperren */
@@ -17,6 +19,7 @@
   let wahl = lesen();
   // Komfort-Werte nur mit Zustimmung schreiben (zentral, gilt für alle Seiten)
   try {
+    // Ersetzt setItem für die ganze Seite: „ks-…“ wird ohne Zustimmung stillschweigend nicht geschrieben
     const original = Storage.prototype.setItem;
     Storage.prototype.setItem = function (k, v) { if (this === window.localStorage && KOMFORT.test(String(k)) && !(wahl && wahl.komfort)) return; return original.call(this, k, v); };
   } catch { /* Speicher gesperrt */ }
@@ -35,6 +38,7 @@
   function oeffnen(einstellen = false) {
     if (host) host.remove();
     host = document.createElement('div');
+    // Ecke des Fensters: 'left' oder 'right'; Breite höchstens 372 px, Abstand 16 px zum Rand
     const seite = 'left';   // Ecke des Fensters
     const sh = host.attachShadow({ mode: 'open' });
     sh.innerHTML = `<style>

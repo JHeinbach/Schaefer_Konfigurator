@@ -28,6 +28,7 @@ const SYMBOL = {
   dach: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9 12 5l8 4"/><rect x="5" y="9" width="14" height="11" rx="1"/></svg>',
 };
 const HINWEIS = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>';
+// Farbfeld einer RAL-Farbe (unbekannt: Grau). hell(): Helligkeit nach YIQ über 150 von 255 → dunkle Schrift
 const hex = c => COLORS[c]?.hex || '#C9CDCF';
 const hell = c => { const h = hex(c).slice(1); return (parseInt(h.slice(0, 2), 16) * 299 + parseInt(h.slice(2, 4), 16) * 587 + parseInt(h.slice(4, 6), 16) * 114) / 1000 > 150; };
 

@@ -17,6 +17,11 @@
    =================================================================== */
 
 /* ---------- 1. Grundwerte ---------- */
+/* Farben (Hex): --brand SCHÄFER-Blau (wie in kit/Mails), -ink dunkler für Text, -deep noch dunkler, -soft Fläche, -ring Fokus.
+   --ink…--ink-4 Text dunkel → hell; --line Linien; --sel/--fill Flächen; ok/warn/err Rückmeldungen.
+   Schrift --fs-… in px. --r Rundung 9 px. Kopfleiste: oben 66 px + unten 60 px (Telefon: konfigurator-mobil.css).
+   --spalte-w Breite der Auswahlspalte 400–640 px (38 % der Fensterbreite). --t1/--t2/--t3 Dauer kurzer/mittlerer/langer Übergänge (s).
+   --versatz setzt app.js (Hinweisleisten über dem Kopf). */
 :root {
   --brand: #009FE3; --brand-ink: #0077B3; --brand-deep: #005E8C; --brand-soft: #EAF6FD; --brand-ring: rgba(0,159,227,.22);
   --ink: #1A1A1A; --ink-2: #4D4D4D; --ink-3: #666A6E; --ink-4: #A6A6A6;

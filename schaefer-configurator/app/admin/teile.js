@@ -1,5 +1,7 @@
 /* Admin – Teileverwaltung eines Produkts.
    Inhalt: Dateibaum, Einzelvorschau und Download, Varianten und Anpassungen, geprüfter Entwurf. */
+/* Aufgerufen von: app/admin/admin.js (teileOeffnen) und app/admin/konfiguration.js. Server: server/teile.js (Varianten), server/modell.js (GLB).
+   Grenzen beim Hinzufügen (wie im Server): je Datei 150 MB (MAX.datei), zusammen 400 MB (MAX.paket), höchstens 30 neue Varianten auf einmal. */
 import { $, $$, esc, api, dialog, frage, arbeitet, toast, befundeHtml } from './hilfen.js';
 import { dateienSenden } from './paket.js';
 import { konfigurationOeffnen } from './konfiguration.js';
@@ -8,11 +10,15 @@ import { ARTEN, endung, MAX } from '/gemeinsam/paket.js';
 
 const typ = f => ARTEN[endung(f.pfad)];
 const dateiname = f => f.pfad.split('/').pop();
+// Bytes → „x,y MB“ bzw. „n KB“
 const einheit = b => b >= 1048576 ? (b / 1048576).toLocaleString('de-DE', { maximumFractionDigits: 1 }) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
+// Für die Suche: klein, Umlaute ausgeschrieben, ohne Leerzeichen/Striche
 const normal = s => s.toLowerCase().replaceAll('ä','ae').replaceAll('ö','oe').replaceAll('ü','ue').replaceAll('ß','ss').replace(/[ _-]/g, '');
 const titel = s => s.replace(/\.glb$/i, '').replace(/[-_]/g, ' ').replace(/^./, c => c.toUpperCase());
+// Anpassung ohne Änderung: Größe 100 %, Versatz x/y/z 0 mm (wie achsen in gemeinsam/regeln.js)
 const standard = [100, 0, 0, 0];
 
+// HTML-Gerüst des Teile-Editors (Baum, Vorschau, Varianten, Fuß mit „Entwurf speichern“)
 function rahmen(p) {
   return `<header class="teilekopf"><button class="symbolknopf" id="zurueck" aria-label="Zurück zu Produkten">${icon('links')}</button>
     <div><small>Produkte / Teile &amp; Dateien</small><h2 id="produktname">${esc(p.name)}</h2></div><i id="stand"></i>
@@ -57,6 +63,8 @@ function rahmen(p) {
     <footer class="teilefuss"><div id="status" role="status"></div><button class="btn voll" id="speichern" disabled>Entwurf speichern</button></footer>`;
 }
 
+/* Editor für die Teile eines Produkts. p: Produkt aus der Admin-Liste, fertig(): nach dem Schließen, wenn gespeichert wurde.
+   Jede Speicherung ergibt einen Entwurf (neue Version); live bleibt die veröffentlichte Version. Nebenwirkung: Netz, DOM. */
 export async function teileOeffnen(p, fertig) {
   const basis = '/produkte/' + p.id;
   let v = await api(basis + '/teile');
@@ -154,6 +162,7 @@ export async function teileOeffnen(p, fertig) {
         <span><b>${esc(x.name)}</b><small>${[x.sha === aktiv ? 'In V' + v.version : x.file ? 'Neu' : '', x.groesse ? einheit(x.groesse) : ''].filter(Boolean).join(' · ')}</small></span></label>
       ${x.sha !== aktiv ? `<button data-entfernen="${i}" class="symbolknopf" title="Variante entfernen" aria-label="${esc(x.name)} entfernen">${icon('schliessen')}</button>` : ''}</div>`).join('');
   }
+  // Datei bzw. Knoten im Baum auswählen und anzeigen
   function oeffnen(datei, index) {
     f = datei; nr = index; art = typ(f); altText = referenz = null;
     el('#entwurf span').textContent = 'V' + v.version + ' ansehen';
@@ -201,6 +210,7 @@ export async function teileOeffnen(p, fertig) {
     aenderbar = nr !== null && einzeln;
     el('#justieren').hidden = !aenderbar;
   }
+  // Vorschau zeigen: 3D (vorschau.js, erst bei Bedarf geladen), Bild oder Text zum Bearbeiten
   async function anzeigen(gleicherBlick = false) {
     const id = ++ladung, src = auswahl.file || adresse();
     fehler = true; aenderbar = false; viewer?.leeren();
@@ -276,6 +286,7 @@ export async function teileOeffnen(p, fertig) {
     if (auswahl === x && !await wechsel(optionen.find(k => k.sha === aktiv))) return;
     optionen = optionen.filter(k => k !== x); varianten(); status();
   };
+  // Neue Varianten aus Dateien (gleiche Endung wie das Teil) vormerken; übertragen werden sie erst beim Speichern
   function hinzufuegen(files) {
     if (busy || art === 'text' || !files.length) return;
     if (files.some(x => endung(x.name) !== endung(f.pfad))) return toast('Bitte nur Dateien mit der Endung ' + endung(f.pfad) + ' auswählen.', true);
