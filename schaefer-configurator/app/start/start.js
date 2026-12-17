@@ -16,32 +16,77 @@ const ruhig = matchMedia('(prefers-reduced-motion: reduce)');
 const WECHSEL = 3600, PFEIL = '<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></i>Konfigurieren';
 // Kachel eines Produkts mit wechselnden Ausführungen; nr versetzt den Wechsel
 function kachel(p, nr) {
-  const li = el('li'), a = el('a', 'kachel'), flaeche = el('span', 'kachel-bild'), text = el('span', 'kachel-text'), los = el('span', 'kachel-los');
-  const name = el('span', 'kachel-name', p.name); name.setAttribute('role', 'heading'); name.setAttribute('aria-level', '2');
-  los.innerHTML = PFEIL; text.append(name);
+  const li = el('li', 'kachel'), flaeche = el('span', 'kachel-bild'), text = el('div', 'kachel-text'), a = el('a', 'kachel-los');
+  const name = el('h2', 'kachel-name', p.name);
+  a.innerHTML = PFEIL;
+  text.append(name);
   const zeile = p.zeile || p.kategorie; if (zeile) text.append(el('span', 'kachel-zeile', zeile));
-  const bilder = p.bilder.map((b, i) => { const img = el('img', /\.(webp|png)$/i.test(b.bild) ? 'frei' : ''); img.alt = ''; img.decoding = 'async'; if (i) img.loading = 'lazy'; img.src = b.bild; return img; });
-  flaeche.append(...bilder);
-  const jetzt = el('span', 'kachel-jetzt'), punkte = el('span', 'punkte');
-  jetzt.setAttribute('aria-hidden', 'true'); punkte.append(...bilder.map(() => el('i')));
-  if (bilder.length > 1) { jetzt.append(punkte); text.append(jetzt); }
-  text.append(los); a.append(flaeche, text); li.append(a);
-
-  let i = -1;
-  // Ausführung n zeigen; der Link öffnet den Konfigurator mit genau dieser Auswahl
-  function zeigen(n) {
-    bilder[i]?.classList.replace('da', 'weg'); const alt = bilder[i]; if (alt) setTimeout(() => alt.classList.remove('weg'), 900);
-    i = n; bilder[i]?.classList.remove('weg'); bilder[i]?.classList.add('da');
-    [...punkte.children].forEach((x, k) => x.classList.toggle('da', k === i));
-    const b = p.bilder[i]; a.href = `/${encodeURIComponent(p.adresse)}${b && Object.keys(b.werte).length ? '?' + new URLSearchParams(b.werte) : ''}`;
+  const bilder = p.bilder.map((b, i) => {
+    const img = el('img', /\.(webp|png)$/i.test(b.bild) ? 'frei' : '');
+    img.alt = ''; img.decoding = 'async';
+    if (i || nr > 2) img.loading = 'lazy'; else if (!nr) img.fetchPriority = 'high';
+    return img;
+  });
+  const wahl = el('div', 'kachel-jetzt'), pause = el('button', 'pause');
+  wahl.setAttribute('role', 'group'); wahl.setAttribute('aria-label', 'Ausführungen von ' + p.name);
+  let i = -1, angehalten = false, wunsch = 0;
+  const beschriftung = n => p.bilder[n]?.text || 'Ausführung ' + (n + 1);
+  function anhalten(an) {
+    angehalten = an;
+    pause.setAttribute('aria-label', an ? 'Bildwechsel starten' : 'Bildwechsel anhalten');
+    pause.title = pause.getAttribute('aria-label'); pause.classList.toggle('start', an);
   }
+  function zeigen(n) {
+    if (i === n) return;
+    const alt = bilder[i];
+    if (alt) { alt.classList.replace('da', 'weg'); setTimeout(() => alt.classList.remove('weg'), 900); }
+    i = n;
+    bilder[i]?.classList.remove('weg'); bilder[i]?.classList.add('da');
+    punkte.forEach((x, k) => x.setAttribute('aria-pressed', String(k === i)));
+    const b = p.bilder[i];
+    a.href = `/${encodeURIComponent(p.adresse)}${b && Object.keys(b.werte).length ? '?' + new URLSearchParams(b.werte) : ''}`;
+    a.setAttribute('aria-label', [p.name, b?.text, 'konfigurieren'].filter(Boolean).join(' '));
+  }
+  const punkte = bilder.map((img, n) => {
+    const knopf = el('button', 'punkt'); knopf.type = 'button';
+    knopf.title = beschriftung(n); knopf.setAttribute('aria-label', knopf.title);
+    knopf.addEventListener('click', () => {
+      anhalten(true); wunsch = n; img.loading = 'eager';
+      if (img.complete && img.naturalWidth) zeigen(n);
+    });
+    img.addEventListener('load', () => { if (wunsch === n || punkte[i]?.hidden) zeigen(n); });
+    img.addEventListener('error', () => {
+      knopf.hidden = true; img.hidden = true;
+      const ersatz = punkte.findIndex(x => !x.hidden);
+      if (punkte.filter(x => !x.hidden).length < 2) wahl.hidden = true;
+      if (ersatz < 0) { flaeche.hidden = true; li.classList.add('ohne-bild'); }
+      else if (i === n || wunsch === n) { wunsch = ersatz; bilder[ersatz].loading = 'eager'; zeigen(ersatz); }
+    });
+    return knopf;
+  });
+  if (bilder.length > 1) {
+    pause.type = 'button'; anhalten(false);
+    pause.addEventListener('click', () => anhalten(!angehalten));
+    wahl.append(...punkte, pause); text.append(wahl);
+  }
+  text.append(a); li.append(flaeche, text); flaeche.append(...bilder);
+  if (!bilder.length) { flaeche.hidden = true; li.classList.add('ohne-bild'); }
   zeigen(0);
-  // Wechsel läuft auch unter der Maus weiter; still steht er nur bei Tastaturfokus, verdecktem Tab oder wenn weniger Bewegung gewünscht ist
-  if (bilder.length > 1) setTimeout(() => { const uhr = setInterval(() => {
-    if (!a.isConnected) { clearInterval(uhr); return; }
-    if (ruhig.matches || document.hidden || a.matches(':focus-visible')) return;
-    const n = (i + 1) % bilder.length, b = bilder[n]; b.loading = 'eager'; if (b.complete && b.naturalWidth) zeigen(n);
-  }, WECHSEL); }, nr * 700);   // mehrere Kacheln wechseln versetzt
+  bilder.forEach((img, n) => { img.src = p.bilder[n].bild; });
+  // Bei direkter Auswahl bleibt genau diese Ausführung verlinkt, auch auf Touchgeräten.
+  if (bilder.length > 1) setTimeout(() => {
+    const uhr = setInterval(() => {
+      if (!li.isConnected) { clearInterval(uhr); return; }
+      if (angehalten || ruhig.matches || document.hidden || li.querySelector(':focus-visible') || li.matches(':active')) return;
+      for (let k = 1; k < bilder.length; k++) {
+        const n = (i + k) % bilder.length;
+        if (punkte[n].hidden) continue;
+        wunsch = n; bilder[n].loading = 'eager';
+        if (bilder[n].complete && bilder[n].naturalWidth) zeigen(n);
+        break;
+      }
+    }, WECHSEL);
+  }, nr * 700);
   return li;
 }
 
@@ -74,8 +119,9 @@ function beratung(nummer, anzahl) {
 }
 // Katalog laden; bei 401 (Zugang abgelaufen) neu laden, bei Fehler Meldung mit „Erneut versuchen“
 async function laden() {
+  liste.setAttribute('aria-busy', 'true');
   try {
-    const r = await fetch('/api/katalog'); if (r.status === 401) { location.reload(); return; }   // Zugang abgelaufen → Zugangsseite
+    const r = await fetch('/api/katalog', { signal: AbortSignal.timeout?.(15000) }); if (r.status === 401) { location.reload(); return; }   // Zugang abgelaufen → Zugangsseite
     if (!r.ok) throw new Error('Katalog ' + r.status);
     const { produkte, telefon } = await r.json(); beratung(telefon, produkte.length);
     if (!produkte.length) { melden('Zurzeit ist kein Produkt zum Konfigurieren freigegeben.'); return; }
