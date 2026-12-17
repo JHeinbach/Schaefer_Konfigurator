@@ -19,26 +19,23 @@
      5. tableReason(): genaue Begründung, welche Auswahl einen Wert blockiert
      6. Stückliste und Preise
      7. Nummern: Typenschlüssel, Endproduktnummer (Crockford-Base32 + Prüfzeichen), SHA-256
-     8. Machbarkeit (was ändert sich, wenn …)
-     9. Prüfung einer Produktdefinition (validateDefinition)
-     10. Zusammenfassung und Formatierung
+     8. Prüfung einer Produktdefinition (validateDefinition)
+     9. Zusammenfassung für Anfragen (summarize)
    ===================================================================== */
-
-export const ENGINE_VERSION = 1;
 
 /* ---------------------------------------------------------------------
    Hilfsfunktionen
    --------------------------------------------------------------------- */
 const isNum = v => typeof v === 'number' && Number.isFinite(v);
 const str = v => (v === undefined || v === null) ? '' : String(v);
-export const clone = o => JSON.parse(JSON.stringify(o));
+const clone = o => JSON.parse(JSON.stringify(o));
 
 export function charById(def, id) { return (def.characteristics || []).find(c => c.id === id) || null; }
 export function valueOf(char, id) { return char && char.values ? char.values.find(v => String(v.id) === String(id)) || null : null; }
 
 /** Startwert, wenn die Eingabe für ein Auswahl-Merkmal fehlt oder ungültig ist: zuerst „defaultWhen“ (Liste von
     { when: [Bedingungen auf die übrigen Eingaben], value }) – z. B. ältere Stände ohne neues Merkmal übernehmen –, sonst defaultOf() */
-export function defaultFor(char, input = {}) {
+function defaultFor(char, input = {}) {
   for (const d of Array.isArray(char && char.defaultWhen) ? char.defaultWhen : []) {
     if (d && Array.isArray(d.when) && d.when.length && condsHold(d.when, input || {}) && valueOf(char, d.value)) return String(d.value);
   }
@@ -55,14 +52,14 @@ export function defaultOf(char) {
   return flagged ? String(flagged.id) : (vs[0] ? String(vs[0].id) : '');
 }
 /** Wert, den ein ausgeblendetes Merkmal annimmt (z. B. „ohne“) */
-export function neutralOf(char) {
+function neutralOf(char) {
   if (!char) return '';
   if (char.neutral !== undefined && (char.type === 'quantity' || valueOf(char, char.neutral))) return char.type === 'quantity' ? Number(char.neutral) : String(char.neutral);
   return defaultOf(char);
 }
 
 /** Platzhalter auflösen: {breite} → Wert-ID, {farbe.sap} → Attribut des gewählten Werts, {farbe.name} → Anzeigename */
-export function renderTemplate(tpl, def, values) {
+function renderTemplate(tpl, def, values) {
   if (tpl === undefined || tpl === null) return '';
   return String(tpl).replace(/\{([a-zA-Z0-9_\-]+)(?:\.([a-zA-Z0-9_\-]+))?\}/g, (m, cid, attr) => {
     const ch = charById(def, cid);
@@ -78,7 +75,7 @@ export function renderTemplate(tpl, def, values) {
 }
 
 /** Sichere Rechnung ohne Codeausführung: Zahlen, + - * /, Klammern (z. B. „4 + 2“, „3 * (1 + 1)“). Ungültig → NaN */
-export function calc(expr) {
+function calc(expr) {
   const s = String(expr).replace(/\s+/g, '').replace(/,/g, '.');
   let i = 0;
   const num = () => { const m = /^-?\d+(\.\d+)?/.exec(s.slice(i)); if (!m) return NaN; i += m[0].length; return Number(m[0]); };
@@ -102,7 +99,7 @@ function evalQty(q, def, values) {
    Eine Bedingung: { c: 'merkmal', in: [...] } | { c, notIn: [...] } | { c, min: n } | { c, max: n } | { c, filled: true }
    Eine Liste von Bedingungen gilt, wenn ALLE erfüllt sind („und“).
    --------------------------------------------------------------------- */
-export function condHolds(cond, values) {
+function condHolds(cond, values) {
   if (!cond || !cond.c) return true;
   const v = values[cond.c];
   if (Array.isArray(cond.in) && !cond.in.map(String).includes(String(v))) return false;
@@ -126,7 +123,7 @@ export function describeCond(def, cond) {
   if (cond.filled) return `${n} ist ausgefüllt`;
   return n;
 }
-export function describeEffect(def, eff) {
+function describeEffect(def, eff) {
   const ch = charById(def, eff.c); const n = ch ? ch.name : eff.c;
   const names = ids => ids.map(id => { const v = valueOf(ch, id); return '„' + (v ? v.name : id) + '“'; }).join(', ');
   if (eff.only) return `${n}: nur ${names(eff.only)}`;
@@ -164,7 +161,7 @@ function rowAllows(row, key, val) {
   if (want === '*' || want === undefined || want === null || want === '') return true;
   return Array.isArray(want) ? want.map(String).includes(String(val)) : String(want) === String(val);
 }
-export function findRow(pos, values) { return (pos.rows || []).find(r => rowMatches(r, values)) || null; }
+function findRow(pos, values) { return (pos.rows || []).find(r => rowMatches(r, values)) || null; }
 const mainPosition = def => (def.positions || []).find(p => p.role === 'main') || null;
 
 /* ---------------------------------------------------------------------
@@ -408,11 +405,11 @@ function publicState(state) {
    als Basispunkte (1 % = 100). Rundung kaufmännisch: Nettoeinzelpreis = round(Liste × (10000 − Rabatt) / 10000).
    Preise bleiben auf dem Server; im Browser sind sie leer („auf Anfrage“). */
 const toCents = v => Math.round(Number(v) * 100);
-export const toBasisPoints = fraction => Math.round(Number(fraction || 0) * 10000);
+const toBasisPoints = fraction => Math.round(Number(fraction || 0) * 10000);
 /** cents × (10000 − bp) / 10000, kaufmännisch gerundet, exakt mit Ganzzahlen (negative bp = Aufschlag, z. B. MwSt.) */
-export function applyBasisPoints(cents, bp) { const n = cents * (10000 - bp); return n >= 0 ? Math.floor((n + 5000) / 10000) : -Math.floor((-n + 5000) / 10000); }
+function applyBasisPoints(cents, bp) { const n = cents * (10000 - bp); return n >= 0 ? Math.floor((n + 5000) / 10000) : -Math.floor((-n + 5000) / 10000); }
 
-export function computeBom(def, values, state, opts = {}) {
+function computeBom(def, values, state, opts = {}) {
   const lines = [];
   let mainMissing = false;
   const priceList = opts.priceList || {};
@@ -479,7 +476,7 @@ function numberChars(def, state) {
   return [...(def.characteristics || [])].sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
     .filter(ch => !(state && state[ch.id] && state[ch.id].hidden) && !(ch.type === 'text' && !ch.affectsNumber) && ch.affectsNumber !== false && !ch.scene);
 }
-export function canonicalString(def, values, state) {
+function canonicalString(def, values, state) {
   return (def.id || 'produkt') + '|' + numberChars(def, state).map(ch => ch.id + '=' + str(values[ch.id])).join(';');
 }
 /* Katalogartikel nur, wenn die Artikelzeile die Auswahl eindeutig festlegt: Jedes nummernwirksame Merkmal mit mehr als
@@ -492,7 +489,7 @@ function rowFixesSelection(def, values, state) {
   const fixed = k => { const w = v[k]; return w !== undefined && w !== null && w !== '' && w !== '*' && (!Array.isArray(w) || w.length === 1); };
   return numberChars(def, state).every(ch => fixed(ch.id) || (ch.type === 'choice' || !ch.type ? (ch.values || []).length <= 1 : false));
 }
-export function computeNumbers(def, values, state, bom) {
+function computeNumbers(def, values, state, bom) {
   const canonical = canonicalString(def, values, state);
   const main = bom.lines.find(l => l.role === 'main') || null;
   const base = main ? (main.sap || main.shop || '') : '';
@@ -526,7 +523,7 @@ function buildTypeKey(def, values, state, base) {
  * Leere Codes (z. B. „ohne“) erscheinen nicht im Schlüssel, bleiben aber als Möglichkeit sichtbar.
  * Bei freier Vorlage (numbering.typeKey) gibt es keine Stellen → leere Liste.
  */
-export function typeKeyParts(def, values, state) {
+function typeKeyParts(def, values, state) {
   if (def.numbering && def.numbering.typeKey) return [];
   const prefix = def.numbering && def.numbering.typeKeyPrefix !== undefined ? def.numbering.typeKeyPrefix : ((def.numbering && def.numbering.prefix) || def.id || '').toUpperCase();
   /** @type {{ id: string, code: string, label: string, value: string, options: { code: string, name: string }[] }[]} */
@@ -558,19 +555,10 @@ function toBase32(n, len) { let s = ''; for (let i = 0; i < len; i++) { s = B32[
     → jeder einzelne Tippfehler und jeder Zahlendreher benachbarter Zeichen wird erkannt; Ergebnis nur Buchstaben/Ziffern. */
 const gfMul2 = v => ((v << 1) ^ (v & 16 ? 0x25 : 0)) & 31; // Multiplikation mit x modulo x⁵ + x² + 1
 function checkChar(body) { let x = 0; for (const ch of body) x = gfMul2(x) ^ B32.indexOf(ch); return B32[gfMul2(x)]; }
-/** Prüft eine Endproduktnummer im Format PRÄFIX-XXXXXXXX-P auf Tippfehler (O/I/L werden wie 0/1 gelesen) */
-export function checkEndNumber(num) {
-  const parts = String(num || '').trim().toUpperCase().split('-');
-  if (parts.length !== 3 || !/^[A-Z0-9]{1,6}$/.test(parts[0])) return false;
-  const norm = x => x.replace(/O/g, '0').replace(/[IL]/g, '1');
-  const body = norm(parts[1]), chk = norm(parts[2]);
-  if (!/^[0-9A-HJKMNP-TV-Z]{8}(?:[0-9A-HJKMNP-TV-Z]{8}){0,5}$/.test(body) || chk.length !== 1) return false;
-  return checkChar(body) === chk;
-}
 
 /* SHA-256 (synchron, für Browser und Server identisch) */
 const K256 = new Uint32Array([0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2]);
-export function sha256Bytes(text) {
+function sha256Bytes(text) {
   const msg = new TextEncoder().encode(text);
   const l = msg.length, bitLen = l * 8;
   const withPad = ((l + 9 + 63) >> 6) << 6;
@@ -592,30 +580,6 @@ export function sha256Bytes(text) {
     H[0] = (H[0] + a) >>> 0; H[1] = (H[1] + b) >>> 0; H[2] = (H[2] + c) >>> 0; H[3] = (H[3] + d) >>> 0; H[4] = (H[4] + e) >>> 0; H[5] = (H[5] + f) >>> 0; H[6] = (H[6] + g) >>> 0; H[7] = (H[7] + h) >>> 0;
   }
   const out = new Uint8Array(32); const ov = new DataView(out.buffer); H.forEach((x, i) => ov.setUint32(i * 4, x)); return out;
-}
-export const sha256Hex = text => [...sha256Bytes(text)].map(b => b.toString(16).padStart(2, '0')).join('');
-
-/* ---------------------------------------------------------------------
-   Machbarkeit: Was ändert sich, wenn die Person X wählt?
-   --------------------------------------------------------------------- */
-export function feasibility(def, values, cid, newValue, opts = {}) {
-  const before = evaluate(def, values, opts);
-  const after = evaluate(def, { ...before.values, [cid]: newValue }, { ...opts, pinned: [cid] });
-  const changes = [];
-  for (const ch of def.characteristics || []) {
-    if (ch.id === cid) continue;
-    const a = before.values[ch.id], b = after.values[ch.id];
-    if (String(a) !== String(b)) {
-      const adj = after.adjustments.find(x => x.c === ch.id);
-      changes.push({ c: ch.id, name: ch.name, from: a, to: b, fromName: nameOf(ch, a), toName: nameOf(ch, b), reason: adj ? adj.reason : '' });
-    }
-  }
-  const beforeSaps = new Map(before.bom.lines.map(l => [l.pos + '|' + l.sap, l]));
-  const afterSaps = new Map(after.bom.lines.map(l => [l.pos + '|' + l.sap, l]));
-  const added = [...afterSaps.entries()].filter(([k]) => !beforeSaps.has(k)).map(([, l]) => l);
-  const removed = [...beforeSaps.entries()].filter(([k]) => !afterSaps.has(k)).map(([, l]) => l);
-  const achieved = String(after.values[cid]) === String(newValue);
-  return { before, after, changes, added, removed, achieved, priceDelta: (after.bom.complete && before.bom.complete) ? Math.round((after.bom.net - before.bom.net) * 100) / 100 : null };
 }
 export function nameOf(ch, v) {
   if (!ch) return str(v);
@@ -738,17 +702,6 @@ export function validateDefinition(def, opts = {}) {
 }
 function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
-/** Anzahl möglicher Kombinationen (nur Auswahl-Merkmale, ohne Regeln) – für die Produktübersicht */
-export function combinationCount(def) {
-  let n = 1;
-  for (const ch of def.characteristics || []) {
-    if (ch.affectsNumber === false || ch.scene) continue;
-    if ((ch.type || 'choice') === 'choice') n *= Math.max(1, (ch.values || []).length);
-    else if (ch.type === 'quantity') n *= Math.max(1, Math.floor(((ch.max ?? 0) - (ch.min ?? 0)) / (ch.step || 1)) + 1);
-  }
-  return n;
-}
-
 /** Zusammenfassung für Listen, Export und E-Mail */
 export function summarize(def, ev) {
   const rows = [];
@@ -767,6 +720,3 @@ export function summarize(def, ev) {
   return rows;
 }
 
-/** Formatierung (deutsch) */
-export const fmtEUR = (v, cents) => (v === null || v === undefined || !isFinite(v)) ? 'auf Anfrage' : Number(v).toLocaleString('de-DE', { style: 'currency', currency: 'EUR', minimumFractionDigits: cents === false ? 0 : (Math.abs(v - Math.round(v)) < 0.005 && cents !== true ? 0 : 2), maximumFractionDigits: 2 });
-export const fmtNum = (v, d = 0) => (v === null || v === undefined || !isFinite(v)) ? '–' : Number(v).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });

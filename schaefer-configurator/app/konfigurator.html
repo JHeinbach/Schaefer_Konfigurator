@@ -57,6 +57,7 @@
 <link rel="modulepreload" href="/app/vendor/three/examples/jsm/shaders/OutputShader.js">
 <link rel="modulepreload" href="/app/vendor/three/examples/jsm/math/SimplexNoise.js">
 <link rel="modulepreload" href="/gemeinsam/engine.js">
+<link rel="modulepreload" href="/gemeinsam/html.js">
 </head>
 <body>
 <a class="skip" href="#auswahl">Zur Auswahl springen</a>
@@ -107,14 +108,8 @@
         <button class="pt nur-icon" type="button" id="vollbild" aria-label="Vollbild" title="Vollbild"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
       </div>
       <div class="szene" id="szene" hidden></div>
-      <div class="fenster-ctl" id="fensterCtl">
-        <button class="fc-btn" type="button" data-fenster="parken" aria-label="Fenster an den linken Rand legen" title="An den Rand legen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg></button>
-        <div class="fc-griff" data-fenster="griff" aria-hidden="true"><i></i></div>
-        <button class="fc-btn" type="button" data-fenster="gross" aria-label="3D-Ansicht groß anzeigen" title="Groß anzeigen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
-      </div>
     </div>
     <button class="stage-close" id="stageClose" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>Zur Auswahl</button>
-    <button class="fenster-lasche" id="fensterLasche" type="button" aria-label="3D-Ansicht wieder einblenden"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></button>
   </section>
 
   <section class="auswahl" id="auswahl" aria-label="Konfigurieren">

@@ -16,6 +16,7 @@
    Das offizielle SCHÄFER-Logo steckt eingebettet in der E-Mail (mail-logo.js).
    ===================================================================== */
 import { MAIL_LOGO_CID } from '../mail-logo.js';
+import { esc } from '../../gemeinsam/html.js';
 
 /* ---------------------------------------------------------------------
    1. Grundgerüst
@@ -25,8 +26,6 @@ const C = { brand: '#009FE3', brandInk: '#0079AD', brandSoft: '#EAF6FD', brandLi
 // Hausschrift Open Sans, wo installiert; E-Mail-Programme laden keine Webschriften – dann die Systemschrift
 const FONT = "'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
 const MONO = "'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace";
-/** HTML maskieren @param {unknown} s */
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] || c));
 /** Schrift ausgeschrieben statt Kurzform „font:“ – die versteht Outlook für Windows nicht zuverlässig
     @param {number} size @param {number} lh Zeilenhöhe in px @param {number} [weight] @param {string} [color] @param {string} [family] */
 const f = (size, lh, weight = 400, color = C.ink2, family = FONT) => `font-family:${family};font-size:${size}px;line-height:${lh}px;font-weight:${weight};color:${color};mso-line-height-rule:exactly`;

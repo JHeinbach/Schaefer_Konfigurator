@@ -4,31 +4,14 @@
    Wird nach konfigurator.css eingebunden. Telefon: 3D-Ansicht fest oben, Werkzeugleiste hochkant links (Abschnitt 3);
    Verhalten und Großansicht in fenster.js.
    Inhalt
-     1. Schwebendes Fenster (Bedienung, Schatten, Lasche, groß)  2. Kopfleiste  3. Bühne und Auswahl  4. Telefon: App-Gefühl
+     1. Großansicht  2. Kopfleiste  3. Bühne und Auswahl  4. Telefon: App-Gefühl
      5. Schmale Bausteine (Innenausstattung, Warenkorb)  6. „Weiter“ als Leiste unten
    =================================================================== */
 
-/* ---------- 1. Schwebendes 3D-Fenster ---------- */
-.stage-slot, .fenster-ctl, .fenster-lasche { display: none; }
-.buehne-spalte.schwebt > .stage-slot { display: block; height: var(--slot-h); }
-/* ein Fenster: runde Ecken, feine Linie, weicher Schatten – sonst nichts außen herum */
-.stage-wrap.schwebt { position: fixed !important; left: var(--fx); top: var(--fy); z-index: 45; width: var(--fw); height: var(--fh); min-height: 0; border-radius: 18px; box-shadow: 0 0 0 1px rgba(15,23,32,.07), 0 6px 16px -4px rgba(15,23,32,.14), 0 22px 44px -18px rgba(15,23,32,.34); will-change: transform; }
-.stage-wrap.schwebt :is(.pill-tools, .szene, .hp-layer, .dreh-hinweis) { display: none; }
-.stage-wrap.weg { opacity: 0; pointer-events: none; transition: opacity .22s; }
-.stage-wrap.schwebt #stageLabels { display: none; }
-.stage-wrap.schwebt .fenster-ctl { position: absolute; inset: 0 0 auto; z-index: 6; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; padding: 8px; pointer-events: none; }
-.fc-btn { pointer-events: auto; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: rgba(255,255,255,.94); color: var(--ink); box-shadow: 0 0 0 1px rgba(15,23,32,.06), 0 3px 8px -2px rgba(15,23,32,.16); transition: transform .14s; }
-.fc-btn svg { width: 17px; height: 17px; }
-.fc-btn:active { transform: scale(.92); }
-.fc-griff { pointer-events: auto; display: grid; justify-items: center; align-items: start; height: 36px; padding-top: 4px; touch-action: none; cursor: grab; }
-.fc-griff i { width: 38px; height: 5px; border-radius: 3px; background: rgba(21,33,46,.26); transition: width .2s; }
-.stage-wrap.zieht .fc-griff i { width: 50px; }
-.stage-wrap.geparkt { transform: translateX(calc(-100vw)); visibility: hidden; transition: transform .34s cubic-bezier(.4,0,.6,1), visibility 0s .34s; }
-.fenster-lasche { position: fixed; left: 0; top: calc(var(--kopf-h) + 40px); z-index: 45; place-items: center; width: 34px; height: 64px; padding: 0; border: 0; border-radius: 0 16px 16px 0; background: #fff; color: var(--ink); box-shadow: 0 0 0 1px rgba(15,23,32,.07), 0 8px 22px -8px rgba(15,23,32,.3); }
-.fenster-lasche.an { display: grid; animation: lasche .3s .12s both cubic-bezier(.22,.8,.24,1); }
-.fenster-lasche svg { width: 18px; height: 18px; }
-@keyframes lasche { from { transform: translateX(-100%); } to { transform: none; } }
-/* Groß anzeigen */
+/* ---------- 1. Großansicht (fenster.js) ----------
+   Der Platzhalter hält die Höhe der 3D-Ansicht, solange sie groß über der Seite liegt */
+.stage-slot { display: none; }
+.buehne-spalte.frei > .stage-slot { display: block; height: var(--slot-h); }
 html.stage-locked, html.stage-locked body { overflow: hidden; overscroll-behavior: none; }
 .stage-wrap.stage-full { position: fixed !important; inset: 0; z-index: 80; width: auto; height: auto; min-height: 0; border-radius: 0; }
 .stage-wrap.stage-full .pill-tools { bottom: max(14px, env(safe-area-inset-bottom)); }
@@ -47,16 +30,16 @@ html.stage-locked, html.stage-locked body { overflow: hidden; overscroll-behavio
   .arbeit { grid-template-columns: minmax(0, 1fr); }
   /* Telefon: 3D-Ansicht fest oben (wie ein App-Fenster), die Seiten scrollen darunter – nichts springt. Beim Anfrageformular
      scrollt sie mit, damit das Formular den ganzen Platz hat. Die beiden Kopfleisten scrollen mit weg – sie stehen beim Öffnen
-     oben, fressen beim Konfigurieren aber keinen Platz. Das 3D-Fenster schwebt ohne weißen Rand; der Inhalt läuft darunter durch. */
+     oben, fressen beim Konfigurieren aber keinen Platz. Die 3D-Ansicht steht ohne weißen Rand; der Inhalt läuft darunter durch. */
   .kopf { position: relative; }
   .buehne-spalte { position: sticky; top: 0; z-index: 30; height: auto; min-height: 0; padding: max(8px, env(safe-area-inset-top)) 0 0; background: none; pointer-events: none; }
   .buehne-spalte > * { pointer-events: auto; }
-  .stage-wrap:not(.schwebt):not(.stage-full) { box-shadow: 0 0 0 1px rgba(21,33,46,.06), 0 10px 30px -12px rgba(15,23,32,.38); }
+  .stage-wrap:not(.stage-full) { box-shadow: 0 0 0 1px rgba(21,33,46,.06), 0 10px 30px -12px rgba(15,23,32,.38); }
   .zs-unten { scroll-margin-top: 0; }
   html[data-schritt="anfrage"] .buehne-spalte { position: static; }
   /* Werkzeugleiste hochkant am linken Rand: Das Fenster kann niedriger sein, ein hohes Produkt steht
      trotzdem größer daneben, und unter der 3D-Ansicht bleibt mehr Platz für die Auswahl. Großansicht: Leiste wieder unten. */
-  .stage-wrap:not(.schwebt):not(.stage-full) { height: clamp(272px, 33svh, 330px); min-height: 0; border-radius: 16px; }
+  .stage-wrap:not(.stage-full) { height: clamp(272px, 33svh, 330px); min-height: 0; border-radius: 16px; }
   .stage-wrap:not(.stage-full) .pill-tools { --pt-h: 32px; left: 8px; top: 50%; bottom: auto; transform: translateY(-50%); flex-direction: column; gap: 1px; max-width: none; max-height: calc(100% - 16px); padding: 4px; border-radius: 22px; }
   .stage-wrap:not(.stage-full) .pt-gruppe { flex-direction: column; gap: 1px; }
   .stage-wrap:not(.stage-full) .pt { width: var(--pt-h); padding: 0; }

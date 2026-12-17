@@ -60,7 +60,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
   const BG = { studio: new THREE.Color('#ECEEF0'), werkstatt: new THREE.Color('#DADDDF'), buero: new THREE.Color('#E9E6E1'), umkleide: new THREE.Color('#E6E8E9'), beton: new THREE.Color('#C9CAC7') };
   const EIGEN = Object.fromEntries((adapter.umgebungen || []).map(u => [u.k, u])); for (const u of Object.values(EIGEN)) BG[u.k] = new THREE.Color(u.bg);   // Räume aus dem Produktpaket
   scene.background = BG.studio.clone();
-  let envName = 'studio', materialRevision = 0;
+  let envName = 'studio';
   const camera = new THREE.PerspectiveCamera(28, 1, 0.03, 200);
   camera.position.set(3.4, 2.1, 4.6);
   const controls = createProductControls(THREE, camera, renderer.domElement);
@@ -110,15 +110,13 @@ export function createProductStage({ host = document.getElementById('stage'), la
   // dunkler Produkte (Tiefschwarz, Anthrazit) saufen nicht ab, helle Produkte werden nur weicher ausgeleuchtet.
   const fill = new THREE.DirectionalLight('#f2f5fa', 0.4); fill.position.set(5, 2.2, 1.5); scene.add(fill);
 
-  /* ---------- Boden: Schatten + Kontaktschatten ---------- */
+  /* ---------- Boden: Schatten ---------- */
   const floorShadow = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.ShadowMaterial({ opacity: 0.2 }));
   floorShadow.rotation.x = -Math.PI / 2; floorShadow.receiveShadow = true; floorShadow.userData.noAO = true; floorShadow.name = 'Boden'; scene.add(floorShadow);
-  const scenery = new THREE.Group(); scenery.name = 'Szene'; scenery.userData.noContactShadow = true; scene.add(scenery);
+  const scenery = new THREE.Group(); scenery.name = 'Szene'; scene.add(scenery);
   // Ein realer Boden empfängt den Richtungsschatten. Keine gestapelten Schattenbilder oder Lichthöfe.
-  // CS (Kontaktschatten) ist deshalb nur noch eine leere Hülle: Aufrufe bleiben gültig, tun aber nichts.
-  const CS = { group: new THREE.Group(), fit() {}, mark() {}, render() {} }; CS.group.visible = false;
   const Scenery = adapter.createScenery({ container: scenery, maxAnisotropy: () => GFX.maxAniso(), onChange: () => {
-    ++materialRevision; invalidate(true); window.dispatchEvent(new Event('stage-materials-ready'));
+    invalidate(true); window.dispatchEvent(new Event('stage-materials-ready'));
   } });
 
   /* ---------- 2. Nachbearbeitung ----------
@@ -254,7 +252,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
     }
     function step(now) { if (!transition) return false; const t = elapsedProgress(transition.start, now, 280), k = t * t * (3 - 2 * t); paint(transition.from + (transition.to - transition.from) * k); if (t === 1) transition = null; return true; }
     function label(text, pos, cls = '') { const el = document.createElement('div'); el.className = 'dim-tag ' + cls; el.textContent = text; el.style.opacity = String(opacity); const o = new CSS2DObject(el); o.position.copy(pos); dimGroup.add(o); return o; }
-    function line(pts, mat = M.dimLine) { const g = new THREE.BufferGeometry().setFromPoints(pts); const l = new THREE.Line(g, fadeMaterial(mat)); l.renderOrder = 20; l.userData.noContactShadow = true; dimGroup.add(l); return l; }
+    function line(pts, mat = M.dimLine) { const g = new THREE.BufferGeometry().setFromPoints(pts); const l = new THREE.Line(g, fadeMaterial(mat)); l.renderOrder = 20; dimGroup.add(l); return l; }
     function arrow(p, dir) { const m = new THREE.Mesh(arrowGeo, fadeMaterial(M.dimMesh)); m.position.copy(p).addScaledVector(dir, -mm(17)); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir); m.renderOrder = 21; dimGroup.add(m); }
     // Maßkette a→b, versetzt um off (Vektor), mit Hilfslinien
     function dim(a, b, off, text, cls, lage = 0.5) {   // lage: Stelle der Maßzahl auf der Linie (0…1)
@@ -393,7 +391,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
       wheelFocus.time = now; zoomReturn = null; controls.setPivot(wheelFocus.point);
     } else if (px > 0) { wheelFocus = null; beginReturn(); }
     wheelMotion.push(Math.max(-480, Math.min(480, px)), now);
-    lastInput = performance.now(); invalidate();
+    invalidate();
   }, { capture: true, passive: false });
   const wrapEl = host.parentElement;
   // Überlagerungen der Bühne (Klickpunkte, Werkzeugleiste, Hinweise): Rad an das Modell weiterreichen statt an die Seite
@@ -543,7 +541,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
     tween = null; cameraVelocity = null; controls.stopMotion();
     if (factor > 1) beginReturn(); else zoomReturn = null;
     wheelMotion.push(Math.log(factor) / (zoomCoefficient * controls.zoomSpeed), performance.now());
-    lastInput = performance.now(); invalidate();
+    invalidate();
   }
   let paused = false;
 
@@ -556,7 +554,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
   const REST_MS = 140;   // so lange ohne Änderung gilt die Ansicht als ruhend → Standbild wird verfeinert
   const FADE = 6;        // Standbild-Durchläufe, über die aus dem Live-Bild überblendet wird
   const accSamples = () => ({ standard: 4, high: 20, ultra: 32 }[GFX.quality.level] || 12);
-  function invalidate(shadows = false) { dirty = true; acc = 0; if (shadows) { renderer.shadowMap.needsUpdate = true; CS.mark(); } }
+  function invalidate(shadows = false) { dirty = true; acc = 0; if (shadows) { renderer.shadowMap.needsUpdate = true; } }
   controls.addEventListener('change', () => invalidate());
   const halton = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; };
   const quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -595,20 +593,13 @@ export function createProductStage({ host = document.getElementById('stage'), la
        Ruht die Ansicht, wird sie in wenigen Durchläufen
        zum Standbild verfeinert; danach steht die GPU still. Verdeckter Tab: kein Rendern. */
   let live = false, lastRenderT = 0, lastChange = 0, liveSince = 0;
-  // Ausschnitt-Zoom (Telefon: schwebendes Fenster zeigt nur das mittlere Band der Leinwand)
-  // zoomKick: Ausschnitt hat sich durch Scrollen geändert – dieses Bild sofort zeichnen, auch während UI-Einblendungen
-  let zoomAnim = null, zoomKick = false;
-  function setViewZoom(z, dur = 0) {
-    if (reduceMotion() || !dur || !live) { zoomAnim = null; if (camera.zoom === z) return; camera.zoom = z; camera.updateProjectionMatrix(); zoomKick = true; invalidate(); return; }
-    zoomAnim = { from: camera.zoom, to: z, t0: performance.now(), dur }; invalidate();
-  }
   let ctxLost = false, ctxEpoch = 0, exporting = false, errN = 0, errUntil = 0;
   function loop(now) {
     requestAnimationFrame(loop);
     if (paused || !live || document.hidden || ctxLost || exporting || now < errUntil) return;
     // UI-Einblendungen haben Vorrang vor freiwilliger Standbildverfeinerung.
     // Eine echte Kamera- oder Türbewegung läuft weiterhin im Bildschirmtakt.
-    if (now < (getApp().motionUntil || 0) && !tween && !zoomAnim && !zoomKick && !wheelMotion.active && !controls.interacting && !Doors.anyMoving()) return;
+    if (now < (getApp().motionUntil || 0) && !tween && !wheelMotion.active && !controls.interacting && !Doors.anyMoving()) return;
     // Ein fehlerhaftes Einzelbild darf die Bühne nie anhalten: Zustand bereinigen, kurz aussetzen, erneut versuchen
     try { frame(now); errN = 0; }
     catch (e) { recoverFrame(e); errUntil = now + Math.min(2000, 120 * errN); }
@@ -627,9 +618,6 @@ export function createProductStage({ host = document.getElementById('stage'), la
     const dt = Math.min(inputDt, 1 / 20);
     lastRenderT = now;
     let moving = false;
-    // Bildausschnitt des schwebenden Fensters: weicher Zoom um die Bildmitte, ohne Leinwand neu anzulegen
-    zoomKick = false;
-    if (zoomAnim) { const k = elapsedProgress(zoomAnim.t0, now, zoomAnim.dur), e = 1 - Math.pow(1 - k, 3); camera.zoom = zoomAnim.from + (zoomAnim.to - zoomAnim.from) * e; camera.updateProjectionMatrix(); if (k >= 1) zoomAnim = null; moving = true; }
     if (tween) { tween.started ??= now - dt * 1000; tween.t = elapsedProgress(tween.started, now, tween.dur * 1000); tweenPose(tween, tween.t, now); if (tween.t >= 1) { const th = tween.then; tween = null; cameraVelocity = null; controls.sync(); if (th) th(); } moving = true; }
     // Nachlauf der Kamera in Echtzeit statt je Bild – gleiches Gefühl bei 60, 75 oder 90 Bildern/s
     if (stepWheel(now)) moving = true;
@@ -637,11 +625,11 @@ export function createProductStage({ host = document.getElementById('stage'), la
     if (Dims.step(now)) moving = true;
     // Nahbereich: Clipping-Ebenen mit dem Abstand mitführen (Makro bis 3 cm ohne Abschneiden, fern ohne Z-Flimmern)
     { const d = camera.position.distanceTo(controls.target); const n = THREE.MathUtils.clamp(d * 0.012, 0.0015, 0.05); if (Math.abs(n - camera.near) / camera.near > 0.1) { camera.near = n; camera.far = Math.max(60, d * 60); camera.updateProjectionMatrix(); } }
-    if (Doors.anyMoving()) { Doors.step(dt); renderer.shadowMap.needsUpdate = true; CS.mark(); moving = true; }
+    if (Doors.anyMoving()) { Doors.step(dt); renderer.shadowMap.needsUpdate = true; moving = true; }
     if (hoverEvt) { onHover(pick(hoverEvt), hoverEvt); hoverEvt = null; }
     // Kulisse mit Sichtregeln (z. B. Wände eines Raums): Teile vor dem Produkt weich aus- und einblenden
-    if (Scenery.blick) { const s = Scenery.blick(camera, dt * 1000); if (s) { moving = true; if (s > 1) { renderer.shadowMap.needsUpdate = true; CS.mark(); } } }
-    if (moving) { invalidate(); if (!camMoving) { camMoving = true; camEvt('move'); } }
+    if (Scenery.blick) { const s = Scenery.blick(camera, dt * 1000); if (s) { moving = true; if (s > 1) renderer.shadowMap.needsUpdate = true; } }
+    if (moving) invalidate();
     if (dirty) {
       dirty = false; acc = 0;
       // Bildrate messen, solange ohne Pause gerendert wird; Live-Auflösung behutsam anpassen
@@ -656,14 +644,13 @@ export function createProductStage({ host = document.getElementById('stage'), la
       }
       lastLiveT = now; lastChange = now; stats.scale = dyn;
       for (const s of spinners) s.rotation.z += dt * s.userData.spin;
-      fitShadow(undefined, undefined, moving); CS.render();
+      fitShadow(undefined, undefined, moving);
       if (liveAo?.enabled) aoFor(liveComp, camera.position.distanceTo(controls.target));
       renderLive(); renderLabels(); HS.update();
       stats.live++;
       return;
     }
     if (now - lastChange < REST_MS) return;   // Ruhe abwarten – bis dahin arbeitet die GPU nicht
-    if (camMoving) { camMoving = false; camEvt('rest'); }
     // Ruhe: aufgeschobene Auflösungsstufe übernehmen und den Schattenausschnitt auf den Blick verdichten
     // (neue Live-Puffer sind leer → einmal unsichtbar füllen, damit die Überblendung nicht aus Schwarz startet)
     if (pendingDyn !== null && acc === 0) { setDyn(pendingDyn); pendingDyn = null; renderLive(false); }
@@ -671,7 +658,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
     if (acc < accSamples()) {
       const size = renderer.getDrawingBufferSize(tmpSize);
       const rt = accTarget(size.x, size.y);
-      if (acc === 0) { aoFor(stillComp, camera.position.distanceTo(controls.target)); CS.render(); HS.update(true); }
+      if (acc === 0) { aoFor(stillComp, camera.position.distanceTo(controls.target)); HS.update(true); }
       accumulate(stillComp, acc, size.x, size.y, rt);
       acc++; stats.acc++;
       fadeMat.uniforms.tLive.value = liveComp.readBuffer.texture; fadeMat.uniforms.tAcc.value = rt.texture;
@@ -681,16 +668,12 @@ export function createProductStage({ host = document.getElementById('stage'), la
   }
   const tmpSize = new THREE.Vector2();
   const stats = { live: 0, acc: 0 };
-  let camMoving = false, camFns = [];
-  const camEvt = st => { for (const f of camFns) try { f(st); } catch (e) { console.warn(e); } };
 
   /* ---------- Eingaben ----------
      Die 3D-Ansicht ist ausschließlich live und frei steuerbar – keine Ebene darüber fängt den Zeiger ab,
      und die Kamera rastet nie auf feste Stufen ein (feste Positionen gibt es nur über die Bildleiste). */
-  let lastInput = 0;
-  ['pointerdown', 'wheel', 'keydown'].forEach(t => host.addEventListener(t, () => { lastInput = performance.now(); }, { passive: true }));
-  controls.addEventListener('input', () => { lastInput = performance.now(); getApp().lastInput = lastInput; });
-  controls.addEventListener('start', () => { lastInput = performance.now(); tween = null; cameraVelocity = null; });   // eigenes Drehen/Zoomen beendet jede Kamerafahrt sofort
+  controls.addEventListener('input', () => { getApp().lastInput = performance.now(); });
+  controls.addEventListener('start', () => { tween = null; cameraVelocity = null; });   // eigenes Drehen/Zoomen beendet jede Kamerafahrt sofort
   // Umlaufbahn um die Aufstellung: Abstand, aus dem die Kulisse bemessen wird
   function orbit() {
     const b = baseBox && !baseBox.isEmpty() ? baseBox : contentBox(); if (b.isEmpty()) return null;
@@ -710,13 +693,13 @@ export function createProductStage({ host = document.getElementById('stage'), la
     top: { dir: [0.7, 0.78, 1], doors: 'closed', pad: 1.14, label: 'Von oben' },
     back: { dir: [-0.92, 0.42, -1.25], doors: 'closed', pad: 1.24, label: 'Rückseite' },
   };
-  let SHOTS = { ...BASE_SHOTS }, SHOT_ORDER = ['hero', 'front', 'side', 'top', 'back'];
+  let SHOTS = { ...BASE_SHOTS };
   /* Feste Positionen je Produkt: Perspektive, Front, Innenraum (wenn sich etwas öffnen lässt), die Detailansichten des
      Baukastens (z. B. Griff & Schloss, Arbeitsfläche, Verschluss), Seite, von oben, Rückseite. */
   function buildShots(group) {
-    if (adapter.shots) { SHOTS = adapter.shots; SHOT_ORDER = Object.keys(SHOTS); return; }
-    SHOTS = {}; SHOT_ORDER = [];
-    const add = (id, sh) => { SHOTS[id] = sh; SHOT_ORDER.push(id); };
+    if (adapter.shots) { SHOTS = adapter.shots; return; }
+    SHOTS = {};
+    const add = (id, sh) => { SHOTS[id] = sh; };
     const custom = (group && group.userData.views) || [], canOpen = Doors.list.some(d => d.door);
     add('hero', BASE_SHOTS.hero); add('front', BASE_SHOTS.front);
     const cOpen = custom.find(v => v.open);
@@ -761,7 +744,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
       d.target = open ? d.max : 0;
       if (instant) { d.ang = d.target; d.vel = 0; d.anim.value = d.ang; try { d.set(d.ang); } catch (e) {} }
     }
-    renderer.shadowMap.needsUpdate = true; CS.mark(); if (!silent) invalidate();
+    renderer.shadowMap.needsUpdate = true; if (!silent) invalidate();
   }
   // dur 'auto': Flugdauer nach Schwenkwinkel und Abstandsänderung (kurzer Schwenk zügig, Seitenwechsel ruhiger)
   // keepDoors: Türstellung des Nutzers behalten (z. B. beim Wechsel in die Großansicht)
@@ -779,7 +762,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
     if (sh.doors && !keepDoors) setDoors(shotDoors(id), !dur);
     const destination = tween || { p1: camera.position, t1: controls.target };
     if (dur && p.position.distanceToSquared(destination.p1) < 1e-8 && p.target.distanceToSquared(destination.t1) < 1e-8) return 0;
-    if (!dur) { tween = null; camera.position.copy(p.position); controls.target.copy(p.target); controls.sync(); invalidate(true); camMoving = true; }
+    if (!dur) { tween = null; camera.position.copy(p.position); controls.target.copy(p.target); controls.sync(); invalidate(true); }
     else { tween = { t: 0, dur: dur / 1000, p0: camera.position.clone(), p1: p.position, t0: controls.target.clone(), t1: p.target }; invalidate(); }
     return dur;
   }
@@ -805,7 +788,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
         if (gate) await gate();
         if (!alive() || (paused && !allowPaused) || exporting || ep !== ctxEpoch || glLost()) return null;
         const prev = { pos: camera.position.clone(), tgt: controls.target.clone(), pivot: controls.pivot.clone(), aspect: camera.aspect, zoom: camera.zoom, near: camera.near, doors: Doors.list.map(d => [d.ang, d.target, d.vel]),
-          helpers: helpers.visible, scenery: scenery.visible, contact: CS.group.visible, floor: floorShadow.visible, floorColor: floorShadow.material.color.clone(), floorOpacity: floorShadow.material.opacity, root: root.visible,
+          helpers: helpers.visible, scenery: scenery.visible, floor: floorShadow.visible, floorColor: floorShadow.material.color.clone(), floorOpacity: floorShadow.material.opacity, root: root.visible,
           bg: scene.background, environment: scene.environmentIntensity, exposure: renderer.toneMappingExposure, hemi: hemi.intensity, key: key.intensity, keyColor: key.color.clone(), rim: rim.intensity, rimColor: rim.color.clone(), fill: fill.intensity, sun: SUN.clone(), autoClear: renderer.autoClear };
         helpers.visible = false;
         const hidden = [];
@@ -814,7 +797,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
         try {
           if (doorsChange) setDoors(sd, true, true);
           if (editorial) {
-            scenery.visible = false; CS.group.visible = false; floorShadow.visible = true; floorShadow.material.color.set('#000000'); floorShadow.material.opacity = .19; scene.background = new THREE.Color(0); scene.fog = null;
+            scenery.visible = false; floorShadow.visible = true; floorShadow.material.color.set('#000000'); floorShadow.material.opacity = .19; scene.background = new THREE.Color(0); scene.fog = null;
             root.traverse(o => { if (o.userData.noFit && o.visible) { hidden.push(o); o.visible = false; } });
             scene.environmentIntensity = .82; renderer.toneMappingExposure = 1; hemi.intensity = .25;
             key.intensity = 1.65; key.color.set('#ffffff'); rim.intensity = .35; rim.color.set('#f4f6fa'); fill.intensity = .4; // Große Studioleuchte: mehrere Lichtpositionen ergeben eine weiche, am Boden verankerte Halbschattenkante.
@@ -844,7 +827,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
           }
         } finally {
           camera.clearViewOffset(); renderer.setRenderTarget(null); scene.overrideMaterial = null; renderer.autoClear = prev.autoClear;
-          helpers.visible = prev.helpers; scenery.visible = prev.scenery; CS.group.visible = prev.contact; floorShadow.visible = prev.floor; floorShadow.material.color.copy(prev.floorColor); floorShadow.material.opacity = prev.floorOpacity; root.visible = prev.root; hidden.forEach(o => { o.visible = true; });
+          helpers.visible = prev.helpers; scenery.visible = prev.scenery; floorShadow.visible = prev.floor; floorShadow.material.color.copy(prev.floorColor); floorShadow.material.opacity = prev.floorOpacity; root.visible = prev.root; hidden.forEach(o => { o.visible = true; });
           scene.background = prev.bg; scene.fog = fog; scene.environmentIntensity = prev.environment; renderer.toneMappingExposure = prev.exposure; hemi.intensity = prev.hemi;
           key.intensity = prev.key; key.color.copy(prev.keyColor); rim.intensity = prev.rim; rim.color.copy(prev.rimColor); fill.intensity = prev.fill; SUN.copy(prev.sun);
           if (doorsChange) Doors.list.forEach((d,k) => { if (!prev.doors[k]) return; [d.ang,d.target,d.vel] = prev.doors[k]; d.anim.value = d.ang; try { d.set(d.ang); } catch (_) {} });
@@ -863,8 +846,6 @@ export function createProductStage({ host = document.getElementById('stage'), la
      Der Browser kann den WebGL-Kontext jederzeit entziehen (Neustart des Grafiktreibers, Speicherknappheit,
      Energiesparen). Die Bühne ruht dann mit einem Hinweis und baut nach der Wiederherstellung alles auf,
      was nur im Grafikspeicher lag (Umgebungslicht, Schatten, Puffer) – ohne Neuladen und ohne Datenverlust. */
-  const ctxFns = [];
-  const ctxEmit = st => { for (const f of ctxFns) try { f(st); } catch (e) { console.warn(e); } };
   const glNote = document.createElement('div'); glNote.className = 'gl-note'; glNote.setAttribute('role', 'status'); glNote.hidden = true;
   host.parentElement.appendChild(glNote);
   function showGlNote(st) {
@@ -877,8 +858,8 @@ export function createProductStage({ host = document.getElementById('stage'), la
   renderer.domElement.addEventListener('webglcontextlost', e => {
     e.preventDefault();   // erlaubt dem Browser die Wiederherstellung
     ctxLost = true; ctxEpoch++;
-    showGlNote('lost'); ctxEmit('lost');
-    clearTimeout(lostTimer); lostTimer = setTimeout(() => { if (ctxLost) { showGlNote('failed'); ctxEmit('failed'); } }, 6000);
+    showGlNote('lost');
+    clearTimeout(lostTimer); lostTimer = setTimeout(() => { if (ctxLost) showGlNote('failed'); }, 6000);
   }, false);
   renderer.domElement.addEventListener('webglcontextrestored', () => {
     clearTimeout(lostTimer);
@@ -888,8 +869,8 @@ export function createProductStage({ host = document.getElementById('stage'), la
       shadowKey = ''; fitShadow();
     } catch (e) { console.warn('3D-Ansicht: Wiederherstellung', e); }
     ctxLost = false; ctxEpoch++; errN = 0; errUntil = 0;
-    renderer.shadowMap.needsUpdate = true; CS.mark(); dirty = true; acc = 0;
-    showGlNote(null); ctxEmit('restored');
+    renderer.shadowMap.needsUpdate = true; dirty = true; acc = 0;
+    showGlNote(null);
   }, false);
   const glLost = () => ctxLost || renderer.getContext().isContextLost();
 
@@ -953,7 +934,6 @@ export function createProductStage({ host = document.getElementById('stage'), la
     interactionIndex.set(root);
     HS.set(group.userData.hotspots);
     const b = new THREE.Box3().setFromObject(root);
-    CS.fit(b);
     baseBox = contentBox();
     { const o = orbit(); Scenery.fit(baseBox); reach = o ? o.dist : 5; }
     controls.maxDistance = Math.max(3.5, reach * 2.4); updateFog();
@@ -986,7 +966,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
     hemi.intensity = light.hemi; key.intensity = light.key; key.color.set(light.tint);
     rim.intensity = room ? 0.42 : 0.35; rim.color.set(light.rim);
     fill.intensity = light.key * 0.25;
-    floorShadow.visible = !room || !!adapter.createScenery; floorShadow.material.opacity = 0.2; CS.group.visible = false;
+    floorShadow.visible = !room || !!adapter.createScenery; floorShadow.material.opacity = 0.2;
     Scenery.set(envName); updateFog();
     invalidate(true);
   }
@@ -1039,7 +1019,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
     const ep = ctxEpoch;
     const prev = { pos: camera.position.clone(), tgt: controls.target.clone(), pivot: controls.pivot.clone(), aspect: camera.aspect, zoom: camera.zoom, bg: scene.background, near: camera.near, tween, current, ctl: controls.enabled };
     const hid = helpers.visible; helpers.visible = false; controls.enabled = false;
-    const hideForAlpha = transparent ? [floorShadow, scenery, CS.group].filter(o => o.visible) : [];
+    const hideForAlpha = transparent ? [floorShadow, scenery].filter(o => o.visible) : [];
     if (transparent) root.traverse(o => { if (o.userData.noFit && o.visible) hideForAlpha.push(o); });
     let comp = null, out = null, mask = null, maskTmp = null, maskMat = null;
     const lods = [], shadowSize = key.shadow.mapSize.clone();
@@ -1053,7 +1033,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
       const dist = camera.position.distanceTo(controls.target);
       camera.near = THREE.MathUtils.clamp(dist * 0.012, 0.0015, 0.05); camera.updateProjectionMatrix();
       Scenery.blick?.(camera, Infinity);
-      fitShadow(); renderer.shadowMap.needsUpdate = true; CS.mark(); CS.render();
+      fitShadow(); renderer.shadowMap.needsUpdate = true;
       hideForAlpha.forEach(o => { o.visible = false; });
       if (transparent) { scene.background = new THREE.Color(0x000000); scene.fog = null; }
       const cols = Math.ceil(w / 2048), rows = Math.ceil(h / 2048), cw = Math.ceil(w / cols), ch = Math.ceil(h / rows);
@@ -1118,7 +1098,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
       tween = prev.tween; current = prev.current;
       for (const [l, auto] of lods) l.autoUpdate = auto;
       if (!key.shadow.mapSize.equals(shadowSize)) { key.shadow.mapSize.copy(shadowSize); key.shadow.map?.dispose(); key.shadow.map = null; }
-      fitShadow(); renderer.shadowMap.needsUpdate = true; CS.mark();
+      fitShadow(); renderer.shadowMap.needsUpdate = true;
       exporting = false; dirty = true; acc = 0;
     }
   }
@@ -1154,20 +1134,16 @@ export function createProductStage({ host = document.getElementById('stage'), la
 
   /* ---------- 11. Öffentliche Funktionen ---------- */
   return {
-    scene, camera, controls, renderer, root, helpers, dimGroup, swingGroup, Doors, Dims, CS,
-    setContent, prepare, disposeGroup, invalidate, renderBlob, get stats() { return stats; }, fit, frameBox, setEnvironment, applyQuality, resize,
-    get shots() { return SHOTS; }, get shotOrder() { return SHOT_ORDER; }, shotPose, shotDoors, applyShot, renderShot, setDoors,
-    get contentBox() { return baseBox; },
-    onCamera(fn) { camFns.push(fn); }, get cameraMoving() { return live && !paused && (camMoving || !!tween); }, get visible() { return !paused; },
-    get env() { return envName; }, get size() { return [W, H]; }, get pixelRatio() { return renderer.getPixelRatio(); },
-    // Bildausschnitt-Zoom der Kamera (camera.zoom), auf Wunsch weich animiert
-    setViewZoom, get viewZoom() { return zoomAnim ? zoomAnim.to : camera.zoom; },
+    scene, camera, controls, renderer, root, Doors, Dims,
+    setContent, prepare, disposeGroup, invalidate, renderBlob, get stats() { return stats; }, setEnvironment, applyQuality, resize,
+    get shots() { return SHOTS; }, shotPose, shotDoors, applyShot, renderShot, setDoors,
+    get visible() { return !paused; }, get env() { return envName; }, get size() { return [W, H]; },
     /** Kamera zu einer fertigen Pose { position, target } fahren (Rahmung berechnet die Seite selbst) */
     moveTo(p, dur = 700) {
       const base = tween ? tween.p1 : camera.position, t = tween ? tween.t1 : controls.target;
       if (p.position.distanceTo(base) < 1e-3 && p.target.distanceTo(t) < 1e-3) return;
       wheelMotion.reset(); controls.stopMotion();
-      if (!dur || !live || reduceMotion()) { tween = null; camera.position.copy(p.position); controls.target.copy(p.target); controls.sync(); invalidate(true); camMoving = true; return; }
+      if (!dur || !live || reduceMotion()) { tween = null; camera.position.copy(p.position); controls.target.copy(p.target); controls.sync(); invalidate(true); return; }
       tween = { t: 0, dur: dur / 1000, p0: camera.position.clone(), p1: p.position.clone(), t0: controls.target.clone(), t1: p.target.clone() }; invalidate();
     },
     /** Ziel der laufenden Kamerafahrt bzw. aktuelle Kamera */
@@ -1176,17 +1152,13 @@ export function createProductStage({ host = document.getElementById('stage'), la
     set autoRotate(v) { controls.autoRotate = v; controls.autoRotateSpeed = 0.5; },
     pause(v) { paused = v; },
     // Türen öffnen oder schließen: side 'all' bzw. 'front' oder die id einer Bewegung
-    doors(side, open) { Doors.setAll(side, open); renderer.shadowMap.needsUpdate = true; CS.mark(); invalidate(); },
+    doors(side, open) { Doors.setAll(side, open); renderer.shadowMap.needsUpdate = true; invalidate(); },
     // Galerie: Live-Bühne rechnet verdeckt mit (sofort bereit), Bedienung erst im 3D-Modus
     // '3d' frei steuerbar · 'fly' Kamerafahrt zwischen festen Ansichten (Bild läuft, Bedienung gesperrt) · 'gallery' GPU ruht
     setMode(m) { const on = m === '3d', run = on || m === 'fly'; if (run && !live) liveSince = performance.now(); live = run; controls.enabled = on;
       if (on) releaseControls(); else wheelMotion.reset();
-      if (!run) { releaseControls(); if (tween) { camera.position.copy(tween.p1); controls.target.copy(tween.t1); const th = tween.then; tween = null; controls.sync(); th && th(); } camMoving = false; } host.classList.toggle('live', on); invalidate(); },
+      if (!run) { releaseControls(); if (tween) { camera.position.copy(tween.p1); controls.target.copy(tween.t1); const th = tween.then; tween = null; controls.sync(); th && th(); } } host.classList.toggle('live', on); invalidate(); },
     get live() { return live; },
-    // Grafikkontext: 'lost' · 'restored' · 'failed' (nicht wiederhergestellt)
-    onContext(fn) { ctxFns.push(fn); }, get materialRevision() { return materialRevision; },
-    get contextLost() { return glLost(); }, get contextEpoch() { return ctxEpoch; }, get exporting() { return exporting; },
-    get idleMs() { return controls.interacting ? 0 : performance.now() - lastInput; },
     ready() { document.getElementById('stageLoader')?.classList.add('hide'); window.dispatchEvent(new Event('stage-ready')); },
   };
 }

@@ -15,6 +15,7 @@ import { createProductStage } from '/app/buehne/product-stage.js';
 import { createFenster } from './fenster.js';
 import { initKit, defineMaterials as kitMaterials } from '/app/buehne/kit.js';
 import { evaluate, charById, nameOf } from '/gemeinsam/engine.js';
+import { esc } from '/gemeinsam/html.js';
 import { widerspruch } from '/gemeinsam/auswahl.js';
 import { COLORS } from '/gemeinsam/farben.js';
 import { produktLaden } from './produkt.js';
@@ -31,7 +32,6 @@ let P = null, PRODUKT = '';
 const DATENSCHUTZ = 'https://www.schaefer-werke.de/de/datenschutz/';
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const reduziert = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const LS = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch { /* privat */ } } };
 const ICON = {
@@ -189,7 +189,7 @@ const Szenen = createSzenen({ produktBreite: () => (S.masse ? S.masse.breite / 1
 /** Ränder der Bühne: gleichmäßig, unten die Werkzeugleiste, mit Bemaßung mehr Platz */
 function raender() {
   const w = $('#stageWrap'), b = $('#pillTools'), W = w.clientWidth || 1, H = $('#stage').clientHeight || 1;
-  const m = Math.max(16, Math.min(W, H) * 0.055), mass = UI.masse && Float?.state !== 'schwebt', q = mass ? Math.max(92, W * 0.14) : m, v = mass ? Math.max(30, H * 0.07) : m;   // q/v: Rand quer/oben (Bemaßung braucht Platz)
+  const m = Math.max(16, Math.min(W, H) * 0.055), mass = UI.masse, q = mass ? Math.max(92, W * 0.14) : m, v = mass ? Math.max(30, H * 0.07) : m;   // q/v: Rand quer/oben (Bemaßung braucht Platz)
   const da = b && b.offsetParent && b.style.visibility !== 'hidden', cs = da ? getComputedStyle(b) : null;
   // Telefon: Leiste hochkant am linken Rand → Platz links statt unten
   if (cs && cs.flexDirection === 'column') {
@@ -260,7 +260,6 @@ async function umbauen() {
   if (S.tueren) Stage.doors('all', true);
   masseZeichnen(true);
   zusammenfassungAktualisieren();
-  Float?.check();
 }
 const inhaltNachladen = () => P.inhaltLaden && S.bausatz && Promise.resolve(P.inhaltLaden(S.bausatz)).then(da => {
   if (!UI.inhalt) return;
@@ -297,7 +296,7 @@ function tuerKnopf() { const b = $('#tuerKnopf'); b.setAttribute('aria-pressed',
 /* Bemaßung: außen immer Breite, Höhe, Tiefe; weitere Maße zeichnet das Paket (bemassen) */
 function masseZeichnen(neu = false) {
   if (!Stage) return;
-  if (!UI.masse || Float?.state === 'schwebt' || Float?.state === 'geparkt') { Stage.Dims.show(false, neu); if (neu) Stage.Dims.clear(); return; }
+  if (!UI.masse) { Stage.Dims.show(false, neu); if (neu) Stage.Dims.clear(); return; }
   Stage.Dims.clear();
   if (!S.gruppe) return;
   P.bemassen({ THREE, gruppe: S.gruppe, dim: Stage.Dims.dim, offen: Stage.Doors.list.some(t => t.target > 0.5), eng: $('#stage').clientWidth < 520, ansicht });
@@ -379,10 +378,10 @@ function buehneStarten() {
   versatz(); new ResizeObserver(versatz).observe(document.body);
   // Telefon: 3D-Ansicht fest oben, Großansicht per Knopf (fenster.js)
   Float = createFenster({
-    wrap: $('#stageWrap'), spalte: $('.buehne-spalte'), slot: $('.stage-slot'), kopf: $('#kopf'), ctl: $('#fensterCtl'), lasche: $('#fensterLasche'), schliessen: $('#stageClose'),
+    wrap: $('#stageWrap'), spalte: $('.buehne-spalte'), schliessen: $('#stageClose'),
     // beim Ausfüllen der Anfrage (Schrittansicht) bleibt der Platz für das Formular frei
     erlaubt: () => !!S.bausatz && S.schritte[S.schritt]?.id !== 'anfrage',
-    onWechsel(z) { Stage.controls.touchScroll = z === 'angedockt'; masseZeichnen(true); if (z === 'schwebt') szeneOffen(false); },
+    onWechsel(z) { Stage.controls.touchScroll = z === 'angedockt'; masseZeichnen(true); },
   });
 }
 
@@ -473,7 +472,7 @@ function tuerenMerken() {
   return () => {
     for (const [d, t, a] of stand) { d.target = t; d.ang = a; d.anim.value = a; d.set(a); }
     if (S.tueren !== wunsch) Stage.doors('all', S.tueren);
-    Stage.renderer.shadowMap.needsUpdate = true; Stage.CS.mark(); Stage.invalidate(true);   // Schatten der Aufnahme nicht stehen lassen
+    Stage.renderer.shadowMap.needsUpdate = true; Stage.invalidate(true);   // Schatten der Aufnahme nicht stehen lassen
   };
 }
 /* Produktbild für Zusammenfassung, Anfrage, E-Mail und Angebotsunterlagen: Perspektive, freigestellt (unabhängig vom
@@ -652,7 +651,6 @@ function zeichnen({ neu = false, fokus = null } = {}) {
   zusUntenZeichnen(jetzt === 'zusammenfassung');
   if (jetzt === 'zusammenfassung') galerieStarten();
   if (fokus) { const el = $(`[data-m="${CSS.escape(fokus.m)}"][data-v="${CSS.escape(fokus.v)}"]`); el?.focus({ preventScroll: true }); window.scrollTo(0, scroll); }
-  Float?.check();
 }
 function schrittWechseln(i) {
   if (sendet) return;
