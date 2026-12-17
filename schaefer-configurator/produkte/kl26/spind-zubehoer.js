@@ -49,6 +49,7 @@ export const zubehoerAnzahl = z => (z ? Object.keys(z).length : 0);
 /* 3. Kurzform: je Teil Buchstabe und Stückzahl, mit „-“ getrennt – Beispiel „s3-h3-v1“ */
 // Kurzform „_zub“: <Buchstabe><Stückzahl>, mit „-“ getrennt, höchstens 16 Teile (z. B. s3-h3-v1)
 const KURZ = /^[a-z]\d{1,2}(-[a-z]\d{1,2}){0,15}$/;
+// Auswahl → Kurzform (z. B. s3-h3-v1); null → ''
 export function zubehoerKurz(z) {
   const x = zubehoerBereinigen(z); if (!x) return '';
   return ZUBEHOER.filter(t => x[t.id]).map(t => t.kurz + x[t.id]).join('-');

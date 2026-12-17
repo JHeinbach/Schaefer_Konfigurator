@@ -12,12 +12,15 @@ import { ARTEN, endung, produktErgaenzen } from '/gemeinsam/paket.js';
 
 // Merkmalsart: choice (Auswahl), quantity (Zahl) oder text
 const art = c => c.type || 'choice';
+// [{ id, name }] → [[id, name]] für Auswahllisten
 const paare = liste => liste.map(x => [x.id, x.name || x.id]);
+// <option>-Liste mit vorausgewähltem Wert
 const optionen = (liste, wert) => liste.map(([id, name]) =>
   `<option value="${esc(id)}" ${String(id) === String(wert) ? 'selected' : ''}>${esc(name)}</option>`).join('');
 // Bedingungen und Wirkungen mit deutschen Namen (Schlüssel wie im Regelformat von produkt.json)
 const ops = { in: 'ist', notIn: 'ist nicht', filled: 'ist ausgefüllt', min: 'mindestens', max: 'höchstens', bereich: 'zwischen',
   only: 'nur erlauben', not: 'ausschließen', set: 'festlegen', hide: 'ausblenden' };
+// Art einer Bedingung oder Wirkung aus ihren Feldern (min+max zusammen = „bereich“)
 const operator = x => x.min !== undefined && x.max !== undefined ? 'bereich' : Object.keys(ops).find(k => Object.hasOwn(x, k));
 // Welche Bedingungen (dann=false) bzw. Wirkungen (dann=true) zu einer Merkmalsart passen
 const erlaubte = (c, dann) => {
@@ -57,6 +60,7 @@ function bauteileWaehlen(ziele, auswahl) {
   const feld = $('.konf-ziele', dialogTeile), haken = $$('input', feld);
   const leeren = $('.link', dialogTeile), ok = $('.voll', dialogTeile);
   const namen = haken.map(el => el.parentElement.textContent.toLowerCase());
+  // Bauteilliste nach Suchbegriffen filtern
   function filtern() {
     const begriffe = suche.value.toLowerCase().trim().split(/\s+/);
     haken.forEach((el, i) => {
@@ -66,6 +70,7 @@ function bauteileWaehlen(ziele, auswahl) {
   }
   suche.oninput = () => { filtern(); feld.scrollTop = 0; };
   nurAuswahl.onchange = () => { suche.value = ''; filtern(); feld.scrollTop = 0; };
+  // Anzahl gewählter Bauteile anzeigen
   function anzahl() {
     const n = haken.filter(el => el.checked).length;
     $('[role=status]', dialogTeile).textContent = n + ' ausgewählt';
@@ -112,11 +117,13 @@ export async function konfigurationOeffnen(p, fertig, teil) {
   const sperre = e => { if (geaendert() || busy) { e.preventDefault(); e.returnValue = true; } };
   addEventListener('beforeunload', sperre);
   fenster.addEventListener('close', () => removeEventListener('beforeunload', sperre));
+  // Editor schließen; bei ungespeicherten Änderungen erst nachfragen
   async function schliessen() {
     if (!busy && (!geaendert() || await frage('Änderungen verwerfen?', 'Die Konfiguration wurde noch nicht gespeichert.', 'Verwerfen', true))) fenster.close();
   }
   fenster.oncancel = e => { e.preventDefault(); schliessen(); };
   $('[data-schliessen]', fenster).onclick = schliessen;
+  // Speichern-Knopf und Statuszeile je nach Änderungen
   function status() {
     const neu = geaendert();
     speichern.disabled = !neu || busy;
@@ -156,6 +163,7 @@ export async function konfigurationOeffnen(p, fertig, teil) {
   })}>
     <summary>${icon('rechts')}<span><b>${esc(titel)}</b><small>${esc(info)}</small></span>${obj.enabled === false ? '<i>Inaktiv</i>' : ''}</summary>
     ${offen.has(obj) ? `<div class="konf-form">${formular()}</div>` : ''}</details>`;
+  // Klick auf ein Element mit data-aktion: die gemerkte Aktion ausführen, danach neu zeichnen
   async function bedienen(e) {
     const el = e.target.closest('[data-aktion]');
     if (!el || busy) return;
@@ -172,6 +180,7 @@ export async function konfigurationOeffnen(p, fertig, teil) {
     }
   }
   inhalt.onclick = inhalt.onchange = inhalt.oninput = bedienen;
+  // Knöpfe „Nach oben/unten“ für Eintrag i der Liste l
   function reihenfolge(l, i) {
     const bewegen = j => { [l[i], l[j]] = [l[j], l[i]]; };
     return `<div class="konf-reihe">${i ? knopf('Nach oben', () => bewegen(i - 1)) : ''}${i < l.length - 1 ? knopf('Nach unten', () => bewegen(i + 1)) : ''}</div>`;
@@ -200,15 +209,18 @@ export async function konfigurationOeffnen(p, fertig, teil) {
     const entfernen = !dann || l.length > 1 ? knopf(dann ? 'Wirkung entfernen' : 'Bedingung entfernen', () => l.splice(i, 1)) : '';
     return `<div class="konf-zeile">${wechseln}${typ}${wert}${entfernen}</div>`;
   }
+  // Bedingungen einer Regel (key 'when') bearbeiten; leer = gilt immer
   function bedingungen(r, key = 'when') {
     const l = r[key] || [];
     return `<div class="konf-block">${l.map((_, i) => zeile(l, i, false)).join('') || '<span class="leise">Gilt immer</span>'}
       ${knopf('+ Bedingung', () => (r[key] ||= []).push(neu(merkmale[0])))}</div>`;
   }
+  // Fuß einer Regel: aktiv, Reihenfolge, löschen
   function regelFuss(r, l, i) {
     return `<div class="konf-reihe">${haken('Regel aktiv', r.enabled !== false, an => r.enabled = an)}${reihenfolge(l, i)}
       ${knopf('Regel löschen', () => { l.splice(i, 1); offen.delete(r); }, 'btn gefahr')}</div>`;
   }
+  // Karte einer Wenn/Dann-Regel mit Begründung für Kunden
   function regel(r, i) {
     const eff = wirkungen(r);
     const unvollstaendig = [...r.when || [], ...eff].some(x => Array.isArray(x[operator(x)]) && !x[operator(x)].length);
@@ -224,6 +236,7 @@ export async function konfigurationOeffnen(p, fertig, teil) {
     if (art(c) === 'choice') return wahl(titel, wert, paare(c.values), fn);
     return feld(titel, wert, fn, c.type === 'quantity' ? 'number' : 'text', 'step="any"');
   }
+  // Felder eines Merkmals: Schritt (Gruppe), Startwert, Sichtbarkeit
   function merkmalFelder(c, i) {
     const start = d.start?.[c.id], vorgabe = defaultOf(c);
     const gruppe = wahl('Schritt', c.group || '', [['', 'Ohne Gruppe'], ...paare(d.groups || [])], id => c.group = id);
@@ -237,6 +250,7 @@ export async function konfigurationOeffnen(p, fertig, teil) {
         ${c.showIf?.length ? wertfeld(c, 'Wert bei ausgeblendetem Merkmal', c.neutral ?? vorgabe, x => c.neutral = x) : ''}
         ${werte ? '<h4>Werte</h4>' + werte : ''}${reihenfolge(merkmale, i)}`;
   }
+  // Karte eines Startseiten-Beispiels (Bild, Text, Werte)
   function beispiel(s, i) {
     return karte(s, 'Startseite · Beispiel ' + (i + 1), s.text || s.bild, () => {
       const felder = merkmale.map(c => {
@@ -251,6 +265,7 @@ export async function konfigurationOeffnen(p, fertig, teil) {
         <p class="leise">Die Vorgaben bestimmen, welche Ausführung sich beim Klick auf das Bild öffnet.</p><div class="konf-felder">${felder.join('')}</div>`;
     });
   }
+  // Karte „Produkt und Schritte“: Name, Kategorie, Kurztext, Gruppen
   function details() {
     return karte(d, 'Produkt und Schritte', d.name, () =>
       `<div class="konf-felder">${text('Produktname', d, 'name')}${text('Kategorie', d, 'category')}${text('Kurztext', d, 'tagline')}</div>
@@ -264,6 +279,7 @@ export async function konfigurationOeffnen(p, fertig, teil) {
     const rollen = auswahl.map(z => materialien(modelle.find(f => f.pfad === z.pfad), z.nr));
     return rollen[0].filter(name => rollen.every(l => l.includes(name)));
   }
+  // Bauteile einer Teileregel neu wählen; false = abgebrochen
   async function bauteileAendern(r, bisher) {
     const neu = await bauteileWaehlen(ziele, bisher ?? (ziel ? [ziel] : []));
     if (!neu) return false;
@@ -282,6 +298,7 @@ export async function konfigurationOeffnen(p, fertig, teil) {
     if (!betrifft(r)) ziel = null;
     return true;
   }
+  // Felder der Oberfläche einer Teileregel: Farbe/Textur, Farbmerkmal oder Bild; Material optional
   function oberflaeche(r) {
     const o = r.oberflaeche, farben = paare(merkmale.filter(farbmerkmal));
     const stoffe = o ? gemeinsameMaterialien(regelZiele(r)) : [];
@@ -302,6 +319,7 @@ export async function konfigurationOeffnen(p, fertig, teil) {
       x => { if (x) o.material = x; else delete o.material; });
     return `<div class="konf-felder">${quelle}${aus}</div>`;
   }
+  // Karte einer Teileregel (Bauteile, Bedingungen, Achsen, Oberfläche)
   function teilregel(r, i) {
     const auswahl = regelZiele(r), namen = auswahl.map(z => z.name || z.pfad);
     const titel = auswahl.length === 1 ? namen[0] : auswahl.length + ' Bauteile';
@@ -321,6 +339,7 @@ export async function konfigurationOeffnen(p, fertig, teil) {
         <p class="leise">X nach rechts, Y nach oben, Z nach vorn. Skalierung und Drehung um die Mitte des eingebauten Teils.</p>
         ${achsfelder()}${oberflaeche(r)}${regelFuss(r, d.teilregeln, i)}`);
   }
+  // Gehört die Teileregel zum gerade gewählten Bauteil (beim Öffnen aus der Teileverwaltung)?
   function betrifft(r) {
     if (!ziel) return true;
     const auswahl = regelZiele(r).filter(z => z.pfad === ziel.pfad);
@@ -330,6 +349,7 @@ export async function konfigurationOeffnen(p, fertig, teil) {
     for (let nr = ziel.nr; nr != null; nr = baum.find(x => x.nr === nr)?.eltern) if (auswahl.some(z => z.nr === nr)) return true;
     return false;
   }
+  // Neue Regel bzw. Teileregel im aktuellen Reiter anlegen
   async function hinzufuegen() {
     const r = tab === 'rules' ? { when: [neu(merkmale[0], false)], then: neu(merkmale[1] || merkmale[0], true), message: '' }
       : { when: [] };
@@ -337,6 +357,7 @@ export async function konfigurationOeffnen(p, fertig, teil) {
     (d[tab] ||= []).push(r); offen.add(r);
     requestAnimationFrame(() => $$('.konf-karte', inhalt).at(-1)?.scrollIntoView({ block: 'nearest' }));
   }
+  // Liste des aktuellen Reiters (Regeln oder Teileregeln)
   function liste() {
     const teile = tab === 'teilregeln';
     if (teile && !ziele.length) return '<p class="leise">Dieses Produkt hat keine 3D-Modelle im Paket.</p>';
@@ -375,6 +396,7 @@ export async function konfigurationOeffnen(p, fertig, teil) {
       ${befundeHtml(probleme)}<h4>Geltende Regeln</h4>${regeln.map(t => `<p>${esc(t)}</p>`).join('') || '<p class="leise">Keine zutreffende Regel.</p>'}
       ${e.adjustments.map(a => `<p>${esc(charById(d, a.c).name)} angepasst · ${esc(a.reason)}</p>`).join('')}`;
   }
+  // Ganzen Editor neu zeichnen (Reiter, Inhalt, Status)
   function zeichnen() {
     aktionen = [];
     const nav = $('.segmente', fenster);

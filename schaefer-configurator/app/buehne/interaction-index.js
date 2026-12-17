@@ -11,6 +11,7 @@ export function visibleObject(object) {
   for (let node = object; node; node = node.parent) if (!node.visible) return false;
   return true;
 }
+// set(root): Trefferkörper des Modells sammeln; hits(ray): Treffer auf sichtbare; size: Anzahl
 export function createInteractionIndex() {
   let targets = [];
   return {

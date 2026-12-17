@@ -51,6 +51,7 @@ const ARTEN = { boden: 'Fachboden', stange: 'Kleiderstange' };
 const VIER_FACHBOEDEN = [308, 643, 978, INNEN.hutboden];
 /** Produktgruppen mit Doppel-Abteilen (je zwei Abteile à 300 mm gehören zusammen, Türen gegenläufig) */
 const DOPPEL = ['kl26-sw', 'kl26-w4fb', 'kl26-w8fb'];
+// Produktgruppe mit Doppel-Abteilen?
 export const istDoppel = gruppe => DOPPEL.includes(String(gruppe || ''));
 /** Einteilung von Abteil i in der Produktgruppe: 'garderobe' (Hutboden und Kleiderstange) oder 'faecher' (4 Fachböden) */
 export const abteilArt = (gruppe, i) => (gruppe === 'kl26-w8fb' || (gruppe === 'kl26-w4fb' && i % 2 === 1) ? 'faecher' : 'garderobe');
@@ -65,20 +66,25 @@ export function tuerWinkel(gruppe, i, n) {
   return begrenzt ? 90 : 100;
 }
 const ART_KURZ = { boden: 'b', stange: 's' };
+// Ist das Teil ein Fachboden (sonst Kleiderstange)?
 const istBoden = art => art === 'boden';
 /** Trennwand transluzent (C+P): 1210 mm hoch, hängt an der Kleiderstange */
 const TRENNWAND_H = 1210;
 // Höchstens 5 frei gesetzte Fachböden je Abteil (innenausstattung.js sperrt dann „Boden dazu“)
 export const GRENZE_BOEDEN = 5;
 const TUEREN = { eine: 'Eine Tür', zwei: 'Zwei Türen' };
+// RAL-Nummer → „Name (RAL 1234)“
 export const farbName = c => (COLORS[c] ? `${COLORS[c].name} (RAL ${c})` : `RAL ${c}`);
+// Zahl oder NaN
 const zahl = v => { const n = Number(v); return Number.isFinite(n) ? n : NaN; };
 // Auf r mm runden (Standard 5 mm)
 const runden = (v, r = 5) => Math.round(v / r) * r;
 /** Wählbare Türfarben (RAL), von aufbau.js aus produkt.json übernommen. Andere Farben gibt es nicht: In älteren Links und Warenkörben
     werden frühere Sonderfarben zu „wie gewählt“. */
 let tuerfarben = [];
+// Wählbare Türfarben setzen (aus produkt.json, durch aufbau.js)
 export const tuerfarbenFestlegen = l => { tuerfarben = l.map(String); };
+// Gültige Türfarbe oder '' (= wie gewählt)
 const farbe = v => { const c = String(v ?? '').replace(/^RAL\s*/i, '').trim(); return tuerfarben.includes(c) ? c : ''; };
 
 /* 2. Standard */
@@ -102,6 +108,7 @@ export function tuerenWechseln(a, tuer) {
 }
 /** @param {number | string} anzahl @param {string} [fach] @param {string} [gruppe] Produktgruppe (kl26, kl26-g, kl26-sw, kl26-w4fb, kl26-w8fb) */
 export const standardInnen = (anzahl, fach, gruppe = '') => ({ abteile: Array.from({ length: abteileZahl(anzahl) }, (_, i) => standardAbteil(fach, abteilArt(gruppe, i))), dach: false, schloss: '', wunsch: '' });
+// Wunschtext: ohne Steuerzeichen, Leerraum zusammengefasst, höchstens INNEN.wunschMax Zeichen
 const wunschText = v => String(v ?? '').replace(/[\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, INNEN.wunschMax);
 
 /* 3. Bereinigen: Böden in die Schlitze, Stangen unter einen Boden oder den Deckel; bei zwei Türen genau ein fester Trennboden */
@@ -197,7 +204,9 @@ const innenBreiten = (innen, grund) => innen.abteile.map(a => a.breite || Number
    Beispiel: e-a400-s1300-b1370-w0.1250-f5010_z-b325!d!lz!nSchubladen%20unten */
 const TEIL = '(?:-(?:[bsu]\\d{1,4}|w\\d{1,4}\\.\\d{1,4}|f\\d{1,4}(?:\\.\\d{1,4})?|a\\d{3}))*';
 const KURZ = new RegExp(`^[ez]${TEIL}(_[ez]${TEIL}){0,${INNEN.abteileMax - 1}}(!(?:d|[skt]\\d{4}|l[a-z]|n[A-Za-z0-9%'()*._~-]{1,1600}))*$`);
+// Wunschtext für die Kurzform kodieren („!“ trennt Extras, deshalb %21)
 const wunschKodieren = t => encodeURIComponent(t).replace(/!/g, '%21');
+// Ausführung → Kurzform (Adresse, Merkliste, Warenkorb); null → ''
 export function innenKurz(innen) {
   if (!innen) return '';
   const abteile = innen.abteile.map(a => [a.tuer === 'zwei' ? 'z' : 'e', ...(a.breite ? ['a' + a.breite] : []),

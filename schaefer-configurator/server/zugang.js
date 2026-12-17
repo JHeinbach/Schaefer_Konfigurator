@@ -18,6 +18,7 @@ import { drossel } from './konten.js';
 const COOKIE = E.sicher ? '__Host-zugang' : 'zugang';
 // Vergleich in konstanter Zeit; über SHA-256, damit auch unterschiedlich lange Werte vergleichbar sind
 const gleich = (a, b) => crypto.timingSafeEqual(crypto.createHash('sha256').update(String(a)).digest(), crypto.createHash('sha256').update(String(b)).digest());
+// HMAC-SHA-256 mit GEHEIMNIS (base64url)
 const hmac = t => crypto.createHmac('sha256', geheimnis()).update(t).digest('base64url');
 // Prüfwert = HMAC mit GEHEIMNIS. Ohne das Geheimnis lässt sich das Passwort aus der Datenbank nicht durchprobieren.
 const pruefwert = passwort => hmac('zugang-passwort|' + passwort);

@@ -19,4 +19,5 @@ const formen = {
   optionen: 'M4 6h6m4 0h6M4 12h11m4 0h1M4 18h1m4 0h11M10 4v4m5 2v4M9 16v4',
   ordner: 'M2 5h8l2 2h10v13H2zM2 10h20',
 };
+// Symbol als SVG-Text (Farbe aus currentColor, Strich 1,7)
 export const icon = key => `<svg class="symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${formen[key]}"/></svg>`;

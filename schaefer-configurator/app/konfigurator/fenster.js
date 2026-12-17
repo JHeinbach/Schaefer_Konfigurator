@@ -40,6 +40,7 @@ export function createFenster({ wrap, spalte, schliessen, erlaubt, onWechsel = (
 
   /* ---------- 2. Großansicht und Verlauf ---------- */
   function gross() { if (zustand === 'gross') return; setzen('gross'); try { history.pushState({ ...(history.state || {}), gross: true }, ''); } catch { /* ohne Verlauf */ } }
+  // Großansicht schließen; vom Verlauf (Zurück im Browser) oder per Knopf (dann über history.back())
   function klein(vomVerlauf = false) { if (zustand !== 'gross') return; if (!vomVerlauf && history.state?.gross) { history.back(); return; } setzen('angedockt'); }
   schliessen.addEventListener('click', () => klein());
   addEventListener('popstate', () => klein(true));

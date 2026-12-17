@@ -59,6 +59,7 @@ export function vorschau(canvas, messung, auswaehlen) {
   let quelle, daten, objekt, mesh, original, nr, lauf = 0, richtung = 'iso';
   const box = new T.Box3(), mitte = new T.Vector3(), mass = new T.Vector3();
   const blicke = { iso: [1, .68, 1.65], vorne: [0, 0, 1], seite: [1, 0, 0], oben: [0, 1, .00001] };
+  // Kamera auf eine Ansicht (iso, vorne, seite, oben) um das Teil stellen
   function ansicht(name = 'iso') {
     richtung = name;
     if (!objekt) return;
@@ -71,6 +72,7 @@ export function vorschau(canvas, messung, auswaehlen) {
     steuerung.minDistance = .04 * r; steuerung.maxDistance = 80 * r;
     steuerung.update(); zeige();
   }
+  // Zeichenfläche an die Größe im Fenster anpassen
   function groesse() {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h) return;
@@ -79,6 +81,7 @@ export function vorschau(canvas, messung, auswaehlen) {
   }
   const beobachter = new ResizeObserver(groesse);
   beobachter.observe(canvas);
+  // Rahmen, Dreiecke und Materialrollen ermitteln und melden (messung)
   function messen() {
     box.setFromObject(objekt, true);
     if (box.isEmpty() || !Number.isFinite(box.getSize(mass).length())) throw new Error('Das Teil enthält keine sichtbare Geometrie.');
@@ -92,12 +95,14 @@ export function vorschau(canvas, messung, auswaehlen) {
     });
     messung({ masse: mass.toArray().map(n => (n * 1000).toLocaleString('de-DE', { maximumFractionDigits: 1 })), dreiecke, rollen: [...rollen], aenderbar: !!mesh });
   }
+  // Größe in % und Versatz in mm am einzelnen Netz vorführen (wie server/modell.js anpassen)
   function anpassen([k, x, y, z]) {
     if (!mesh) return;
     mesh.position.copy(original.position).add(new T.Vector3(x, y, z).multiplyScalar(.001).multiply(original.scale).applyQuaternion(original.quaternion));
     mesh.scale.copy(original.scale).multiplyScalar(k / 100);
     messen(); zeige();
   }
+  // Angezeigtes Teil entfernen
   function leeren() {
     ++lauf;
     if (objekt) szene.remove(objekt);

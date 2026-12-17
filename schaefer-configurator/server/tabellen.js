@@ -25,6 +25,7 @@ export function toCsv(rows, { sep = ';', bom = true } = {}) {
 /* ---------------- 2. ZIP ---------------- */
 // Tabelle für CRC-32 (Polynom 0xEDB88320), wie sie das ZIP-Format verlangt
 const CRC_TABLE = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+// CRC-32 einer Datei (Prüfsumme im ZIP)
 function crc32(buf) { let c = 0xFFFFFFFF; for (const b of buf) c = CRC_TABLE[(c ^ b) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
 /** ZIP-Datei (Deflate) aus { 'ordner/datei.ext': Buffer | Text } */
 // Rückgabe: Buffer mit der ganzen ZIP-Datei. Kein ZIP64: zusammen höchstens 4 GB und 65 535 Einträge. Datum/Zeit der Einträge 0.

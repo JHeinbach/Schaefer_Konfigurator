@@ -20,6 +20,7 @@ export function createModelButtonLayer(THREE, host, camera, activate, state, roo
   // Sichtschutz-Quader (userData.occluders im Rahmen ihres Objekts): Korpus verdeckt Punkte dahinter.
   // Ein Quader, der den Punkt selbst enthält, zählt nicht – sonst wären Punkte innen liegender Teile nie sichtbar.
   const local = new THREE.Ray(), inv = new THREE.Matrix4(), hit = new THREE.Vector3(), anchor = new THREE.Vector3();
+  // Liegt ein Sichtschutz-Quader zwischen Kamera (from) und Punkt (world)?
   function boxBlocks(world, from) {
     for (const { frame, boxes } of occluders) {
       if (!visibleObject(frame)) continue;

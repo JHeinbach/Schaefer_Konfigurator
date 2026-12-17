@@ -19,6 +19,7 @@ import { icon } from './symbole.js';
 
 const modus = $('#modus');
 modus.innerHTML = icon('licht');
+// Hell- oder Dunkelansicht des Admin-Bereichs (gemerkt unter admin-ansicht)
 function design(hell) {
   document.documentElement.classList.toggle('hell', hell);
   modus.setAttribute('aria-pressed', hell);
@@ -37,6 +38,7 @@ const ort = $('#seite'); let ich = null;
 const karte = html => { $('#kopf').hidden = true; ort.className = 'mitte'; ort.innerHTML = `<form class="anmelden"><img src="/app/bilder/schaefer-werke-logo.png" alt="SCHÄFER Werke" width="983" height="195">${html}<p class="formfehler" role="alert" hidden></p></form>`; return $('form', ort); };
 // Formular absenden: Knopf sperren, fn(Daten) ausführen, Fehler im Formular zeigen
 function formular(f, fn, fokus = true) { f.addEventListener('submit', async e => { e.preventDefault(); const b = $('[type=submit]', f), x = $('.formfehler', f); b.disabled = true; x.hidden = true; try { await fn(Object.fromEntries(new FormData(f))); } catch (err) { x.textContent = [err.message, err.hinweis].filter(Boolean).join(' '); x.hidden = false; } finally { b.disabled = false; } }); if (fokus) $('input', f)?.focus(); }
+// Anmeldeformular (E-Mail, Passwort, bei Bedarf Zwei-Faktor-Code)
 function anmelden() {
   const f = karte('<h1>Admin-Bereich</h1><label class="feld">E-Mail <input name="email" type="email" autocomplete="username" required></label><label class="feld">Passwort <input name="passwort" type="password" autocomplete="current-password" required></label><label class="feld" id="zwei" hidden>Code aus der App <input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7"></label><button class="btn voll" type="submit">Anmelden</button>');
   formular(f, async d => { const r = await api('/anmelden', { methode: 'POST', daten: d }); if (r.zweiterSchritt) { $('#zwei').hidden = false; $('#zwei input').focus(); return; } schluesselSetzen(r.schluessel); ich = r.konto; zeigen(); });
@@ -47,6 +49,7 @@ async function zweiFaktorPflicht() {
   const f = karte(`<h1>Zwei-Faktor einrichten</h1><p>Für den Admin-Bereich ist sie Pflicht. QR-Code mit einer Authenticator-App scannen und den angezeigten Code eingeben.</p><div class="qr">${r.qr}</div><p class="leise">Ohne Kamera: <code>${esc(r.geheimnis)}</code></p><label class="feld">Code <input name="code" inputmode="numeric" autocomplete="one-time-code" required></label><button class="btn voll" type="submit">Einschalten</button>`);
   formular(f, async d => { await api('/zweifaktor', { methode: 'PUT', daten: { code: d.code } }); ich.zweiFaktor = true; toast('Zwei-Faktor ist an'); zeigen(); });
 }
+// Einladungslink einlösen: Konto einrichten (beim ersten Konto mit Name und E-Mail), danach angemeldet
 async function einladung(token) {
   let e; try { e = await api('/einladung/' + encodeURIComponent(token)); } catch (x) { history.replaceState(null, '', '/admin'); anmelden(); meldeFehler(x); return; }
   const f = karte(`<h1>${e.erster ? 'Erstes Konto einrichten' : 'Konto einrichten'}</h1>${e.erster ? '<label class="feld">Name <input name="name" autocomplete="name" required></label><label class="feld">E-Mail <input name="email" type="email" autocomplete="username" required></label>' : `<p>${esc(e.name)}<br>${esc(e.email)}</p><input name="email" type="hidden" value="${esc(e.email)}">`}<label class="feld">Passwort (mindestens 12 Zeichen) <input name="passwort" type="password" autocomplete="new-password" minlength="12" required></label><label class="feld">Passwort wiederholen <input name="nochmal" type="password" autocomplete="new-password" required></label><button class="btn voll" type="submit">Konto anlegen</button>`);
@@ -69,6 +72,7 @@ function filterleiste(l, gruppen, platzhalter) {
 function filtern(l, gruppen, zeilen, index) {
   const feld = $('.filterleiste input', ort), knoepfe = $$('[data-filter]', ort);
   let wert = 0;
+  // Filter anwenden: Gruppe und Suchtext
   function anwenden() {
     const q = feld.value.trim().toLowerCase();
     for (const [i, b] of knoepfe.entries()) b.setAttribute('aria-pressed', i === wert);
@@ -236,6 +240,7 @@ async function zweiFaktor() {
 
 /* ---------- 5. Seiten ---------- */
 const SEITEN = { produkte, anfragen, team };
+// Aktuelle Seite aus der Adresse (#produkte, #anfragen, #team), Standard Produkte
 const seite = () => Object.hasOwn(SEITEN, location.hash.slice(1)) ? location.hash.slice(1) : 'produkte';
 // Aktuelle Seite zeigen (#produkte, #anfragen, #team); ohne Zwei-Faktor nur deren Einrichtung
 async function zeigen() {

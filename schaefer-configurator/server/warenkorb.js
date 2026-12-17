@@ -55,6 +55,7 @@ function erzeugen() {
 // Fehler 400 mit der Anforderung der verlangten Stufe (1–4)
 const schwach = (/** @type {number} */ n) => new HttpError(400, 'Dieser Schlüssel ist zu leicht zu erraten.',
   { code: 'schluessel_schwach', hinweis: `Bitte einen anderen wählen: ${/** @type {any} */ (STUFEN[Math.min(n, 4)]).text}.`, details: { stufe: Math.min(n, 4) } });
+// Fehler 404 „kein Warenkorb zu diesem Schlüssel“ (verrät nicht, ob es ihn gab)
 const fehlt = () => new HttpError(404, 'Zu diesem Schlüssel gibt es keinen Warenkorb.', { code: 'warenkorb_fehlt', hinweis: 'Bitte den Schlüssel genau so eingeben, wie er angelegt wurde (Groß- und Kleinschreibung zählt).' });
 
 /* ---------- 2. Positionen ---------- */

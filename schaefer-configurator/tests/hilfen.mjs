@@ -41,6 +41,7 @@ export async function adminAnlegen(b, token, daten = {}, kopf = {}) {
 }
 // Ordner als Map Pfad → Buffer (wie das Hochladen im Browser)
 export function ordner(o, rel = '') { const m = new Map(); for (const e of fs.readdirSync(path.join(o, rel), { withFileTypes: true })) { const p = rel ? `${rel}/${e.name}` : e.name; if (e.isDirectory()) for (const [k, v] of ordner(o, p)) m.set(k, v); else m.set(p, fs.readFileSync(path.join(o, p))); } return m; }
+// Prüfsumme und Teilgröße wie im Admin-Bereich (TEIL = 4 MB)
 const sha = b => crypto.createHash('sha256').update(b).digest('hex'), TEIL = 4 * 1024 * 1024;
 /** Wie der Admin-Dialog: Prüfsummen, nur Fehlendes übertragen (Großes in Teilen), Liste prüfen */
 export async function hochladen(b, dateien, ergaenzen = true) {

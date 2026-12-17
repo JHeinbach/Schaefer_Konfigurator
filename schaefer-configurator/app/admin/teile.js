@@ -8,12 +8,15 @@ import { konfigurationOeffnen } from './konfiguration.js';
 import { icon } from './symbole.js';
 import { ARTEN, endung, MAX } from '/gemeinsam/paket.js';
 
+// Art der Datei aus der Endung: modell, bild oder text (ARTEN)
 const typ = f => ARTEN[endung(f.pfad)];
+// Letzter Teil des Pfads
 const dateiname = f => f.pfad.split('/').pop();
 // Bytes → „x,y MB“ bzw. „n KB“
 const einheit = b => b >= 1048576 ? (b / 1048576).toLocaleString('de-DE', { maximumFractionDigits: 1 }) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
 // Für die Suche: klein, Umlaute ausgeschrieben, ohne Leerzeichen/Striche
 const normal = s => s.toLowerCase().replaceAll('ä','ae').replaceAll('ö','oe').replaceAll('ü','ue').replaceAll('ß','ss').replace(/[ _-]/g, '');
+// Anzeigename aus Datei- oder Knotennamen („tuer-300.glb“ → „Tuer 300“)
 const titel = s => s.replace(/\.glb$/i, '').replace(/[-_]/g, ' ').replace(/^./, c => c.toUpperCase());
 // Anpassung ohne Änderung: Größe 100 %, Versatz x/y/z 0 mm (wie achsen in gemeinsam/regeln.js)
 const standard = [100, 0, 0, 0];
@@ -95,6 +98,7 @@ export async function teileOeffnen(p, fertig) {
     ++ladung; viewer?.ende(); URL.revokeObjectURL(url); removeEventListener('beforeunload', sperre);
     if (gespeichert) fertig();
   });
+  // Knöpfe und Statuszeile je nach ungespeicherten Änderungen
   function status() {
     const neu = geaendert();
     el('#entwurf').title = neu ? 'Zeigt den letzten gespeicherten Stand ohne die offenen Änderungen' : 'Gespeicherte Version im Konfigurator ansehen';
@@ -106,11 +110,13 @@ export async function teileOeffnen(p, fertig) {
     if (!busy) el('#status').textContent = neu ? 'Ungespeicherte Änderungen · Die Live-Version bleibt unverändert.' :
       gespeichert ? 'Entwurf gespeichert. Du kannst weitere Teile bearbeiten.' : 'Änderungen werden zuerst als Entwurf gespeichert.';
   }
+  // Knopf im Teilebaum für eine Datei bzw. einen Knoten (index), mit Anzahl der Varianten
   function eintrag(datei, index, name, bildzeichen, klasse = '') {
     const aktiv = datei === f && nr === index;
     const anzahl = v.varianten.find(g => g.pfad === datei.pfad && g.nr === index)?.liste.length;
     return `<button class="eintrag ${klasse}" data-pfad="${esc(datei.pfad)}" data-nr="${index ?? ''}" aria-current="${aktiv}" title="${esc(name)}">${icon(bildzeichen)}<span>${esc(titel(name))}</span>${anzahl ? `<small title="Varianten">${anzahl}</small>` : ''}</button>`;
   }
+  // Teilebaum der gewählten Art zeichnen, gefiltert nach dem Suchtext
   function liste() {
     const q = normal(el('#finden').value.trim());
     for (const b of alle('[data-art]')) {
@@ -133,6 +139,7 @@ export async function teileOeffnen(p, fertig) {
     };
   }
   el('#finden').oninput = liste;
+  // Teileliste auf schmalen Bildschirmen ein- oder ausblenden
   function baumZeigen(an) {
     d.classList.toggle('baum-offen', an);
     el('#liste').setAttribute('aria-expanded', an);
@@ -156,6 +163,7 @@ export async function teileOeffnen(p, fertig) {
     }
   };
 
+  // Liste der Varianten des gewählten Teils (aktive markiert, neue und entfernte kenntlich)
   function varianten() {
     el('#varianten').innerHTML = optionen.map((x, i) => `<div class="variante" data-aktiv="${auswahl === x}">
       <label><input type="radio" name="variante" value="${i}" ${auswahl === x ? 'checked' : ''}>
@@ -185,6 +193,7 @@ export async function teileOeffnen(p, fertig) {
     auswahl = optionen.find(x => x.sha === aktiv);
     liste(); varianten(); anzeigen();
   }
+  // Adresse der gewählten Variante: Paketdatei oder Einzelteil-Abruf über /api/admin/…/teil (download: als Einzelteil)
   function adresse(download = false) {
     if (auswahl.sha === aktiv && (!download || nr === null)) return v.basis + f.pfad;
     const q = new URLSearchParams({ pfad: f.pfad, version: v.version });
@@ -192,6 +201,7 @@ export async function teileOeffnen(p, fertig) {
     if (auswahl.sha !== aktiv) q.set('sha', auswahl.sha);
     return '/api/admin' + basis + '/teil?' + q;
   }
+  // Datei mit Admin-Schlüssel laden → ArrayBuffer
   async function abruf(src) {
     const r = await fetch(src);
     if (!r.ok) {
@@ -200,6 +210,7 @@ export async function teileOeffnen(p, fertig) {
     }
     return r;
   }
+  // Maße, Dreiecke und Materialrollen der Vorschau anzeigen; Abweichung zur aktiven Variante markieren
   function messen({ masse, dreiecke, rollen, aenderbar: einzeln }) {
     if (auswahl.sha === aktiv && !angepasst()) referenz = masse;
     const anders = referenz && masse.some((m, i) => m !== referenz[i]);
@@ -265,12 +276,14 @@ export async function teileOeffnen(p, fertig) {
     a.href = URL.createObjectURL(datei); a.download = name.replace(/[/\\]/g, '-'); a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   });
+  // Größe/Versatz live in der Vorschau anwenden
   function justieren() {
     if (werte.every(i => i.validity.valid)) viewer.anpassen(lage());
     status();
   }
   for (const i of werte) i.oninput = justieren;
   el('#null').onclick = () => { werte.forEach((i, k) => i.value = standard[k]); justieren(); };
+  // Andere Variante wählen (offene Anpassung erst verwerfen); false = abgebrochen
   async function wechsel(x) {
     if (angepasst() && !await frage('Anpassung verwerfen?', 'Größe und Position wurden noch nicht gespeichert.', 'Verwerfen', true)) { varianten(); return false; }
     auswahl = x; varianten(); anzeigen(true); return true;
@@ -303,6 +316,7 @@ export async function teileOeffnen(p, fertig) {
   d.ondragleave = e => { if (!d.contains(e.relatedTarget)) el('#upload').classList.remove('an'); };
   d.ondrop = e => { e.preventDefault(); el('#upload').classList.remove('an'); hinzufuegen([...e.dataTransfer.files]); };
 
+  // fn ausführen, solange der Editor gesperrt ist (Speichern läuft)
   async function gesperrt(fn) {
     busy = el('.arbeitsplatz').inert = true;
     try { await fn(); }
@@ -310,6 +324,7 @@ export async function teileOeffnen(p, fertig) {
   }
   el('#teilregeln').onclick = e => arbeitet(e.currentTarget, () =>
     gesperrt(() => konfigurationOeffnen(p, r => gesperrt(() => aktualisieren(r)), { v, pfad: f.pfad, nr })));
+  // Nach dem Speichern: neue Version laden, Auswahl beibehalten
   async function aktualisieren(r) {
     gespeichert = true;
     const vorher = v.version;

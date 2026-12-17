@@ -10,6 +10,7 @@ import { vorbereiten, beantworten } from '../server/start.js';
 
 // Promise der Vorbereitung je Instanz (einmal, bei Fehler beim nächsten Aufruf erneut); Retry-After 20 s in der Antwort 503
 let bereit = null;
+// Vercel-Funktion: ursprüngliche Adresse herstellen, einmal je Instanz vorbereiten, dann wie der eigene Server antworten
 export default async function handler(req, res) {
   // vercel.json reicht die ursprüngliche Adresse als __pfad weiter
   const u = new URL(req.url, 'http://x'), pfad = u.searchParams.get('__pfad');

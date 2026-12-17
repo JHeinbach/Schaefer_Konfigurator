@@ -27,6 +27,7 @@ const B = 520, H = 390, GRUND = '#EEF0F1', MERKEN = 80;
 export function createVorschau({ stage, bauen, darf, inhalt }) {
   /* ---------- 1. Bild ---------- */
   let technik = null; const bilder = new Map();
+  // Eigene kleine Szene (Lichter der Bühne, Schattenboden, Streiflicht) und Puffer einmal anlegen
   function aufbauen() {
     if (technik) return technik;
     const S = stage(), scene = new THREE.Scene();
@@ -68,6 +69,7 @@ export function createVorschau({ stage, bauen, darf, inhalt }) {
     g.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) for (const v of Object.values(m)) if (v && v.isTexture && !v.image) offen.add(v); });
     return [...offen];
   }
+  // Bild der Auswahl werte im Ausschnitt rechnen → Canvas (c.unfertig: Texturen laden noch). Nutzt den Renderer der Bühne.
   function rechnen(werte, ausschnitt) {
     const S = stage(), r = S.renderer, t = aufbauen(), g = bauen(werte); if (!g) return null;
     const unfertig = offeneTexturen(g);
@@ -116,6 +118,7 @@ export function createVorschau({ stage, bauen, darf, inhalt }) {
   /* ---------- 2. Blase ---------- */
   const blase = document.createElement('div'); blase.className = 'vorschau'; blase.setAttribute('role', 'tooltip'); blase.id = 'vorschau'; blase.hidden = true; document.body.append(blase);
   let uhr = 0, ziel = null, warm = 0, zu = 0;
+  // Blase über, unter oder links neben die Auswahl setzen, im Fenster halten; Pfeil zeigt auf die Auswahl
   function platzieren(el) {
     const r = el.getBoundingClientRect(), b = blase.getBoundingClientRect(), rand = 12;
     let x = r.left + r.width / 2 - b.width / 2, unten = false, y = r.top - b.height - 12;
@@ -127,6 +130,7 @@ export function createVorschau({ stage, bauen, darf, inhalt }) {
     blase.style.left = Math.round(gx) + 'px'; blase.style.top = Math.round(y) + 'px';
     blase.style.setProperty('--pfeil', Math.round(Math.max(18, Math.min(b.width - 18, r.left + r.width / 2 - gx))) + 'px');
   }
+  // Blase für die Auswahl el zeigen (Bild aus dem Speicher oder neu gerechnet)
   function zeigen(el) {
     if (!el.isConnected || !darf()) return;
     const i = inhalt(el.dataset.m, el.dataset.v); if (!i) return;
@@ -148,6 +152,7 @@ export function createVorschau({ stage, bauen, darf, inhalt }) {
     ziel = el; warm = performance.now();
     blase.classList.add('an');
   }
+  // Blase schließen
   function schliessen() { clearTimeout(uhr); uhr = 0; zu = performance.now(); if (blase.hidden) return; ziel = null; warm = performance.now(); blase.classList.remove('an'); blase.hidden = true; }
   document.addEventListener('pointerover', e => {
     if (e.pointerType !== 'mouse') return;

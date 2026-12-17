@@ -24,6 +24,7 @@ export const achsen = {
   drehung: { titel: 'Drehung', einheit: '°', start: 0, min: -360, max: 360 },
 };
 const zahl = Number.isFinite;
+// Nicht leere Liste?
 const liste = x => Array.isArray(x) && x.length > 0;
 // Ist x ein gültiger Wert für Merkmal c? (Menge: Zahl, Text: Zeichenkette, Auswahl: vorhandene Wert-ID)
 const vorhanden = (c, x) => c.type === 'quantity' ? (typeof x === 'string' && x.trim() !== '' && zahl(Number(x))) || zahl(x) : c.type === 'text' ? typeof x === 'string' : !!valueOf(c, x);

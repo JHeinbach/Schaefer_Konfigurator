@@ -104,7 +104,9 @@ export function createProductControls(THREE, camera, element) {
   };
   // Senkrechtes Wischen bleibt beim Browser (Seite scrollen), alles andere übernimmt die Bühne
   element.style.touchAction = 'pan-y';
+  // Zeigerdaten merken; Verschieben mit rechter Taste, Shift, Strg oder Cmd
   function point(e) { return { x: e.clientX, y: e.clientY, startX: e.clientX, startY: e.clientY, type: e.pointerType, button: e.button, pan: e.button === 2 || e.shiftKey || e.ctrlKey || e.metaKey }; }
+  // Mitte und Abstand zweier Finger (Pinch)
   function pair() { const [a, b] = [...pointers.values()]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, distance: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)) }; }
   element.addEventListener('pointerdown', e => {
     if (!api.enabled || (e.pointerType !== 'touch' && ![0, 1, 2].includes(e.button))) return;
@@ -137,6 +139,7 @@ export function createProductControls(THREE, camera, element) {
     }
     e.preventDefault();
   });
+  // Zeiger loslassen; ohne Zeiger endet die Geste
   function end(e) {
     if (!pointers.has(e.pointerId)) return;
     pointers.delete(e.pointerId);

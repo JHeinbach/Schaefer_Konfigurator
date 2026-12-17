@@ -29,6 +29,7 @@ export default function (k) {
   const fach = () => (W().fachhoehe === 'halb' ? 'halb' : 'durchgehend'), gruppe = () => String(W().produktgruppe || 'kl26');
   const standard = x => istStandard(x, W().fachhoehe, W()['anzahl-abteile'], gruppe());
   const sonder = () => !!innen && !standard(innen), eigen = () => einteilungEigen(innen, fach(), gruppe());
+  // Sonderausführung übernehmen; entspricht sie dem Standard der Produktgruppe, gilt wieder null (= Standard)
   function innenSetzen(neu) { const x = neu ? innenBereinigen(neu, anzahl()) : null; innen = x && !standard(x) ? x : null; }
   const stichworte = () => (innen ? [eigen() && 'Eigene Einteilung', innen.abteile.some(a => a.wand) && 'Trennwand', innen.abteile.some(a => a.farben.some(Boolean)) && 'Türfarben',
     innen.dach && 'Schrägdach', innen.schloss && SCHLOESSER[innen.schloss], innen.wunsch && 'Weitere Wünsche'].filter(Boolean) : []);

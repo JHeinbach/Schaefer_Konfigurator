@@ -40,6 +40,7 @@ const p = (/** @type {string} */ html) => `<p style="margin:0 0 16px;${f(15, 24)
 const B = html => `<b style="color:${C.ink};font-weight:600">${html}</b>`;
 // Anrede in HTML (Name maskiert) bzw. im reinen Text
 const hello = name => (name ? `Guten Tag ${esc(name)},` : 'Guten Tag,');
+// Anrede im reinen Text (ohne Maskierung)
 const helloText = name => (name ? `Guten Tag ${name},` : 'Guten Tag,');
 /** Zeitpunkt in Worten, deutsche Zeit: „1. Dezember 2026, 13:05 Uhr“ @param {Date} d */
 const zeitpunkt = d => `${d.toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Berlin' })}, ${d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Berlin' })} Uhr`;

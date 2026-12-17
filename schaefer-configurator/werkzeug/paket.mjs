@@ -18,6 +18,7 @@ import { writeZip } from '../server/tabellen.js';
 
 // Aufruf: npm run paket -- <befehl> … (package.json). Läuft lokal mit Node, nicht im Server.
 const [befehl, a, b] = process.argv.slice(2), ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+// Fehlermeldung ausgeben und mit Code 1 beenden
 const ende = t => { console.error(t); process.exit(1); };
 
 /* ---------- 1. Ordner lesen und prüfen ---------- */
@@ -43,6 +44,7 @@ async function io() {
   await MeshoptDecoder.ready; await MeshoptEncoder.ready;
   return new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'draco3d.decoder': await draco.default.createDecoderModule(), 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder });
 }
+// Größe, Dreiecke, Werkstoffe und Teile (mit Umriss) einer GLB anzeigen
 async function modell(datei) {
   const { getBounds } = await import('@gltf-transform/core'), doc = await (await io()).read(datei), z = v => Math.round(v * 1000) / 1000;
   let dreiecke = 0; for (const m of doc.getRoot().listMeshes()) for (const p of m.listPrimitives()) dreiecke += (p.getIndices()?.getCount() ?? p.getAttribute('POSITION').getCount()) / 3;

@@ -30,6 +30,7 @@
    server/api.js, server/anfragen.js, server/produkte.js (Neuberechnung, Codes), app/admin/*.js (Vorschau, Prüfbericht).
    Darf deshalb nur reines JavaScript ohne Browser- oder Node-Bibliotheken nutzen. Das Datenformat (def) beschreibt docs/PRODUKTPAKET.md. */
 const isNum = v => typeof v === 'number' && Number.isFinite(v);
+// undefined/null → '', sonst Text
 const str = v => (v === undefined || v === null) ? '' : String(v);
 // Tiefe Kopie über JSON (nur für reine Daten)
 const clone = o => JSON.parse(JSON.stringify(o));
@@ -88,6 +89,7 @@ function calc(expr) {
   const num = () => { const m = /^-?\d+(\.\d+)?/.exec(s.slice(i)); if (!m) return NaN; i += m[0].length; return Number(m[0]); };
   const factor = () => { if (s[i] === '(') { i++; const v = sum(); if (s[i] !== ')') return NaN; i++; return v; } if (s[i] === '-' && s[i + 1] === '(') { i++; return -factor(); } return num(); };
   const prod = () => { let v = factor(); while (s[i] === '*' || s[i] === '/') { const op = s[i++]; const r = factor(); v = op === '*' ? v * r : (r === 0 ? NaN : v / r); } return v; };
+  // Summe aus Produkten (+, −); factor() ruft sie für Klammern wieder auf (rekursiver Abstieg)
   function sum() { let v = prod(); while (s[i] === '+' || s[i] === '-') { const op = s[i++]; const r = prod(); v = op === '+' ? v + r : v - r; } return v; }
   if (!s) return NaN;
   const v = sum();
@@ -440,6 +442,7 @@ function publicState(state) {
    Preise bleiben auf dem Server; im Browser sind sie leer („auf Anfrage“). */
 // Euro → Cent (gerundet). toBasisPoints: Anteil → Basispunkte (0,19 → 1900)
 const toCents = v => Math.round(Number(v) * 100);
+// Anteil → Basispunkte (0,19 → 1900)
 const toBasisPoints = fraction => Math.round(Number(fraction || 0) * 10000);
 /** cents × (10000 − bp) / 10000, kaufmännisch gerundet, exakt mit Ganzzahlen (negative bp = Aufschlag, z. B. MwSt.) */
 function applyBasisPoints(cents, bp) { const n = cents * (10000 - bp); return n >= 0 ? Math.floor((n + 5000) / 10000) : -Math.floor((-n + 5000) / 10000); }

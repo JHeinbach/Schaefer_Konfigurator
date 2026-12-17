@@ -86,6 +86,7 @@ export function createSzenen(o) {
     /* 3. Setzen und einpassen */
     // Produktbreite in m, mindestens 0,3; ohne Angabe 0,9
     const breite = () => Math.max(0.3, o.produktBreite() || 0.9);
+    // Gewählten Raum zeigen, Ausstattung an die Produktbreite rücken, Raum hinter tiefe Produkte schieben, dehnen
     function zeigen() {
       studio.visible = aktuell === 'studio';
       for (const [k, r] of raeume) if (r && r.g) r.g.visible = k === aktuell;
@@ -190,6 +191,7 @@ function bildRechteck(b, kamera) {
   const tiefe = -b.getCenter(_c).applyMatrix4(kamera.matrixWorldInverse).z;
   return { x0: Math.max(-1, x0), x1: Math.min(1, x1), y0: Math.max(-1, y0), y1: Math.min(1, y1), tiefe, hinter };
 }
+// Fläche eines Bildrechtecks (−1…1)
 const flaecheVon = q => Math.max(0, q.x1 - q.x0) * Math.max(0, q.y1 - q.y0);
 /** Verdeckt ein Teil das Produkt (≥ 28 % seines Bildes) oder füllt es vor ihm einen großen Teil des Bildes (≥ 40 %)?
     Mit etwas Abstand beim Wiedereinblenden (18 % bzw. 30 %), damit nichts flackert. */

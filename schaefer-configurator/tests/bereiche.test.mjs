@@ -8,8 +8,11 @@ import { server, browser, ordner, hochladen, adminAnlegen, ROOT, DATEN } from '.
 const s = await server(); test.after(() => s.ende());
 const { ersterZugang } = await import('../server/konten.js'), admin = browser(s.basis), gast = browser(s.basis);
 await adminAnlegen(admin, (await ersterZugang()).split('einladung=')[1]);
+// Serverschrank-Beispiel als Paket, produkt.json über aendern(d) angepasst
 const paket = aendern => { const p = ordner(path.join(ROOT, 'beispiele', 'serverschrank')), d = JSON.parse(p.get('produkt.json').toString()); aendern(d); return p.set('produkt.json', Buffer.from(JSON.stringify(d))); };
+// Inhalte aller Mails im Postausgang (ohne SMTP landen sie als Datei in DATEN/postausgang)
 const post = () => fs.readdirSync(path.join(DATEN, 'postausgang')).sort().map(f => fs.readFileSync(path.join(DATEN, 'postausgang', f), 'utf8')), kopf = (m, n) => new RegExp(`^${n}: (.+(?:\\r?\\n[ \\t].+)*)`, 'mi').exec(m)?.[1].replace(/\r?\n[ \t]+/g, ' ') || '';
+// Geschäftsbereiche lesen (stand) und speichern (setzen)
 const stand = async () => (await admin.get('/api/admin/team')).j.bereiche, setzen = bereiche => admin.put('/api/admin/bereiche', { bereiche });
 
 test('Kontakt kommt vom Bereich des Produkts, ohne Angabe vom ersten; unbekannte Bereiche fallen beim Hochladen auf', async () => {

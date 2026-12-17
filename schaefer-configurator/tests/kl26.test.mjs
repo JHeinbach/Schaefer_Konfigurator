@@ -15,6 +15,7 @@ import { ROOT } from './hilfen.mjs';
 registerHooks({ resolve: (s, c, weiter) => (s === 'konfigurator/farben' ? { url: pathToFileURL(path.join(ROOT, 'gemeinsam', 'farben.js')).href, shortCircuit: true } : weiter(s, c)) });
 const KL26 = path.join(ROOT, 'produkte', 'kl26'), innen = await import(pathToFileURL(path.join(KL26, 'spind-innen.js')).href);
 const produkt = JSON.parse(fs.readFileSync(path.join(KL26, 'produkt.json'), 'utf8')), farben = produkt.characteristics.find(c => c.id === 'tuerfarbe').values.map(v => v.id);
+// Knotennamen einer GLB aus produkte/kl26/modelle (JSON-Teil der Datei) → Map
 const knoten = datei => { const b = fs.readFileSync(path.join(KL26, 'modelle', datei)); return new Map(JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString('utf8')).nodes.map(n => [n.name, n])); };
 
 test('Türfarben: Standardfarben bleiben, Sonderfarben aus älteren Links werden zu „wie gewählt“', () => {

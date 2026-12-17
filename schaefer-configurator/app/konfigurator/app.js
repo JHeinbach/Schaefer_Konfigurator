@@ -36,6 +36,7 @@ let P = null, PRODUKT = '';
 const DATENSCHUTZ = 'https://www.schaefer-werke.de/de/datenschutz/';
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+// Wünscht das System weniger Bewegung? Dann ohne Animationen und Kamerafahrten
 const reduziert = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 // localStorage ohne Fehler, wenn der Browser ihn sperrt (privates Fenster)
 const LS = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch { /* privat */ } } };
@@ -72,6 +73,7 @@ const ICON = {
 const istFarbe = ch => (ch.values || []).length > 0 && (ch.values || []).every(v => COLORS[String(v.id)]);
 /** Bild einer Auswahl: gezeichnet vom Paket (piktogramm) oder Foto aus dem Paket (Wert mit „bild“) */
 const piktogramm = (cid, vid, werte) => P.piktogramm(cid, vid, werte);
+// Zeigt das Merkmal Bilder (mindestens ein Wert hat ein Piktogramm)?
 const mitPiktogramm = ch => (ch.values || []).some(v => piktogramm(ch.id, String(v.id), S.werte));
 // Kurzmeldung unten: 3400 ms sichtbar, Fehler 6500 ms; Ausblenden 300 ms
 function toast(text, art = '') {
@@ -111,7 +113,9 @@ function auswerten(eingabe, pinned) {
 /* Angaben, die das Paket zusätzlich zu den Merkmalen führt (z. B. frei eingeteiltes Innenleben, Zubehör): Schlüssel mit „_“,
    Wert als Kurztext. Sie stehen in Adresse (ohne „_“), Merkliste, Verlauf und Warenkorb und gehen als Text mit der Anfrage. */
 const zustand = (w = S.werte) => ({ ...w, ...P.extras.lesen() });
+// Zustand für den Warenkorb: mit Produktkennung, damit Positionen verschiedener Produkte zusammenliegen können
 const korbZustand = () => ({ ...zustand(), _produkt: PRODUKT });
+// Nur die Merkmale (ohne „_…“-Angaben des Pakets), so wie die Engine sie kennt
 const ohneExtras = w => Object.fromEntries(Object.entries(w).filter(([k]) => !k.startsWith('_')));
 /** Werte übernehmen (Merkliste, Verlauf, Adresse, Warenkorb) samt Innenausstattung und Zubehör */
 function alleSetzen(w = {}) {
@@ -129,14 +133,18 @@ function adresseSchreiben() {
   Extras.merken(zustand());
   history.replaceState(null, '', location.pathname + '?' + q.toString() + location.hash);
 }
+// Auswahl aus der Adresse lesen (?merkmal=wert; Angaben des Pakets ohne „_“) → { merkmal: wert }
 function adresseLesen() {
   const q = new URLSearchParams(location.search), out = {};
   for (const ch of S.def.characteristics) if (q.has(ch.id)) out[ch.id] = q.get(ch.id);
   for (const k of P.extras.schluessel) if (q.get(k.slice(1))) out[k] = q.get(k.slice(1));
   return out;
 }
+// Überschrift der Ausführung (vom Paket, sonst Produktname)
 const titelText = () => P.titel(S.werte);
+// Text der Paket-Angaben für Mail und PDF (z. B. Sonderwunsch, Zubehör)
 const anfrageHinweis = () => P.extras.hinweis();
+// Dateiname für Downloads: SCHAEFER_<Produkt>_<Code><Endung>
 const dateiname = endung => `SCHAEFER_${S.def.name.replace(/[^A-Za-z0-9ÄÖÜäöüß]+/g, '-')}_${code() || 'Konfiguration'}${endung}`;
 
 /* ---------- 3. 3D-Bühne ---------- */
@@ -172,6 +180,7 @@ let UMGEBUNGEN = [
 /** Räume des Produkts: „umgebungen“ wählt aus den eingebauten aus, „raeume“ bringt eigene mit, „umgebung“ ist der bevorzugte Raum
     (Galeriebilder, wird zuerst vorgeladen). Geöffnet wird im Studio, außer der Besucher hatte zuletzt einen Raum gewählt. */
 let RAUM = 'umkleide';
+// Räume des Produkts zusammenstellen (eingebaute, ausgewählte, eigene) und den bevorzugten Raum RAUM bestimmen
 function umgebungenBilden(def) {
   const eigene = (def.raeume || []).map(r => ({ k: r.id, t: r.name, bg: r.farbe || '#D9DCDF', datei: new URL(r.datei, location.origin + def.basis).href, licht: r.licht })), alle = [...UMGEBUNGEN, ...eigene], liste = def.umgebungen?.length ? def.umgebungen : UMGEBUNGEN.map(u => u.k).concat(eigene.map(u => u.k));
   UMGEBUNGEN = alle.filter(u => u.k === 'studio' || liste.includes(u.k));
@@ -183,12 +192,14 @@ function umgebungenBilden(def) {
    • Gemerkter Raum: Produkt und Raum laden zusammen und erscheinen gemeinsam (kein Raum, der nachträglich auftaucht).
    In beiden Fällen zeichnet die Bühne zuerst in „Standard“ und schaltet in Ruhe auf die gewählte Qualität hoch. */
 const Start = { qualitaet: null };
+// Räume nach dem ersten Bild nacheinander im Hintergrund laden
 function vorladenPlanen() {
   if (navigator.connection?.saveData) return;   // Datensparmodus: Räume erst laden, wenn sie gewählt werden
   const namen = [RAUM, ...UMGEBUNGEN.map(u => u.k)].filter((k, i, a) => k !== 'studio' && a.indexOf(k) === i);
   // 2500 ms nach dem ersten Bild; kürzer = Raumwechsel früher sofort möglich, aber Konkurrenz mit den Teilen der Ausführung
   setTimeout(() => Szenen.vorladen(namen), 2500);   // erst die Teile der Ausführung und die Beispielbestückung
 }
+// Nach dem schlichten ersten Bild auf die gewählte Qualität umschalten, sobald niemand dreht und nichts umgebaut wird
 function qualitaetNachschalten() {
   const ziel = Start.qualitaet; if (!ziel) return;
   const versuch = () => {
@@ -205,6 +216,7 @@ let ansicht = 'hero';
 /* Rahmung: Das Produkt steht in jeder Fensterform mittig in der freien Fläche über der Werkzeugleiste (rahmen.js).
    Eigene Drehung und eigener Zoom bleiben erhalten; nach Umbau, Türbewegung und Größenänderung wird neu eingepasst. */
 const R = { punkte: null, letzte: null };
+// Umriss für die Rahmung: mit offenen oder geschlossenen Türen
 const punkteFuer = offen => (R.punkte ? (offen ? R.punkte.offen : R.punkte.zu) : null);
 /* Räume im Maßstab (szenen.js) */
 const Szenen = createSzenen({ produktBreite: () => (S.masse ? S.masse.breite / 1000 : 0.9), eigeneRaeume: () => UMGEBUNGEN.filter(u => u.datei) });
@@ -222,6 +234,7 @@ function raender() {
   const leiste = da ? b.offsetHeight + (parseFloat(cs.bottom) || 0) : 0;
   return { links: Math.min(0.3, q / W), rechts: Math.min(0.3, q / W), oben: Math.min(0.3, v / H), unten: Math.min(0.42, (leiste + (mass ? 34 : Math.max(14, m * 0.8))) / H) };
 }
+// Kamerapose für eine Blickrichtung, eingepasst in die freie Fläche (rahmen.js). ra: eigene Ränder statt der Bühnenränder.
 function posieren(dir, { offen = S.tueren, aspect = null, ra = null } = {}) {
   const p = punkteFuer(offen); if (!p) return null;
   return pose(p, dir, { fov: Stage.camera.fov, aspect: aspect || Stage.camera.aspect, raender: ra || raender() });
@@ -239,6 +252,7 @@ function shotPose(id, { aspect }) {
   const buehne = Math.abs(aspect - Stage.camera.aspect) < 1e-6 && $('#pillTools').style.visibility !== 'hidden';
   return posieren(new THREE.Vector3(...sh.dir), { offen: sh.doors === 'open', aspect, ra: buehne ? null : { links: 0.08, rechts: 0.08, oben: 0.07, unten: 0.07 } });
 }
+// Rahmung merken, um den eigenen Zoom der Person beim nächsten Einpassen zu erhalten
 function rahmenMerken() { R.letzte = { punkte: punkteFuer(S.tueren), ra: raender(), aspect: Stage.camera.aspect }; }
 /** Neu einpassen: gleiche Blickrichtung, gleicher eigener Zoom, Produkt mittig */
 function rahmen(dur = 600) {
@@ -254,9 +268,12 @@ function rahmen(dur = 600) {
   rahmenMerken();
 }
 let bauLaeuft = 0;
+// Umbau mit Zähler bauLaeuft (andere Abläufe warten darauf, siehe aufbauFertig)
 async function neuAufbauen() { bauLaeuft++; try { return await umbauen(); } finally { bauLaeuft--; } }
 /** Wartet, bis die Bühne den gewählten Stand zeigt (für Bilder, Exporte und Anfrage) */
 const aufbauFertig = async () => { while (bauTimer || bauLaeuft) await new Promise(r => setTimeout(r, 30)); };
+/* 3D-Modell der aktuellen Auswahl bauen: Teile nachladen, aufbauen (Paket), Umriss messen, Shader vorbereiten, auf der Bühne zeigen.
+   Ein neuerer Umbau (bauNr) verwirft ältere. Beim ersten Mal startet die Bühne (Ansicht, Vorladen, Qualität). */
 async function umbauen() {
   if (!Stage || !S.bausatz) return;
   const nr = ++bauNr;
@@ -286,6 +303,7 @@ async function umbauen() {
   masseZeichnen(true);
   zusammenfassungAktualisieren();
 }
+// Beispielbestückung nachladen und neu aufbauen; geht das nicht, Schalter auf „Aus“
 const inhaltNachladen = () => P.inhaltLaden && S.bausatz && Promise.resolve(P.inhaltLaden(S.bausatz)).then(da => {
   if (!UI.inhalt) return;
   if (da !== false) return neuAufbauen();
@@ -297,6 +315,7 @@ let bauTimer = 0;
 const bauPlanen = () => { clearTimeout(bauTimer); bauTimer = setTimeout(() => { bauTimer = 0; neuAufbauen(); }, 40); };
 /* Hinweis nach dem Laden: wie sich das Modell bedienen lässt (verschwindet von selbst oder beim ersten Anfassen) */
 let hinweisUhr = 0;
+// Bedienhinweis über der Bühne zeigen (an) oder ausblenden
 function drehHinweis(an) {
   const h = $('#drehHinweis'); clearTimeout(hinweisUhr);
   if (!an) { h.classList.remove('an'); return; }
@@ -310,15 +329,18 @@ function drehHinweis(an) {
 const beweglich = () => !!S.gruppe && Object.values(S.gruppe.userData.anims || {}).some(a => a.door !== false);
 /** Feste Ansichten, dazu die des Pakets (b.fertig({ ansichten })), z. B. Rückseite oder ein Detail */
 const ansichten = () => [...ANSICHTEN.filter(([id]) => id !== 'open' || beweglich()), ...(S.gruppe?.userData.views || []).filter(v => v.knopf && Stage?.shots['v-' + v.id]).map(v => ['v-' + v.id, v.name, v.target ? 'lupe' : 'perspektive'])];
+// Ansichtsknöpfe der Werkzeugleiste zeichnen; „Öffnen“ nur, wenn sich etwas öffnen lässt
 function ansichtenZeichnen() {
   $('#tuerKnopf').hidden = !beweglich(); $('#tuerKnopf').previousElementSibling.hidden = !beweglich();
   $('#ansichten').innerHTML = ansichten().map(([id, name, icon]) => `<button class="pt" type="button" data-shot="${id}" aria-pressed="${id === ansicht}" aria-label="${name}" title="${name}">${ICON[icon]}<span>${name}</span></button>`).join('');
 }
+// Feste Ansicht anfahren; Türen öffnen bzw. schließen je nach Ansicht
 function zeigeAnsicht(id) {
   ansicht = id; S.tueren = id === 'open' || Stage.shots[id]?.doors === 'open';
   Stage.applyShot(id, { dur: reduziert() ? 0 : 'auto' }); rahmenMerken(); tuerKnopf(); if (UI.masse) masseZeichnen(true);
   $$('#ansichten .pt').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.shot === id)));
 }
+// Beschriftung und Zustand des Knopfs „Öffnen/Schließen“
 function tuerKnopf() { const b = $('#tuerKnopf'); b.setAttribute('aria-pressed', String(S.tueren)); $('span', b).textContent = S.tueren ? P.texte.schliessen : P.texte.oeffnen; }
 /* Bemaßung: außen immer Breite, Höhe, Tiefe; weitere Maße zeichnet das Paket (bemassen) */
 function masseZeichnen(neu = false) {
@@ -333,7 +355,9 @@ function masseZeichnen(neu = false) {
 /* Menü „Szene“: klappt innerhalb des 3D-Fensters über der Werkzeugleiste auf. Zwei Reiter: Darstellung (Hintergrund,
    Bemaßung, Beispielbestückung, Qualität) und Herunterladen (Bilder, Bildermappe, 3D- und AR-Modell). */
 const seg = (name, items, cur, beschriftung) => `<div class="seg" role="group" aria-label="${beschriftung}" style="--n:${items.length};--i:${Math.max(0, items.findIndex(([v]) => String(v) === String(cur)))}"><i aria-hidden="true"></i>${items.map(([v, t]) => `<button type="button" data-${name}="${v}" aria-pressed="${String(v) === String(cur)}">${t}</button>`).join('')}</div>`;
+// HTML eines Ein/Aus-Schalters im Menü „Szene“
 const schalter = (name, text, an) => `<button type="button" class="schalter" role="switch" aria-checked="${an}" data-${name}="${an ? 0 : 1}"><span>${text}</span><i aria-hidden="true"></i></button>`;
+// Menü „Szene“ zeichnen: Reiter Darstellung (Raum, Bemaßung, Beispielbestückung, Qualität) und Herunterladen
 function szeneZeichnen() {
   const tab = UI.tab || 'darstellung', u = UMGEBUNGEN.find(x => x.k === UI.umgebung) || UMGEBUNGEN[0];
   const ld = (art, icon, titel, text) => `<button type="button" data-laden="${art}">${icon}<span><b>${titel}</b><small>${text}</small></span></button>`;
@@ -347,6 +371,7 @@ function szeneZeichnen() {
   $('#szene').innerHTML = `<div class="sz-kopf">${seg('tab', [['darstellung', 'Darstellung'], ['laden', 'Herunterladen']], tab, 'Bereich')}<button type="button" class="sz-zu" data-szene-zu aria-label="Schließen">${ICON.x}</button></div><div class="sz-inhalt">${inhalt}</div>`;
   if (merk) $(['masse', 'inhalt'].includes(merk[0]) ? `#szene [data-${merk[0]}]` : `#szene [data-${merk[0]}="${merk[1]}"]`)?.focus({ preventScroll: true });
 }
+// Menü „Szene“ öffnen/schließen (an: true/false, undefined = umschalten); mitTaste: Fokus in das Menü setzen
 function szeneOffen(an, mitTaste = false) {
   const el = $('#szene'), b = $('#szeneKnopf'), auf = an ?? el.hidden;
   if (auf === !el.hidden) return;
@@ -365,6 +390,7 @@ function tuerUmschalten(id) {
   S.tueren = Stage.Doors.list.filter(x => x.door).every(x => x.target > 0.5); tuerKnopf();   // Schubladen hinter Türen zählen nicht mit
   if (UI.masse) masseZeichnen(true);
 }
+// Raum wechseln und merken (ks-umgebung); im Raum zur Perspektive wechseln
 function umgebungSetzen(k) {
   UI.umgebung = k; LS.set('ks-umgebung', k); Szenen.freigeben(); Stage.setEnvironment(k);
   if (k !== 'studio' && ansicht !== 'hero') zeigeAnsicht('hero'); else rahmen(700);
@@ -372,6 +398,7 @@ function umgebungSetzen(k) {
   // Zusammenfassung offen: Überschrift und Bilder in der neuen Umgebung
   if (S.schritte[S.schritt]?.id === 'zusammenfassung') { zusUntenZeichnen(true); galerieStarten(); }
 }
+// Bühne anlegen und alle Bedienelemente rund um das 3D-Fenster verbinden
 function buehneStarten() {
   // Fenster, Spaltenbreite, Vollbild: die Bühne meldet die neue Größe und zeichnet gleich danach – hier nur neu einpassen
   // (kein eigenes Zeichnen, kein Kamera-Flug: Modell und Blick bleiben, nur das Format ändert sich)
@@ -425,6 +452,7 @@ const Extras = createExtras({
 });
 /* Vorschaublase: aktuelle Konfiguration mit der überstrichenen Auswahl (vorschau.js) */
 let Vorschau = null;
+// Vorschaublase starten (nach dem ersten Aufbau)
 function vorschauStarten() {
   Vorschau = createVorschau({
     stage: () => Stage,
@@ -490,6 +518,7 @@ async function zentriert(quelle, w, h, { rand = 0.1, typ = 'image/jpeg', qualita
 // Renderings nacheinander (die Bühne rechnet immer nur ein großes Bild gleichzeitig)
 let renderKette = Promise.resolve();
 let rendert = 0, groesseGeaendert = false, aktuell = Promise.resolve();
+// Aufgabe fn in die Warteschlange der Renderings stellen; Rückgabe: Promise mit ihrem Ergebnis
 const nacheinander = fn => {
   const job = renderKette.then(async () => {
     await aufbauFertig();
@@ -537,6 +566,7 @@ function exportGruppe() {
   return c;
 }
 let arAdresse = '';
+// Download art: png4k, png8k, mappe (ZIP mit Bildern), glb (3D-Modell), usdz (AR, auf iPhone/iPad direkt in AR Quick Look)
 async function laden(art) {
   if (!Stage || !S.gruppe) { toast('Das 3D-Modell wird noch geladen.', 'fehler'); return; }
   await aufbauFertig(); await renderKette;   // Geometrie, Code und Dateiname gehören zum selben Stand
@@ -619,11 +649,14 @@ function schritteBilden() {
   merkmalSchritte.push(...P.schritte.map(x => ({ id: x.id, name: x.name, merkmale: [], eigen: x })));   // eigene Schritte des Pakets
   S.schritte = [...merkmalSchritte, { id: 'zusammenfassung', name: 'Zusammenfassung', merkmale: [] }, { id: 'anfrage', name: 'Anfrage', merkmale: [] }];
 }
+// Zahl zweistellig („03“)
 const zwei = n => String(n).padStart(2, '0');
 /** Sichtbar: nicht von einer Regel ausgeblendet und nicht von einer Regel fest gesetzt (nur ein möglicher Wert, z. B. die
     Höhe folgt der Produktgruppe) – dann gibt es nichts zu wählen */
 function sichtbar(ch) { const st = S.ev.state[ch.id]; return !(st && st.hidden) && !(st && st.locked && Array.isArray(st.allowed) && st.allowed.length === 1); }
+// Kurzer Text der Auswahl eines Schritts (Schrittliste)
 const auswahlText = schritt => schritt.eigen ? schritt.eigen.text() : schritt.merkmale.filter(sichtbar).map(ch => anzeigeWert(ch, S.werte[ch.id])).join(' · ');
+// Anzeigename eines Werts: vom Paket (anzeige) oder aus produkt.json
 const anzeigeWert = (ch, v) => P.anzeige(ch, v) ?? nameOf(ch, v);
 /* Wählbar: gemeinsam/auswahl.js – frühere Schritte und dieser Schritt bleiben, wie sie sind; spätere passen sich an */
 const wertKonflikt = (ch, vid) => widerspruch(S.def, S.ev, ch, vid), wertFrei = (ch, vid) => !wertKonflikt(ch, vid);
@@ -669,6 +702,7 @@ function merkmalHtml(ch) {
   }).join('');
   return `<div class="gruppe" data-merkmal="${esc(ch.id)}">${kopf}<div class="optionen" role="radiogroup" aria-labelledby="m-${esc(ch.id)}">${knoepfe}</div></div>`;
 }
+// HTML eines Schritts mit Kopf, Inhalt und Knopf „Weiter“
 function abschnittHtml(s, i, neu = false) {
   const kopf = `<div class="abschnitt-kopf"><h2 id="h-${esc(s.id)}">${esc(s.name)}</h2></div>`;
   const body = s.id === 'zusammenfassung' ? zusammenfassungHtml() : s.id === 'anfrage' ? anfrageHtml() : s.eigen ? s.eigen.html()
@@ -677,6 +711,7 @@ function abschnittHtml(s, i, neu = false) {
   const weiter = naechster ? `<div class="weiter"><button class="btn voll" type="button" data-ds="weiter">Weiter: ${esc(naechster.name)} ${ICON.pfeilR}</button></div>` : '';
   return `<section class="abschnitt${neu ? ' neu' : ''}" data-schritt="${esc(s.id)}" aria-labelledby="h-${esc(s.id)}">${korbBalkenHtml()}${kopf}${body}${weiter}</section>`;
 }
+// Schrittleiste: Pfeile, aktueller Schritt mit Liste, Fortschritt
 function navHtml() {
   const s = S.schritte[S.schritt], n = S.schritte.length;
   const segs = S.schritte.map((x, i) => `<button type="button" class="ds-seg${i < S.schritt ? ' fertig' : i === S.schritt ? ' an' : ''}" data-geh="${i}" aria-label="${zwei(i + 1)} ${esc(x.name)}"><i></i></button>`).join('');
@@ -699,6 +734,7 @@ function zeichnen({ neu = false, fokus = null } = {}) {
   if (jetzt === 'zusammenfassung') galerieStarten();
   if (fokus) { const el = $(`[data-m="${CSS.escape(fokus.m)}"][data-v="${CSS.escape(fokus.v)}"]`); el?.focus({ preventScroll: true }); window.scrollTo(0, scroll); }
 }
+// Zu Schritt i wechseln, Kopf in Sicht scrollen, passende Ansicht wählen (Zusammenfassung/Anfrage: Code vergeben, Türen zu)
 function schrittWechseln(i) {
   if (sendet) return;
   i = Math.max(0, Math.min(S.schritte.length - 1, i));
@@ -750,6 +786,7 @@ function zahlWaehlen(cid, n, knopf = '') {
 const masseText = () => S.masse ? `ca. ${S.masse.breite.toLocaleString('de-DE')} × ${S.masse.hoehe.toLocaleString('de-DE')} × ${S.masse.tiefe.toLocaleString('de-DE')} mm` : '';
 // Konfigurationscode: die beim Server vergebene Nummer (gleich wie in E-Mail und Vorgang), bis dahin die berechnete
 const schluessel = () => JSON.stringify(S.werte);
+// SCHÄFER-Code: vom Server vergebener (gleich wie in Mail und Vorgang), bis dahin der berechnete
 const code = () => (S.nummer && S.nummer.key === schluessel() ? S.nummer.nr : (S.ev && S.ev.numbers && S.ev.numbers.configuredNumber)) || '';
 // Typenschlüssel (Typ): Grundausführung nach SCHÄFER-Typenübersicht, z. B. „KL26-G 3/2 400 K DV SBU G7016 T5010“ – Vorlage numbering.typeKey
 const typ = () => (S.ev && S.ev.numbers && S.ev.numbers.typeKey) || '';
@@ -766,8 +803,11 @@ const GALERIE_ALLE = [
   { alt: 'Perspektive', aspekt: 2.1, shot: 'hero', rand: 0.08, offen: false, klasse: 'breit' },
 ];
 let GALERIE = GALERIE_ALLE;   // ohne „Innenraum“, wenn sich nichts öffnen lässt (umbauen())
+// Raum der Galerie: der gewählte, im Studio der bevorzugte Raum des Produkts
 const galerieUmgebung = () => (UI.umgebung === 'studio' ? RAUM : UI.umgebung);
+// Anzeigename eines Raums
 const UMGEBUNG_NAME = k => (UMGEBUNGEN.find(u => u.k === k) || {}).t || k;
+// Gewählte Ausstattung je Schritt als Zeilen { bild, name, wert } (Zusammenfassung)
 function ausstattungGruppen() {
   return S.schritte.map((s, si) => {
     if (['zusammenfassung', 'anfrage'].includes(s.id)) return null;
@@ -781,6 +821,7 @@ function ausstattungGruppen() {
     return { s, si, zeilen };
   }).filter(g => g && g.zeilen.length);
 }
+// Knopf zum Warenkorb in der Zusammenfassung: hineinlegen, ansehen oder ersetzen
 function zusKorbKnopf() {
   if (S.gesendet) return '';
   if (bearbeitetePos()) return ersetzenKnoepfe().replaceAll('class="btn voll"', 'class="btn rand gross breit"').replaceAll('class="btn rand"', 'class="btn rand gross breit"');
@@ -818,6 +859,7 @@ function zusammenfassungUntenHtml() {
     <section class="zs-liste" aria-labelledby="zsListeTitel"><h3 id="zsListeTitel">Ihre gewählte Ausstattung</h3>${gruppen}</section>
   </div>`;
 }
+// Bereich unter der Zusammenfassung zeigen (an) oder leeren
 function zusUntenZeichnen(an) {
   const el = $('#zsUnten'); if (!el) return;
   el.hidden = !an; el.innerHTML = an ? zusammenfassungUntenHtml() : '';
@@ -856,6 +898,7 @@ async function galerieStarten() {
     } finally { const soll = UI.umgebung || vorher; if (Stage.env !== soll) Stage.setEnvironment(soll); zurueck(); Stage.pause(false); Stage.invalidate(true); }
   }).catch(e => { console.warn('Renderings der Zusammenfassung', e); if (lauf === galerieLauf && S.galerie) S.galerie.key = ''; });
 }
+// Fertige Renderings in die Kacheln setzen
 function galerieZeigen() {
   for (const f of $$('figure[data-zs-bild]')) {
     const u = S.galerie?.urls[Number(f.dataset.zsBild)], img = $('img', f);
@@ -894,9 +937,11 @@ function grundVerlauf() {
   const oben = L > 0.62 ? mix(c, [112, 118, 125], 0.55) : mix(c, [255, 255, 255], 0.48);
   return `linear-gradient(180deg, ${rgb(oben)} 0%, ${rgb(mix(oben, [236, 238, 240], 0.5))} 52%, #F7F8F9 100%)`;
 }
+// Link auf die aktuelle Ausführung (Adresse wird vorher aktualisiert)
 const konfigLink = () => { adresseSchreiben(); const u = new URL(location.href); return u.href; };
 /** Freigestelltes Produktfoto für den Speichern-Dialog: je Ausführung einmal gerechnet und gemerkt */
 let freiBild = { key: '', url: '' };
+// Freigestelltes Produktfoto für den Speichern-Dialog (Blob-Adresse), je Ausführung einmal gerechnet
 function freigestellt() {
   const key = JSON.stringify(zustand());
   if (freiBild.key === key && freiBild.url) return Promise.resolve(freiBild.url);
@@ -934,6 +979,7 @@ function spHinweis(d, text, feld = false) {
   if (feld) { h.innerHTML = '<span>Bitte markieren und kopieren:</span><input readonly>'; const i = $('input', h); i.value = text; i.focus(); i.select(); }
   else h.textContent = text;
 }
+// Dialog „Speichern“: merken auf diesem Gerät, Code oder Link kopieren; Produktfoto auf passendem Grund
 function speichernDialog() {
   codeRegistrieren();
   const d = document.createElement('dialog'); d.className = 'sp-dlg'; d.setAttribute('aria-labelledby', 'spTitel');
@@ -973,6 +1019,7 @@ function speichernDialog() {
 }
 
 let bildTimer = 0, bildNr = 0;
+// Kleines Produktbild für Zusammenfassung, Anfrage und Warenkorb neu rechnen (150 ms nach der letzten Änderung)
 function bildAktualisieren() {
   if (!($('#zusBild') || $('#anfrageBild') || $('[data-bild-aktuell]')) || !Stage || !S.gruppe) return;
   clearTimeout(bildTimer);
@@ -982,6 +1029,7 @@ function bildAktualisieren() {
     try { const b = await produktbild(800, 600, { samples: 10 }); if (nr !== bildNr) return; S.bild = b; for (const id of ['#zusBild', '#anfrageBild', '[data-bild-aktuell]']) { const img = $(id); if (img) img.src = b; } } catch (e) { console.warn('Vorschaubild', e); }
   }, 150);
 }
+// Maße, Code, Typ und Bild in den offenen Ansichten auffrischen, ohne alles neu zu zeichnen
 function zusammenfassungAktualisieren() {
   if ($('#zusCode') || $('#anfrageCode')) codeRegistrieren();
   if ($('#zusMasse')) $('#zusMasse').textContent = masseText();
@@ -1012,12 +1060,16 @@ function kurzText() {
     ...P.extras.kurz()].join(' · ');
 }
 const KORB = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.2l2.3 11h10.2l2.1-8H6.4"/><circle cx="9.5" cy="19" r="1.4"/><circle cx="16.5" cy="19" r="1.4"/></svg>';
+// „1 Ausführung“ / „n Ausführungen“
 const ausf = n => `${n} ${n === 1 ? 'Ausführung' : 'Ausführungen'}`;
+// Summe des Warenkorbs als Text
 const summeText = () => ` · ${ausf(Korb.anzahl())}, ${Korb.stueck()} Stück`;
+// Ist der Schritt „Anfrage“ offen?
 const istAnfrage = () => S.schritte[S.schritt]?.id === 'anfrage';
 /* Warenkorb: Einmal hineingelegt, bleibt eine Position, wie sie ist. Wer eine Position bearbeitet (S.korbId), entscheidet am
    Ende ausdrücklich: gespeicherte ersetzen oder als neue Position dazulegen. */
 const bearbeitetePos = () => { const l = Korb.lesen(), i = S.korbId ? l.findIndex(x => x.id === S.korbId) : -1; return i < 0 ? null : { nr: i + 1, x: l[i] }; };
+// Unterscheidet sich die bearbeitete Position vom gespeicherten Stand?
 const geaendert = () => { const b = bearbeitetePos(); return !!b && Korb.finden(korbZustand())?.id !== b.x.id; };
 /** Knöpfe „Ersetzen“ / „Als neue Position“ beim Bearbeiten (ohne Änderung gesperrt) */
 const ersetzenKnoepfe = () => { const aus = geaendert() ? '' : ' disabled'; return `<button class="btn voll" type="button" data-akt="korb-ersetzen"${aus}>Ersetzen</button>${Korb.anzahl() < Korb.MAX ? `<button class="btn rand" type="button" data-akt="korb-rein"${aus}>Als neue Position</button>` : ''}`; };
@@ -1049,9 +1101,11 @@ function korbTeilHtml() {
     ${Korb.listeHtml({ bearbeitet: S.korbId, gesperrt: sendet })}${aktuell}
     <div class="korb-mehr">${n < Korb.MAX ? '<button class="btn leise" type="button" data-akt="korb-weiter"><span aria-hidden="true">+</span> Weitere Ausführung konfigurieren</button>' : `<small>Höchstens ${Korb.MAX} Ausführungen je Anfrage.</small>`}</div>`;
 }
+// Summen des Warenkorbs auffrischen (Schritt „Anfrage“ und Seitenleiste)
 const korbSumme = () => { const s = $('#korbSumme'); if (s) s.textContent = summeText(); const f = $('#korbFussSumme'); if (f) f.textContent = `${ausf(Korb.anzahl())} · ${Korb.stueck()} Stück`; };
 /* Seitenleiste „Warenkorb“: öffnet sich über den Knopf im Kopf und nach „In den Warenkorb“ (zeigt die neue Position) */
 let korbFokus = null, korbNeu = null;
+// Seitenleiste „Warenkorb“ zeichnen (nur wenn offen)
 function korbLeisteZeichnen() {
   const leiste = $('#korbLeiste'); if (!leiste || leiste.hidden) return;
   const n = Korb.anzahl(), b = bearbeitetePos(), drin = Korb.finden(korbZustand());
@@ -1068,6 +1122,7 @@ function korbLeisteZeichnen() {
   korbNeu = null;
   if (!S.bild && $('[data-bild-aktuell]')) bildAktualisieren();
 }
+// Seitenleiste öffnen/schließen; neu = Kennung der gerade hinzugefügten Position (leuchtet auf)
 function korbOffen(an, { neu = null } = {}) {
   const leiste = $('#korbLeiste'), schleier = $('#korbSchleier'); if (!leiste) return;
   if (an) {
@@ -1088,6 +1143,7 @@ function korbOffen(an, { neu = null } = {}) {
 /* Warenkorb mit Schlüssel (ohne Konto) – warenkorb.js Abschnitt 4: speichern, auf anderen Geräten öffnen, Nummer im Kopf */
 const SCHLUESSEL = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="m11 12 8.5-8.5M16 7l2.5 2.5M18.5 4.5 21 7"/></svg>';
 const korbSchl = { modus: '', art: 'auto', wert: '', fehler: '', hinweis: '', zeigen: false, laeuft: false, fokus: false };
+// Karte „Warenkorb mit Schlüssel“ je nach Zustand: verbunden, Auswahl, öffnen oder anlegen
 function korbSchluesselHtml() {
   const v = Korb.verbindung(), k = korbSchl, aus = k.laeuft ? ' disabled' : '';
   const fehler = k.fehler ? `<p class="ks-fehler" role="alert"><b>${esc(k.fehler)}</b>${k.hinweis ? ` ${esc(k.hinweis)}` : ''}</p>` : '';
@@ -1106,6 +1162,7 @@ function korbSchluesselHtml() {
       : '<p class="ks-klein">Sie bekommen einen Schlüssel wie <code>K7QM-4TZP-9WXC</code> – sicher und leicht abzuschreiben.</p>'}${fehler}
     <div class="ks-knoepfe"><button type="button" class="btn voll" data-akt="korb-schl-anlegen"${aus}>Speichern</button><button type="button" class="ks-link" data-akt="korb-schl-abbrechen">Abbrechen</button></div></section>`;
 }
+// Aktionen der Schlüssel-Karte (Modus, Art, Anlegen, Öffnen, Trennen, Kopieren). Nebenwirkung: Netz, localStorage.
 async function korbSchluesselTun(akt, el) {
   const k = korbSchl, wert = () => ($('#ksEingabe')?.value || k.wert || '').trim();
   if (akt === 'korb-schl-modus') Object.assign(k, { modus: el.dataset.modus, fehler: '', hinweis: '', wert: '', fokus: el.dataset.modus === 'oeffnen' });
@@ -1134,6 +1191,7 @@ function korbGeaendert() { Korb.zaehler(); zeichnen(); korbLeisteZeichnen(); }
 /** Aktuelle Ausführung als neue Position in den Warenkorb – oder (ersetzen) die bearbeitete Position damit überschreiben;
     Bild klein genug für Speicher und Anfrage */
 let korbLaeuft = false;
+// Aktuelle Ausführung in den Warenkorb legen (ersetzen: bearbeitete Position überschreiben); mit kleinem Bild
 async function inKorb({ ersetzen = false } = {}) {
   if (korbLaeuft || sendet) return;
   korbLaeuft = true;
@@ -1206,11 +1264,13 @@ function anfrageHtml() {
     <div class="senden"><button class="btn voll breit gross" type="submit">${esc(korb && Korb.anzahl() > 1 ? `${ausf(Korb.anzahl())} unverbindlich anfragen` : TEXT.anfrage.knopf)}</button><small>${esc(TEXT.anfrage.hinweis)}</small></div>
   </form>`;
 }
+// Eingaben des Anfrageformulars in S.formular übernehmen (bleiben beim Wechsel der Schritte erhalten)
 function formularLesen() {
   const f = $('#anfrage'); if (!f) return;
   const d = new FormData(f);
   S.formular = { name: d.get('name'), email: d.get('email'), unternehmen: d.get('unternehmen'), telefon: d.get('telefon'), ort: d.get('ort'), menge: d.get('menge') ?? S.formular.menge, kommentar: d.get('kommentar'), einwilligung: !!d.get('einwilligung') };
 }
+// Fehlermeldung an einem Feld zeigen; verschwindet bei der nächsten Eingabe
 function feldFehler(input, text) {
   input.setAttribute('aria-invalid', 'true');
   const feld = input.closest('.feld') || input.closest('label') || input.parentElement;
@@ -1308,6 +1368,7 @@ function codeDialog() {
     } catch (e) { feldFehler(input, e.message); return false; }
   });
 }
+// Liste aller Schritte unter „02 / 04 Name“ öffnen oder schließen
 function listeOffen(an) {
   const cur = $('#dsCur'); if (!cur) return;
   $('.ds-liste')?.remove();
@@ -1391,6 +1452,7 @@ function bedienungBinden() {
 /* ---------- 9. Start ---------- */
 // Prüfhilfe nur lokal (Entwicklung): Zustand, Bühne und Auswahl von außen erreichbar
 if (['localhost', '127.0.0.1'].includes(location.hostname)) window.__ks = { S, UI, R, rand: () => rand(punkteFuer(S.tueren), Stage.camera, Stage.controls.target), raender, bau: () => !!(bauTimer || bauLaeuft), get Stage() { return Stage; }, waehlen, zeigeAnsicht, laden, zentriert, exportGruppe, produktbild };
+// Fehlerseite statt des Konfigurators zeigen (ohne WebGL oder ohne Produktdaten)
 function fehlerSeite(text) { if (text) $('#fehlerText').textContent = text; $('#fehlerSeite').hidden = false; }
 /** Beratung kommt vom Geschäftsbereich des Produkts (server/bereiche.js) */
 function kontaktZeigen(k) {

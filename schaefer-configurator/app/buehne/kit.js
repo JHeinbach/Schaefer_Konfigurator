@@ -38,6 +38,7 @@ export async function waitForSurfaceTextures() {
 const memo = (k, fn) => { let v = cache.get(k); if (v === undefined) { v = fn(); if (v && v.isBufferGeometry) v.userData.shared = true; cache.set(k, v); } return v; };
 // Anisotrope Filterung der Texturen (schärfer bei flachem Blick); 8 bis initKit() den Wert der Grafikkarte liest
 let maxAniso = 8;
+// Einmal mit dem Renderer aufrufen (app.js GFX.init): größte Anisotropie der Grafikkarte übernehmen
 export function initKit(renderer) { maxAniso = renderer.capabilities.getMaxAnisotropy(); }
 // RAL-Nummer oder Hex → '#RRGGBB'; unbekannt → #C8CBC8 (neutrales Grau)
 export function ralHex(code) { const c = RAL_COLORS[String(code)]; return c ? c.hex : (/^#?[0-9a-f]{6}$/i.test(code) ? (code[0] === '#' ? code : '#' + code) : '#C8CBC8'); }
@@ -100,6 +101,7 @@ export function powder(code, opt = {}) {
 }
 // Feste Materialien (M.zinc, M.chrome …) und Fabriken für Farbvarianten (M.textile(farbe) …); einmal angelegt in defineMaterials()
 export const M = {};
+// Feste Materialien einmal anlegen (mehrfacher Aufruf schadet nicht)
 export function defineMaterials() {
   if (M.zinc) return M;
   // Bandverzinkter Stahl wie auf den Produktfotos: hell, silbrig, leicht matt

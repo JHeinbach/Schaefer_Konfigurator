@@ -19,6 +19,7 @@ import { ARTEN, MAX, glbLesen } from '../gemeinsam/paket.js';
 
 // SHA: volle SHA-256 als 64 Hex-Zeichen. blob(): @vercel/blob erst bei Bedarf laden (auf dem eigenen Server nie).
 const SHA = /^[a-f0-9]{64}$/, blob = () => import('@vercel/blob');
+// SHA-256 als Hex
 const shaVon = b => crypto.createHash('sha256').update(b).digest('hex');
 // Wirft 400, wenn Prüfsumme oder Endung nicht passt (erlaubte Endungen: ARTEN in gemeinsam/paket.js)
 const pruefe = (sha, endung) => { if (!SHA.test(sha) || !(endung in ARTEN)) fail(400, 'Diese Datei kann nicht übernommen werden.', { code: 'datei_ungueltig', hinweis: `Erlaubt sind ${Object.keys(ARTEN).join(', ')}.` }); };
@@ -61,6 +62,7 @@ export async function ablegen(b, endung, soll) {
   await q.tun('INSERT INTO dateien(sha, endung, groesse, url, modell) VALUES($1,$2,$3,$4,$5::jsonb) ON CONFLICT DO NOTHING', sha, endung, b.length, url, modell ? JSON.stringify(modell) : null);
   return sha;
 }
+// Ablageschlüssel eines Upload-Teils
 const teilName = (sha, i) => `teile/${sha}-${i}`;
 // Ein Teil einer großen Datei (Nummer 0–99; bei 4 MB je Teil also höchstens 400 MB). Wird beim Zusammensetzen gelöscht.
 export async function teil(sha, endung, i, b) {

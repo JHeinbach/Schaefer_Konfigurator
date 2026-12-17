@@ -46,6 +46,11 @@ const yieldTask = () => new Promise(r => { const c = new MessageChannel(); c.por
 // Umgebungsverdeckung (GTAO): Hilfsebenen am Boden (Schatten-, Kontaktschatten-, Umgebungsschattenebene) nicht einbeziehen –
 // sonst entstehen bei flachem Blickwinkel konzentrische Ringe auf dem Boden
 { const ov = GTAOPass.prototype.overrideVisibility; GTAOPass.prototype.overrideVisibility = function () { ov.call(this); this.scene.traverse(o => { if (o.userData.noAO) o.visible = false; }); }; }
+/**
+ * Baut die Bühne in host auf. GFX: Grafik-Einstellungen und Materialien aus app.js; getApp(): Zustand der Seite (motionUntil, lastInput);
+ * setGlbOptions: Rückmeldung der Qualität; adapter: Verbindung zur Seite (siehe Kopf). Rückgabe: öffentliche Funktionen (Abschnitt 11).
+ * Nebenwirkung: Canvas im DOM, WebGL-Kontext, Ereignisse an Fenster und Canvas.
+ */
 export function createProductStage({ host = document.getElementById('stage'), labelHost = document.getElementById('stageLabels'), GFX, getApp = () => ({}), setGlbOptions = () => {}, adapter = {} }) {
   // antialias aus: Kanten glättet MSAA in den Puffern der Nachbearbeitung. preserveDrawingBuffer: Standbilder und Renderings lesen die Leinwand aus.
   const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
@@ -176,6 +181,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
     p.blendIntensity = 0.55;
     return p;
   }
+  // Live- und Standbild-Pfad (EffectComposer) anlegen
   function buildComposer() {
     // HalfFloat-Puffer (weiche Übergänge ohne Stufen); Live mit 4-fachem MSAA, Standbild ohne (glättet durch Subpixel-Akkumulation)
     liveComp = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));
@@ -205,15 +211,18 @@ export function createProductStage({ host = document.getElementById('stage'), la
   /* dyn: Faktor der Live-Auflösung 0,6–1 (setDyn). frameEma: geglättete Bildzeit in ms (Start 16,7 ms = 60 Bilder/s).
      basePR/stillPR: Pixeldichte live bzw. im Standbild (applyQuality). */
   let pendingDyn = null, basePR = 1, stillPR = 1, dyn = 1, frameEma = 16.7, lastLiveT = 0, fastFrames = 0, lastDynUp = 0;
+  // Puffergröße beider Pfade an Fenster und Pixeldichte anpassen
   function sizeComposers() {
     if (!liveComp) return;
     liveComp.setPixelRatio(basePR * dyn); liveComp.setSize(W, H);
     stillComp.setPixelRatio(stillPR); stillComp.setSize(W, H);
   }
+  // Live-Auflösung setzen (0,6–1, in Hundertsteln)
   function setDyn(v) {
     v = Math.round(Math.max(0.6, Math.min(1, v)) * 100) / 100; if (v === dyn) return; dyn = v;
     if (liveComp) { liveComp.setPixelRatio(basePR * dyn); liveComp.setSize(W, H); }
   }
+  // Qualitätsstufe übernehmen: Pixeldichte, Schattenkarte, Umgebungsverdeckung an/aus
   function applyQuality() {
     const q = GFX.quality.level, dpr = window.devicePixelRatio || 1;
     // Live (Bewegung) sparsam: höchstens 1,25-fache Pixeldichte (Ultra 1,5-fach) – MSAA hält die Kanten ruhig,
@@ -287,17 +296,24 @@ export function createProductStage({ host = document.getElementById('stage'), la
     // Pfeilspitze der Maßkette: Kegel 9 mm Radius, 34 mm lang, 14 Segmente. Ein- und Ausblenden in 280 ms (step()).
     const arrowGeo = new THREE.ConeGeometry(mm(9), mm(34), 14);
     const materials = new Map(); let opacity = 0, transition = null, wanted = false;
+    // Durchsichtige Kopie eines Materials für die Bemaßung (wird mit ein- und ausgeblendet)
     function fadeMaterial(source) { if (!materials.has(source)) { const m = source.clone(); m.transparent = true; m.depthWrite = false; m.opacity = opacity; materials.set(source, m); } return materials.get(source); }
+    // Deckkraft aller Maßketten setzen (0–1)
     function paint(value) { opacity = value; dimGroup.visible = value > .001; for (const m of materials.values()) m.opacity = value; dimGroup.children.forEach(o => { if (o.element) o.element.style.opacity = String(value); }); }
+    // Bemaßung ein- oder ausblenden (immediate: ohne Übergang)
     function show(on, immediate = false) {
       if (wanted === on && !immediate) return; wanted = on;
       if (immediate || reduceMotion()) { transition = null; paint(on ? 1 : 0); }
       else { transition = { from: opacity, to: on ? 1 : 0, start: performance.now() }; if (on) dimGroup.visible = true; }
       invalidate();
     }
+    // Übergang der Bemaßung je Bild weiterführen; true, solange er läuft
     function step(now) { if (!transition) return false; const t = elapsedProgress(transition.start, now, 280), k = t * t * (3 - 2 * t); paint(transition.from + (transition.to - transition.from) * k); if (t === 1) transition = null; return true; }
+    // Beschriftung als HTML an einer Stelle im Raum
     function label(text, pos, cls = '') { const el = document.createElement('div'); el.className = 'dim-tag ' + cls; el.textContent = text; el.style.opacity = String(opacity); const o = new CSS2DObject(el); o.position.copy(pos); dimGroup.add(o); return o; }
+    // Linie durch Punkte
     function line(pts, mat = M.dimLine) { const g = new THREE.BufferGeometry().setFromPoints(pts); const l = new THREE.Line(g, fadeMaterial(mat)); l.renderOrder = 20; dimGroup.add(l); return l; }
+    // Pfeilspitze an p in Richtung dir
     function arrow(p, dir) { const m = new THREE.Mesh(arrowGeo, fadeMaterial(M.dimMesh)); m.position.copy(p).addScaledVector(dir, -mm(17)); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir); m.renderOrder = 21; dimGroup.add(m); }
     // Maßkette a→b, versetzt um off (Vektor), mit Hilfslinien
     function dim(a, b, off, text, cls, lage = 0.5) {   // lage: Stelle der Maßzahl auf der Linie (0…1)
@@ -307,7 +323,9 @@ export function createProductStage({ host = document.getElementById('stage'), la
       const d = B.clone().sub(A).normalize(); arrow(A, d.clone().negate()); arrow(B, d);
       label(text, A.clone().lerp(B, lage), cls);
     }
+    // Alle Maßketten und Schwenkbereiche entfernen und freigeben
     function clear() { while (dimGroup.children.length) { const c = dimGroup.children[0]; dimGroup.remove(c); if (c.geometry && c.geometry !== arrowGeo) c.geometry.dispose(); } while (swingGroup.children.length) { const c = swingGroup.children[0]; swingGroup.remove(c); c.geometry && c.geometry.dispose(); } }
+    // Schwenkbereiche der Türen zeichnen lassen (adapter.drawSwings)
     function swings() { adapter.drawSwings?.({ Doors, swingGroup, M }); }
     return { dim, label, line, clear, swings, show, step };
   })();
@@ -364,6 +382,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
   const ray = new THREE.Raycaster(); ray.params.Line.threshold = 0.004; ray.layers.set(1);   // nur Trefferkörper auf Ebene 1 (siehe kit.js clickTarget) – Mikrosekunden statt ~150 ms
   const ptr = new THREE.Vector2(), interactionIndex = createInteractionIndex();
   let onPick = () => {}, onHover = () => {}, down = null, hoverEvt = null;
+  // Trefferkörper unter dem Zeiger: { obj, info (userData.pick), point } oder null
   function pick(ev) {
     const r = renderer.domElement.getBoundingClientRect();
     ptr.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
@@ -381,6 +400,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
   }
   // Genauer Strahl gegen die echte Geometrie: liegt das getroffene Teil wirklich vorn?
   const exact = new THREE.Raycaster();
+  // Liegt das getroffene Teil wirklich vorn? Genauer Strahl gegen die echte Geometrie (für Türen hinter dem Korpus)
   function frontMost(h, ev) {
     const r = renderer.domElement.getBoundingClientRect();
     ptr.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
@@ -403,9 +423,11 @@ export function createProductStage({ host = document.getElementById('stage'), la
      Der getroffene Produktpunkt wird Drehpunkt, ohne die Blickrichtung oder
      seine Bildschirmposition zu ändern. Herauszoomen führt stufenlos zur Mitte. */
   let zoomReturn = null, wheelFocus = null;
+  // Mitte des Modells (Ziel der Rückführung beim Herauszoomen)
   function orbitAnchor() { return baseBox && !baseBox.isEmpty() ? baseBox.getCenter(new THREE.Vector3()) : controls.target.clone(); }
   const focusRay = new THREE.Raycaster(), focusPointer = new THREE.Vector2(), focusPlane = new THREE.Plane();
   focusRay.layers.set(1);
+  // Punkt unter dem Mauszeiger: Treffer auf dem Produkt, sonst auf der Ebene durch den Blickpunkt (im Rahmen des Modells)
   function cursorFocus(x, y) {
     const r = renderer.domElement.getBoundingClientRect();
     focusPointer.set((x - r.left) / r.width * 2 - 1, 1 - (y - r.top) / r.height * 2);
@@ -418,6 +440,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
     if (baseBox && !baseBox.isEmpty()) baseBox.clampPoint(point, point);
     return point;
   }
+  // Rückführung zur Mitte beim Herauszoomen beginnen
   function beginReturn() {
     if (zoomReturn) return;
     const distance = camera.position.distanceTo(controls.target);
@@ -477,6 +500,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
     const scale = zoomCoefficient * controls.zoomSpeed;
     renderer.domElement.dispatchEvent(new WheelEvent('wheel', { deltaY: logFactor / scale, clientX: x, clientY: y, cancelable: true }));
   };
+  // Zoom des Mausrads je Bild weiterführen; true, solange er läuft
   function stepWheel(now) {
     if (!wheelMotion.active) return false;
     const delta = wheelMotion.sample(now, reduceMotion());
@@ -558,6 +582,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
      Bestimmt Schattenrichtung und -länge (kleineres y = längere Schatten). setEnvironment() setzt im Raum (−3 | 8 | 5);
      freigestellte Bilder (renderShotNow, editorial) verwackeln ihn je Durchlauf für weiche Halbschatten. */
   const SUN = new THREE.Vector3(-2.6, 8, 4.4);
+  // Ausschnitt der Schattenkarte an Blick und Abstand anpassen (moving: während der Bewegung nicht verfeinern). Setzt auch die Lage des Hauptlichts.
   function fitShadow(pos = camera.position, tgt = controls.target, moving = false) {
     if (!shadowFull) return;
     let e = shadowFull.e, c = shadowFull.c;
@@ -584,6 +609,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
   /* Kamerafahrten auf einer Kreisbahn um das Objekt (Winkel, Höhe und Abstand werden getrennt interpoliert, der
      Abstand logarithmisch) – die Kamera schwebt um das Produkt herum, statt geradlinig hindurch oder daran vorbei. */
   let cameraVelocity = null;
+  // Kamera auf der Bahn der laufenden Fahrt an die Stelle progress (0–1) setzen
   function tweenPose(tw, progress, now) {
     if (!tw.path0) {
       const a = new THREE.Spherical().setFromVector3(tw.p0.clone().sub(tw.t0));
@@ -621,6 +647,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
   const FADE = 6;        // Standbild-Durchläufe, über die aus dem Live-Bild überblendet wird
   // Durchläufe für das ruhende Bild je Qualitätsstufe (standard 4, high 20, ultra 32): mehr = glattere Kanten und weniger Rauschen, länger GPU-Last nach jedem Stopp
   const accSamples = () => ({ standard: 4, high: 20, ultra: 32 }[GFX.quality.level] || 12);
+  // Neues Live-Bild anfordern (shadows: auch die Schatten neu rechnen)
   function invalidate(shadows = false) { dirty = true; acc = 0; if (shadows) { renderer.shadowMap.needsUpdate = true; } }
   controls.addEventListener('change', () => invalidate());
   const halton = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; };
@@ -637,6 +664,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), copyMat); quad.frustumCulled = false;
   const quadScene = new THREE.Scene(); quadScene.add(quad);
   let accRT = null;
+  // Puffer für das Standbild (Float), bei neuer Größe neu angelegt
   function accTarget(w, h) { if (!accRT || accRT.width !== w || accRT.height !== h) { if (accRT) accRT.dispose(); accRT = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, depthBuffer: false }); } return accRT; }
   // Ein Akkumulationsschritt: Composer mit Subpixel-Versatz rendern und gewichtet in den Akkumulator mischen
   function accumulate(comp, i, w, h, rt) {
@@ -648,6 +676,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
     renderer.setRenderTarget(rt); renderer.render(quadScene, quadCam);
     renderer.autoClear = ac; renderer.setRenderTarget(null);
   }
+  // Fertiges Bild (Textur) auf die Leinwand bringen
   function present(tex, mat = copyMat) { quad.material = mat; if (mat === copyMat) copyMat.uniforms.tSrc.value = tex; renderer.setRenderTarget(null); renderer.render(quadScene, quadCam); }
   // Live-Bild: Composer in (adaptiver) Live-Auflösung, auf die Leinwand skaliert
   function renderLive(show = true) { liveComp.render(); if (show) present(liveComp.readBuffer.texture); }
@@ -661,6 +690,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
        zum Standbild verfeinert; danach steht die GPU still. Verdeckter Tab: kein Rendern. */
   let live = false, lastRenderT = 0, lastChange = 0, liveSince = 0;
   let ctxLost = false, ctxEpoch = 0, exporting = false, errN = 0, errUntil = 0;
+  // Schleife je Bildschirmaktualisierung; rechnet nur, wenn live, sichtbar und nicht pausiert
   function loop(now) {
     requestAnimationFrame(loop);
     if (paused || !live || document.hidden || ctxLost || exporting || now < errUntil) return;
@@ -672,6 +702,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
     // Nach Fehlern 120 ms × Anzahl aussetzen, höchstens 2 s
     catch (e) { recoverFrame(e); errUntil = now + Math.min(2000, 120 * errN); }
   }
+  // Nach einem Fehler im Bild: Zustand zurücksetzen, die ersten 3 und dann jeden 50. Fehler loggen
   function recoverFrame(e) {
     errN++;
     if (errN <= 3 || errN % 50 === 0) console.error('3D-Ansicht: Bild konnte nicht berechnet werden', e);
@@ -680,6 +711,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
     if (errN > 2) tween = null;
     dirty = true; acc = 0;
   }
+  // Ein Bild: Bewegungen weiterführen, live zeichnen oder in Ruhe das Standbild verfeinern
   function frame(now) {
     // Jede verfügbare Bildschirmaktualisierung nutzen; die GPU ruht weiterhin ohne Änderungen.
     const inputDt = Math.min(.25, (now - (lastRenderT || now - 16.7)) / 1000);
@@ -785,6 +817,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
     add('side', BASE_SHOTS.side); add('top', BASE_SHOTS.top); add('back', BASE_SHOTS.back);
     SHOTS.finish = { dir: [0.78, 0.28, 1.7], doors: 'closed', pad: 1.16, label: 'Abschluss' };
   }
+  // Türstellung einer Ansicht ('open', 'closed' oder Seite)
   function shotDoors(id) { return adapter.shotDoors ? adapter.shotDoors(id) : SHOTS[id] && SHOTS[id].doors; }
   // Anteil der Bühnenhöhe, den die schwebende Werkzeugleiste unten verdeckt (0, wenn nicht sichtbar)
   // Höchstens 30 % der Höhe gelten als verdeckt
@@ -794,6 +827,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
     const w = wrap.getBoundingClientRect(), b = bar.getBoundingClientRect();
     return w.height > 0 ? Math.min(0.3, Math.max(0, (w.bottom - b.top) / w.height)) : 0;
   }
+  // Kamerapose einer Ansicht für ein Seitenverhältnis (oder vom adapter)
   function shotPose(id, aspect = camera.aspect) {
     if (adapter.shotPose) return adapter.shotPose(id, { aspect, baseBox, root, poseForBox });
     const sh = SHOTS[id]; if (!sh || !baseBox || baseBox.isEmpty()) return null;
@@ -847,6 +881,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
   }
   // Standbild einer Ansicht berechnen – in Häppchen zu wenigen Durchläufen je Bild, Zustand wird jeweils wiederhergestellt
   let shotQueue = Promise.resolve();
+  // Standbild einer Ansicht berechnen (nacheinander, nie zwei gleichzeitig); Argumente wie renderShotNow
   function renderShot(...args) {
     const job = shotQueue.then(() => renderShotNow(...args)); shotQueue = job.catch(() => {}); return job;
   }
@@ -931,6 +966,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
      was nur im Grafikspeicher lag (Umgebungslicht, Schatten, Puffer) – ohne Neuladen und ohne Datenverlust. */
   const glNote = document.createElement('div'); glNote.className = 'gl-note'; glNote.setAttribute('role', 'status'); glNote.hidden = true;
   host.parentElement.appendChild(glNote);
+  // Hinweis über der Bühne: 'lost' (wird wiederhergestellt), 'failed' (angehalten) oder null (weg)
   function showGlNote(st) {
     glNote.hidden = !st; glNote.classList.toggle('failed', st === 'failed');
     glNote.innerHTML = st === 'failed'
@@ -961,6 +997,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
   /* ---------- 9. Modell wechseln, Umgebung wechseln ---------- */
   // Shader und Puffer im Hintergrund vorbereiten, bevor ein neues Modell angezeigt wird (kein Ruckeln beim Umschalten)
   const warmRT = new THREE.WebGLRenderTarget(4, 4);
+  // Shader übersetzen und Geometrie hochladen, bevor das Modell erscheint (upload: false = nur Shader)
   async function prepare(group, { upload = true } = {}) {
     if (glLost()) return;
     // compileAsync wartet ohne Zeitlimit auf den Shader-Status – bei Kontextverlust käme die Antwort nie.
@@ -986,6 +1023,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
      (Lochbleche, Leitungen, Trefferkörper …). Geteilte (zwischengespeicherte) und vom aktuellen Modell noch
      verwendete Geometrien bleiben erhalten – kein erneutes Hochladen, kein Stocken. */
   function geometriesIn(obj) { const set = new Set(); obj.traverse(o => { if (o.geometry) set.add(o.geometry); }); return set; }
+  // Grafikpuffer eines Modells freigeben; keep = Geometrien, die noch gebraucht werden
   function disposeGroup(g, keep = geometriesIn(root)) {
     g.traverse(o => {
       if (o.isInstancedMesh) o.dispose();
@@ -997,6 +1035,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
   // Einpass-Abstand und Mitte eines Inhalts in einer Blickrichtung (Ziel der Rückführung beim Herauszoomen)
   // 24 % Luft beim Einpassen für die Rückführung (größer als pad der Ansichten: ganz herausgezoomt etwas mehr Umgebung)
   const FIT_PAD = 1.24;
+  // Abstand und Mitte, aus denen ein Rahmen in Blickrichtung dir ganz zu sehen ist
   function fitFrame(box, dir) {
     const b = box.clone(), h = b.max.y - b.min.y; b.max.y += h * 0.02; b.min.y -= h * 0.08;
     const p = poseForBox(b, dir.toArray(), FIT_PAD);
@@ -1033,12 +1072,14 @@ export function createProductStage({ host = document.getElementById('stage'), la
   let reach = 5;
   // Nebel in Hintergrundfarbe; die Werte 20/60 m sind Startwerte, updateFog() setzt sie je Modell
   const fog = new THREE.Fog(BG.studio.clone(), 20, 60); scene.fog = fog;
+  // Nebel an Hintergrundfarbe und Reichweite des Modells anpassen
   function updateFog() {
     const near = controls.maxDistance + reach * 0.9;
     fog.color.copy(BG[envName] || BG.studio);   // nicht scene.background: das ist während freigestellter Renderings schwarz
     // Nebel beginnt hinter der weitesten Kameraposition (+ 0,9 × Reichweite) und ist nach mindestens 8 m bzw. 3,2 × Reichweite dicht
     fog.near = near; fog.far = near + Math.max(8, reach * 3.2);
   }
+  // Raum wechseln: Hintergrund, Licht (Tabelle light), Schatten, Kulisse. name: studio, eingebauter oder eigener Raum
   function setEnvironment(name) {
     envName = BG[name] ? name : 'studio';
     const room = envName !== 'studio';
@@ -1088,6 +1129,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
   // Wiederverwendeter Offscreen-Composer für die Standbilder der Ansichten: keine Neuanlage je Bild.
   // Zwei Plätze, damit zwei Bildgrößen abwechselnd rechnen können, ohne sich gegenseitig zu verdrängen
   const cachedComps = [];
+  // Composer für Standbilder einer Größe und Qualität, höchstens zwei gemerkt
   function cachedComposer(w, h) {
     const q = GFX.quality.level, i = cachedComps.findIndex(c => c.w === w && c.h === h && c.q === q);
     if (i >= 0) { const c = cachedComps.splice(i, 1)[0]; cachedComps.unshift(c); return c.c; }

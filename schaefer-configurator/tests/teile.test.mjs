@@ -15,12 +15,19 @@ const { anpassen, modellLesen, einzeln, einsetzen } = await import('../server/mo
 const { evaluate } = await import('../gemeinsam/engine.js');
 const pfad = 'modelle/bausatz.glb', wer = 'test@example.org';
 const original = fs.readFileSync(ROOT + '/produkte/kl26/' + pfad);
+// JSON-Teil einer GLB
 const json = b => JSON.parse(b.toString('utf8', 20, 20 + b.readUInt32LE(12)));
+// Knotennummer eines benannten Teils im Bausatz
 const teil = (v, name) => v.dateien.find(f => f.pfad === pfad).baum.find(t => t.name === name).nr;
+// Einzelteil (Knoten nr) einer Version als Bytes
 const lesen = async (version, nr) => (await einzeldatei('kl26', version, pfad, nr)).bytes;
+// Grundangaben einer Änderung an der Variante des Fachbodens
 const basis = v => ({ version: v.version, stand: v.stand, pfad, nr: teil(v, 'fachboden') });
+// Änderung an Varianten speichern
 const sichern = (v, daten) => speichern('kl26', { ...basis(v), ...daten }, wer);
+// Ganze Bausatz-Datei einer Version
 const paket = async v => inhalt(await einzeldatei('kl26', v.version, pfad, null));
+// Verzeichnis der Teile von kl26
 const daten = async () => verzeichnis('kl26');
 
 test.before(async () => vorbereiten());

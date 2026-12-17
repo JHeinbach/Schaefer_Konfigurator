@@ -17,6 +17,7 @@ export const datum = d => new Date(d).toLocaleString('de-DE', { dateStyle: 'medi
 /* Admin-Schlüssel dieses Tabs (Antwort der Anmeldung). Nur im sessionStorage: Er gilt für diesen Tab und geht beim Schließen verloren.
    Code aus Produktpaketen läuft unter derselben Adresse, aber in anderen Tabs – dort fehlt der Schlüssel, Admin-Aufrufe scheitern. */
 const SCHLUESSEL = 'admin-schluessel';
+// Admin-Schlüssel dieses Tabs lesen bzw. setzen ('' = entfernen)
 export const schluessel = () => { try { return sessionStorage.getItem(SCHLUESSEL) || ''; } catch { return ''; } };
 export const schluesselSetzen = wert => { try { if (wert) sessionStorage.setItem(SCHLUESSEL, wert); else sessionStorage.removeItem(SCHLUESSEL); } catch { /* privates Fenster */ } };
 /** Neues Fenster, das zuerst leer ist und später eine Seite (z. B. einen Entwurf mit Produktcode) zeigt. Browser kopieren beim Öffnen den
@@ -55,6 +56,7 @@ export function toast(text, fehler = false) { const t = document.createElement('
   let ziel = offen?.querySelector('.dialogmeldungen');
   if (offen && !ziel) { ziel = document.createElement('div'); ziel.className = 'dialogmeldungen'; ziel.setAttribute('role','status'); offen.prepend(ziel); }
   (ziel || $('#toasts')).append(t); setTimeout(() => t.remove(), fehler ? 8000 : 3500); }
+// Fehler eines api()-Aufrufs als Meldung (Text und Hinweis)
 export const meldeFehler = e => toast([e.message, e.hinweis].filter(Boolean).join(' '), true);
 // Modaler Dialog aus HTML; wird beim Schließen entfernt
 /** @returns {HTMLDialogElement} */

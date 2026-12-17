@@ -37,6 +37,7 @@ export function createWarenkorb(o) {
   /** @param {Position[]} l */
   const schreiben = (l, abgleichen = true) => { try { localStorage.setItem(KEY, JSON.stringify(l.slice(0, MAX))); } catch { return false; } zaehler(); if (abgleichen && verbindung()) planen(); return true; };
   const schluessel = (/** @type {Record<string, string>} */ z) => JSON.stringify(Object.keys(z).sort().map(k => [k, z[k]]));
+  // Zähler und Beschriftung der Warenkorb-Knöpfe auffrischen
   function zaehler() {
     const n = lesen().length;
     for (const b of document.querySelectorAll('[data-akt="warenkorb"]')) {
@@ -52,6 +53,7 @@ export function createWarenkorb(o) {
   let uhr = 0, laedt = false;
   // Änderungen 600 ms nach der letzten Änderung hochladen (mehrere Klicks = ein Aufruf); kürzer = schneller auf anderen Geräten, mehr Aufrufe
   const planen = () => { clearTimeout(uhr); uhr = setTimeout(hochladen, 600); };
+  // Verbundenen Warenkorb auf dem Server speichern; fehlt er dort, Verbindung lösen
   async function hochladen() {
     uhr = 0; const v = verbindung(); if (!v || !o.api) return;
     try { const r = await o.api('/api/warenkorb/speichern', { method: 'POST', body: { schluessel: v.schluessel, positionen: lesen() } }); verbSetzen({ ...v, nummer: r.nummer }); }

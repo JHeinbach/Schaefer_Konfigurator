@@ -114,6 +114,7 @@ function codePruefen(pfad, code, dateien, fehler) {
 // Knotenbaum [{ nr, eltern, tiefe, name, materialien }] ab der Standardszene; nr = Index in nodes der GLB. Knoten ohne Netz, unter denen auch kein Netz hängt, fallen weg; Tiefe höchstens 100.
 function modellBaum(j) {
   const baum = [], gesehen = new Set();
+  // Knoten nr samt Kindern in den Baum aufnehmen (Schutz gegen Kreise und Tiefe > 100)
   function besuche(nr, eltern = null, tiefe = 0) {
     const n = j.nodes?.[nr];
     if (!n || gesehen.has(nr) || tiefe > 100) return;

@@ -22,6 +22,7 @@ async function ausEintrag(e, pfad = '') {
   const leser = e.createReader(), kinder = []; for (;;) { const teil = await new Promise((ok, f) => leser.readEntries(ok, f)); if (!teil.length) break; kinder.push(...teil); }
   return (await Promise.all(kinder.map(k => ausEintrag(k, `${pfad}${e.name}/`)))).flat();
 }
+// Mehrere Einträge aus Drag & Drop → [[Pfad, Datei]]
 export const ausEintraegen = async l => (await Promise.all(l.map(x => ausEintrag(x)))).flat();
 // ZIP im Browser entpacken; Abbruch, sobald entpackt mehr als MAX.paket (400 MB) zusammenkommt
 async function ausZip(datei) {
@@ -88,6 +89,7 @@ export function paketDialog({ fertig, start }) {
     <div id="pkStand" aria-live="polite"></div>`, 'breit');
   const ort = $('#pkStand', d), balken = (t, a) => { ort.innerHTML = `<div class="lauf"><span>${esc(t)}</span><progress max="1" value="${a}"></progress></div>`; };
   const liste = () => [...dateien].map(([pfad, sha]) => ({ pfad, sha }));
+  // Dateien mit gültigem Namen übertragen, danach prüfen; ungültige Namen erscheinen als Hinweis
   async function hochladen(neu) {
     if (laeuft) return; laeuft = true;
     try {
@@ -98,6 +100,7 @@ export function paketDialog({ fertig, start }) {
     } catch (e) { ort.innerHTML = ''; meldeFehler(e); }
     finally { laeuft = false; }
   }
+  // Paket beim Server prüfen lassen und Ergebnis mit Knöpfen „Entwurf“ / „Sofort veröffentlichen“ zeigen
   async function pruefen(schlecht = []) {
     balken('Paket wird geprüft …', 1);
     const r = stand = await api('/pakete/pruefen', { methode: 'POST', daten: { dateien: liste(), ergaenzen } }), p = r.produkt;

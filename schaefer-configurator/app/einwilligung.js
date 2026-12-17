@@ -34,7 +34,9 @@
   }
   /* 3. Fenster */
   let host = null;
+  // Fenster ausblenden und entfernen (ohne Animation bei „weniger Bewegung“)
   function schliessen() { if (!host) return; const h = host; host = null; const k = h.shadowRoot.querySelector('.k'); if (matchMedia('(prefers-reduced-motion: reduce)').matches) { h.remove(); return; } k.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(12px)' }], { duration: 180, easing: 'ease-in' }).onfinish = () => h.remove(); }
+  // Fenster zeigen; einstellen = gleich die Einstellungen (Komfort an/aus) statt der Kurzfassung
   function oeffnen(einstellen = false) {
     if (host) host.remove();
     host = document.createElement('div');

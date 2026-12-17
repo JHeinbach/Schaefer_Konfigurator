@@ -17,6 +17,7 @@ import { COLORS } from '../gemeinsam/farben.js';
 
 // Datei aus dem Konfigurator-Ordner als Text
 const lesen = rel => fs.readFileSync(path.join(ROOT, rel), 'utf8').trim();
+// Text als Markdown-Codeblock
 const block = (sprache, text) => '```' + sprache + '\n' + text + '\n```';
 
 // Achtung Abhängigkeit: Der erste /* … */-Kommentar in app/konfigurator/produkt.js wird wörtlich übernommen.

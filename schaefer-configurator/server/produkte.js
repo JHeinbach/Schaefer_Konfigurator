@@ -57,6 +57,7 @@ export async function produktFuer(adresse, entwurf = false) {
     liefert start.js nur an Angemeldete aus. Ob öffentlich, ändert sich mit dem Veröffentlichen und gilt deshalb nur kurz (Kurzspeicher). */
 // Dateiliste je Version (Schlüssel produkt/stand → Map pfad → Ablage-Eintrag). Höchstens 200 Versionen, dann leeren. Gilt für die Laufzeit der Instanz.
 const verzeichnis = new Map();
+// Aufrufer: server/start.js (/pakete/<produkt>/<stand>/<pfad>). Ungültige Kennung, Stand oder Pfad → null (404)
 export async function paketDatei(id, stand, pfad) {
   if (!ID.test(id) || !STAND.test(stand) || !pfadOk(pfad)) return null;
   const k = `${id}/${stand}`;

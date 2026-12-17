@@ -25,6 +25,7 @@ export function dampedStep(position, velocity, target, seconds, frequency = 32) 
 // sample liefert die Änderung seit dem letzten Aufruf, die Bühne setzt sie in Zoom um.
 export function createWheelMotion() {
   let position = 0, velocity = 0, target = 0, time = null, delivered = 0;
+  // Feder bis zum Zeitpunkt now (ms) weiterrechnen
   function advance(now) {
     if (time !== null) ({ position, velocity } = dampedStep(position, velocity, target, Math.max(0, now - time) / 1000));
     time = now;

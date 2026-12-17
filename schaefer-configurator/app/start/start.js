@@ -7,12 +7,14 @@
    ===================================================================== */
 // Geladen von app/start.html. Daten: GET /api/katalog (server/produkte.js katalog, telefonAller). Nebenwirkung: nur DOM.
 const liste = document.getElementById('produkte'), meldung = document.getElementById('meldung');
+// Element mit Klasse und Text anlegen
 const el = (tag, klasse, text) => { const e = document.createElement(tag); if (klasse) e.className = klasse; if (text) e.textContent = text; return e; };
 const ruhig = matchMedia('(prefers-reduced-motion: reduce)');
 
 /* ---------- 1. Kachel ---------- */
 // WECHSEL 3600 ms: so lange steht jede Ausführung in der Kachel; länger = ruhiger. Kacheln starten je 700 ms versetzt, Ausblenden 900 ms.
 const WECHSEL = 3600, PFEIL = '<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></i>Konfigurieren';
+// Kachel eines Produkts mit wechselnden Ausführungen; nr versetzt den Wechsel
 function kachel(p, nr) {
   const li = el('li'), a = el('a', 'kachel'), flaeche = el('span', 'kachel-bild'), text = el('span', 'kachel-text'), los = el('span', 'kachel-los');
   const name = el('span', 'kachel-name', p.name); name.setAttribute('role', 'heading'); name.setAttribute('aria-level', '2');
@@ -26,6 +28,7 @@ function kachel(p, nr) {
   text.append(los); a.append(flaeche, text); li.append(a);
 
   let i = -1;
+  // Ausführung n zeigen; der Link öffnet den Konfigurator mit genau dieser Auswahl
   function zeigen(n) {
     bilder[i]?.classList.replace('da', 'weg'); const alt = bilder[i]; if (alt) setTimeout(() => alt.classList.remove('weg'), 900);
     i = n; bilder[i]?.classList.remove('weg'); bilder[i]?.classList.add('da');
@@ -47,6 +50,7 @@ function kachel(p, nr) {
    Ab fünf Produkten aus mindestens zwei Kategorien: Auswahl über den Kacheln. Die Kategorie steht in der Adresse (/#werkstattschraenke), so lässt sie sich verlinken. */
 // Kategorie-Leiste erst ab 5 Produkten aus mindestens 2 Kategorien; kennung(): Kategorie → Adressteil (#werkstattschraenke)
 const AB = 5, kennung = t => t.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+// Kategorien und Kacheln zeichnen (Kategorie aus der Adresse #…)
 function zeichnen(produkte) {
   const kategorien = [...new Set(produkte.map(p => p.kategorie).filter(Boolean))], filtern = produkte.length >= AB && kategorien.length > 1, gewaehlt = filtern && kategorien.find(k => kennung(k) === location.hash.slice(1)) || '';
   const leiste = document.getElementById('kategorien'); leiste.hidden = !filtern;
@@ -69,6 +73,7 @@ function beratung(nummer, anzahl) {
   if (!nummer) { a.hidden = anzahl > 0; return; }
   a.href = 'tel:' + nummer.replace(/[^+0-9]/g, ''); a.title = `Beratung ${nummer}`; s.replaceChildren(s.querySelector('small'), nummer);
 }
+// Katalog laden; bei 401 (Zugang abgelaufen) neu laden, bei Fehler Meldung mit „Erneut versuchen“
 async function laden() {
   try {
     const r = await fetch('/api/katalog'); if (r.status === 401) { location.reload(); return; }   // Zugang abgelaufen → Zugangsseite
