@@ -44,7 +44,8 @@ button, a { transition: background .15s, color .15s, border-color .15s; }
 .kopf { position: sticky; top: 0; z-index: 5; gap: clamp(20px,4vw,70px); min-height: 76px; padding: 0 max(32px, (100vw - 1500px) / 2); background: var(--flaeche); border-bottom: 1px solid var(--line); }
 .logo { gap: 12px; font-size: 12px; font-weight: 600; color: var(--leise); text-transform: uppercase; letter-spacing: .12em; }
 .logo img, .anmelden img { width: auto; height: 38px; object-fit: contain; }
-:root:not(.hell) :is(.logo,.anmelden) img { filter: brightness(0) invert(1); }
+/* Dunkles Design: weiße Fassung des Logos (Schrift weiß, Zeichen silbern) wie im SCHÄFER-Shop; helles Design: farbiges Logo */
+:root:not(.hell) .logo-farbig, :root.hell .logo-weiss { display: none; }
 .kopf nav { gap: 6px; flex: 1; }
 .kopf nav a, .kopf-r a, .logo, .btn { text-decoration: none; }
 .kopf nav a { gap: 9px; padding: 11px 15px; border-radius: 9px; font-weight: 600; white-space: nowrap; color: var(--leise); }

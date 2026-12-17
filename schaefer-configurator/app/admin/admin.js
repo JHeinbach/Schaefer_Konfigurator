@@ -35,7 +35,7 @@ const ort = $('#seite'); let ich = null;
 
 /* ---------- 1. Anmelden ---------- */
 // Anmeldekarte mittig ohne Kopfleiste; formular() sperrt den Knopf während des Sendens und zeigt Fehler im Formular
-const karte = html => { $('#kopf').hidden = true; ort.className = 'mitte'; ort.innerHTML = `<form class="anmelden"><img src="/app/bilder/schaefer-werke-logo.png" alt="SCHÄFER Werke" width="983" height="195">${html}<p class="formfehler" role="alert" hidden></p></form>`; return $('form', ort); };
+const karte = html => { $('#kopf').hidden = true; ort.className = 'mitte'; ort.innerHTML = `<form class="anmelden"><img class="logo-farbig" src="/app/bilder/schaefer-werke-logo.png" alt="SCHÄFER Werke" width="983" height="195"><img class="logo-weiss" src="/app/bilder/schaefer-werke-logo-weiss.png" alt="" aria-hidden="true" width="983" height="195">${html}<p class="formfehler" role="alert" hidden></p></form>`; return $('form', ort); };
 // Formular absenden: Knopf sperren, fn(Daten) ausführen, Fehler im Formular zeigen
 function formular(f, fn, fokus = true) { f.addEventListener('submit', async e => { e.preventDefault(); const b = $('[type=submit]', f), x = $('.formfehler', f); b.disabled = true; x.hidden = true; try { await fn(Object.fromEntries(new FormData(f))); } catch (err) { x.textContent = [err.message, err.hinweis].filter(Boolean).join(' '); x.hidden = false; } finally { b.disabled = false; } }); if (fokus) $('input', f)?.focus(); }
 // Anmeldeformular (E-Mail, Passwort, bei Bedarf Zwei-Faktor-Code)
