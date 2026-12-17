@@ -9,14 +9,18 @@
      gemeinsam/farben.js         RAL-Farben, die als Farbfelder erscheinen
      beispiele/*                 vollständige Vorlagen (produkt.json, aufbau.js)
    ===================================================================== */
+// Aufgerufen von: server/api.js (GET /api/admin/ki-anleitung).
 import fs from 'node:fs';
 import path from 'node:path';
 import { ROOT } from './einstellungen.js';
 import { COLORS } from '../gemeinsam/farben.js';
 
+// Datei aus dem Konfigurator-Ordner als Text
 const lesen = rel => fs.readFileSync(path.join(ROOT, rel), 'utf8').trim();
 const block = (sprache, text) => '```' + sprache + '\n' + text + '\n```';
 
+// Achtung Abhängigkeit: Der erste /* … */-Kommentar in app/konfigurator/produkt.js wird wörtlich übernommen.
+// Dort darf kein anderer Blockkommentar davor stehen. Auch die Kommentare in beispiele/*/aufbau.js landen in der Anleitung.
 /** @returns {string} Markdown */
 export function kiAnleitung() {
   const farben = Object.entries(COLORS).map(([ral, f]) => `| ${ral} | ${f.name} | ${f.hex} |`).join('\n');

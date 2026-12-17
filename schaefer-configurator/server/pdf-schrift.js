@@ -7,6 +7,7 @@
    Die Dateien sind aus Open Sans (SIL Open Font License, server/fonts/LICENSE-OpenSans-OFL.txt) auf den
    lateinischen Zeichenvorrat verkleinert. Auf Vercel liegen sie über vercel.json → includeFiles neben der Funktion.
    ===================================================================== */
+// Aufgerufen von: server/vorlagen/pdf-angebot.js (hausschrift()).
 import fs from 'node:fs';
 import path from 'node:path';
 import { ROOT } from './einstellungen.js';
@@ -15,6 +16,9 @@ import { ROOT } from './einstellungen.js';
 // WinAnsi-Sonderzeichen 0x80–0x9F → Unicode (Rest entspricht Latin-1)
 const WIN_UNI = { 0x80: 0x20AC, 0x82: 0x201A, 0x84: 0x201E, 0x85: 0x2026, 0x91: 0x2018, 0x92: 0x2019, 0x93: 0x201C, 0x94: 0x201D, 0x95: 0x2022, 0x96: 0x2013, 0x97: 0x2014 };
 /** @param {Buffer} b @param {string} name */
+/* Liest aus einer TrueType-Datei, was das PDF braucht. Rückgabe: { name, data, breiten, bbox, auf, ab }.
+   breiten: 224 Zeichenbreiten für WinAnsi 32–255 in 1/1000 em; bbox, auf (Oberlänge), ab (Unterlänge) ebenfalls in 1/1000 em.
+   Liest nur die Tabellen head, hhea, cmap (Format 4) und hmtx; andere Schriftformate werden nicht unterstützt. */
 function lesen(b, name) {
   /** @type {Record<string, number>} */ const t = {};
   for (let i = 0, n = b.readUInt16BE(4); i < n; i++) t[b.toString('latin1', 12 + i * 16, 16 + i * 16)] = b.readUInt32BE(12 + i * 16 + 8);
@@ -42,6 +46,7 @@ function lesen(b, name) {
 /* ---------- 2. Hausschrift ---------- */
 /** @type {{ light: ReturnType<typeof lesen>, regular: ReturnType<typeof lesen>, bold: ReturnType<typeof lesen> } | null | undefined} */
 let schrift;
+// Die drei Schnitte einmal je Prozess lesen. Rückgabe null: Datei fehlt oder ist unlesbar → PDF mit Helvetica.
 export function hausschrift() {
   if (schrift !== undefined) return schrift;
   try {

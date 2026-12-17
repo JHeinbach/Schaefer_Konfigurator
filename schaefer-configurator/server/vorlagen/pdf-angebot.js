@@ -9,6 +9,9 @@
    Datenquelle ist immer eine gespeicherte Anfrage-Position, aufbereitet von paket() in anfragen.js – das PDF rechnet nichts
    selbst. preise = false blendet alle Beträge aus; anfragen.js ruft es immer so auf (Preise verlassen den Server nicht).
    ===================================================================== */
+/* Aufgerufen von: server/anfragen.js (pdfFuer: Mail-Anhang und Admin-Download).
+   Einheiten: PDF-Punkte (1 pt = 1/72 Zoll ≈ 0,353 mm); A4 = 595,28 × 841,89 pt. Koordinaten hier von oben gemessen (top),
+   createDoc rechnet sie in PDF-Koordinaten (von unten) um. Schriftgrößen in pt. */
 import zlib from 'node:zlib';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -23,6 +26,7 @@ const W_REG = [278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,5
 const W_BOLD = [278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584];
 const X_REG = { 0x80: 556, 0x84: 333, 0x85: 1000, 0x91: 222, 0x92: 222, 0x93: 333, 0x94: 333, 0x95: 350, 0x96: 556, 0x97: 1000, 0xA0: 278, 0xA7: 556, 0xB0: 400, 0xB2: 333, 0xB3: 333, 0xB7: 278, 0xC4: 667, 0xD6: 778, 0xD7: 584, 0xDC: 722, 0xDF: 611, 0xE4: 556, 0xE9: 556, 0xF6: 556, 0xFC: 556 };
 const X_BOLD = { 0x80: 556, 0x84: 500, 0x85: 1000, 0x91: 278, 0x92: 278, 0x93: 500, 0x94: 500, 0x95: 350, 0x96: 556, 0x97: 1000, 0xA0: 278, 0xA7: 556, 0xB0: 400, 0xB2: 333, 0xB3: 333, 0xB7: 278, 0xC4: 722, 0xD6: 778, 0xD7: 584, 0xDC: 722, 0xDF: 611, 0xE4: 556, 0xE9: 556, 0xF6: 611, 0xFC: 611 };
+// Unicode-Zeichen außerhalb von Latin-1 → WinAnsi-Code; Zeichen ohne Entsprechung (″ ≤ ≥ →) werden ersetzt (" < > >)
 const WIN = { '€': 0x80, '‚': 0x82, '„': 0x84, '…': 0x85, '‘': 0x91, '’': 0x92, '“': 0x93, '”': 0x94, '•': 0x95, '–': 0x96, '—': 0x97, '″': 0x22, '≤': 0x3C, '≥': 0x3E, '→': 0x3E, ' ': 0x20, ' ': 0x20 };
 /** Unicode → WinAnsi-Bytes (unbekannte Zeichen als „?“) @param {string} s */
 function ansi(s) {
@@ -35,12 +39,17 @@ function ansi(s) {
   }
   return out;
 }
+// Textbreite in pt für Helvetica (nur ohne Hausschrift); unbekannte Zeichen mit 556/1000 em geschätzt
 const widthOf = (s, size, bold) => ansi(s).reduce((a, c) => a + (c >= 32 && c <= 126 ? (bold ? W_BOLD : W_REG)[c - 32] : ((bold ? X_BOLD : X_REG)[c] || 556)), 0) * size / 1000;
+// PDF-Textliteral: Klammern und Backslash maskiert, Nicht-ASCII oktal
 const pdfStr = bytes => '(' + bytes.map(b => b === 0x28 || b === 0x29 || b === 0x5C ? '\\' + String.fromCharCode(b) : b < 32 || b > 126 ? '\\' + b.toString(8).padStart(3, '0') : String.fromCharCode(b)).join('') + ')';
+// '#RRGGBB' → 'r g b' mit Werten 0–1 für PDF-Farbbefehle
 const rgb = hex => [1, 3, 5].map(i => (parseInt(hex.slice(i, i + 2), 16) / 255).toFixed(3)).join(' ');
 
 const PAGE_W = 595.28, PAGE_H = 841.89;
 /** @param {{ schrift?: ReturnType<typeof hausschrift>, titel?: string }} [o] schrift: Hausschrift einbetten (sonst Helvetica) */
+/* Kleiner PDF-Schreiber. Gibt Zeichenbefehle zurück (text, rect, line, round, path, frame, circle, image …) und build() für den Buffer.
+   Schriften: F1 regular, F2 bold, F3 light (ohne Hausschrift = F1). Bilder nur als JPEG (DCTDecode). */
 function createDoc({ schrift = null, titel = '' } = {}) {
   const pages = [], images = [];
   const gewicht = (bold, weight) => weight || (bold ? 'bold' : 'regular');
@@ -57,6 +66,7 @@ function createDoc({ schrift = null, titel = '' } = {}) {
     wrap: (s, width, size, g = 'regular') => wrap(s, width, size, g === 'bold', breite, g),
     /** Rechteck mit runden Ecken (gefüllt) */
     round(x, top, w, h, rad, fill) {
+      // 0,5523 ≈ 4/3·(√2−1): Kontrollpunktabstand, mit dem vier Bézier-Bögen einen Viertelkreis annähern (auch in circle())
       const k = 0.5523 * rad, X = v => v.toFixed(2), Y = v => y(v), b = top + h, e = x + w;
       cur.push(`q ${rgb(fill)} rg ${X(x + rad)} ${Y(top)} m ${X(e - rad)} ${Y(top)} l ${X(e - rad + k)} ${Y(top)} ${X(e)} ${Y(top + rad - k)} ${X(e)} ${Y(top + rad)} c ${X(e)} ${Y(b - rad)} l ${X(e)} ${Y(b - rad + k)} ${X(e - rad + k)} ${Y(b)} ${X(e - rad)} ${Y(b)} c `
         + `${X(x + rad)} ${Y(b)} l ${X(x + rad - k)} ${Y(b)} ${X(x)} ${Y(b - rad + k)} ${X(x)} ${Y(b - rad)} c ${X(x)} ${Y(top + rad)} l ${X(x)} ${Y(top + rad - k)} ${X(x + rad - k)} ${Y(top)} ${X(x + rad)} ${Y(top)} c f Q`);
@@ -94,6 +104,7 @@ function createDoc({ schrift = null, titel = '' } = {}) {
       const catalog = add(null), pagesObj = add(null);
       const einbetten = t => {
         const z = zlib.deflateSync(t.data), datei = add({ dict: `<< /Length ${z.length} /Length1 ${t.data.length} /Filter /FlateDecode >>`, data: z });
+        // FontDescriptor: CapHeight 714 und StemV 80 sind feste Näherungen für Open Sans; Flags 32 = nicht-symbolische Schrift
         const beschr = add(`<< /Type /FontDescriptor /FontName /SKPDFA+${t.name} /Flags 32 /FontBBox [${t.bbox.join(' ')}] /ItalicAngle 0 /Ascent ${t.auf} /Descent ${t.ab} /CapHeight 714 /StemV 80 /FontFile2 ${datei} 0 R >>`);
         return add(`<< /Type /Font /Subtype /TrueType /BaseFont /SKPDFA+${t.name} /FirstChar 32 /LastChar 255 /Widths [${t.breiten.join(' ')}] /FontDescriptor ${beschr} 0 R /Encoding /WinAnsiEncoding >>`);
       };
@@ -143,12 +154,16 @@ function wrap(s, width, size, bold = false, breite = /** @type {any} */ (null), 
 /* ---------------------------------------------------------------------
    2. Angebotsunterlagen
    --------------------------------------------------------------------- */
+// Farben des PDFs (Hex); brand wie in mail-vorlagen.js, die übrigen Töne eigens für den Druck
 const C = { brand: '#009FE3', brandInk: '#0072A8', ink: '#15191E', ink2: '#434B54', ink3: '#737B84', hair: '#E1E5E9', fill: '#F4F5F6', soft: '#EAF6FD' };
+// Betrag als Euro (de-DE) oder „auf Anfrage“
 const eur = v => (v === null || v === undefined ? 'auf Anfrage' : Number(v).toLocaleString('de-DE', { style: 'currency', currency: 'EUR' }));
+// Datum TT.MM.JJJJ in deutscher Zeit
 const date = s => new Date(s || Date.now()).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Europe/Berlin' });
 
 /** JPEG für das PDF: beliebiges Bild (Buffer oder data:-Adresse) → RGB-JPEG auf weißem Grund
     @param {Buffer | string | null | undefined} src @param {number} maxW @param {string} [grund] */
+// Grenze 40 000 000 Pixel (40 MP) für das Eingangsbild; JPEG-Qualität 90, ohne Farbunterabtastung (4:4:4) für scharfe Kanten. maxW in px.
 async function jpegOf(src, maxW, grund = '#ffffff') {
   if (!src) return null;
   try {
@@ -166,9 +181,11 @@ async function produktJpeg(src) {
     const { default: sharp } = await import('sharp');
     const buf = typeof src === 'string' ? Buffer.from(src.replace(/^data:image\/\w+;base64,/, ''), 'base64') : src;
     // höchstens 24 Megapixel annehmen und vor der Randanalyse verkleinern (kleine Datei kann riesige Abmessungen haben)
+    // 1800 px Kantenlänge für die Randanalyse; Ergebnis höchstens 1500 px breit, JPEG-Qualität 91
     const flach = await sharp(buf, { limitInputPixels: 24_000_000 }).resize({ width: 1800, height: 1800, fit: 'inside', withoutEnlargement: true }).flatten({ background: C.fill }).png().toBuffer();
     // Farbe der Bildecke = Hintergrund; weicht sie vom Grund der Seite ab, bleibt das Bild unverändert (z. B. Raumbild)
     const { data: e } = await sharp(flach).extract({ left: 0, top: 0, width: 1, height: 1 }).raw().toBuffer({ resolveWithObject: true });
+    // Ecke heller als 225 (je Kanal 0–255) gilt als ruhiger Grund; trim threshold 14 = Farbabstand, bis zu dem Rand weggeschnitten wird
     const ruhig = [...e.subarray(0, 3)].every(v => v > 225);
     const zu = ruhig ? await sharp(flach).trim({ threshold: 14 }).png().toBuffer().catch(() => flach) : flach;
     const { data, info } = await sharp(zu).resize({ width: 1500, withoutEnlargement: true }).jpeg({ quality: 91, progressive: false, chromaSubsampling: '4:4:4' }).toBuffer({ resolveWithObject: true });
@@ -183,12 +200,15 @@ async function produktJpeg(src) {
  */
 export async function angebotPdf(p, { image = null, bilder = [], beschreibung = '', preise = true, marke, bereich }) {
   const doc = createDoc({ schrift: hausschrift(), titel: `Angebotsunterlagen ${p.vorgang.nummer}` });
+  /* Seitenmaße in pt: M Rand links/rechts 50 (≈ 17,6 mm), R rechte Kante, CW Inhaltsbreite, BOTTOM 74 pt über dem unteren Rand –
+     darunter liegt die Fußzeile (bei PAGE_H − 52 bis − 31). Logo höchstens 700 px breit eingebettet. */
   const M = 50, R = PAGE_W - M, CW = R - M, BOTTOM = PAGE_H - 74;
   const logo = await jpegOf(fs.existsSync(path.join(ROOT, marke.logo)) ? fs.readFileSync(path.join(ROOT, marke.logo)) : null, 700);
   const logoImg = logo ? doc.addImage(logo) : null;
   const held = await produktJpeg(image);
   const heldImg = held ? doc.addImage(held) : null;
   const weitere = [];
+  // Weitere Ansichten: höchstens 4 (anfragen.js schickt ebenfalls höchstens 4)
   for (const b of bilder.slice(0, 4)) { const j = await produktJpeg(b.bild); if (j) weitere.push({ titel: b.titel, img: doc.addImage(j), grund: j.grund }); }
   let y = 0, kopfY = 0;   // kopfY: Anfang der Seite (dort kein Abstand vor der Überschrift)
   const T = (x, top, s, o = {}) => doc.text(x, top, s, o);
@@ -200,6 +220,7 @@ export async function angebotPdf(p, { image = null, bilder = [], beschreibung = 
     doc.image(img, x + (w - iw) / 2, top + (h - ih) / 2, iw, ih);
   };
 
+  // Kopf jeder Seite: Logo 30 pt hoch auf Seite 1, 22 pt auf Folgeseiten; danach beginnt der Inhalt bei y = 88 bzw. 86
   const header = first => {
     doc.page();
     const lh = first ? 30 : 22;
@@ -209,11 +230,14 @@ export async function angebotPdf(p, { image = null, bilder = [], beschreibung = 
     else { rechts(R, 36, p.vorgang.nummer, { size: 9, bold: true, color: C.ink }); rechts(R, 48, p.vorgang.titel || p.produkt.name, { size: 8, color: C.ink3 }); }
     y = first ? 88 : 86; if (!first) kopfY = y;
   };
+  // Seitenumbruch, wenn h pt nicht mehr über BOTTOM passen
   const ensure = h => { if (y + h > BOTTOM) header(false); };
+  // Abschnittsüberschrift 15 pt (light); need = Platz, der für den Anfang des Abschnitts frei sein muss
   const section = (title, need = 60) => { ensure(need + 40); y += y === kopfY ? 4 : 22; T(M, y, title, { size: 15, weight: 'light', color: C.ink }); y += 28; };
 
   /* ---------- Seite 1: Bild, Titel, Eckdaten ---------- */
   header(true);
+  // Höhe des Produktbilds in pt: 262, mit Beschreibung 232 (damit Seite 1 nicht überläuft)
   const heldH = beschreibung ? 232 : 262;
   if (heldImg) { bildIn(heldImg, M, y, CW, heldH, 20, held.grund); y += heldH + 22; } else y += 12;
   const name = p.produkt.name, titel = p.vorgang.titel && p.vorgang.titel !== name ? p.vorgang.titel : '';
@@ -224,6 +248,7 @@ export async function angebotPdf(p, { image = null, bilder = [], beschreibung = 
   y += 14;
   const eck = [['Vorgang', p.vorgang.nummer], ['Datum', date(p.vorgang.uebermitteltAm || p.vorgang.erstelltAm || p.erstellt)], ['Stückzahl', String(p.vorgang.menge || 1)],
     [p.nummern.katalogartikel ? 'Artikelnummer' : 'Konfigurationscode', p.nummern.endproduktnummer]].filter(([, v]) => v);
+  // Spaltenanteile der vier Eckdaten (Summe 1)
   const ew = [0.24, 0.2, 0.17, 0.39];
   doc.line(M, y, R, y, C.hair, 0.8); doc.line(M, y + 46, R, y + 46, C.hair, 0.8);
   let ex = M;
@@ -282,6 +307,7 @@ export async function angebotPdf(p, { image = null, bilder = [], beschreibung = 
 
   /* ---------- Positionen ---------- */
   section('Positionen', 70);
+  // x-Positionen der Spalten; ohne Preise rückt „Material“ nach rechts und „Menge“ an den Rand
   const col = { pos: M, txt: M + 32, mat: preise ? R - 235 : R - 170, qty: preise ? R - 96 : R, sum: R };
   const kopf = () => {
     label(col.pos, y, 'Pos.'); label(col.txt, y, 'Bezeichnung'); label(col.mat, y, 'Material');
@@ -320,6 +346,7 @@ export async function angebotPdf(p, { image = null, bilder = [], beschreibung = 
   /* ---------- Nachricht und Ablauf ---------- */
   if (p.vorgang.kommentar) { section('Ihre Nachricht an uns', 20); for (const l of doc.wrap(p.vorgang.kommentar, CW, 10, 'regular')) { ensure(15); T(M, y, l, { size: 10, color: C.ink2 }); y += 15; } }
   section('So geht es weiter', 80);
+  // Ablauf wie in der Kunden-Mail (mail-vorlagen.js, requestReceived); Zusage „zwei Werktage“ bei Änderung an beiden Stellen anpassen
   const steps = [['Prüfung', 'Wir prüfen Ihre Konfiguration technisch und klären offene Punkte.'], ['Persönlicher Kontakt', 'Ihr Ansprechpartner meldet sich innerhalb von zwei Werktagen.'], ['Verbindliches Angebot', 'Sie erhalten Ihr Angebot mit Preisen und Lieferzeit.']];
   const sw = (CW - 36) / 3;
   doc.line(M + 11, y + 11, M + 2 * (sw + 18) + 11, y + 11, '#BFE3F6', 1);

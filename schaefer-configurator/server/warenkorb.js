@@ -5,15 +5,21 @@
    kann den Warenkorb lesen und ändern – er ist das einzige Geheimnis, deshalb gelten für selbst ausgedachte Schlüssel Mindeststufen.
    Inhalt: 1. Schlüssel  2. Positionen prüfen  3. anlegen(), oeffnen(), speichern()
    ===================================================================== */
+// Aufgerufen von: server/api.js (/api/warenkorb/anlegen|oeffnen|speichern, gedrosselt dort).
 import crypto from 'node:crypto';
 import { q } from './db.js';
 import { HttpError } from './http.js';
 
 /* ---------- 1. Schlüssel ---------- */
+// 32 Zeichen → 5 Bit je Zeichen; 12 Zeichen = 60 Bit. Bei 32 Zeichen ist b % 32 gleichverteilt (kein Modulo-Versatz).
 const ZEICHEN = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';   // ohne 0/O, 1/I – gut abzulesen und abzuschreiben
+// Form eines erzeugten Schlüssels: XXXX-XXXX-XXXX
 const ERZEUGT = /^[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/;
+// Höchstens 12 Ausführungen je Warenkorb; gleich MAX_POSITIONEN in server/anfragen.js (ein Warenkorb wird als eine Anfrage gesendet).
 const MAX_POSITIONEN = 12;
 /** Anforderungen je Stufe (selbst ausgedachte Schlüssel) */
+/* Ist ein selbst ausgedachter Schlüssel schon vergeben, wird die nächste Stufe verlangt (verrät nicht, dass es ihn gibt).
+   Stufe 9 = erzeugter Schlüssel. Strenger: min erhöhen; der Text muss zur Prüfung in stufe() passen. */
 const STUFEN = [
   null,
   { min: 10, text: 'mindestens 10 Zeichen mit Buchstaben und Zahl' },
@@ -40,16 +46,19 @@ function stufe(s) {
 }
 // Fester Vorsatz vor dem Hash: darf sich nie ändern, sonst lassen sich gespeicherte Warenkörbe nicht mehr öffnen
 const hash = (/** @type {string} */ s) => crypto.createHash('sha256').update('skl-warenkorb|' + s).digest('hex');
+// Neuer zufälliger Schlüssel XXXX-XXXX-XXXX aus ZEICHEN
 function erzeugen() {
   const b = crypto.randomBytes(12); let s = '';
   for (let i = 0; i < 12; i++) s += ZEICHEN[b[i] % 32] + (i === 3 || i === 7 ? '-' : '');
   return s;
 }
+// Fehler 400 mit der Anforderung der verlangten Stufe (1–4)
 const schwach = (/** @type {number} */ n) => new HttpError(400, 'Dieser Schlüssel ist zu leicht zu erraten.',
   { code: 'schluessel_schwach', hinweis: `Bitte einen anderen wählen: ${/** @type {any} */ (STUFEN[Math.min(n, 4)]).text}.`, details: { stufe: Math.min(n, 4) } });
 const fehlt = () => new HttpError(404, 'Zu diesem Schlüssel gibt es keinen Warenkorb.', { code: 'warenkorb_fehlt', hinweis: 'Bitte den Schlüssel genau so eingeben, wie er angelegt wurde (Groß- und Kleinschreibung zählt).' });
 
 /* ---------- 2. Positionen ---------- */
+// Text auf n Zeichen kürzen
 const text = (/** @type {unknown} */ v, /** @type {number} */ n) => String(v ?? '').slice(0, n);
 /** Positionen aus dem Browser prüfen und kürzen – fremde Felder fallen weg @param {unknown} roh */
 function positionen(roh) {
@@ -58,6 +67,7 @@ function positionen(roh) {
   return roh.map(p => {
     if (!p || typeof p !== 'object' || !p.zustand || typeof p.zustand !== 'object' || Array.isArray(p.zustand)) throw new HttpError(400, 'Ungültige Position im Warenkorb.', { code: 'warenkorb_ungueltig', hinweis: 'Bitte die Seite neu laden.' });
     /** @type {Record<string, string>} */ const zustand = {};
+    // Zustand: höchstens 80 Merkmale, Kennung 1–40 Zeichen, Wert 4000 Zeichen. Bild bis 160 000 Zeichen (≈ 120 KB), Menge 1–999.
     for (const [k, v] of Object.entries(p.zustand).slice(0, 80)) if (/^[_a-z0-9-]{1,40}$/i.test(k)) zustand[k] = text(v, 4000);
     const bild = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(String(p.bild || '')) && String(p.bild).length <= 160000 ? String(p.bild) : '';
     return { id: text(p.id, 64), zustand, adresse: text(p.adresse, 60), titel: text(p.titel, 200), kurz: text(p.kurz, 600), code: text(p.code, 80), typ: text(p.typ, 160),
@@ -67,11 +77,13 @@ function positionen(roh) {
 
 /* ---------- 3. Anlegen, Öffnen, Speichern ---------- */
 /** @param {any} r */
+// Antwort ohne Hash
 const dto = r => ({ nummer: r.nummer, positionen: r.positionen || [] });
 /** Neuer Warenkorb. schluessel leer: einer wird erzeugt (und zurückgegeben). @param {{ schluessel?: unknown, positionen: unknown }} b */
 export async function anlegen(b) {
   const liste = positionen(b.positionen ?? []);
   const eigen = String(b.schluessel ?? '').trim() !== '';
+  // Erzeugte Schlüssel: bis zu 5 Versuche, falls einer schon vergeben ist (bei 60 Bit praktisch nie)
   for (let versuch = 0; versuch < 5; versuch++) {
     const s = eigen ? normal(b.schluessel) : erzeugen();
     if (s.length > 64) throw new HttpError(400, 'Der Schlüssel ist zu lang.', { code: 'schluessel_lang', hinweis: 'Höchstens 64 Zeichen.' });
@@ -85,6 +97,7 @@ export async function anlegen(b) {
   throw new HttpError(503, 'Der Warenkorb konnte gerade nicht angelegt werden.', { code: 'warenkorb_fehler', hinweis: 'Bitte gleich noch einmal versuchen.' });
 }
 /** @param {unknown} schluessel */
+// Warenkorb zum Schlüssel oder 404 (zählt in api.js als Fehlversuch)
 export async function oeffnen(schluessel) {
   const s = normal(schluessel);
   if (!s || s.length > 64) throw fehlt();
