@@ -17,7 +17,7 @@ Der Konfigurator ist mehrschichtig abgesichert. Jede Schicht fängt etwas andere
    - Fehlermeldungen ohne interne Details
 5. **Kostenrisiken:** Die KI ist ausgebaut (01.12.2026), `/api/spind/ki` gibt es nicht mehr. Anfrage-E-Mails sind je Empfängeradresse gedeckelt.
 
-**Was das nicht leisten kann:** Gegen einen großen verteilten Angriff aus tausenden Adressen hilft nur der Schutz vor dem Server: heute Vercel, später der DDoS-Schutz bei rease plus Reverse-Proxy, siehe Abschnitte 5 und 7. Kein System ist „bombensicher“. Ziel und Stand sind: Kein bekannter Angriffsweg führt zu Datenabfluss, Absturz oder unkontrollierten Kosten.
+**Was das nicht leisten kann:** Gegen einen großen verteilten Angriff aus tausenden Adressen hilft nur der Schutz vor dem Server: heute Vercel, später der DDoS-Schutz bei Reaze plus Reverse-Proxy, siehe Abschnitte 5 und 7. Kein System ist „bombensicher“. Ziel und Stand sind: Kein bekannter Angriffsweg führt zu Datenabfluss, Absturz oder unkontrollierten Kosten.
 
 ## 2. Was eingebaut ist
 
@@ -106,7 +106,7 @@ Alle 392 Tests des Projekts laufen grün (`npm test`), dazu `npm run typecheck`,
 
 | Risiko | Warum | Was zu tun ist |
 |---|---|---|
-| **Großer verteilter Angriff (DDoS) aus vielen Adressen** | Der Vorfilter zählt je Adresse und je Server-Instanz. Tausende Adressen umgehen ihn. | Solange es auf Vercel läuft: Firewall-Regel für `/api/*` und Kostengrenze im Vercel-Dashboard. Auf dem eigenen Server bei rease: siehe Abschnitt 7. |
+| **Großer verteilter Angriff (DDoS) aus vielen Adressen** | Der Vorfilter zählt je Adresse und je Server-Instanz. Tausende Adressen umgehen ihn. | Solange es auf Vercel läuft: Firewall-Regel für `/api/*` und Kostengrenze im Vercel-Dashboard. Auf dem eigenen Server bei Reaze: siehe Abschnitt 7. |
 | KI-Kosten bei gestohlenem Mitarbeiterkonto | Der Deckel liegt bei 200 je 15 Minuten (rund 1 Cent je Aufruf). | **Jakob in Google Cloud:** Budget-Warnung und Tageskontingent für den Gemini-Schlüssel setzen. |
 | Bots im Anfrageformular | Honigtopf und Drosseln stoppen Massen, aber nicht jeden einzelnen Bot. | Bei Bedarf Vercel BotID oder ein unsichtbares Captcha ergänzen (Entscheidung Datenschutz/Komfort). |
 | Einbettung in die große Website | `frame-ancestors 'self'` verbietet das Einbetten per iframe auf einer anderen Domain. | Soll der Konfigurator per iframe auf `schaefer-betriebseinrichtungen.com` laufen, muss diese Domain in CSP und `X-Frame-Options` freigegeben werden. Bei einem Link oder einer Subdomain bleibt alles, wie es ist. |
@@ -125,16 +125,16 @@ Alle 392 Tests des Projekts laufen grün (`npm test`), dazu `npm run typecheck`,
 - [ ] Bei Einbettung per iframe: Domain freigeben (Abschnitt 5)
 - [ ] `npm audit` vor jedem Release
 
-## 7. Später auf dem eigenen Server bei rease
+## 7. Später auf dem eigenen Server bei Reaze
 
-Der Konfigurator soll später nicht auf Vercel laufen, sondern auf einem eigenen Server bei rease. **Alle Schutzmaßnahmen aus Abschnitt 2 stecken in der Anwendung selbst** und ziehen mit um: Vorfilter, Drosseln, KI nur für Mitarbeiter, Eingabeprüfung, E-Mail-Schutz und Kurzspeicher. Auch die strenge CSP setzt der Node-Server schon selbst (`server/local.js`), nicht nur `vercel.json`.
+Der Konfigurator soll später nicht auf Vercel laufen, sondern auf einem eigenen Server bei Reaze. **Alle Schutzmaßnahmen aus Abschnitt 2 stecken in der Anwendung selbst** und ziehen mit um: Vorfilter, Drosseln, KI nur für Mitarbeiter, Eingabeprüfung, E-Mail-Schutz und Kurzspeicher. Auch die strenge CSP setzt der Node-Server schon selbst (`server/local.js`), nicht nur `vercel.json`.
 
 Was Vercel heute zusätzlich übernimmt, muss auf dem eigenen Server **davor** stehen:
 
 | Heute (Vercel) | Eigener Server |
 |---|---|
 | CDN liefert die Seite aus, fängt Fluten auf statische Dateien ab | Reverse-Proxy (z. B. nginx oder Caddy) liefert `public/` direkt aus, mit Zwischenspeicher |
-| Netz-DDoS-Schutz der Plattform | **DDoS-Schutz des Rechenzentrums von rease** (bei rease erfragen: Filterung auf Netzebene, Kapazität); bei Bedarf ein vorgeschalteter Dienst |
+| Netz-DDoS-Schutz der Plattform | **DDoS-Schutz des Rechenzentrums von Reaze** (bei Reaze erfragen: Filterung auf Netzebene, Kapazität); bei Bedarf ein vorgeschalteter Dienst |
 | Firewall-Regeln | Im Proxy: Rate-Limit je Adresse für `/api/*` (nginx `limit_req`), Verbindungslimit (`limit_conn`), kurze Zeitlimits für langsame Verbindungen (Slowloris), maximale Anfragegröße 5 MB |
 | HTTPS und Zertifikate | Im Proxy (z. B. Let's Encrypt), HTTP auf HTTPS umleiten; in der App `SECURE_COOKIES=1` setzen (sonst fehlen HSTS und sichere Cookies) |
 | Kostengrenze für Funktionen | entfällt (eigene Hardware); dafür Auslastung und Speicher überwachen, Prozess bei Absturz automatisch neu starten (z. B. systemd) |
