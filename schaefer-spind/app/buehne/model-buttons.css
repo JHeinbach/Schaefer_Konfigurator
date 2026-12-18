@@ -1,0 +1,35 @@
+/* =====================================================================
+   KLICKPUNKTE AUF DEM MODELL (Verhalten: model-buttons.js)
+   Inhalt
+     1. Punkt mit pulsierendem Ring, Beschriftung beim Überfahren
+     2. Weniger Bewegung, kleine Bühne
+   Zustände: .off verborgen · .hot hervorgehoben · .open Teil ist offen.
+   Farben und Zeiten (--t1, --t2, --ease, --brand-ring, --fs-sm) kommen aus konfigurator.css.
+   ===================================================================== */
+/* 1. Punkt mit pulsierendem Ring, Beschriftung */
+.hp-layer { position: absolute; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; }
+.hp { position: absolute; left: 0; top: 0; width: 44px; height: 44px; margin: -22px 0 0 -22px; padding: 0; border: 0; background: none; pointer-events: auto; will-change: transform; -webkit-tap-highlight-color: transparent; }
+.hp.off { visibility: hidden; pointer-events: none; }
+.hp:hover, .hp.hot, .hp:focus-visible { z-index: 2; }
+.hp i { position: absolute; left: 50%; top: 50%; width: 28px; height: 28px; border-radius: 50%; transform: translate(-50%, -50%); background: rgba(255,255,255,.14); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.85), 0 3px 12px rgba(15,23,32,.22); transition: transform var(--t2) cubic-bezier(.34,1.36,.64,1), background-color var(--t2) var(--ease); }
+.hp i::after { content: ''; position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(15,23,32,.3); transition: transform var(--t2) cubic-bezier(.34,1.36,.64,1); }
+.hp::before { content: ''; position: absolute; left: 50%; top: 50%; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.7); animation: ringPulse 2.6s var(--ease) infinite; pointer-events: none; }
+.hp.open::before { animation: none; opacity: 0; }
+.hp:hover i, .hp.hot i, .hp:focus-visible i { transform: translate(-50%, -50%) scale(1.14); background: rgba(255,255,255,.36); }
+.hp.open i::after { transform: scale(.7); }
+.hp:focus-visible { outline: none; }
+.hp:focus-visible i { box-shadow: inset 0 0 0 1.5px #fff, 0 0 0 3px var(--brand-ring), 0 3px 12px rgba(15,23,32,.22); }
+.hp span { position: absolute; left: 46px; top: 50%; padding: 6px 11px; border-radius: 999px; white-space: nowrap; transform: translate(-6px, -50%); background: rgba(250,252,254,.9); -webkit-backdrop-filter: blur(22px) saturate(1.7); backdrop-filter: blur(22px) saturate(1.7); color: #15191E; font-size: var(--fs-sm); font-weight: 500; box-shadow: 0 0 0 1px rgba(21,33,46,.12), 0 10px 28px -8px rgba(15,23,32,.14); opacity: 0; pointer-events: none; transition: opacity var(--t1) var(--ease), transform var(--t2) var(--ease); }
+.hp:hover span, .hp.hot span, .hp:focus-visible span { opacity: 1; transform: translate(0, -50%); }
+
+/* 2. Weniger Bewegung, kleine Bühne */
+@keyframes ringPulse { 0% { transform: scale(1); opacity: .65; } 70%, 100% { transform: scale(1.8); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .hp::before { animation: none; } .hp, .hp * { transition: none; } }
+
+/* Kleine Bühne (Handy, schwebendes Fenster): Punkte kleiner, damit nebeneinanderliegende Türen nicht verschwimmen */
+@container (max-width: 520px) {
+  .hp { width: 36px; height: 36px; margin: -18px 0 0 -18px; }
+  .hp i, .hp::before { width: 20px; height: 20px; }
+  .hp::before { margin: -10px 0 0 -10px; }
+  .hp i::after { width: 6px; height: 6px; margin: -3px 0 0 -3px; }
+}
