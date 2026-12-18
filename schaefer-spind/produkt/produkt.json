@@ -1,0 +1,518 @@
+{
+ "format": 1,
+ "id": "kl26",
+ "adresse": "kl26",
+ "name": "Kleiderspind KL26",
+ "category": "Spinde",
+ "tagline": "Für Umkleide, Werkstatt und Betrieb",
+ "description": "",
+ "start": {
+  "anzahl-abteile": "3"
+ },
+ "startseite": [
+  {
+   "bild": "bilder/start-sitzbank-offen.webp",
+   "text": "3 Abteile mit Sitzbank",
+   "werte": {
+    "gehaeusefarbe": "7035",
+    "tuerfarbe": "7035",
+    "abteilbreite": "300",
+    "produktgruppe": "kl26",
+    "anzahl-abteile": "3",
+    "unterbau": "sitzbank",
+    "tuermuster": "s-lochung"
+   }
+  },
+  {
+   "bild": "bilder/start-sockel-4.webp",
+   "text": "4 Abteile auf Sockel",
+   "werte": {
+    "gehaeusefarbe": "7035",
+    "tuerfarbe": "7035",
+    "abteilbreite": "300",
+    "produktgruppe": "kl26",
+    "anzahl-abteile": "4",
+    "unterbau": "sockel",
+    "tuermuster": "s-lochung"
+   }
+  },
+  {
+   "bild": "bilder/start-fuesse.webp",
+   "text": "3 Abteile auf Füßen",
+   "werte": {
+    "gehaeusefarbe": "7035",
+    "tuerfarbe": "7035",
+    "abteilbreite": "300",
+    "produktgruppe": "kl26",
+    "anzahl-abteile": "3",
+    "unterbau": "fuesse",
+    "tuermuster": "s-lochung"
+   }
+  }
+ ],
+ "groups": [
+  {
+   "id": "typ",
+   "name": "Produktgruppe"
+  },
+  {
+   "id": "masse",
+   "name": "Abteile & Breite"
+  },
+  {
+   "id": "ausstattung",
+   "name": "Tür, Schloss & Boden"
+  },
+  {
+   "id": "farbe",
+   "name": "Farben"
+  }
+ ],
+ "characteristics": [
+  {
+   "id": "produktgruppe",
+   "name": "Produktgruppe",
+   "type": "choice",
+   "group": "typ",
+   "sapName": "KLEID_PRODUKTGRUPPE",
+   "display": "buttons",
+   "defaultWhen": [
+    {
+     "when": [
+      {
+       "c": "fachhoehe",
+       "in": [
+        "halb"
+       ]
+      }
+     ],
+     "value": "kl26-g"
+    }
+   ],
+   "values": [
+    {
+     "id": "kl26",
+     "code": "KL26",
+     "name": "Kleiderspind",
+     "zusatz": "Hutboden und Kleiderstange",
+     "hilfe": "Je Abteil eine durchgehende Tür, innen Hutboden, Kleiderstange und drei Haken."
+    },
+    {
+     "id": "kl26-g",
+     "code": "KL26-G",
+     "name": "Zwei Türen übereinander",
+     "zusatz": "zwei Fächer je Abteil",
+     "hilfe": "Zwei Türen übereinander: doppelt so viele Fächer auf derselben Stellfläche."
+    },
+    {
+     "id": "kl26-sw",
+     "code": "KL26-SW",
+     "name": "Schwarz-Weiß-Trennung",
+     "zusatz": "Straße und Arbeit getrennt",
+     "hilfe": "Doppel-Abteil für eine Person: links Straßen-, rechts Arbeitskleidung, durch die Mittelwand getrennt."
+    },
+    {
+     "id": "kl26-w4fb",
+     "code": "KL26-W4FB",
+     "name": "Kleidung und 4 Fachböden",
+     "zusatz": "links Kleidung, rechts Fächer",
+     "hilfe": "Doppel-Abteil: links Hutboden und Kleiderstange, rechts vier Fachböden."
+    },
+    {
+     "id": "kl26-w8fb",
+     "code": "KL26-W8FB",
+     "name": "8 Fachböden",
+     "zusatz": "Fächer links und rechts",
+     "hilfe": "Doppel-Abteil mit je vier Fachböden links und rechts."
+    }
+   ],
+   "hilfe": "Die Bauart des Spinds – sie bestimmt Türen und Einteilung jedes Abteils."
+  },
+  {
+   "id": "anzahl-abteile",
+   "name": "Abteile",
+   "type": "choice",
+   "group": "masse",
+   "values": [
+    {
+     "id": "2",
+     "code": "2",
+     "name": "2"
+    },
+    {
+     "id": "3",
+     "code": "3",
+     "name": "3"
+    },
+    {
+     "id": "4",
+     "code": "4",
+     "name": "4"
+    }
+   ],
+   "display": "buttons",
+   "hilfe": "Richtet sich nach Teamgröße und Wandlänge."
+  },
+  {
+   "id": "fachhoehe",
+   "name": "Höhen",
+   "type": "choice",
+   "group": "masse",
+   "values": [
+    {
+     "id": "durchgehend",
+     "code": "1",
+     "name": "1 – eine Tür je Abteil",
+     "zusatz": "ganze Höhe, mit Hutboden",
+     "hilfe": "Ganze Höhe für lange Kleidung, oben ein Hutboden."
+    },
+    {
+     "id": "halb",
+     "code": "2",
+     "name": "2 – zwei Türen je Abteil",
+     "zusatz": "zwei Fächer übereinander",
+     "hilfe": "Zwei getrennte Fächer übereinander: doppelt so viele Plätze auf derselben Stellfläche."
+    }
+   ],
+   "display": "buttons",
+   "hilfe": "Durchgehend mit Hutboden für lange Kleidung, halb für doppelt so viele Fächer auf derselben Stellfläche."
+  },
+  {
+   "id": "abteilbreite",
+   "name": "Breite je Abteil",
+   "type": "choice",
+   "group": "masse",
+   "values": [
+    {
+     "id": "300",
+     "code": "300",
+     "name": "300 mm",
+     "hilfe": "Nutzt die Wandfläche kompakt, bis zu vier Abteile nebeneinander."
+    },
+    {
+     "id": "400",
+     "code": "400",
+     "name": "400 mm",
+     "hilfe": "Spürbar mehr Platz für Jacken und Ausrüstung."
+    }
+   ],
+   "display": "buttons",
+   "hilfe": "300 mm nutzt die Wandfläche kompakt, 400 mm bietet spürbar mehr Platz für Jacken und Ausrüstung."
+  },
+  {
+   "id": "tuermuster",
+   "name": "Türausführung",
+   "type": "choice",
+   "group": "ausstattung",
+   "sapName": "KLEID_TUERLUEFTUNG",
+   "values": [
+    {
+     "id": "kiemen",
+     "code": "K",
+     "name": "Kiemenprägung",
+     "zusatz": "je drei oben und unten",
+     "hilfe": "Je drei gepresste Lüftungskiemen oben und unten."
+    },
+    {
+     "id": "s-lochung",
+     "code": "S",
+     "name": "S-Lochung",
+     "zusatz": "Lochfeld oben und unten",
+     "hilfe": "Lochfeld oben und unten in jeder Tür."
+    },
+    {
+     "id": "lochung",
+     "code": "L",
+     "name": "Lochung durchgehend",
+     "zusatz": "senkrechter Lochstreifen",
+     "hilfe": "Senkrechter Lochstreifen über fast die ganze Türhöhe – viel Luft für feuchte Arbeitskleidung."
+    }
+   ],
+   "display": "buttons",
+   "hilfe": "Wie die Kleidung im Spind belüftet wird: Lochfeld, gepresste Kiemen oder durchgehend gelocht."
+  },
+  {
+   "id": "schloss",
+   "name": "Schloss",
+   "type": "choice",
+   "group": "ausstattung",
+   "sapName": "KLEID_SCHLOSS",
+   "display": "buttons",
+   "values": [
+    {
+     "id": "dv",
+     "code": "DV",
+     "name": "Drehverschluss",
+     "zusatz": "mit Knauf",
+     "hilfe": "Drehverschluss mit Knauf."
+    },
+    {
+     "id": "zs",
+     "code": "ZS",
+     "name": "Zylinderschloss",
+     "zusatz": "mit Schlüssel",
+     "hilfe": "Zylinderschloss mit Schlüssel."
+    }
+   ],
+   "hilfe": "Drehverschluss mit Knauf oder Zylinderschloss mit Schlüssel."
+  },
+  {
+   "id": "unterbau",
+   "name": "Bodenausführung",
+   "type": "choice",
+   "group": "ausstattung",
+   "values": [
+    {
+     "id": "bodenstehend",
+     "code": "0",
+     "name": "Bodenstehend",
+     "zusatz": "direkt auf dem Boden",
+     "hilfe": "Steht direkt auf dem Boden."
+    },
+    {
+     "id": "fuesse",
+     "code": "F",
+     "name": "Füße",
+     "zusatz": "auf Stellfüßen",
+     "hilfe": "Bodenfreiheit zum Wischen unter dem Spind."
+    },
+    {
+     "id": "sockel",
+     "code": "S",
+     "name": "Sockel",
+     "zusatz": "geschlossen zum Boden",
+     "hilfe": "Geschlossener Abschluss zum Boden."
+    },
+    {
+     "id": "sitzbank",
+     "code": "SBU",
+     "name": "Sitzbank",
+     "zusatz": "mit Buchenlatten",
+     "hilfe": "Angebaute Bank mit Buchenlatten zum Umziehen."
+    }
+   ],
+   "display": "buttons",
+   "hilfe": "Boden oder Sockel für einen geschlossenen Abschluss, Füße für Bodenfreiheit, Sitzbank zum Umziehen."
+  },
+  {
+   "id": "gehaeusefarbe",
+   "name": "Gehäusefarbe",
+   "type": "choice",
+   "group": "farbe",
+   "values": [
+    {
+     "id": "7035",
+     "code": "G7035",
+     "name": "Lichtgrau (RAL 7035)",
+     "hilfe": "Hell, sachlich und vielseitig kombinierbar"
+    },
+    {
+     "id": "9006",
+     "code": "G9006",
+     "name": "Weißaluminium (RAL 9006)",
+     "hilfe": "Kühler Silberton mit metallischem Schimmer"
+    },
+    {
+     "id": "7021",
+     "code": "G7021",
+     "name": "Schwarzgrau (RAL 7021)",
+     "hilfe": "Tiefes Grau mit ruhiger, markanter Wirkung"
+    },
+    {
+     "id": "9016",
+     "code": "G9016",
+     "name": "Verkehrsweiß (RAL 9016)",
+     "hilfe": "Klar und offen für helle Umkleideräume"
+    },
+    {
+     "id": "7016",
+     "code": "G7016",
+     "name": "Anthrazitgrau (RAL 7016)",
+     "hilfe": "Zurückhaltend dunkel mit klarem Kontrast"
+    }
+   ],
+   "display": "buttons",
+   "hilfe": "Fünf ruhige Töne als neutrale Basis für helle und dunkle Raumkonzepte."
+  },
+  {
+   "id": "tuerfarbe",
+   "name": "Türfarbe",
+   "type": "choice",
+   "group": "farbe",
+   "values": [
+    {
+     "id": "7035",
+     "code": "T7035",
+     "name": "Lichtgrau (RAL 7035)",
+     "hilfe": "Hell, sachlich und vielseitig kombinierbar"
+    },
+    {
+     "id": "7016",
+     "code": "T7016",
+     "name": "Anthrazitgrau (RAL 7016)",
+     "hilfe": "Zurückhaltend dunkel mit klarem Kontrast"
+    },
+    {
+     "id": "9006",
+     "code": "T9006",
+     "name": "Weißaluminium (RAL 9006)",
+     "hilfe": "Kühler Silberton mit metallischem Schimmer"
+    },
+    {
+     "id": "7021",
+     "code": "T7021",
+     "name": "Schwarzgrau (RAL 7021)",
+     "hilfe": "Tiefes Grau mit ruhiger, markanter Wirkung"
+    },
+    {
+     "id": "9016",
+     "code": "T9016",
+     "name": "Verkehrsweiß (RAL 9016)",
+     "hilfe": "Klar und offen für helle Umkleideräume"
+    },
+    {
+     "id": "3020",
+     "code": "T3020",
+     "name": "Verkehrsrot (RAL 3020)",
+     "hilfe": "Deutlicher Akzent für schnelle Orientierung"
+    },
+    {
+     "id": "1023",
+     "code": "T1023",
+     "name": "Verkehrsgelb (RAL 1023)",
+     "hilfe": "Klares Gelb mit hoher Sichtbarkeit im Raum"
+    },
+    {
+     "id": "6027",
+     "code": "T6027",
+     "name": "Lichtgrün (RAL 6027)",
+     "hilfe": "Heller, frischer Grünton für freundliche Räume"
+    },
+    {
+     "id": "5010",
+     "code": "T5010",
+     "name": "Enzianblau (RAL 5010)",
+     "hilfe": "Kräftiges Blau für klare Akzente"
+    }
+   ],
+   "display": "buttons",
+   "hilfe": "Ton in Ton mit dem Gehäuse oder als Akzent – hilfreich, um Bereiche klar zuzuordnen."
+  }
+ ],
+ "rules": [
+  {
+   "when": [
+    {
+     "c": "produktgruppe",
+     "in": [
+      "kl26-g"
+     ]
+    }
+   ],
+   "then": {
+    "c": "fachhoehe",
+    "set": "halb"
+   },
+   "message": "KL26-G hat zwei Türen übereinander in jedem Abteil."
+  },
+  {
+   "when": [
+    {
+     "c": "produktgruppe",
+     "in": [
+      "kl26",
+      "kl26-sw",
+      "kl26-w4fb",
+      "kl26-w8fb"
+     ]
+    }
+   ],
+   "then": {
+    "c": "fachhoehe",
+    "set": "durchgehend"
+   },
+   "message": "Diese Produktgruppe hat durchgehende Türen."
+  },
+  {
+   "when": [
+    {
+     "c": "produktgruppe",
+     "in": [
+      "kl26-sw",
+      "kl26-w4fb",
+      "kl26-w8fb"
+     ]
+    }
+   ],
+   "then": {
+    "c": "abteilbreite",
+    "only": [
+     "300"
+    ]
+   },
+   "message": "Doppel-Abteile gibt es nur mit 300 mm Abteilbreite."
+  },
+  {
+   "when": [
+    {
+     "c": "produktgruppe",
+     "in": [
+      "kl26-sw",
+      "kl26-w4fb",
+      "kl26-w8fb"
+     ]
+    }
+   ],
+   "then": {
+    "c": "anzahl-abteile",
+    "only": [
+     "2",
+     "4"
+    ]
+   },
+   "message": "Doppel-Abteile gibt es als 2 Abteile (ein Doppel-Abteil) oder 4 Abteile (zwei Doppel-Abteile)."
+  },
+  {
+   "when": [
+    {
+     "c": "abteilbreite",
+     "in": [
+      "400"
+     ]
+    }
+   ],
+   "then": {
+    "c": "anzahl-abteile",
+    "only": [
+     "2",
+     "3"
+    ]
+   },
+   "message": "Mit 400 mm Abteilbreite gibt es 2 oder 3 Abteile."
+  }
+ ],
+ "numbering": {
+  "prefix": "KL26",
+  "typeKey": "{produktgruppe.code} {anzahl-abteile}/{fachhoehe.code} {abteilbreite} {tuermuster.code} {schloss.code} {unterbau.code} {gehaeusefarbe.code} {tuerfarbe.code}"
+ },
+ "positions": [
+  {
+   "id": "grundartikel",
+   "qty": 1,
+   "keys": [],
+   "name": "Grundartikel",
+   "role": "main",
+   "rows": [
+    {
+     "v": {},
+     "sap": "B84000022235",
+     "text": "",
+     "price": null
+    }
+   ],
+   "group": "Grundartikel",
+   "restrict": true
+  }
+ ],
+ "presets": []
+}
