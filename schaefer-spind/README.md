@@ -41,11 +41,9 @@ Telefonnummer und Name des Ansprechpartners stehen in `server/produkt.js` (`KONT
 
 | Variable | Wirkung |
 |---|---|
-| `VERTRIEB_MAIL` | Empfänger der Anfragen (mit PDF je Ausführung). Leer = nur Bestätigung an den Kunden und die Kopie |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORT`, `MAIL_VON` | E-Mail-Versand (z. B. Brevo). Ohne `SMTP_HOST` landen E-Mails als Datei in `daten/postausgang` |
 | `DATEN` | Ordner für die Kopie jeder Anfrage (`anfragen/*.json`) und die vergebenen SCHÄFER-Codes (`codes.json`, damit „Code eingeben“ sie wiederfindet) |
 | `ADRESSE`, `HINTER_PROXY`, `PORT` | öffentliche Adresse (https → HSTS), Betrieb hinter nginx/Traefik, Port |
-| `ANFRAGEN_PRO_TAG`, `MAILS_PRO_TAG` | Obergrenzen gegen Spam |
+| `ANFRAGEN_PRO_TAG` | Obergrenze gegen Spam |
 
 ## Betrieb
 
@@ -53,10 +51,18 @@ Ein einzelner Node-Prozess hinter einem Proxy mit HTTPS. `Dockerfile` liegt bei:
 
 ```bash
 docker build -t schaefer-spind .
-docker run -d -p 5200:5200 -v spind-daten:/daten -e VERTRIEB_MAIL=… -e SMTP_HOST=… -e HINTER_PROXY=1 schaefer-spind
+docker run -d -p 5200:5200 -v spind-daten:/daten -e HINTER_PROXY=1 schaefer-spind
 ```
 
 Den Ordner `DATEN` dauerhaft halten, damit SCHÄFER-Codes nach einem Neustart wiedergefunden werden.
+
+## Anfragen und E-Mails
+
+Es gibt keinen E-Mail-Versand und keine Mail- oder PDF-Vorlagen – das übernimmt die Agentur. Jede Anfrage wird geprüft, als JSON in `DATEN/anfragen/<Vorgang>.json` abgelegt und an `weitergeben(a, bilder)` in `server/anfragen.js` übergeben (Abschnitt 2, Felder dort beschrieben). Dort den eigenen Versand anschließen. Gibt die Funktion `true` zurück, zeigt der Konfigurator „Bestätigung an …“, sonst nur die Vorgangsnummer.
+
+## Logo in den 3D-Räumen
+
+Nur das komplette SCHÄFER-Werke-Logo, hochauflösend nachgezeichnet (`app/bilder/schaefer-werke-logo-gross.webp`, 4192 × 909 px), leicht vor der Wand mit Schatten. Höhe, Breite und Wand je Raum: Tabelle `LOGO` in `app/konfigurator/szenen.js`.
 
 ## Was gegenüber dem großen Konfigurator fehlt
 
@@ -71,8 +77,8 @@ schaefer-spind/
 │   ├── start.js      Seiten, Dateien, Start
 │   ├── api.js        /api/katalog, /api/produkt/kl26, /api/nummer, /api/anfrage
 │   ├── produkt.js    liest produkt/, Kontakt, SCHÄFER-Codes
-│   ├── anfragen.js   Anfrage prüfen, PDF, E-Mails, Kopie
-│   └── …             E-Mail, Drosseln, Sicherheits-Kopfzeilen, Vorlagen für Mail und PDF
+│   ├── anfragen.js   Anfrage prüfen, ablegen, weitergeben() für die Agentur
+│   └── …             Drosseln, Sicherheits-Kopfzeilen, Einstellungen
 ├── gemeinsam/        Regeln und Typenschlüssel (Browser und Server gleich)
 ├── app/              Oberfläche: Produktauswahl, Konfigurator, 3D-Bühne, Räume, Three.js
 ├── docs/PRODUKT.md   Aufbau von produkt/

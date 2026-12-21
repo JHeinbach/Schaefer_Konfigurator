@@ -141,7 +141,7 @@ function adresseLesen() {
 }
 // Überschrift der Ausführung (vom Paket, sonst Produktname)
 const titelText = () => P.titel(S.werte);
-// Text der Paket-Angaben für Mail und PDF (z. B. Sonderwunsch, Zubehör)
+// Text der Paket-Angaben für die Anfrage (z. B. Sonderwunsch, Zubehör)
 const anfrageHinweis = () => P.extras.hinweis();
 // Dateiname für Downloads: SCHAEFER_<Produkt>_<Code><Endung>
 const dateiname = endung => `SCHAEFER_${S.def.name.replace(/[^A-Za-z0-9ÄÖÜäöüß]+/g, '-')}_${code() || 'Konfiguration'}${endung}`;
@@ -540,7 +540,7 @@ function tuerenMerken() {
     Stage.renderer.shadowMap.needsUpdate = true; Stage.invalidate(true);   // Schatten der Aufnahme nicht stehen lassen
   };
 }
-/* Produktbild für Zusammenfassung, Anfrage, E-Mail und Angebotsunterlagen: Perspektive, freigestellt (unabhängig vom
+/* Produktbild für Zusammenfassung und Anfrage: Perspektive, freigestellt (unabhängig vom
    gewählten Hintergrund), Türen geschlossen, mittig mit gleichmäßigem Rand */
 // Produktbild in w × h px: gerechnet in 1,5-facher Größe mit samples Durchläufen (Standard 12), dann zentriert mit 7 % Rand
 function produktbild(w, h, { samples = 12, shot = 'hero', qualitaet = 0.9 } = {}) {
@@ -786,9 +786,9 @@ function zahlWaehlen(cid, n, knopf = '') {
 
 /* ---------- 6. Zusammenfassung ---------- */
 const masseText = () => S.masse ? `ca. ${S.masse.breite.toLocaleString('de-DE')} × ${S.masse.hoehe.toLocaleString('de-DE')} × ${S.masse.tiefe.toLocaleString('de-DE')} mm` : '';
-// Konfigurationscode: die beim Server vergebene Nummer (gleich wie in E-Mail und Vorgang), bis dahin die berechnete
+// Konfigurationscode: die beim Server vergebene Nummer (gleich wie im Vorgang), bis dahin die berechnete
 const schluessel = () => JSON.stringify(S.werte);
-// SCHÄFER-Code: vom Server vergebener (gleich wie in Mail und Vorgang), bis dahin der berechnete
+// SCHÄFER-Code: vom Server vergebener (gleich wie im Vorgang), bis dahin der berechnete
 const code = () => (S.nummer && S.nummer.key === schluessel() ? S.nummer.nr : (S.ev && S.ev.numbers && S.ev.numbers.configuredNumber)) || '';
 // Typenschlüssel (Typ): Grundausführung nach SCHÄFER-Typenübersicht, z. B. „KL26-G 3/2 400 K DV SBU G7016 T5010“ – Vorlage numbering.typeKey
 const typ = () => (S.ev && S.ev.numbers && S.ev.numbers.typeKey) || '';
@@ -1270,7 +1270,7 @@ async function senden() {
     await arbeiten('Ihre Anfrage wird gesendet …', async p => {
       let bild = ''; const bilder = [];
       if (Stage && S.gruppe) {
-        /* Bilder für Mail und PDF: Hauptbild 1200 × 900 px (16 Durchläufe), über 390 000 Zeichen kleiner 800 × 600; Zusatzansichten Front und
+        /* Bilder für die Anfrage (weitergeben() in server/anfragen.js): Hauptbild 1200 × 900 px (16 Durchläufe), über 390 000 Zeichen kleiner 800 × 600; Zusatzansichten Front und
            Innenraum je 900 × 900 px, nur bis 220 000 Zeichen. Server-Grenzen: 400 000 bzw. 300 000 Zeichen (server/anfragen.js). */
         try { bild = await produktbild(1200, 900, { samples: 16 }); if (bild.length > 390000) bild = await produktbild(800, 600, { samples: 10 }); } catch { /* ohne Bild */ }
         p(0.4);

@@ -6,7 +6,7 @@
    „stand“ ist die Prüfsumme aller Dateien des Ordners und steht in der Adresse der Dateien (/pakete/<id>/<stand>/…):
    gleiche Adresse, gleicher Inhalt – deshalb dürfen Browser dauerhaft speichern, und nach einer Änderung lädt jeder den neuen Stand.
    Inhalt
-     1. KONTAKT, PLATTFORM: Ansprechpartner und Name in Konfigurator, E-Mails und PDF
+     1. KONTAKT: Ansprechpartner und Beratungsnummer
      2. laden(): Ordner lesen · produktFuer() · katalog() · paketDatei()
      3. SCHÄFER-Codes: nummerFuer(), nummerSuchen() (gemerkt in DATEN/codes.json)
    ===================================================================== */
@@ -20,10 +20,8 @@ import { extendedNumber } from '../gemeinsam/engine.js';
 import { produktErgaenzen } from '../gemeinsam/paket.js';
 
 /* ---------- 1. Kontakt ---------- */
-// Telefon erscheint im Konfigurator, auf der Startseite und in den Mails an Kunden
-export const KONTAKT = { name: 'SCHÄFER Betriebseinrichtungen', telefon: '+49 2741 283-770' };
-// Name und Logo im Kopf des PDF-Angebots (Pfad relativ zu diesem Ordner)
-export const PLATTFORM = { name: 'SCHÄFER Werke', logo: 'app/bilder/schaefer-werke-logo.png' };
+// Telefon erscheint im Konfigurator und auf der Startseite; name geht mit jeder Anfrage an weitergeben() (server/anfragen.js)
+export const KONTAKT = { name: 'SCHÄFER Werke', telefon: '+49 2741 283-770' };
 
 /* ---------- 2. Produkt ---------- */
 export const ORDNER = path.join(ROOT, 'produkt');

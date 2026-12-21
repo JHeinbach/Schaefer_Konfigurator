@@ -10,7 +10,7 @@
    (Sessel, Tische, Sofas bleiben immer); Außenraum hinter Fenstern, wenn die Kamera hinter der Rückwand oder über der Decke ist.
    Schnittstelle zur Bühne (adapter.createScenery in app/buehne/product-stage.js): set(name), fit(box), blick(kamera, ms) je Bild.
    Inhalt
-     1. Laden der Räume  2. Studio-Boden  3. Szene setzen und einpassen  4. Sichtregeln  5. Raumgröße
+     1. Laden der Räume  2. Studio-Boden  3. Szene setzen und einpassen  4. Sichtregeln  5. Raumgröße  6. SCHÄFER-Logo an der Wand
    ===================================================================== */
 /* Aufgerufen von: app/konfigurator/app.js (createSzenen; freigeben, vorladen, bereit, aktualisieren).
    Einheiten: Meter (wie three.js und die GLB-Dateien), Zeiten in ms.
@@ -58,6 +58,7 @@ export function createSzenen(o) {
             for (const m of [].concat(x.material)) { m.depthWrite = false; m.transparent = true; }
           }
         });
+        logoAnbringen(name, g, maxAnisotropy());
         // Der Boden empfängt den Schatten über die Schattenebene der Bühne – sonst läge er doppelt
         // Boden 1,5 mm tiefer setzen, damit er nicht mit der Schattenebene (y = 0) flimmert (Z-Fighting)
         g.getObjectByName('boden')?.traverse(x => { if (x.isMesh) { x.receiveShadow = false; x.castShadow = false; x.position.y -= 0.0015; } });
@@ -257,4 +258,43 @@ function dehnen(r, W) {
     pos.needsUpdate = true; if (uv) uv.needsUpdate = true;
     t.m.geometry.computeBoundingBox(); t.m.geometry.computeBoundingSphere();
   }
+}
+
+/* ---------- 6. SCHÄFER-Logo an der Wand ----------
+   Das komplette Logo (Schriftzug, Band-Emblem, „WERKE“) als ausgeschnittene Buchstaben mit
+   Wandabstand und Schatten. Bild: app/bilder/schaefer-werke-logo-gross.webp (4192 × 909 px, nachgezeichnet, mit Rand).
+   Mittig über dem Spind, so hoch, dass es in der Startansicht nicht angeschnitten wird (sichtbar beim Herauszoomen).
+   Je Raum: gruppe (feststehend, links oder rechts – die beiden wandern mit der Spindbreite), x und y = Mitte in Metern, breite in m.
+   Ein Raum ohne Eintrag bekommt kein Logo. */
+const LOGO = {
+  umkleide: { gruppe: 'feststehend', x: 0, y: 2.42, breite: 1.2 },
+  werkstatt: { gruppe: 'feststehend', x: 0, y: 2.62, breite: 1.8 },
+  buero: { gruppe: 'feststehend', x: 0, y: 2.42, breite: 1.2 },
+  beton: { gruppe: 'feststehend', x: 0, y: 2.6, breite: 1.4 },
+};
+const LOGO_BILD = '/app/bilder/schaefer-werke-logo-gross.webp', LOGO_SEITEN = 4192 / 909, LOGO_RAND = 48 / 4192;
+// Wandabstand 18 mm, Materialstärke 6 mm (Acryl, Kante etwas dunkler): so wirkt das Logo wie montierte Buchstaben, nicht wie ein Aufkleber
+const LOGO_ABSTAND = 0.018, LOGO_STAERKE = 0.006, LOGO_SCHICHTEN = 6;
+let logoTextur = null;
+/** Hängt das Logo in den Raum (vor den Sichtregeln, damit es mit der Wand aus- und eingeblendet wird) */
+function logoAnbringen(name, g, anisotropie) {
+  const l = LOGO[name], gruppe = l && g.getObjectByName(l.gruppe); if (!gruppe) return;
+  if (!logoTextur) { logoTextur = new THREE.TextureLoader().load(LOGO_BILD); logoTextur.colorSpace = THREE.SRGBColorSpace; }
+  logoTextur.anisotropy = anisotropie;
+  // Bildbreite inklusive Rand, damit das Logo selbst genau „breite“ misst
+  const b = l.breite / (1 - 2 * LOGO_RAND), h = b / LOGO_SEITEN, geo = new THREE.PlaneGeometry(b, h);
+  const wandZ = g.userData?.wandZ ?? -0.3, logo = new THREE.Group();
+  logo.name = 'logo-schaefer'; logo.userData.sicht = 'hinten';
+  logo.position.set(l.x - gruppe.position.x, l.y - gruppe.position.y, wandZ - gruppe.position.z);
+  // Schatten nur aus den Buchstaben, nicht aus dem ganzen Rechteck
+  const tiefe = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: logoTextur, alphaTest: 0.5 });
+  for (let i = 0; i <= LOGO_SCHICHTEN; i++) {
+    const vorn = i === LOGO_SCHICHTEN, m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ name: 'Logo SCHÄFER Werke', map: logoTextur, transparent: true, alphaTest: vorn ? 0.02 : 0.5,
+      color: vorn ? 0xffffff : 0xb4b8bc, roughness: vorn ? 0.35 : 0.6, metalness: 0, envMapIntensity: 0.55 }));
+    m.position.z = LOGO_ABSTAND - LOGO_STAERKE + LOGO_STAERKE * i / LOGO_SCHICHTEN;
+    // noAO: Die Umgebungsverdeckung kennt keine Transparenz und sähe sonst das ganze Rechteck als helle Tafel (product-stage.js)
+    m.castShadow = vorn; m.receiveShadow = true; m.customDepthMaterial = tiefe; m.renderOrder = i; m.userData.noAO = true;
+    logo.add(m);
+  }
+  gruppe.add(logo);
 }

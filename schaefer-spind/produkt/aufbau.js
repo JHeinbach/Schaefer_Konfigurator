@@ -112,8 +112,7 @@ export default function (k) {
       setzen(w) { innen = null; zub = null; if (w._innen) innenSetzen(innenAusKurz(w._innen, anzahl())); if (w._zub) zub = zubehoerBereinigen(zubehoerAusKurz(w._zub)); Innen.zuruecksetzen(); },
       // Innenausstattung folgt der Anzahl der Abteile; eine andere Produktgruppe beginnt mit ihrer Standardeinteilung
       gewaehlt(cid) { if (!innen) return; if (cid === 'fachhoehe' || cid === 'produktgruppe') innen = null; else { if (cid === 'abteilbreite') innen.abteile.forEach(a => { a.breite = 0; }); innenSetzen(innen); } },
-      // Text für Mail und PDF. Achtung: Die Mail-Vorlage erkennt „Sonderausführung“ an einer anderen Kopfzeile, als innenText() schreibt
-      // (server/vorlagen/mail-vorlagen.js, angepasst()); Zubehör erkennt sie an „Zubehör (“ (spind-zubehoer.js).
+      // Text für die Anfrage (hinweis); Zubehör beginnt mit „Zubehör (“ (spind-zubehoer.js).
       hinweis: () => [sonder() ? innenText(innen, W().abteilbreite) : '', zubehoerText(zub)].filter(Boolean).join('\n\n'),
       kurz: () => [...(eigen() ? ['Eigene Einteilung'] : []), ...(sonderAktiv(innen) ? ['Sonderausführung'] : []), ...(zub ? [`Zubehör (${zubehoerAnzahl(zub)})`] : [])],
       fuerVorschau(cid) { return { ...(innen && !['produktgruppe', 'fachhoehe'].includes(cid) ? { _innen: innenKurz(innen) } : {}), ...(zub ? { _zub: zubehoerKurz(zub) } : {}) }; },

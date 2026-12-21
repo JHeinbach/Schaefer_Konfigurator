@@ -5,7 +5,7 @@
    nach einem Neustart beginnt die Zählung neu. Höchstens MAX_EINTRAEGE Schlüssel, danach fallen abgelaufene heraus.
    Inhalt: zaehlen(schluessel, max, minuten) · drossel(schluessel, max, minuten)
    ===================================================================== */
-// Aufgerufen von: server/api.js, server/anfragen.js, server/mail.js
+// Aufgerufen von: server/api.js, server/anfragen.js
 import { fail } from './http.js';
 
 const MAX_EINTRAEGE = 50000, zaehler = new Map();

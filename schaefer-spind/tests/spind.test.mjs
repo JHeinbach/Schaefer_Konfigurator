@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 
 // Vor dem ersten Import des Servers: keine .env, eigener leerer DATEN-Ordner, kein Versand
 const DATEN = fs.mkdtempSync(path.join(os.tmpdir(), 'spind-test-'));
-Object.assign(process.env, { OHNE_ENV: '1', DATEN, SMTP_HOST: '', ADRESSE: '', VERTRIEB_MAIL: 'vertrieb@example.org' });
+Object.assign(process.env, { OHNE_ENV: '1', DATEN, ADRESSE: '' });
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const { paketPruefen } = await import('../gemeinsam/paket.js');
 const { starten } = await import('../server/start.js');
@@ -58,17 +58,14 @@ test('SCHÄFER-Code: gleiche Auswahl gleicher Code, Code-Suche findet die Auswah
   assert.ok(JSON.parse(fs.readFileSync(path.join(DATEN, 'codes.json'), 'utf8'))[a.nummer]);
 });
 
-test('Anfrage: Kopie in DATEN/anfragen, Mails an Kunde und Vertrieb mit PDF', async () => {
+test('Anfrage: Kopie in DATEN/anfragen, kein eigener E-Mail-Versand', async () => {
   const body = { kontakt: { name: 'Test Kunde', email: 'kunde@example.org', unternehmen: 'Firma' }, einwilligung: true, anfrageId: 'test-anfrage-1', positionen: [{ produkt: 'kl26', werte: { 'anzahl-abteile': '3' }, menge: 2, titel: 'Umkleide' }] };
   const r = await senden('/api/anfrage', body), j = await r.json();
-  assert.equal(r.status, 200, JSON.stringify(j)); assert.match(j.vorgang, /^A\d{2}-\d{4}-[A-Z2-9]{4}$/); assert.equal(j.bestaetigung, true);
+  assert.equal(r.status, 200, JSON.stringify(j)); assert.match(j.vorgang, /^A\d{2}-\d{4}-[A-Z2-9]{4}$/); assert.equal(j.bestaetigung, false);
   assert.deepEqual(await (await senden('/api/anfrage', body)).json(), j);   // doppelt gesendet → gleiche Antwort, keine zweite Anfrage
   const kopie = JSON.parse(fs.readFileSync(path.join(DATEN, 'anfragen', j.vorgang + '.json'), 'utf8'));
   assert.equal(kopie.positionen[0].menge, 2); assert.equal(kopie.kontakt.email, 'kunde@example.org');
-  const mails = fs.readdirSync(path.join(DATEN, 'postausgang')).map(f => fs.readFileSync(path.join(DATEN, 'postausgang', f), 'utf8'));
-  assert.equal(mails.length, 2);
-  assert.ok(mails.some(m => /^To: kunde@example\.org/m.test(m))); assert.ok(mails.some(m => /^To: vertrieb@example\.org/m.test(m)));
-  assert.ok(mails.every(m => /application\/pdf/.test(m)));
+  assert.equal(fs.readdirSync(path.join(DATEN, 'anfragen')).length, 1); assert.ok(!fs.existsSync(path.join(DATEN, 'postausgang')));
   assert.equal((await senden('/api/anfrage', { ...body, anfrageId: 'test-anfrage-2', einwilligung: false })).status, 400);
 });
 

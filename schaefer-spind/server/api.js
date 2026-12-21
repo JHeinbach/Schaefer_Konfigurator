@@ -39,7 +39,7 @@ r.get('/api/nummer/:nr', (req, res, { p }) => {
   drossel('nummercode:' + netz(req), 60);
   sendJson(res, 200, produkt.nummerSuchen(p.nr) || fail(404, 'Dieser Code ist nicht bekannt.', { code: 'code_unbekannt', hinweis: 'Bitte die Schreibweise prüfen.' }));
 });
-// Anfrage absenden: Mails mit PDF (anfragen.js). Drei Drosseln: je Netz kurz und je Tag, je E-Mail-Adresse.
+// Anfrage absenden: prüfen, ablegen, weitergeben (anfragen.js). Drei Drosseln: je Netz kurz und je Tag, je E-Mail-Adresse.
 r.post('/api/anfrage', async (req, res) => {
   const b = await readJson(req, 4 * 1024 * 1024), n = netz(req);
   drossel('anfrage:' + n, 6); drossel('anfrage-tag:' + n, 30, 24 * 60); drossel('anfrage:' + String(b.kontakt?.email || '').trim().toLowerCase().slice(0, 160), 8);

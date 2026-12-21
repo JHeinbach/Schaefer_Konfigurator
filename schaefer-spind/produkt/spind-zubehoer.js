@@ -65,7 +65,6 @@ export function zubehoerAusKurz(s) {
 /* 4. Klartext */
 /** Zeilen für Zusammenfassung und Warenkorb @returns {{ id: string, name: string, menge: number }[]} */
 export const zubehoerListe = z => (z ? ZUBEHOER.filter(t => z[t.id]).map(t => ({ id: t.id, name: t.name, menge: z[t.id] })) : []);
-// Achtung: Die Kopfzeile „Zubehör (…):“ und die Zeilen „<n> × <Name>“ liest server/vorlagen/mail-vorlagen.js (zubehoerAus); Form beibehalten
 /** Text für Anfrage und E-Mail an den Vertrieb */
 export function zubehoerText(z) {
   const l = zubehoerListe(z); if (!l.length) return '';

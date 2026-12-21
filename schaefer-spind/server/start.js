@@ -70,6 +70,5 @@ export async function starten({ port = E.port } = {}) {
 if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
   const s = await starten();
   console.log(`\nSCHÄFER Spind-Konfigurator läuft: http://localhost:${s.port}   Spind: http://localhost:${s.port}/${adresse()}`);
-  if (!E.vertrieb) console.log('Hinweis: VERTRIEB_MAIL ist nicht gesetzt – Anfragen gehen nur als Kopie nach DATEN/anfragen.');
   for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => s.ende().then(() => process.exit(0)));
 }

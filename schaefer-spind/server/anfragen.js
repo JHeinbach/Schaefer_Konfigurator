@@ -1,22 +1,19 @@
 /* =====================================================================
-   Anfragen: prüfen, E-Mails mit Angebotsunterlagen, Kopie als Datei
+   Anfragen: prüfen, neu rechnen, ablegen, weitergeben
    ---------------------------------------------------------------------
    Der Browser schickt nur die Auswahl. Merkmale, Codes und Stückliste rechnet der Server mit derselben Engine neu.
-   Es gibt keine Datenbank und keine Verwaltung: Die Anfrage geht per E-Mail an den Vertrieb (VERTRIEB_MAIL) mit PDF im Anhang,
-   der Kunde bekommt eine Bestätigung. Zur Sicherheit liegt jede Anfrage zusätzlich als JSON in DATEN/anfragen.
-   Inhalt: 1. anlegen(body)  2. E-Mails und PDF
+   Es gibt keine Datenbank und keinen E-Mail-Versand: Jede Anfrage liegt als JSON in DATEN/anfragen und geht an weitergeben()
+   (Abschnitt 2). Dort schließt die Agentur ihren eigenen Versand an (E-Mails, Vorlagen, CRM …).
+   Inhalt: 1. anlegen(body)  2. weitergeben(anfrage)
    ===================================================================== */
 // Aufgerufen von: server/api.js (/api/anfrage).
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fail } from './http.js';
-import { mailSenden } from './mail.js';
 import { zaehlen } from './drossel.js';
 import { einstellungen as E } from './einstellungen.js';
-import { daten, nummerFuer, KONTAKT, PLATTFORM } from './produkt.js';
-import { requestReceived, requestToSales } from './vorlagen/mail-vorlagen.js';
-import { angebotPdf } from './vorlagen/pdf-angebot.js';
+import { daten, nummerFuer, KONTAKT } from './produkt.js';
 import { evaluate, summarize, bomTotals } from '../gemeinsam/engine.js';
 
 // MAX_POSITIONEN 12: höchstens so viele Ausführungen je Anfrage (Warenkorb, MAX in app/konfigurator/warenkorb.js)
@@ -32,9 +29,9 @@ const gesendet = new Map();
 
 /* ---------- 1. Anlegen ---------- */
 /**
- * Prüft die Anfrage, rechnet jede Position mit der Engine neu, legt eine Kopie ab und verschickt die Mails.
+ * Prüft die Anfrage, rechnet jede Position mit der Engine neu, legt sie ab und gibt sie weiter.
  * @param {object} b Inhalt aus dem Browser: kontakt, positionen [{ produkt, werte, menge, titel, hinweis, bild }], kommentar, bilder, anfrageId, einwilligung, website
- * @returns {Promise<{vorgang: string, nummer?: string, bestaetigung: boolean, vorgaenge: {vorgang: string}[]}>} bestaetigung = Kunde hat eine Mail bekommen
+ * @returns {Promise<{vorgang: string, nummer?: string, bestaetigung: boolean, vorgaenge: {vorgang: string}[]}>} bestaetigung = Kunde bekommt eine Bestätigung (aus weitergeben())
  */
 export async function anlegen(b) {
   // „website“ ist ein unsichtbares Feld im Formular. Füllt es jemand aus, ist es ein Roboter: scheinbar Erfolg, nichts gesendet.
@@ -47,7 +44,7 @@ export async function anlegen(b) {
   if (!roh.length || roh.length > MAX_POSITIONEN) fail(400, `Eine Anfrage enthält 1 bis ${MAX_POSITIONEN} Ausführungen.`, { code: 'positionen' });
   const kennung = /^[\w-]{8,64}$/.test(String(b.anfrageId || '')) ? `${b.anfrageId}|${kontakt.email}` : null;
   if (kennung && gesendet.has(kennung)) return gesendet.get(kennung);   // doppelt gesendet
-  // Harte Obergrenze für alle Absender zusammen (ANFRAGEN_PRO_TAG): schützt Postfächer auch vor verteilten Fluten
+  // Harte Obergrenze für alle Absender zusammen (ANFRAGEN_PRO_TAG): schützt vor verteilten Fluten
   if (!zaehlen('anfragen-tag', E.grenzen.anfragen, 24 * 60)) fail(429, 'Gerade kommen ungewöhnlich viele Anfragen an.', { code: 'anfragen_grenze', hinweis: 'Bitte später erneut senden oder uns direkt anrufen.' });
   const def = daten(), positionen = [];
   for (const p of roh) {
@@ -62,13 +59,15 @@ export async function anlegen(b) {
   const jetzt = new Date(), nr = `A${String(jetzt.getFullYear()).slice(2)}-${String(jetzt.getMonth() + 1).padStart(2, '0')}${String(jetzt.getDate()).padStart(2, '0')}-${[...crypto.randomBytes(4)].map(x => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x % 32]).join('')}`;
   const a = { nr, eingang: jetzt.toISOString(), status: 'neu', kontakt, positionen, kommentar: kurz(b.kommentar, 4000) };
   ablegen(a);
-  // Zusatzbilder (Ansichten aus dem Konfigurator): höchstens 4, nur bei einer einzigen Position im PDF
-  a.mail_kunde = await mails(a, (Array.isArray(b.bilder) ? b.bilder : []).slice(0, 4).map(x => ({ titel: kurz(x?.titel, 60), bild: bildOk(x?.bild, 300000) })).filter(x => x.bild));
-  const antwort = { vorgang: a.nr, nummer: a.positionen[0].code, bestaetigung: a.mail_kunde !== false, vorgaenge: a.positionen.map((_, i) => ({ vorgang: a.positionen.length > 1 ? `${a.nr}-${i + 1}` : a.nr })) };
+  // Zusatzbilder (Ansichten aus dem Konfigurator): höchstens 4
+  const bilder = (Array.isArray(b.bilder) ? b.bilder : []).slice(0, 4).map(x => ({ titel: kurz(x?.titel, 60), bild: bildOk(x?.bild, 300000) })).filter(x => x.bild);
+  let bestaetigung = false;
+  try { bestaetigung = (await weitergeben(a, bilder)) === true; } catch (e) { console.error('Anfrage nicht weitergegeben', a.nr, e); }
+  const antwort = { vorgang: a.nr, nummer: a.positionen[0].code, bestaetigung, vorgaenge: a.positionen.map((_, i) => ({ vorgang: a.positionen.length > 1 ? `${a.nr}-${i + 1}` : a.nr })) };
   if (kennung) { if (gesendet.size > 5000) gesendet.clear(); gesendet.set(kennung, antwort); }
   return antwort;
 }
-// Kopie der Anfrage als JSON in DATEN/anfragen (ohne Bilder). Fehler nur ins Log: die E-Mail ist das Wichtigste.
+// Anfrage als JSON in DATEN/anfragen (ohne Bilder). Fehler nur ins Log, die Anfrage geht trotzdem an weitergeben().
 function ablegen(a) {
   try {
     const o = path.join(E.daten, 'anfragen'); fs.mkdirSync(o, { recursive: true });
@@ -76,36 +75,19 @@ function ablegen(a) {
   } catch (e) { console.error('Kopie der Anfrage nicht gespeichert', a.nr, e.message); }
 }
 
-/* ---------- 2. E-Mails und PDF ---------- */
-/** Eine Position in der Form der PDF-Vorlage */
-function paket(a, i) {
-  const p = a.positionen[i], nr = a.positionen.length > 1 ? `${a.nr}-${i + 1}` : a.nr;
-  return { erstellt: new Date(a.eingang).toISOString(), vorgang: { nummer: nr, version: 1, status: a.status, titel: p.titel, menge: p.menge, erstelltAm: a.eingang, uebermitteltAm: a.eingang, kommentar: [p.hinweis, a.kommentar].filter(Boolean).join('\n\n') },
-    kunde: { firma: a.kontakt.unternehmen, ansprechpartner: a.kontakt.name, email: a.kontakt.email, telefon: a.kontakt.telefon, anschrift: { plz: a.kontakt.plz, ort: a.kontakt.ort } }, vertrieb: null, produkt: { id: p.produkt, name: p.name },
-    nummern: { endproduktnummer: p.code, katalogartikel: p.katalog, typenschluessel: p.typ }, merkmale: p.merkmale.map(m => ({ gruppe: m.group, merkmal: m.c, bezeichnung: m.name, wert: m.value, wertBezeichnung: m.valueName, code: m.code })),
-    stueckliste: p.stueckliste.map((l, n) => ({ position: n + 1, rolle: l.rolle, gruppe: l.gruppe, material: l.sap || l.shop, sapMaterial: l.sap, shopArtikel: l.shop, bezeichnung: l.text, menge: l.menge, mengeJeEinheit: l.menge / p.menge, listenpreis: null, einzelpreis: null, gesamtpreis: null, aufAnfrage: true })),
-    preise: { waehrung: 'EUR', netto: null, vollstaendig: false, hinweis: 'Preis auf Anfrage.' } };
+/* ---------- 2. Weitergeben ---------- */
+/**
+ * Hier schließt die Agentur ihren Versand an (E-Mail an Vertrieb und Kunde, eigene Vorlagen, CRM …). Bis dahin passiert nichts
+ * außer der Ablage in DATEN/anfragen und einem Eintrag im Log.
+ * @param {{ nr: string, eingang: string, kontakt: { name: string, email: string, unternehmen: string, telefon: string, plz: string, ort: string },
+ *   positionen: Array<{ produkt: string, name: string, titel: string, menge: number, werte: object, hinweis: string, bild: string, code: string, typ: string,
+ *   merkmale: Array<{ name: string, valueName: string }>, stueckliste: Array<{ sap: string, shop: string, text: string, menge: number }> }>, kommentar: string }} a
+ *   bild: Ansicht der Ausführung als data:-Adresse (JPEG/PNG/WebP) oder ''; code: SCHÄFER-Code; typ: Typenschlüssel
+ * @param {Array<{ titel: string, bild: string }>} bilder weitere Ansichten aus dem Konfigurator (data:-Adressen)
+ * @returns {Promise<boolean>} true, wenn der Kunde eine Bestätigung bekommt – der Konfigurator zeigt dann „Bestätigung an …“.
+ *   Fehler hier werden geloggt; der Kunde sieht trotzdem seine Vorgangsnummer. Ansprechpartner und Telefon: KONTAKT (server/produkt.js).
+ */
+async function weitergeben(a, bilder) {
+  console.log(`Anfrage ${a.nr}: ${a.positionen.length} Ausführung(en) von ${a.kontakt.email} – abgelegt in ${path.join(E.daten, 'anfragen')} (${bilder.length} Ansichten, Kontakt ${KONTAKT.name})`);
+  return false;
 }
-// PDF-Angebotsunterlagen zu Position i als Buffer (Mail-Anhang). Preise sind ausgeschaltet („auf Anfrage“).
-const pdfFuer = (a, i, bilder = []) => angebotPdf(paket(a, i), { marke: PLATTFORM, bereich: KONTAKT, image: a.positionen[i].bild || null, bilder, beschreibung: a.positionen[i].beschreibung || '', preise: false });
-/** Verschickt die Bestätigung an den Kunden und eine Mail an den Vertrieb (VERTRIEB_MAIL).
-    @returns {Promise<boolean>} ob die Kundenbestätigung angenommen wurde. Fehler werden geloggt, nie geworfen (die Kopie ist schon abgelegt). */
-async function mails(a, bilder) {
-  try {
-    const eingang = new Date(a.eingang), anhaenge = [], pos = [];
-    for (const [i, p] of a.positionen.entries()) {
-      const nummer = paket(a, i).vorgang.nummer, m = /^data:image\/(\w+);base64,(.+)$/.exec(p.bild), cid = m ? `konfiguration-${i + 1}` : '';
-      anhaenge[i] = []; anhaenge[i].push({ filename: `SCHAEFER_Angebotsunterlagen_${nummer}.pdf`, content: await pdfFuer(a, i, a.positionen.length > 1 ? [] : bilder), contentType: 'application/pdf' });
-      if (m) anhaenge[i].push({ filename: `${cid}.${m[1] === 'jpeg' ? 'jpg' : m[1]}`, content: Buffer.from(m[2], 'base64'), contentType: `image/${m[1]}`, cid });
-      pos.push({ nummer, produkt: p.name, titel: p.titel, menge: p.menge, auswahl: p.merkmale.filter(x => x.valueName).map(x => [x.name, String(x.valueName)]), code: [p.katalog ? 'Artikelnummer' : 'SCHÄFER-Code', p.code], typ: p.typ, bild: cid, preis: 'auf Anfrage', hinweis: [p.hinweis, a.positionen.length > 1 ? '' : a.kommentar].filter(Boolean).join('\n\n') });
-    }
-    // Der Kunde bekommt eine Bestätigung (seine Antwort geht an den Vertrieb), der Vertrieb alle Positionen mit den PDFs
-    const k = a.kontakt, v = KONTAKT;
-    // Höchstens wenige Bestätigungen je Empfänger und Tag: Das Formular soll niemandem fremde E-Mails schicken können
-    const kunde = zaehlen('mail-an:' + k.email, E.grenzen.mailsJeEmpfaenger, 24 * 60) && await mailSenden({ an: k.email, antwortAn: E.vertrieb, ...requestReceived({ name: k.name, eingang, telefon: v.telefon, kontakt: `Ihr Ansprechpartner von ${v.name}`, bereich: v.name, antwortbar: !!E.vertrieb, positionen: pos }), anhaenge: anhaenge.flat() });
-    if (E.vertrieb) await mailSenden({ an: E.vertrieb, antwortAn: k.email, ...requestToSales({ bereich: v.name, eingang, kommentar: pos.length > 1 ? a.kommentar : '', kontakt: [['Firma', k.unternehmen], ['Name', k.name], ['E-Mail', k.email], ['Telefon', k.telefon], ['Ort', [k.plz, k.ort].filter(Boolean).join(' ')]].filter(x => x[1]), positionen: pos }), anhaenge: anhaenge.flat() });
-    else console.warn(`Anfrage ${a.nr}: VERTRIEB_MAIL ist nicht gesetzt – nur die Kopie in DATEN/anfragen und die Bestätigung an den Kunden.`);
-    return kunde;
-  } catch (e) { console.error('E-Mails zur Anfrage', a.nr, e); return false; }
-}
-
