@@ -1,3 +1,12 @@
+<!-- claude:spind-schlank-20261218:start -->
+## Abgespeckte Spind-Version ohne Admin-Bereich – 18.12.2026, Claude Code
+
+- **Auftrag (Jakob):** Ganz abgespeckte Version nur mit dem Spind, Produktauswahl davor ja, Admin-Bereich komplett raus; Änderungen nur direkt im Code.
+- **Umsetzung:** Neuer eigenständiger Ordner `schaefer-spind/` (README, CLAUDE.md). Spind liegt in `produkt/` und wird direkt ausgeliefert (Adresse mit Prüfsumme des Ordners). Server ohne Datenbank: Katalog, Produkt, SCHÄFER-Codes (gemerkt in `daten/codes.json`), Anfrage per E-Mail an `VERTRIEB_MAIL` mit PDF und Kopie als JSON. Entfernt: Admin, Konten, Zwei-Faktor, Upload/Teileverwaltung, Blob, Entwicklerpasswort, Geschäftsbereiche, Warenkorb mit Schlüssel. Tests `npm test` (Ordnerprüfung, ganzer Ablauf, KL26), Workflow `spind.yml`. Im Chrome geprüft: Auswahl, Konfigurator, Warenkorb, Anfrage.
+- **Nachtrag 21.12.2026:** E-Mail-Versand samt Mail- und PDF-Vorlagen entfernt (macht die Agentur); Anfragen liegen als JSON in `daten/anfragen/` und gehen an `weitergeben()` in `server/anfragen.js`. Teil-Logos und Logo-Statue aus den Raum-GLBs entfernt, stattdessen überall das komplette SCHÄFER-Werke-Logo hochauflösend an der Wand (Tabelle `LOGO` in `szenen.js`). Kontakt heißt „SCHÄFER Werke“.
+- **Stand:** Branch `feat/spind-schlank`, Pull Request offen. `schaefer-configurator/` unverändert. Noch kein eigenes Deployment.
+<!-- claude:spind-schlank-20261218:end -->
+
 <!-- claude:kl26-typen-20261207:start -->
 ## Kleiderspind KL26: Produktgruppen, Typenschlüssel, Doppel-Abteile in 3D – 07.12.2026, Claude Code
 
