@@ -212,7 +212,7 @@ export const schlitzBogen = (cx, cy, r, a0, a1) => { const b = Math.tan((a1 - a0
 export function fuesse(b, ziel, xs, zs, h, { d = M('fussD'), rolle = false } = {}) {
   const g = b.gruppe('Füße', [0, 0, 0], { in: ziel });
   for (const x of xs) for (const z of zs) { const lage = { o: [x, 0, z], u: X, v: NZ, in: g, still: true }; // Teil: z nach oben, y nach hinten
-    if (rolle) { b.zukauf('lenkrolle', { ...lage, v: Z, u: NX }); if (z > 0) b.zukauf('feststeller', { ...lage, v: Z, u: NX }); continue; } if (d === M('fussD') && h >= 18) { b.zukauf('fuss', lage); continue; }
+    if (rolle) { b.zukauf('lenkrolle', { ...lage, v: Z, u: NX }); if (z > 0) b.zukauf('feststeller', { ...lage, v: Z, u: NX }); continue; } if (d === M('fussD') && h >= 18 && !b.fern) { b.zukauf('fuss', lage); continue; }
     const m = Math.min(8, h - 7.5); b.dreh('Nivellierfuß Teller', 'zink', [[d, 1.8], [d * 0.94, 1.1], [d * 0.55, 1.5], [d * 0.42, 1.4]], [x, 0, z], 'y', { in: g }); b.prisma('Nivellierfuß Mutter', 'zink', { o: [x, 5.8, z], u: Z, v: X, t: m, kontur: sechseck(0, 0, 19), in: g }); b.zylinder('Nivellierfuß Spindel M12', 'zink', 12, h - 5.8 - m + 9, [x, 5.8 + m, z], 'y', { in: g }); b.zylinder('Schutzkappe', 'matt', d + 1, 1, [x, 0, z], 'y', { in: g, still: true }); }
 }
 /** Sockel 100 oder 200 mm: vier Ecken und vier Blenden, die seitlichen laufen durch; belueftet = Rechteckschlitze vorn und hinten. y = Oberkante der Füße, hoch: Überstand über die Unterkante des Rahmens */
@@ -253,7 +253,7 @@ export function schrank(b, o, versatz = 0, wurzel = b.wurzel) {
     if (o.ebenen !== false) l.push(ebenen(b, { yu, yo, n: k === 1 ? (HE_ZAHL[o.H] || he) : he, x, zv, abstand, traversen: D, in: g }));
     if (i) { const yb = yu, h = Math.min(12, co.schicht - tr - 1); b.wanne('Trennboden', stoff, { o: [-D / 2 + 1, yb, -G / 2 + 1], u: Z, v: X, b: G - 2, h: D - 2, t: 1.5, r: 1.5, kanten: { links: [h], rechts: [h], oben: [h], unten: [h] }, loecher: o.kanal ? [-1, 1].slice(i - 1).map(q => { const [kb, kt] = o.kanal, W = D - 2, x0 = q < 0 ? 8 : W - kb - 10; return rechteck(8, x0, 10 + kt, x0 + kb + 2, 2); }) : [], in: g }); } }
   // Für die Ansicht: wie viel Licht durch die Öffnungen in den Innenraum fällt (nur bei einem einzelnen Schrank)
-  if (!versatz && wurzel === b.wurzel && o.dach !== false) { const licht = { loch: 0.62, glas: 0.85, zu: 0, wand: 0, ohne: 1 }, tueren = {}; for (const [a, art] of [['v', o.vorn], ['h', o.hinten]]) if (art && !['wand', 'ohne'].includes(art)) for (let i = 0; i < k; i++) for (const q of (a === 'v' ? o.geteiltV : o.geteiltH) ? ['l', 'r'] : ['']) tueren[`${id}${a}${i}${q}`] = a === 'v' ? 'vorn' : 'hinten';
-    b.innen = { b: C / 2 + 3, t: F / 2 + 4, y0, y1: y0 + A + 2, vorn: licht[o.vorn] ?? 1, hinten: licht[o.hinten] ?? 1, seiten: o.seiten === true ? 0 : o.seiten ? 0.5 : 1, boden: o.bodenblech ? 0 : 1, tueren }; }
+  if (!versatz && (wurzel === b.wurzel || wurzel.baustein) && o.dach !== false) { const licht = { loch: 0.62, glas: 0.85, zu: 0, wand: 0, ohne: 1 }, tueren = {}; for (const [a, art] of [['v', o.vorn], ['h', o.hinten]]) if (art && !['wand', 'ohne'].includes(art)) for (let i = 0; i < k; i++) for (const q of (a === 'v' ? o.geteiltV : o.geteiltH) ? ['l', 'r'] : ['']) tueren[`${id}${a}${i}${q}`] = a === 'v' ? 'vorn' : 'hinten';
+    (wurzel.baustein ? wurzel : b).innen = { b: C / 2 + 3, t: F / 2 + 4, y0, y1: y0 + A + 2, vorn: licht[o.vorn] ?? 1, hinten: licht[o.hinten] ?? 1, seiten: o.seiten === true ? 0 : o.seiten ? 0.5 : 1, boden: o.bodenblech ? 0 : 1, tueren }; }
   return { g, ...m, y0, ebenen: l, oben: y0 + A, ziel: { g, lack: stoff }, stoff, teilung: co };
 }

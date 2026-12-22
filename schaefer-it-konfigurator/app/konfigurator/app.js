@@ -649,7 +649,7 @@ function schritteBilden() {
   const ohne = S.def.characteristics.filter(c => !gruppen.some(g => g.id === c.group));
   const merkmalSchritte = [...gruppen.map(g => ({ id: g.id, name: g.name, ansicht: g.ansicht, merkmale: S.def.characteristics.filter(c => c.group === g.id) })),
     ...(ohne.length ? [{ id: 'weitere', name: 'Weitere Angaben', merkmale: ohne }] : [])].filter(s => !S.ev || s.merkmale.some(sichtbar));   // gibt es bei dieser Auswahl nichts zu entscheiden, entfällt der Schritt
-  merkmalSchritte.push(...P.schritte.map(x => ({ id: x.id, name: x.name, merkmale: [], eigen: x })));   // eigene Schritte des Pakets
+  for (const x of P.schritte) { const i = x.vor ? merkmalSchritte.findIndex(s => s.id === x.vor) : -1, neu = { id: x.id, name: x.name, merkmale: [], eigen: x }; if (i < 0) merkmalSchritte.push(neu); else merkmalSchritte.splice(i, 0, neu); }   // eigene Schritte des Pakets, auf Wunsch vor einer Gruppe
   S.schritte = [...merkmalSchritte, { id: 'zusammenfassung', name: 'Zusammenfassung', merkmale: [] }, { id: 'anfrage', name: 'Anfrage', merkmale: [] }];
 }
 // Zahl zweistellig („03“)
@@ -1487,6 +1487,8 @@ async function start() {
         if (text) { korbBalken(); return; }
         zeichnen(); if (!ohne3d) bauPlanen();
       },
+      /** Artikel dieser Auswahl: [{ menge, nr, name, gruppe }], ohne Preise */
+      artikel: () => (S.ev?.bom.lines || []).map(l => ({ menge: l.qty, nr: l.sap || '', name: l.text || l.name, gruppe: l.group || '' })),
       /** Merkmale aus einem eigenen Schritt setzen: { merkmal: wert }. Es gelten dieselben Regeln wie bei einem Klick auf eine Auswahl */
       waehlen(neu) {
         if (sendet) return; const ids = Object.keys(neu).filter(id => charById(S.def, id)); if (!ids.length) return;

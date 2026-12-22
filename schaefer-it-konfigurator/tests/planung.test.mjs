@@ -38,3 +38,23 @@ test('Netzleitungen: jede Dose nur einmal, Netzteil A und B an getrennten PDUs',
   assert.ok(links > 10 && Math.abs(links - rechts) <= 6, `${links} links, ${rechts} rechts`); assert.equal(b.kabelzahl.strom, links + rechts);
 });
 test('Höheneinheiten je Schrankart wie im Katalog', () => { assert.deepEqual(heFelder(werte({ hoehe: '2200' })), [47]); assert.deepEqual(heFelder(werte({ art: 'colo3', hoehe: '2200', breite: '800' })), [15, 15, 15]); });
+
+/* ---------- Serverraum ---------- */
+const raum = await import('../werkzeug/bau/raumplan.js'), { raumBauen, trassenLage } = await import('../werkzeug/bau/raum.js'), rdef = { id: 'serverraum', ...(await import('../werkzeug/pakete/serverraum/def.mjs')).default }, raumWerte = (id, w = {}) => { const g = evaluate(rdef, { ...rdef.start, ...w }).values, v = raum.raumVorlage(id, g), x = { ...g, ...v, ...w }; return evaluate(rdef, { ...x, ...raum.abgeleitet(raum.lesenRaum(x.plan), x) }).values; };
+// Exemplare eines Bausteins oder Gruppen dieses Namens
+const zaehle = (b, name) => { let n = 0; const geh = g => { if (g.name === name && (g.muster || name === 'Kaltgangeinhausung')) n++; g.kinder.forEach(geh); }; geh(b.wurzel); return n; };
+test('Raumplan: lesen und schreiben, Unsinn fällt weg', () => {
+  assert.equal(raum.schreibenRaum(raum.lesenRaum('0.-12.0.ssK_5.12.2.nLs')), '0.-12.0.ssK_5.12.2.nLs'); assert.deepEqual(raum.lesenRaum('x_1.2.9.ss_1.2.0.__<b>'), []); assert.deepEqual(raum.lesenTypen('s:8sb.10sb~x:1sa~n:'), { s: '8sb.10sb', n: '' });
+});
+test('Raumvorlagen: ohne Überschneidung im Raum, Kaltgänge passen, 3D-Modell und Stückzahlen stimmen überein', () => {
+  for (const [id] of raum.RAUMVORLAGEN) for (const breite of ['600', '800']) for (const tiefe of ['1000', '1200']) { const w = raumWerte(id, { breite, ...(id === 'ki' ? {} : { tiefe }) }), l = raum.lesenRaum(w.plan), name = `${id} ${breite} × ${w.tiefe}`; assert.deepEqual(raum.pruefen(l, w), [], name);
+    const b = raumBauen(w), z = raum.zaehlen(l, w); assert.equal(zaehle(b, 'Systemträger'), z.traeger, `${name}: Systemträger`); assert.equal(Object.keys(raum.TYPEN).filter(raum.istRack).reduce((n, t) => n + zaehle(b, raum.TYPEN[t].name), 0), z.racks, `${name}: Racks`); assert.equal(zaehle(b, 'SideCooler') > 0, z.kuehler > 0); assert.equal(zaehle(b, 'Kaltgangeinhausung'), w.einhausung === 'kalt' ? z.gaenge : 0, `${name}: Gänge`); }
+});
+test('Serverraum: Artikel mit Katalognummern in der richtigen Menge', () => {
+  const w = raumWerte('kaltgang'), z = raum.zaehlen(raum.lesenRaum(w.plan), w), l = evaluate(rdef, w).bom.lines, m = nr => l.find(x => x.sap === nr)?.qty; assert.equal(z.racks, 12); assert.equal(m('B50820123605'), 12); assert.equal(m('510201250'), 2); assert.equal(m('506790200'), 14); assert.equal(m('506341400'), 6); assert.equal(m('506341700'), 2); assert.equal(m('506340050'), 2); assert.equal(m('506780450'), z.traeger); assert.equal(m('7860206'), 24); assert.ok(l.every(x => !x.missing));
+  const offen = evaluate(rdef, { ...w, einhausung: 'ohne' }).bom.lines; assert.ok(offen.some(x => x.sap === '506790100')); assert.ok(!offen.some(x => x.group === 'Kaltgang'));
+});
+test('Stammkabel im Raum liegen in der Trasse', () => {
+  const w = raumWerte('gross'), b = raumBauen(w), t = trassenLage(w), l = raum.lesenRaum(w.plan), quer = l.map(r => raum.imRaum(r, 0, t.mitte)[1]); let n = 0; jedesTeil(b, (q, m) => { if (q.name !== 'Stammkabel') return; n++; for (const p of [q.rohr.punkte[0], q.rohr.punkte.at(-1)]) { const [, y, z] = anwenden(m, p); assert.ok(quer.some(c => Math.abs(z - c) < t.breite / 2), `z ${z.toFixed(0)}`); assert.ok(y > +w.doppelboden + t.y && y < +w.doppelboden + t.y + 100, `y ${y.toFixed(0)}`); } }); assert.ok(n > 60, `${n} Stammkabel`);
+});
+test('Gangbreite ändern rückt die Reihen, der Gang bleibt eingehaust', () => { const w = raumWerte('gross'), l = raum.angleichen(raum.lesenRaum(w.plan), w, w, 1800), g = raum.gaenge(l, w); assert.deepEqual(g.map(x => [x.gang, x.passt]), [[1800, true], [1800, true]]); });

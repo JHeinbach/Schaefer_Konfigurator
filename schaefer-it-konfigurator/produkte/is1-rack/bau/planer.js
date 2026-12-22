@@ -49,7 +49,8 @@ export function rackPlan(esc, plan, felder, { wahl = 0, ziel = 0 } = {}) {
   return `<div class="bp-rack" data-bp-rack style="grid-template-rows:${raster(felder)}" role="group" aria-label="Rack-Plan">${z.join('')}</div>`;
 }
 
-export function planer(k) {
+/** raum: Teil des Raumplaners, ohne Füllen mit Blindblenden */
+export function planer(k, { raum = false } = {}) {
   let wahl = 0, ziel = 0, zug = null, stumm = false; const w = () => k.werte(), felder = () => heFelder(w()), plan = () => belegung(w(), felder()), text = p => schreiben(p.filter(x => x.id !== 'x0').map(x => ({ he: x.he, id: x.id })));
   const frei = (plaetze, he, h, f = felder()) => { const n = f.reduce((a, x) => a + x, 0); let s = 0, gleich = false; for (const x of f) { if (he > s && he + h - 1 <= s + x) gleich = true; s += x; } return gleich && he > 0 && he + h - 1 <= n && !plaetze.some(p => p.he < he + h && p.he + p.hoehe > he); };
   /** Unterste HE für ein Teil der Höhe h: Oberkante an der gewünschten HE, sonst der nächste freie Platz darunter, dann darüber */
@@ -70,7 +71,7 @@ export function planer(k) {
     const gruppen = [...Object.entries(GRUPPEN).map(([id, n]) => [n, Object.keys(TECHNIK).filter(t => TECHNIK[t].gruppe === id)]), ['SCHÄFER Einbauten', Object.keys(EINBAU).filter(x => x !== 'x0')]];
     return `${STIL}<div class="gruppe"><div class="gruppe-kopf"><h3>Vorlage</h3></div><div class="optionen">${VORLAGEN.map(([id, n]) => `<button type="button" class="opt" data-bp-vorlage="${id}"><span>${n}</span></button>`).join('')}<button type="button" class="opt" data-bp-vorlage=""><span>Leeren</span></button></div></div>
     <div class="gruppe"><div class="bp-akt" role="status">${g ? `<b>${k.esc(nameVon(g.id))}, HE ${g.he}${g.hoehe > 1 ? ` bis ${g.he + g.hoehe - 1}` : ''}</b><button type="button" data-bp-tun="hoch" aria-label="Nach oben">↑</button><button type="button" data-bp-tun="runter" aria-label="Nach unten">↓</button>${['xs', 'xl', 'x0'].includes(g.id) ? '' : '<button type="button" data-bp-tun="noch">Noch eins</button>'}<button type="button" data-bp-tun="weg">Entfernen</button>` : `<b>${ziel ? `HE ${ziel} gewählt` : 'Platz oder Gerät wählen'}</b>`}</div>
-    <div class="bp-feld">${rackPlan(k.esc, p, f, { wahl, ziel })}<div class="bp-liste">${gruppen.map(([n, l]) => `<h4>${n}</h4>${l.map(zeilen).join('')}`).join('')}${p.frei > 0 && p.plaetze.length ? '<button type="button" class="bp-wahl g-einbau" data-bp-fuellen><i></i><span>Freie HE mit Blindblenden schließen</span></button>' : ''}</div></div>
+    <div class="bp-feld">${rackPlan(k.esc, p, f, { wahl, ziel })}<div class="bp-liste">${gruppen.map(([n, l]) => `<h4>${n}</h4>${l.map(zeilen).join('')}`).join('')}${!raum && p.frei > 0 && p.plaetze.length ? '<button type="button" class="bp-wahl g-einbau" data-bp-fuellen><i></i><span>Freie HE mit Blindblenden schließen</span></button>' : ''}</div></div>
     <p class="bp-summe"><b>${p.n - p.frei} von ${p.n} HE belegt</b>${s.geraete ? `, ${s.geraete} Geräte, rund ${zahl(s.kg)} kg, rund ${zahl(s.watt / 1000, 1)} kW` : ''}${p.kein.filter(x => TECHNIK[x]).length ? `<small>Ohne Platz: ${[...new Set(p.kein.filter(x => TECHNIK[x]).map(nameVon))].map(k.esc).join(', ')}</small>` : ''}<small>Gewicht und Leistung sind Richtwerte. Server, Netzwerktechnik und Kabel zeigen Ihre Planung und gehören nicht zum Angebot.</small></p></div>`;
   };
   function klick(e) {

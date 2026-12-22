@@ -135,7 +135,7 @@ Wichtig: Kataloge enthalten keine Fertigungszeichnungen. Biegeradien, Innenteile
 - RMS 442: Breite 179 mm ohne und 206 mm mit LTE; der Katalog zeigt nur eine Zeichnung.
 - Bei einzelnen Artikeln steht dieselbe Nummer an zwei Ausführungen. Übernommen ist die Nummer aus der Produkttabelle.
 
-## Produkte (28, 832 verschiedene Artikelnummern)
+## Produkte (29, 844 verschiedene Artikelnummern)
 
 | Produkt | Adresse | Merkmale | Regeln | Artikelnummern |
 |---|---|---|---|---|
@@ -160,6 +160,7 @@ Wichtig: Kataloge enthalten keine Fertigungszeichnungen. Biegeradien, Innenteile
 | OCP Rack | `/ocp-rack` | 14 | 3 | keine veröffentlicht |
 | ProtectaCool Rack | `/protectacool` | 3 | 0 | keine veröffentlicht |
 | PX Rack | `/px-rack` | 17 | 39 | 68 |
+| Serverraum | `/serverraum` | 36 | 2 | 76 |
 | SideCooler DX | `/sidecooler-dx` | 10 | 4 | keine veröffentlicht |
 | SideCooler Enterprise | `/sidecooler-enterprise` | 16 | 1 | 2 |
 | SideCooler HPC | `/sidecooler-hpc` | 7 | 0 | 2 |

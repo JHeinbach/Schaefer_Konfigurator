@@ -13,18 +13,22 @@ import { PDU_ARTEN } from './pdu-arten.js';
 /** Türwert (Ziffer der Artikelnummer) → Bauart und Flügelzahl */
 const TUER = { loch: ['loch', 0], glas: ['glas', 0], zu: ['zu', 0], loch2: ['loch', 1], glas2: ['glas', 1], zu2: ['zu', 1], wand: ['wand', 0], ohne: ['ohne', 0] };
 export { HE_JE_FACH };
-export function rackBauen(w) {
-  const B = +w.breite, T = +w.tiefe, H = +w.hoehe, sockel = (w.sockel || '0').split('-'), b = new Bau('IS-1 Rack'), k = { colo2: 2, colo3: 3 }[w.art] || 1, ip = w.art === 'ip54', [vorn, gV] = TUER[w.vorn], [hinten, gH] = TUER[w.hinten];
+/** Rack in eine Gruppe bauen. grob: vereinfachte Kabel für die Raumansicht, ausgang: Weg der Stammkabel nach draußen. Rückgabe: Maße und Ebenen aus schrank() */
+export function rackIn(b, ziel, w, { grob = false, ausgang = null } = {}) {
+  const B = +w.breite, T = +w.tiefe, H = +w.hoehe, sockel = (w.sockel || '0').split('-'), k = { colo2: 2, colo3: 3 }[w.art] || 1, ip = w.art === 'ip54', [vorn, gV] = TUER[w.vorn], [hinten, gH] = TUER[w.hinten];
   const o = { B, H, T, farbe: w.farbe, vorn, hinten, geteiltV: !!gV, geteiltH: !!gH, seiten: w.seiten !== 'nein', sockel: +sockel[0], sockelLuft: sockel[1] !== 'zu', luefter: w.dach === 'zu' ? 0 : (+w.luefter || 0) * 2 + (w.art === 'netzluft' ? 2 : 0), dachZu: w.dach === 'zu', wand54: ip, faecher: k, kanal: k > 1 ? KANAL(B) : null, heJeFach: k > 1 ? Array(k).fill(HE_JE_FACH[k][B][H]) : null, griff: !w.schloss || w.schloss === 'griff' ? 'standard' : w.schloss, rollen: w.stand === 'rollen' && w.sockel === '0', bodenblech: ip || k > 1, rahmenVorn: k > 1 && B === 600 && T === 1200 ? 162 : undefined };
-  const s = schrank(b, o), { g, D, G, C, BH, p, y0, stoff } = s, F = s.F, e0 = s.ebenen[0], yi = y0 + p;
+  const s = schrank(b, o, 0, ziel), { g, D, G, C, BH, p, y0, stoff } = s, F = s.F, e0 = s.ebenen[0], yi = y0 + p;
   if (w.boden && w.boden !== 'ohne' && !o.bodenblech) bodenmodul(b, g, { D, G, y: yi - 14, mit: w.boden === 'kabel' });
   if (k > 1) coloAusbau(b, g, s, { B, T, k });
   if (w.schottung === 'ja') schottung(b, g, { D, y: yi, h: BH, z: e0.zv, zVorn: F / 2, x: e0.x, stoff });
   if (w.kabel === 'manager') for (const q of B === 700 ? [-1] : [-1, 1]) kabelmanager(b, g, { x: q * (D / 2 - 47), y: yi, z: e0.zv, h: BH, he: { 1200: 25, 2000: 41, 2200: 45 }[H] || 41, stoff });
   if (w.kabel === 'rinne') for (const q of [-1, 1]) kabelrinne(b, g, { x: q * (D / 2 - 51), y: yi, z: -F / 2 + p + 4, h: BH, stoff });
   const pdus = []; if (+w.pdus && k === 1) { const a = PDU_ARTEN[w.pduart]; for (let i = 0; i < +w.pdus; i++) { const q = i ? 1 : -1, eng = B < 800; const pg = pduSenkrecht(b, g, { x: q * (eng ? D / 2 - 36 : (D / 2 + 254) / 2), y: yi + Math.max(10, (BH - a.L) / 2), z: eng ? e0.zh - 64 : e0.zh + 14, art: { ...a, farbe: w.pdufarbe || a.farbe, leitung: null } }), m = lageVon(pg); pdus.push({ dosen: pg.dosen.map(([x, art]) => Object.assign(anwenden(m, [x, 0, 1]), { art })), ende: anwenden(m, [a.L + 20, 0, -26]) }); } }
-  const plan = belegung(w, s.ebenen.map(e => e.n)); b.plan = plan; const trasse = trasseUeberRack(b, g, s, w); einsetzen(b, g, s, w, plan, { pdus, trasse });
-  b.masse = { breite: B, hoehe: H + +sockel[0], tiefe: T };
+  const plan = belegung(w, s.ebenen.map(e => e.n)); b.plan = plan; const trasse = ausgang ? { aus: ausgang(s) } : trasseUeberRack(b, g, s, w); einsetzen(b, g, s, w, plan, { pdus, trasse, grob }); return { ...s, vorn, gV, sockel: +sockel[0] };
+}
+export function rackBauen(w) {
+  const b = new Bau('IS-1 Rack'), s = rackIn(b, b.wurzel, w), { C, F, y0, vorn, gV } = s, B = +w.breite, T = +w.tiefe, H = +w.hoehe, k = s.ebenen.length;
+  b.masse = { breite: B, hoehe: H + s.sockel, tiefe: T };
   const gy = y0 + s.A / 2 + (k === 2 ? -s.A / 4 : 0), zu = vorn !== 'ohne' && vorn !== 'wand';
   b.ansichten = [{ id: 'hero', name: 'Perspektive', richtung: [-0.6, 0.2, 1.4] }, { id: 'offen', name: 'Innenraum', richtung: [-0.52, 0.2, 1.3], offen: true }, { id: 'hinten', name: 'Rückseite', richtung: [0.62, 0.22, -1.4] }, { id: 'hintenoffen', name: 'Rückseite offen', richtung: [0.5, 0.2, -1.4], offen: true }, ...(zu ? [{ id: 'griff', name: 'Griff', richtung: [-0.35, 0.12, 1], ziel: [(gV ? 24 : -C / 2 + 26), gy, F / 2], groesse: 260 }] : []), { id: 'ebene', name: '19-Zoll-Ebene', richtung: [-0.35, 0.2, 1], ziel: [B / 2 - 130, y0 + 170, F / 2 - 90], groesse: 330, offen: true }, { id: 'dach', name: 'Dach', richtung: [-0.5, 1.3, 1], ziel: [0, s.oben, 0], groesse: B * 1.1 }];
   return b;
@@ -36,8 +40,8 @@ export function einsetzen(b, g, s, w, plan, { pdus = [], trasse = null, grob = f
     const q = b.gruppe('Einbau', [e.x, y, e.zv], { in: e.gruppe }), t = einbauAngaben(p.id, w, e.zv - e.zh); TEILE[t.art](b, q, { stoff: s.stoff, abstand: e.zv - e.zh, id: `e${i}`, ...t, art: t.variante }); if (p.id === 'xr') je[p.feld].panels.push([y + p.hoehe * HE / 2, e.zv]); });
   for (const id of plan.kein) if (!TECHNIK[id] && (id !== 'x0' || !je.some(q => q.geraete.length))) b.hinweise.push(`${nameVon(id)}: kein Platz mehr`);
   if (w.verkabelung !== 'ja') return; const einzeln = s.ebenen.length === 1, { D, F, G, y0 } = s, unten = einzeln && w.boden !== 'zu' && w.art !== 'ip54';
-  const aus = !einzeln ? null : trasse ? trasse.aus : unten ? { art: 'unten', x: -(D / 2 - 92), y: 3, z: -G / 2 + 70 } : null;
-  s.ebenen.forEach((e, i) => { if (je[i].geraete.length) b.kabelzahl = verkabeln(b, e.gruppe, { ...je[i], ebene: e, D, F, dosen: pdus.map(p => p.dosen), hinten: -F / 2 + 8, grob, aus }); });
+  const boden = unten ? { art: 'unten', x: -(D / 2 - 92), y: 3, z: -G / 2 + 70 } : null, aus = !einzeln ? null : trasse ? trasse.aus : boden;
+  s.ebenen.forEach((e, i) => { if (je[i].geraete.length) b.kabelzahl = verkabeln(b, e.gruppe, { ...je[i], ebene: e, D, F, dosen: pdus.map(p => p.dosen), hinten: -F / 2 + 8, grob, aus, ausKupfer: grob ? boden : null }); });
   // Zuleitung der PDUs: oben heraus, an der Schrankseite nach unten in den Boden
   if (unten) pdus.forEach((p, i) => { const [x, y, z] = p.ende, q = x < 0 ? -1 : 1, xs = q * (D / 2 - 14); b.kabel('PDU-Zuleitung', KABEL.a, 13, [[x, y, z], [x, y + 40, z], [(x + xs) / 2, y + 66, z - 10], [xs, y + 30, z - 16], [xs, (y + y0) / 2, z - 16], [xs, y0 + 60, z - 16 - i * 4], [xs - q * 14, 3, z - 24]], { fein: grob ? 2 : 6, seiten: grob ? 5 : 9, in: g }); });
 }

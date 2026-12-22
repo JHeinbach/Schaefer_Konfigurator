@@ -8379,7 +8379,7 @@
   },
   {
    "bild": "bilder/start-offen.webp",
-   "text": "mit PDUs und Fachböden",
+   "text": "mit Servern und Kabeln",
    "werte": {
     "art": "server",
     "breite": "800",
@@ -8389,9 +8389,11 @@
     "vorn": "loch",
     "hinten": "loch",
     "pdus": "2",
-    "fachboeden": 2,
-    "auszugboeden": 1,
-    "rangier": 3
+    "kabel": "manager",
+    "trasse": "gelb",
+    "bestueckung": "8sb.10sb.12sb.14sb.17sa.18sa.19sa.20sa.22sb.24sb.26sb.28sb.31sa.32sa.33sa.34sa.36uk.38pl.39xr.40na.41na.42xr.43pb",
+    "rangier": 2,
+    "verkabelung": "ja"
    }
   }
  ]
