@@ -27,7 +27,9 @@
      extras                    eigene Angaben neben den Merkmalen: { schluessel, lesen, setzen, gewaehlt, hinweis, kurz, fuerVorschau }
      alteWerte(werte)          frühere Links und Warenkörbe übernehmen
 
-   k sind die Werkzeuge aus baukasten.js, dazu: k.def, k.esc, k.toast, k.werte(), k.kit(), k.gesperrt(), k.geaendert(art)
+   k sind die Werkzeuge aus baukasten.js, dazu: k.def, k.esc, k.toast, k.werte(), k.kit(), k.gesperrt(), k.geaendert(art),
+   k.waehlen({ merkmal: wert }) setzt Merkmale aus einem eigenen Schritt. Merkmale mit „internal“: true erscheinen nirgends in der Oberfläche,
+   gehören aber zu Link und Code (z. B. der Plan eines eigenen Schritts als Textmerkmal mit affectsNumber)
    Inhalt: STANDARD · produktLaden(def, rahmen)
    ===================================================================== */
 // Aufgerufen von: app/konfigurator/app.js (produktLaden).

@@ -95,6 +95,14 @@ export function bestuecken(b, ebenen, liste, stoff) {
   for (const t of liste) { const he = t.art === 'fachboden' ? (t.schwer ? 2 : 1) : t.he || (t.variante === 'stahl2' ? 2 : 1); let k = f; while (k >= 0 && frei[k] < he) k--; if (k < 0) { b.hinweise.push(`${t.art}: kein Platz mehr`); continue; }
     const e = ebenen[k]; frei[k] -= he; const g = b.gruppe('Einbau', [e.x, e.y + frei[k] * HE, e.zv], { in: e.gruppe }); TEILE[t.art](b, g, { stoff, abstand: e.zv - e.zh, id: `e${n++}`, ...t, art: t.variante }); }
 }
+/** Wahl der 19-Zoll-Einbauten aus den Merkmalen, von oben nach unten */
+export function einbauListe(w, abstand) {
+  const l = [], n = k => Number(w[k]) || 0, mal = (k, t) => { for (let i = 0; i < n(k); i++) l.push({ ...t }); };
+  if (w.leuchte === 'ja') l.push({ art: 'leuchte' });
+  for (let i = 0; i < Math.max(n('rangier'), n('buerstenblenden')); i++) { if (i < n('rangier')) l.push({ art: 'rangierpanel', variante: w.rangierart || 'kunststoff', he: w.rangierart === 'stahl2' ? 2 : 1 }); if (i < n('buerstenblenden')) l.push({ art: 'buerstenblende' }); }
+  if (w.schublade && w.schublade !== 'ohne') l.push({ art: 'schublade', he: +w.schublade });
+  mal('auszugboeden', { art: 'fachboden', auszug: true, tiefe: bodenTiefe(abstand, true) }); mal('fachboeden', { art: 'fachboden', tiefe: bodenTiefe(abstand, false) || 400 }); mal('blenden', { art: 'blindblende', he: 1 }); return l;
+}
 /** Größte lieferbare Fachbodentiefe für einen Ebenenabstand (Einschubtiefe laut Katalog S. 84) */
 export const bodenTiefe = (abstand, auszug) => (auszug ? [[400, 422, 672], [500, 522, 772], [600, 522, 772]] : [[400, 447, 647], [500, 522, 747], [600, 622, 847]]).filter(([, a, c]) => abstand >= a && abstand <= c).map(z => z[0]).at(-1) || 0;
 
@@ -131,5 +139,5 @@ export function bodenmodul(b, ziel, { D, G, y, mit, t = 1.5 }) { // Breiten und 
     for (const s of [-1, 1]) { const h0 = s < 0 ? z0 : z1 - 20; b.kasten('Bürstenhalter', 'kunststoff:#2E3032', -bx, bx, oben - 10, oben - 3.5, h0, h0 + 20, { r: 2, achse: 'x', in: ziel }); const [k0, k1] = s < 0 ? [z0 + 20, m - 0.4] : [m + 0.4, z1 - 20]; b.kasten('Lamellen', 'buerste', -bx, bx, oben - 9, oben - 7, k0, k1, { in: ziel, still: true }); b.schild('Lamellenkamm', `lamellen|${Math.round(2 * bx / 3)}`, { o: [-bx, oben - 6.95, k1], u: X, v: NZ, b: 2 * bx, h: k1 - k0, in: ziel }); } }
 }
 /** iFlex-PDU senkrecht neben der hinteren Ebene mit Montagewinkeln oben und unten */
-export function pduSenkrecht(b, ziel, { x, y, z, art, s = 1 }) { const g = b.gruppe('PDU senkrecht', [x, y, z], { dreh: [0, 180, 90], in: ziel }); pdu(b, g, art); for (const q of [45, art.L - 45]) b.kant('Montagewinkel iFlex', 'zink', { o: [q - 15, 0, -M0 - 8], u: Y, v: NZ, laenge: 30, punkte: [[-40, 30 - 0], [-40, 0], [40, 0]].reverse(), t: 1.5, r: 1.5, in: g }); void s; return g; }
+export function pduSenkrecht(b, ziel, { x, y, z, art, s = 1 }) { const g = b.gruppe('PDU senkrecht', [x, y, z], { dreh: [0, 180, 90], in: ziel }); g.dosen = pdu(b, g, art).dosen; for (const q of [45, art.L - 45]) b.kant('Montagewinkel iFlex', 'zink', { o: [q - 15, 0, -M0 - 8], u: Y, v: NZ, laenge: 30, punkte: [[-40, 30 - 0], [-40, 0], [40, 0]].reverse(), t: 1.5, r: 1.5, in: g }); void s; return g; }
 const M0 = 52.6; void schwarz; void schluesselloch;

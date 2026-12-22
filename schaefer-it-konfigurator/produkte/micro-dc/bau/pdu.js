@@ -47,11 +47,11 @@ const teilen = (n, k) => Array.from({ length: k }, (_, i) => Math.floor(n / k) +
 export function pdu(b, ziel, o) {
   const [B, T0] = M('iflex'), t = M('wand'), T = o.doppelt ? 105 : T0, L = o.L, el = 'eloxal:' + (o.farbe || '#1B1C1F'), g = b.gruppe('Rack PDU', [0, 0, 0], { in: ziel }), smart = o.art !== 'basic';
   const p13 = M('teilung13'), p19 = M('teilung19'), pS = M('teilungS'), k = Math.max(1, o.gruppen || 1), a = teilen(o.c13 || 0, k), c = teilen(o.c19 || 0, k), s = teilen(o.schuko || 0, k), fuse = o.sicherung ? 26 : 0;
-  const lang = a.map((n, i) => n * p13 + c[i] * p19 + s[i] * pS), steuer = o.modul ? 146 : smart ? 104 : 0, rest = L - lang.reduce((x, y) => x + y, 0) - k * fuse, rand = 9, luft = Math.max(0, rest - steuer - (o.usv ? 58 : 0) - 2 * rand), l = Math.min(16, luft / (k + 1)), loecher = [], n = b.gruppe('Steckdosen', [0, 0, 0], { in: g });
+  const lang = a.map((n, i) => n * p13 + c[i] * p19 + s[i] * pS), steuer = o.modul ? 146 : smart ? 104 : 0, rest = L - lang.reduce((x, y) => x + y, 0) - k * fuse, rand = 9, luft = Math.max(0, rest - steuer - (o.usv ? 58 : 0) - 2 * rand), l = Math.min(16, luft / (k + 1)), loecher = [], n = b.gruppe('Steckdosen', [0, 0, 0], { in: g }), dosen = g.dosen = [];
   let x = rand + (luft > 80 ? 6 : 0); const phase = o.phasen3 ? i => 1 + Math.floor(i * 3 / k) : () => 1;
   for (let i = 0; i < k; i++) {
-    const x0 = x; for (let j = 0; j < s[i]; j++, x += pS) { schuko(b, n, x + pS / 2); loecher.push(feldMitte(x + pS / 2, 0, 43, 43)); } for (let j = 0; j < c[i]; j++, x += p19) { kalt(b, n, x + p19 / 2, true); loecher.push(feldMitte(x + p19 / 2, 0, 30.4, 38)); }
-    for (let j = 0; j < a[i]; j++, x += p13) { kalt(b, n, x + p13 / 2, false); loecher.push(feldMitte(x + p13 / 2, 0, 25, 35)); }
+    const x0 = x; for (let j = 0; j < s[i]; j++, x += pS) { schuko(b, n, x + pS / 2); loecher.push(feldMitte(x + pS / 2, 0, 43, 43)); } for (let j = 0; j < c[i]; j++, x += p19) { kalt(b, n, x + p19 / 2, true); dosen.push([x + p19 / 2, 'c19']); loecher.push(feldMitte(x + p19 / 2, 0, 30.4, 38)); }
+    for (let j = 0; j < a[i]; j++, x += p13) { kalt(b, n, x + p13 / 2, false); dosen.push([x + p13 / 2, 'c13']); loecher.push(feldMitte(x + p13 / 2, 0, 25, 35)); }
     b.prisma('Gravur', 'weiss', { o: [0, 0, 0], t: 0.05, kontur: feldMitte((x0 + x) / 2, 0, x - x0 + 5, B - 14, 4), loecher: [feldMitte((x0 + x) / 2, 0, x - x0 + 4, B - 15, 3.6)], in: g, still: true });
     if (fuse) { b.prisma('Überlastschalter', 'schwarz', { o: [0, 0, 0], t: 3, kontur: sechseck(x + fuse / 2 + 1, 0, 17), in: g }); b.dreh('Rückstelltaste', 'weiss', [[9, 5]], [x + fuse / 2 + 1, 0, 3], 'z', { in: g, still: true }); loecher.push(kreis(x + fuse / 2 + 1, 0, 11)); b.schild('Beschriftung', `text|B${i + 1} L${phase(i)}`, { o: [x + fuse / 2 - 11, 15, 0.08], b: 24, h: 4.5, in: g }); x += fuse; }
     x += l; }

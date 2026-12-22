@@ -6,7 +6,7 @@
    Einheiten: Millimeter. Nullpunkt Mitte des Produkts auf dem Boden; x rechts, y oben, z vorn.
    Inhalt
      1. Konturen: Punkte { x, y, b }; b = Bogenmaß „bulge“ wie in DXF: tan(Winkel / 4) bis zum nächsten Punkt
-     2. Baugruppe: gruppe, prisma, kasten, zylinder, kant (abgekantetes Profil), wanne (Blech mit Umkantungen), rohr, schild, zukauf (CAD-Körper)
+     2. Baugruppe: gruppe, baustein (mehrfach verwendete Baugruppe), prisma, kasten, zylinder, kant (abgekantetes Profil), wanne (Blech mit Umkantungen), rohr, schild, zukauf (CAD-Körper)
      3. Biegen: Verkürzung nach DIN 6935, Abwicklung mit allen Löchern und Biegelinien
    ===================================================================== */
 
@@ -57,6 +57,12 @@ export class Bau {
   constructor(name) { this.name = name; this.wurzel = { name, pos: [0, 0, 0], dreh: [0, 0, 0], kinder: [], teile: [] }; this.masse = null; this.ansichten = []; this.hinweise = []; }
   /** Gruppe mit eigenem Nullpunkt (= Drehpunkt). bewegung: { art: 'tuer' | 'auszug', id, name, winkel | weg, hinter } */
   gruppe(name, pos = [0, 0, 0], { dreh = [0, 0, 0], in: ziel = this.wurzel, bewegung = null } = {}) { const g = { name, pos, dreh, bewegung, kinder: [], teile: [], beiwerk: ziel.beiwerk }; ziel.kinder.push(g); return g; }
+  /** Mehrfach verwendete Baugruppe (Server, Rack im Raum …): bauen(gruppe) läuft je Schlüssel nur einmal, alle Exemplare teilen sich Teile und Geometrie. Der Schlüssel muss alles nennen,
+      was die Form oder den Werkstoff bestimmt. Rückgabe: Ergebnis von bauen(); die Gruppe des Exemplars steht in b.letzte */
+  baustein(key, name, bauen, { pos = [0, 0, 0], dreh = [0, 0, 0], in: ziel = this.wurzel } = {}) {
+    this.bausteine ||= new Map(); let m = this.bausteine.get(key); if (!m) { const g = { name, pos: [0, 0, 0], dreh: [0, 0, 0], bewegung: null, kinder: [], teile: [], beiwerk: ziel.beiwerk }; m = { g, wert: bauen(g) }; this.bausteine.set(key, m); }
+    ziel.kinder.push(this.letzte = { name, pos, dreh, bewegung: null, beiwerk: ziel.beiwerk, muster: key, kinder: m.g.kinder, teile: m.g.teile }); return m.wert;
+  }
   teil(name, stoff, prismen, { in: ziel = this.wurzel, abw = null, still = false, naht = false, sach = '' } = {}) { const t = { nr: ++nummer, name, stoff, prismen, abw, still, naht, sach }; ziel.teile.push(t); return t; }
   /** Ebenes Teil: Nullpunkt o, Achsen u und v der Kontur; die Dicke t liegt in Richtung u × v */
   prisma(name, stoff, { o = [0, 0, 0], u = X, v = Y, t, kontur, loecher = [], feld = null, ...rest }) {
@@ -152,6 +158,8 @@ export class Bau {
   }
   /** Rohr, Kabel oder Draht entlang von Punkten; ecke = Biegeradius der Mittellinie */
   rohr(name, stoff, d, punkte, { ecke = d, innen = 0, seiten = 0, ...rest } = {}) { const t = this.teil(name, stoff, [], rest); t.rohr = { d, punkte, ecke, innen, seiten }; return t; }
+  /** Lose verlegtes Kabel: weicher Bogen durch die Punkte. fein: Stützstellen je Abschnitt, seiten: Ecken im Querschnitt */
+  kabel(name, stoff, d, punkte, { fein = 7, seiten = 6, ...rest } = {}) { const t = this.teil(name, stoff, [], { still: true, ...rest }); t.rohr = { d, punkte, ecke: 0, weich: true, fein, seiten }; return t; }
   /** Beschriftung oder Anzeige als Bild: bild = Kennung aus anzeige.js. hoehen: Abstände nach vorn (u × v) in gleichen Schritten entlang u, für gewölbte Flächen */
   schild(name, bild, { o, u = X, v = Y, b, h, hoehen = null, ...rest }) { const t = this.teil(name, 'bild', [], rest); t.schild = { bild, o, u, v, b, h, hoehen }; return t; }
   /** Zukaufteil als CAD-Körper aus koerper/ (werkzeug/cad): Nullpunkt o, Achsen u (x) und v (y) des Teils, z = u × v. ohne / nur: Namen einzelner Teile; stoffe: { Name: Werkstoff } */
@@ -213,6 +221,8 @@ export function lochFehler(bau) {
 }
 export const anwenden = (m, p) => [0, 1, 2].map(i => m.o[i] + m.x[i] * p[0] + m.y[i] * p[1] + m.z[i] * p[2]);
 export const richtung = (m, p) => [0, 1, 2].map(i => m.x[i] * p[0] + m.y[i] * p[1] + m.z[i] * p[2]);
+/** Lage einer Gruppe im Raum ihrer Elterngruppe: anwenden(lageVon(g), punkt) */
+export const lageVon = g => verketten({ o: [0, 0, 0], x: X, y: Y, z: Z }, g);
 function verketten(m, g) { // Drehung wie three.js: Reihenfolge XYZ (R = Rx · Ry · Rz)
   const [a, b, c] = g.dreh.map(w => w * RAD), A = Math.cos(a), B = Math.sin(a), C = Math.cos(b), D = Math.sin(b), E = Math.cos(c), F = Math.sin(c);
   const x = [C * E, A * F + B * E * D, B * F - A * E * D], y = [-C * F, A * E - B * F * D, B * E + A * F * D], z = [D, -B * C, A * C];

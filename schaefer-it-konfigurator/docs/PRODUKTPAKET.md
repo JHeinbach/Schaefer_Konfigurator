@@ -47,7 +47,7 @@ Erlaubt: `.json .js .css .md .txt .glb .webp .png .jpg .jpeg`. Namen ohne Leerze
 - **Vorgaben:** `"vorgaben": { "vorn": "glas", "sockel": "100-luft" }` an einem Wert setzt beim Wählen andere Merkmale mit (z. B. die übliche Ausstattung einer Schrankart). Danach bleibt alles frei änderbar; Regeln gehen vor.
 - **Farben:** Sind alle Werte-IDs eines Merkmals RAL-Nummern aus `gemeinsam/farben.js`, erscheint es als Farbfelder.
 - **Zahlen:** `{ "id": "boeden", "name": "Geräteböden", "group": "innen", "type": "quantity", "min": 0, "max": 6, "step": 1, "default": 2, "unit": "Stück" }`. Grenzen je Auswahl: Regel mit `then: { "c": "boeden", "max": 4 }`. Auch für Maße in mm.
-- **Freier Text:** `"type": "text"`, dazu `maxLength`, `placeholder`; mit `"affectsNumber": true` gehört er zum Code.
+- **Freier Text:** `"type": "text"`, dazu `maxLength`, `placeholder`; mit `"affectsNumber": true` gehört er zum Code. `"internal": true` blendet ein Merkmal überall aus; ein eigener Schritt setzt es dann mit `k.waehlen({ merkmal: wert })`.
 - **Nur manchmal sichtbar:** `"showIf": [{ "c": "front", "notIn": ["offen"] }]`, dazu `neutral` (Wert, solange ausgeblendet). Ein Schritt ohne sichtbare Merkmale entfällt.
 - **Reihenfolge:** Wichtiges zuerst. Ein Schritt richtet sich nach allen früheren, nie umgekehrt.
 - **Räume:** `umgebungen` schränkt die Auswahl ein. Eigene: `"raeume": [{ "id": "rechenzentrum", "name": "Rechenzentrum", "datei": "modelle/raum.glb", "farbe": "#C9CED3" }]`. Das Modell ist in Metern, Boden bei y = 0, Rückwand bei z = −0,3; Möbel in Gruppen `links` und `rechts` rücken mit der Produktbreite.

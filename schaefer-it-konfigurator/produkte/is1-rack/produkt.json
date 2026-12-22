@@ -761,6 +761,42 @@
     ]
    },
    "message": "Die Schublade mit 1 HE braucht mehr Tiefe."
+  },
+  {
+   "when": [
+    {
+     "c": "dach",
+     "in": [
+      "zu"
+     ]
+    }
+   ],
+   "then": {
+    "c": "trasse",
+    "only": [
+     "ohne"
+    ]
+   },
+   "message": "Die Kabel kommen durch die Bürsten im zweiteiligen Dach in die Trasse."
+  },
+  {
+   "when": [
+    {
+     "c": "tiefe",
+     "in": [
+      "600",
+      "800",
+      "900"
+     ]
+    }
+   ],
+   "then": {
+    "c": "trasse",
+    "only": [
+     "ohne"
+    ]
+   },
+   "message": "Systemträger für Kabeltrassen gibt es für 1.000 und 1.200 mm tiefe Racks."
   }
  ],
  "positions": [
@@ -6773,6 +6809,40 @@
    ]
   },
   {
+   "id": "systemtraeger",
+   "role": "option",
+   "name": "Systemträger für Kabeltrassen",
+   "qty": 2,
+   "keys": [
+    "tiefe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "tiefe": "1000"
+     },
+     "sap": "506780400",
+     "price": null
+    },
+    {
+     "v": {
+      "tiefe": "1200"
+     },
+     "sap": "506780450",
+     "price": null
+    }
+   ],
+   "group": "Zubehör",
+   "when": [
+    {
+     "c": "trasse",
+     "notIn": [
+      "ohne"
+     ]
+    }
+   ]
+  },
+  {
    "id": "pdu",
    "role": "option",
    "name": "iFlex Rack PDU {pduart.name}",
@@ -8008,6 +8078,99 @@
       "colo2",
       "colo3"
      ]
+    }
+   ]
+  },
+  {
+   "id": "trasse",
+   "name": "Kabeltrasse über dem Rack",
+   "group": "kabel",
+   "default": "ohne",
+   "values": [
+    {
+     "id": "ohne",
+     "name": "ohne",
+     "code": "ohne"
+    },
+    {
+     "id": "gelb",
+     "name": "Gelb",
+     "code": "gelb"
+    },
+    {
+     "id": "orange",
+     "name": "Orange",
+     "code": "orange"
+    },
+    {
+     "id": "schwarz",
+     "name": "Schwarz",
+     "code": "schwarz"
+    }
+   ]
+  },
+  {
+   "id": "trassenbreite",
+   "name": "Trassenbreite",
+   "group": "kabel",
+   "default": "220",
+   "values": [
+    {
+     "id": "100",
+     "name": "100 mm",
+     "code": "100"
+    },
+    {
+     "id": "220",
+     "name": "220 mm",
+     "code": "220"
+    },
+    {
+     "id": "300",
+     "name": "300 mm",
+     "code": "300"
+    }
+   ],
+   "showIf": [
+    {
+     "c": "trasse",
+     "notIn": [
+      "ohne"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bestueckung",
+   "name": "Bestückung",
+   "type": "text",
+   "default": "",
+   "maxLength": 400,
+   "internal": true,
+   "affectsNumber": true
+  },
+  {
+   "id": "verkabelung",
+   "name": "Beispielkabel",
+   "group": "kabel",
+   "default": "nein",
+   "values": [
+    {
+     "id": "nein",
+     "name": "ohne",
+     "code": "nein"
+    },
+    {
+     "id": "ja",
+     "name": "anzeigen",
+     "code": "ja",
+     "zusatz": "nur Ansicht"
+    }
+   ],
+   "showIf": [
+    {
+     "c": "bestueckung",
+     "filled": true
     }
    ]
   },

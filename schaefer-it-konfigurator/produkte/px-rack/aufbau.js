@@ -2,8 +2,7 @@
 import { paket } from './bau/paket.js';
 import { Bau } from './bau/kern.js';
 import { schrankPx } from './bau/px.js';
-import { bestuecken, bodenmodul } from './bau/einbau.js';
-import { einbauListe } from './bau/rack.js';
+import { bestuecken, bodenmodul, einbauListe } from './bau/einbau.js';
 const ABSTAND = { 600: 347, 800: 547, 1000: 747, 1200: 747 };
 function bauen(w) {
   const B = +w.breite, H = +w.hoehe, T = +w.tiefe, b = new Bau('PX Rack'), tuer = w.art === 'server' ? 'loch' : 'glas', abstand = w.ebenen === '1' ? 0 : ABSTAND[T];

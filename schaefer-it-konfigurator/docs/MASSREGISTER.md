@@ -6,16 +6,16 @@ Jedes Hauptmaß der 3D-Modelle steht hier genau einmal, mit Herkunft. 3D-Ansicht
 
 | Klasse | Bedeutung | Anzahl | Für die Fertigung |
 |---|---|---|---|
-| K | Katalog oder Datenblatt | 92 | belegt |
+| K | Katalog oder Datenblatt | 94 | belegt |
 | N | Norm | 17 | belegt |
 | Z | aus Katalogzeichnung gemessen | 12 | mit der Fertigungszeichnung abgleichen |
-| F | aus Produktfoto, ± 5 mm (IS-1 eingemessen, ± 1,5 mm) | 66 | **von der Konstruktion bestätigen lassen** |
-| A | Annahme | 10 | **von der Konstruktion festlegen lassen** |
+| F | aus Produktfoto, ± 5 mm (IS-1 eingemessen, ± 1,5 mm) | 68 | **von der Konstruktion bestätigen lassen** |
+| A | Annahme | 13 | **von der Konstruktion festlegen lassen** |
 | O | nicht veröffentlicht | 2 | **Maß fehlt** |
 
-Wichtig: Kataloge enthalten keine Fertigungszeichnungen. Biegeradien, Innenteile, Schweiß- und Schraubpunkte sind deshalb nicht belegt, solange sie hier nicht mit K oder N stehen. Eine Fertigung direkt aus diesen Daten ist erst nach Freigabe der 78 offenen Einträge sinnvoll. Außerdem stehen Maße einzelner Bauteile (z. B. Bohrungen an Zukaufteilen, Lage von Schrauben, Beschriftungen) direkt im Code der Bauteile unter `werkzeug/bau/`; auch sie sind nach Foto oder Annahme gesetzt und nicht fertigungsreif.
+Wichtig: Kataloge enthalten keine Fertigungszeichnungen. Biegeradien, Innenteile, Schweiß- und Schraubpunkte sind deshalb nicht belegt, solange sie hier nicht mit K oder N stehen. Eine Fertigung direkt aus diesen Daten ist erst nach Freigabe der 83 offenen Einträge sinnvoll. Außerdem stehen Maße einzelner Bauteile (z. B. Bohrungen an Zukaufteilen, Lage von Schrauben, Beschriftungen) direkt im Code der Bauteile unter `werkzeug/bau/`; auch sie sind nach Foto oder Annahme gesetzt und nicht fertigungsreif.
 
-## Offene Einträge (78)
+## Offene Einträge (83)
 
 | Kennung | gebaut mit (mm) | Bemerkung |
 |---|---|---|
@@ -31,6 +31,9 @@ Wichtig: Kataloge enthalten keine Fertigungszeichnungen. Biegeradien, Innenteile
 | `kuehl.backT` | 66 | BackCooler 3R: drei Rohrreihen zu 22 mm |
 | `kuehl.manifoldP` | 44,45 | Abstand der Kupplungen: 1 HE |
 | `kuehl.uqd` | 02: 18; 04: 22; 06: 27; 08: 33 | Außendurchmesser der UQD-Kupplungen |
+| `trasse.wand` | 2,5 | Wanddicke der Kunststoffkanäle |
+| `trasse.bogen` | 60 | Biegeradiusbegrenzung in Bögen, T-Stücken und Kreuzungen |
+| `trasse.auslass` | 55 | Biegeradius der Seitenauslässe |
 | `edge.busbar` | 62 × 26 | Querschnitt der 48-V-Stromschiene mit Abdeckung |
 | `edge.gestellRohr` | 40 × 3 | Stützen und Riegel des Sockelgestells: Quadratrohr 40 × 3 |
 | **aus Produktfoto, ± 5 mm (IS-1 eingemessen, ± 1,5 mm)** | | |
@@ -98,6 +101,8 @@ Wichtig: Kataloge enthalten keine Fertigungszeichnungen. Biegeradien, Innenteile
 | `kuehl.schlitz` | 70 | seitliche Ansaugöffnung hinten: Breite |
 | `kuehl.backRand` | 62 | BackCooler: Rand um den Wärmeübertrager |
 | `kuehl.slotLuft` | 190 | Ventilatordurchmesser Slot-InCooler |
+| `trasse.traeger` | 100 × 1,5 × 45 × 48 × 30 | Rack-Katalog S. 32: Höhe 100 und Blech 1,5 mm; Fußlänge, Schräge und Auflagebreite nach dem Katalogfoto (± 5) |
+| `trasse.traegerLoch` | 170 × 45 | Katalogfoto S. 32: Kabelöffnungen im Systemträger (± 10) |
 | `edge.schiene` | 110 × 150 | Stromschienen und Abgangskästen auf dem Dach der Mini DC (Produktfoto) |
 | `edge.palette` | 130 × 60 × 120 | Rammschutzpalette: Höhe, Breite und Höhe des Rammschutzes (Produktfoto) |
 
@@ -130,7 +135,7 @@ Wichtig: Kataloge enthalten keine Fertigungszeichnungen. Biegeradien, Innenteile
 - RMS 442: Breite 179 mm ohne und 206 mm mit LTE; der Katalog zeigt nur eine Zeichnung.
 - Bei einzelnen Artikeln steht dieselbe Nummer an zwei Ausführungen. Übernommen ist die Nummer aus der Produkttabelle.
 
-## Produkte (28, 830 verschiedene Artikelnummern)
+## Produkte (28, 832 verschiedene Artikelnummern)
 
 | Produkt | Adresse | Merkmale | Regeln | Artikelnummern |
 |---|---|---|---|---|
@@ -142,7 +147,7 @@ Wichtig: Kataloge enthalten keine Fertigungszeichnungen. Biegeradien, Innenteile
 | Filterlüfter | `/filterluefter` | 2 | 0 | 4 |
 | iFlex Rack PDU | `/iflex-pdu` | 8 | 16 | 56 |
 | InRack DLC | `/inrack-dlc` | 4 | 1 | 8 |
-| IS-1 Rack | `/is1` | 26 | 37 | 384 |
+| IS-1 Rack | `/is1` | 30 | 39 | 386 |
 | IS-1 Sockelgestell | `/is1-sockelgestell` | 6 | 0 | keine veröffentlicht |
 | Kaltwassersatz | `/kaltwassersatz` | 7 | 0 | 17 |
 | Manifold | `/manifold` | 5 | 0 | 16 |
@@ -379,6 +384,18 @@ Wichtig: Kataloge enthalten keine Fertigungszeichnungen. Biegeradien, Innenteile
 | `kuehl.dachplatte` | K | 6 | Cooling-Katalog S. 24: Dachelement Polycarbonat 6 mm |
 | `kuehl.fluegel` | K | 40 × 4 | Cooling-Katalog S. 24: Rahmen 40 × 40, Scheibe Polycarbonat 4 mm |
 | `kuehl.led` | K | 1.197 × 297 × 50 | Cooling-Katalog S. 25: LED-Panel |
+
+### Kabeltrassen über den Racks
+
+| Kennung | Klasse | Maß (mm) | Beleg |
+|---|---|---|---|
+| `trasse.traeger` | F | 100 × 1,5 × 45 × 48 × 30 | Rack-Katalog S. 32: Höhe 100 und Blech 1,5 mm; Fußlänge, Schräge und Auflagebreite nach dem Katalogfoto (± 5) |
+| `trasse.traegerLoch` | F | 170 × 45 | Katalogfoto S. 32: Kabelöffnungen im Systemträger (± 10) |
+| `trasse.element` | K | 2.000 × 34 × 6 × 3 | Rack-Katalog S. 40: Trassenelemente 2 m lang mit vorgestanzten Schlitzen; Schlitz 34 × 6 und Stoßfuge 3 nach Foto |
+| `trasse.breite` | K | 100 × 220 × 300 | Rack-Katalog S. 38 und 40: 30 × 30 bis 600 × 100, genannt sind 100, 220 und 300 |
+| `trasse.wand` | A | 2,5 | Wanddicke der Kunststoffkanäle |
+| `trasse.bogen` | A | 60 | Biegeradiusbegrenzung in Bögen, T-Stücken und Kreuzungen |
+| `trasse.auslass` | A | 55 | Biegeradius der Seitenauslässe |
 
 ### Zutritt, Brandschutz und Monitoring
 

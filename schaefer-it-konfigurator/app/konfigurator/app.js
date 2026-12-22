@@ -656,7 +656,7 @@ function schritteBilden() {
 const zwei = n => String(n).padStart(2, '0');
 /** Sichtbar: nicht von einer Regel ausgeblendet und nicht von einer Regel fest gesetzt (nur ein möglicher Wert, z. B. die
     Höhe folgt der Produktgruppe) – dann gibt es nichts zu wählen */
-function sichtbar(ch) { const st = S.ev.state[ch.id]; return !(st && st.hidden) && !(st && st.locked && Array.isArray(st.allowed) && st.allowed.length === 1); }
+function sichtbar(ch) { const st = S.ev.state[ch.id]; return !ch.internal && !(st && st.hidden) && !(st && st.locked && Array.isArray(st.allowed) && st.allowed.length === 1); }
 // Kurzer Text der Auswahl eines Schritts (Schrittliste)
 const auswahlText = schritt => schritt.eigen ? schritt.eigen.text() : schritt.merkmale.filter(sichtbar).map(ch => anzeigeWert(ch, S.werte[ch.id])).join(' · ');
 // Anzeigename eines Werts: vom Paket (anzeige) oder aus produkt.json
@@ -1486,6 +1486,11 @@ async function start() {
         S.gesendet = null; adresseSchreiben();
         if (text) { korbBalken(); return; }
         zeichnen(); if (!ohne3d) bauPlanen();
+      },
+      /** Merkmale aus einem eigenen Schritt setzen: { merkmal: wert }. Es gelten dieselben Regeln wie bei einem Klick auf eine Auswahl */
+      waehlen(neu) {
+        if (sendet) return; const ids = Object.keys(neu).filter(id => charById(S.def, id)); if (!ids.length) return;
+        auswerten({ ...S.werte, ...Object.fromEntries(ids.map(id => [id, neu[id]])) }, ids); S.gesendet = null; adresseSchreiben(); zeichnen(); bauPlanen();
       },
     });
   } catch (e) { console.error(e); fehlerSeite('Der 3D-Aufbau dieses Produkts konnte nicht geladen werden. Bitte laden Sie die Seite neu.'); return; }
