@@ -69,3 +69,6 @@ test('Brandfrüherkennung je fünf Racks, Überwachung je Reihe, im Modell wie i
 test('Stromtrasse: Zuleitungen enden an USV-Racks oder am Reihenende im Boden', () => {
   for (const id of ['gross', 'klein']) { const w = raumWerte(id, { stromtrasse: 'ja' }), b = raumBauen(w); let n = 0; jedesTeil(b, (q, m) => { if (q.name !== 'Zuleitung') return; n++; const e = anwenden(m, q.rohr.punkte.at(-1)); assert.ok(q.rohr.punkte.flat().every(Number.isFinite)); if (id === 'klein') assert.ok(e[1] < +w.doppelboden + 10); }); assert.ok(n >= 6, `${id}: ${n}`); assert.equal(evaluate(rdef, w).bom.lines.some(x => x.text.startsWith('Stromtrasse')), true); }
 });
+test('Serverraum-Paket enthält die CAD-Körper jedes Griffs und jedes Einbaus', async () => {
+  const { KOERPER } = await import('../produkte/serverraum/bau/koerper/liste.js'), fehlt = new Set(), { proben } = await import('../werkzeug/pakete/serverraum/def.mjs'); for (const p of proben) jedesTeil(raumBauen({ ...raumWerte('kaltgang'), ...p }), t => { if (t.cad && !KOERPER.includes(t.cad.id)) fehlt.add(t.cad.id); }); assert.deepEqual([...fehlt], []); for (const n of ['elock', 'elock1150', 'griff', 'leuchte']) assert.ok(KOERPER.includes(n), n);
+});

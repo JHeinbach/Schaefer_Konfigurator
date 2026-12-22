@@ -1,1 +1,1 @@
-import { serverraum } from '../serverraum.mjs'; export default serverraum();
+import { serverraum, proben } from '../serverraum.mjs'; export default serverraum(); export { proben };

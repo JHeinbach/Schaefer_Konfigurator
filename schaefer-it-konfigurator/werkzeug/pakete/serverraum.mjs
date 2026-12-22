@@ -37,5 +37,7 @@ const positions = [
 ];
 /** Startwerte einer Vorlage samt Mengen */
 export const start = (id, mehr = {}) => { const w = { ...Object.fromEntries(chars.map(c => [c.id, String(c.default ?? '')])), ...mehr }, v = { ...mehr, ...raumVorlage(id, w), ...mehr }, x = { ...w, ...v }; return { ...v, ...abgeleitet(lesenRaum(x.plan), x) }; };
+/** Ausführungen, aus denen das Bauskript die nötigen CAD-Körper liest: jeder Griff und jeder Einbau, den der Rack-Plan zulässt */
+export const proben = ['griff', 'funk', 'kabel', 'allein', 'basic'].flatMap(schloss => ['zu', 'auf'].map(ansicht => ({ schloss, ansicht, typen: 's:1xf.2xa.3xs.4xb.5xr.6xl.8sb.10sb.43pb.42xr.41na', stromtrasse: 'ja' })));
 export const serverraum = () => kopf({ adresse: 'serverraum', name: 'Serverraum', category: 'Racks', tagline: 'Den ganzen Raum planen: Racks, Kaltgang, Kühlung und Kabeltrassen', umgebung: 'studio', umgebungen: ['studio'], raeume: [], start: start('kaltgang'),
   groups: [{ id: 'raum', name: 'Raum' }, { id: 'racks', name: 'Racks' }, { id: 'kuehlung', name: 'Kühlung und Kaltgang' }, { id: 'kabel', name: 'Kabel und Strom' }, { id: 'sicher', name: 'Sicherheit' }], characteristics: chars, rules, numbering: { prefix: 'RAUM', typeKey: 'Serverraum {n_racks} × IS-1' }, positions });

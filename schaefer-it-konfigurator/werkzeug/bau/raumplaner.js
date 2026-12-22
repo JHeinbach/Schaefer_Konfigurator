@@ -102,6 +102,6 @@ export function raumplaner(k) {
     liste: { id: 'stueckliste', name: 'Stückliste', html: listeHtml, klick: listeKlick, text: () => `${k.artikel().length} Positionen`, zeilen: () => [] },
     anzeige: (ch, v) => (ch.unit === 'mm' ? `${zahl(Number(v))} mm` : undefined),
     schritt: { id: 'raumplan', name: 'Raumplan', vor: 'raum', html, klick, zeiger, text: kurz, zeilen: ICON => { const x = w(), z = zaehlen(plan(), x), s = `<span class="zs-sym">${ICON.wuerfel}</span>`; return [...Object.entries(z.typ).map(([p, n]) => ({ bild: s, name: TYPEN[p].name, wert: `${n} Stück` })), ...(z.kuehler ? [{ bild: s, name: 'SideCooler', wert: `${z.kuehler} Stück` }] : [])]; } },
-    extras: { schluessel: [], lesen: () => ({}), setzen() { ri = pi = oi = -1; editor = ''; setTimeout(() => { alt = { ...w() }; }, 0); }, gewaehlt, hinweis, kurz: () => [kurz()], fuerVorschau: () => ({}) },
+    extras: { schluessel: [], lesen: () => ({}), setzen() { ri = pi = oi = -1; editor = ''; setTimeout(() => { alt = { ...w() }; }, 0); }, gewaehlt, hinweis, kurz: () => { const x = w(), z = zaehlen(plan(), x); return [`${zahl(x.raumbreite / 1000, 1)} × ${zahl(x.raumtiefe / 1000, 1)} m`, ...(z.kuehler ? [`${z.kuehler} SideCooler`] : []), ...(x.einhausung === 'kalt' && z.gaenge ? [z.gaenge > 1 ? `${z.gaenge} Kaltgänge` : 'Kaltgang'] : []), ...(z.geraete ? ['Bestückung geplant'] : [])]; }, fuerVorschau: () => ({}) },
   };
 }

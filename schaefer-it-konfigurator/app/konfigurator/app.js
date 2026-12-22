@@ -336,12 +336,28 @@ const ansichten = () => [...ANSICHTEN.filter(([id]) => id !== 'open' || beweglic
 function ansichtenZeichnen() {
   $('#tuerKnopf').hidden = !beweglich(); $('#tuerKnopf').previousElementSibling.hidden = !beweglich();
   $('#ansichten').innerHTML = ansichten().map(([id, name, icon]) => `<button class="pt" type="button" data-shot="${id}" aria-pressed="${id === ansicht}" aria-label="${name}" title="${name}">${ICON[icon]}<span>${name}</span></button>`).join('');
+  ansichtInSicht();
+}
+// Leiste hochkant (Telefon) oder quer
+const leisteHoch = () => getComputedStyle($('#pillTools')).flexDirection === 'column';
+/** Gewählte Ansicht in der Leiste sichtbar machen, falls nicht alle Knöpfe hineinpassen */
+function ansichtInSicht() {
+  const g = $('#ansichten'), b = $('[aria-pressed="true"]', g), hoch = leisteHoch();
+  if (b) g.scrollTo({ [hoch ? 'top' : 'left']: hoch ? b.offsetTop - g.offsetTop - (g.clientHeight - b.offsetHeight) / 2 : b.offsetLeft - g.offsetLeft - (g.clientWidth - b.offsetWidth) / 2, behavior: reduziert() ? 'auto' : 'smooth' });
+  ansichtKanten();
+}
+/** Weiche Kante (26 px) an der Seite, an der noch Knöpfe folgen */
+function ansichtKanten() {
+  const g = $('#ansichten'), hoch = leisteHoch(), [weg, ganz, da] = hoch ? [g.scrollTop, g.scrollHeight, g.clientHeight] : [g.scrollLeft, g.scrollWidth, g.clientWidth];
+  g.classList.toggle('rollt', ganz > da + 1);
+  g.style.setProperty('--quer', hoch ? '180deg' : '90deg'); g.style.setProperty('--l', weg > 2 ? '26px' : '0px'); g.style.setProperty('--r', weg < ganz - da - 2 ? '26px' : '0px');
 }
 // Feste Ansicht anfahren; Türen öffnen bzw. schließen je nach Ansicht
 function zeigeAnsicht(id) {
   ansicht = id; S.tueren = id === 'open' || Stage.shots[id]?.doors === 'open';
   Stage.applyShot(id, { dur: reduziert() ? 0 : 'auto' }); rahmenMerken(); tuerKnopf(); if (UI.masse) masseZeichnen(true);
   $$('#ansichten .pt').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.shot === id)));
+  ansichtInSicht();
 }
 // Beschriftung und Zustand des Knopfs „Öffnen/Schließen“
 function tuerKnopf() { const b = $('#tuerKnopf'); b.setAttribute('aria-pressed', String(S.tueren)); $('span', b).textContent = S.tueren ? P.texte.schliessen : P.texte.oeffnen; }
@@ -411,6 +427,8 @@ function buehneStarten() {
   Stage.applyQuality();
   Stage.setEnvironment(UMGEBUNGEN.some(u => u.k === UI.umgebung) ? UI.umgebung : 'studio');
   ansichtenZeichnen();
+  $('#ansichten').addEventListener('scroll', ansichtKanten, { passive: true }); new ResizeObserver(ansichtKanten).observe($('#pillTools'));
+  $('#ansichten').addEventListener('wheel', e => { const g = e.currentTarget; if (g.scrollWidth > g.clientWidth && Math.abs(e.deltaY) > Math.abs(e.deltaX)) { g.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });   // Mausrad rollt die Leiste quer
   $('#ansichten').addEventListener('click', e => { const b = e.target.closest('[data-shot]'); if (b) zeigeAnsicht(b.dataset.shot); });
   $('#tuerKnopf').addEventListener('click', () => { S.tueren = !S.tueren; Stage.doors('all', S.tueren); tuerKnopf(); rahmen(800); if (UI.masse) masseZeichnen(true); });
   $('#stageWrap').addEventListener('pointerdown', () => drehHinweis(false)); $('#stage').addEventListener('wheel', () => drehHinweis(false), { passive: true });
@@ -563,6 +581,9 @@ function exportGruppe() {
   for (const [d, a] of tueren) d.anim.set(a);
   const weg = []; c.traverse(o => { if (o.userData.detail) weg.push(o); });
   weg.forEach(o => o.parent && o.parent.remove(o));
+  // Mehrfach gezeichnete Teile (InstancedMesh) als einzelne Netze mit gemeinsamer Geometrie: andere Programme und AR kennen sie sonst nicht
+  const viele = []; c.traverse(o => { if (o.isInstancedMesh) viele.push(o); });
+  for (const o of viele) { const g = new THREE.Group(); g.name = o.name; g.applyMatrix4(o.matrix); for (let i = 0; i < o.count; i++) { const m = new THREE.Mesh(o.geometry, o.material); m.name = o.name; o.getMatrixAt(i, m.matrix); m.matrix.decompose(m.position, m.quaternion, m.scale); g.add(m); } o.parent.add(g); o.removeFromParent(); }
   c.name = `SCHÄFER ${S.def.name} – ${code()}`;
   c.userData = { hersteller: S.def.kontakt?.name || 'SCHÄFER Werke', konfigurationscode: code(), typenschluessel: typ(), abmessungen_mm: S.masse ? `${S.masse.breite}x${S.masse.hoehe}x${S.masse.tiefe}` : '', einheiten: 'Meter, Y oben' };
   c.traverse(o => { if (o.isMesh && Array.isArray(o.material) === false && o.material) o.material = o.material.clone(); });
@@ -1056,7 +1077,7 @@ function codeRegistrieren() {
 /* ---------- 7. Anfrage und Warenkorb ---------- */
 /** Kurzbeschreibung für Warenkorb und Anfrage: Merkmale außer Anzahl und Breite (stehen im Titel), Farben ohne RAL-Nummer */
 function kurzText() {
-  const ms = S.schritte.flatMap(s => s.merkmale).filter(sichtbar).filter(ch => !P.imTitel.includes(ch.id));
+  const ms = S.schritte.flatMap(s => s.merkmale).filter(sichtbar).filter(ch => !ch.scene && !P.imTitel.includes(ch.id));   // scene: nur Darstellung
   const ohneRal = ch => anzeigeWert(ch, S.werte[ch.id]).replace(/\s*\(RAL [^)]*\)$/, '');
   const farben = [...new Set(ms.filter(istFarbe).map(ohneRal))].join(' / ');   // Korpus / Tür, gleiche Farbe nur einmal
   return [...ms.filter(ch => !istFarbe(ch)).map(ohneRal), ...(farben ? [farben] : []),
