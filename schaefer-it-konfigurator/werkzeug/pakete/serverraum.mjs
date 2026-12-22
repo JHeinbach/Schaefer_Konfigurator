@@ -1,4 +1,4 @@
-/* Serverraum: ganze Räume aus IS-1 Racks, SideCoolern, Kaltgangeinhausung und Kabeltrassen planen. Artikel: Rack-Katalog S. 15, 26, 28, 30, 32, 34, 46, 82, Cooling-Katalog S. 41, 45, 69, Gesamtkatalog S. 64–70, Power-Katalog S. 24–27.
+/* Serverraum: ganze Räume aus IS-1 Racks, SideCoolern, Kaltgangeinhausung und Kabeltrassen planen. Artikel: Rack-Katalog S. 15, 26, 28, 30, 32, 35, 46, 82, Cooling-Katalog S. 41, 45, 69, Gesamtkatalog S. 64–70, Power-Katalog S. 24–27.
    Der Raumplan steht im Textmerkmal „plan“; die Mengen (n_…) rechnet werkzeug/bau/raumplan.js, sie sind in der Oberfläche unsichtbar. */
 import { wahl, menge, mm, FARBE, position, einzel, kopf } from './hilfen.mjs';
 import { PDU_ARTEN } from '../bau/pdu-arten.js';

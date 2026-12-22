@@ -21,7 +21,7 @@ svg.rp{display:block;width:100%;height:auto;max-height:52vh;border-radius:10px;b
 .rp-akt b{margin-right:auto;font-weight:600}
 .rp-akt button{min-height:34px;min-width:34px;padding:0 11px;border:0;border-radius:8px;background:var(--fill);font-size:var(--fs-sm)}
 .rp-akt button:hover{background:var(--fill-2)}
-.rp-typen{margin:12px 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:6px}
+.rp-typen{margin:12px 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:6px}
 .rp-typen button{display:flex;align-items:center;gap:8px;min-height:38px;padding:6px 10px;border:0;border-radius:8px;background:#fff;box-shadow:inset 0 0 0 1px var(--line-2);font-size:var(--fs-sm);line-height:1.25;text-align:left}
 .rp-typen button:hover{box-shadow:inset 0 0 0 1px var(--ink-2)}.rp-typen button[aria-pressed=true]{background:var(--sel);box-shadow:inset 0 0 0 1.5px var(--brand);font-weight:600}
 .rp-typen i{flex:none;width:12px;height:12px;border-radius:3px}

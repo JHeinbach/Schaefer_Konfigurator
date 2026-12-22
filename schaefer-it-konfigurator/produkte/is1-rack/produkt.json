@@ -8606,7 +8606,8 @@
     "trasse": "gelb",
     "bestueckung": "1sb.3sb.5sb.7sb.10sb.12sb.14sb.16sb.26sa.27sa.28sa.29sa.31sa.32sa.33sa.34sa.36uk.38pl.39xr.40na.41na.42xr.43pb",
     "rangier": 2,
-    "verkabelung": "ja"
+    "verkabelung": "ja",
+    "blenden": 20
    }
   }
  ]

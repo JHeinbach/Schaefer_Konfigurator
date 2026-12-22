@@ -9,8 +9,8 @@ import { SAEULE, bodenFuerWasser, brauchtSchott, ecken, gaenge, imRahmen, imRaum
 import { kuehlerDaten } from './auslegung.js';
 import { mass } from './masse.js';
 
-const zahl = (v, s = 0) => v.toLocaleString('de-DE', { maximumFractionDigits: s }), kw = v => zahl(v, v < 10 ? 1 : 0), reihe = i => `Reihe ${String.fromCharCode(65 + i)}`;
-/** Statische Belastbarkeit des IS-1 (Rack-Katalog S. 14) */
+const zahl = (v, s = 0) => v.toLocaleString('de-DE', { maximumFractionDigits: s }), kw = v => zahl(v, v < 25 ? 1 : 0), reihe = i => `Reihe ${String.fromCharCode(65 + i)}`;
+/** Statische Belastbarkeit des IS-1 (Rack-Katalog S. 16) */
 export const TRAGLAST = 1800;
 
 /** Welche Rackseiten erreicht man von einer Raumtür auf einem 900 mm breiten Weg? Raster 100 mm. Rückgabe: { tueren, zu: [{ reihe, vorn }] } */
@@ -48,7 +48,8 @@ export function technik(l, w) {
   // USV: Leistungsmodule in den USV-Racks tragen den ganzen Raum, einzelne USV-Geräte nur ihr eigenes Rack
   const last = z.it / 1000, zentral = typen.reduce((a, t) => a + z.typ[t.p] * t.b.plaetze.filter(x => x.id === 'uv').length * 25, 0); if (last > 0.5) dazu('usv', !zentral ? 'info' : zentral + 0.05 >= last ? 'ok' : 'warnung', 'USV', zentral ? `${kw(zentral)} kW für ${kw(last)} kW` : z.usv ? 'nur in einzelnen Racks' : 'keine geplant', zentral && zentral + 0.05 < last ? 'Die USV trägt nicht die ganze Technik, bitte ein USV-Rack ergänzen.' : '');
   // Kühlung je Bereich, auch bei Ausfall eines Kühlers
-  const q = kuehlerDaten(w), zo = zonen(l, w).filter(x => x.watt > 500 || x.kuehler), knapp = zo.filter(x => x.watt / 1000 > x.kuehler * q.kw), ohneReserve = zo.filter(x => !knapp.includes(x) && x.watt / 1000 > (x.kuehler - 1) * q.kw); dazu('kuehlung', knapp.length ? 'warnung' : ohneReserve.length ? 'info' : 'ok', 'Kühlung', `${kw(z.kuehlung)} kW für ${kw(z.watt / 1000)} kW`, knapp.length ? `${knapp.map(x => (x.kuehler ? `${x.name}: ${kw(x.watt / 1000)} kW Wärme, aber nur ${kw(x.kuehler * q.kw)} kW Kühlung.` : `${x.name}: ${kw(x.watt / 1000)} kW Wärme ohne Kühler.`)).join(' ')} Bitte SideCooler ergänzen.` : ohneReserve.length ? 'Fällt ein Kühler aus, reicht die Kühlung nicht mehr.' : '');
+  const q = kuehlerDaten(w); if (!z.kuehler) { if (z.watt > 500) dazu('kuehlung', 'info', 'Kühlung', 'keine Kühler geplant', `Die Raumkühlung muss ${kw(z.watt / 1000)} kW abführen.`); }
+  else { const zo = zonen(l, w).filter(x => x.watt > 500 || x.kuehler), knapp = zo.filter(x => x.watt / 1000 > x.kuehler * q.kw), ohneReserve = zo.filter(x => !knapp.includes(x) && x.watt / 1000 > (x.kuehler - 1) * q.kw); dazu('kuehlung', knapp.length ? 'warnung' : ohneReserve.length ? 'info' : 'ok', 'Kühlung', `${kw(z.kuehlung)} kW für ${kw(z.watt / 1000)} kW`, knapp.length ? `${knapp.map(x => (x.kuehler ? `${x.name}: ${kw(x.watt / 1000)} kW Wärme, aber nur ${kw(x.kuehler * q.kw)} kW Kühlung.` : `${x.name}: ${kw(x.watt / 1000)} kW Wärme ohne Kühler.`)).join(' ')} Bitte SideCooler ergänzen.` : ohneReserve.length ? 'Fällt ein Kühler aus, reicht die Kühlung nicht mehr.' : ''); }
   // Kaltwasser oder Kältemittel
   if (z.kuehler) { const hb = Number(w.doppelboden); if (w.kuehlerart === 'dx') dazu('wasser', 'info', 'Kältemittel R32', `${z.kuehler} Außengerät${z.kuehler > 1 ? 'e' : ''}`, 'Leitungen bis 50 m Länge und 30 m Höhe. R32 ist schwer entflammbar, der Raum wird nach DIN EN 378 geprüft.'); else { const n = bodenFuerWasser(l, w), r = rohrnetzDaten(l, w); dazu('wasser', hb && hb < n ? 'warnung' : 'ok', 'Kaltwasser 18/24 °C', `${zahl(z.wasser, 1)} m³/h, DN ${r.haupt.dn}`, hb && hb < n ? `Für die Rohre sollte der Doppelboden mindestens ${n} mm hoch sein.` : ''); } }
   // Trennung von kalter und warmer Luft

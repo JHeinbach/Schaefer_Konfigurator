@@ -3,7 +3,7 @@
    ---------------------------------------------------------------------
    Zwei Ebenen: Ebene 1 trägt die Leitungen längs der Reihen und die Hauptleitung, Ebene 2 die Abzweige zu den Kühlern und die Stellen, an denen der Rücklauf
    den Vorlauf kreuzt. Mit Doppelboden liegt Ebene 1 auf dem Rohboden und Ebene 2 darüber; ohne Doppelboden hängt Ebene 1 unter der Decke und Ebene 2 darunter.
-   Je Kühler wie im Handbuch SideCooler CW (S. 25) und im Anschluss-Set (Cooling-Katalog S. 41): Kugelhahn, Strangregulierventil, zwei Schläuche 1 1/2".
+   Je Kühler wie im Handbuch SideCooler CW (S. 26) und im Anschluss-Set (Cooling-Katalog S. 41): Kugelhahn, Strangregulierventil, zwei Schläuche 1 1/2".
    DX: je Kühler ein eigenes Kupferpaar (Flüssigkeit und Gas, Cooling-Katalog S. 49) zum Außengerät.
    netz(plan, w) → reine Lage (auch für die Stützen des Doppelbodens), leitungen(b, ziel, plan, w) baut sie.
    Koordinaten: Raum in x und z, y = Höhe über dem fertigen Boden.
