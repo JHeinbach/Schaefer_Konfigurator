@@ -639,5 +639,12 @@
  ],
  "numbering": {
   "prefix": "DX"
- }
+ },
+ "startseite": [
+  {
+   "bild": "bilder/start-front.webp",
+   "text": "mit Kältemittel",
+   "werte": {}
+  }
+ ]
 }

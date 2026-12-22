@@ -1120,7 +1120,23 @@
  "name": "IS-1 Colocationrack",
  "category": "Racks",
  "tagline": "Zwei oder drei getrennt verschließbare Abteile",
- "startseite": [],
+ "startseite": [
+  {
+   "bild": "bilder/start-zwei.webp",
+   "text": "2 Abteile",
+   "werte": {
+    "abteile": "2"
+   }
+  },
+  {
+   "bild": "bilder/start-drei.webp",
+   "text": "3 Abteile",
+   "werte": {
+    "abteile": "3",
+    "farbe": "9005"
+   }
+  }
+ ],
  "groups": [
   {
    "id": "masse",

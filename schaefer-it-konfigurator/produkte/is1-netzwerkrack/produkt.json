@@ -2658,7 +2658,22 @@
  "name": "IS-1 Netzwerkrack",
  "category": "Racks",
  "tagline": "Sichttür mit Sicherheitsglas, 25 bis 47 HE",
- "startseite": [],
+ "startseite": [
+  {
+   "bild": "bilder/start-glas.webp",
+   "text": "Sichttür",
+   "werte": {}
+  },
+  {
+   "bild": "bilder/start-offen.webp",
+   "text": "mit Rangierpanels",
+   "werte": {
+    "rangier": 4,
+    "buerstenblenden": 2,
+    "fachboeden": 1
+   }
+  }
+ ],
  "groups": [
   {
    "id": "masse",

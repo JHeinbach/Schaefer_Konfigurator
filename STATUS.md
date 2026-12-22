@@ -1,3 +1,11 @@
+<!-- claude:it-konfigurator-20261222:start -->
+## Neuer IT-Systems-Konfigurator mit CAD-Modellen – 22.12.2026, Claude Code
+
+- **Auftrag (Jakob):** Komplett neue Version im Stil des Live-Konfigurators mit allen Produkten der IT-Systems; 3D-Modelle neu und 1:1 nach Katalog, von der Steckdosenleiste bis zum Serverschrank; alte Modelle nicht verwenden.
+- **Umsetzung:** Ordner `schaefer-it-konfigurator/` (README, CLAUDE.md dort). 31 Produkte, Bauteile aus `werkzeug/bau/`, Maße mit Quelle in `docs/MASSREGISTER.md`, STEP und DXF aus denselben Werten.
+- **Stand:** Branch `feat/it-konfigurator`, nicht veröffentlicht; `schaefer-configurator/` ist unverändert. Offen: Freigabe der Foto- und Annahmemaße durch die Konstruktion, fehlende Maße und Artikelnummern (Liste im Maßregister), Adresse und Veröffentlichung.
+<!-- claude:it-konfigurator-20261222:end -->
+
 <!-- claude:kl26-typen-20261207:start -->
 ## Kleiderspind KL26: Produktgruppen, Typenschlüssel, Doppel-Abteile in 3D – 07.12.2026, Claude Code
 

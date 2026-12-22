@@ -12,7 +12,7 @@ const hoehe = he => he * HE - M('spiel'), schwarz = s => (s === 'lack:9005' ? 's
 /** Gekantete 19-Zoll-Frontplatte mit Langlöchern in den äußeren Rasterlöchern */
 function platte(b, g, he, stoff, { t = 1.5, loecher = [], kante = 12, z = 0, snap = false, name = 'Frontplatte' } = {}) {
   const h = hoehe(he), y0 = M('spiel') / 2, ys = he === 1 ? [N.loch1, HE - N.loch1] : [N.loch1, he * HE - N.loch1], lo = [-1, 1].flatMap(s => ys.map(y => (snap ? kreis(FB / 2 + s * LB / 2, y - y0, 9) : langloch(FB / 2 + s * LB / 2, y - y0, 10.5, 6.8))));
-  b.wanne(name, stoff, { o: [-FB / 2, y0, z + t], b: FB, h, t, r: 1, kanten: { oben: [kante], unten: [kante] }, loecher: [...lo, ...loecher.map(k => k.map(p => ({ ...p, x: p.x + FB / 2, y: p.y - y0 })))], luft: 17, in: g });
+  b.wanne(name, stoff, { o: [-FB / 2, y0, z + t], b: FB, h, t, r: 1, kanten: { oben: [kante], unten: [kante] }, loecher: [...lo, ...loecher.map(k => k.map(p => ({ ...p, x: p.x + FB / 2, y: p.y - y0 })))], einzug: 18, in: g });
   for (const s of [-1, 1]) for (const y of ys) snap ? verschluss(b, g, s * LB / 2, y, z + t) : b.dreh('Linsenschraube M6', 'zink', [[15, 1.2], [11, 2.4]], [s * LB / 2, y, z + t], 'z', { in: g, still: true });
   return h;
 }

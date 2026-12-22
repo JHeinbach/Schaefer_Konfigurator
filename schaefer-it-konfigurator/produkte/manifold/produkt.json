@@ -295,5 +295,12 @@
     }
    ]
   }
+ ],
+ "startseite": [
+  {
+   "bild": "bilder/start-zwei.webp",
+   "text": "Vorlauf und Rücklauf",
+   "werte": {}
+  }
  ]
 }

@@ -23,6 +23,7 @@ const adresse = String(env.ADRESSE || '').replace(/\/+$/, '');
    proxy        HINTER_PROXY=1 (oder Vercel): letzte Adresse aus X-Forwarded-For gilt als Absender (Drosseln je IP, server/api.js).
                 Ohne Proxy auf 1 gesetzt, kann jeder seine IP fälschen und die Drosseln umgehen.
    daten        DATEN → ./daten (Datenbank, Pakete, Geheimnis, Postausgang); auf Vercel /tmp/daten (flüchtig).
+   produkte     PRODUKTE_ORDNER → ./produkte (mitgelieferte Produkte; die Tests nehmen beispiele/kl26).
    imSpeicher   DATEN_IM_SPEICHER=1 → Datenbank nur im Arbeitsspeicher (nur Tests).
    datenbank    DATABASE_URL → leer = PGlite im Ordner DATEN; sonst PostgreSQL.
    zugang       ZUGANG_PASSWORT → leer = Seite öffentlich; gesetzt = Vorschauschutz (server/zugang.js).
@@ -40,7 +41,7 @@ const adresse = String(env.ADRESSE || '').replace(/\/+$/, '');
 export const einstellungen = {
   // sicher: Cookies nur über https (Secure, __Host-), HSTS. Vercel liefert immer über https aus, auch ohne ADRESSE
   port: Number(env.PORT || 5200), adresse, sicher: adresse.startsWith('https://') || !!env.VERCEL, proxy: env.HINTER_PROXY === '1' || !!env.VERCEL,   // nicht „PROXY“ nennen: das liest npm als Adresse und bricht den Build ab
-  daten: env.VERCEL ? '/tmp/daten' : path.resolve(ROOT, env.DATEN || 'daten'), imSpeicher: env.DATEN_IM_SPEICHER === '1', datenbank: env.DATABASE_URL || '',
+  daten: env.VERCEL ? '/tmp/daten' : path.resolve(ROOT, env.DATEN || 'daten'), imSpeicher: env.DATEN_IM_SPEICHER === '1', produkte: path.resolve(ROOT, env.PRODUKTE_ORDNER || 'produkte'), datenbank: env.DATABASE_URL || '',
   /* Vercel: kein dauerhafter Ordner (/tmp ist nur Zwischenablage je Instanz) – Dateien in Vercel Blob, Datenbank über DATABASE_URL, Geheimnis aus der Umgebung.
      SMTP_BENUTZER und MAIL_ABSENDER sind gleichwertige andere Namen für SMTP_USER und MAIL_VON. */
   vercel: !!env.VERCEL, blob: env.BLOB_READ_WRITE_TOKEN || '',

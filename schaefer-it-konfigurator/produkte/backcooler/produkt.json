@@ -912,5 +912,21 @@
  ],
  "numbering": {
   "prefix": "BC"
- }
+ },
+ "startseite": [
+  {
+   "bild": "bilder/start-front.webp",
+   "text": "Kühltür",
+   "werte": {
+    "ansicht": "einzeln"
+   }
+  },
+  {
+   "bild": "bilder/start-rack.webp",
+   "text": "am IS-1 Rack",
+   "werte": {
+    "ansicht": "rack"
+   }
+  }
+ ]
 }

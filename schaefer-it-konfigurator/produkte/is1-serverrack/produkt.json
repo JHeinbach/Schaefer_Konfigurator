@@ -3168,7 +3168,43 @@
  "name": "IS-1 Serverrack",
  "category": "Racks",
  "tagline": "Lochtüren mit 81 % freier Fläche, 25 bis 47 HE",
- "startseite": [],
+ "startseite": [
+  {
+   "bild": "bilder/start-licht.webp",
+   "text": "800 × 2.200 × 1.200 mm",
+   "werte": {
+    "breite": "800",
+    "hoehe": "2200",
+    "tiefe": "1200",
+    "farbe": "9005"
+   }
+  },
+  {
+   "bild": "bilder/start-hell.webp",
+   "text": "Lichtgrau, geteilte Türen",
+   "werte": {
+    "breite": "800",
+    "hoehe": "2000",
+    "tiefe": "1000",
+    "farbe": "7035",
+    "tueren": "2"
+   }
+  },
+  {
+   "bild": "bilder/start-offen.webp",
+   "text": "mit PDUs und Fachböden",
+   "werte": {
+    "breite": "800",
+    "hoehe": "2000",
+    "tiefe": "1000",
+    "farbe": "9005",
+    "pdus": "2",
+    "fachboeden": 2,
+    "auszugboeden": 1,
+    "rangier": 3
+   }
+  }
+ ],
  "groups": [
   {
    "id": "masse",

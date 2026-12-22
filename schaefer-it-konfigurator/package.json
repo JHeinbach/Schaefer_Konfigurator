@@ -1,8 +1,8 @@
 {
-  "name": "schaefer-configurator",
+  "name": "schaefer-it-konfigurator",
   "version": "1.0.0",
   "private": true,
-  "description": "SCHÄFER Konfigurator: Produktauswahl, 3D-Konfigurator und Admin-Bereich. Produkte sind Ordner, die im Admin-Bereich hochgeladen werden – ohne Build, ohne Deployment.",
+  "description": "SCHÄFER IT-Systems Konfigurator: alle IT-Produkte als maßhaltige 3D-Modelle mit STEP- und DXF-Ausgabe, Produktauswahl und Admin-Bereich. Produkte sind Ordner, die im Admin-Bereich hochgeladen werden – ohne Build, ohne Deployment.",
   "type": "module",
   "engines": {
     "node": ">=24"
@@ -13,7 +13,9 @@
     "test": "node --test --test-concurrency=1 tests/*.test.mjs",
     "paket": "node werkzeug/paket.mjs",
     "produkte": "node werkzeug/produkte-bauen.mjs",
-    "modelle": "node werkzeug/modelle-pruefen.mjs"
+    "modelle": "node werkzeug/modelle-pruefen.mjs",
+    "startbilder": "node werkzeug/startbilder.mjs",
+    "register": "node werkzeug/register.mjs"
   },
   "dependencies": {
     "@electric-sql/pglite": "0.5.8",

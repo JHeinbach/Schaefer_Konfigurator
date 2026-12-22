@@ -14,7 +14,7 @@ const { speichern, einzeldatei, verzeichnis } = await import('../server/teile.js
 const { anpassen, modellLesen, einzeln, einsetzen } = await import('../server/modell.js');
 const { evaluate } = await import('../gemeinsam/engine.js');
 const pfad = 'modelle/bausatz.glb', wer = 'test@example.org';
-const original = fs.readFileSync(ROOT + '/produkte/kl26/' + pfad);
+const original = fs.readFileSync(ROOT + '/beispiele/kl26/' + pfad);
 // JSON-Teil einer GLB
 const json = b => JSON.parse(b.toString('utf8', 20, 20 + b.readUInt32LE(12)));
 // Knotennummer eines benannten Teils im Bausatz
@@ -111,14 +111,14 @@ test('Bilder, Quelltext und 3D-Varianten bleiben voneinander unabhängig', async
   const n = await daten();
   assert.equal(n.dateien.find(x => x.pfad === ziel.pfad).sha, quelle.sha);
   assert.deepEqual(n.varianten.filter(g => g.pfad !== ziel.pfad), v.varianten);
-  const text = fs.readFileSync(ROOT + '/produkte/kl26/aufbau.js', 'utf8') + '\n// Test';
+  const text = fs.readFileSync(ROOT + '/beispiele/kl26/aufbau.js', 'utf8') + '\n// Test';
   await dateiAendern('kl26', 'aufbau.js', text, { wer, basisVersion: n.version, basisStand: n.stand });
   assert.deepEqual((await daten()).varianten, n.varianten);
   await assert.rejects(dateiAendern('kl26', 'aufbau.js', text, { wer, basisVersion: n.version, basisStand: n.stand }), { code: 'stand_veraltet' });
 });
 
 test('Verschachtelter Export übernimmt die Bilder und alle Unterteile der Baugruppe', async () => {
-  const bytes = fs.readFileSync(ROOT + '/produkte/kl26/modelle/ablage.glb');
+  const bytes = fs.readFileSync(ROOT + '/beispiele/kl26/modelle/ablage.glb');
   const doc = await modellLesen(bytes), nr = json(bytes).nodes.findIndex(n => n.name === 'stapel-arbeit');
   const b = await einzeln(doc, nr);
   assert.equal(json(b).nodes.length, 2);
@@ -161,7 +161,7 @@ test('Geänderter Bausatz läuft mit dem realen Produktaufbau, zwei Breiten und 
     return next(name, context);
   } });
   const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
-  const { bausatzLaden, aufbauen, auswahlAus } = await import('../produkte/kl26/bausatz.js');
+  const { bausatzLaden, aufbauen, auswahlAus } = await import('../beispiele/kl26/bausatz.js');
   const vorher = GLTFLoader.prototype.loadAsync;
   t.after(() => { GLTFLoader.prototype.loadAsync = vorher; hooks.deregister(); });
   GLTFLoader.prototype.loadAsync = function (url) {

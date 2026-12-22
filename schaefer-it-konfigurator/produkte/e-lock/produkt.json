@@ -354,5 +354,21 @@
     }
    ]
   }
+ ],
+ "startseite": [
+  {
+   "bild": "bilder/start-griff.webp",
+   "text": "Griff mit RFID",
+   "werte": {
+    "teil": "funk"
+   }
+  },
+  {
+   "bild": "bilder/start-tastatur.webp",
+   "text": "Tastatur",
+   "werte": {
+    "teil": "tastatur"
+   }
+  }
  ]
 }

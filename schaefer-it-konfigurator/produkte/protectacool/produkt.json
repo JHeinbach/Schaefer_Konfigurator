@@ -116,5 +116,12 @@
     }
    ]
   }
+ ],
+ "startseite": [
+  {
+   "bild": "bilder/start-offen.webp",
+   "text": "im IS-1 Rahmen",
+   "werte": {}
+  }
  ]
 }

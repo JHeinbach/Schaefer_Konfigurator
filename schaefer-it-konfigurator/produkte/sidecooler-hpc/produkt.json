@@ -255,5 +255,12 @@
  ],
  "numbering": {
   "prefix": "HPC"
- }
+ },
+ "startseite": [
+  {
+   "bild": "bilder/start-front.webp",
+   "text": "60 kW",
+   "werte": {}
+  }
+ ]
 }

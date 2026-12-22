@@ -37,6 +37,7 @@ Fehlen sie auf einem Gerät: `.env.local` (ADMIN_DATABASE_URL, PORT, ERSTER_ADMI
 Übersicht aller Ordner, was davon live ist und was nur lokal liegt: [`ORDNER.md`](ORDNER.md).
 
 - `schaefer-configurator/`: **das, was live ist** (`konfig.hnbdev.de`, eigenes Vercel-Projekt) und der eigenständige Ordner für die Agentur (Produktauswahl, Konfigurator, Admin; Produkte als hochladbare Ordner). Neues Produkt aus einem 3D-Modell: `schaefer-configurator/.claude/skills/neues-produkt/SKILL.md`. Darf auf nichts außerhalb verweisen
+- `schaefer-it-konfigurator/`: neuer, eigenständiger Konfigurator für alle IT-Systems-Produkte (noch nicht live). Modelle werden aus einem Maßregister mit Quellen erzeugt, eigene Regeln in `schaefer-it-konfigurator/CLAUDE.md`. Darf auf nichts außerhalb verweisen
 - `schaefer-konfigurator-live/`: der abgelöste Konfigurator, nur noch unter seiner Vercel-Adresse (Supabase). Spinde/Betriebseinrichtung unter `/`, IT-Racks unter `/rack`. Eigene Regeln in `schaefer-konfigurator-live/CLAUDE.md`
 - `archiv/SCHAEFER Konfigurator-Plattform/`: alte lokale Plattform mit CMS (nur noch Quelle für `npm run catalog:import`)
 - `archiv/SCHAEFER Rack-Konfigurator/`: alter eigenständiger Rack-Konfigurator (weiterentwickelt wird in `schaefer-konfigurator-live/rack/`)

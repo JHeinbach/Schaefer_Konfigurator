@@ -1343,5 +1343,12 @@
  ],
  "numbering": {
   "prefix": "IFLEX"
- }
+ },
+ "startseite": [
+  {
+   "bild": "bilder/start-smart.webp",
+   "text": "Smart PDU",
+   "werte": {}
+  }
+ ]
 }

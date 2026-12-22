@@ -7,6 +7,8 @@ import { fileURLToPath } from 'node:url';
 // Vor dem ersten Import des Servers: keine .env, Datenbank im Speicher, eigener leerer DATEN-Ordner, kein Versand, kein Vercel
 Object.assign(process.env, { OHNE_ENV: '1', DATEN_IM_SPEICHER: '1', DATEN: fs.mkdtempSync(path.join(os.tmpdir(), 'konfig-test-')), SMTP_HOST: '', ADRESSE: '', ZUGANG_PASSWORT: '', DATABASE_URL: '', BLOB_READ_WRITE_TOKEN: '', VERCEL: '', GEHEIMNIS: '' });
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), DATEN = process.env.DATEN;
+// Mitgeliefert ist in den Tests nur der Kleiderspind aus beispiele/ (schnell und mit GLB-Teilen); die IT-Produkte prüft tests/it-produkte.test.mjs
+process.env.PRODUKTE_ORDNER = path.join(DATEN, 'mitgeliefert'); fs.cpSync(path.join(ROOT, 'beispiele', 'kl26'), path.join(process.env.PRODUKTE_ORDNER, 'kl26'), { recursive: true });
 // Server auf freiem Port (0) starten; ende() schließt ihn und löscht den DATEN-Ordner
 export async function server() { const { starten } = await import('../server/start.js'), s = await starten({ port: 0 }); return { ...s, basis: `http://localhost:${s.port}`, async ende() { await s.ende(); fs.rmSync(DATEN, { recursive: true, force: true }); } }; }
 /** Kleiner Browser: merkt sich Cookies und – wie der Admin-Tab – den Admin-Schlüssel aus der Anmeldung (Kopfzeile X-Admin) */

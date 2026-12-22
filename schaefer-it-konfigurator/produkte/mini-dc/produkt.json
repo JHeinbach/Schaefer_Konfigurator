@@ -569,5 +569,22 @@
     }
    ]
   }
+ ],
+ "startseite": [
+  {
+   "bild": "bilder/start-20.webp",
+   "text": "20 kW",
+   "werte": {
+    "leistung": "20"
+   }
+  },
+  {
+   "bild": "bilder/start-10.webp",
+   "text": "10 kW",
+   "werte": {
+    "leistung": "10",
+    "farbe": "9005"
+   }
+  }
  ]
 }

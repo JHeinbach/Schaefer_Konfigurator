@@ -116,5 +116,12 @@
     }
    ]
   }
+ ],
+ "startseite": [
+  {
+   "bild": "bilder/start-gross.webp",
+   "text": "250 × 250 mm",
+   "werte": {}
+  }
  ]
 }

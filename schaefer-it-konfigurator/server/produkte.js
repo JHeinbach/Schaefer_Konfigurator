@@ -18,7 +18,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 import { parse, tokenizer } from 'acorn';
-import { einstellungen as E, ROOT } from './einstellungen.js';
+import { einstellungen as E } from './einstellungen.js';
 import { q, tx, protokoll } from './db.js';
 import { fail } from './http.js';
 import { merken, leeren } from './kurzspeicher.js';
@@ -243,19 +243,21 @@ const MITGELIEFERT = ['Erstbefüllung', 'Mitgeliefert'];
     war – eine im Admin-Bereich hochgeladene oder geänderte Version bleibt live, die neue liegt dann als Entwurf zum Veröffentlichen
     bereit. Ein im Admin-Bereich gelöschtes Produkt kommt nicht wieder. Mehrere Vercel-Instanzen gleichzeitig: uebernehmen() legt
     denselben Inhalt nur einmal ab. Schlägt ein Ordner fehl, startet der Konfigurator trotzdem; der nächste Start versucht es erneut. */
-export async function erstbefuellen(ordner = path.join(ROOT, 'produkte')) {
+export async function erstbefuellen(ordner = E.produkte) {
   // werte.erstbefuellt: Ordner, die schon einmal übernommen wurden (auch wenn im Admin gelöscht). werte.mitgeliefert: Prüfsumme je Ordner.
   await altesFormat();
   const schon = new Set((await q.eine("SELECT wert FROM werte WHERE name = 'erstbefuellt'"))?.wert || []);
   const staende = (await q.eine("SELECT wert FROM werte WHERE name = 'mitgeliefert'"))?.wert || {};
   const merke = async (name, wert) => q.tun('INSERT INTO werte(name, wert) VALUES($1, $2::jsonb) ON CONFLICT (name) DO UPDATE SET wert = EXCLUDED.wert', name, JSON.stringify(wert));
+  // reihenfolge.json: Reihenfolge der Kacheln beim ersten Anlegen; später gilt, was im Admin-Bereich sortiert wurde
+  const liste = path.join(ordner, 'reihenfolge.json'), folge = fs.existsSync(liste) ? JSON.parse(fs.readFileSync(liste, 'utf8')) : [];
   for (const n of fs.existsSync(ordner) ? fs.readdirSync(ordner).sort() : []) {
     if (!fs.existsSync(path.join(ordner, n, 'produkt.json'))) continue;
     const stand = ordnerStand(path.join(ordner, n));
     if (schon.has(n) && staende[n] === stand) continue;
     try {
       const p = await q.eine('SELECT p.live_version, p.sichtbar, v.von FROM produkte p LEFT JOIN versionen v ON v.produkt = p.id AND v.version = p.live_version WHERE p.id = $1', n);
-      if (!p && !schon.has(n)) { const r = await uebernehmen(await ordnerAblegen(path.join(ordner, n)), { wer: 'Erstbefüllung', notiz: 'Mitgeliefert', live: true }); console.log(`Produkt angelegt: ${r.name} → /${r.adresse}`); }
+      if (!p && !schon.has(n)) { const r = await uebernehmen(await ordnerAblegen(path.join(ordner, n)), { wer: 'Erstbefüllung', notiz: 'Mitgeliefert', live: true }); if (folge.includes(n)) { await q.tun('UPDATE produkte SET reihenfolge = $2 WHERE id = $1', n, (folge.indexOf(n) + 1) * 10); leeren(); } console.log(`Produkt angelegt: ${r.name} → /${r.adresse}`); }
       else if (p) {
         const live = !!p.live_version && MITGELIEFERT.includes(p.von);
         const r = await uebernehmen(await ordnerAblegen(path.join(ordner, n)), { wer: 'Mitgeliefert', notiz: 'Neuer Stand aus dem Deploy', live, ergaenzen: false });

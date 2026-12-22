@@ -8,6 +8,7 @@ Stand 27.10.2026. Kurz: **Live ist `schaefer-configurator/`** (seit 10.12.2026),
 |---|---|---|
 | `schaefer-konfigurator-live/` | Die App: Konfigurator für Spinde und Betriebseinrichtung (`/`), IT-Racks (`/rack`), Kundenportal, Mitarbeiterbereich (`/intern`, `/rack/intern`). Server, Datenbank-Migrationen, Tests, Doku. | Abgelöst am 10.12.2026; läuft weiter unter seiner Vercel-Adresse (`konfigurator-betriebseinrichtungen-eta.vercel.app`) |
 | `schaefer-configurator/` | Eigenständiger Konfigurator für die Agentur: Produktauswahl, Konfigurator, Admin-Bereich, KL26 als Produktordner. Läuft auf einem eigenen Server, ohne Build (`schaefer-configurator/README.md`). | **Ja**, seit 10.12.2026 unter `konfig.hnbdev.de` (Vercel-Projekt `schaefer-configurator`) |
+| `schaefer-it-konfigurator/` | Eigenständiger Konfigurator nur für IT-Systems: 31 Produkte mit neu konstruierten 3D-Modellen, STEP- und DXF-Ausgabe, Maßregister mit Quellen. Gleicher Aufbau wie `schaefer-configurator/`. | Nein, noch nicht veröffentlicht |
 | `archiv/SCHAEFER Konfigurator-Plattform/` | Alte lokale Plattform mit SQLite und CMS (Stand 09.10.2026). Wird nur noch von `npm run catalog:import` als Quelle gelesen. | Nein |
 | `archiv/SCHAEFER Rack-Konfigurator/` | Alter eigenständiger Rack-Konfigurator (Stand 08.10.2026). Seit 26.10. läuft der Rack-Konfigurator in `schaefer-konfigurator-live/rack/` und wird nur dort weiterentwickelt. | Nein |
 | `tools/geraete-sync/` | Richtet auf jedem Gerät den automatischen Git-Abgleich für Claude ein. | Nein |

@@ -293,5 +293,12 @@
  ],
  "numbering": {
   "prefix": "XFLEX"
- }
+ },
+ "startseite": [
+  {
+   "bild": "bilder/start-front.webp",
+   "text": "frei bestückbar",
+   "werte": {}
+  }
+ ]
 }

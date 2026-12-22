@@ -383,5 +383,29 @@
     }
    ]
   }
+ ],
+ "startseite": [
+  {
+   "bild": "bilder/start-10.webp",
+   "text": "10 kW",
+   "werte": {
+    "leistung": "10"
+   }
+  },
+  {
+   "bild": "bilder/start-2.webp",
+   "text": "2 kW",
+   "werte": {
+    "leistung": "2"
+   }
+  },
+  {
+   "bild": "bilder/start-50.webp",
+   "text": "50 kW",
+   "werte": {
+    "leistung": "50",
+    "farbe": "9005"
+   }
+  }
  ]
 }

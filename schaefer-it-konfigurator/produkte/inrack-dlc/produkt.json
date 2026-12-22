@@ -277,5 +277,21 @@
    ],
    "neutral": "04"
   }
+ ],
+ "startseite": [
+  {
+   "bild": "bilder/start-einzeln.webp",
+   "text": "Einschub, 6 HE",
+   "werte": {
+    "ansicht": "einzeln"
+   }
+  },
+  {
+   "bild": "bilder/start-rack.webp",
+   "text": "im Rack mit Manifolds",
+   "werte": {
+    "ansicht": "rack"
+   }
+  }
  ]
 }

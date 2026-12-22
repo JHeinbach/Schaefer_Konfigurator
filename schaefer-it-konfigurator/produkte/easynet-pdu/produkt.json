@@ -919,5 +919,12 @@
  ],
  "numbering": {
   "prefix": "EASY"
- }
+ },
+ "startseite": [
+  {
+   "bild": "bilder/start-front.webp",
+   "text": "19 Zoll",
+   "werte": {}
+  }
+ ]
 }

@@ -557,5 +557,17 @@
  "numbering": {
   "prefix": "SC",
   "typeKey": "SC {bauform.code}W{hoehe.code}{tiefe.code}{farbe.code} {sockel.code}{module.code}{anschluss.code}U{pumpe.code}{zaehler.code} {rauch.code}{schnitt.code}{temp.code}{tuerw.code}{io.code}{netz.code}"
- }
+ },
+ "startseite": [
+  {
+   "bild": "bilder/start-front.webp",
+   "text": "Vorderseite",
+   "werte": {}
+  },
+  {
+   "bild": "bilder/start-offen.webp",
+   "text": "geöffnet",
+   "werte": {}
+  }
+ ]
 }

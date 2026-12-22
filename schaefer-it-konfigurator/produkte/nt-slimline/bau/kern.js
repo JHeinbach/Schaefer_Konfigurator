@@ -98,15 +98,16 @@ export class Bau {
   }
   /** Blech mit Umkantungen: Außenmaß b × h in der Ebene u/v ab der unteren linken Ecke o, Sichtseite in Richtung u × v.
       kanten: { links, rechts, unten, oben }: Außenmaße der Umkantungen nach hinten, z. B. [25, 12]. luft: Abstand an den Ecken.
+      einzug: ohne seitliche Umkantungen beginnen die Umkantungen oben und unten erst nach diesem Maß, das Blech bleibt dort eben.
       loecher: im Grundblech; kantLoecher: { links: [[…], …] } je Umkantung (x = Länge der Seite, y = Abstand von der Außenkante) */
-  wanne(name, stoff, { o = [0, 0, 0], u = X, v = Y, b, h, t, r = t, kanten = {}, luft = 0.5, loecher = [], kantLoecher = {}, feld = null, kontur = null, ...rest }) {
+  wanne(name, stoff, { o = [0, 0, 0], u = X, v = Y, b, h, t, r = t, kanten = {}, luft = 0.5, einzug = 0, loecher = [], kantLoecher = {}, feld = null, kontur = null, ...rest }) {
     const n = kreuz(u, v), R = r + t, pr = [], abwL = [], biege = [], seiten = { links: 0, rechts: 0, unten: 0, oben: 0 }, hat = s => (kanten[s] || []).length > 0;
     for (const s of Object.keys(seiten)) if (hat(s)) seiten[s] = R;
     const X0 = seiten.links, X1 = b - seiten.rechts, Y0 = seiten.unten, Y1 = h - seiten.oben, a = luft;
     // Grundblech: Punkte an den Enden der Umkantungen, damit Biegung und Blech Kante an Kante liegen
     const ecke = { x0: hat('unten') || hat('oben') ? (hat('links') ? X0 + a : 0) : X0, x1: hat('rechts') ? X1 - a : b, y0: hat('unten') ? Y0 + a : 0, y1: hat('oben') ? Y1 - a : h };
-    ecke.x0 = hat('links') ? X0 + a : 0;
-    const umriss = [[X0, Y0], [ecke.x0, Y0], [ecke.x1, Y0], [X1, Y0], [X1, ecke.y0], [X1, ecke.y1], [X1, Y1], [ecke.x1, Y1], [ecke.x0, Y1], [X0, Y1], [X0, ecke.y1], [X0, ecke.y0]].filter((p, i, l) => { const q = l[(i + l.length - 1) % l.length]; return Math.hypot(p[0] - q[0], p[1] - q[1]) > 1e-6; });
+    const ohr = einzug && !hat('links') && !hat('rechts') ? einzug : 0; ecke.x0 = hat('links') ? X0 + a : ohr && ohr + 1; if (ohr) ecke.x1 = b - ohr - 1; // 1 mm Freischnitt neben der Biegung
+    const umriss = (ohr ? [[0, 0], [ohr, 0], [ohr, Y0], [ohr + 1, Y0], [b - ohr - 1, Y0], [b - ohr, Y0], [b - ohr, 0], [b, 0], [b, h], [b - ohr, h], [b - ohr, Y1], [b - ohr - 1, Y1], [ohr + 1, Y1], [ohr, Y1], [ohr, h], [0, h]] : [[X0, Y0], [ecke.x0, Y0], [ecke.x1, Y0], [X1, Y0], [X1, ecke.y0], [X1, ecke.y1], [X1, Y1], [ecke.x1, Y1], [ecke.x0, Y1], [X0, Y1], [X0, ecke.y1], [X0, ecke.y0]]).filter((p, i, l) => { const q = l[(i + l.length - 1) % l.length]; return Math.hypot(p[0] - q[0], p[1] - q[1]) > 1e-6; });
     const o0 = plus(o, n, -t); pr.push(prismaRoh(o0, u, v, t, kontur || vieleck(umriss), loecher, feld)); for (const l of loecher) abwL.push(l);
     const S = { // je Seite: Eckpunkt, Richtung nach außen, Längsrichtung, Bereich, Abbildung der Abwicklung
       unten: { p: [0, 0], aus: mal(v, -1), lang: u, von: ecke.x0, bis: ecke.x1, ab: (s, q) => [s, Y0 - q] }, oben: { p: [0, h], aus: v, lang: mal(u, -1), von: b - ecke.x1, bis: b - ecke.x0, start: b, ab: (s, q) => [b - s, Y1 + q] },
@@ -131,9 +132,10 @@ export class Bau {
           const [bx0, by0] = s.ab(a0, q + ba / 2), [bx1, by1] = s.ab(b0, q + ba / 2); biege.push({ x0: bx0, y0: by0, x1: bx1, y1: by1, winkel: g.w, r }); q += ba; } });
     }
     // Abwicklung: Grundblech mit angesetzten Streifen, gegen den Uhrzeigersinn
-    const k2 = []; const arm = (seite, vor, nach) => { const l = arme[seite]; if (!l) { k2.push(vor, nach); return; } const s = S[seite], um = seite === 'unten' || seite === 'rechts', hin = [], her = [];
-      for (const [e0, e1, q0, q1] of l) { hin.push(s.ab(um ? e0 : e0, q0), s.ab(e0, q1)); her.unshift(s.ab(e1, q1), s.ab(e1, q0)); } k2.push(vor, ...hin, ...her, nach); };
-    arm('unten', [X0, Y0], [X1, Y0]); arm('rechts', [X1, Y0], [X1, Y1]); arm('oben', [X1, Y1], [X0, Y1]); arm('links', [X0, Y1], [X0, Y0]);
+    const k2 = []; const arm = (seite, vor, nach) => { const l = arme[seite]; if (!l) { k2.push(...vor, ...nach); return; } const s = S[seite], um = seite === 'unten' || seite === 'rechts', hin = [], her = [];
+      for (const [e0, e1, q0, q1] of l) { hin.push(s.ab(um ? e0 : e0, q0), s.ab(e0, q1)); her.unshift(s.ab(e1, q1), s.ab(e1, q0)); } k2.push(...vor, ...hin, ...her, ...nach); };
+    const E0 = ohr && hat('unten') ? [[0, 0], [ohr, 0], [ohr, Y0]] : [[X0, Y0]], E1 = ohr && hat('unten') ? [[b - ohr, Y0], [b - ohr, 0], [b, 0]] : [[X1, Y0]], E2 = ohr && hat('oben') ? [[b, h], [b - ohr, h], [b - ohr, Y1]] : [[X1, Y1]], E3 = ohr && hat('oben') ? [[ohr, Y1], [ohr, h], [0, h]] : [[X0, Y1]];
+    arm('unten', E0, E1); arm('rechts', E1.slice(-1), E2.slice(0, 1)); arm('oben', E2, E3); arm('links', E3.slice(-1), E0.slice(0, 1));
     const abw = { t, r, kontur: gegenUhr(vieleck(entdoppeln(k2))), loecher: abwL.map(imUhr), biege, feld };
     return this.teil(name, stoff, pr, { abw, ...rest });
   }

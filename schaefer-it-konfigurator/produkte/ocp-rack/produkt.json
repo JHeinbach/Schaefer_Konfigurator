@@ -521,5 +521,17 @@
    ],
    "neutral": "04"
   }
+ ],
+ "startseite": [
+  {
+   "bild": "bilder/start-dlc.webp",
+   "text": "mit InRack DLC",
+   "werte": {}
+  },
+  {
+   "bild": "bilder/start-hinten.webp",
+   "text": "Stromschiene und Manifolds",
+   "werte": {}
+  }
  ]
 }

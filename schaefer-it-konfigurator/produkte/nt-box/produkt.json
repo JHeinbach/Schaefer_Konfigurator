@@ -785,5 +785,17 @@
  "numbering": {
   "prefix": "NT",
   "typeKey": "NT {he.code} HE T {tiefe.code}"
- }
+ },
+ "startseite": [
+  {
+   "bild": "bilder/start-front.webp",
+   "text": "Wandgehäuse",
+   "werte": {}
+  },
+  {
+   "bild": "bilder/start-offen.webp",
+   "text": "geöffnet",
+   "werte": {}
+  }
+ ]
 }

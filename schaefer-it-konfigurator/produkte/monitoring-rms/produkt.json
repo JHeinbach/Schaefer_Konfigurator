@@ -581,5 +581,12 @@
    ],
    "neutral": "10"
   }
+ ],
+ "startseite": [
+  {
+   "bild": "bilder/start-842.webp",
+   "text": "RMS 842+ mit Sensoren",
+   "werte": {}
+  }
  ]
 }

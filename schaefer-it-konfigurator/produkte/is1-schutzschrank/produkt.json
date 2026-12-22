@@ -893,7 +893,18 @@
  "name": "IS-1 Schutzschrank IP54",
  "category": "Racks",
  "tagline": "Staub- und spritzwassergeschützt für die Industrie",
- "startseite": [],
+ "startseite": [
+  {
+   "bild": "bilder/start-front.webp",
+   "text": "IP54",
+   "werte": {}
+  },
+  {
+   "bild": "bilder/start-hinten.webp",
+   "text": "Rückseite",
+   "werte": {}
+  }
+ ],
  "groups": [
   {
    "id": "masse",

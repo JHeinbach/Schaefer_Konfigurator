@@ -183,5 +183,21 @@
     }
    ]
   }
+ ],
+ "startseite": [
+  {
+   "bild": "bilder/start-rack.webp",
+   "text": "unter einem IS-1 Rack",
+   "werte": {}
+  },
+  {
+   "bild": "bilder/start-einzeln.webp",
+   "text": "600 mm hoch",
+   "werte": {
+    "ansicht": "einzeln",
+    "hoehe": "600",
+    "farbe": "7035"
+   }
+  }
  ]
 }

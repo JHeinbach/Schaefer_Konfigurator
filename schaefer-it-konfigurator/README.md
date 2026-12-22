@@ -1,8 +1,20 @@
-# SCHÄFER Konfigurator
+# SCHÄFER IT-Systems Konfigurator
 
-Produktauswahl, 3D-Konfigurator und Admin-Bereich in einem Ordner. Vorgesehene Adresse: `configurator.schaefer-werke.de`; bis dahin läuft er als Vorschau hinter dem Entwicklerpasswort unter `konfig.hnbdev.de` (Vercel).
+Alle Produkte der SCHÄFER IT-Systems in einem Konfigurator: 31 Produkte vom Serverrack bis zur Steckdosenleiste, mit neu konstruierten 3D-Modellen. Oberfläche, Anfrage und Admin-Bereich entsprechen `schaefer-configurator/`.
 
-**Grundidee:** Die Software kennt kein Produkt. Jedes Produkt ist ein Ordner (Daten, 3D-Modelle, Fotos, 3D-Aufbau), der im Admin-Bereich hochgeladen wird. Neue Produkte und Änderungen brauchen weder Build noch Deployment noch Neustart.
+**Grundidee:** Die Modelle sind keine gezeichneten Bilder, sondern Konstruktionen aus Maßen. Blechteile haben Dicke, Biegeradius, Umkantungen und echte Löcher. Aus denselben Werten entstehen die 3D-Ansicht, die STEP-Datei, die DXF-Abwicklungen und die Stückliste. Beides lässt sich im Konfigurator je Ausführung herunterladen.
+
+**Wie genau?** Jedes Hauptmaß steht mit Herkunft in [`docs/MASSREGISTER.md`](docs/MASSREGISTER.md), auch was nur aus Fotos gemessen, angenommen oder nicht veröffentlicht ist. Diese Einträge muss die Konstruktion freigeben, bevor aus den Daten gefertigt wird.
+
+| Bereich | Produkte |
+|---|---|
+| Racks | IS-1 Serverrack, Netzwerkrack, Schutzschrank IP54, Colocationrack, OCP Rack, PX Rack, IS-1 Sockelgestell |
+| Wandgehäuse | NT Box, NT Mini Rack, NT Box Slimline |
+| Stromverteilung | iFlex, xFlex und EasyNet Rack PDU |
+| Kühlung | SideCooler Enterprise, HPC und DX, BackCooler, Slot-InCooler, InRack DLC, Manifold, ProtectaCool, Kaltwassersatz, Einhausung, Filterlüfter |
+| Edge | Micro DC, Mini DC, Filialschrank |
+| Sicherheit | e-lock Zutrittskontrolle, TITANUS RACK·SENS, Monitoring RMS |
+| Zubehör | 19-Zoll-Zubehör mit 39 Teilen |
 
 ## Starten
 
@@ -23,7 +35,7 @@ Dann `http://localhost:5200`. Beim ersten Start steht in der Konsole ein Link, m
 | Adresse | Was |
 |---|---|
 | `/`, `/produkte` | Produktauswahl |
-| `/<adresse>`, z. B. `/kl26` | Konfigurator eines Produkts (Groß-/Kleinschreibung egal) – dorthin verlinkt die Website |
+| `/<adresse>`, z. B. `/is1-serverrack` | Konfigurator eines Produkts (Groß-/Kleinschreibung egal) – dorthin verlinkt die Website |
 | `/admin` | Produkte hochladen und veröffentlichen, Anfragen, Team |
 | `/api/status` | Überwachung |
 
@@ -66,7 +78,7 @@ Vercel hat keinen dauerhaften Ordner. Deshalb liegen dort die Dateien in **Verce
 Jede Code-Datei beginnt mit einem Kopfkommentar: wofür sie da ist und welche Abschnitte sie hat.
 
 ```text
-schaefer-configurator/
+schaefer-it-konfigurator/
 ├── server/                  Node-Server, ohne Web-Framework
 │   ├── start.js             Einstieg: Einstellungen, Datenbank, Routen, Port
 │   ├── einstellungen.js     liest die Umgebung (.env, Vorlage .env.example)
@@ -102,8 +114,11 @@ schaefer-configurator/
 │   ├── zugang.html, zugang/ Seite für das Entwicklerpasswort
 │   ├── bilder/              Logo, Zeichen, Bild der Produktauswahl
 │   └── vendor/              Three.js und Open Sans, unverändert mit Lizenz
-├── produkte/kl26/           mitgeliefertes Produkt; jeder neue Stand kommt mit dem Deploy als neue Version (live nur, solange live keine Version aus dem Admin-Bereich ist)
-├── beispiele/               Vorlagen für neue Produkte (Schrank, Tisch, Rollcontainer, Serverschrank)
+├── produkte/                31 Produktordner, erzeugt mit npm run produkte; nicht von Hand ändern. reihenfolge.json: Folge der Kacheln
+├── werkzeug/bau/            Bauteile: Maßregister (masse.js), CAD-Kern (kern.js), STEP/DXF (cad.js), Schränke, Kühler, PDUs …
+├── werkzeug/pakete/         je Produkt Merkmale, Regeln und Artikelnummern; daraus entstehen die Produktordner
+├── docs/MASSREGISTER.md     alle Maße mit Quelle, offene Maße, Widersprüche in den Katalogen (npm run register)
+├── beispiele/               Vorlagen für neue Produkte (Schrank, Tisch, Rollcontainer, Serverschrank, Kleiderspind)
 ├── werkzeug/paket.mjs       npm run paket: Paket anlegen, prüfen, packen
 ├── docs/PRODUKTPAKET.md     Aufbau eines Produktordners
 ├── docs/KI-AUFTRAG.md       Auftrag für KI-Werkzeuge, die ein Produkt bauen

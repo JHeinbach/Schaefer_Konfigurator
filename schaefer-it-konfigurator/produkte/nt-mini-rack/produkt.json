@@ -244,5 +244,12 @@
  ],
  "numbering": {
   "prefix": "NTM"
- }
+ },
+ "startseite": [
+  {
+   "bild": "bilder/start-front.webp",
+   "text": "18 HE",
+   "werte": {}
+  }
+ ]
 }

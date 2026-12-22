@@ -90,5 +90,19 @@
    "default": 1,
    "unit": "Stück"
   }
+ ],
+ "startseite": [
+  {
+   "bild": "bilder/start-1.webp",
+   "text": "1 HE",
+   "werte": {}
+  },
+  {
+   "bild": "bilder/start-2.webp",
+   "text": "2 HE mit Löschung",
+   "werte": {
+    "he": "2"
+   }
+  }
  ]
 }

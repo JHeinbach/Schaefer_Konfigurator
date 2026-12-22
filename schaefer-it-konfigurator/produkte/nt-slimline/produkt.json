@@ -118,5 +118,12 @@
  ],
  "numbering": {
   "prefix": "NTS"
- }
+ },
+ "startseite": [
+  {
+   "bild": "bilder/start-front.webp",
+   "text": "an der Wand",
+   "werte": {}
+  }
+ ]
 }

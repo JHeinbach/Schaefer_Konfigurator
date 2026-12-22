@@ -2527,5 +2527,12 @@
  ],
  "numbering": {
   "prefix": "EH"
- }
+ },
+ "startseite": [
+  {
+   "bild": "bilder/start-zwei.webp",
+   "text": "zwei Rackreihen",
+   "werte": {}
+  }
+ ]
 }

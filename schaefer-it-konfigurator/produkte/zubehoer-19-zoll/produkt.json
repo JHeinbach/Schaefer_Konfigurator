@@ -992,5 +992,28 @@
    "default": 1,
    "unit": "Stück"
   }
+ ],
+ "startseite": [
+  {
+   "bild": "bilder/start-auszug.webp",
+   "text": "Fachboden Vollauszug",
+   "werte": {
+    "teil": "auszug500"
+   }
+  },
+  {
+   "bild": "bilder/start-rangier.webp",
+   "text": "Rangierpanel",
+   "werte": {
+    "teil": "chrom75"
+   }
+  },
+  {
+   "bild": "bilder/start-schublade.webp",
+   "text": "Dokumentenschublade",
+   "werte": {
+    "teil": "schublade2"
+   }
+  }
  ]
 }

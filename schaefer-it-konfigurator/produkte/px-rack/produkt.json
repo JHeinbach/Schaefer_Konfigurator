@@ -2291,5 +2291,17 @@
  "numbering": {
   "prefix": "PX",
   "typeKey": "PX {breite.code}/{hoehe.code}/{tiefe.code}"
- }
+ },
+ "startseite": [
+  {
+   "bild": "bilder/start-front.webp",
+   "text": "Standardausführung",
+   "werte": {}
+  },
+  {
+   "bild": "bilder/start-offen.webp",
+   "text": "geöffnet",
+   "werte": {}
+  }
+ ]
 }

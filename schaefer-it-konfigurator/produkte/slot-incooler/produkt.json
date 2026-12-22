@@ -341,5 +341,21 @@
  ],
  "numbering": {
   "prefix": "SLOT"
- }
+ },
+ "startseite": [
+  {
+   "bild": "bilder/start-front.webp",
+   "text": "Kühler",
+   "werte": {
+    "ansicht": "einzeln"
+   }
+  },
+  {
+   "bild": "bilder/start-rack.webp",
+   "text": "im Rack",
+   "werte": {
+    "ansicht": "rack"
+   }
+  }
+ ]
 }
