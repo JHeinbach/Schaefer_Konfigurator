@@ -1,0 +1,1301 @@
+{
+ "id": "is1-schutzschrank",
+ "adresse": "is1-schutzschrank",
+ "format": 1,
+ "bereich": "it",
+ "umgebung": "rechenzentrum",
+ "umgebungen": [
+  "rechenzentrum",
+  "beton"
+ ],
+ "raeume": [
+  {
+   "id": "rechenzentrum",
+   "name": "Rechenzentrum",
+   "datei": "modelle/rechenzentrum.glb",
+   "farbe": "#C9CED3"
+  }
+ ],
+ "start": {
+  "breite": "800",
+  "hoehe": "2100",
+  "tiefe": "800",
+  "farbe": "7035"
+ },
+ "rules": [
+  {
+   "when": [
+    {
+     "c": "breite",
+     "in": [
+      "600"
+     ]
+    }
+   ],
+   "then": {
+    "c": "tiefe",
+    "only": [
+     "1000"
+    ]
+   },
+   "message": "Tiefe: mit dieser Auswahl laut Katalog 1.000 mm."
+  },
+  {
+   "when": [
+    {
+     "c": "breite",
+     "in": [
+      "800"
+     ]
+    },
+    {
+     "c": "hoehe",
+     "in": [
+      "1300"
+     ]
+    }
+   ],
+   "then": {
+    "c": "tiefe",
+    "only": [
+     "800"
+    ]
+   },
+   "message": "Tiefe: mit dieser Auswahl laut Katalog 800 mm."
+  },
+  {
+   "when": [
+    {
+     "c": "breite",
+     "in": [
+      "600"
+     ]
+    }
+   ],
+   "then": {
+    "c": "kabel",
+    "not": [
+     "manager"
+    ]
+   },
+   "message": "Der vertikale Kabelmanager passt nur in 700 und 800 mm breite Racks."
+  },
+  {
+   "when": [
+    {
+     "c": "hoehe",
+     "in": [
+      "1300"
+     ]
+    }
+   ],
+   "then": {
+    "c": "kabel",
+    "only": [
+     "ohne"
+    ]
+   },
+   "message": "Kabelmanager und Kabelrinne gibt es für die Höhen 2.000 und 2.200 mm."
+  },
+  {
+   "when": [
+    {
+     "c": "breite",
+     "in": [
+      "600"
+     ]
+    },
+    {
+     "c": "pdus",
+     "notIn": [
+      "0"
+     ]
+    }
+   ],
+   "then": {
+    "c": "kabel",
+    "not": [
+     "rinne"
+    ]
+   },
+   "message": "Bis 700 mm Breite sitzen die PDUs dort, wo die Kabelrinne wäre."
+  },
+  {
+   "when": [
+    {
+     "c": "hoehe",
+     "in": [
+      "1300"
+     ]
+    }
+   ],
+   "then": {
+    "c": "pduart",
+    "only": [
+     "7860100",
+     "7860202"
+    ]
+   },
+   "message": "Diese PDU ist länger als das Rack hoch ist."
+  },
+  {
+   "when": [
+    {
+     "c": "hoehe",
+     "in": [
+      "1300"
+     ]
+    }
+   ],
+   "then": {
+    "c": "rangier",
+    "max": 4
+   },
+   "message": "Mehr passt nicht in 25 Höheneinheiten."
+  },
+  {
+   "when": [
+    {
+     "c": "hoehe",
+     "in": [
+      "1300"
+     ]
+    }
+   ],
+   "then": {
+    "c": "buerstenblenden",
+    "max": 2
+   },
+   "message": "Mehr passt nicht in 25 Höheneinheiten."
+  },
+  {
+   "when": [
+    {
+     "c": "hoehe",
+     "in": [
+      "1300"
+     ]
+    }
+   ],
+   "then": {
+    "c": "fachboeden",
+    "max": 2
+   },
+   "message": "Mehr passt nicht in 25 Höheneinheiten."
+  },
+  {
+   "when": [
+    {
+     "c": "hoehe",
+     "in": [
+      "1300"
+     ]
+    }
+   ],
+   "then": {
+    "c": "auszugboeden",
+    "max": 2
+   },
+   "message": "Mehr passt nicht in 25 Höheneinheiten."
+  },
+  {
+   "when": [
+    {
+     "c": "hoehe",
+     "in": [
+      "1300"
+     ]
+    }
+   ],
+   "then": {
+    "c": "blenden",
+    "max": 10
+   },
+   "message": "Mehr passt nicht in 25 Höheneinheiten."
+  }
+ ],
+ "positions": [
+  {
+   "id": "grund",
+   "role": "main",
+   "name": "IS-1 Schutzschrank IP54 {breite} × {hoehe} × {tiefe} mm",
+   "group": "Grundartikel",
+   "qty": 1,
+   "keys": [
+    "breite",
+    "hoehe",
+    "tiefe",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "sap": "B51612101220",
+     "v": {
+      "breite": "600",
+      "hoehe": "1300",
+      "tiefe": "1000",
+      "farbe": "7035"
+     },
+     "price": null
+    },
+    {
+     "sap": "B51612101225",
+     "v": {
+      "breite": "600",
+      "hoehe": "1300",
+      "tiefe": "1000",
+      "farbe": "9005"
+     },
+     "price": null
+    },
+    {
+     "sap": "B51620101220",
+     "v": {
+      "breite": "600",
+      "hoehe": "2100",
+      "tiefe": "1000",
+      "farbe": "7035"
+     },
+     "price": null
+    },
+    {
+     "sap": "B51620101225",
+     "v": {
+      "breite": "600",
+      "hoehe": "2100",
+      "tiefe": "1000",
+      "farbe": "9005"
+     },
+     "price": null
+    },
+    {
+     "sap": "B51812081220",
+     "v": {
+      "breite": "800",
+      "hoehe": "1300",
+      "tiefe": "800",
+      "farbe": "7035"
+     },
+     "price": null
+    },
+    {
+     "sap": "B51812081225",
+     "v": {
+      "breite": "800",
+      "hoehe": "1300",
+      "tiefe": "800",
+      "farbe": "9005"
+     },
+     "price": null
+    },
+    {
+     "sap": "B51820081220",
+     "v": {
+      "breite": "800",
+      "hoehe": "2100",
+      "tiefe": "800",
+      "farbe": "7035"
+     },
+     "price": null
+    },
+    {
+     "sap": "B51820081225",
+     "v": {
+      "breite": "800",
+      "hoehe": "2100",
+      "tiefe": "800",
+      "farbe": "9005"
+     },
+     "price": null
+    },
+    {
+     "sap": "B51820091220",
+     "v": {
+      "breite": "800",
+      "hoehe": "2100",
+      "tiefe": "900",
+      "farbe": "7035"
+     },
+     "price": null
+    },
+    {
+     "sap": "B51820091225",
+     "v": {
+      "breite": "800",
+      "hoehe": "2100",
+      "tiefe": "900",
+      "farbe": "9005"
+     },
+     "price": null
+    },
+    {
+     "sap": "B51820101220",
+     "v": {
+      "breite": "800",
+      "hoehe": "2100",
+      "tiefe": "1000",
+      "farbe": "7035"
+     },
+     "price": null
+    },
+    {
+     "sap": "B51820101225",
+     "v": {
+      "breite": "800",
+      "hoehe": "2100",
+      "tiefe": "1000",
+      "farbe": "9005"
+     },
+     "price": null
+    }
+   ]
+  },
+  {
+   "id": "griffe",
+   "role": "option",
+   "name": "e-lock Griff, {schloss.name}",
+   "qty": 2,
+   "keys": [
+    "schloss"
+   ],
+   "rows": [
+    {
+     "v": {
+      "schloss": "funk"
+     },
+     "sap": "7809010",
+     "price": null
+    },
+    {
+     "v": {
+      "schloss": "kabel"
+     },
+     "sap": "7809000",
+     "price": null
+    },
+    {
+     "v": {
+      "schloss": "allein"
+     },
+     "sap": "7809020",
+     "price": null
+    }
+   ],
+   "group": "Zubehör",
+   "when": [
+    {
+     "c": "schloss",
+     "notIn": [
+      "griff"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kabelrinne",
+   "role": "option",
+   "name": "Kabelrinne B 100",
+   "qty": 2,
+   "keys": [
+    "hoehe",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "hoehe": "2100",
+      "farbe": "7035"
+     },
+     "sap": "506102000",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2100",
+      "farbe": "9005"
+     },
+     "sap": "506102050",
+     "price": null
+    }
+   ],
+   "group": "Zubehör",
+   "when": [
+    {
+     "c": "kabel",
+     "in": [
+      "rinne"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kabelmanager",
+   "role": "option",
+   "name": "Kabelmanager vertikal",
+   "qty": "{breite} / 100 - 6",
+   "keys": [
+    "breite",
+    "hoehe",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "breite": "800",
+      "hoehe": "2100",
+      "farbe": "7035"
+     },
+     "sap": "506001000",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "hoehe": "2100",
+      "farbe": "9005"
+     },
+     "sap": "506001050",
+     "price": null
+    }
+   ],
+   "group": "Zubehör",
+   "when": [
+    {
+     "c": "kabel",
+     "in": [
+      "manager"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pdu",
+   "role": "option",
+   "name": "iFlex Rack PDU {pduart.name}",
+   "qty": "{pdus}",
+   "keys": [
+    "pduart"
+   ],
+   "rows": [
+    {
+     "v": {
+      "pduart": "7860100"
+     },
+     "sap": "7860100",
+     "price": null
+    },
+    {
+     "v": {
+      "pduart": "7860112"
+     },
+     "sap": "7860112",
+     "price": null
+    },
+    {
+     "v": {
+      "pduart": "7860124"
+     },
+     "sap": "7860124",
+     "price": null
+    },
+    {
+     "v": {
+      "pduart": "7860202"
+     },
+     "sap": "7860202",
+     "price": null
+    },
+    {
+     "v": {
+      "pduart": "7860206"
+     },
+     "sap": "7860206",
+     "price": null
+    },
+    {
+     "v": {
+      "pduart": "7860208"
+     },
+     "sap": "7860208",
+     "price": null
+    },
+    {
+     "v": {
+      "pduart": "7860226"
+     },
+     "sap": "7860226",
+     "price": null
+    },
+    {
+     "v": {
+      "pduart": "7860228"
+     },
+     "sap": "7860228",
+     "price": null
+    },
+    {
+     "v": {
+      "pduart": "7860306"
+     },
+     "sap": "7860306",
+     "price": null
+    }
+   ],
+   "group": "Stromverteilung",
+   "when": [
+    {
+     "c": "pdus",
+     "notIn": [
+      "0"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pduwinkel",
+   "role": "option",
+   "name": "IS-1 Montageset Smart PDU 1",
+   "qty": "{pdus}",
+   "sap": "7782740",
+   "text": "IS-1 Montageset Smart PDU 1",
+   "when": [
+    {
+     "c": "pdus",
+     "notIn": [
+      "0"
+     ]
+    }
+   ],
+   "group": "Stromverteilung"
+  },
+  {
+   "id": "rangier",
+   "role": "option",
+   "name": "Rangierpanel {rangierart.name}",
+   "qty": "{rangier}",
+   "keys": [
+    "rangierart",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "rangierart": "kunststoff",
+      "farbe": "7035"
+     },
+     "sap": "7970000",
+     "price": null
+    },
+    {
+     "v": {
+      "rangierart": "kunststoff",
+      "farbe": "9005"
+     },
+     "sap": "7970050",
+     "price": null
+    },
+    {
+     "v": {
+      "rangierart": "stahl1",
+      "farbe": "7035"
+     },
+     "sap": "7979100",
+     "price": null
+    },
+    {
+     "v": {
+      "rangierart": "stahl1",
+      "farbe": "9005"
+     },
+     "sap": "7979250",
+     "price": null
+    },
+    {
+     "v": {
+      "rangierart": "chrom75",
+      "farbe": "7035"
+     },
+     "sap": "7979000",
+     "price": null
+    },
+    {
+     "v": {
+      "rangierart": "chrom75",
+      "farbe": "9005"
+     },
+     "sap": "7979050",
+     "price": null
+    },
+    {
+     "v": {
+      "rangierart": "chrom110",
+      "farbe": "7035"
+     },
+     "sap": "7979600",
+     "price": null
+    },
+    {
+     "v": {
+      "rangierart": "chrom110",
+      "farbe": "9005"
+     },
+     "sap": "7979650",
+     "price": null
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "buerste",
+   "role": "option",
+   "name": "Kabeleinführblende SnapIn (VE 2)",
+   "qty": "{buerstenblenden} / 2",
+   "keys": [
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "farbe": "7035"
+     },
+     "sap": "507977600",
+     "price": null
+    },
+    {
+     "v": {
+      "farbe": "9005"
+     },
+     "sap": "507977650",
+     "price": null
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "blende",
+   "role": "option",
+   "name": "Blindblende SnapIn 1 HE (VE 10)",
+   "qty": "{blenden} / 10",
+   "keys": [
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "farbe": "7035"
+     },
+     "sap": "507976000",
+     "price": null
+    },
+    {
+     "v": {
+      "farbe": "9005"
+     },
+     "sap": "507976050",
+     "price": null
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "boeden",
+   "role": "option",
+   "name": "Fachboden fest 1 HE",
+   "qty": "{fachboeden}",
+   "keys": [
+    "tiefe",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "tiefe": "800",
+      "farbe": "7035"
+     },
+     "sap": "6550500",
+     "price": null
+    },
+    {
+     "v": {
+      "tiefe": "800",
+      "farbe": "9005"
+     },
+     "sap": "6550550",
+     "price": null
+    },
+    {
+     "v": {
+      "tiefe": "900",
+      "farbe": "7035"
+     },
+     "sap": "6550600",
+     "price": null
+    },
+    {
+     "v": {
+      "tiefe": "900",
+      "farbe": "9005"
+     },
+     "sap": "6550650",
+     "price": null
+    },
+    {
+     "v": {
+      "tiefe": "1000",
+      "farbe": "7035"
+     },
+     "sap": "6550600",
+     "price": null
+    },
+    {
+     "v": {
+      "tiefe": "1000",
+      "farbe": "9005"
+     },
+     "sap": "6550650",
+     "price": null
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "auszug",
+   "role": "option",
+   "name": "Fachboden Vollauszug",
+   "qty": "{auszugboeden}",
+   "keys": [
+    "tiefe",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "tiefe": "800",
+      "farbe": "7035"
+     },
+     "sap": "6760500",
+     "price": null
+    },
+    {
+     "v": {
+      "tiefe": "800",
+      "farbe": "9005"
+     },
+     "sap": "6760550",
+     "price": null
+    },
+    {
+     "v": {
+      "tiefe": "900",
+      "farbe": "7035"
+     },
+     "sap": "6760500",
+     "price": null
+    },
+    {
+     "v": {
+      "tiefe": "900",
+      "farbe": "9005"
+     },
+     "sap": "6760550",
+     "price": null
+    },
+    {
+     "v": {
+      "tiefe": "1000",
+      "farbe": "7035"
+     },
+     "sap": "6760500",
+     "price": null
+    },
+    {
+     "v": {
+      "tiefe": "1000",
+      "farbe": "9005"
+     },
+     "sap": "6760550",
+     "price": null
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "schublade",
+   "role": "option",
+   "name": "Dokumentenschublade {schublade.name}",
+   "qty": 1,
+   "keys": [
+    "schublade",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "schublade": "1",
+      "farbe": "7035"
+     },
+     "sap": "7963500",
+     "price": null
+    },
+    {
+     "v": {
+      "schublade": "1",
+      "farbe": "9005"
+     },
+     "sap": "7963550",
+     "price": null
+    },
+    {
+     "v": {
+      "schublade": "2",
+      "farbe": "7035"
+     },
+     "sap": "7540500",
+     "price": null
+    },
+    {
+     "v": {
+      "schublade": "2",
+      "farbe": "9005"
+     },
+     "sap": "7800015",
+     "price": null
+    }
+   ],
+   "group": "Zubehör",
+   "when": [
+    {
+     "c": "schublade",
+     "notIn": [
+      "ohne"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "leuchte",
+   "role": "option",
+   "name": "Innenleuchte LED",
+   "qty": 1,
+   "sap": "7764200",
+   "text": "Innenleuchte LED",
+   "when": [
+    {
+     "c": "leuchte",
+     "in": [
+      "ja"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  }
+ ],
+ "name": "IS-1 Schutzschrank IP54",
+ "category": "Racks",
+ "tagline": "Staub- und spritzwassergeschützt für die Industrie",
+ "startseite": [],
+ "groups": [
+  {
+   "id": "masse",
+   "name": "Größe und Farbe"
+  },
+  {
+   "id": "verkleidung",
+   "name": "Türen und Wände"
+  },
+  {
+   "id": "unterbau",
+   "name": "Boden und Dach"
+  },
+  {
+   "id": "kabel",
+   "name": "Kabel und Strom",
+   "ansicht": "open"
+  },
+  {
+   "id": "innen",
+   "name": "19-Zoll-Einbau",
+   "ansicht": "open"
+  }
+ ],
+ "characteristics": [
+  {
+   "id": "breite",
+   "name": "Breite",
+   "group": "masse",
+   "default": "800",
+   "values": [
+    {
+     "id": "600",
+     "name": "600 mm",
+     "code": "600"
+    },
+    {
+     "id": "800",
+     "name": "800 mm",
+     "code": "800"
+    }
+   ]
+  },
+  {
+   "id": "hoehe",
+   "name": "Höhe",
+   "group": "masse",
+   "default": "2100",
+   "values": [
+    {
+     "id": "1300",
+     "name": "1.200 mm + Sockel",
+     "code": "1300",
+     "zusatz": "25 HE"
+    },
+    {
+     "id": "2100",
+     "name": "2.000 mm + Sockel",
+     "code": "2100",
+     "zusatz": "43 HE"
+    }
+   ]
+  },
+  {
+   "id": "tiefe",
+   "name": "Tiefe",
+   "group": "masse",
+   "default": "800",
+   "values": [
+    {
+     "id": "800",
+     "name": "800 mm",
+     "code": "800"
+    },
+    {
+     "id": "900",
+     "name": "900 mm",
+     "code": "900"
+    },
+    {
+     "id": "1000",
+     "name": "1.000 mm",
+     "code": "1000"
+    }
+   ]
+  },
+  {
+   "id": "farbe",
+   "name": "Farbe",
+   "group": "masse",
+   "default": "7035",
+   "values": [
+    {
+     "id": "7035",
+     "name": "Lichtgrau (RAL 7035)",
+     "code": "7035"
+    },
+    {
+     "id": "9005",
+     "name": "Tiefschwarz (RAL 9005)",
+     "code": "9005"
+    }
+   ]
+  },
+  {
+   "id": "schloss",
+   "name": "Griff",
+   "group": "verkleidung",
+   "default": "griff",
+   "values": [
+    {
+     "id": "griff",
+     "name": "Schwenkhebelgriff",
+     "code": "griff",
+     "zusatz": "Profilhalbzylinder 30/10, EK333"
+    },
+    {
+     "id": "funk",
+     "name": "e-lock Griff, Funk",
+     "code": "funk",
+     "zusatz": "RFID im Griff"
+    },
+    {
+     "id": "kabel",
+     "name": "e-lock Griff, verkabelt",
+     "code": "kabel",
+     "zusatz": "RFID im Griff"
+    },
+    {
+     "id": "allein",
+     "name": "e-lock Griff, stand-alone",
+     "code": "allein",
+     "zusatz": "RFID im Griff"
+    }
+   ]
+  },
+  {
+   "id": "sockel",
+   "name": "Sockel",
+   "group": "unterbau",
+   "default": "100-zu",
+   "values": [
+    {
+     "id": "100-zu",
+     "name": "H 100 geschlossen",
+     "code": "100-zu",
+     "zusatz": "im Lieferumfang"
+    }
+   ]
+  },
+  {
+   "id": "kabel",
+   "name": "Kabelführung",
+   "group": "kabel",
+   "default": "ohne",
+   "values": [
+    {
+     "id": "ohne",
+     "name": "ohne",
+     "code": "ohne"
+    },
+    {
+     "id": "manager",
+     "name": "Kabelmanager vertikal",
+     "code": "manager",
+     "zusatz": "90 × 112 mm, L-Finger je HE"
+    },
+    {
+     "id": "rinne",
+     "name": "Kabelrinne hinten",
+     "code": "rinne",
+     "zusatz": "Breite 100 mm"
+    }
+   ]
+  },
+  {
+   "id": "pdus",
+   "name": "iFlex Rack PDU",
+   "group": "kabel",
+   "default": "0",
+   "values": [
+    {
+     "id": "0",
+     "name": "ohne",
+     "code": "0"
+    },
+    {
+     "id": "1",
+     "name": "1 PDU",
+     "code": "1"
+    },
+    {
+     "id": "2",
+     "name": "2 PDUs, Feed A und B",
+     "code": "2"
+    }
+   ]
+  },
+  {
+   "id": "pduart",
+   "name": "PDU-Typ",
+   "group": "kabel",
+   "default": "7860206",
+   "values": [
+    {
+     "id": "7860100",
+     "name": "Basic",
+     "code": "7860100",
+     "zusatz": "24 × C13, 3 × C19, 16 A, 805 mm"
+    },
+    {
+     "id": "7860112",
+     "name": "Basic",
+     "code": "7860112",
+     "zusatz": "36 × C13, 6 × C19, 3 × 16 A, 1.250 mm"
+    },
+    {
+     "id": "7860124",
+     "name": "Basic",
+     "code": "7860124",
+     "zusatz": "36 × C13, 6 × C19, 3 × 32 A, 1.425 mm"
+    },
+    {
+     "id": "7860202",
+     "name": "Smart, Messung am Eingang",
+     "code": "7860202",
+     "zusatz": "18 × C13, 4 × C19, 16 A, 850 mm"
+    },
+    {
+     "id": "7860206",
+     "name": "Smart, Messung am Eingang",
+     "code": "7860206",
+     "zusatz": "36 × C13, 6 × C19, 3 × 16 A, 1.380 mm"
+    },
+    {
+     "id": "7860208",
+     "name": "Smart, Messung am Eingang",
+     "code": "7860208",
+     "zusatz": "36 × C13, 12 × C19, 3 × 32 A, 1.765 mm"
+    },
+    {
+     "id": "7860226",
+     "name": "Smart, Messung und schaltbar",
+     "code": "7860226",
+     "zusatz": "24 × C13, 6 × C19, 3 × 16 A, 1.565 mm"
+    },
+    {
+     "id": "7860228",
+     "name": "Smart, Messung und schaltbar",
+     "code": "7860228",
+     "zusatz": "24 × C13, 6 × C19, 3 × 32 A, 1.745 mm"
+    },
+    {
+     "id": "7860306",
+     "name": "Smart, Messung am Eingang mit RCM",
+     "code": "7860306",
+     "zusatz": "36 × C13, 6 × C19, 3 × 16 A, 1.430 mm"
+    }
+   ],
+   "showIf": [
+    {
+     "c": "pdus",
+     "notIn": [
+      "0"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rangier",
+   "name": "Rangierpanel 1 HE",
+   "group": "innen",
+   "type": "quantity",
+   "min": 0,
+   "max": 6,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück"
+  },
+  {
+   "id": "rangierart",
+   "name": "Rangierbügel",
+   "group": "innen",
+   "default": "kunststoff",
+   "values": [
+    {
+     "id": "kunststoff",
+     "name": "Kunststoff, 56 mm",
+     "code": "kunststoff"
+    },
+    {
+     "id": "stahl1",
+     "name": "gekantet, 70 mm",
+     "code": "stahl1"
+    },
+    {
+     "id": "chrom75",
+     "name": "Stahl verchromt, 75 mm",
+     "code": "chrom75"
+    },
+    {
+     "id": "chrom110",
+     "name": "Stahl doppelt, 110 mm",
+     "code": "chrom110"
+    }
+   ],
+   "showIf": [
+    {
+     "c": "rangier",
+     "min": 1
+    }
+   ]
+  },
+  {
+   "id": "buerstenblenden",
+   "name": "Kabeleinführblende 1 HE",
+   "group": "innen",
+   "type": "quantity",
+   "min": 0,
+   "max": 6,
+   "step": 2,
+   "default": 0,
+   "unit": "Stück"
+  },
+  {
+   "id": "fachboeden",
+   "name": "Fachboden fest 1 HE",
+   "group": "innen",
+   "type": "quantity",
+   "min": 0,
+   "max": 4,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück"
+  },
+  {
+   "id": "auszugboeden",
+   "name": "Fachboden Vollauszug",
+   "group": "innen",
+   "type": "quantity",
+   "min": 0,
+   "max": 3,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück"
+  },
+  {
+   "id": "schublade",
+   "name": "Dokumentenschublade",
+   "group": "innen",
+   "default": "ohne",
+   "values": [
+    {
+     "id": "ohne",
+     "name": "ohne",
+     "code": "ohne"
+    },
+    {
+     "id": "1",
+     "name": "1 HE",
+     "code": "1"
+    },
+    {
+     "id": "2",
+     "name": "2 HE",
+     "code": "2"
+    }
+   ]
+  },
+  {
+   "id": "blenden",
+   "name": "Blindblende 1 HE",
+   "group": "innen",
+   "type": "quantity",
+   "min": 0,
+   "max": 20,
+   "step": 10,
+   "default": 0,
+   "unit": "Stück"
+  },
+  {
+   "id": "leuchte",
+   "name": "LED-Innenleuchte",
+   "group": "innen",
+   "default": "nein",
+   "values": [
+    {
+     "id": "nein",
+     "name": "ohne",
+     "code": "nein"
+    },
+    {
+     "id": "ja",
+     "name": "mit Leuchte",
+     "code": "ja",
+     "zusatz": "7,2 W, 945 lm"
+    }
+   ]
+  }
+ ],
+ "numbering": {
+  "prefix": "IS1-P",
+  "typeKey": "IS1-P {breite.code}/{hoehe.code}/{tiefe.code} {farbe.code}"
+ }
+}

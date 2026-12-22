@@ -11,7 +11,9 @@
     "start": "node server/start.js",
     "dev": "node --watch-path=server --watch-path=gemeinsam server/start.js",
     "test": "node --test --test-concurrency=1 tests/*.test.mjs",
-    "paket": "node werkzeug/paket.mjs"
+    "paket": "node werkzeug/paket.mjs",
+    "produkte": "node werkzeug/produkte-bauen.mjs",
+    "modelle": "node werkzeug/modelle-pruefen.mjs"
   },
   "dependencies": {
     "@electric-sql/pglite": "0.5.8",
