@@ -1,0 +1,2295 @@
+{
+ "id": "px-rack",
+ "adresse": "px-rack",
+ "format": 1,
+ "bereich": "it",
+ "umgebung": "rechenzentrum",
+ "umgebungen": [
+  "rechenzentrum",
+  "beton"
+ ],
+ "raeume": [
+  {
+   "id": "rechenzentrum",
+   "name": "Rechenzentrum",
+   "datei": "modelle/rechenzentrum.glb",
+   "farbe": "#C9CED3"
+  }
+ ],
+ "start": {},
+ "rules": [
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "server",
+      "wand"
+     ]
+    }
+   ],
+   "then": {
+    "c": "hoehe",
+    "only": [
+     "1200",
+     "2000"
+    ]
+   },
+   "message": "Höhe: mit dieser Auswahl laut Katalog 25 HE oder 43 HE."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "netzwerk"
+     ]
+    },
+    {
+     "c": "hoehe",
+     "in": [
+      "1200",
+      "2000"
+     ]
+    }
+   ],
+   "then": {
+    "c": "tiefe",
+    "only": [
+     "600",
+     "800",
+     "1000"
+    ]
+   },
+   "message": "Tiefe: mit dieser Auswahl laut Katalog 600 mm oder 800 mm oder 1.000 mm."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "netzwerk"
+     ]
+    },
+    {
+     "c": "hoehe",
+     "in": [
+      "1600"
+     ]
+    }
+   ],
+   "then": {
+    "c": "tiefe",
+    "only": [
+     "800"
+    ]
+   },
+   "message": "Tiefe: mit dieser Auswahl laut Katalog 800 mm."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "server"
+     ]
+    },
+    {
+     "c": "hoehe",
+     "in": [
+      "1200"
+     ]
+    }
+   ],
+   "then": {
+    "c": "tiefe",
+    "only": [
+     "1000"
+    ]
+   },
+   "message": "Tiefe: mit dieser Auswahl laut Katalog 1.000 mm."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "server"
+     ]
+    },
+    {
+     "c": "breite",
+     "in": [
+      "600"
+     ]
+    },
+    {
+     "c": "hoehe",
+     "in": [
+      "2000"
+     ]
+    }
+   ],
+   "then": {
+    "c": "tiefe",
+    "only": [
+     "1000"
+    ]
+   },
+   "message": "Tiefe: mit dieser Auswahl laut Katalog 1.000 mm."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "server"
+     ]
+    },
+    {
+     "c": "breite",
+     "in": [
+      "800"
+     ]
+    },
+    {
+     "c": "hoehe",
+     "in": [
+      "2000"
+     ]
+    }
+   ],
+   "then": {
+    "c": "tiefe",
+    "only": [
+     "800",
+     "1000",
+     "1200"
+    ]
+   },
+   "message": "Tiefe: mit dieser Auswahl laut Katalog 800 mm oder 1.000 mm oder 1.200 mm."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "wand"
+     ]
+    },
+    {
+     "c": "hoehe",
+     "in": [
+      "1200",
+      "2000"
+     ]
+    }
+   ],
+   "then": {
+    "c": "tiefe",
+    "only": [
+     "600",
+     "800"
+    ]
+   },
+   "message": "Tiefe: mit dieser Auswahl laut Katalog 600 mm oder 800 mm."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "netzwerk"
+     ]
+    },
+    {
+     "c": "hoehe",
+     "in": [
+      "1200",
+      "2000"
+     ]
+    },
+    {
+     "c": "tiefe",
+     "in": [
+      "600"
+     ]
+    }
+   ],
+   "then": {
+    "c": "rueck",
+    "only": [
+     "1"
+    ]
+   },
+   "message": "Rückseite: mit dieser Auswahl laut Katalog Tür einflüglig."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "netzwerk"
+     ]
+    },
+    {
+     "c": "hoehe",
+     "in": [
+      "1200",
+      "1600"
+     ]
+    },
+    {
+     "c": "tiefe",
+     "in": [
+      "800"
+     ]
+    }
+   ],
+   "then": {
+    "c": "rueck",
+    "only": [
+     "1"
+    ]
+   },
+   "message": "Rückseite: mit dieser Auswahl laut Katalog Tür einflüglig."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "netzwerk",
+      "server"
+     ]
+    },
+    {
+     "c": "hoehe",
+     "in": [
+      "1200"
+     ]
+    },
+    {
+     "c": "tiefe",
+     "in": [
+      "1000"
+     ]
+    }
+   ],
+   "then": {
+    "c": "rueck",
+    "only": [
+     "1"
+    ]
+   },
+   "message": "Rückseite: mit dieser Auswahl laut Katalog Tür einflüglig."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "netzwerk"
+     ]
+    },
+    {
+     "c": "breite",
+     "in": [
+      "600"
+     ]
+    },
+    {
+     "c": "hoehe",
+     "in": [
+      "2000"
+     ]
+    },
+    {
+     "c": "tiefe",
+     "in": [
+      "800"
+     ]
+    }
+   ],
+   "then": {
+    "c": "rueck",
+    "only": [
+     "1"
+    ]
+   },
+   "message": "Rückseite: mit dieser Auswahl laut Katalog Tür einflüglig."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "netzwerk",
+      "server"
+     ]
+    },
+    {
+     "c": "breite",
+     "in": [
+      "600"
+     ]
+    },
+    {
+     "c": "hoehe",
+     "in": [
+      "2000"
+     ]
+    },
+    {
+     "c": "tiefe",
+     "in": [
+      "1000"
+     ]
+    }
+   ],
+   "then": {
+    "c": "rueck",
+    "only": [
+     "1"
+    ]
+   },
+   "message": "Rückseite: mit dieser Auswahl laut Katalog Tür einflüglig."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "netzwerk"
+     ]
+    },
+    {
+     "c": "breite",
+     "in": [
+      "800"
+     ]
+    },
+    {
+     "c": "hoehe",
+     "in": [
+      "2000"
+     ]
+    },
+    {
+     "c": "tiefe",
+     "in": [
+      "800"
+     ]
+    }
+   ],
+   "then": {
+    "c": "rueck",
+    "only": [
+     "1",
+     "2"
+    ]
+   },
+   "message": "Rückseite: mit dieser Auswahl laut Katalog Tür einflüglig oder Tür zweiflüglig."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "netzwerk",
+      "server"
+     ]
+    },
+    {
+     "c": "breite",
+     "in": [
+      "800"
+     ]
+    },
+    {
+     "c": "hoehe",
+     "in": [
+      "2000"
+     ]
+    },
+    {
+     "c": "tiefe",
+     "in": [
+      "1000"
+     ]
+    }
+   ],
+   "then": {
+    "c": "rueck",
+    "only": [
+     "1",
+     "2"
+    ]
+   },
+   "message": "Rückseite: mit dieser Auswahl laut Katalog Tür einflüglig oder Tür zweiflüglig."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "server"
+     ]
+    },
+    {
+     "c": "breite",
+     "in": [
+      "800"
+     ]
+    },
+    {
+     "c": "hoehe",
+     "in": [
+      "2000"
+     ]
+    },
+    {
+     "c": "tiefe",
+     "in": [
+      "800"
+     ]
+    }
+   ],
+   "then": {
+    "c": "rueck",
+    "only": [
+     "1"
+    ]
+   },
+   "message": "Rückseite: mit dieser Auswahl laut Katalog Tür einflüglig."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "server"
+     ]
+    },
+    {
+     "c": "breite",
+     "in": [
+      "800"
+     ]
+    },
+    {
+     "c": "hoehe",
+     "in": [
+      "2000"
+     ]
+    },
+    {
+     "c": "tiefe",
+     "in": [
+      "1200"
+     ]
+    }
+   ],
+   "then": {
+    "c": "rueck",
+    "only": [
+     "1",
+     "2"
+    ]
+   },
+   "message": "Rückseite: mit dieser Auswahl laut Katalog Tür einflüglig oder Tür zweiflüglig."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "wand"
+     ]
+    },
+    {
+     "c": "hoehe",
+     "in": [
+      "1200",
+      "2000"
+     ]
+    },
+    {
+     "c": "tiefe",
+     "in": [
+      "600",
+      "800"
+     ]
+    }
+   ],
+   "then": {
+    "c": "rueck",
+    "only": [
+     "wand"
+    ]
+   },
+   "message": "Rückseite: mit dieser Auswahl laut Katalog verschraubte Rückwand."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "netzwerk",
+      "server"
+     ]
+    }
+   ],
+   "then": {
+    "c": "ebenen",
+    "only": [
+     "2"
+    ]
+   },
+   "message": "19-Zoll-Lochwinkel: mit dieser Auswahl laut Katalog vorn und hinten."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "netzwerk",
+      "wand"
+     ]
+    },
+    {
+     "c": "hoehe",
+     "in": [
+      "1200",
+      "2000"
+     ]
+    },
+    {
+     "c": "tiefe",
+     "in": [
+      "600"
+     ]
+    }
+   ],
+   "then": {
+    "c": "seiten",
+    "only": [
+     "ja"
+    ]
+   },
+   "message": "Seitenwände: mit dieser Auswahl laut Katalog mit Seitenwänden."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "netzwerk",
+      "wand"
+     ]
+    },
+    {
+     "c": "hoehe",
+     "in": [
+      "1200"
+     ]
+    },
+    {
+     "c": "tiefe",
+     "in": [
+      "800"
+     ]
+    }
+   ],
+   "then": {
+    "c": "seiten",
+    "only": [
+     "ja"
+    ]
+   },
+   "message": "Seitenwände: mit dieser Auswahl laut Katalog mit Seitenwänden."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "netzwerk",
+      "server"
+     ]
+    },
+    {
+     "c": "hoehe",
+     "in": [
+      "1200"
+     ]
+    },
+    {
+     "c": "tiefe",
+     "in": [
+      "1000"
+     ]
+    }
+   ],
+   "then": {
+    "c": "seiten",
+    "only": [
+     "ja"
+    ]
+   },
+   "message": "Seitenwände: mit dieser Auswahl laut Katalog mit Seitenwänden."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "netzwerk"
+     ]
+    },
+    {
+     "c": "hoehe",
+     "in": [
+      "1600"
+     ]
+    },
+    {
+     "c": "tiefe",
+     "in": [
+      "800"
+     ]
+    }
+   ],
+   "then": {
+    "c": "seiten",
+    "only": [
+     "ja"
+    ]
+   },
+   "message": "Seitenwände: mit dieser Auswahl laut Katalog mit Seitenwänden."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "netzwerk",
+      "wand"
+     ]
+    },
+    {
+     "c": "breite",
+     "in": [
+      "600"
+     ]
+    },
+    {
+     "c": "hoehe",
+     "in": [
+      "2000"
+     ]
+    },
+    {
+     "c": "tiefe",
+     "in": [
+      "800"
+     ]
+    }
+   ],
+   "then": {
+    "c": "seiten",
+    "only": [
+     "ja"
+    ]
+   },
+   "message": "Seitenwände: mit dieser Auswahl laut Katalog mit Seitenwänden."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "netzwerk"
+     ]
+    },
+    {
+     "c": "breite",
+     "in": [
+      "600"
+     ]
+    },
+    {
+     "c": "hoehe",
+     "in": [
+      "2000"
+     ]
+    },
+    {
+     "c": "tiefe",
+     "in": [
+      "1000"
+     ]
+    }
+   ],
+   "then": {
+    "c": "seiten",
+    "only": [
+     "ja"
+    ]
+   },
+   "message": "Seitenwände: mit dieser Auswahl laut Katalog mit Seitenwänden."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "server",
+      "wand"
+     ]
+    },
+    {
+     "c": "breite",
+     "in": [
+      "800"
+     ]
+    },
+    {
+     "c": "hoehe",
+     "in": [
+      "2000"
+     ]
+    },
+    {
+     "c": "tiefe",
+     "in": [
+      "800"
+     ]
+    }
+   ],
+   "then": {
+    "c": "seiten",
+    "only": [
+     "ja"
+    ]
+   },
+   "message": "Seitenwände: mit dieser Auswahl laut Katalog mit Seitenwänden."
+  },
+  {
+   "when": [
+    {
+     "c": "tiefe",
+     "in": [
+      "600"
+     ]
+    }
+   ],
+   "then": {
+    "c": "luefter",
+    "not": [
+     "3",
+     "2"
+    ]
+   },
+   "message": "Bei 600 mm Tiefe sind höchstens 2 der vorbereiteten Felder für Lüftermodule nutzbar."
+  },
+  {
+   "when": [
+    {
+     "c": "hoehe",
+     "in": [
+      "1600"
+     ]
+    }
+   ],
+   "then": {
+    "c": "luefter",
+    "not": [
+     "3"
+    ]
+   },
+   "message": "Bei 34 HE sind höchstens 4 Lüfter vorgesehen."
+  },
+  {
+   "when": [
+    {
+     "c": "ebenen",
+     "in": [
+      "1"
+     ]
+    }
+   ],
+   "then": {
+    "c": "schublade",
+    "only": [
+     "ohne",
+     "2"
+    ]
+   },
+   "message": "Diese Schublade braucht zwei 19-Zoll-Ebenen."
+  },
+  {
+   "when": [
+    {
+     "c": "ebenen",
+     "in": [
+      "1"
+     ]
+    }
+   ],
+   "then": {
+    "c": "fachboeden",
+    "max": 0
+   },
+   "message": "Dieser Fachboden braucht zwei 19-Zoll-Ebenen."
+  },
+  {
+   "when": [
+    {
+     "c": "tiefe",
+     "in": [
+      "600"
+     ]
+    }
+   ],
+   "then": {
+    "c": "fachboeden",
+    "max": 0
+   },
+   "message": "Der Ebenenabstand von 347 mm ist für diesen Fachboden zu klein."
+  },
+  {
+   "when": [
+    {
+     "c": "ebenen",
+     "in": [
+      "1"
+     ]
+    }
+   ],
+   "then": {
+    "c": "auszugboeden",
+    "max": 0
+   },
+   "message": "Dieser Fachboden braucht zwei 19-Zoll-Ebenen."
+  },
+  {
+   "when": [
+    {
+     "c": "tiefe",
+     "in": [
+      "600"
+     ]
+    }
+   ],
+   "then": {
+    "c": "auszugboeden",
+    "max": 0
+   },
+   "message": "Der Ebenenabstand von 347 mm ist für diesen Fachboden zu klein."
+  },
+  {
+   "when": [
+    {
+     "c": "tiefe",
+     "in": [
+      "600"
+     ]
+    }
+   ],
+   "then": {
+    "c": "schublade",
+    "only": [
+     "ohne",
+     "2"
+    ]
+   },
+   "message": "Die Schublade mit 1 HE braucht mehr Tiefe."
+  },
+  {
+   "when": [
+    {
+     "c": "hoehe",
+     "in": [
+      "1200"
+     ]
+    }
+   ],
+   "then": {
+    "c": "rangier",
+    "max": 4
+   },
+   "message": "Mehr passt nicht in 25 Höheneinheiten."
+  },
+  {
+   "when": [
+    {
+     "c": "hoehe",
+     "in": [
+      "1200"
+     ]
+    }
+   ],
+   "then": {
+    "c": "buerstenblenden",
+    "max": 2
+   },
+   "message": "Mehr passt nicht in 25 Höheneinheiten."
+  },
+  {
+   "when": [
+    {
+     "c": "hoehe",
+     "in": [
+      "1200"
+     ]
+    }
+   ],
+   "then": {
+    "c": "fachboeden",
+    "max": 2
+   },
+   "message": "Mehr passt nicht in 25 Höheneinheiten."
+  },
+  {
+   "when": [
+    {
+     "c": "hoehe",
+     "in": [
+      "1200"
+     ]
+    }
+   ],
+   "then": {
+    "c": "auszugboeden",
+    "max": 2
+   },
+   "message": "Mehr passt nicht in 25 Höheneinheiten."
+  },
+  {
+   "when": [
+    {
+     "c": "hoehe",
+     "in": [
+      "1200"
+     ]
+    }
+   ],
+   "then": {
+    "c": "blenden",
+    "max": 10
+   },
+   "message": "Mehr passt nicht in 25 Höheneinheiten."
+  },
+  {
+   "when": [
+    {
+     "c": "hoehe",
+     "in": [
+      "1600"
+     ]
+    }
+   ],
+   "then": {
+    "c": "blenden",
+    "max": 10
+   },
+   "message": "Mehr passt nicht in 34 Höheneinheiten."
+  }
+ ],
+ "positions": [
+  {
+   "id": "grund",
+   "role": "main",
+   "name": "PX {art.name} {breite} × {hoehe} × {tiefe} mm, RAL 7035",
+   "group": "Grundartikel",
+   "qty": 1,
+   "keys": [
+    "art",
+    "breite",
+    "hoehe",
+    "tiefe",
+    "rueck",
+    "ebenen",
+    "seiten"
+   ],
+   "rows": [
+    {
+     "v": {
+      "art": "netzwerk",
+      "breite": "600",
+      "hoehe": "1200",
+      "tiefe": "600",
+      "rueck": "1",
+      "ebenen": "2",
+      "seiten": "ja"
+     },
+     "sap": "B75612061222",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "netzwerk",
+      "breite": "600",
+      "hoehe": "1200",
+      "tiefe": "800",
+      "rueck": "1",
+      "ebenen": "2",
+      "seiten": "ja"
+     },
+     "sap": "B75612081222",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "netzwerk",
+      "breite": "600",
+      "hoehe": "1200",
+      "tiefe": "1000",
+      "rueck": "1",
+      "ebenen": "2",
+      "seiten": "ja"
+     },
+     "sap": "B75612101222",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "netzwerk",
+      "breite": "800",
+      "hoehe": "1200",
+      "tiefe": "600",
+      "rueck": "1",
+      "ebenen": "2",
+      "seiten": "ja"
+     },
+     "sap": "B75812061222",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "netzwerk",
+      "breite": "800",
+      "hoehe": "1200",
+      "tiefe": "800",
+      "rueck": "1",
+      "ebenen": "2",
+      "seiten": "ja"
+     },
+     "sap": "B75812081222",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "netzwerk",
+      "breite": "800",
+      "hoehe": "1200",
+      "tiefe": "1000",
+      "rueck": "1",
+      "ebenen": "2",
+      "seiten": "ja"
+     },
+     "sap": "B75812101222",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "netzwerk",
+      "breite": "600",
+      "hoehe": "1600",
+      "tiefe": "800",
+      "rueck": "1",
+      "ebenen": "2",
+      "seiten": "ja"
+     },
+     "sap": "B75616081222",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "netzwerk",
+      "breite": "800",
+      "hoehe": "1600",
+      "tiefe": "800",
+      "rueck": "1",
+      "ebenen": "2",
+      "seiten": "ja"
+     },
+     "sap": "B75816081222",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "netzwerk",
+      "breite": "600",
+      "hoehe": "2000",
+      "tiefe": "600",
+      "rueck": "1",
+      "ebenen": "2",
+      "seiten": "ja"
+     },
+     "sap": "B75620061222",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "netzwerk",
+      "breite": "600",
+      "hoehe": "2000",
+      "tiefe": "800",
+      "rueck": "1",
+      "ebenen": "2",
+      "seiten": "ja"
+     },
+     "sap": "B75620081222",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "netzwerk",
+      "breite": "600",
+      "hoehe": "2000",
+      "tiefe": "1000",
+      "rueck": "1",
+      "ebenen": "2",
+      "seiten": "ja"
+     },
+     "sap": "B75620101222",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "netzwerk",
+      "breite": "800",
+      "hoehe": "2000",
+      "tiefe": "600",
+      "rueck": "1",
+      "ebenen": "2",
+      "seiten": "ja"
+     },
+     "sap": "B75820061222",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "netzwerk",
+      "breite": "800",
+      "hoehe": "2000",
+      "tiefe": "800",
+      "rueck": "1",
+      "ebenen": "2",
+      "seiten": "ja"
+     },
+     "sap": "B75820081222",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "netzwerk",
+      "breite": "800",
+      "hoehe": "2000",
+      "tiefe": "800",
+      "rueck": "1",
+      "ebenen": "2",
+      "seiten": "nein"
+     },
+     "sap": "B75820081202",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "netzwerk",
+      "breite": "800",
+      "hoehe": "2000",
+      "tiefe": "1000",
+      "rueck": "1",
+      "ebenen": "2",
+      "seiten": "ja"
+     },
+     "sap": "B75820101222",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "netzwerk",
+      "breite": "800",
+      "hoehe": "2000",
+      "tiefe": "1000",
+      "rueck": "1",
+      "ebenen": "2",
+      "seiten": "nein"
+     },
+     "sap": "B75820101202",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "netzwerk",
+      "breite": "800",
+      "hoehe": "2000",
+      "tiefe": "800",
+      "rueck": "2",
+      "ebenen": "2",
+      "seiten": "ja"
+     },
+     "sap": "B75820081422",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "netzwerk",
+      "breite": "800",
+      "hoehe": "2000",
+      "tiefe": "800",
+      "rueck": "2",
+      "ebenen": "2",
+      "seiten": "nein"
+     },
+     "sap": "B75820081402",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "netzwerk",
+      "breite": "800",
+      "hoehe": "2000",
+      "tiefe": "1000",
+      "rueck": "2",
+      "ebenen": "2",
+      "seiten": "ja"
+     },
+     "sap": "B75820101422",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "netzwerk",
+      "breite": "800",
+      "hoehe": "2000",
+      "tiefe": "1000",
+      "rueck": "2",
+      "ebenen": "2",
+      "seiten": "nein"
+     },
+     "sap": "B75820101402",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "600",
+      "hoehe": "1200",
+      "tiefe": "1000",
+      "rueck": "1",
+      "ebenen": "2",
+      "seiten": "ja"
+     },
+     "sap": "B70612103322",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "600",
+      "hoehe": "2000",
+      "tiefe": "1000",
+      "rueck": "1",
+      "ebenen": "2",
+      "seiten": "ja"
+     },
+     "sap": "B70620103322",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "600",
+      "hoehe": "2000",
+      "tiefe": "1000",
+      "rueck": "1",
+      "ebenen": "2",
+      "seiten": "nein"
+     },
+     "sap": "B70620103302",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "800",
+      "hoehe": "1200",
+      "tiefe": "1000",
+      "rueck": "1",
+      "ebenen": "2",
+      "seiten": "ja"
+     },
+     "sap": "B70812103322",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "800",
+      "hoehe": "2000",
+      "tiefe": "800",
+      "rueck": "1",
+      "ebenen": "2",
+      "seiten": "ja"
+     },
+     "sap": "B70820083322",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "800",
+      "hoehe": "2000",
+      "tiefe": "1000",
+      "rueck": "1",
+      "ebenen": "2",
+      "seiten": "ja"
+     },
+     "sap": "B70820103322",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "800",
+      "hoehe": "2000",
+      "tiefe": "1000",
+      "rueck": "1",
+      "ebenen": "2",
+      "seiten": "nein"
+     },
+     "sap": "B70820103302",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "800",
+      "hoehe": "2000",
+      "tiefe": "1200",
+      "rueck": "1",
+      "ebenen": "2",
+      "seiten": "ja"
+     },
+     "sap": "B70820123322",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "800",
+      "hoehe": "2000",
+      "tiefe": "1200",
+      "rueck": "1",
+      "ebenen": "2",
+      "seiten": "nein"
+     },
+     "sap": "B70820123302",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "800",
+      "hoehe": "2000",
+      "tiefe": "1000",
+      "rueck": "2",
+      "ebenen": "2",
+      "seiten": "ja"
+     },
+     "sap": "B70820103622",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "800",
+      "hoehe": "2000",
+      "tiefe": "1000",
+      "rueck": "2",
+      "ebenen": "2",
+      "seiten": "nein"
+     },
+     "sap": "B70820103602",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "800",
+      "hoehe": "2000",
+      "tiefe": "1200",
+      "rueck": "2",
+      "ebenen": "2",
+      "seiten": "ja"
+     },
+     "sap": "B70820123622",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "800",
+      "hoehe": "2000",
+      "tiefe": "1200",
+      "rueck": "2",
+      "ebenen": "2",
+      "seiten": "nein"
+     },
+     "sap": "B70820123602",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "wand",
+      "breite": "600",
+      "hoehe": "1200",
+      "tiefe": "600",
+      "rueck": "wand",
+      "ebenen": "2",
+      "seiten": "ja"
+     },
+     "sap": "B75612061722",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "wand",
+      "breite": "600",
+      "hoehe": "1200",
+      "tiefe": "800",
+      "rueck": "wand",
+      "ebenen": "2",
+      "seiten": "ja"
+     },
+     "sap": "B75612081722",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "wand",
+      "breite": "800",
+      "hoehe": "1200",
+      "tiefe": "600",
+      "rueck": "wand",
+      "ebenen": "2",
+      "seiten": "ja"
+     },
+     "sap": "B75812061722",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "wand",
+      "breite": "800",
+      "hoehe": "1200",
+      "tiefe": "800",
+      "rueck": "wand",
+      "ebenen": "2",
+      "seiten": "ja"
+     },
+     "sap": "B75812081722",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "wand",
+      "breite": "600",
+      "hoehe": "2000",
+      "tiefe": "600",
+      "rueck": "wand",
+      "ebenen": "2",
+      "seiten": "ja"
+     },
+     "sap": "B75620061722",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "wand",
+      "breite": "600",
+      "hoehe": "2000",
+      "tiefe": "800",
+      "rueck": "wand",
+      "ebenen": "2",
+      "seiten": "ja"
+     },
+     "sap": "B75620081722",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "wand",
+      "breite": "800",
+      "hoehe": "2000",
+      "tiefe": "600",
+      "rueck": "wand",
+      "ebenen": "2",
+      "seiten": "ja"
+     },
+     "sap": "B75820061722",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "wand",
+      "breite": "800",
+      "hoehe": "2000",
+      "tiefe": "800",
+      "rueck": "wand",
+      "ebenen": "2",
+      "seiten": "ja"
+     },
+     "sap": "B75820081722",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "wand",
+      "breite": "600",
+      "hoehe": "1200",
+      "tiefe": "600",
+      "rueck": "wand",
+      "ebenen": "1",
+      "seiten": "ja"
+     },
+     "sap": "B75612061721",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "wand",
+      "breite": "600",
+      "hoehe": "1200",
+      "tiefe": "800",
+      "rueck": "wand",
+      "ebenen": "1",
+      "seiten": "ja"
+     },
+     "sap": "B75612081721",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "wand",
+      "breite": "800",
+      "hoehe": "1200",
+      "tiefe": "600",
+      "rueck": "wand",
+      "ebenen": "1",
+      "seiten": "ja"
+     },
+     "sap": "B75812061721",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "wand",
+      "breite": "800",
+      "hoehe": "1200",
+      "tiefe": "800",
+      "rueck": "wand",
+      "ebenen": "1",
+      "seiten": "ja"
+     },
+     "sap": "B75812081721",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "wand",
+      "breite": "600",
+      "hoehe": "2000",
+      "tiefe": "600",
+      "rueck": "wand",
+      "ebenen": "1",
+      "seiten": "ja"
+     },
+     "sap": "",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "wand",
+      "breite": "600",
+      "hoehe": "2000",
+      "tiefe": "800",
+      "rueck": "wand",
+      "ebenen": "1",
+      "seiten": "ja"
+     },
+     "sap": "",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "wand",
+      "breite": "800",
+      "hoehe": "2000",
+      "tiefe": "600",
+      "rueck": "wand",
+      "ebenen": "1",
+      "seiten": "ja"
+     },
+     "sap": "B75820061721",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "wand",
+      "breite": "800",
+      "hoehe": "2000",
+      "tiefe": "800",
+      "rueck": "wand",
+      "ebenen": "1",
+      "seiten": "ja"
+     },
+     "sap": "B75820081721",
+     "price": null
+    }
+   ]
+  },
+  {
+   "id": "sockel",
+   "role": "option",
+   "name": "Sockel H 100",
+   "qty": 1,
+   "keys": [
+    "breite",
+    "tiefe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "600"
+     },
+     "sap": "703060600",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "800"
+     },
+     "sap": "703060800",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "1000"
+     },
+     "sap": "703061000",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "600"
+     },
+     "sap": "703080600",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "800"
+     },
+     "sap": "703080800",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "1000"
+     },
+     "sap": "703081000",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "1200"
+     },
+     "sap": "703081200",
+     "price": null
+    }
+   ],
+   "group": "Zubehör",
+   "when": [
+    {
+     "c": "sockel",
+     "in": [
+      "ja"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "boden",
+   "role": "option",
+   "name": "Bodenmodul mit Bürstenleisten",
+   "qty": 1,
+   "keys": [
+    "tiefe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "tiefe": "600"
+     },
+     "sap": "704060600",
+     "price": null
+    },
+    {
+     "v": {
+      "tiefe": "800"
+     },
+     "sap": "704060800",
+     "price": null
+    },
+    {
+     "v": {
+      "tiefe": "1000"
+     },
+     "sap": "704061000",
+     "price": null
+    },
+    {
+     "v": {
+      "tiefe": "1200"
+     },
+     "sap": "704061200",
+     "price": null
+    }
+   ],
+   "group": "Zubehör",
+   "when": [
+    {
+     "c": "boden",
+     "in": [
+      "ja"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "luefter",
+   "role": "option",
+   "name": "Lüftermodul 2-fach",
+   "qty": "{luefter}",
+   "sap": "7719300",
+   "text": "Lüftermodul 2-fach",
+   "when": [
+    {
+     "c": "luefter",
+     "notIn": [
+      "0"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "rangier",
+   "role": "option",
+   "name": "Rangierpanel 1 HE, Kunststoffbügel",
+   "qty": "{rangier}",
+   "keys": [],
+   "rows": [
+    {
+     "v": {},
+     "sap": "7970000",
+     "price": null
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "buerste",
+   "role": "option",
+   "name": "Kabeleinführblende SnapIn (VE 2)",
+   "qty": "{buerstenblenden} / 2",
+   "keys": [],
+   "rows": [
+    {
+     "v": {},
+     "sap": "507977600",
+     "price": null
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "blende",
+   "role": "option",
+   "name": "Blindblende SnapIn 1 HE (VE 10)",
+   "qty": "{blenden} / 10",
+   "keys": [],
+   "rows": [
+    {
+     "v": {},
+     "sap": "507976000",
+     "price": null
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "boeden",
+   "role": "option",
+   "name": "Fachboden fest 1 HE",
+   "qty": "{fachboeden}",
+   "keys": [
+    "tiefe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "tiefe": "800"
+     },
+     "sap": "6550500",
+     "price": null
+    },
+    {
+     "v": {
+      "tiefe": "1000"
+     },
+     "sap": "6550600",
+     "price": null
+    },
+    {
+     "v": {
+      "tiefe": "1200"
+     },
+     "sap": "6550600",
+     "price": null
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "auszug",
+   "role": "option",
+   "name": "Fachboden Vollauszug",
+   "qty": "{auszugboeden}",
+   "keys": [],
+   "rows": [
+    {
+     "v": {},
+     "sap": "6760500",
+     "price": null
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "schublade",
+   "role": "option",
+   "name": "Dokumentenschublade {schublade.name}",
+   "qty": 1,
+   "keys": [
+    "schublade"
+   ],
+   "rows": [
+    {
+     "v": {
+      "schublade": "1"
+     },
+     "sap": "7963500",
+     "price": null
+    },
+    {
+     "v": {
+      "schublade": "2"
+     },
+     "sap": "7540500",
+     "price": null
+    }
+   ],
+   "group": "Zubehör",
+   "when": [
+    {
+     "c": "schublade",
+     "notIn": [
+      "ohne"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "leuchte",
+   "role": "option",
+   "name": "Innenleuchte LED",
+   "qty": 1,
+   "sap": "7764200",
+   "text": "Innenleuchte LED",
+   "when": [
+    {
+     "c": "leuchte",
+     "in": [
+      "ja"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  }
+ ],
+ "name": "PX Rack",
+ "category": "Racks",
+ "tagline": "Standard-Netzwerkschrank mit innenliegenden Türen, 25 bis 43 HE",
+ "groups": [
+  {
+   "id": "typ",
+   "name": "Ausführung"
+  },
+  {
+   "id": "masse",
+   "name": "Größe"
+  },
+  {
+   "id": "typ2",
+   "name": "Rückseite und Wände"
+  },
+  {
+   "id": "boden",
+   "name": "Boden und Dach"
+  },
+  {
+   "id": "innen",
+   "name": "19-Zoll-Einbau",
+   "ansicht": "open"
+  }
+ ],
+ "characteristics": [
+  {
+   "id": "art",
+   "name": "Ausführung",
+   "group": "typ",
+   "default": "netzwerk",
+   "values": [
+    {
+     "id": "netzwerk",
+     "name": "Netzwerkrack",
+     "code": "netzwerk",
+     "zusatz": "Sichttür vorn, Tür hinten geschlossen"
+    },
+    {
+     "id": "server",
+     "name": "Serverrack",
+     "code": "server",
+     "zusatz": "Lochtüren vorn und hinten"
+    },
+    {
+     "id": "wand",
+     "name": "Netzwerkrack mit Rückwand",
+     "code": "wand",
+     "zusatz": "für die Aufstellung an der Wand"
+    }
+   ]
+  },
+  {
+   "id": "breite",
+   "name": "Breite",
+   "group": "masse",
+   "default": "800",
+   "values": [
+    {
+     "id": "600",
+     "name": "600 mm",
+     "code": "600"
+    },
+    {
+     "id": "800",
+     "name": "800 mm",
+     "code": "800"
+    }
+   ]
+  },
+  {
+   "id": "hoehe",
+   "name": "Höhe",
+   "group": "masse",
+   "default": "2000",
+   "values": [
+    {
+     "id": "1200",
+     "name": "25 HE",
+     "code": "1200",
+     "zusatz": "1.210 mm"
+    },
+    {
+     "id": "1600",
+     "name": "34 HE",
+     "code": "1600",
+     "zusatz": "1.610 mm"
+    },
+    {
+     "id": "2000",
+     "name": "43 HE",
+     "code": "2000",
+     "zusatz": "2.010 mm"
+    }
+   ]
+  },
+  {
+   "id": "tiefe",
+   "name": "Tiefe",
+   "group": "masse",
+   "default": "1000",
+   "values": [
+    {
+     "id": "600",
+     "name": "600 mm",
+     "code": "600"
+    },
+    {
+     "id": "800",
+     "name": "800 mm",
+     "code": "800"
+    },
+    {
+     "id": "1000",
+     "name": "1.000 mm",
+     "code": "1000"
+    },
+    {
+     "id": "1200",
+     "name": "1.200 mm",
+     "code": "1200"
+    }
+   ]
+  },
+  {
+   "id": "rueck",
+   "name": "Rückseite",
+   "group": "typ2",
+   "default": "1",
+   "values": [
+    {
+     "id": "1",
+     "name": "Tür einflüglig",
+     "code": "1"
+    },
+    {
+     "id": "2",
+     "name": "Tür zweiflüglig",
+     "code": "2"
+    },
+    {
+     "id": "wand",
+     "name": "verschraubte Rückwand",
+     "code": "wand"
+    }
+   ]
+  },
+  {
+   "id": "ebenen",
+   "name": "19-Zoll-Lochwinkel",
+   "group": "typ2",
+   "default": "2",
+   "values": [
+    {
+     "id": "2",
+     "name": "vorn und hinten",
+     "code": "2",
+     "zusatz": "4 Lochwinkel"
+    },
+    {
+     "id": "1",
+     "name": "nur vorn",
+     "code": "1",
+     "zusatz": "2 Lochwinkel"
+    }
+   ]
+  },
+  {
+   "id": "seiten",
+   "name": "Seitenwände",
+   "group": "typ2",
+   "default": "ja",
+   "values": [
+    {
+     "id": "ja",
+     "name": "mit Seitenwänden",
+     "code": "ja"
+    },
+    {
+     "id": "nein",
+     "name": "ohne, zum Anreihen",
+     "code": "nein"
+    }
+   ]
+  },
+  {
+   "id": "sockel",
+   "name": "Sockel",
+   "group": "boden",
+   "default": "nein",
+   "values": [
+    {
+     "id": "nein",
+     "name": "ohne",
+     "code": "nein"
+    },
+    {
+     "id": "ja",
+     "name": "H 100, vorn und hinten belüftet",
+     "code": "ja"
+    }
+   ]
+  },
+  {
+   "id": "boden",
+   "name": "Bodenmodul",
+   "group": "boden",
+   "default": "nein",
+   "values": [
+    {
+     "id": "nein",
+     "name": "offen unter der 19-Zoll-Ebene",
+     "code": "nein"
+    },
+    {
+     "id": "ja",
+     "name": "mit Bürstenleisten",
+     "code": "ja"
+    }
+   ]
+  },
+  {
+   "id": "luefter",
+   "name": "Aktivlüfter im Dach",
+   "group": "boden",
+   "default": "0",
+   "values": [
+    {
+     "id": "0",
+     "name": "keine",
+     "code": "0"
+    },
+    {
+     "id": "1",
+     "name": "1 Modul, 2 Lüfter",
+     "code": "1"
+    },
+    {
+     "id": "2",
+     "name": "2 Module, 4 Lüfter",
+     "code": "2"
+    },
+    {
+     "id": "3",
+     "name": "3 Module, 6 Lüfter",
+     "code": "3"
+    }
+   ]
+  },
+  {
+   "id": "rangier",
+   "name": "Rangierpanel 1 HE",
+   "group": "innen",
+   "type": "quantity",
+   "min": 0,
+   "max": 6,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück"
+  },
+  {
+   "id": "buerstenblenden",
+   "name": "Kabeleinführblende 1 HE",
+   "group": "innen",
+   "type": "quantity",
+   "min": 0,
+   "max": 6,
+   "step": 2,
+   "default": 0,
+   "unit": "Stück"
+  },
+  {
+   "id": "fachboeden",
+   "name": "Fachboden fest 1 HE",
+   "group": "innen",
+   "type": "quantity",
+   "min": 0,
+   "max": 4,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück"
+  },
+  {
+   "id": "auszugboeden",
+   "name": "Fachboden Vollauszug",
+   "group": "innen",
+   "type": "quantity",
+   "min": 0,
+   "max": 3,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück"
+  },
+  {
+   "id": "schublade",
+   "name": "Dokumentenschublade",
+   "group": "innen",
+   "default": "ohne",
+   "values": [
+    {
+     "id": "ohne",
+     "name": "ohne",
+     "code": "ohne"
+    },
+    {
+     "id": "1",
+     "name": "1 HE",
+     "code": "1"
+    },
+    {
+     "id": "2",
+     "name": "2 HE",
+     "code": "2"
+    }
+   ]
+  },
+  {
+   "id": "blenden",
+   "name": "Blindblende 1 HE",
+   "group": "innen",
+   "type": "quantity",
+   "min": 0,
+   "max": 20,
+   "step": 10,
+   "default": 0,
+   "unit": "Stück"
+  },
+  {
+   "id": "leuchte",
+   "name": "LED-Innenleuchte",
+   "group": "innen",
+   "default": "nein",
+   "values": [
+    {
+     "id": "nein",
+     "name": "ohne",
+     "code": "nein"
+    },
+    {
+     "id": "ja",
+     "name": "mit Leuchte",
+     "code": "ja",
+     "zusatz": "7,2 W, 945 lm"
+    }
+   ]
+  }
+ ],
+ "numbering": {
+  "prefix": "PX",
+  "typeKey": "PX {breite.code}/{hoehe.code}/{tiefe.code}"
+ }
+}

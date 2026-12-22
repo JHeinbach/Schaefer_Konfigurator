@@ -45,8 +45,8 @@ export function rahmen(b, o, y0, stoff, ziel) {
 /** Lochung eines 19-Zoll-Winkels: drei Vierkantlöcher je HE ab y */
 export const lochung = (n, q, von = 0) => { const l = [], v = N.vierkant; for (let i = 0; i < n; i++) for (const d of [N.loch1, N.loch1 + N.loch2, N.loch1 + 2 * N.loch2]) l.push(feldMitte(von + i * HE + d, q, v, v)); return l; };
 /** Lochwinkel links (s = −1) oder rechts (s = 1); z = Vorderfläche, blick = 1 nach vorn, −1 nach hinten; y = Unterkante, u = Anfang der ersten HE ab Unterkante */
-export function lochwinkel(b, { s, x = 0, y, l, u, n, z, blick, stoff = 'zink', t = M('profil19'), tiefe = M('winkelTiefe'), in: ziel }) {
-  const innen = N.oeffnung / 2, br = M('winkelBreite'), aussen = innen + br, q = N.lochbreite / 2 - innen, u3 = s > 0 ? X : NX, v3 = blick > 0 ? Z : NZ, hoch = kreuz(u3, v3)[1] > 0;
+export function lochwinkel(b, { s, x = 0, y, l, u, n, z, blick, stoff = 'zink', t = M('profil19'), tiefe = M('winkelTiefe'), br = M('winkelBreite'), in: ziel }) {
+  const innen = N.oeffnung / 2, aussen = innen + br, q = N.lochbreite / 2 - innen, u3 = s > 0 ? X : NX, v3 = blick > 0 ? Z : NZ, hoch = kreuz(u3, v3)[1] > 0;
   const seitlich = lochung(n, tiefe / 2, u), vorn = lochung(n, q, u), gem = { t, r: 2, laenge: l, in: ziel };
   // Winkel: Vorderschenkel mit Vierkantlochung, Seitenschenkel nach hinten; die Außenfläche ist die Bezugslinie, je nach Drehsinn vorwärts oder rückwärts
   if (hoch) b.kant('19-Zoll-Lochwinkel', stoff, { o: [x, y, z], u: u3, v: v3, punkte: [[aussen, -tiefe], [aussen, 0], [innen, 0]], loecher: [seitlich, vorn.map(k => k.map(p => ({ ...p, y: br - p.y, b: -p.b })))], ...gem });
@@ -57,11 +57,11 @@ export function traverse(b, { l, x, y, z, stoff = 'zink', in: ziel }) {
   b.kant('Traverse', stoff, { o: [x - l / 2, y, z], u: Y, v: Z, laenge: l, punkte: [[12, -d], [0, -d], [0, 0], [h, 0], [h, -d], [h - 12, -d]].reverse(), t: 1.5, r: 1.5, loecher: [null, null, reihe(n, r0, h / 2, 25, 0, (a, c) => feldMitte(a, c, 9.5, 9.5))], in: ziel });
 }
 /** Vier Lochwinkel mit Traversen; yu/yo = lichter Bereich, n = HE. Rückgabe: Lage für Einbauten */
-export function ebenen(b, { yu, yo, n, x = 0, zv, abstand, traversen = 0, in: ziel }) {
+export function ebenen(b, { yu, yo, n, x = 0, zv, abstand, traversen = 0, br, t, tiefe, in: ziel }) {
   const l = yo - yu, u = Math.max(0.2, (l - n * HE) / 2), g = b.gruppe('19-Zoll-Ebenen', [0, 0, 0], { in: ziel }), zh = zv - abstand;
-  for (const [z, blick] of [[zv, 1], [zh, -1]]) { for (const s of [-1, 1]) { lochwinkel(b, { s, x, y: yu, l, u, n, z, blick, in: g }); b.schild('HE-Skala', `he|${n}`, blick > 0 ? { o: [x + (s < 0 ? -225 - 22.6 : 225 + 12.2), yu + u, z + 0.05], b: 10, h: n * HE, in: g } : { o: [x + (s < 0 ? -225 - 12.2 : 225 + 22.6), yu + u, z - 0.05], u: NX, b: 10, h: n * HE, in: g }); }
+  for (const [z, blick] of abstand ? [[zv, 1], [zh, -1]] : [[zv, 1]]) { for (const s of [-1, 1]) { lochwinkel(b, { s, x, y: yu, l, u, n, z, blick, br, t, tiefe, in: g }); b.schild('HE-Skala', `he|${n}`, blick > 0 ? { o: [x + (s < 0 ? -225 - 22.6 : 225 + 12.2), yu + u, z + 0.05], b: 10, h: n * HE, in: g } : { o: [x + (s < 0 ? -225 - 12.2 : 225 + 22.6), yu + u, z - 0.05], u: NX, b: 10, h: n * HE, in: g }); }
     if (traversen) {
-      const zt = z - blick * M('winkelTiefe'), aussen = N.oeffnung / 2 + M('winkelBreite'), halb = traversen / 2;
+      const zt = z - blick * M('winkelTiefe'), aussen = N.oeffnung / 2 + (br || M('winkelBreite')), halb = traversen / 2;
       for (const y of [yu, yo - M('traverse')[0]]) { if (traversen > 560) traverse(b, { l: traversen, x: 0, y, z: zt + (blick > 0 ? 0 : M('traverse')[1]), in: g });
         for (const s of [-1, 1]) { const xa = x + s * aussen, h = M('traverse')[0]; if (traversen > 560) { const w = blick > 0 ? [zt, zt + 40] : [zt - 40, zt]; b.kasten('Befestigungswinkel', 'zink', Math.min(xa, xa + s * 2), Math.max(xa, xa + s * 2), y, y + h, ...w, { r: 3, in: g }); b.kasten('Befestigungswinkel', 'zink', Math.min(xa + s * 2, xa + s * 30), Math.max(xa + s * 2, xa + s * 30), y, y + h, blick > 0 ? zt : zt - 2, blick > 0 ? zt + 2 : zt, { r: 3, in: g }); b.schraube([xa + s * 17, y + h / 2, blick > 0 ? zt + 2 : zt - 2], blick > 0 ? 'z' : '-z', { d: 12, kopf: 4, in: g }); }
           else if (halb - s * x > aussen) b.kasten('Einbauwinkel', 'zink', Math.min(xa, s * halb), Math.max(xa, s * halb), y + 4, y + 34, Math.min(zt, z), Math.max(zt, z), { in: g }); } } } }
@@ -145,7 +145,7 @@ export function dach(b, ziel, { C, F, y, stoff, zu = false, luefterZahl = 0, T, 
   felder.forEach(([fz, fx], n) => { if (besetzt.has(n)) luefter(b, g, [fx, h - t - 0.2, fz]); });
   return g;
 }
-const schlitzBogen = (cx, cy, r, a0, a1) => { const b = Math.tan((a1 - a0) / 4), w = 0.3, q = (rr, a) => [cx + rr * Math.cos(a), cy + rr * Math.sin(a)]; return vieleck([[...q(r + w, a0), b], [...q(r + w, a1), 0], [...q(r - w, a1), -b], [...q(r - w, a0), 0]]); };
+export const schlitzBogen = (cx, cy, r, a0, a1) => { const b = Math.tan((a1 - a0) / 4), w = 0.3, q = (rr, a) => [cx + rr * Math.cos(a), cy + rr * Math.sin(a)]; return vieleck([[...q(r + w, a0), b], [...q(r + w, a1), 0], [...q(r - w, a1), -b], [...q(r - w, a0), 0]]); };
 export function fuesse(b, ziel, xs, zs, h, { d = M('fussD'), rolle = false } = {}) {
   const g = b.gruppe('Füße', [0, 0, 0], { in: ziel });
   for (const x of xs) for (const z of zs) { if (rolle) { b.dreh('Lenkrolle', 'zink', [[0, h - 8], [60, 3], [70, 5]], [x, 0, z], 'y', { in: g }); b.zylinder('Rad', 'matt', 75, 24, [x - 12, 37.5, z - 18], 'x', { in: g, still: true }); b.zylinder('Radnabe', 'grau', 34, 26, [x - 13, 37.5, z - 18], 'x', { in: g, still: true }); for (const s of [-1, 1]) b.kasten('Gabel', 'zink', x + s * 17 - 1.5, x + s * 17 + 1.5, 28, h - 8, z - 30, z + 22, { r: 8, achse: 'x', in: g, still: true }); continue; }

@@ -1,0 +1,923 @@
+{
+ "id": "easynet-pdu",
+ "adresse": "easynet-pdu",
+ "format": 1,
+ "bereich": "it",
+ "umgebung": "rechenzentrum",
+ "umgebungen": [
+  "rechenzentrum",
+  "beton"
+ ],
+ "raeume": [
+  {
+   "id": "rechenzentrum",
+   "name": "Rechenzentrum",
+   "datei": "modelle/rechenzentrum.glb",
+   "farbe": "#C9CED3"
+  }
+ ],
+ "start": {},
+ "rules": [
+  {
+   "when": [
+    {
+     "c": "dosen",
+     "in": [
+      "0-0-8"
+     ]
+    }
+   ],
+   "then": {
+    "c": "eingang",
+    "only": [
+     "schuko",
+     "c14",
+     "c20"
+    ]
+   },
+   "message": "Anschluss: mit dieser Auswahl laut Katalog CEE 7/7 (Schutzkontakt) oder IEC 60320 C14 oder IEC 60320 C20."
+  },
+  {
+   "when": [
+    {
+     "c": "dosen",
+     "in": [
+      "12-0-0"
+     ]
+    }
+   ],
+   "then": {
+    "c": "eingang",
+    "only": [
+     "schuko",
+     "c14"
+    ]
+   },
+   "message": "Anschluss: mit dieser Auswahl laut Katalog CEE 7/7 (Schutzkontakt) oder IEC 60320 C14."
+  },
+  {
+   "when": [
+    {
+     "c": "dosen",
+     "in": [
+      "10-2-0",
+      "7-2-0"
+     ]
+    }
+   ],
+   "then": {
+    "c": "eingang",
+    "only": [
+     "c20"
+    ]
+   },
+   "message": "Anschluss: mit dieser Auswahl laut Katalog IEC 60320 C20."
+  },
+  {
+   "when": [
+    {
+     "c": "dosen",
+     "in": [
+      "0-0-7",
+      "0-0-4",
+      "0-0-6",
+      "0-0-5",
+      "0-0-12"
+     ]
+    }
+   ],
+   "then": {
+    "c": "eingang",
+    "only": [
+     "schuko"
+    ]
+   },
+   "message": "Anschluss: mit dieser Auswahl laut Katalog CEE 7/7 (Schutzkontakt)."
+  },
+  {
+   "when": [
+    {
+     "c": "dosen",
+     "in": [
+      "9-0-0"
+     ]
+    }
+   ],
+   "then": {
+    "c": "eingang",
+    "only": [
+     "c14"
+    ]
+   },
+   "message": "Anschluss: mit dieser Auswahl laut Katalog IEC 60320 C14."
+  },
+  {
+   "when": [
+    {
+     "c": "dosen",
+     "in": [
+      "24-3-0"
+     ]
+    }
+   ],
+   "then": {
+    "c": "eingang",
+    "only": [
+     "cee1",
+     "cee3"
+    ]
+   },
+   "message": "Anschluss: mit dieser Auswahl laut Katalog IEC 60309 1-phasig oder IEC 60309 3-phasig."
+  },
+  {
+   "when": [
+    {
+     "c": "dosen",
+     "in": [
+      "16-0-4"
+     ]
+    }
+   ],
+   "then": {
+    "c": "eingang",
+    "only": [
+     "cee1"
+    ]
+   },
+   "message": "Anschluss: mit dieser Auswahl laut Katalog IEC 60309 1-phasig."
+  },
+  {
+   "when": [
+    {
+     "c": "dosen",
+     "in": [
+      "0-6-0",
+      "0-0-15",
+      "36-6-0",
+      "24-6-6"
+     ]
+    }
+   ],
+   "then": {
+    "c": "eingang",
+    "only": [
+     "cee3"
+    ]
+   },
+   "message": "Anschluss: mit dieser Auswahl laut Katalog IEC 60309 3-phasig."
+  },
+  {
+   "when": [
+    {
+     "c": "dosen",
+     "in": [
+      "0-0-8",
+      "12-0-0",
+      "0-0-4"
+     ]
+    },
+    {
+     "c": "eingang",
+     "in": [
+      "schuko"
+     ]
+    }
+   ],
+   "then": {
+    "c": "zusatz",
+    "only": [
+     "ohne"
+    ]
+   },
+   "message": "Zusatzfunktion: mit dieser Auswahl laut Katalog ohne."
+  },
+  {
+   "when": [
+    {
+     "c": "dosen",
+     "in": [
+      "10-2-0",
+      "0-0-8"
+     ]
+    },
+    {
+     "c": "eingang",
+     "in": [
+      "c20"
+     ]
+    }
+   ],
+   "then": {
+    "c": "zusatz",
+    "only": [
+     "ohne"
+    ]
+   },
+   "message": "Zusatzfunktion: mit dieser Auswahl laut Katalog ohne."
+  },
+  {
+   "when": [
+    {
+     "c": "dosen",
+     "in": [
+      "0-0-8"
+     ]
+    },
+    {
+     "c": "eingang",
+     "in": [
+      "c14"
+     ]
+    }
+   ],
+   "then": {
+    "c": "zusatz",
+    "only": [
+     "sicherung"
+    ]
+   },
+   "message": "Zusatzfunktion: mit dieser Auswahl laut Katalog Schmelzsicherung 10 A."
+  },
+  {
+   "when": [
+    {
+     "c": "dosen",
+     "in": [
+      "0-0-7"
+     ]
+    },
+    {
+     "c": "eingang",
+     "in": [
+      "schuko"
+     ]
+    }
+   ],
+   "then": {
+    "c": "zusatz",
+    "only": [
+     "schalter",
+     "uess",
+     "uess-schalter"
+    ]
+   },
+   "message": "Zusatzfunktion: mit dieser Auswahl laut Katalog Schalter oder Überspannungsschutz oder Überspannungsschutz, Schalter."
+  },
+  {
+   "when": [
+    {
+     "c": "dosen",
+     "in": [
+      "9-0-0"
+     ]
+    },
+    {
+     "c": "eingang",
+     "in": [
+      "c14"
+     ]
+    }
+   ],
+   "then": {
+    "c": "zusatz",
+    "only": [
+     "einbau"
+    ]
+   },
+   "message": "Zusatzfunktion: mit dieser Auswahl laut Katalog Einbaustecker."
+  },
+  {
+   "when": [
+    {
+     "c": "dosen",
+     "in": [
+      "7-2-0"
+     ]
+    },
+    {
+     "c": "eingang",
+     "in": [
+      "c20"
+     ]
+    }
+   ],
+   "then": {
+    "c": "zusatz",
+    "only": [
+     "einbau"
+    ]
+   },
+   "message": "Zusatzfunktion: mit dieser Auswahl laut Katalog Einbaustecker."
+  },
+  {
+   "when": [
+    {
+     "c": "dosen",
+     "in": [
+      "12-0-0"
+     ]
+    },
+    {
+     "c": "eingang",
+     "in": [
+      "c14"
+     ]
+    }
+   ],
+   "then": {
+    "c": "zusatz",
+    "only": [
+     "ohne"
+    ]
+   },
+   "message": "Zusatzfunktion: mit dieser Auswahl laut Katalog ohne."
+  },
+  {
+   "when": [
+    {
+     "c": "dosen",
+     "in": [
+      "0-0-6"
+     ]
+    },
+    {
+     "c": "eingang",
+     "in": [
+      "schuko"
+     ]
+    }
+   ],
+   "then": {
+    "c": "zusatz",
+    "only": [
+     "rcd",
+     "uess-filter",
+     "ls"
+    ]
+   },
+   "message": "Zusatzfunktion: mit dieser Auswahl laut Katalog Fehlerstromschutz 30 mA oder Überspannungsschutz, Netzfilter oder Leitungsschutzschalter B16."
+  },
+  {
+   "when": [
+    {
+     "c": "dosen",
+     "in": [
+      "0-0-5"
+     ]
+    },
+    {
+     "c": "eingang",
+     "in": [
+      "schuko"
+     ]
+    }
+   ],
+   "then": {
+    "c": "zusatz",
+    "only": [
+     "uess-filter-schalter"
+    ]
+   },
+   "message": "Zusatzfunktion: mit dieser Auswahl laut Katalog Überspannungsschutz, Netzfilter, Schalter."
+  },
+  {
+   "when": [
+    {
+     "c": "dosen",
+     "in": [
+      "0-0-12"
+     ]
+    },
+    {
+     "c": "eingang",
+     "in": [
+      "schuko"
+     ]
+    }
+   ],
+   "then": {
+    "c": "zusatz",
+    "only": [
+     "ohne",
+     "uess-schalter"
+    ]
+   },
+   "message": "Zusatzfunktion: mit dieser Auswahl laut Katalog ohne oder Überspannungsschutz, Schalter."
+  },
+  {
+   "when": [
+    {
+     "c": "dosen",
+     "in": [
+      "24-3-0",
+      "16-0-4"
+     ]
+    },
+    {
+     "c": "eingang",
+     "in": [
+      "cee1"
+     ]
+    }
+   ],
+   "then": {
+    "c": "zusatz",
+    "only": [
+     "ohne"
+    ]
+   },
+   "message": "Zusatzfunktion: mit dieser Auswahl laut Katalog ohne."
+  },
+  {
+   "when": [
+    {
+     "c": "dosen",
+     "in": [
+      "0-6-0",
+      "24-3-0",
+      "0-0-15",
+      "36-6-0",
+      "24-6-6"
+     ]
+    },
+    {
+     "c": "eingang",
+     "in": [
+      "cee3"
+     ]
+    }
+   ],
+   "then": {
+    "c": "zusatz",
+    "only": [
+     "ohne"
+    ]
+   },
+   "message": "Zusatzfunktion: mit dieser Auswahl laut Katalog ohne."
+  }
+ ],
+ "positions": [
+  {
+   "id": "grund",
+   "role": "main",
+   "name": "EasyNet Rack PDU",
+   "group": "Grundartikel",
+   "qty": 1,
+   "keys": [
+    "dosen",
+    "eingang",
+    "zusatz"
+   ],
+   "rows": [
+    {
+     "v": {
+      "dosen": "0-0-8",
+      "eingang": "schuko",
+      "zusatz": "ohne"
+     },
+     "sap": "7805100",
+     "text": "EasyNet Rack PDU, 8 × Schutzkontakt, Länge 19 Zoll",
+     "price": null
+    },
+    {
+     "v": {
+      "dosen": "12-0-0",
+      "eingang": "schuko",
+      "zusatz": "ohne"
+     },
+     "sap": "7805102",
+     "text": "EasyNet Rack PDU, 12 × C13, Länge 19 Zoll",
+     "price": null
+    },
+    {
+     "v": {
+      "dosen": "10-2-0",
+      "eingang": "c20",
+      "zusatz": "ohne"
+     },
+     "sap": "7805104",
+     "text": "EasyNet Rack PDU, 10 × C13, 2 × C19, Länge 19 Zoll",
+     "price": null
+    },
+    {
+     "v": {
+      "dosen": "0-0-8",
+      "eingang": "c14",
+      "zusatz": "sicherung"
+     },
+     "sap": "7805106",
+     "text": "EasyNet Rack PDU, 8 × Schutzkontakt, Länge 19 Zoll",
+     "price": null
+    },
+    {
+     "v": {
+      "dosen": "0-0-8",
+      "eingang": "c20",
+      "zusatz": "ohne"
+     },
+     "sap": "7805108",
+     "text": "EasyNet Rack PDU, 8 × Schutzkontakt, Länge 19 Zoll",
+     "price": null
+    },
+    {
+     "v": {
+      "dosen": "0-0-7",
+      "eingang": "schuko",
+      "zusatz": "schalter"
+     },
+     "sap": "7805110",
+     "text": "EasyNet Rack PDU, 7 × Schutzkontakt, Länge 19 Zoll",
+     "price": null
+    },
+    {
+     "v": {
+      "dosen": "0-0-4",
+      "eingang": "schuko",
+      "zusatz": "ohne"
+     },
+     "sap": "7805112",
+     "text": "EasyNet Rack PDU, 4 × Schutzkontakt, Länge 254 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "dosen": "9-0-0",
+      "eingang": "c14",
+      "zusatz": "einbau"
+     },
+     "sap": "7805114",
+     "text": "EasyNet Rack PDU, 9 × C13, Länge 19 Zoll",
+     "price": null
+    },
+    {
+     "v": {
+      "dosen": "7-2-0",
+      "eingang": "c20",
+      "zusatz": "einbau"
+     },
+     "sap": "7805116",
+     "text": "EasyNet Rack PDU, 7 × C13, 2 × C19, Länge 19 Zoll",
+     "price": null
+    },
+    {
+     "v": {
+      "dosen": "12-0-0",
+      "eingang": "c14",
+      "zusatz": "ohne"
+     },
+     "sap": "7805118",
+     "text": "EasyNet Rack PDU, 12 × C13, Länge 19 Zoll",
+     "price": null
+    },
+    {
+     "v": {
+      "dosen": "0-0-6",
+      "eingang": "schuko",
+      "zusatz": "rcd"
+     },
+     "sap": "7805120",
+     "text": "EasyNet Rack PDU, 6 × Schutzkontakt, Länge 19 Zoll",
+     "price": null
+    },
+    {
+     "v": {
+      "dosen": "0-0-7",
+      "eingang": "schuko",
+      "zusatz": "uess"
+     },
+     "sap": "7805122",
+     "text": "EasyNet Rack PDU, 7 × Schutzkontakt, Länge 19 Zoll",
+     "price": null
+    },
+    {
+     "v": {
+      "dosen": "0-0-7",
+      "eingang": "schuko",
+      "zusatz": "uess-schalter"
+     },
+     "sap": "7805124",
+     "text": "EasyNet Rack PDU, 7 × Schutzkontakt, Länge 19 Zoll",
+     "price": null
+    },
+    {
+     "v": {
+      "dosen": "0-0-6",
+      "eingang": "schuko",
+      "zusatz": "uess-filter"
+     },
+     "sap": "7805126",
+     "text": "EasyNet Rack PDU, 6 × Schutzkontakt, Länge 19 Zoll",
+     "price": null
+    },
+    {
+     "v": {
+      "dosen": "0-0-5",
+      "eingang": "schuko",
+      "zusatz": "uess-filter-schalter"
+     },
+     "sap": "7805128",
+     "text": "EasyNet Rack PDU, 5 × Schutzkontakt, Länge 19 Zoll",
+     "price": null
+    },
+    {
+     "v": {
+      "dosen": "0-0-6",
+      "eingang": "schuko",
+      "zusatz": "ls"
+     },
+     "sap": "7805130",
+     "text": "EasyNet Rack PDU, 6 × Schutzkontakt, Länge 19 Zoll",
+     "price": null
+    },
+    {
+     "v": {
+      "dosen": "0-0-12",
+      "eingang": "schuko",
+      "zusatz": "ohne"
+     },
+     "sap": "7805132",
+     "text": "EasyNet Rack PDU, 12 × Schutzkontakt, Länge 671,4 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "dosen": "0-0-12",
+      "eingang": "schuko",
+      "zusatz": "uess-schalter"
+     },
+     "sap": "7805134",
+     "text": "EasyNet Rack PDU, 12 × Schutzkontakt, Länge auf Anfrage",
+     "price": null
+    },
+    {
+     "v": {
+      "dosen": "24-3-0",
+      "eingang": "cee1",
+      "zusatz": "ohne"
+     },
+     "sap": "7805200",
+     "text": "EasyNet Rack PDU, 24 × C13, 3 × C19, Länge auf Anfrage",
+     "price": null
+    },
+    {
+     "v": {
+      "dosen": "16-0-4",
+      "eingang": "cee1",
+      "zusatz": "ohne"
+     },
+     "sap": "7805202",
+     "text": "EasyNet Rack PDU, 16 × C13, 4 × Schutzkontakt, Länge auf Anfrage",
+     "price": null
+    },
+    {
+     "v": {
+      "dosen": "0-6-0",
+      "eingang": "cee3",
+      "zusatz": "ohne"
+     },
+     "sap": "7805204",
+     "text": "EasyNet Rack PDU, 6 × C19, Länge auf Anfrage",
+     "price": null
+    },
+    {
+     "v": {
+      "dosen": "24-3-0",
+      "eingang": "cee3",
+      "zusatz": "ohne"
+     },
+     "sap": "7805206",
+     "text": "EasyNet Rack PDU, 24 × C13, 3 × C19, Länge auf Anfrage",
+     "price": null
+    },
+    {
+     "v": {
+      "dosen": "0-0-15",
+      "eingang": "cee3",
+      "zusatz": "ohne"
+     },
+     "sap": "7805210",
+     "text": "EasyNet Rack PDU, 15 × Schutzkontakt, Länge auf Anfrage",
+     "price": null
+    },
+    {
+     "v": {
+      "dosen": "36-6-0",
+      "eingang": "cee3",
+      "zusatz": "ohne"
+     },
+     "sap": "7805212",
+     "text": "EasyNet Rack PDU, 36 × C13, 6 × C19, Länge auf Anfrage",
+     "price": null
+    },
+    {
+     "v": {
+      "dosen": "24-6-6",
+      "eingang": "cee3",
+      "zusatz": "ohne"
+     },
+     "sap": "7805214",
+     "text": "EasyNet Rack PDU, 24 × C13, 6 × C19, 6 × Schutzkontakt, Länge auf Anfrage",
+     "price": null
+    }
+   ]
+  }
+ ],
+ "name": "EasyNet Rack PDU",
+ "category": "Stromverteilung",
+ "tagline": "Die einfache Steckdosenleiste, 25 Ausführungen ab 10 Zoll",
+ "groups": [
+  {
+   "id": "strom",
+   "name": "Ausführung"
+  }
+ ],
+ "characteristics": [
+  {
+   "id": "dosen",
+   "name": "Steckdosen",
+   "group": "strom",
+   "default": "0-0-8",
+   "values": [
+    {
+     "id": "0-0-8",
+     "name": "8 × Schutzkontakt",
+     "code": "0-0-8"
+    },
+    {
+     "id": "12-0-0",
+     "name": "12 × C13",
+     "code": "12-0-0"
+    },
+    {
+     "id": "10-2-0",
+     "name": "10 × C13, 2 × C19",
+     "code": "10-2-0"
+    },
+    {
+     "id": "0-0-7",
+     "name": "7 × Schutzkontakt",
+     "code": "0-0-7"
+    },
+    {
+     "id": "0-0-4",
+     "name": "4 × Schutzkontakt",
+     "code": "0-0-4"
+    },
+    {
+     "id": "9-0-0",
+     "name": "9 × C13",
+     "code": "9-0-0"
+    },
+    {
+     "id": "7-2-0",
+     "name": "7 × C13, 2 × C19",
+     "code": "7-2-0"
+    },
+    {
+     "id": "0-0-6",
+     "name": "6 × Schutzkontakt",
+     "code": "0-0-6"
+    },
+    {
+     "id": "0-0-5",
+     "name": "5 × Schutzkontakt",
+     "code": "0-0-5"
+    },
+    {
+     "id": "0-0-12",
+     "name": "12 × Schutzkontakt",
+     "code": "0-0-12"
+    },
+    {
+     "id": "24-3-0",
+     "name": "24 × C13, 3 × C19",
+     "code": "24-3-0"
+    },
+    {
+     "id": "16-0-4",
+     "name": "16 × C13, 4 × Schutzkontakt",
+     "code": "16-0-4"
+    },
+    {
+     "id": "0-6-0",
+     "name": "6 × C19",
+     "code": "0-6-0"
+    },
+    {
+     "id": "0-0-15",
+     "name": "15 × Schutzkontakt",
+     "code": "0-0-15"
+    },
+    {
+     "id": "36-6-0",
+     "name": "36 × C13, 6 × C19",
+     "code": "36-6-0"
+    },
+    {
+     "id": "24-6-6",
+     "name": "24 × C13, 6 × C19, 6 × Schutzkontakt",
+     "code": "24-6-6"
+    }
+   ]
+  },
+  {
+   "id": "eingang",
+   "name": "Anschluss",
+   "group": "strom",
+   "default": "schuko",
+   "values": [
+    {
+     "id": "schuko",
+     "name": "CEE 7/7 (Schutzkontakt)",
+     "code": "schuko",
+     "zusatz": "16 A"
+    },
+    {
+     "id": "c14",
+     "name": "IEC 60320 C14",
+     "code": "c14",
+     "zusatz": "10 A"
+    },
+    {
+     "id": "c20",
+     "name": "IEC 60320 C20",
+     "code": "c20",
+     "zusatz": "16 A"
+    },
+    {
+     "id": "cee1",
+     "name": "IEC 60309 1-phasig",
+     "code": "cee1",
+     "zusatz": "16 A"
+    },
+    {
+     "id": "cee3",
+     "name": "IEC 60309 3-phasig",
+     "code": "cee3",
+     "zusatz": "3 × 16 A"
+    }
+   ]
+  },
+  {
+   "id": "zusatz",
+   "name": "Zusatzfunktion",
+   "group": "strom",
+   "default": "ohne",
+   "values": [
+    {
+     "id": "ohne",
+     "name": "ohne",
+     "code": "ohne"
+    },
+    {
+     "id": "schalter",
+     "name": "Schalter",
+     "code": "schalter"
+    },
+    {
+     "id": "sicherung",
+     "name": "Schmelzsicherung 10 A",
+     "code": "sicherung"
+    },
+    {
+     "id": "einbau",
+     "name": "Einbaustecker",
+     "code": "einbau"
+    },
+    {
+     "id": "rcd",
+     "name": "Fehlerstromschutz 30 mA",
+     "code": "rcd"
+    },
+    {
+     "id": "uess",
+     "name": "Überspannungsschutz",
+     "code": "uess"
+    },
+    {
+     "id": "uess-schalter",
+     "name": "Überspannungsschutz, Schalter",
+     "code": "uess-schalter"
+    },
+    {
+     "id": "uess-filter",
+     "name": "Überspannungsschutz, Netzfilter",
+     "code": "uess-filter"
+    },
+    {
+     "id": "uess-filter-schalter",
+     "name": "Überspannungsschutz, Netzfilter, Schalter",
+     "code": "uess-filter-schalter"
+    },
+    {
+     "id": "ls",
+     "name": "Leitungsschutzschalter B16",
+     "code": "ls"
+    }
+   ]
+  }
+ ],
+ "numbering": {
+  "prefix": "EASY"
+ }
+}

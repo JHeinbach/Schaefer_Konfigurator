@@ -1,0 +1,1347 @@
+{
+ "id": "iflex-pdu",
+ "adresse": "iflex-pdu",
+ "format": 1,
+ "bereich": "it",
+ "umgebung": "rechenzentrum",
+ "umgebungen": [
+  "rechenzentrum",
+  "beton"
+ ],
+ "raeume": [
+  {
+   "id": "rechenzentrum",
+   "name": "Rechenzentrum",
+   "datei": "modelle/rechenzentrum.glb",
+   "farbe": "#C9CED3"
+  }
+ ],
+ "start": {},
+ "rules": [
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "basic"
+     ]
+    }
+   ],
+   "then": {
+    "c": "rcm",
+    "only": [
+     "nein"
+    ]
+   },
+   "message": "Differenzstrommessung: mit dieser Auswahl laut Katalog ohne."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "basic"
+     ]
+    }
+   ],
+   "then": {
+    "c": "eingang",
+    "only": [
+     "cee1",
+     "cee1gross",
+     "cee3",
+     "cee3gross"
+    ]
+   },
+   "message": "Einspeisung: mit dieser Auswahl laut Katalog IEC 60309 1ph/N/PE 6h oder IEC 60309 1ph/N/PE 6h oder IEC 60309 3ph/N/PE 6h oder IEC 60309 3ph/N/PE 6h."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "eingang",
+      "schalten",
+      "alles",
+      "ausgang"
+     ]
+    }
+   ],
+   "then": {
+    "c": "eingang",
+    "only": [
+     "c20",
+     "cee1gross",
+     "cee3",
+     "cee3gross"
+    ]
+   },
+   "message": "Einspeisung: mit dieser Auswahl laut Katalog IEC 60320 C20 oder IEC 60309 1ph/N/PE 6h oder IEC 60309 3ph/N/PE 6h oder IEC 60309 3ph/N/PE 6h."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "basic"
+     ]
+    },
+    {
+     "c": "eingang",
+     "in": [
+      "cee1"
+     ]
+    }
+   ],
+   "then": {
+    "c": "dosen",
+    "only": [
+     "24-3-0",
+     "12-0-4"
+    ]
+   },
+   "message": "Steckdosen: mit dieser Auswahl laut Katalog 24 × C13, 3 × C19 oder 12 × C13, 4 × Schutzkontakt."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "basic"
+     ]
+    },
+    {
+     "c": "eingang",
+     "in": [
+      "cee3"
+     ]
+    }
+   ],
+   "then": {
+    "c": "dosen",
+    "only": [
+     "36-6-0",
+     "36-6-6",
+     "18-3-0",
+     "18-0-3",
+     "0-0-15"
+    ]
+   },
+   "message": "Steckdosen: mit dieser Auswahl laut Katalog 36 × C13, 6 × C19 oder 36 × C13, 6 × C19, 6 × Schutzkontakt oder 18 × C13, 3 × C19 oder 18 × C13, 3 × Schutzkontakt oder 15 × Schutzkontakt."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "basic",
+      "eingang"
+     ]
+    },
+    {
+     "c": "eingang",
+     "in": [
+      "cee1gross"
+     ]
+    }
+   ],
+   "then": {
+    "c": "dosen",
+    "only": [
+     "24-4-0"
+    ]
+   },
+   "message": "Steckdosen: mit dieser Auswahl laut Katalog 24 × C13, 4 × C19."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "basic"
+     ]
+    },
+    {
+     "c": "eingang",
+     "in": [
+      "cee3gross"
+     ]
+    }
+   ],
+   "then": {
+    "c": "dosen",
+    "only": [
+     "36-6-0",
+     "18-0-6",
+     "18-6-6",
+     "0-6-0",
+     "0-0-24"
+    ]
+   },
+   "message": "Steckdosen: mit dieser Auswahl laut Katalog 36 × C13, 6 × C19 oder 18 × C13, 6 × Schutzkontakt oder 18 × C13, 6 × C19, 6 × Schutzkontakt oder 6 × C19 oder 24 × Schutzkontakt."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "eingang"
+     ]
+    },
+    {
+     "c": "eingang",
+     "in": [
+      "c20"
+     ]
+    }
+   ],
+   "then": {
+    "c": "dosen",
+    "only": [
+     "18-4-0",
+     "12-0-0"
+    ]
+   },
+   "message": "Steckdosen: mit dieser Auswahl laut Katalog 18 × C13, 4 × C19 oder 12 × C13."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "eingang"
+     ]
+    },
+    {
+     "c": "eingang",
+     "in": [
+      "cee3"
+     ]
+    }
+   ],
+   "then": {
+    "c": "dosen",
+    "only": [
+     "36-6-0"
+    ]
+   },
+   "message": "Steckdosen: mit dieser Auswahl laut Katalog 36 × C13, 6 × C19."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "eingang"
+     ]
+    },
+    {
+     "c": "eingang",
+     "in": [
+      "cee3gross"
+     ]
+    }
+   ],
+   "then": {
+    "c": "dosen",
+    "only": [
+     "36-12-0"
+    ]
+   },
+   "message": "Steckdosen: mit dieser Auswahl laut Katalog 36 × C13, 12 × C19."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "schalten",
+      "alles",
+      "ausgang"
+     ]
+    },
+    {
+     "c": "eingang",
+     "in": [
+      "c20"
+     ]
+    }
+   ],
+   "then": {
+    "c": "dosen",
+    "only": [
+     "16-2-0",
+     "12-0-0"
+    ]
+   },
+   "message": "Steckdosen: mit dieser Auswahl laut Katalog 16 × C13, 2 × C19 oder 12 × C13."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "schalten",
+      "alles",
+      "ausgang"
+     ]
+    },
+    {
+     "c": "eingang",
+     "in": [
+      "cee1gross"
+     ]
+    }
+   ],
+   "then": {
+    "c": "dosen",
+    "only": [
+     "20-4-0"
+    ]
+   },
+   "message": "Steckdosen: mit dieser Auswahl laut Katalog 20 × C13, 4 × C19."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "schalten",
+      "alles",
+      "ausgang"
+     ]
+    },
+    {
+     "c": "eingang",
+     "in": [
+      "cee3",
+      "cee3gross"
+     ]
+    }
+   ],
+   "then": {
+    "c": "dosen",
+    "only": [
+     "24-6-0"
+    ]
+   },
+   "message": "Steckdosen: mit dieser Auswahl laut Katalog 24 × C13, 6 × C19."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "basic"
+     ]
+    }
+   ],
+   "then": {
+    "c": "sensor",
+    "only": [
+     "nein"
+    ]
+   },
+   "message": "Der Sensor braucht den RJ12-Anschluss einer Smart PDU."
+  },
+  {
+   "when": [
+    {
+     "c": "dosen",
+     "in": [
+      "12-0-0"
+     ]
+    }
+   ],
+   "then": {
+    "c": "winkel",
+    "only": [
+     "ohne"
+    ]
+   },
+   "message": "Diese PDU sitzt waagerecht in der 19-Zoll-Ebene, die Winkel sind schon dabei."
+  },
+  {
+   "when": [
+    {
+     "c": "dosen",
+     "in": [
+      "12-0-0"
+     ]
+    }
+   ],
+   "then": {
+    "c": "ueberspannung",
+    "only": [
+     "nein"
+    ]
+   },
+   "message": "In der 19-Zoll-Länge ist kein Platz für das Schutzmodul."
+  }
+ ],
+ "positions": [
+  {
+   "id": "grund",
+   "role": "main",
+   "name": "iFlex Rack PDU",
+   "group": "Grundartikel",
+   "qty": 1,
+   "keys": [
+    "art",
+    "rcm",
+    "eingang",
+    "dosen"
+   ],
+   "rows": [
+    {
+     "v": {
+      "art": "basic",
+      "rcm": "nein",
+      "eingang": "cee1",
+      "dosen": "24-3-0"
+     },
+     "sap": "7860100",
+     "text": "iFlex Rack PDU, 24 × C13, 3 × C19, Länge 805 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "basic",
+      "rcm": "nein",
+      "eingang": "cee1",
+      "dosen": "12-0-4"
+     },
+     "sap": "7860102",
+     "text": "iFlex Rack PDU, 12 × C13, 4 × Schutzkontakt, Länge 600 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "basic",
+      "rcm": "nein",
+      "eingang": "cee3",
+      "dosen": "18-3-0"
+     },
+     "sap": "7860106",
+     "text": "iFlex Rack PDU, 18 × C13, 3 × C19, Länge 700 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "basic",
+      "rcm": "nein",
+      "eingang": "cee3",
+      "dosen": "18-0-3"
+     },
+     "sap": "7860108",
+     "text": "iFlex Rack PDU, 18 × C13, 3 × Schutzkontakt, Länge 745 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "basic",
+      "rcm": "nein",
+      "eingang": "cee3",
+      "dosen": "0-0-15"
+     },
+     "sap": "7860110",
+     "text": "iFlex Rack PDU, 15 × Schutzkontakt, Länge 900 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "basic",
+      "rcm": "nein",
+      "eingang": "cee3",
+      "dosen": "36-6-0"
+     },
+     "sap": "7860112",
+     "text": "iFlex Rack PDU, 36 × C13, 6 × C19, Länge 1.250 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "basic",
+      "rcm": "nein",
+      "eingang": "cee3",
+      "dosen": "36-6-6"
+     },
+     "sap": "7860114",
+     "text": "iFlex Rack PDU, 36 × C13, 6 × C19, 6 × Schutzkontakt, Länge 1.550 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "basic",
+      "rcm": "nein",
+      "eingang": "cee1gross",
+      "dosen": "24-4-0"
+     },
+     "sap": "7860116",
+     "text": "iFlex Rack PDU, 24 × C13, 4 × C19, Länge 910 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "basic",
+      "rcm": "nein",
+      "eingang": "cee3gross",
+      "dosen": "0-6-0"
+     },
+     "sap": "7860118",
+     "text": "iFlex Rack PDU, 6 × C19, Länge 535 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "basic",
+      "rcm": "nein",
+      "eingang": "cee3gross",
+      "dosen": "18-0-6"
+     },
+     "sap": "7860120",
+     "text": "iFlex Rack PDU, 18 × C13, 6 × Schutzkontakt, Länge 1.100 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "basic",
+      "rcm": "nein",
+      "eingang": "cee3gross",
+      "dosen": "0-0-24"
+     },
+     "sap": "7860122",
+     "text": "iFlex Rack PDU, 24 × Schutzkontakt, Länge 1.530 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "basic",
+      "rcm": "nein",
+      "eingang": "cee3gross",
+      "dosen": "36-6-0"
+     },
+     "sap": "7860124",
+     "text": "iFlex Rack PDU, 36 × C13, 6 × C19, Länge 1.425 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "basic",
+      "rcm": "nein",
+      "eingang": "cee3gross",
+      "dosen": "18-6-6"
+     },
+     "sap": "7860126",
+     "text": "iFlex Rack PDU, 18 × C13, 6 × C19, 6 × Schutzkontakt, Länge 1.305 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "eingang",
+      "rcm": "nein",
+      "eingang": "c20",
+      "dosen": "12-0-0"
+     },
+     "sap": "7860200",
+     "text": "iFlex Rack PDU, 12 × C13, Länge 440 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "eingang",
+      "rcm": "nein",
+      "eingang": "c20",
+      "dosen": "18-4-0"
+     },
+     "sap": "7860202",
+     "text": "iFlex Rack PDU, 18 × C13, 4 × C19, Länge 850 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "eingang",
+      "rcm": "nein",
+      "eingang": "cee1gross",
+      "dosen": "24-4-0"
+     },
+     "sap": "7860204",
+     "text": "iFlex Rack PDU, 24 × C13, 4 × C19, Länge 1.045 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "eingang",
+      "rcm": "nein",
+      "eingang": "cee3",
+      "dosen": "36-6-0"
+     },
+     "sap": "7860206",
+     "text": "iFlex Rack PDU, 36 × C13, 6 × C19, Länge 1.380 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "eingang",
+      "rcm": "nein",
+      "eingang": "cee3gross",
+      "dosen": "36-12-0"
+     },
+     "sap": "7860208",
+     "text": "iFlex Rack PDU, 36 × C13, 12 × C19, Länge 1.765 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "schalten",
+      "rcm": "nein",
+      "eingang": "c20",
+      "dosen": "12-0-0"
+     },
+     "sap": "7860210",
+     "text": "iFlex Rack PDU, 12 × C13, Länge 440 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "schalten",
+      "rcm": "nein",
+      "eingang": "c20",
+      "dosen": "16-2-0"
+     },
+     "sap": "7860212",
+     "text": "iFlex Rack PDU, 16 × C13, 2 × C19, Länge 1.035 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "schalten",
+      "rcm": "nein",
+      "eingang": "cee1gross",
+      "dosen": "20-4-0"
+     },
+     "sap": "7860214",
+     "text": "iFlex Rack PDU, 20 × C13, 4 × C19, Länge 1.335 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "schalten",
+      "rcm": "nein",
+      "eingang": "cee3",
+      "dosen": "24-6-0"
+     },
+     "sap": "7860216",
+     "text": "iFlex Rack PDU, 24 × C13, 6 × C19, Länge 1.565 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "schalten",
+      "rcm": "nein",
+      "eingang": "cee3gross",
+      "dosen": "24-6-0"
+     },
+     "sap": "7860218",
+     "text": "iFlex Rack PDU, 24 × C13, 6 × C19, Länge 1.745 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "alles",
+      "rcm": "nein",
+      "eingang": "c20",
+      "dosen": "12-0-0"
+     },
+     "sap": "7860220",
+     "text": "iFlex Rack PDU, 12 × C13, Länge 440 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "alles",
+      "rcm": "nein",
+      "eingang": "c20",
+      "dosen": "16-2-0"
+     },
+     "sap": "7860222",
+     "text": "iFlex Rack PDU, 16 × C13, 2 × C19, Länge 1.020 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "alles",
+      "rcm": "nein",
+      "eingang": "cee1gross",
+      "dosen": "20-4-0"
+     },
+     "sap": "7860224",
+     "text": "iFlex Rack PDU, 20 × C13, 4 × C19, Länge 1.335 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "alles",
+      "rcm": "nein",
+      "eingang": "cee3",
+      "dosen": "24-6-0"
+     },
+     "sap": "7860226",
+     "text": "iFlex Rack PDU, 24 × C13, 6 × C19, Länge 1.565 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "alles",
+      "rcm": "nein",
+      "eingang": "cee3gross",
+      "dosen": "24-6-0"
+     },
+     "sap": "7860228",
+     "text": "iFlex Rack PDU, 24 × C13, 6 × C19, Länge 1.745 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "ausgang",
+      "rcm": "nein",
+      "eingang": "c20",
+      "dosen": "12-0-0"
+     },
+     "sap": "7860230",
+     "text": "iFlex Rack PDU, 12 × C13, Länge 440 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "ausgang",
+      "rcm": "nein",
+      "eingang": "c20",
+      "dosen": "16-2-0"
+     },
+     "sap": "7860232",
+     "text": "iFlex Rack PDU, 16 × C13, 2 × C19, Länge 870 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "ausgang",
+      "rcm": "nein",
+      "eingang": "cee1gross",
+      "dosen": "20-4-0"
+     },
+     "sap": "7860234",
+     "text": "iFlex Rack PDU, 20 × C13, 4 × C19, Länge 1.135 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "ausgang",
+      "rcm": "nein",
+      "eingang": "cee3",
+      "dosen": "24-6-0"
+     },
+     "sap": "7860236",
+     "text": "iFlex Rack PDU, 24 × C13, 6 × C19, Länge 1.315 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "ausgang",
+      "rcm": "nein",
+      "eingang": "cee3gross",
+      "dosen": "24-6-0"
+     },
+     "sap": "7860238",
+     "text": "iFlex Rack PDU, 24 × C13, 6 × C19, Länge 1.495 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "eingang",
+      "rcm": "ja",
+      "eingang": "c20",
+      "dosen": "12-0-0"
+     },
+     "sap": "7860300",
+     "text": "iFlex Rack PDU, 12 × C13, Länge 440 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "eingang",
+      "rcm": "ja",
+      "eingang": "c20",
+      "dosen": "18-4-0"
+     },
+     "sap": "7860302",
+     "text": "iFlex Rack PDU, 18 × C13, 4 × C19, Länge 900 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "eingang",
+      "rcm": "ja",
+      "eingang": "cee1gross",
+      "dosen": "24-4-0"
+     },
+     "sap": "7860304",
+     "text": "iFlex Rack PDU, 24 × C13, 4 × C19, Länge 1.095 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "eingang",
+      "rcm": "ja",
+      "eingang": "cee3",
+      "dosen": "36-6-0"
+     },
+     "sap": "7860306",
+     "text": "iFlex Rack PDU, 36 × C13, 6 × C19, Länge 1.430 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "eingang",
+      "rcm": "ja",
+      "eingang": "cee3gross",
+      "dosen": "36-12-0"
+     },
+     "sap": "7860308",
+     "text": "iFlex Rack PDU, 36 × C13, 12 × C19, Länge 1.815 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "schalten",
+      "rcm": "ja",
+      "eingang": "c20",
+      "dosen": "12-0-0"
+     },
+     "sap": "7860310",
+     "text": "iFlex Rack PDU, 12 × C13, Länge 440 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "schalten",
+      "rcm": "ja",
+      "eingang": "c20",
+      "dosen": "16-2-0"
+     },
+     "sap": "7860312",
+     "text": "iFlex Rack PDU, 16 × C13, 2 × C19, Länge 1.085 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "schalten",
+      "rcm": "ja",
+      "eingang": "cee1gross",
+      "dosen": "20-4-0"
+     },
+     "sap": "7860314",
+     "text": "iFlex Rack PDU, 20 × C13, 4 × C19, Länge 1.385 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "schalten",
+      "rcm": "ja",
+      "eingang": "cee3",
+      "dosen": "24-6-0"
+     },
+     "sap": "7860316",
+     "text": "iFlex Rack PDU, 24 × C13, 6 × C19, Länge 1.615 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "schalten",
+      "rcm": "ja",
+      "eingang": "cee3gross",
+      "dosen": "24-6-0"
+     },
+     "sap": "7860318",
+     "text": "iFlex Rack PDU, 24 × C13, 6 × C19, Länge 1.795 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "alles",
+      "rcm": "ja",
+      "eingang": "c20",
+      "dosen": "12-0-0"
+     },
+     "sap": "7860320",
+     "text": "iFlex Rack PDU, 12 × C13, Länge 440 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "alles",
+      "rcm": "ja",
+      "eingang": "c20",
+      "dosen": "16-2-0"
+     },
+     "sap": "7860322",
+     "text": "iFlex Rack PDU, 16 × C13, 2 × C19, Länge 1.070 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "alles",
+      "rcm": "ja",
+      "eingang": "cee1gross",
+      "dosen": "20-4-0"
+     },
+     "sap": "7860324",
+     "text": "iFlex Rack PDU, 20 × C13, 4 × C19, Länge 1.385 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "alles",
+      "rcm": "ja",
+      "eingang": "cee3",
+      "dosen": "24-6-0"
+     },
+     "sap": "7860326",
+     "text": "iFlex Rack PDU, 24 × C13, 6 × C19, Länge 1.615 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "alles",
+      "rcm": "ja",
+      "eingang": "cee3gross",
+      "dosen": "24-6-0"
+     },
+     "sap": "7860328",
+     "text": "iFlex Rack PDU, 24 × C13, 6 × C19, Länge 1.795 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "ausgang",
+      "rcm": "ja",
+      "eingang": "c20",
+      "dosen": "12-0-0"
+     },
+     "sap": "7860330",
+     "text": "iFlex Rack PDU, 12 × C13, Länge 440 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "ausgang",
+      "rcm": "ja",
+      "eingang": "c20",
+      "dosen": "16-2-0"
+     },
+     "sap": "7860332",
+     "text": "iFlex Rack PDU, 16 × C13, 2 × C19, Länge 920 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "ausgang",
+      "rcm": "ja",
+      "eingang": "cee1gross",
+      "dosen": "20-4-0"
+     },
+     "sap": "7860334",
+     "text": "iFlex Rack PDU, 20 × C13, 4 × C19, Länge 1.185 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "ausgang",
+      "rcm": "ja",
+      "eingang": "cee3",
+      "dosen": "24-6-0"
+     },
+     "sap": "7860336",
+     "text": "iFlex Rack PDU, 24 × C13, 6 × C19, Länge 1.365 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "ausgang",
+      "rcm": "ja",
+      "eingang": "cee3gross",
+      "dosen": "24-6-0"
+     },
+     "sap": "7860338",
+     "text": "iFlex Rack PDU, 24 × C13, 6 × C19, Länge 1.545 mm",
+     "price": null
+    }
+   ]
+  },
+  {
+   "id": "winkel",
+   "role": "option",
+   "name": "IS-1 Montageset {winkel.name}",
+   "qty": 1,
+   "keys": [
+    "winkel"
+   ],
+   "rows": [
+    {
+     "v": {
+      "winkel": "einfach"
+     },
+     "sap": "7782740",
+     "price": null
+    },
+    {
+     "v": {
+      "winkel": "doppelt"
+     },
+     "sap": "7782840",
+     "price": null
+    }
+   ],
+   "group": "Zubehör",
+   "when": [
+    {
+     "c": "winkel",
+     "notIn": [
+      "ohne"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sensor",
+   "role": "option",
+   "name": "Temperatur- und Feuchtesensor für Smart PDU",
+   "qty": 1,
+   "sap": "7869999",
+   "text": "Temperatur- und Feuchtesensor für Smart PDU",
+   "when": [
+    {
+     "c": "sensor",
+     "in": [
+      "ja"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  }
+ ],
+ "name": "iFlex Rack PDU",
+ "category": "Stromverteilung",
+ "tagline": "53 Ausführungen von Basic bis Smart, bis 3 × 32 A",
+ "groups": [
+  {
+   "id": "typ",
+   "name": "Ausführung"
+  },
+  {
+   "id": "strom",
+   "name": "Anschluss und Steckdosen"
+  },
+  {
+   "id": "optik",
+   "name": "Farbe und Zubehör"
+  }
+ ],
+ "characteristics": [
+  {
+   "id": "art",
+   "name": "Funktion",
+   "group": "typ",
+   "default": "eingang",
+   "values": [
+    {
+     "id": "basic",
+     "name": "Basic",
+     "code": "basic",
+     "zusatz": "ohne Messung"
+    },
+    {
+     "id": "eingang",
+     "name": "Messung am Eingang",
+     "code": "eingang",
+     "zusatz": "Smart, Web-Oberfläche"
+    },
+    {
+     "id": "ausgang",
+     "name": "Messung am Ein- und Ausgang",
+     "code": "ausgang",
+     "zusatz": "Smart, je Steckdose"
+    },
+    {
+     "id": "schalten",
+     "name": "Eingangsmessung, schaltbar",
+     "code": "schalten",
+     "zusatz": "Smart, Steckdosen schaltbar"
+    },
+    {
+     "id": "alles",
+     "name": "Alles: messen und schalten",
+     "code": "alles",
+     "zusatz": "Smart, je Steckdose"
+    }
+   ]
+  },
+  {
+   "id": "rcm",
+   "name": "Differenzstrommessung",
+   "group": "typ",
+   "default": "nein",
+   "values": [
+    {
+     "id": "nein",
+     "name": "ohne",
+     "code": "nein"
+    },
+    {
+     "id": "ja",
+     "name": "mit RCM Typ B",
+     "code": "ja"
+    }
+   ]
+  },
+  {
+   "id": "eingang",
+   "name": "Einspeisung",
+   "group": "strom",
+   "default": "cee3",
+   "values": [
+    {
+     "id": "c20",
+     "name": "IEC 60320 C20",
+     "code": "c20",
+     "zusatz": "230 V, 16 A"
+    },
+    {
+     "id": "cee1",
+     "name": "IEC 60309 1ph/N/PE 6h",
+     "code": "cee1",
+     "zusatz": "230 V, 16 A"
+    },
+    {
+     "id": "cee1gross",
+     "name": "IEC 60309 1ph/N/PE 6h",
+     "code": "cee1gross",
+     "zusatz": "230 V, 32 A"
+    },
+    {
+     "id": "cee3",
+     "name": "IEC 60309 3ph/N/PE 6h",
+     "code": "cee3",
+     "zusatz": "230/400 V, 3 × 16 A"
+    },
+    {
+     "id": "cee3gross",
+     "name": "IEC 60309 3ph/N/PE 6h",
+     "code": "cee3gross",
+     "zusatz": "230/400 V, 3 × 32 A"
+    }
+   ]
+  },
+  {
+   "id": "dosen",
+   "name": "Steckdosen",
+   "group": "strom",
+   "default": "36-6-0",
+   "values": [
+    {
+     "id": "36-6-0",
+     "name": "36 × C13, 6 × C19",
+     "code": "36-6-0"
+    },
+    {
+     "id": "36-6-6",
+     "name": "36 × C13, 6 × C19, 6 × Schutzkontakt",
+     "code": "36-6-6"
+    },
+    {
+     "id": "36-12-0",
+     "name": "36 × C13, 12 × C19",
+     "code": "36-12-0"
+    },
+    {
+     "id": "24-3-0",
+     "name": "24 × C13, 3 × C19",
+     "code": "24-3-0"
+    },
+    {
+     "id": "24-4-0",
+     "name": "24 × C13, 4 × C19",
+     "code": "24-4-0"
+    },
+    {
+     "id": "24-6-0",
+     "name": "24 × C13, 6 × C19",
+     "code": "24-6-0"
+    },
+    {
+     "id": "20-4-0",
+     "name": "20 × C13, 4 × C19",
+     "code": "20-4-0"
+    },
+    {
+     "id": "18-3-0",
+     "name": "18 × C13, 3 × C19",
+     "code": "18-3-0"
+    },
+    {
+     "id": "18-0-3",
+     "name": "18 × C13, 3 × Schutzkontakt",
+     "code": "18-0-3"
+    },
+    {
+     "id": "18-0-6",
+     "name": "18 × C13, 6 × Schutzkontakt",
+     "code": "18-0-6"
+    },
+    {
+     "id": "18-6-6",
+     "name": "18 × C13, 6 × C19, 6 × Schutzkontakt",
+     "code": "18-6-6"
+    },
+    {
+     "id": "18-4-0",
+     "name": "18 × C13, 4 × C19",
+     "code": "18-4-0"
+    },
+    {
+     "id": "16-2-0",
+     "name": "16 × C13, 2 × C19",
+     "code": "16-2-0"
+    },
+    {
+     "id": "12-0-4",
+     "name": "12 × C13, 4 × Schutzkontakt",
+     "code": "12-0-4"
+    },
+    {
+     "id": "12-0-0",
+     "name": "12 × C13",
+     "code": "12-0-0"
+    },
+    {
+     "id": "0-0-15",
+     "name": "15 × Schutzkontakt",
+     "code": "0-0-15"
+    },
+    {
+     "id": "0-6-0",
+     "name": "6 × C19",
+     "code": "0-6-0"
+    },
+    {
+     "id": "0-0-24",
+     "name": "24 × Schutzkontakt",
+     "code": "0-0-24"
+    }
+   ]
+  },
+  {
+   "id": "farbe",
+   "name": "Gehäusefarbe",
+   "group": "optik",
+   "default": "schwarz",
+   "values": [
+    {
+     "id": "schwarz",
+     "name": "Schwarz (RAL 9005)",
+     "code": "schwarz",
+     "zusatz": "Standard"
+    },
+    {
+     "id": "blau",
+     "name": "Blau",
+     "code": "blau",
+     "zusatz": "Speisung kennzeichnen"
+    },
+    {
+     "id": "rot",
+     "name": "Rot",
+     "code": "rot"
+    },
+    {
+     "id": "gelb",
+     "name": "Gelb",
+     "code": "gelb"
+    },
+    {
+     "id": "gruen",
+     "name": "Grün",
+     "code": "gruen"
+    },
+    {
+     "id": "orange",
+     "name": "Orange",
+     "code": "orange"
+    }
+   ]
+  },
+  {
+   "id": "ueberspannung",
+   "name": "Überspannungsschutz Typ 3",
+   "group": "optik",
+   "default": "nein",
+   "values": [
+    {
+     "id": "nein",
+     "name": "ohne",
+     "code": "nein"
+    },
+    {
+     "id": "ja",
+     "name": "mit Schutzmodul",
+     "code": "ja",
+     "zusatz": "im Betrieb tauschbar"
+    }
+   ]
+  },
+  {
+   "id": "winkel",
+   "name": "Montage",
+   "group": "optik",
+   "default": "ohne",
+   "values": [
+    {
+     "id": "ohne",
+     "name": "ohne Winkel",
+     "code": "ohne"
+    },
+    {
+     "id": "einfach",
+     "name": "Winkel für 1 PDU",
+     "code": "einfach"
+    },
+    {
+     "id": "doppelt",
+     "name": "Winkel für 2 PDUs",
+     "code": "doppelt"
+    }
+   ]
+  },
+  {
+   "id": "sensor",
+   "name": "Temperatur- und Feuchtesensor",
+   "group": "optik",
+   "default": "nein",
+   "values": [
+    {
+     "id": "nein",
+     "name": "ohne",
+     "code": "nein"
+    },
+    {
+     "id": "ja",
+     "name": "mit Sensor",
+     "code": "ja"
+    }
+   ]
+  }
+ ],
+ "numbering": {
+  "prefix": "IFLEX"
+ }
+}

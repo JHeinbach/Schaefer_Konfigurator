@@ -48,7 +48,9 @@ export function kabelmanager19(b, g, { he = 1, stoff }) {
 const finger = (b, g, x, y, z, s) => { b.kasten('Kabelfinger', 'schwarz', x - 9, x + 9, y - (s > 0 ? 3 : 0), y + (s > 0 ? 0 : 3), z, z + 78, { r: 6, achse: 'y', in: g }); b.kasten('Kabelfinger', 'schwarz', x - 14, x + 14, y - (s > 0 ? 14 : 0), y + (s > 0 ? 0 : 14), z + 75, z + 78, { r: 5, achse: 'z', in: g }); };
 
 /* ---------- Fachböden ---------- */
-const perforation = (bx, t, rand = 40) => ({ form: 'rund', loch: M('perfo')[0], teilung: M('perfo')[1], x: 0, y: 0, b: bx - 2 * rand, h: t - 2 * rand });
+/** Schräge Schlitze (45°), Reihen versetzt */
+export const schraegSchlitze = (B, T, rand = 34) => { const [w, l, tx, ty] = M('schlitzB'), q = Math.SQRT1_2, r = w / 2, h = (l - w) / 2, k = Math.tan(Math.PI / 4), aus = [], nx = Math.floor((B - 2 * rand) / tx), ny = Math.floor((T - 2 * rand) / ty);
+  for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx - (j & 1); i++) { const x = B / 2 + (i - (nx - (j & 1)) / 2) * tx, y = T / 2 + (j - ny / 2) * ty, p = (a, c, b) => [x + (a - c) * q, y + (a + c) * q, b]; aus.push(vieleck([p(-h, -r, 0), p(h, -r, k), p(h, r, 0), p(-h, r, k)])); } return aus; };
 /** Fachboden fest mit Frontbefestigung: 1 HE (445 × 250) oder 2 HE (445 × 400) */
 export function fachbodenFront(b, g, { he = 1, stoff }) {
   const [B, T] = he === 1 ? [445, 250] : [445, 400], h = hoehe(he);
@@ -58,11 +60,11 @@ export function fachbodenFront(b, g, { he = 1, stoff }) {
 }
 /** Fachboden 1 HE an zwei Ebenen, fest oder mit Vollauszug. tiefe 400 | 500 | 600, abstand = Ebenenabstand */
 export function fachboden(b, g, { tiefe = 500, abstand = 747, auszug = false, schwer = false, stoff, id = 'fb' }) {
-  const t = schwer ? 2 : 1, B = schwer ? 410 : auszug ? 422 : 448, y = 8, feld = perforation(B, tiefe, 38); feld.x = B / 2; feld.y = tiefe / 2; const ziel = auszug ? b.gruppe('Auszug', [0, 0, 0], { in: g, bewegung: { art: 'auszug', id, name: 'Fachboden', weg: tiefe - 20 } }) : g;
+  const t = schwer ? 2 : 1, B = schwer ? 410 : auszug ? 422 : 448, y = 8; const ziel = auszug ? b.gruppe('Auszug', [0, 0, 0], { in: g, bewegung: { art: 'auszug', id, name: 'Fachboden', weg: tiefe - 20 } }) : g;
   for (const s of [-1, 1]) { const x = s * 224.6; b.kant('Montageschiene', 'zink', { o: [x, y - 2, s > 0 ? 0 : -abstand], u: s > 0 ? NX : X, v: Y, laenge: abstand, punkte: s > 0 ? [[0, 34], [0, 0], [18, 0]].reverse() : [[0, 34], [0, 0], [18, 0]], t: 1.2, r: 1.2, loecher: [], in: g });
     for (const [z, bl] of [[0, 1], [-abstand, -1]]) { b.kasten('Schienenflansch', 'zink', Math.min(x, s * FB / 2), Math.max(x, s * FB / 2), 1, 42, bl > 0 ? 0 : z - 1.5, bl > 0 ? 1.5 : z, { r: 1.5, achse: 'z', loecher: [], in: g }); for (const yy of [N.loch1, HE - N.loch1]) b.dreh('Linsenschraube M6', 'zink', [[15, 1.2], [11, 2.4]], [s * LB / 2, yy, bl > 0 ? 1.5 : z - 1.5], bl > 0 ? 'z' : '-z', { in: g, still: true }); }
     if (auszug) for (const [w, h2] of [[4, 30], [8, 24], [12, 18]]) b.kasten('Teleskopschiene', 'zink', Math.min(x - s * w, x - s * (w + 3)), Math.max(x - s * w, x - s * (w + 3)), y + 20 - h2 / 2, y + 20 + h2 / 2, -tiefe - 10, -8, { in: w > 6 ? ziel : g }); }
-  b.wanne('Tableau perforiert', stoff, { o: [-B / 2, y + 3, auszug ? -4 : -(abstand - tiefe) / 2], u: X, v: NZ, b: B, h: tiefe, t, r: 1.5, kanten: { links: [22], rechts: [22], oben: [22], unten: [22] }, feld, in: ziel }); return schwer ? 2 : 1;
+  b.wanne('Tableau perforiert', stoff, { o: [-B / 2, y + 3, auszug ? -4 : -(abstand - tiefe) / 2], u: X, v: NZ, b: B, h: tiefe, t, r: 1.5, kanten: { links: [22], rechts: [22], oben: [22], unten: [22] }, loecher: schraegSchlitze(B, tiefe), in: ziel }); return schwer ? 2 : 1;
 }
 /** Dokumentenschublade 1 HE (485 tief) oder 2 HE (395 tief) */
 export function schublade(b, g, { he = 1, stoff, id = 'sl' }) {
