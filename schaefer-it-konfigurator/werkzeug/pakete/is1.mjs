@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import { wahl, menge, mm, FARBE, regelnAus, position, einzel, kopf } from './hilfen.mjs';
 import { PDU_ARTEN } from '../bau/pdu-arten.js';
-const ZEILEN = fs.readFileSync(new URL('./daten/is1.txt', import.meta.url), 'utf8').trim().split('\n').slice(1).map(z => z.split('|'));
+const ZEILEN = fs.readFileSync(new URL('./tabellen/is1.txt', import.meta.url), 'utf8').trim().split('\n').slice(1).map(z => z.split('|'));
 // Sockel: Breite × Tiefe → H 100 belüftet, H 100 geschlossen, H 200 belüftet, H 200 geschlossen (jeweils 7035 / 9005)
 const SOCKEL = `600|600|506721000 506721050|506723000 506723050|506966200 506966250|506966300 506966350
 600|800|506722000 506722050|506724000 506724050|506968200 506968250|506968300 506968350
