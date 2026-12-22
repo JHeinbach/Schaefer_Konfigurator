@@ -39,7 +39,7 @@ export function stepDatei(bau, { titel = bau.name, klein = true } = {}) {
 }
 const rund = v => Math.round(v * 1000) / 1000, kon = k => k.map(p => `${rund(p.x)},${rund(p.y)},${rund(p.b)}`).join(' ');
 /** Schlüssel gleicher Teile: Form und Ausrichtung, ohne die Lage */
-export function teilSchluessel(t) { const o = t.prismen[0].o; return `${t.name}|${t.stoff}|` + t.prismen.map(p => [p.o.map((v, i) => rund(v - o[i])), p.u.map(rund), p.v.map(rund), rund(p.t), kon(p.kontur), p.loecher.map(kon).join('/'), p.feld ? JSON.stringify(p.feld) : ''].join(';')).join('|'); }
+export function teilSchluessel(t) { if (t.rohr) return `${t.name}|${t.stoff}|${JSON.stringify([t.rohr.d, t.rohr.innen, t.rohr.ecke, t.rohr.punkte.map(p => p.map((v, i) => rund(v - t.rohr.punkte[0][i])))])}`; const o = t.prismen[0].o; return `${t.name}|${t.stoff}|` + t.prismen.map(p => [p.o.map((v, i) => rund(v - o[i])), p.u.map(rund), p.v.map(rund), rund(p.t), kon(p.kontur), p.loecher.map(kon).join('/'), p.feld ? JSON.stringify(p.feld) : ''].join(';')).join('|'); }
 
 /* Volumenkörper eines Teils: alle Flächen aller Prismen; Flächen, die zwischen zwei Prismen doppelt liegen (Blech an Biegung),
    entfallen, Ecken und Kanten werden geteilt. So entsteht aus Schenkeln und Biegungen ein geschlossener Körper. */
@@ -83,7 +83,7 @@ void richtung;
 /** Gleiche Bleche zusammengefasst: [{ nr, name, stoff, t, menge, b, h, teil }] */
 export function stueckliste(bau, { nurBleche = false } = {}) {
   const m = new Map();
-  jedesTeil(bau, t => { if (t.still || (nurBleche && !t.abw)) return; const a = t.abw, key = `${t.name}|${t.stoff}|` + (a ? `${a.t}|${kon(a.kontur)}|${a.loecher.map(kon).join('/')}` : teilSchluessel(t)); const v = m.get(key); if (v) v.menge++; else { const u = a && umfang(a.kontur); m.set(key, { name: t.name, stoff: t.stoff, t: a ? a.t : null, menge: 1, b: u && u.x1 - u.x0, h: u && u.y1 - u.y0, sach: t.sach, teil: t }); } });
+  jedesTeil(bau, t => { if (t.still || t.schild || (nurBleche && !t.abw)) return; const a = t.abw, key = `${t.name}|${t.stoff}|` + (a ? `${a.t}|${kon(a.kontur)}|${a.loecher.map(kon).join('/')}` : teilSchluessel(t)); const v = m.get(key); if (v) v.menge++; else { const u = a && umfang(a.kontur); m.set(key, { name: t.name, stoff: t.stoff, t: a ? a.t : null, menge: 1, b: u && u.x1 - u.x0, h: u && u.y1 - u.y0, sach: t.sach, teil: t }); } });
   return [...m.values()].map((v, i) => ({ nr: i + 1, ...v }));
 }
 export function dxfDatei(teil) {
