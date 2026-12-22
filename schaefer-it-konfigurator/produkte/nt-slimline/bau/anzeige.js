@@ -10,6 +10,7 @@ import * as THREE from 'three';
 import { powder, M, defineMaterials } from 'konfigurator/kit';
 import { kreuz } from './kern.js';
 import { bildZeichnen } from './bilder.js';
+import { koerper } from './koerper.js';
 
 const merk = new Map(), memo = (k, f) => { if (!merk.has(k)) merk.set(k, f()); return merk.get(k); };
 /* ---------- Werkstoffe ---------- */
@@ -20,11 +21,11 @@ function roherWerkstoff(k, s) {
     defineMaterials(); const [art, wert] = s.split(':'), neu = (o, C = THREE.MeshStandardMaterial) => new C({ name: s, ...o });
     if (art === 'lack') return wert === '9005' ? schwarzLack() : powder(wert);
     if (art === 'kunststoff') return M.plastic(wert);
-    return ({ zink: () => M.zinc, alu: () => M.alu, stahl: () => M.steel, edelstahl: () => M.stainless, chrom: () => M.chrome, schwarz: () => M.plasticBlack, matt: () => M.plasticMatte, gummi: () => M.rubber, grau: () => M.plasticGrey, weiss: () => M.plasticWhite,
+    return ({ zink: verzinkt, alu: () => M.alu, stahl: () => M.steel, edelstahl: () => M.stainless, chrom: () => M.chrome, schwarz: () => M.plasticBlack, matt: () => M.plasticMatte, gummi: () => (wert ? neu({ color: wert, roughness: 0.72 }) : M.rubber), guss: () => neu({ color: wert || '#B4B8BC', metalness: 0.55, roughness: 0.52, envMapIntensity: 1.1 }), grau: () => M.plasticGrey, weiss: () => M.plasticWhite,
       glas: () => neu({ color: '#A9ADAF', roughness: 0.03, transparent: true, opacity: 0.1, depthWrite: false, envMapIntensity: 1.6, specularIntensity: 1 }, THREE.MeshPhysicalMaterial),
       kupfer: () => neu({ color: '#C98A5E', metalness: 1, roughness: 0.24 }), messing: () => neu({ color: '#CFAE62', metalness: 1, roughness: 0.28 }), eloxal: () => neu({ color: wert || '#15161A', metalness: 0.55, roughness: 0.42, envMapIntensity: 0.9 }),
       lamellen: () => neu({ color: wert || '#8FA6B8', metalness: 0.75, roughness: 0.42 }), buerste: () => neu({ color: '#141516', roughness: 0.98 }), schaum: () => neu({ color: '#1B1C1E', roughness: 1 }), filz: () => neu({ color: '#D9C48E', roughness: 1 }),
-      led: () => neu({ color: wert || '#7BE07B', emissive: wert || '#4BE04B', emissiveIntensity: 1.8, roughness: 0.3 }), acryl: () => neu({ color: wert || '#DCE6E8', roughness: 0.05, transparent: true, opacity: 0.3, depthWrite: false }, THREE.MeshPhysicalMaterial), kabel: () => neu({ color: wert || '#17181A', roughness: 0.55 }) }[art] || (() => { throw new Error('Werkstoff unbekannt: ' + s); }))();
+      led: () => neu({ color: wert || '#7BE07B', emissive: wert || '#4BE04B', emissiveIntensity: 1.8, roughness: 0.3 }), acryl: () => neu({ color: wert || '#DCE6E8', roughness: 0.05, transparent: true, opacity: 0.3, depthWrite: false }, THREE.MeshPhysicalMaterial), klar: () => neu({ color: wert || '#EAF6F7', roughness: 0.12, transparent: true, opacity: 0.62, envMapIntensity: 2.2, clearcoat: 1, clearcoatRoughness: 0.05 }, THREE.MeshPhysicalMaterial), pulver: () => neu({ color: wert || '#C9CBCD', metalness: 0.35, roughness: 0.48, envMapIntensity: 1.15 }), kabel: () => neu({ color: wert || '#17181A', roughness: 0.55 }) }[art] || (() => { throw new Error('Werkstoff unbekannt: ' + s); }))();
   }
 }
 /* ---------- Innenraum ---------- */
@@ -55,6 +56,9 @@ function innenraum(w, bau) {
 }
 // RAL 9005 matt glänzend wie auf den Produktfotos: etwas heller als reines Schwarz, sonst verschwinden Kanten und Lochung
 const schwarzLack = () => memo('9005', () => { const m = powder('9005').clone(); m.onBeforeCompile = powder('9005').onBeforeCompile; m.customProgramCacheKey = powder('9005').customProgramCacheKey; m.color.set('#17181A'); m.roughness = 0.5; m.clearcoat = 0.22; m.envMapIntensity = 1.15; return m; });
+
+// Bandverzinktes Blech: auf den Produktfotos neutral grau und so hell wie der Lack in RAL 7035
+const verzinkt = () => memo('zink', () => { const m = M.zinc.clone(); m.onBeforeCompile = M.zinc.onBeforeCompile; m.customProgramCacheKey = M.zinc.customProgramCacheKey; m.color.set('#D3D4D1'); m.metalness = 0.45; m.roughness = 0.42; m.envMapIntensity = 1.05; return m; });
 
 /* ---------- Lochfeld ---------- */
 const LOCH_KOPF = `varying vec4 vFeld; varying vec3 vTu; varying vec3 vBlick;
@@ -109,6 +113,10 @@ class Sammler {
   prisma(p) { const f = form(p), w = kreuz(p.u, p.v), { o, u, v } = p, P = new Float32Array(f.pos.length), N = new Float32Array(f.pos.length);
     for (let i = 0; i < f.pos.length; i += 3) { const a = f.pos[i], b = f.pos[i + 1], c = f.pos[i + 2], d = f.nor[i], e = f.nor[i + 1], g = f.nor[i + 2]; for (let j = 0; j < 3; j++) { P[i + j] = (o[j] + u[j] * a + v[j] * b + w[j] * c) / 1000; N[i + j] = u[j] * d + v[j] * e + w[j] * g; } }
     this.dazu(P, N, f.idx); }
+  /** CAD-Körper: Netz in die Lage { o, u, v } drehen */
+  cad({ id, i, o, u, v }) { const k = koerper(id)?.[i]; if (!k) throw new Error(`CAD-Körper „${id}“ ist nicht geladen`); const w = kreuz(u, v), n = k.pos.length, P = new Float32Array(n), N = new Float32Array(n);
+    for (let a = 0; a < n; a += 3) for (let j = 0; j < 3; j++) { P[a + j] = (o[j] + u[j] * k.pos[a] + v[j] * k.pos[a + 1] + w[j] * k.pos[a + 2]) / 1000; N[a + j] = u[j] * k.nor[a] + v[j] * k.nor[a + 1] + w[j] * k.nor[a + 2]; }
+    this.dazu(P, N, k.idx); }
   dazu(P, N, idx) { this.pos.push(P); this.nor.push(N); this.idx.push([idx, this.n]); this.n += P.length / 3; }
   fertig() { const g = new THREE.BufferGeometry(), P = new Float32Array(this.n * 3), N = new Float32Array(this.n * 3), I = new Uint32Array(this.idx.reduce((s, [l]) => s + l.length, 0)); let a = 0, b = 0; for (const p of this.pos) { P.set(p, a); a += p.length; } a = 0; for (const p of this.nor) { N.set(p, a); a += p.length; } for (const [l, v] of this.idx) for (let i = 0; i < l.length; i++) I[b++] = l[i] + v;
     g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setIndex(new THREE.BufferAttribute(I, 1)); return g; }
@@ -126,6 +134,12 @@ function rohrGeometrie({ d, punkte, ecke }) {
   for (const [i, s] of [[0, -1], [p.length - 1, 1]]) { const v = P.length / 3, r0 = i * (n + 1), dir = (s < 0 ? p[0].clone().sub(p[1]) : p[i].clone().sub(p[i - 1])).normalize(); P.push(p[i].x, p[i].y, p[i].z); N.push(dir.x, dir.y, dir.z); for (let j = 0; j <= n; j++) { P.push(P[(r0 + j) * 3], P[(r0 + j) * 3 + 1], P[(r0 + j) * 3 + 2]); N.push(dir.x, dir.y, dir.z); if (j) s > 0 ? I.push(v, v + j, v + j + 1) : I.push(v, v + j + 1, v + j); } }
   return [new Float32Array(P), new Float32Array(N), I];
 }
+/** Bildfläche, bei hoehen in Streifen entlang u gewölbt */
+function schildGeometrie({ o, u, v, b, h, hoehen }) {
+  const l = hoehen || [0, 0], k = l.length - 1, n = kreuz(u, v), P = [], N = [], T = [], I = [];
+  l.forEach((d, i) => { const s = (l[Math.min(k, i + 1)] - l[Math.max(0, i - 1)]) / (b / k * (Math.min(k, i + 1) - Math.max(0, i - 1))), q = Math.hypot(1, s); for (const f of [0, 1]) { for (let j = 0; j < 3; j++) { P.push((o[j] + u[j] * b * i / k + v[j] * h * f + n[j] * d) / 1000); N.push((n[j] - u[j] * s) / q); } T.push(i / k, f); } if (i) { const e = i * 2; I.push(e - 2, e, e + 1, e - 2, e + 1, e - 1); } });
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(T, 2)); g.setIndex(I); return g;
+}
 function bildWerkstoff(bild) { return memo('b' + bild, () => { const { canvas, leucht = 0, rau = 0.5, metall = 0 } = bildZeichnen(bild), t = new THREE.CanvasTexture(canvas); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.generateMipmaps = true;
   return new THREE.MeshStandardMaterial({ name: 'Bild ' + bild, map: t, roughness: rau, metalness: metall, transparent: true, alphaTest: 0.02, ...(leucht ? { emissive: '#ffffff', emissiveMap: t, emissiveIntensity: leucht } : {}) }); }); }
 
@@ -136,8 +150,8 @@ export function anzeigen(k, bau) {
     let hier = ziel; if (g !== bau.wurzel) { hier = b.gruppe(g.name, ...g.pos, { in: ziel }); hier.rotation.set(...g.dreh.map(w => w * RAD)); if (g.bewegung?.art === 'tuer' && g.dreh.some(Boolean)) { const h = b.gruppe(g.name + ' beweglich', 0, 0, 0, { in: hier }); hier = h; } }
     const nach = new Map();
     for (const t of g.teile) {
-      const s = t.stoff; if (t.schild) { const { o, u, v, b: B, h: H, bild } = t.schild, geo = new THREE.BufferGeometry(), at = (x, y) => [0, 1, 2].map(i => (o[i] + u[i] * x + v[i] * y) / 1000), n = kreuz(u, v); geo.setAttribute('position', new THREE.Float32BufferAttribute([...at(0, 0), ...at(B, 0), ...at(B, H), ...at(0, H)], 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute([...n, ...n, ...n, ...n], 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1], 2)); geo.setIndex([0, 1, 2, 0, 2, 3]); const m = new THREE.Mesh(geo, bildWerkstoff(bild)); m.name = t.name; m.receiveShadow = true; hier.add(m); continue; }
-      if (!nach.has(s)) nach.set(s, new Sammler()); const S = nach.get(s); if (t.rohr) { S.dazu(...rohrGeometrie(t.rohr)); continue; }
+      const s = t.stoff; if (t.schild) { const { bild } = t.schild, geo = schildGeometrie(t.schild); const m = new THREE.Mesh(geo, bildWerkstoff(bild)); m.name = t.name; m.receiveShadow = true; hier.add(m); continue; }
+      if (!nach.has(s)) nach.set(s, new Sammler()); const S = nach.get(s); if (t.rohr) { S.dazu(...rohrGeometrie(t.rohr)); continue; } if (t.cad) { S.cad(t.cad); continue; }
       for (const p of t.prismen) { const f = p.feld; if (!f) { S.prisma(p); continue; }
         const x0 = f.x - f.b / 2, x1 = f.x + f.b / 2, y0 = f.y - f.h / 2, y1 = f.y + f.h / 2; S.prisma({ ...p, loecher: [...p.loecher, [{ x: x0, y: y0, b: 0 }, { x: x0, y: y1, b: 0 }, { x: x1, y: y1, b: 0 }, { x: x1, y: y0, b: 0 }]] });
         const n = kreuz(p.u, p.v), geo = new THREE.BufferGeometry(), at = (x, y) => [0, 1, 2].map(i => (p.o[i] + p.u[i] * x + p.v[i] * y + n[i] * p.t) / 1000); geo.setAttribute('position', new THREE.Float32BufferAttribute([...at(x0, y0), ...at(x1, y0), ...at(x1, y1), ...at(x0, y1)], 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute([...n, ...n, ...n, ...n], 3)); geo.setAttribute('achseU', new THREE.Float32BufferAttribute([...p.u, ...p.u, ...p.u, ...p.u], 3));

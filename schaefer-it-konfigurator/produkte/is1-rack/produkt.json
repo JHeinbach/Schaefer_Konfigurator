@@ -6450,7 +6450,7 @@
   {
    "id": "griffe",
    "role": "option",
-   "name": "e-lock Griff, {schloss.name}",
+   "name": "Schwenkgriff {schloss.name}",
    "qty": "({vorn.griffe} + {hinten.griffe}) * {art.abteile}",
    "keys": [
     "schloss"
@@ -6475,6 +6475,13 @@
       "schloss": "allein"
      },
      "sap": "7809020",
+     "price": null
+    },
+    {
+     "v": {
+      "schloss": "basic"
+     },
+     "sap": "7809040",
      "price": null
     }
    ],
@@ -7650,21 +7657,27 @@
     },
     {
      "id": "funk",
-     "name": "e-lock Griff, Funk",
+     "name": "iQdata e-lock Wireless",
      "code": "funk",
-     "zusatz": "RFID im Griff"
+     "zusatz": "RFID im Griff, per Funk vernetzt"
     },
     {
      "id": "kabel",
-     "name": "e-lock Griff, verkabelt",
+     "name": "iQdata e-lock Wired",
      "code": "kabel",
-     "zusatz": "RFID im Griff"
+     "zusatz": "RFID im Griff, verkabelt"
     },
     {
      "id": "allein",
-     "name": "e-lock Griff, stand-alone",
+     "name": "iQdata e-lock Stand-Alone",
      "code": "allein",
-     "zusatz": "RFID im Griff"
+     "zusatz": "RFID im Griff, ohne Vernetzung"
+    },
+    {
+     "id": "basic",
+     "name": "iQdata e-lock 1150 Basic",
+     "code": "basic",
+     "zusatz": "öffnet per Signal, 12 V"
     }
    ]
   },

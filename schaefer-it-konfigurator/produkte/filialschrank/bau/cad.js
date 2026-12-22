@@ -1,12 +1,14 @@
 /* =====================================================================
    IT-Bauteile – Fertigungsdaten aus denselben Maßen wie das Bild
    ---------------------------------------------------------------------
-   stepDatei(bau)     STEP AP214 (ISO 10303-21): Baugruppe mit einem Volumenkörper je Teil, echte Löcher und Biegeradien
+   stepDatei(bau)     STEP AP214 (ISO 10303-21): Baugruppe mit einem Volumenkörper je Teil, echte Löcher und Biegeradien; Zukaufteile (t.cad)
+                      kommen als fertige Körper aus koerper/<name>-step.js, vorher stepLaden()
    stueckliste(bau)   gleiche Teile zusammengefasst, mit Blechdicke und Zuschnitt
    dxfDatei(teil)     Abwicklung als DXF R12: Lagen KONTUR, LOECHER, LOCHFELD, BIEGELINIEN, TEXT
    Lochfelder der Türen stehen vollständig in der DXF-Datei; im STEP-Modell ist die Fläche geschlossen und benannt
    (über 20.000 Löcher je Tür machen STEP-Dateien unbrauchbar groß).
    ===================================================================== */
+import { stepKoerper } from './koerper.js';
 import { jedesTeil, anwenden, richtung, kreuz, lochMitten, sechseck, kreis, umfang, verschieben, rechteck } from './kern.js';
 
 /* ---------- STEP ---------- */
@@ -26,10 +28,14 @@ export function stepDatei(bau, { titel = bau.name, klein = true } = {}) {
   const produkt = (name, koerper, stil) => { const p = e(`PRODUCT('${txt(name)}','${txt(name)}','',(#${pk}))`); e(`PRODUCT_RELATED_PRODUCT_CATEGORY('part','',(#${p}))`); const f = e(`PRODUCT_DEFINITION_FORMATION('','',#${p})`), d = e(`PRODUCT_DEFINITION('design','',#${f},#${dk})`), s = e(`PRODUCT_DEFINITION_SHAPE('','',#${d})`);
     const r = koerper ? e(`ADVANCED_BREP_SHAPE_REPRESENTATION('',(#${ursprung},${koerper.map(k => '#' + k).join(',')}),#${geo})`) : null; if (r) { e(`SHAPE_DEFINITION_REPRESENTATION(#${s},#${r})`); for (const k of koerper) stile.push(e(`STYLED_ITEM('',(#${farbe(stil)}),#${k})`)); } return { d, s, r }; };
   const stile = [], teile = new Map(), lagen = [];
-  jedesTeil(bau, (t, m) => { if (!t.prismen.length || (t.still && !klein)) return; const key = teilSchluessel(t); if (!teile.has(key)) teile.set(key, { t, id: null }); lagen.push([key, t, m]); });
-  for (const w of teile.values()) w.id = produkt(w.t.name, koerper(w.t, { e, punktR, dirR }), FARBE(w.t.stoff));
+  // Fertiger Körper aus dem CAD-Kern: Zeilen mit eigenen Nummern übernehmen
+  const fertig = ({ id, i }) => { const k = stepKoerper(id)?.[i]; if (!k) throw new Error(`Volumenkörper „${id}“ ist nicht geladen`); const ab = nr, l = k.t.split('\n'); for (const z0 of l) zeilen.push(z0.replace(/#(\d+)/g, (_, n) => '#' + (ab + +n)) + ';'); nr += l.length; return k.n.map(n => ab + n); };
+  jedesTeil(bau, (t, m) => { if ((!t.prismen.length && !t.cad) || (t.still && !klein)) return; const key = teilSchluessel(t); if (!teile.has(key)) teile.set(key, { t, id: null }); lagen.push([key, t, m]); });
+  for (const w of teile.values()) w.id = produkt(w.t.name, w.t.cad ? fertig(w.t.cad) : koerper(w.t, { e, punktR, dirR }), FARBE(w.t.stoff));
   const haupt = produkt(titel, null), bezug = [ursprung]; const paare = [];
-  lagen.forEach(([key, t, m], i) => { const w = teile.get(key), a = w.t.prismen[0], b = t.prismen[0];
+  lagen.forEach(([key, t, m], i) => { const w = teile.get(key);
+    if (t.cad) { const { o, u, v } = t.cad, ax = achse(anwenden(m, o), richtung(m, kreuz(u, v)), richtung(m, u)); bezug.push(ax); paare.push([w.id, ax, `${t.name} ${i + 1}`]); return; }
+    const a = w.t.prismen[0], b = t.prismen[0];
     // Gleiche Teile stehen einmal in der Datei: Lage aus dem Unterschied der ersten Prismen (Achsen sind im Schlüssel enthalten)
     const d = [0, 1, 2].map(k => b.o[k] - a.o[k]), p = anwenden(m, d), ax = achse(p, m.z, m.x); bezug.push(ax); paare.push([w.id, ax, `${t.name} ${i + 1}`]); });
   const rh = e(`SHAPE_REPRESENTATION('',(${bezug.map(k => '#' + k).join(',')}),#${geo})`); e(`SHAPE_DEFINITION_REPRESENTATION(#${haupt.s},#${rh})`);
@@ -39,7 +45,7 @@ export function stepDatei(bau, { titel = bau.name, klein = true } = {}) {
 }
 const rund = v => Math.round(v * 1000) / 1000, kon = k => k.map(p => `${rund(p.x)},${rund(p.y)},${rund(p.b)}`).join(' ');
 /** Schlüssel gleicher Teile: Form und Ausrichtung, ohne die Lage */
-export function teilSchluessel(t) { if (t.rohr) return `${t.name}|${t.stoff}|${JSON.stringify([t.rohr.d, t.rohr.innen, t.rohr.ecke, t.rohr.punkte.map(p => p.map((v, i) => rund(v - t.rohr.punkte[0][i])))])}`; const o = t.prismen[0].o; return `${t.name}|${t.stoff}|` + t.prismen.map(p => [p.o.map((v, i) => rund(v - o[i])), p.u.map(rund), p.v.map(rund), rund(p.t), kon(p.kontur), p.loecher.map(kon).join('/'), p.feld ? JSON.stringify(p.feld) : ''].join(';')).join('|'); }
+export function teilSchluessel(t) { if (t.cad) return `cad|${t.cad.id}|${t.cad.i}|${t.stoff}`; if (t.rohr) return `${t.name}|${t.stoff}|${JSON.stringify([t.rohr.d, t.rohr.innen, t.rohr.ecke, t.rohr.punkte.map(p => p.map((v, i) => rund(v - t.rohr.punkte[0][i])))])}`; const o = t.prismen[0].o; return `${t.name}|${t.stoff}|` + t.prismen.map(p => [p.o.map((v, i) => rund(v - o[i])), p.u.map(rund), p.v.map(rund), rund(p.t), kon(p.kontur), p.loecher.map(kon).join('/'), p.feld ? JSON.stringify(p.feld) : ''].join(';')).join('|'); }
 
 /* Volumenkörper eines Teils: alle Flächen aller Prismen; Flächen, die zwischen zwei Prismen doppelt liegen (Blech an Biegung),
    entfallen, Ecken und Kanten werden geteilt. So entsteht aus Schenkeln und Biegungen ein geschlossener Körper. */
@@ -76,7 +82,7 @@ function koerper(t, { e, punktR, dirR }) {
 // Punkt auf der Mitte eines Kreisbogens a → b (Drehsinn um g.n)
 const bogenMitte = (a, b, g) => { const r = [0, 1, 2].map(i => a[i] - g.m[i]), q = [0, 1, 2].map(i => b[i] - g.m[i]), s = kreuz(g.n, r), w = (Math.atan2(dot(q, s), dot(q, r)) + 2 * Math.PI) % (2 * Math.PI) / 2; return [0, 1, 2].map(i => g.m[i] + r[i] * Math.cos(w) + s[i] * Math.sin(w)); };
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-const FARBE = s => { const [a, b] = String(s).split(':'); if (b?.startsWith('#')) return b; return { '7035': '#CDCFCC', '9005': '#1A1A1C', zink: '#C4CAD0', alu: '#C9CDD1', edelstahl: '#D3D7DB', kupfer: '#B87348', messing: '#C9A24A', glas: '#DCE8EA' }[b || a] || '#3A3C3E'; };
+const FARBE = s => { const [a, b] = String(s).split(':'); if (b?.startsWith('#')) return b; return { '7035': '#CDCFCC', '9005': '#1A1A1C', zink: '#C4CAD0', alu: '#C9CDD1', edelstahl: '#D3D7DB', kupfer: '#B87348', messing: '#C9A24A', guss: '#B4B8BC', glas: '#DCE8EA' }[b || a] || '#3A3C3E'; };
 void richtung;
 
 /* ---------- Stückliste und DXF ---------- */

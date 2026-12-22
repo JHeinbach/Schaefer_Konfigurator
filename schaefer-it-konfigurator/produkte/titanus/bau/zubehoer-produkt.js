@@ -25,7 +25,8 @@ export function zubehoerBauen(w) {
   b.masse = { breite: art === 'leuchte' ? 448 : 482.6, hoehe: w.teil === 'schwer' ? 59 : he * HE, tiefe: kurz }; b.ansichten = [{ id: 'nah', name: 'Lochbild', richtung: [0.4, 0.25, 1], ziel: [200, y0 + he * HE / 2, 0], groesse: 170 }, { id: 'hinten', name: 'Rückseite', richtung: [-0.6, 0.5, -1] }, { id: 'oben', name: 'Draufsicht', richtung: [0.01, 1, 0.2] }]; return b;
 }
 export function elockBauen(w) {
-  const b = new Bau('e-lock'), t = w.teil; if (['funk', 'kabel', 'allein', '1150'].includes(t)) { const [B, H, T] = S(t === '1150' ? 'elock1150' : 'elock'), k = t === 'kabel' ? 150 : 0; elockGriff(b, b.wurzel, t, [0, k + H / 2 + (t === '1150' ? 34 : 6), 0]); b.masse = { breite: B, hoehe: H + k, tiefe: T }; b.ansichten = [{ id: 'nah', name: 'RFID-Feld', richtung: [0.4, 0.3, 1], ziel: [0, k + H * 0.8, 10], groesse: 110 }, { id: 'hinten', name: 'Rückseite', richtung: [-0.7, 0.2, -1] }]; return b; }
+  const b = new Bau('e-lock'), t = w.teil; if (['funk', 'kabel', 'allein', '1150'].includes(t)) { const [B, H, T] = S(t === '1150' ? 'elock1150' : 'elock'), k = t === 'kabel' ? 150 : 0; elockGriff(b, b.wurzel, t, [0, k + (t === '1150' ? 124 : 111), 0]); // Mitte des Lochbilds, Griff reicht 105 (e-lock) bzw. 90 (1150) darunter
+     b.masse = { breite: B, hoehe: H + k, tiefe: T }; b.ansichten = [{ id: 'nah', name: 'RFID-Feld', richtung: [0.4, 0.3, 1], ziel: [0, k + H * 0.8, 10], groesse: 110 }, { id: 'hinten', name: 'Rückseite', richtung: [-0.7, 0.2, -1] }]; return b; }
   if (t === 'tastatur') { const [B, H, T] = S('tastatur'); elockTastatur(b, b.wurzel, [0, H / 2, 0]); b.masse = { breite: B, hoehe: H, tiefe: T }; return b; }
   const [B, H, T] = S('einheiten')[t]; elockEinheit(b, b.wurzel, t); b.masse = { breite: B, hoehe: H, tiefe: T }; b.ansichten = [{ id: 'hinten', name: 'Anschlüsse', richtung: [-0.5, 0.45, -1] }, { id: 'oben', name: 'Draufsicht', richtung: [0.01, 1, 0.2] }]; return b;
 }

@@ -57,6 +57,17 @@
         "schaefer-configurator/server/start.js"
       ],
       "port": 5200
+    },
+    {
+      "name": "it-konfigurator",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "PORT=5262",
+        "DATEN=./daten",
+        "node",
+        "schaefer-it-konfigurator/server/start.js"
+      ],
+      "port": 5262
     }
   ]
 }

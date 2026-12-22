@@ -76,6 +76,7 @@ Maße in **Millimetern**. Nullpunkt: Mitte des Produkts auf dem Boden, x nach re
 | Werkzeug | Wirkung |
 |---|---|
 | `k.modell(datei, { massstab, oben, drehen })` | GLB laden. `massstab: 0.001`, wenn die Datei in mm ist; `oben: 'z'` bei CAD-Achsen; `drehen`: Grad um die Hochachse, falls die Front nicht nach vorn zeigt. Danach gelten die Achsen oben. `modell.umriss('Teil')` liefert die Lage in mm |
+| `k.daten(datei)` | JSON-Datei aus dem Paket laden, z. B. `bau/koerper/griff.json`. Nur Pfade innerhalb des Pakets. |
 | `k.lack(ral)`, `k.holz('buche')`, `k.lochblech(ral, {…})`, `k.kunststoff('#333')`, `k.stahl`, `k.verzinkt`, `k.alu`, `k.edelstahl`, `k.chrom`, `k.schwarz`, `k.gummi`, `k.glas` | Werkstoffe |
 | `b.teil(modell, name, { x, y, z, dreh, spiegeln, farben, strecken, in })` | Teil einsetzen; `farben` ordnet Werkstoffnamen des GLB zu (`'*'` = alle übrigen); ohne Namen das ganze Modell |
 | `strecken: [{ achse: 'x', ebene: 0, um: 200 }]` | länger ohne Verzerren: alles jenseits der Ebene rückt um `um` mm. Ebene in einen glatten Bereich legen, nie durch Griffe oder Löcher |

@@ -4,6 +4,7 @@
    Maße in Millimetern. Nullpunkt: Mitte des Produkts auf dem Boden; x = rechts, y = oben, z = nach vorn.
    Inhalt
      1. k.modell(datei, { massstab, oben, drehen })  GLB aus dem Paket laden → Teile nach Namen
+        k.daten(datei)                               JSON-Datei aus dem Paket laden (nur Pfade innerhalb des Pakets)
      2. Werkstoffe: k.lack(ral) · k.holz(art) · k.lochblech(ral, …) · k.kunststoff(farbe) · k.stahl · k.verzinkt · k.alu · k.edelstahl · k.chrom · k.schwarz · k.gummi · k.glas
      3. k.bau(): ein Produkt zusammensetzen
           teil(modell, name, { x, y, z, dreh, spiegeln, farben, strecken, in })   Teil aus dem GLB einsetzen
@@ -59,6 +60,14 @@ export function createBaukasten(def) {
         umriss(name) { const b = new THREE.Box3(); for (const n of this.netze(name)) b.union(n.geo.boundingBox); return { x0: b.min.x * 1000, x1: b.max.x * 1000, y0: b.min.y * 1000, y1: b.max.y * 1000, z0: b.min.z * 1000, z1: b.max.z * 1000 }; } };
     }).catch(e => { geladen.delete(key); throw new Error(`3D-Modell ${datei} konnte nicht geladen werden: ${e.message}`); }));
     return geladen.get(key);
+  }
+  /** JSON-Datei aus dem Paket laden, z. B. „bau/koerper/griff.json“. Nur eigene Dateien: kein „..“, keine Adresse
+      @param {string} datei */
+  const datenGeladen = new Map();
+  function daten(datei) {
+    if (!/^[A-Za-z0-9_][A-Za-z0-9_-]*(\/[A-Za-z0-9_][A-Za-z0-9_-]*)*\.json$/.test(datei)) return Promise.reject(new Error(`„${datei}“ ist keine JSON-Datei dieses Pakets`));
+    if (!datenGeladen.has(datei)) datenGeladen.set(datei, fetch(url(datei)).then(r => { if (!r.ok) throw new Error(`Datei ${datei} konnte nicht geladen werden (${r.status})`); return r.json(); }).catch(e => { datenGeladen.delete(datei); throw e; }));
+    return datenGeladen.get(datei);
   }
   // Verkleinerte Modelle speichern Lage und Normalen als kleine ganze Zahlen; zum Verschieben und Strecken braucht es echte Kommazahlen
   function entpackt(geo) {
@@ -154,5 +163,5 @@ export function createBaukasten(def) {
     return b;
   }
   // Werkstoffe als Getter weiterreichen: feste Werkstoffe (k.stahl …) entstehen erst beim ersten Zugriff
-  return { THREE, url, modell, bau, ...Object.defineProperties({}, Object.getOwnPropertyDescriptors(werkstoffe)), get stahl() { return werkstoffe.stahl; }, get schwarz() { return werkstoffe.schwarz; }, get verzinkt() { return werkstoffe.verzinkt; }, get alu() { return werkstoffe.alu; }, get edelstahl() { return werkstoffe.edelstahl; }, get chrom() { return werkstoffe.chrom; }, get gummi() { return werkstoffe.gummi; } };
+  return { THREE, url, modell, daten, bau, ...Object.defineProperties({}, Object.getOwnPropertyDescriptors(werkstoffe)), get stahl() { return werkstoffe.stahl; }, get schwarz() { return werkstoffe.schwarz; }, get verzinkt() { return werkstoffe.verzinkt; }, get alu() { return werkstoffe.alu; }, get edelstahl() { return werkstoffe.edelstahl; }, get chrom() { return werkstoffe.chrom; }, get gummi() { return werkstoffe.gummi; } };
 }

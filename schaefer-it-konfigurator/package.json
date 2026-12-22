@@ -16,6 +16,7 @@
     "modelle": "node werkzeug/modelle-pruefen.mjs",
     "startbilder": "node werkzeug/startbilder.mjs",
     "register": "node werkzeug/register.mjs",
+    "cad": "node werkzeug/cad.mjs",
     "is1": "node werkzeug/is1-pruefen.mjs",
     "vergleich": "node werkzeug/fotovergleich.mjs"
   },

@@ -6,10 +6,11 @@
    Einheiten: Millimeter. Nullpunkt Mitte des Produkts auf dem Boden; x rechts, y oben, z vorn.
    Inhalt
      1. Konturen: Punkte { x, y, b }; b = Bogenmaß „bulge“ wie in DXF: tan(Winkel / 4) bis zum nächsten Punkt
-     2. Baugruppe: gruppe, prisma, kasten, zylinder, kant (abgekantetes Profil), wanne (Blech mit Umkantungen), rohr, schild
+     2. Baugruppe: gruppe, prisma, kasten, zylinder, kant (abgekantetes Profil), wanne (Blech mit Umkantungen), rohr, schild, zukauf (CAD-Körper)
      3. Biegen: Verkürzung nach DIN 6935, Abwicklung mit allen Löchern und Biegelinien
    ===================================================================== */
 
+import { koerper } from './koerper.js';
 /* ---------- 1. Konturen ---------- */
 const RAD = Math.PI / 180;
 export const rechteck = (x0, y0, x1, y1, r = 0) => {
@@ -99,15 +100,16 @@ export class Bau {
   /** Blech mit Umkantungen: Außenmaß b × h in der Ebene u/v ab der unteren linken Ecke o, Sichtseite in Richtung u × v.
       kanten: { links, rechts, unten, oben }: Außenmaße der Umkantungen nach hinten, z. B. [25, 12]. luft: Abstand an den Ecken.
       einzug: ohne seitliche Umkantungen beginnen die Umkantungen oben und unten erst nach diesem Maß, das Blech bleibt dort eben.
+      ecken: verschweißte, verschliffene Ecken zwischen zwei Umkantungen. kerbe: { von, bis, tiefe, seite } Ausklinkung an der linken oder unteren (seite: 'unten') Seite ohne Umkantung.
       loecher: im Grundblech; kantLoecher: { links: [[…], …] } je Umkantung (x = Länge der Seite, y = Abstand von der Außenkante) */
-  wanne(name, stoff, { o = [0, 0, 0], u = X, v = Y, b, h, t, r = t, kanten = {}, luft = 0.5, einzug = 0, loecher = [], kantLoecher = {}, feld = null, kontur = null, ...rest }) {
+  wanne(name, stoff, { o = [0, 0, 0], u = X, v = Y, b, h, t, r = t, kanten = {}, luft = 0.5, einzug = 0, loecher = [], kantLoecher = {}, feld = null, kontur = null, ecken = false, kerbe = null, ...rest }) {
     const n = kreuz(u, v), R = r + t, pr = [], abwL = [], biege = [], seiten = { links: 0, rechts: 0, unten: 0, oben: 0 }, hat = s => (kanten[s] || []).length > 0;
     for (const s of Object.keys(seiten)) if (hat(s)) seiten[s] = R;
     const X0 = seiten.links, X1 = b - seiten.rechts, Y0 = seiten.unten, Y1 = h - seiten.oben, a = luft;
     // Grundblech: Punkte an den Enden der Umkantungen, damit Biegung und Blech Kante an Kante liegen
     const ecke = { x0: hat('unten') || hat('oben') ? (hat('links') ? X0 + a : 0) : X0, x1: hat('rechts') ? X1 - a : b, y0: hat('unten') ? Y0 + a : 0, y1: hat('oben') ? Y1 - a : h };
     const ohr = einzug && !hat('links') && !hat('rechts') ? einzug : 0; ecke.x0 = hat('links') ? X0 + a : ohr && ohr + 1; if (ohr) ecke.x1 = b - ohr - 1; // 1 mm Freischnitt neben der Biegung
-    const umriss = (ohr ? [[0, 0], [ohr, 0], [ohr, Y0], [ohr + 1, Y0], [b - ohr - 1, Y0], [b - ohr, Y0], [b - ohr, 0], [b, 0], [b, h], [b - ohr, h], [b - ohr, Y1], [b - ohr - 1, Y1], [ohr + 1, Y1], [ohr, Y1], [ohr, h], [0, h]] : [[X0, Y0], [ecke.x0, Y0], [ecke.x1, Y0], [X1, Y0], [X1, ecke.y0], [X1, ecke.y1], [X1, Y1], [ecke.x1, Y1], [ecke.x0, Y1], [X0, Y1], [X0, ecke.y1], [X0, ecke.y0]]).filter((p, i, l) => { const q = l[(i + l.length - 1) % l.length]; return Math.hypot(p[0] - q[0], p[1] - q[1]) > 1e-6; });
+    const kl = kerbe && kerbe.seite !== 'unten' ? [[X0, kerbe.bis], [kerbe.tiefe, kerbe.bis], [kerbe.tiefe, kerbe.von], [X0, kerbe.von]] : [], ku = kerbe?.seite === 'unten' ? [[kerbe.von, 0], [kerbe.von, kerbe.tiefe], [kerbe.bis, kerbe.tiefe], [kerbe.bis, 0]] : [], umriss = (ohr ? [[0, 0], [ohr, 0], [ohr, Y0], [ohr + 1, Y0], ...ku, [b - ohr - 1, Y0], [b - ohr, Y0], [b - ohr, 0], [b, 0], [b, h], [b - ohr, h], [b - ohr, Y1], [b - ohr - 1, Y1], [ohr + 1, Y1], [ohr, Y1], [ohr, h], [0, h]] : [[X0, Y0], [ecke.x0, Y0], ...ku, [ecke.x1, Y0], [X1, Y0], [X1, ecke.y0], [X1, ecke.y1], [X1, Y1], [ecke.x1, Y1], [ecke.x0, Y1], [X0, Y1], [X0, ecke.y1], ...kl, [X0, ecke.y0]]).filter((p, i, l) => { const q = l[(i + l.length - 1) % l.length]; return Math.hypot(p[0] - q[0], p[1] - q[1]) > 1e-6; });
     const o0 = plus(o, n, -t); pr.push(prismaRoh(o0, u, v, t, kontur || vieleck(umriss), loecher, feld)); for (const l of loecher) abwL.push(l);
     const S = { // je Seite: Eckpunkt, Richtung nach außen, Längsrichtung, Bereich, Abbildung der Abwicklung
       unten: { p: [0, 0], aus: mal(v, -1), lang: u, von: ecke.x0, bis: ecke.x1, ab: (s, q) => [s, Y0 - q] }, oben: { p: [0, h], aus: v, lang: mal(u, -1), von: b - ecke.x1, bis: b - ecke.x0, start: b, ab: (s, q) => [b - s, Y1 + q] },
@@ -135,14 +137,28 @@ export class Bau {
     const k2 = []; const arm = (seite, vor, nach) => { const l = arme[seite]; if (!l) { k2.push(...vor, ...nach); return; } const s = S[seite], um = seite === 'unten' || seite === 'rechts', hin = [], her = [];
       for (const [e0, e1, q0, q1] of l) { hin.push(s.ab(um ? e0 : e0, q0), s.ab(e0, q1)); her.unshift(s.ab(e1, q1), s.ab(e1, q0)); } k2.push(...vor, ...hin, ...her, ...nach); };
     const E0 = ohr && hat('unten') ? [[0, 0], [ohr, 0], [ohr, Y0]] : [[X0, Y0]], E1 = ohr && hat('unten') ? [[b - ohr, Y0], [b - ohr, 0], [b, 0]] : [[X1, Y0]], E2 = ohr && hat('oben') ? [[b, h], [b - ohr, h], [b - ohr, Y1]] : [[X1, Y1]], E3 = ohr && hat('oben') ? [[ohr, Y1], [ohr, h], [0, h]] : [[X0, Y1]];
-    arm('unten', E0, E1); arm('rechts', E1.slice(-1), E2.slice(0, 1)); arm('oben', E2, E3); arm('links', E3.slice(-1), E0.slice(0, 1));
+    if (ku.length) k2.push(...E0, ...ku, ...E1); else arm('unten', E0, E1); arm('rechts', E1.slice(-1), E2.slice(0, 1)); arm('oben', E2, E3); if (kl.length) k2.push(...E3.slice(-1), ...kl, ...E0.slice(0, 1)); else arm('links', E3.slice(-1), E0.slice(0, 1));
     const abw = { t, r, kontur: gegenUhr(vieleck(entdoppeln(k2))), loecher: abwL.map(imUhr), biege, feld };
+    if (ecken) this.schweissecken({ o, u, v, n, b, h, t, R, a, kanten, stoff, in: rest.in });
     return this.teil(name, stoff, pr, { abw, ...rest });
+  }
+  /** Ecken einer Wanne, an denen zwei Umkantungen zusammenstoßen: Viertelrohr entlang der Kante, dazu die Kugelecke (CAD-Körper bei t = 1,5 und R = 3, sonst Scheiben) */
+  schweissecken({ o, u, v, n, b, h, t, R, a, kanten, stoff, in: ziel }) {
+    const g = { in: ziel, still: true, naht: true }, q = Math.tan(Math.PI / 8), l = R + a; const form = (e, s) => { const r = R - e, i = r - s; return vieleck([[e, l], [e, R, q], [R, e], [l, e], [l, e + s], [R, e + s, i > 0 ? -q : 0], ...(i > 0 ? [[e + s, R]] : []), [e + s, l]]); };
+    for (const [sx, sy] of [['links', 'unten'], ['rechts', 'unten'], ['links', 'oben'], ['rechts', 'oben']]) { const k0 = kanten[sx]?.[0], k1 = kanten[sy]?.[0]; if (!k0 || !k1) continue; const tief = Math.min(k0, k1), p = plus(plus(o, u, sx === 'links' ? 0 : b), v, sy === 'unten' ? 0 : h), iu = mal(u, sx === 'links' ? 1 : -1), iv = mal(v, sy === 'unten' ? 1 : -1), hin = mal(n, -1), gl = kreuz(iu, iv)[0] * hin[0] + kreuz(iu, iv)[1] * hin[1] + kreuz(iu, iv)[2] * hin[2] > 0, [U, V] = gl ? [iu, iv] : [iv, iu];
+      if (tief > l) this.prisma('Schweißecke', stoff, { o: plus(p, hin, l), u: U, v: V, t: tief - l, kontur: form(0, t), ...g });
+      if (t === 1.5 && Math.abs(R - 3) < 1e-6 && a === 0.5) this.zukauf('schweissecke', { o: p, u: U, v: V, stoffe: { Schweißecke: stoff }, ...g });
+      else { const m = 5; for (let i = 0; i < m; i++) { const d0 = R * i / m, d1 = R * (i + 1) / m, e = R - Math.sqrt(R * R - (R - (d0 + d1) / 2) ** 2); this.prisma('Schweißecke', stoff, { o: plus(p, hin, d0), u: U, v: V, t: d1 - d0, kontur: vieleck([[e, l], [e, R, q], [R, e], [l, e], [l, l]]), ...g }); } this.prisma('Schweißecke', stoff, { o: plus(p, hin, R), u: U, v: V, t: l - R, kontur: form(0, t), ...g }); } }
   }
   /** Rohr, Kabel oder Draht entlang von Punkten; ecke = Biegeradius der Mittellinie */
   rohr(name, stoff, d, punkte, { ecke = d, innen = 0, seiten = 0, ...rest } = {}) { const t = this.teil(name, stoff, [], rest); t.rohr = { d, punkte, ecke, innen, seiten }; return t; }
-  /** Beschriftung oder Anzeige als Bild: bild = Kennung aus anzeige.js */
-  schild(name, bild, { o, u = X, v = Y, b, h, ...rest }) { const t = this.teil(name, 'bild', [], rest); t.schild = { bild, o, u, v, b, h }; return t; }
+  /** Beschriftung oder Anzeige als Bild: bild = Kennung aus anzeige.js. hoehen: Abstände nach vorn (u × v) in gleichen Schritten entlang u, für gewölbte Flächen */
+  schild(name, bild, { o, u = X, v = Y, b, h, hoehen = null, ...rest }) { const t = this.teil(name, 'bild', [], rest); t.schild = { bild, o, u, v, b, h, hoehen }; return t; }
+  /** Zukaufteil als CAD-Körper aus koerper/ (werkzeug/cad): Nullpunkt o, Achsen u (x) und v (y) des Teils, z = u × v. ohne / nur: Namen einzelner Teile; stoffe: { Name: Werkstoff } */
+  zukauf(id, { o = [0, 0, 0], u = X, v = Y, ohne = [], nur = null, stoffe = {}, ...rest } = {}) {
+    const l = koerper(id) || [{ name: id, stoff: 'schwarz', huelle: null }];
+    return l.flatMap((k, i) => (ohne.includes(k.name) || (nur && !nur.includes(k.name)) ? [] : [Object.assign(this.teil(k.name, stoffe[k.name] || k.stoff, [], rest), { cad: { id, i, o, u, v, huelle: k.huelle } })]));
+  }
   /** Senkkopf- oder Linsenschraube mit Kreuzschlitz (Zukaufteil, nur Ansicht) */
   schraube(p, achse, { d = 9, kopf = 2.4, stoff = 'chrom', in: ziel } = {}) { const n = { x: X, y: Y, z: Z, '-x': NX, '-y': NY, '-z': NZ }[achse]; this.dreh('Schraube', stoff, [[d, kopf * 0.55], [d * 0.8, kopf * 0.45]], p, achse, { in: ziel, still: true });
     const [u, v] = { x: [Y, Z], y: [Z, X], z: [X, Y], '-x': [Z, Y], '-y': [X, Z], '-z': [Y, X] }[achse], q = plus(p, n, kopf - 0.02), l = d * 0.52, s = d * 0.13;

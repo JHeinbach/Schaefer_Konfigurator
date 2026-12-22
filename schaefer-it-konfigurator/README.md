@@ -116,6 +116,7 @@ schaefer-it-konfigurator/
 │   └── vendor/              Three.js und Open Sans, unverändert mit Lizenz
 ├── produkte/                28 Produktordner, erzeugt mit npm run produkte; nicht von Hand ändern. reihenfolge.json: Folge der Kacheln
 ├── werkzeug/bau/            Bauteile: Maßregister (masse.js), CAD-Kern (kern.js), STEP/DXF (cad.js), Schränke, Kühler, PDUs …
+├── werkzeug/cad/            Zukaufteile als CAD-Körper (npm run cad, braucht FreeCAD), einzelne STEP-Dateien in step/
 ├── werkzeug/pakete/         je Produkt Merkmale, Regeln und Artikelnummern; daraus entstehen die Produktordner
 ├── docs/MASSREGISTER.md     alle Maße mit Quelle, offene Maße, Widersprüche in den Katalogen (npm run register)
 ├── beispiele/               Vorlagen für neue Produkte (Schrank, Tisch, Rollcontainer, Serverschrank, Kleiderspind)
