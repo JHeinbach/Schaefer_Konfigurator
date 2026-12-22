@@ -20,7 +20,7 @@ Zwei Produkte greifen ineinander: Im **IS-1 Rack** plant man den Inhalt eines Sc
 
 ## Technische Prüfung
 
-Unter dem Raumplan steht für jeden Punkt, ob er passt. Was sich mit einem Klick lösen lässt, hat einen Knopf dafür. Alle fünf Vorlagen bestehen die Prüfung in jeder Größe (Test).
+Unter dem Raumplan steht für jeden Punkt, ob er passt. Was sich mit einem Klick lösen lässt, hat einen Knopf dafür: SideCooler ergänzen, Reihen angleichen, Doppelboden oder Raumhöhe anpassen. Alle fünf Vorlagen bestehen die Prüfung in jeder Größe (Test).
 
 | Prüfung | Regel | Quelle |
 |---|---|---|

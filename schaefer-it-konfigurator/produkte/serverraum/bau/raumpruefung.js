@@ -5,7 +5,7 @@
    Eine Prüfung ersetzt keine Fachplanung: Selektivität, Leitungslängen, Statik und Brandschutz gehören zum Projekt.
    Inhalt: wege · zonen · technik · hoeheTechnik
    ===================================================================== */
-import { SAEULE, bodenFuerWasser, brauchtSchott, ecken, gaenge, imRahmen, imRaum, istRack, lesenObjekte, masseReihe, pruefen, rackDaten, rohrnetzDaten, typVon, zaehlen, zusatzGeraete } from './raumplan.js';
+import { SAEULE, bodenFuerWasser, breiteVon, brauchtSchott, ecken, gaenge, imRahmen, imRaum, istRack, lesenObjekte, masseReihe, pruefen, rackDaten, rohrnetzDaten, typVon, zaehlen, zusatzGeraete } from './raumplan.js';
 import { kuehlerDaten } from './auslegung.js';
 import { mass } from './masse.js';
 
@@ -37,6 +37,14 @@ export function kuehlerErgaenzen(l0, w) {
   for (let runde = 0; runde < 12; runde++) { const g = w.einhausung === 'kalt' ? gaenge(l, w).filter(x => x.passt) : [], z = zonen(l, w), k = z.findIndex(x => x.watt > 500 && x.watt / 1000 > (x.kuehler - 1) * q); if (k < 0) break; const imGang = k < g.length, paar = imGang ? [g[k].a, g[k].b] : [], frei = l.map((r, i) => i).filter(i => !g.some(x => x.a === i || x.b === i)), i = imGang ? paar[0] : frei.sort((a, b) => l[b].plaetze.filter(istRack).length / (1 + l[b].plaetze.filter(p => p === 'K').length) - l[a].plaetze.filter(istRack).length / (1 + l[a].plaetze.filter(p => p === 'K').length))[0]; if (i === undefined) return null;
     const p = l[i].plaetze; let lang = [0, 0], a = 0; p.forEach((c, n) => { if (!istRack(c)) { a = n + 1; return; } if (n + 1 - a > lang[1] - lang[0]) lang = [a, n + 1]; }); const an = Math.round((lang[0] + lang[1]) / 2), n = p.length; if (n >= 24) return null; p.splice(an, 0, 'K'); if (imGang) l[paar[1]].plaetze.splice(l[paar[1]].plaetze.length - an, 0, 'K'); getan = true; }
   if (!getan) return null; const e = l.map(r => ecken(r, w)), e0 = l0.map(r => ecken(r, w)), mehr = (a, b) => Math.max(0, ...e.map((c, i) => Math.max(c[b] - e0[i][b], e0[i][a] - c[a]))) * 2, auf = (v, d, max) => Math.min(max, Math.ceil((Number(v) + d) / 600) * 600); return { plan: l, raumbreite: auf(w.raumbreite, mehr('x0', 'x1'), 24000), raumtiefe: auf(w.raumtiefe, mehr('z0', 'z1'), 18000) };
+}
+/** Gegenüberstehende Reihen gleich machen: Die längere gibt Lage und Aufteilung vor, in der anderen kommen Kühler gegenüber Kühlern und leere Racks in die Lücken. null = nichts zu tun oder es hilft nicht */
+export function reihenAngleichen(l0, w) {
+  if (w.einhausung !== 'kalt') return null; const l = l0.map(r => ({ ...r, plaetze: [...r.plaetze] })), offen = gaenge(l, w).filter(x => !x.passt || !x.teilung); if (!offen.length) return null; const fertig = new Set(), b = p => breiteVon(p, w);
+  for (const x of offen) { if (fertig.has(x.a) || fertig.has(x.b)) continue; const [fuehrt, folgt] = masseReihe(l[x.a], w).len >= masseReihe(l[x.b], w).len ? [x.a, x.b] : [x.b, x.a], rest = [...l[folgt].plaetze].reverse(); // von der anderen Seite gesehen läuft die Reihe umgekehrt
+    const neu = l[fuehrt].plaetze.map(p => { const j = rest.findIndex(q => (p === 'K') === (q === 'K') && q !== 'L' && b(q) === b(p)); if (j === 0 || (j > 0 && rest.slice(0, j).every(q => q === 'L' || (q === 'K') !== (p === 'K') || b(q) !== b(p)) && rest[0] === 'L')) { rest.splice(0, j); return rest.shift(); } return p === 'K' ? 'K' : p === 'L' ? 'l' : b('l') === b(p) ? 'l' : p; });
+    l[fuehrt].plaetze = l[fuehrt].plaetze.map(p => (p === 'L' ? 'l' : p)); l[folgt].plaetze = neu.reverse(); const laengs = x.laengs, quer = laengs === 'x' ? 'z' : 'x', gang = [1000, 1200, 1800].sort((p, q) => Math.abs(p - x.gang) - Math.abs(q - x.gang))[0], ab = (gang + Number(w.tiefe)) / 100; l[folgt][laengs] = l[fuehrt][laengs]; l[folgt][quer] = l[fuehrt][quer] + (fuehrt === x.a ? 1 : -1) * ab; fertig.add(x.a).add(x.b); }
+  return pruefen(l, w).length < pruefen(l0, w).length ? l : null;
 }
 /** Alle Prüfungen in der Reihenfolge der Anzeige */
 export function technik(l, w) {
