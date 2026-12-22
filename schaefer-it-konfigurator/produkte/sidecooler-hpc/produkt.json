@@ -1,0 +1,259 @@
+{
+ "id": "sidecooler-hpc",
+ "adresse": "sidecooler-hpc",
+ "format": 1,
+ "bereich": "it",
+ "umgebung": "rechenzentrum",
+ "umgebungen": [
+  "rechenzentrum",
+  "beton"
+ ],
+ "raeume": [
+  {
+   "id": "rechenzentrum",
+   "name": "Rechenzentrum",
+   "datei": "modelle/rechenzentrum.glb",
+   "farbe": "#C9CED3"
+  }
+ ],
+ "start": {},
+ "rules": [],
+ "positions": [
+  {
+   "id": "grund",
+   "role": "main",
+   "name": "SideCooler HPC 60 kW, 5 Ventilatoren, 300 × 2.200 × 1.200 mm, {bauform.name}, {farbe.name}",
+   "group": "Grundartikel",
+   "qty": 1,
+   "keys": [
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "farbe": "7035"
+     },
+     "sap": "",
+     "price": null
+    },
+    {
+     "v": {
+      "farbe": "9005"
+     },
+     "sap": "",
+     "price": null
+    }
+   ]
+  },
+  {
+   "id": "set",
+   "role": "option",
+   "name": "Standardanschlussset mit Strangregulierventil",
+   "qty": 1,
+   "sap": "526000448",
+   "text": "Standardanschlussset mit Strangregulierventil",
+   "when": [
+    {
+     "c": "set",
+     "in": [
+      "ja"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "zaehler",
+   "role": "option",
+   "name": "Wärmemengenzähler Belimo",
+   "qty": 1,
+   "sap": "526000475",
+   "text": "Wärmemengenzähler Belimo",
+   "when": [
+    {
+     "c": "zaehler",
+     "in": [
+      "ja"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  }
+ ],
+ "name": "SideCooler HPC",
+ "category": "Kühlung",
+ "tagline": "Reihenkühler für High Performance Computing, 60 kW",
+ "groups": [
+  {
+   "id": "typ",
+   "name": "Bauform"
+  },
+  {
+   "id": "masse",
+   "name": "Größe"
+  },
+  {
+   "id": "kuehl",
+   "name": "Kühlung"
+  },
+  {
+   "id": "steuer",
+   "name": "Steuerung"
+  }
+ ],
+ "characteristics": [
+  {
+   "id": "bauform",
+   "name": "Lüftungsarchitektur",
+   "group": "typ",
+   "default": "O",
+   "values": [
+    {
+     "id": "O",
+     "name": "Offen",
+     "code": "O",
+     "zusatz": "Türen vorn und hinten perforiert"
+    },
+    {
+     "id": "C",
+     "name": "Geschlossen",
+     "code": "C",
+     "zusatz": "Luftkreis zwischen Kühler und Rack"
+    },
+    {
+     "id": "H",
+     "name": "Hybrid, hinten geschlossen",
+     "code": "H",
+     "zusatz": "ersetzt die Warmgangeinhausung"
+    },
+    {
+     "id": "Y",
+     "name": "Hybrid, vorn geschlossen",
+     "code": "Y",
+     "zusatz": "ersetzt die Kaltgangeinhausung"
+    }
+   ]
+  },
+  {
+   "id": "farbe",
+   "name": "Farbe",
+   "group": "masse",
+   "default": "9005",
+   "values": [
+    {
+     "id": "7035",
+     "name": "Lichtgrau (RAL 7035)",
+     "code": "1"
+    },
+    {
+     "id": "9005",
+     "name": "Tiefschwarz (RAL 9005)",
+     "code": "2"
+    }
+   ]
+  },
+  {
+   "id": "sockel",
+   "name": "Sockel",
+   "group": "masse",
+   "default": "0",
+   "values": [
+    {
+     "id": "0",
+     "name": "ohne",
+     "code": "0"
+    },
+    {
+     "id": "100",
+     "name": "100 mm",
+     "code": "2"
+    },
+    {
+     "id": "200",
+     "name": "200 mm",
+     "code": "1"
+    }
+   ]
+  },
+  {
+   "id": "anschluss",
+   "name": "Kühlanschluss",
+   "group": "kuehl",
+   "default": "U",
+   "values": [
+    {
+     "id": "U",
+     "name": "von unten",
+     "code": "U"
+    },
+    {
+     "id": "O",
+     "name": "von oben",
+     "code": "O"
+    },
+    {
+     "id": "S",
+     "name": "durch Doppelboden",
+     "code": "S"
+    }
+   ]
+  },
+  {
+   "id": "pumpe",
+   "name": "Kondensatpumpe",
+   "group": "kuehl",
+   "default": "nein",
+   "values": [
+    {
+     "id": "nein",
+     "name": "ohne",
+     "code": "0"
+    },
+    {
+     "id": "ja",
+     "name": "mit",
+     "code": "1"
+    }
+   ]
+  },
+  {
+   "id": "zaehler",
+   "name": "Wärmemengenzähler",
+   "group": "kuehl",
+   "default": "nein",
+   "values": [
+    {
+     "id": "nein",
+     "name": "ohne",
+     "code": "0"
+    },
+    {
+     "id": "ja",
+     "name": "mit",
+     "code": "1"
+    }
+   ]
+  },
+  {
+   "id": "set",
+   "name": "Anschluss-Set",
+   "group": "kuehl",
+   "default": "nein",
+   "values": [
+    {
+     "id": "nein",
+     "name": "ohne",
+     "code": "0"
+    },
+    {
+     "id": "ja",
+     "name": "1 1/2 Zoll mit Flexschläuchen",
+     "code": "1"
+    }
+   ]
+  }
+ ],
+ "numbering": {
+  "prefix": "HPC"
+ }
+}

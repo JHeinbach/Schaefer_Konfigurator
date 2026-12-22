@@ -1,0 +1,281 @@
+{
+ "id": "inrack-dlc",
+ "adresse": "inrack-dlc",
+ "format": 1,
+ "bereich": "it",
+ "umgebung": "rechenzentrum",
+ "umgebungen": [
+  "rechenzentrum",
+  "beton"
+ ],
+ "raeume": [
+  {
+   "id": "rechenzentrum",
+   "name": "Rechenzentrum",
+   "datei": "modelle/rechenzentrum.glb",
+   "farbe": "#C9CED3"
+  }
+ ],
+ "start": {},
+ "rules": [
+  {
+   "when": [
+    {
+     "c": "ansicht",
+     "in": [
+      "rack"
+     ]
+    }
+   ],
+   "then": {
+    "c": "manifold",
+    "not": [
+     "1800"
+    ]
+   },
+   "message": "Über dem 6-HE-Einschub passt im Rack mit 2.200 mm Höhe der Manifold 1500."
+  }
+ ],
+ "positions": [
+  {
+   "id": "grund",
+   "role": "main",
+   "name": "InRack DLC {art.name}, 6 HE, 442 × 268 × 1.002 mm",
+   "group": "Grundartikel",
+   "qty": 1,
+   "keys": [
+    "art"
+   ],
+   "rows": [
+    {
+     "v": {
+      "art": "standard"
+     },
+     "sap": "",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "extreme"
+     },
+     "sap": "",
+     "price": null
+    }
+   ]
+  },
+  {
+   "id": "manifold",
+   "role": "option",
+   "name": "Manifold {uqd.name} {manifold}, montiert",
+   "qty": 2,
+   "keys": [
+    "manifold",
+    "uqd"
+   ],
+   "rows": [
+    {
+     "v": {
+      "manifold": "1500",
+      "uqd": "02"
+     },
+     "sap": "508061305",
+     "price": null
+    },
+    {
+     "v": {
+      "manifold": "1500",
+      "uqd": "04"
+     },
+     "sap": "508061315",
+     "price": null
+    },
+    {
+     "v": {
+      "manifold": "1500",
+      "uqd": "06"
+     },
+     "sap": "508061325",
+     "price": null
+    },
+    {
+     "v": {
+      "manifold": "1500",
+      "uqd": "08"
+     },
+     "sap": "508061335",
+     "price": null
+    },
+    {
+     "v": {
+      "manifold": "1800",
+      "uqd": "02"
+     },
+     "sap": "508061345",
+     "price": null
+    },
+    {
+     "v": {
+      "manifold": "1800",
+      "uqd": "04"
+     },
+     "sap": "508061355",
+     "price": null
+    },
+    {
+     "v": {
+      "manifold": "1800",
+      "uqd": "06"
+     },
+     "sap": "508061365",
+     "price": null
+    },
+    {
+     "v": {
+      "manifold": "1800",
+      "uqd": "08"
+     },
+     "sap": "508061375",
+     "price": null
+    }
+   ],
+   "group": "Zubehör",
+   "when": [
+    {
+     "c": "manifold",
+     "notIn": [
+      "ohne"
+     ]
+    }
+   ]
+  }
+ ],
+ "name": "InRack DLC",
+ "category": "Kühlung",
+ "tagline": "Direktwasserkühlung als 19-Zoll-Einschub, bis 150 kW",
+ "groups": [
+  {
+   "id": "typ",
+   "name": "Ausführung"
+  },
+  {
+   "id": "verteil",
+   "name": "Verteilung"
+  }
+ ],
+ "numbering": {
+  "prefix": "DLC"
+ },
+ "characteristics": [
+  {
+   "id": "art",
+   "name": "Leistung",
+   "group": "typ",
+   "default": "standard",
+   "values": [
+    {
+     "id": "standard",
+     "name": "Standard",
+     "code": "standard",
+     "zusatz": "bis 50 kW, 4,5 m³/h"
+    },
+    {
+     "id": "extreme",
+     "name": "Extreme",
+     "code": "extreme",
+     "zusatz": "bis 150 kW, 15 m³/h"
+    }
+   ]
+  },
+  {
+   "id": "ansicht",
+   "name": "Darstellung",
+   "group": "typ",
+   "default": "rack",
+   "values": [
+    {
+     "id": "rack",
+     "name": "im IS-1 Rack",
+     "code": "rack",
+     "zusatz": "800 × 2.200 × 1.400 mm"
+    },
+    {
+     "id": "einzeln",
+     "name": "nur der Einschub",
+     "code": "einzeln",
+     "zusatz": "6 HE"
+    }
+   ]
+  },
+  {
+   "id": "manifold",
+   "name": "Manifold",
+   "group": "verteil",
+   "default": "1500",
+   "values": [
+    {
+     "id": "ohne",
+     "name": "ohne",
+     "code": "ohne"
+    },
+    {
+     "id": "1500",
+     "name": "2 × Manifold 1500",
+     "code": "1500",
+     "zusatz": "je 31 Anschlüsse"
+    },
+    {
+     "id": "1800",
+     "name": "2 × Manifold 1800",
+     "code": "1800",
+     "zusatz": "je 38 Anschlüsse"
+    }
+   ],
+   "showIf": [
+    {
+     "c": "ansicht",
+     "in": [
+      "rack"
+     ]
+    }
+   ],
+   "neutral": "ohne"
+  },
+  {
+   "id": "uqd",
+   "name": "Kupplung",
+   "group": "verteil",
+   "default": "04",
+   "values": [
+    {
+     "id": "02",
+     "name": "UQD02",
+     "code": "02"
+    },
+    {
+     "id": "04",
+     "name": "UQD04",
+     "code": "04"
+    },
+    {
+     "id": "06",
+     "name": "UQD06",
+     "code": "06"
+    },
+    {
+     "id": "08",
+     "name": "UQD08",
+     "code": "08"
+    }
+   ],
+   "showIf": [
+    {
+     "c": "manifold",
+     "notIn": [
+      "ohne"
+     ]
+    }
+   ],
+   "neutral": "04"
+  }
+ ]
+}
