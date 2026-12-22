@@ -1,0 +1,585 @@
+{
+ "id": "monitoring-rms",
+ "adresse": "monitoring-rms",
+ "format": 1,
+ "bereich": "it",
+ "umgebung": "rechenzentrum",
+ "umgebungen": [
+  "rechenzentrum",
+  "beton"
+ ],
+ "raeume": [
+  {
+   "id": "rechenzentrum",
+   "name": "Rechenzentrum",
+   "datei": "modelle/rechenzentrum.glb",
+   "farbe": "#C9CED3"
+  }
+ ],
+ "start": {},
+ "rules": [],
+ "positions": [
+  {
+   "id": "grund",
+   "role": "main",
+   "name": "iQdata {geraet.name}",
+   "group": "Grundartikel",
+   "qty": 1,
+   "keys": [
+    "geraet",
+    "lte"
+   ],
+   "rows": [
+    {
+     "v": {
+      "geraet": "222",
+      "lte": "nein"
+     },
+     "sap": "7808000",
+     "price": null
+    },
+    {
+     "v": {
+      "geraet": "442",
+      "lte": "nein"
+     },
+     "sap": "7808010",
+     "price": null
+    },
+    {
+     "v": {
+      "geraet": "442",
+      "lte": "ja"
+     },
+     "sap": "7808011",
+     "price": null
+    },
+    {
+     "v": {
+      "geraet": "842",
+      "lte": "nein"
+     },
+     "sap": "7808020",
+     "price": null
+    },
+    {
+     "v": {
+      "geraet": "842",
+      "lte": "ja"
+     },
+     "sap": "7808021",
+     "price": null
+    }
+   ]
+  },
+  {
+   "id": "winkel",
+   "role": "option",
+   "name": "RMS mounting bracket",
+   "qty": 1,
+   "sap": "7808600",
+   "text": "RMS mounting bracket",
+   "when": [
+    {
+     "c": "winkel",
+     "in": [
+      "ja"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "ext",
+   "role": "option",
+   "name": "RMS extension unit",
+   "qty": 1,
+   "sap": "7808100",
+   "text": "RMS extension unit",
+   "when": [
+    {
+     "c": "ext",
+     "in": [
+      "1"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "di",
+   "role": "option",
+   "name": "RMS 64DI unit",
+   "qty": 1,
+   "sap": "7808110",
+   "text": "RMS 64DI unit",
+   "when": [
+    {
+     "c": "di",
+     "in": [
+      "1"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "temp",
+   "role": "option",
+   "name": "Sensor Temperatur",
+   "qty": "{temp}",
+   "sap": "7808200",
+   "text": "Sensor Temperatur",
+   "when": [
+    {
+     "c": "temp",
+     "min": 1
+    }
+   ],
+   "group": "Sensoren"
+  },
+  {
+   "id": "feuchte",
+   "role": "option",
+   "name": "Sensor Luftfeuchte",
+   "qty": "{feuchte}",
+   "sap": "7808210",
+   "text": "Sensor Luftfeuchte",
+   "when": [
+    {
+     "c": "feuchte",
+     "min": 1
+    }
+   ],
+   "group": "Sensoren"
+  },
+  {
+   "id": "tuer",
+   "role": "option",
+   "name": "Sensor Türkontakt",
+   "qty": "{tuer}",
+   "sap": "7808220",
+   "text": "Sensor Türkontakt",
+   "when": [
+    {
+     "c": "tuer",
+     "min": 1
+    }
+   ],
+   "group": "Sensoren"
+  },
+  {
+   "id": "leck",
+   "role": "option",
+   "name": "Sensor Leckage, Punktsensor",
+   "qty": "{leck}",
+   "sap": "7808230",
+   "text": "Sensor Leckage, Punktsensor",
+   "when": [
+    {
+     "c": "leck",
+     "min": 1
+    }
+   ],
+   "group": "Sensoren"
+  },
+  {
+   "id": "leckkabel",
+   "role": "option",
+   "name": "Sensor Leckage, Kabelsensor",
+   "qty": "{leckkabel}",
+   "sap": "7808240",
+   "text": "Sensor Leckage, Kabelsensor",
+   "when": [
+    {
+     "c": "leckkabel",
+     "min": 1
+    }
+   ],
+   "group": "Sensoren"
+  },
+  {
+   "id": "vibration",
+   "role": "option",
+   "name": "Sensor Erschütterung",
+   "qty": "{vibration}",
+   "sap": "7808260",
+   "text": "Sensor Erschütterung",
+   "when": [
+    {
+     "c": "vibration",
+     "min": 1
+    }
+   ],
+   "group": "Sensoren"
+  },
+  {
+   "id": "relais",
+   "role": "option",
+   "name": "Sensor Potentialfreier Ausgang",
+   "qty": "{relais}",
+   "sap": "7808120",
+   "text": "Sensor Potentialfreier Ausgang",
+   "when": [
+    {
+     "c": "relais",
+     "min": 1
+    }
+   ],
+   "group": "Sensoren"
+  },
+  {
+   "id": "rauch",
+   "role": "option",
+   "name": "Sensor Rauchmelder",
+   "qty": "{rauch}",
+   "sap": "7808250",
+   "text": "Sensor Rauchmelder",
+   "when": [
+    {
+     "c": "rauch",
+     "min": 1
+    }
+   ],
+   "group": "Sensoren"
+  },
+  {
+   "id": "ir",
+   "role": "option",
+   "name": "Sensor Bewegungsmelder",
+   "qty": "{ir}",
+   "sap": "7808270",
+   "text": "Sensor Bewegungsmelder",
+   "when": [
+    {
+     "c": "ir",
+     "min": 1
+    }
+   ],
+   "group": "Sensoren"
+  },
+  {
+   "id": "leckl",
+   "role": "option",
+   "name": "Leckagekabel {leckl.name}",
+   "qty": "{leckkabel}",
+   "keys": [
+    "leckl"
+   ],
+   "rows": [
+    {
+     "v": {
+      "leckl": "50"
+     },
+     "sap": "7808246",
+     "price": null
+    },
+    {
+     "v": {
+      "leckl": "25"
+     },
+     "sap": "7808247",
+     "price": null
+    },
+    {
+     "v": {
+      "leckl": "10"
+     },
+     "sap": "7808248",
+     "price": null
+    }
+   ],
+   "group": "Sensoren",
+   "when": [
+    {
+     "c": "leckkabel",
+     "min": 1
+    }
+   ]
+  }
+ ],
+ "name": "Monitoring RMS",
+ "category": "Sicherheit",
+ "tagline": "Überwachung von Temperatur, Feuchte, Türen, Rauch und Leckage",
+ "groups": [
+  {
+   "id": "typ",
+   "name": "Gerät"
+  },
+  {
+   "id": "sens",
+   "name": "Sensoren",
+   "ansicht": "open"
+  }
+ ],
+ "numbering": {
+  "prefix": "RMS"
+ },
+ "characteristics": [
+  {
+   "id": "geraet",
+   "name": "Gerät",
+   "group": "typ",
+   "default": "842",
+   "values": [
+    {
+     "id": "222",
+     "name": "RMS 222",
+     "code": "222",
+     "zusatz": "kompakt"
+    },
+    {
+     "id": "442",
+     "name": "RMS 442",
+     "code": "442",
+     "zusatz": "4 Sensoranschlüsse"
+    },
+    {
+     "id": "842",
+     "name": "RMS 842+",
+     "code": "842",
+     "zusatz": "19 Zoll, 8 Sensoranschlüsse"
+    }
+   ]
+  },
+  {
+   "id": "lte",
+   "name": "Mobilfunk",
+   "group": "typ",
+   "default": "nein",
+   "values": [
+    {
+     "id": "nein",
+     "name": "ohne",
+     "code": "nein"
+    },
+    {
+     "id": "ja",
+     "name": "LTE",
+     "code": "ja"
+    }
+   ],
+   "showIf": [
+    {
+     "c": "geraet",
+     "notIn": [
+      "222"
+     ]
+    }
+   ],
+   "neutral": "nein"
+  },
+  {
+   "id": "winkel",
+   "name": "19-Zoll-Montagewinkel",
+   "group": "typ",
+   "default": "nein",
+   "values": [
+    {
+     "id": "nein",
+     "name": "ohne",
+     "code": "nein"
+    },
+    {
+     "id": "ja",
+     "name": "mit",
+     "code": "ja"
+    }
+   ],
+   "showIf": [
+    {
+     "c": "geraet",
+     "in": [
+      "442"
+     ]
+    }
+   ],
+   "neutral": "nein"
+  },
+  {
+   "id": "ext",
+   "name": "Erweiterungseinheit",
+   "group": "typ",
+   "default": "0",
+   "values": [
+    {
+     "id": "0",
+     "name": "ohne",
+     "code": "0"
+    },
+    {
+     "id": "1",
+     "name": "mit",
+     "code": "1",
+     "zusatz": "8 weitere Sensoren"
+    }
+   ],
+   "showIf": [
+    {
+     "c": "geraet",
+     "notIn": [
+      "222"
+     ]
+    }
+   ],
+   "neutral": "0"
+  },
+  {
+   "id": "di",
+   "name": "64DI Einheit",
+   "group": "typ",
+   "default": "0",
+   "values": [
+    {
+     "id": "0",
+     "name": "ohne",
+     "code": "0"
+    },
+    {
+     "id": "1",
+     "name": "mit",
+     "code": "1",
+     "zusatz": "64 Eingänge"
+    }
+   ],
+   "showIf": [
+    {
+     "c": "geraet",
+     "notIn": [
+      "222"
+     ]
+    }
+   ],
+   "neutral": "0"
+  },
+  {
+   "id": "temp",
+   "name": "Temperatur",
+   "group": "sens",
+   "type": "quantity",
+   "min": 0,
+   "max": 6,
+   "step": 1,
+   "default": 2,
+   "unit": "Stück"
+  },
+  {
+   "id": "feuchte",
+   "name": "Luftfeuchte",
+   "group": "sens",
+   "type": "quantity",
+   "min": 0,
+   "max": 6,
+   "step": 1,
+   "default": 1,
+   "unit": "Stück"
+  },
+  {
+   "id": "tuer",
+   "name": "Türkontakt",
+   "group": "sens",
+   "type": "quantity",
+   "min": 0,
+   "max": 6,
+   "step": 1,
+   "default": 2,
+   "unit": "Stück"
+  },
+  {
+   "id": "leck",
+   "name": "Leckage, Punktsensor",
+   "group": "sens",
+   "type": "quantity",
+   "min": 0,
+   "max": 4,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück"
+  },
+  {
+   "id": "leckkabel",
+   "name": "Leckage, Kabelsensor",
+   "group": "sens",
+   "type": "quantity",
+   "min": 0,
+   "max": 2,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück"
+  },
+  {
+   "id": "vibration",
+   "name": "Erschütterung",
+   "group": "sens",
+   "type": "quantity",
+   "min": 0,
+   "max": 2,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück"
+  },
+  {
+   "id": "relais",
+   "name": "Potentialfreier Ausgang",
+   "group": "sens",
+   "type": "quantity",
+   "min": 0,
+   "max": 2,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück"
+  },
+  {
+   "id": "rauch",
+   "name": "Rauchmelder",
+   "group": "sens",
+   "type": "quantity",
+   "min": 0,
+   "max": 3,
+   "step": 1,
+   "default": 1,
+   "unit": "Stück"
+  },
+  {
+   "id": "ir",
+   "name": "Bewegungsmelder",
+   "group": "sens",
+   "type": "quantity",
+   "min": 0,
+   "max": 2,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück"
+  },
+  {
+   "id": "leckl",
+   "name": "Leckagekabel",
+   "group": "sens",
+   "default": "10",
+   "values": [
+    {
+     "id": "10",
+     "name": "10 m",
+     "code": "10"
+    },
+    {
+     "id": "25",
+     "name": "25 m",
+     "code": "25"
+    },
+    {
+     "id": "50",
+     "name": "50 m",
+     "code": "50"
+    }
+   ],
+   "showIf": [
+    {
+     "c": "leckkabel",
+     "min": 1
+    }
+   ],
+   "neutral": "10"
+  }
+ ]
+}

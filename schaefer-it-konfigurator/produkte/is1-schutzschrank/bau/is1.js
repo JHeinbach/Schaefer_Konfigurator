@@ -53,8 +53,8 @@ export function lochwinkel(b, { s, x = 0, y, l, u, n, z, blick, stoff = 'zink', 
   else b.kant('19-Zoll-Lochwinkel', stoff, { o: [x, y, z], u: v3, v: u3, punkte: [[0, innen], [0, aussen], [-tiefe, aussen]], loecher: [vorn, seitlich], ...gem });
 }
 export function traverse(b, { l, x, y, z, stoff = 'zink', in: ziel }) {
-  const [h, d] = M('traverse'), n = Math.floor((l - 20) / 25), r0 = (l - (n - 1) * 25) / 2;
-  b.kant('Traverse', stoff, { o: [x - l / 2, y, z], u: Y, v: Z, laenge: l, punkte: [[12, -d], [0, -d], [0, 0], [h, 0], [h, -d], [h - 12, -d]].reverse(), t: 1.5, r: 1.5, loecher: [null, null, reihe(n, r0, h / 2, 25, 0, (a, c) => feldMitte(a, c, 9.5, 9.5))], in: ziel });
+  const [h, d] = M('traverse'), t = M('traverseT'), n = Math.floor((l - 20) / 25), r0 = (l - (n - 1) * 25) / 2;
+  b.kant('Traverse', stoff, { o: [x - l / 2, y, z], u: Y, v: Z, laenge: l, punkte: [[12, -d], [0, -d], [0, 0], [h, 0], [h, -d], [h - 12, -d]].reverse(), t, r: 2, loecher: [null, null, reihe(n, r0, h / 2, 25, 0, (a, c) => feldMitte(a, c, 9.5, 9.5))], in: ziel });
 }
 /** Vier Lochwinkel mit Traversen; yu/yo = lichter Bereich, n = HE. Rückgabe: Lage für Einbauten */
 export function ebenen(b, { yu, yo, n, x = 0, zv, abstand, traversen = 0, br, t, tiefe, in: ziel }) {
@@ -108,11 +108,11 @@ export function tuer(b, ziel, { id, name, art, x0, w, y0, h, z, band = 'rechts',
 }
 
 /* ---------- Verkleidung ---------- */
-export function seitenwand(b, ziel, s, { F, A, C, y0, blech = M('wandBlech'), teile = 1, stoff }) {
+export function seitenwand(b, ziel, s, { F, A, C, y0, blech = M('wandBlech'), teile = 1, stoff, vorsatz = null }) {
   const vor = M('wandVor'), k = vor + M('stufe') - 1.5, gap = 1, breite = (F - 2) / teile - (teile > 1 ? gap / 2 : 0);
   for (let i = 0; i < teile; i++) { const z0 = -F / 2 + 1 + i * ((F - 2) / teile + (teile > 1 ? gap / 2 : 0)), h = A - 2, xs = [18, breite - 18], ys = h > 1500 ? [120, h / 2, h - 120] : [120, h - 120], loecher = xs.flatMap(a => ys.map(c => kreis(a, c, 6.5)));
     const g = b.gruppe('Seitenwand', s > 0 ? [C / 2 + vor, y0 + 1, z0 + breite] : [-C / 2 - vor, y0 + 1, z0], { dreh: [0, s > 0 ? 90 : -90, 0], in: ziel });
-    b.wanne('Seitenwand', stoff, { b: breite, h, t: blech, r: 1, kanten: { links: [k, 12], rechts: [k, 12], oben: [k, 12], unten: [k, 12] }, loecher, in: g });
+    b.wanne('Seitenwand', stoff, { b: breite, h, t: blech, r: 1, kanten: { links: [k, 12], rechts: [k, 12], oben: [k, 12], unten: [k, 12] }, loecher: [...loecher, ...(vorsatz?.loecher(breite, h) || [])], in: g }); vorsatz?.bauen(b, g, breite, h);
     for (const a of xs) for (const c of ys) b.schraube([a, c, -0.1], 'z', { d: 11, kopf: 2.2, stoff: stoff === 'lack:9005' ? 'schwarz' : 'chrom', in: g }); }
 }
 /** Kabeleinführung mit Bürstenleiste: Rahmen und Borsten im Ausschnitt x0…x1, z0…z1 */
@@ -173,7 +173,7 @@ export function schrank(b, o, versatz = 0, wurzel = b.wurzel) {
     for (let i = 0; i < k; i++) { const u = trenn[i] + (i ? 1.5 : 0), h = trenn[i + 1] - (i < k - 1 ? 1.5 : 0) - u, gem = { art, y0: y0 + l0 + u, h, z, griffArt: o.griff, scharniere: h > 900 ? 3 : 2 }, nm = k > 1 ? ` Fach ${i + 1}` : '';
       if (geteilt) { const w = (C - 2 * l0 - 1.5) / 2; tuer(b, zl, { ...gem, id: `${id}${ids}${i}l`, name: `${wo}${nm} links`, x0: -C / 2 + l0, w, band: 'links', mitGriff: false }); tuer(b, zl, { ...gem, id: `${id}${ids}${i}r`, name: `${wo}${nm} rechts`, x0: 0.75, w, band: 'rechts' }); }
       else tuer(b, zl, { ...gem, id: `${id}${ids}${i}`, name: wo + nm, x0: -C / 2 + l0, w: C - 2 * l0, band: 'rechts', vorsatz: seite > 0 ? o.vorsatz : null }); } }
-  if (o.seiten) for (const s of o.seiten === 'links' ? [-1] : o.seiten === 'rechts' ? [1] : [-1, 1]) seitenwand(b, g, s, { F, A, C, y0, blech: o.wand54 ? M('wandBlech54') : M('wandBlech'), teile: o.T >= M('wandTeilung') ? 2 : 1, stoff });
+  if (o.seiten) for (const s of o.seiten === 'links' ? [-1] : o.seiten === 'rechts' ? [1] : [-1, 1]) seitenwand(b, g, s, { F, A, C, y0, blech: o.wand54 ? M('wandBlech54') : M('wandBlech'), teile: o.T >= M('wandTeilung') ? 2 : 1, stoff, vorsatz: o.wandVorsatz });
   // 19-Zoll-Ebenen, bei Colocation je Fach mit geschlossenem Trennboden
   const zv = F / 2 - (o.rahmenVorn || M('vorn')), abstand = M('ebene')[o.T] || 747, x = o.B === 700 ? 50 : 0, l = [];
   for (let i = 0; i < k; i++) { const yu = i ? y0 + l0 + trenn[i] + 12 : y0 + p, yo = i < k - 1 ? y0 + l0 + trenn[i + 1] - 12 : y0 + p + BH, he = o.heJeFach?.[i] || Math.floor((yo - yu) / HE + 1e-6); if (o.ebenen !== false) l.push(ebenen(b, { yu, yo, n: k === 1 ? (HE_ZAHL[o.H] || he) : Math.min(he, Math.floor((yo - yu) / HE)), x, zv, abstand, traversen: D, in: g }));

@@ -1,0 +1,187 @@
+{
+ "id": "is1-sockelgestell",
+ "adresse": "is1-sockelgestell",
+ "format": 1,
+ "bereich": "it",
+ "umgebung": "beton",
+ "umgebungen": [
+  "rechenzentrum",
+  "beton"
+ ],
+ "raeume": [
+  {
+   "id": "rechenzentrum",
+   "name": "Rechenzentrum",
+   "datei": "modelle/rechenzentrum.glb",
+   "farbe": "#C9CED3"
+  }
+ ],
+ "start": {},
+ "rules": [],
+ "positions": [
+  {
+   "id": "grund",
+   "role": "main",
+   "name": "IS-1 Sockelgestell H {hoehe}, {breite} × {tiefe} mm, {farbe.name}",
+   "group": "Grundartikel",
+   "qty": "{anzahl}",
+   "keys": [
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "farbe": "7035"
+     },
+     "sap": "",
+     "price": null
+    },
+    {
+     "v": {
+      "farbe": "9005"
+     },
+     "sap": "",
+     "price": null
+    }
+   ]
+  }
+ ],
+ "name": "IS-1 Sockelgestell",
+ "category": "Racks",
+ "tagline": "Aufbauhöhe 200 bis 600 mm für Kabel und Rohre unter dem Rack, bis 2.000 kg",
+ "groups": [
+  {
+   "id": "typ",
+   "name": "Ausführung"
+  }
+ ],
+ "numbering": {
+  "prefix": "SG"
+ },
+ "characteristics": [
+  {
+   "id": "hoehe",
+   "name": "Aufbauhöhe",
+   "group": "typ",
+   "default": "300",
+   "values": [
+    {
+     "id": "200",
+     "name": "200 mm",
+     "code": "200"
+    },
+    {
+     "id": "300",
+     "name": "300 mm",
+     "code": "300"
+    },
+    {
+     "id": "400",
+     "name": "400 mm",
+     "code": "400",
+     "zusatz": "200 + 200"
+    },
+    {
+     "id": "500",
+     "name": "500 mm",
+     "code": "500",
+     "zusatz": "300 + 200"
+    },
+    {
+     "id": "600",
+     "name": "600 mm",
+     "code": "600",
+     "zusatz": "300 + 300"
+    }
+   ]
+  },
+  {
+   "id": "breite",
+   "name": "Rackbreite",
+   "group": "typ",
+   "default": "800",
+   "values": [
+    {
+     "id": "600",
+     "name": "600 mm",
+     "code": "600"
+    },
+    {
+     "id": "700",
+     "name": "700 mm",
+     "code": "700"
+    },
+    {
+     "id": "800",
+     "name": "800 mm",
+     "code": "800"
+    }
+   ]
+  },
+  {
+   "id": "tiefe",
+   "name": "Racktiefe",
+   "group": "typ",
+   "default": "1200",
+   "values": [
+    {
+     "id": "1000",
+     "name": "1.000 mm",
+     "code": "1000"
+    },
+    {
+     "id": "1200",
+     "name": "1.200 mm",
+     "code": "1200"
+    }
+   ]
+  },
+  {
+   "id": "anzahl",
+   "name": "Gestelle nebeneinander",
+   "group": "typ",
+   "type": "quantity",
+   "min": 1,
+   "max": 4,
+   "step": 1,
+   "default": 1,
+   "unit": "Stück"
+  },
+  {
+   "id": "farbe",
+   "name": "Farbe",
+   "group": "typ",
+   "default": "9005",
+   "values": [
+    {
+     "id": "7035",
+     "name": "Lichtgrau (RAL 7035)",
+     "code": "7035"
+    },
+    {
+     "id": "9005",
+     "name": "Tiefschwarz (RAL 9005)",
+     "code": "9005"
+    }
+   ]
+  },
+  {
+   "id": "ansicht",
+   "name": "Darstellung",
+   "group": "typ",
+   "default": "rack",
+   "values": [
+    {
+     "id": "rack",
+     "name": "mit IS-1 Rack",
+     "code": "rack"
+    },
+    {
+     "id": "einzeln",
+     "name": "nur das Gestell",
+     "code": "einzeln"
+    }
+   ]
+  }
+ ]
+}

@@ -55,7 +55,7 @@ let nummer = 0;
 export class Bau {
   constructor(name) { this.name = name; this.wurzel = { name, pos: [0, 0, 0], dreh: [0, 0, 0], kinder: [], teile: [] }; this.masse = null; this.ansichten = []; this.hinweise = []; }
   /** Gruppe mit eigenem Nullpunkt (= Drehpunkt). bewegung: { art: 'tuer' | 'auszug', id, name, winkel | weg, hinter } */
-  gruppe(name, pos = [0, 0, 0], { dreh = [0, 0, 0], in: ziel = this.wurzel, bewegung = null } = {}) { const g = { name, pos, dreh, bewegung, kinder: [], teile: [] }; ziel.kinder.push(g); return g; }
+  gruppe(name, pos = [0, 0, 0], { dreh = [0, 0, 0], in: ziel = this.wurzel, bewegung = null } = {}) { const g = { name, pos, dreh, bewegung, kinder: [], teile: [], beiwerk: ziel.beiwerk }; ziel.kinder.push(g); return g; }
   teil(name, stoff, prismen, { in: ziel = this.wurzel, abw = null, still = false, naht = false, sach = '' } = {}) { const t = { nr: ++nummer, name, stoff, prismen, abw, still, naht, sach }; ziel.teile.push(t); return t; }
   /** Ebenes Teil: Nullpunkt o, Achsen u und v der Kontur; die Dicke t liegt in Richtung u × v */
   prisma(name, stoff, { o = [0, 0, 0], u = X, v = Y, t, kontur, loecher = [], feld = null, ...rest }) {

@@ -1,0 +1,475 @@
+{
+ "id": "filialschrank",
+ "adresse": "filialschrank",
+ "format": 1,
+ "bereich": "it",
+ "umgebung": "beton",
+ "umgebungen": [
+  "rechenzentrum",
+  "beton"
+ ],
+ "raeume": [
+  {
+   "id": "rechenzentrum",
+   "name": "Rechenzentrum",
+   "datei": "modelle/rechenzentrum.glb",
+   "farbe": "#C9CED3"
+  }
+ ],
+ "start": {},
+ "rules": [],
+ "positions": [
+  {
+   "id": "grund",
+   "role": "main",
+   "name": "Filialschrank {breite} × {hoehe} × {tiefe} mm, {farbe.name}, {schutzart.name}",
+   "group": "Grundartikel",
+   "qty": 1,
+   "keys": [
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "farbe": "7035"
+     },
+     "sap": "",
+     "price": null
+    },
+    {
+     "v": {
+      "farbe": "9005"
+     },
+     "sap": "",
+     "price": null
+    }
+   ]
+  },
+  {
+   "id": "luefter",
+   "role": "option",
+   "name": "Filterlüfter 250 × 250 mm",
+   "qty": 1,
+   "sap": "7680500",
+   "text": "Filterlüfter 250 × 250 mm",
+   "when": [
+    {
+     "c": "tuer",
+     "in": [
+      "zu"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "austritt",
+   "role": "option",
+   "name": "Austrittsfilter 250 × 250 mm",
+   "qty": 2,
+   "sap": "7681500",
+   "text": "Austrittsfilter 250 × 250 mm",
+   "when": [
+    {
+     "c": "tuer",
+     "in": [
+      "zu"
+     ]
+    },
+    {
+     "c": "tiefe",
+     "in": [
+      "800",
+      "1000"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "austritt4",
+   "role": "option",
+   "name": "Austrittsfilter 250 × 250 mm",
+   "qty": 4,
+   "sap": "7681500",
+   "text": "Austrittsfilter 250 × 250 mm",
+   "when": [
+    {
+     "c": "tuer",
+     "in": [
+      "zu"
+     ]
+    },
+    {
+     "c": "tiefe",
+     "in": [
+      "1200"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "palette",
+   "role": "option",
+   "name": "Rammschutzpalette",
+   "qty": 1,
+   "sap": "",
+   "text": "Rammschutzpalette",
+   "when": [
+    {
+     "c": "palette",
+     "in": [
+      "ja"
+     ]
+    }
+   ],
+   "group": "Zubehör",
+   "missing": "ignore"
+  },
+  {
+   "id": "daemmung",
+   "role": "option",
+   "name": "Schalldämmung",
+   "qty": 1,
+   "sap": "",
+   "text": "Schalldämmung",
+   "when": [
+    {
+     "c": "daemmung",
+     "in": [
+      "ja"
+     ]
+    }
+   ],
+   "group": "Zubehör",
+   "missing": "ignore"
+  },
+  {
+   "id": "griffe",
+   "role": "option",
+   "name": "e-lock Griff, {schloss.name}",
+   "qty": 2,
+   "keys": [
+    "schloss"
+   ],
+   "rows": [
+    {
+     "v": {
+      "schloss": "funk"
+     },
+     "sap": "7809010",
+     "price": null
+    },
+    {
+     "v": {
+      "schloss": "kabel"
+     },
+     "sap": "7809000",
+     "price": null
+    },
+    {
+     "v": {
+      "schloss": "allein"
+     },
+     "sap": "7809020",
+     "price": null
+    }
+   ],
+   "group": "Zubehör",
+   "when": [
+    {
+     "c": "schloss",
+     "notIn": [
+      "griff"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "usv",
+   "role": "option",
+   "name": "USV 3 HE",
+   "qty": 1,
+   "sap": "",
+   "text": "USV 3 HE",
+   "when": [
+    {
+     "c": "usv",
+     "in": [
+      "ja"
+     ]
+    }
+   ],
+   "group": "Zubehör",
+   "missing": "ignore"
+  },
+  {
+   "id": "rms",
+   "role": "option",
+   "name": "iQdata RMS 842+",
+   "qty": 1,
+   "sap": "7808020",
+   "text": "iQdata RMS 842+",
+   "when": [
+    {
+     "c": "monitoring",
+     "in": [
+      "ja"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  }
+ ],
+ "name": "Filialschrank",
+ "category": "Edge",
+ "tagline": "IT-Schrank für Filialen und Werkhallen, IP54, mit Rammschutzpalette",
+ "groups": [
+  {
+   "id": "typ",
+   "name": "Schrank"
+  },
+  {
+   "id": "schutz",
+   "name": "Schutz"
+  },
+  {
+   "id": "innen",
+   "name": "Einbau",
+   "ansicht": "open"
+  }
+ ],
+ "numbering": {
+  "prefix": "FS"
+ },
+ "characteristics": [
+  {
+   "id": "breite",
+   "name": "Breite",
+   "group": "typ",
+   "default": "800",
+   "values": [
+    {
+     "id": "600",
+     "name": "600 mm",
+     "code": "600"
+    },
+    {
+     "id": "800",
+     "name": "800 mm",
+     "code": "800"
+    }
+   ]
+  },
+  {
+   "id": "hoehe",
+   "name": "Höhe",
+   "group": "typ",
+   "default": "2000",
+   "values": [
+    {
+     "id": "1200",
+     "name": "1.200 mm",
+     "code": "1200",
+     "zusatz": "25 HE"
+    },
+    {
+     "id": "2000",
+     "name": "2.000 mm",
+     "code": "2000",
+     "zusatz": "43 HE"
+    },
+    {
+     "id": "2200",
+     "name": "2.200 mm",
+     "code": "2200",
+     "zusatz": "47 HE"
+    }
+   ]
+  },
+  {
+   "id": "tiefe",
+   "name": "Tiefe",
+   "group": "typ",
+   "default": "1000",
+   "values": [
+    {
+     "id": "800",
+     "name": "800 mm",
+     "code": "800"
+    },
+    {
+     "id": "1000",
+     "name": "1.000 mm",
+     "code": "1000"
+    },
+    {
+     "id": "1200",
+     "name": "1.200 mm",
+     "code": "1200"
+    }
+   ]
+  },
+  {
+   "id": "farbe",
+   "name": "Farbe",
+   "group": "typ",
+   "default": "7035",
+   "values": [
+    {
+     "id": "7035",
+     "name": "Lichtgrau (RAL 7035)",
+     "code": "7035"
+    },
+    {
+     "id": "9005",
+     "name": "Tiefschwarz (RAL 9005)",
+     "code": "9005"
+    }
+   ]
+  },
+  {
+   "id": "tuer",
+   "name": "Fronttür",
+   "group": "typ",
+   "default": "zu",
+   "values": [
+    {
+     "id": "zu",
+     "name": "geschlossen",
+     "code": "zu",
+     "zusatz": "mit Filterlüfter"
+    },
+    {
+     "id": "glas",
+     "name": "Glastür",
+     "code": "glas"
+    }
+   ]
+  },
+  {
+   "id": "schutzart",
+   "name": "Schutzart",
+   "group": "schutz",
+   "default": "54",
+   "values": [
+    {
+     "id": "20",
+     "name": "IP20",
+     "code": "20"
+    },
+    {
+     "id": "54",
+     "name": "IP54",
+     "code": "54"
+    }
+   ]
+  },
+  {
+   "id": "palette",
+   "name": "Rammschutzpalette",
+   "group": "schutz",
+   "default": "ja",
+   "values": [
+    {
+     "id": "nein",
+     "name": "ohne",
+     "code": "nein"
+    },
+    {
+     "id": "ja",
+     "name": "mit",
+     "code": "ja",
+     "zusatz": "mit Hubwagen fahrbar"
+    }
+   ]
+  },
+  {
+   "id": "daemmung",
+   "name": "Schalldämmung",
+   "group": "schutz",
+   "default": "nein",
+   "values": [
+    {
+     "id": "nein",
+     "name": "ohne",
+     "code": "nein"
+    },
+    {
+     "id": "ja",
+     "name": "mit",
+     "code": "ja",
+     "zusatz": "Akustikmatten"
+    }
+   ]
+  },
+  {
+   "id": "schloss",
+   "name": "Griff",
+   "group": "schutz",
+   "default": "griff",
+   "values": [
+    {
+     "id": "griff",
+     "name": "Schwenkhebelgriff",
+     "code": "griff"
+    },
+    {
+     "id": "funk",
+     "name": "e-lock Griff, Funk",
+     "code": "funk",
+     "zusatz": "RFID im Griff"
+    },
+    {
+     "id": "kabel",
+     "name": "e-lock Griff, verkabelt",
+     "code": "kabel",
+     "zusatz": "RFID im Griff"
+    },
+    {
+     "id": "allein",
+     "name": "e-lock Griff, stand-alone",
+     "code": "allein",
+     "zusatz": "RFID im Griff"
+    }
+   ]
+  },
+  {
+   "id": "usv",
+   "name": "USV, 3 HE",
+   "group": "innen",
+   "default": "nein",
+   "values": [
+    {
+     "id": "nein",
+     "name": "ohne",
+     "code": "nein"
+    },
+    {
+     "id": "ja",
+     "name": "mit",
+     "code": "ja"
+    }
+   ]
+  },
+  {
+   "id": "monitoring",
+   "name": "Monitoring RMS 842+",
+   "group": "innen",
+   "default": "nein",
+   "values": [
+    {
+     "id": "nein",
+     "name": "ohne",
+     "code": "nein"
+    },
+    {
+     "id": "ja",
+     "name": "mit",
+     "code": "ja"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,996 @@
+{
+ "id": "zubehoer-19-zoll",
+ "adresse": "zubehoer-19-zoll",
+ "format": 1,
+ "bereich": "it",
+ "umgebung": "rechenzentrum",
+ "umgebungen": [
+  "rechenzentrum",
+  "beton"
+ ],
+ "raeume": [
+  {
+   "id": "rechenzentrum",
+   "name": "Rechenzentrum",
+   "datei": "modelle/rechenzentrum.glb",
+   "farbe": "#C9CED3"
+  }
+ ],
+ "start": {},
+ "rules": [],
+ "positions": [
+  {
+   "id": "grund",
+   "role": "main",
+   "name": "{teil.name}",
+   "group": "Grundartikel",
+   "qty": "{anzahl}",
+   "keys": [
+    "teil",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "teil": "blende1",
+      "farbe": "7035"
+     },
+     "sap": "507976000",
+     "text": "Blindblende 1 HE, SnapIn, VE 10",
+     "price": null
+    },
+    {
+     "v": {
+      "teil": "blende1",
+      "farbe": "9005"
+     },
+     "sap": "507976050",
+     "text": "Blindblende 1 HE, SnapIn, VE 10",
+     "price": null
+    },
+    {
+     "v": {
+      "teil": "blende2",
+      "farbe": "7035"
+     },
+     "sap": "507976500",
+     "text": "Blindblende 2 HE, SnapIn, VE 5",
+     "price": null
+    },
+    {
+     "v": {
+      "teil": "blende2",
+      "farbe": "9005"
+     },
+     "sap": "507976550",
+     "text": "Blindblende 2 HE, SnapIn, VE 5",
+     "price": null
+    },
+    {
+     "v": {
+      "teil": "blende3",
+      "farbe": "7035"
+     },
+     "sap": "507977000",
+     "text": "Blindblende 3 HE, SnapIn, VE 5",
+     "price": null
+    },
+    {
+     "v": {
+      "teil": "blende3",
+      "farbe": "9005"
+     },
+     "sap": "507977050",
+     "text": "Blindblende 3 HE, SnapIn, VE 5",
+     "price": null
+    },
+    {
+     "v": {
+      "teil": "blende5",
+      "farbe": "7035"
+     },
+     "sap": "507976800",
+     "text": "Blindblende 5 HE, SnapIn, VE 2",
+     "price": null
+    },
+    {
+     "v": {
+      "teil": "blende5",
+      "farbe": "9005"
+     },
+     "sap": "507976850",
+     "text": "Blindblende 5 HE, SnapIn, VE 2",
+     "price": null
+    },
+    {
+     "v": {
+      "teil": "buerste",
+      "farbe": "7035"
+     },
+     "sap": "507977600",
+     "text": "Kabeleinführblende 1 HE, SnapIn, VE 2",
+     "price": null
+    },
+    {
+     "v": {
+      "teil": "buerste",
+      "farbe": "9005"
+     },
+     "sap": "507977650",
+     "text": "Kabeleinführblende 1 HE, SnapIn, VE 2",
+     "price": null
+    },
+    {
+     "v": {
+      "teil": "kunststoff",
+      "farbe": "7035"
+     },
+     "sap": "7970000",
+     "text": "Rangierpanel 1 HE, Kunststoffbügel, 56 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "teil": "kunststoff",
+      "farbe": "9005"
+     },
+     "sap": "7970050",
+     "text": "Rangierpanel 1 HE, Kunststoffbügel, 56 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "teil": "stahl1",
+      "farbe": "7035"
+     },
+     "sap": "7979100",
+     "text": "Rangierpanel 1 HE, gekantete Bügel, 70 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "teil": "stahl1",
+      "farbe": "9005"
+     },
+     "sap": "7979250",
+     "text": "Rangierpanel 1 HE, gekantete Bügel, 70 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "teil": "stahl2",
+      "farbe": "7035"
+     },
+     "sap": "7979120",
+     "text": "Rangierpanel 2 HE, gekantete Bügel, 110 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "teil": "stahl2",
+      "farbe": "9005"
+     },
+     "sap": "7979130",
+     "text": "Rangierpanel 2 HE, gekantete Bügel, 110 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "teil": "chrom75",
+      "farbe": "7035"
+     },
+     "sap": "7979000",
+     "text": "Rangierpanel 1 HE, Stahl verchromt, 75 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "teil": "chrom75",
+      "farbe": "9005"
+     },
+     "sap": "7979050",
+     "text": "Rangierpanel 1 HE, Stahl verchromt, 75 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "teil": "chrom110",
+      "farbe": "7035"
+     },
+     "sap": "7979600",
+     "text": "Rangierpanel 1 HE, Stahl doppelt, 110 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "teil": "chrom110",
+      "farbe": "9005"
+     },
+     "sap": "7979650",
+     "text": "Rangierpanel 1 HE, Stahl doppelt, 110 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "teil": "durchfuehr",
+      "farbe": "7035"
+     },
+     "sap": "7979200",
+     "text": "Rangier-Durchführpanel 1 HE, mit Bürstenleiste, 75 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "teil": "durchfuehr",
+      "farbe": "9005"
+     },
+     "sap": "7979350",
+     "text": "Rangier-Durchführpanel 1 HE, mit Bürstenleiste, 75 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "teil": "ueberlang",
+      "farbe": "7035"
+     },
+     "sap": "7979800",
+     "text": "Rangierpanel 1 HE, mit Überlängenablage",
+     "price": null
+    },
+    {
+     "v": {
+      "teil": "ueberlang",
+      "farbe": "9005"
+     },
+     "sap": "7979850",
+     "text": "Rangierpanel 1 HE, mit Überlängenablage",
+     "price": null
+    },
+    {
+     "v": {
+      "teil": "manager1",
+      "farbe": "7035"
+     },
+     "sap": "506005000",
+     "text": "Kabelmanager 1 HE, mit L-Fingern und Deckel",
+     "price": null
+    },
+    {
+     "v": {
+      "teil": "manager1",
+      "farbe": "9005"
+     },
+     "sap": "506005050",
+     "text": "Kabelmanager 1 HE, mit L-Fingern und Deckel",
+     "price": null
+    },
+    {
+     "v": {
+      "teil": "manager2",
+      "farbe": "7035"
+     },
+     "sap": "506006000",
+     "text": "Kabelmanager 2 HE, mit L-Fingern und Deckel",
+     "price": null
+    },
+    {
+     "v": {
+      "teil": "manager2",
+      "farbe": "9005"
+     },
+     "sap": "506006050",
+     "text": "Kabelmanager 2 HE, mit L-Fingern und Deckel",
+     "price": null
+    },
+    {
+     "v": {
+      "teil": "buegel330",
+      "farbe": "7035"
+     },
+     "sap": "7968400",
+     "text": "Kabelführungsbügel Stahl, 330 × 90 mm, VE 5",
+     "price": null
+    },
+    {
+     "v": {
+      "teil": "buegel220",
+      "farbe": "7035"
+     },
+     "sap": "7968100",
+     "text": "Kabelführungsbügel Stahl, 220 × 82 mm, VE 10",
+     "price": null
+    },
+    {
+     "v": {
+      "teil": "buegel170",
+      "farbe": "7035"
+     },
+     "sap": "7968200",
+     "text": "Kabelführungsbügel Stahl, 170 × 82 mm, VE 10",
+     "price": null
+    },
+    {
+     "v": {
+      "teil": "buegel112",
+      "farbe": "7035"
+     },
+     "sap": "7968300",
+     "text": "Kabelführungsbügel Stahl, 112 × 82 mm, VE 10",
+     "price": null
+    },
+    {
+     "v": {
+      "teil": "kunst120",
+      "farbe": "7035"
+     },
+     "sap": "7969050",
+     "text": "Kabelführungsbügel Kunststoff, 120 × 60 mm, VE 10",
+     "price": null
+    },
+    {
+     "v": {
+      "teil": "kunst80",
+      "farbe": "7035"
+     },
+     "sap": "7969550",
+     "text": "Kabelführungsbügel Kunststoff, 80 × 60 mm, VE 10",
+     "price": null
+    },
+    {
+     "v": {
+      "teil": "front1",
+      "farbe": "7035"
+     },
+     "sap": "7750250",
+     "text": "Fachboden 1 HE, Frontbefestigung, 445 × 250 mm, 150 N",
+     "price": null
+    },
+    {
+     "v": {
+      "teil": "front1",
+      "farbe": "9005"
+     },
+     "sap": "7750260",
+     "text": "Fachboden 1 HE, Frontbefestigung, 445 × 250 mm, 150 N",
+     "price": null
+    },
+    {
+     "v": {
+      "teil": "front2",
+      "farbe": "7035"
+     },
+     "sap": "6750000",
+     "text": "Fachboden 2 HE, Frontbefestigung, 445 × 400 mm, 400 N",
+     "price": null
+    },
+    {
+     "v": {
+      "teil": "front2",
+      "farbe": "9005"
+     },
+     "sap": "6750050",
+     "text": "Fachboden 2 HE, Frontbefestigung, 445 × 400 mm, 400 N",
+     "price": null
+    },
+    {
+     "v": {
+      "teil": "fest400",
+      "farbe": "7035"
+     },
+     "sap": "6550400",
+     "text": "Fachboden fest 1 HE, Tiefe 400 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "teil": "fest400",
+      "farbe": "9005"
+     },
+     "sap": "6550450",
+     "text": "Fachboden fest 1 HE, Tiefe 400 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "teil": "fest500",
+      "farbe": "7035"
+     },
+     "sap": "6550500",
+     "text": "Fachboden fest 1 HE, Tiefe 500 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "teil": "fest500",
+      "farbe": "9005"
+     },
+     "sap": "6550550",
+     "text": "Fachboden fest 1 HE, Tiefe 500 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "teil": "fest600",
+      "farbe": "7035"
+     },
+     "sap": "6550600",
+     "text": "Fachboden fest 1 HE, Tiefe 600 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "teil": "fest600",
+      "farbe": "9005"
+     },
+     "sap": "6550650",
+     "text": "Fachboden fest 1 HE, Tiefe 600 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "teil": "auszug400",
+      "farbe": "7035"
+     },
+     "sap": "6757500",
+     "text": "Fachboden Vollauszug, Tiefe 400 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "teil": "auszug400",
+      "farbe": "9005"
+     },
+     "sap": "6757550",
+     "text": "Fachboden Vollauszug, Tiefe 400 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "teil": "auszug500",
+      "farbe": "7035"
+     },
+     "sap": "6758500",
+     "text": "Fachboden Vollauszug, Tiefe 500 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "teil": "auszug500",
+      "farbe": "9005"
+     },
+     "sap": "6758550",
+     "text": "Fachboden Vollauszug, Tiefe 500 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "teil": "auszug600",
+      "farbe": "7035"
+     },
+     "sap": "6760500",
+     "text": "Fachboden Vollauszug, Tiefe 600 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "teil": "auszug600",
+      "farbe": "9005"
+     },
+     "sap": "6760550",
+     "text": "Fachboden Vollauszug, Tiefe 600 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "teil": "schwer",
+      "farbe": "7035"
+     },
+     "sap": "6796000",
+     "text": "Schwerlastfachboden Vollauszug, Tiefe 500 mm, 1.000 N",
+     "price": null
+    },
+    {
+     "v": {
+      "teil": "schwer",
+      "farbe": "9005"
+     },
+     "sap": "6796050",
+     "text": "Schwerlastfachboden Vollauszug, Tiefe 500 mm, 1.000 N",
+     "price": null
+    },
+    {
+     "v": {
+      "teil": "schublade1",
+      "farbe": "7035"
+     },
+     "sap": "7963500",
+     "text": "Dokumentenschublade 1 HE, abschließbar",
+     "price": null
+    },
+    {
+     "v": {
+      "teil": "schublade1",
+      "farbe": "9005"
+     },
+     "sap": "7963550",
+     "text": "Dokumentenschublade 1 HE, abschließbar",
+     "price": null
+    },
+    {
+     "v": {
+      "teil": "schublade2",
+      "farbe": "7035"
+     },
+     "sap": "7540500",
+     "text": "Dokumentenschublade 2 HE, abschließbar",
+     "price": null
+    },
+    {
+     "v": {
+      "teil": "schublade2",
+      "farbe": "9005"
+     },
+     "sap": "7800015",
+     "text": "Dokumentenschublade 2 HE, abschließbar",
+     "price": null
+    },
+    {
+     "v": {
+      "teil": "gleit",
+      "farbe": "7035"
+     },
+     "sap": "7777200",
+     "text": "Gleitschienen, Paar, 547 bis 747 mm, 1.000 N",
+     "price": null
+    },
+    {
+     "v": {
+      "teil": "leuchte",
+      "farbe": "7035"
+     },
+     "sap": "7764200",
+     "text": "Innenleuchte LED 0,5 HE, 7,2 W, 945 lm",
+     "price": null
+    },
+    {
+     "v": {
+      "teil": "leuchte1",
+      "farbe": "7035"
+     },
+     "sap": "7764300",
+     "text": "Innenleuchte LED 1 HE, 15 W, mit Steckdose",
+     "price": null
+    },
+    {
+     "v": {
+      "teil": "temperatur",
+      "farbe": "7035"
+     },
+     "sap": "7976100",
+     "text": "Temperaturanzeige 1 HE, zwei Fühler",
+     "price": null
+    },
+    {
+     "v": {
+      "teil": "temperatur",
+      "farbe": "9005"
+     },
+     "sap": "7976150",
+     "text": "Temperaturanzeige 1 HE, zwei Fühler",
+     "price": null
+    },
+    {
+     "v": {
+      "teil": "cu440",
+      "farbe": "7035"
+     },
+     "sap": "507760200",
+     "text": "Potentialausgleichsschiene, 440 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "teil": "cu597",
+      "farbe": "7035"
+     },
+     "sap": "507760100",
+     "text": "Potentialausgleichsschiene, 597 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "teil": "cu1880",
+      "farbe": "7035"
+     },
+     "sap": "507760300",
+     "text": "Potentialausgleichsschiene, 1.880 mm",
+     "price": null
+    },
+    {
+     "v": {
+      "teil": "tasche",
+      "farbe": "7035"
+     },
+     "sap": "7964500",
+     "text": "Schaltplantasche, DIN A4",
+     "price": null
+    }
+   ]
+  }
+ ],
+ "name": "19-Zoll-Zubehör",
+ "category": "Zubehör",
+ "tagline": "Blenden, Rangierpanels, Fachböden, Schubladen und Erdung als Einzelteile",
+ "groups": [
+  {
+   "id": "teil",
+   "name": "Bauteil"
+  },
+  {
+   "id": "ausf",
+   "name": "Ausführung"
+  }
+ ],
+ "numbering": {
+  "prefix": "Z19"
+ },
+ "characteristics": [
+  {
+   "id": "teil",
+   "name": "Bauteil",
+   "group": "teil",
+   "default": "auszug500",
+   "values": [
+    {
+     "id": "blende1",
+     "name": "Blindblende 1 HE",
+     "code": "blende1",
+     "zusatz": "SnapIn, VE 10"
+    },
+    {
+     "id": "blende2",
+     "name": "Blindblende 2 HE",
+     "code": "blende2",
+     "zusatz": "SnapIn, VE 5"
+    },
+    {
+     "id": "blende3",
+     "name": "Blindblende 3 HE",
+     "code": "blende3",
+     "zusatz": "SnapIn, VE 5"
+    },
+    {
+     "id": "blende5",
+     "name": "Blindblende 5 HE",
+     "code": "blende5",
+     "zusatz": "SnapIn, VE 2"
+    },
+    {
+     "id": "buerste",
+     "name": "Kabeleinführblende 1 HE",
+     "code": "buerste",
+     "zusatz": "SnapIn, VE 2"
+    },
+    {
+     "id": "kunststoff",
+     "name": "Rangierpanel 1 HE",
+     "code": "kunststoff",
+     "zusatz": "Kunststoffbügel, 56 mm"
+    },
+    {
+     "id": "stahl1",
+     "name": "Rangierpanel 1 HE",
+     "code": "stahl1",
+     "zusatz": "gekantete Bügel, 70 mm"
+    },
+    {
+     "id": "stahl2",
+     "name": "Rangierpanel 2 HE",
+     "code": "stahl2",
+     "zusatz": "gekantete Bügel, 110 mm"
+    },
+    {
+     "id": "chrom75",
+     "name": "Rangierpanel 1 HE",
+     "code": "chrom75",
+     "zusatz": "Stahl verchromt, 75 mm"
+    },
+    {
+     "id": "chrom110",
+     "name": "Rangierpanel 1 HE",
+     "code": "chrom110",
+     "zusatz": "Stahl doppelt, 110 mm"
+    },
+    {
+     "id": "durchfuehr",
+     "name": "Rangier-Durchführpanel 1 HE",
+     "code": "durchfuehr",
+     "zusatz": "mit Bürstenleiste, 75 mm"
+    },
+    {
+     "id": "ueberlang",
+     "name": "Rangierpanel 1 HE",
+     "code": "ueberlang",
+     "zusatz": "mit Überlängenablage"
+    },
+    {
+     "id": "manager1",
+     "name": "Kabelmanager 1 HE",
+     "code": "manager1",
+     "zusatz": "mit L-Fingern und Deckel"
+    },
+    {
+     "id": "manager2",
+     "name": "Kabelmanager 2 HE",
+     "code": "manager2",
+     "zusatz": "mit L-Fingern und Deckel"
+    },
+    {
+     "id": "buegel330",
+     "name": "Kabelführungsbügel Stahl",
+     "code": "buegel330",
+     "zusatz": "330 × 90 mm, VE 5"
+    },
+    {
+     "id": "buegel220",
+     "name": "Kabelführungsbügel Stahl",
+     "code": "buegel220",
+     "zusatz": "220 × 82 mm, VE 10"
+    },
+    {
+     "id": "buegel170",
+     "name": "Kabelführungsbügel Stahl",
+     "code": "buegel170",
+     "zusatz": "170 × 82 mm, VE 10"
+    },
+    {
+     "id": "buegel112",
+     "name": "Kabelführungsbügel Stahl",
+     "code": "buegel112",
+     "zusatz": "112 × 82 mm, VE 10"
+    },
+    {
+     "id": "kunst120",
+     "name": "Kabelführungsbügel Kunststoff",
+     "code": "kunst120",
+     "zusatz": "120 × 60 mm, VE 10"
+    },
+    {
+     "id": "kunst80",
+     "name": "Kabelführungsbügel Kunststoff",
+     "code": "kunst80",
+     "zusatz": "80 × 60 mm, VE 10"
+    },
+    {
+     "id": "front1",
+     "name": "Fachboden 1 HE, Frontbefestigung",
+     "code": "front1",
+     "zusatz": "445 × 250 mm, 150 N"
+    },
+    {
+     "id": "front2",
+     "name": "Fachboden 2 HE, Frontbefestigung",
+     "code": "front2",
+     "zusatz": "445 × 400 mm, 400 N"
+    },
+    {
+     "id": "fest400",
+     "name": "Fachboden fest 1 HE",
+     "code": "fest400",
+     "zusatz": "Tiefe 400 mm"
+    },
+    {
+     "id": "fest500",
+     "name": "Fachboden fest 1 HE",
+     "code": "fest500",
+     "zusatz": "Tiefe 500 mm"
+    },
+    {
+     "id": "fest600",
+     "name": "Fachboden fest 1 HE",
+     "code": "fest600",
+     "zusatz": "Tiefe 600 mm"
+    },
+    {
+     "id": "auszug400",
+     "name": "Fachboden Vollauszug",
+     "code": "auszug400",
+     "zusatz": "Tiefe 400 mm"
+    },
+    {
+     "id": "auszug500",
+     "name": "Fachboden Vollauszug",
+     "code": "auszug500",
+     "zusatz": "Tiefe 500 mm"
+    },
+    {
+     "id": "auszug600",
+     "name": "Fachboden Vollauszug",
+     "code": "auszug600",
+     "zusatz": "Tiefe 600 mm"
+    },
+    {
+     "id": "schwer",
+     "name": "Schwerlastfachboden Vollauszug",
+     "code": "schwer",
+     "zusatz": "Tiefe 500 mm, 1.000 N"
+    },
+    {
+     "id": "schublade1",
+     "name": "Dokumentenschublade 1 HE",
+     "code": "schublade1",
+     "zusatz": "abschließbar"
+    },
+    {
+     "id": "schublade2",
+     "name": "Dokumentenschublade 2 HE",
+     "code": "schublade2",
+     "zusatz": "abschließbar"
+    },
+    {
+     "id": "gleit",
+     "name": "Gleitschienen, Paar",
+     "code": "gleit",
+     "zusatz": "547 bis 747 mm, 1.000 N"
+    },
+    {
+     "id": "leuchte",
+     "name": "Innenleuchte LED 0,5 HE",
+     "code": "leuchte",
+     "zusatz": "7,2 W, 945 lm"
+    },
+    {
+     "id": "leuchte1",
+     "name": "Innenleuchte LED 1 HE",
+     "code": "leuchte1",
+     "zusatz": "15 W, mit Steckdose"
+    },
+    {
+     "id": "temperatur",
+     "name": "Temperaturanzeige 1 HE",
+     "code": "temperatur",
+     "zusatz": "zwei Fühler"
+    },
+    {
+     "id": "cu440",
+     "name": "Potentialausgleichsschiene",
+     "code": "cu440",
+     "zusatz": "440 mm"
+    },
+    {
+     "id": "cu597",
+     "name": "Potentialausgleichsschiene",
+     "code": "cu597",
+     "zusatz": "597 mm"
+    },
+    {
+     "id": "cu1880",
+     "name": "Potentialausgleichsschiene",
+     "code": "cu1880",
+     "zusatz": "1.880 mm"
+    },
+    {
+     "id": "tasche",
+     "name": "Schaltplantasche",
+     "code": "tasche",
+     "zusatz": "DIN A4"
+    }
+   ]
+  },
+  {
+   "id": "farbe",
+   "name": "Farbe",
+   "group": "ausf",
+   "default": "7035",
+   "values": [
+    {
+     "id": "7035",
+     "name": "Lichtgrau (RAL 7035)",
+     "code": "7035"
+    },
+    {
+     "id": "9005",
+     "name": "Tiefschwarz (RAL 9005)",
+     "code": "9005"
+    }
+   ],
+   "showIf": [
+    {
+     "c": "teil",
+     "in": [
+      "blende1",
+      "blende2",
+      "blende3",
+      "blende5",
+      "buerste",
+      "kunststoff",
+      "stahl1",
+      "stahl2",
+      "chrom75",
+      "chrom110",
+      "durchfuehr",
+      "ueberlang",
+      "manager1",
+      "manager2",
+      "front1",
+      "front2",
+      "fest400",
+      "fest500",
+      "fest600",
+      "auszug400",
+      "auszug500",
+      "auszug600",
+      "schwer",
+      "schublade1",
+      "schublade2",
+      "temperatur"
+     ]
+    }
+   ],
+   "neutral": "7035"
+  },
+  {
+   "id": "ansicht",
+   "name": "Darstellung",
+   "group": "ausf",
+   "default": "profil",
+   "values": [
+    {
+     "id": "profil",
+     "name": "an den Lochwinkeln",
+     "code": "profil"
+    },
+    {
+     "id": "einzeln",
+     "name": "nur das Teil",
+     "code": "einzeln"
+    }
+   ],
+   "showIf": [
+    {
+     "c": "teil",
+     "in": [
+      "blende1",
+      "blende2",
+      "blende3",
+      "blende5",
+      "buerste",
+      "front1",
+      "front2",
+      "fest400",
+      "fest500",
+      "fest600",
+      "auszug400",
+      "auszug500",
+      "auszug600",
+      "schwer",
+      "schublade1",
+      "schublade2",
+      "gleit",
+      "kunststoff",
+      "stahl1",
+      "stahl2",
+      "chrom75",
+      "chrom110",
+      "durchfuehr",
+      "manager1",
+      "manager2",
+      "leuchte"
+     ]
+    }
+   ],
+   "neutral": "einzeln"
+  },
+  {
+   "id": "anzahl",
+   "name": "Anzahl (Verpackungseinheiten)",
+   "group": "ausf",
+   "type": "quantity",
+   "min": 1,
+   "max": 50,
+   "step": 1,
+   "default": 1,
+   "unit": "Stück"
+  }
+ ]
+}

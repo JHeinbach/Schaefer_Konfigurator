@@ -2,14 +2,14 @@
 import { Bau } from './kern.js';
 import { schrank } from './is1.js';
 import { mass } from './masse.js';
-import { inRackDlc, manifold, protecta } from './fluessig.js';
+import { inRackDlc, manifold, protecta, dlcVerteilung } from './fluessig.js';
 import { kaltwassersatz, filterluefter } from './kaltwasser.js';
 import { aussengeraet } from './kuehler.js';
 const M = n => mass('kuehl', n);
 export function dlcBauen(w) {
-  const b = new Bau('InRack DLC'), ex = w.art === 'extreme', [, HD, TD] = M('dlc'); let hoehe = HD, breite = 482.6, tiefe = TD;
+  const b = new Bau('InRack DLC'), [, HD, TD] = M('dlc'); let hoehe = HD, breite = 482.6, tiefe = TD;
   if (w.ansicht === 'rack') { const H = 2200, T = 1400, r = b.gruppe('IS-1 Rack', [0, 0, 0]), s = schrank(b, { B: 800, H, T, farbe: '9005', seiten: false, vorn: 'ohne', hinten: 'ohne', rahmenVorn: M('dlcVorn') }, 0, r), e = s.ebenen[0], yd = s.y0 + s.p + 2, d = inRackDlc(b, b.wurzel, { art: w.art, y: yd, z: e.zv }); hoehe = H; breite = 800; tiefe = T;
-    if (w.manifold !== 'ohne') [-1, 1].forEach((q, i) => { const typ = +w.manifold, y0 = yd + HD + 40, m = manifold(b, r, { typ, uqd: w.uqd, x: q * (s.D / 2 - 62), y: y0, z: -s.F / 2 + 175, kreis: i ? 'rueck' : 'vor' }), a = d.L.filter(p => p.name.startsWith('Sekundär'))[ex ? 1 - i : i], [mx, my, mz] = m.anschluss; b.rohr(`Verbindungsschlauch ${a.name}`, 'gummi', 44, [[a.x, a.y, a.z], [a.x, a.y, a.z - 60], [mx, my - 60, mz - 20], [mx, my, mz - 20], [mx, my, mz + 10]], { ecke: 50, in: r }); }); }
+    if (w.manifold !== 'ohne') dlcVerteilung(b, r, s, d, { ...w, y: yd }); }
   else inRackDlc(b, b.wurzel, { art: w.art, y: 0, z: TD / 2 - 110 });
   b.masse = { breite, hoehe, tiefe }; const yr = w.ansicht === 'rack' ? 220 : 134; b.ansichten = [{ id: 'hinten', name: 'Rückseite', richtung: [-0.6, 0.25, -1.3] }, { id: 'anschluss', name: 'Anschlüsse', richtung: [-0.4, 0.25, -1], ziel: [0, yr, -tiefe / 2 + 150], groesse: 620 }, { id: 'front', name: 'Bedienfeld', richtung: [0.3, 0.25, 1], ziel: [0, yr, tiefe / 2], groesse: 620 }]; return b;
 }

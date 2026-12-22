@@ -40,6 +40,10 @@ export function manifold(b, ziel, { typ, uqd, x, y, z, kreis: kr = 'vor', anschl
   for (const q of [70, L - 70 - 40]) { b.kasten('Montagehalter', 'zink', -B / 2 - 2, -B / 2, q, q + 40, -T / 2 - 34, T / 2 - 6, { r: 3, achse: 'x', loecher: [], in: g }); b.kasten('Montagehalter', 'zink', -B / 2 - 32, -B / 2, q, q + 40, -T / 2 - 36, -T / 2 - 34, { r: 3, achse: 'z', in: g }); for (const w of [10, 30]) b.schraube([-B / 2 - 20, q + w, -T / 2 - 34], 'z', { d: 10, kopf: 4, in: g }); }
   return { g, anschluss: [x, y + ya, z - T / 2 - 40] };
 }
+/** Zwei Manifolds hinten im Schrank, mit Schläuchen an die Sekundärseite des InRack DLC angeschlossen; w: { manifold, uqd, y } */
+export function dlcVerteilung(b, r, s, d, w) {
+  [-1, 1].forEach((q, i) => { const a = d.L.filter(p => p.name.startsWith('Sekundär'))[i], typ = +w.manifold, y0 = w.y + M('dlc')[1] + 40, m = manifold(b, r, { typ, uqd: w.uqd, x: q * (s.D / 2 - 62), y: y0, z: -s.F / 2 + 175, kreis: a.name.endsWith('Rücklauf') ? 'rueck' : 'vor' }), [mx, my, mz] = m.anschluss; b.rohr(`Verbindungsschlauch ${a.name}`, 'gummi', 44, [[a.x, a.y, a.z], [a.x, a.y, a.z - 60], [mx, my - 60, mz - 20], [mx, my, mz - 20], [mx, my, mz + 10]], { ecke: 50, in: r }); });
+}
 /** Wasseraufbereitung im IS-1 Rahmen: s = Rückgabe von schrank(). Aufbau und Lage nach Produktfoto, Komponenten sind Zukaufteile */
 export function protecta(b, ziel, { D, G, y, h }) {
   const g = b.gruppe('Wasseraufbereitung', [0, y, 0], { in: ziel }), gelb = 'kunststoff:#F2B705', ku = 'kupfer', d = 35;

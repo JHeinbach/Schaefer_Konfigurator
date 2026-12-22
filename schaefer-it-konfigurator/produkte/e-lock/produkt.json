@@ -1,0 +1,358 @@
+{
+ "id": "e-lock",
+ "adresse": "e-lock",
+ "format": 1,
+ "bereich": "it",
+ "umgebung": "rechenzentrum",
+ "umgebungen": [
+  "rechenzentrum",
+  "beton"
+ ],
+ "raeume": [
+  {
+   "id": "rechenzentrum",
+   "name": "Rechenzentrum",
+   "datei": "modelle/rechenzentrum.glb",
+   "farbe": "#C9CED3"
+  }
+ ],
+ "start": {},
+ "rules": [],
+ "positions": [
+  {
+   "id": "grund",
+   "role": "main",
+   "name": "{teil.name}",
+   "group": "Grundartikel",
+   "qty": "{anzahl}",
+   "keys": [
+    "teil"
+   ],
+   "rows": [
+    {
+     "v": {
+      "teil": "funk"
+     },
+     "sap": "7809010",
+     "price": null
+    },
+    {
+     "v": {
+      "teil": "kabel"
+     },
+     "sap": "7809000",
+     "price": null
+    },
+    {
+     "v": {
+      "teil": "allein"
+     },
+     "sap": "7809020",
+     "price": null
+    },
+    {
+     "v": {
+      "teil": "1150"
+     },
+     "sap": "7809040",
+     "price": null
+    },
+    {
+     "v": {
+      "teil": "hid"
+     },
+     "sap": "7809100",
+     "price": null
+    },
+    {
+     "v": {
+      "teil": "funk2"
+     },
+     "sap": "7809120",
+     "price": null
+    },
+    {
+     "v": {
+      "teil": "control"
+     },
+     "sap": "7809130",
+     "price": null
+    },
+    {
+     "v": {
+      "teil": "locking"
+     },
+     "sap": "7809140",
+     "price": null
+    },
+    {
+     "v": {
+      "teil": "tastatur"
+     },
+     "sap": "7809340",
+     "price": null
+    }
+   ]
+  },
+  {
+   "id": "karten",
+   "role": "option",
+   "name": "RFID-Karte",
+   "qty": "{karten}",
+   "sap": "7809300",
+   "text": "RFID-Karte",
+   "when": [
+    {
+     "c": "karten",
+     "min": 1
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "netzteil",
+   "role": "option",
+   "name": "Netzteil 12 V DC",
+   "qty": "{netzteil}",
+   "sap": "7809350",
+   "text": "Netzteil 12 V DC",
+   "when": [
+    {
+     "c": "netzteil",
+     "min": 1
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "tkabel",
+   "role": "option",
+   "name": "Tastaturkabel 3 m",
+   "qty": "{tkabel}",
+   "sap": "7809370",
+   "text": "Tastaturkabel 3 m",
+   "when": [
+    {
+     "c": "tkabel",
+     "min": 1
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "kontakt",
+   "role": "option",
+   "name": "Türkontakt",
+   "qty": "{kontakt}",
+   "sap": "7809320",
+   "text": "Türkontakt",
+   "when": [
+    {
+     "c": "kontakt",
+     "min": 1
+    },
+    {
+     "c": "teil",
+     "notIn": [
+      "1150",
+      "locking"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "kontakt1150",
+   "role": "option",
+   "name": "Türkontakt 1150",
+   "qty": "{kontakt}",
+   "sap": "507809330",
+   "text": "Türkontakt 1150",
+   "when": [
+    {
+     "c": "kontakt",
+     "min": 1
+    },
+    {
+     "c": "teil",
+     "in": [
+      "1150",
+      "locking"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "software",
+   "role": "option",
+   "name": "e-lock Software",
+   "qty": 1,
+   "sap": "7809200",
+   "text": "e-lock Software",
+   "when": [
+    {
+     "c": "software",
+     "in": [
+      "ja"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  }
+ ],
+ "name": "e-lock Zutrittskontrolle",
+ "category": "Sicherheit",
+ "tagline": "Elektronische Griffe und Steuergeräte mit RFID",
+ "groups": [
+  {
+   "id": "teil",
+   "name": "Bauteil"
+  },
+  {
+   "id": "zub",
+   "name": "Zubehör",
+   "ansicht": "open"
+  }
+ ],
+ "numbering": {
+  "prefix": "EL"
+ },
+ "characteristics": [
+  {
+   "id": "teil",
+   "name": "Bauteil",
+   "group": "teil",
+   "default": "funk",
+   "values": [
+    {
+     "id": "funk",
+     "name": "e-lock Griff Wireless",
+     "code": "funk",
+     "zusatz": "Funk, Batterie im Griff"
+    },
+    {
+     "id": "kabel",
+     "name": "e-lock Griff Wired",
+     "code": "kabel",
+     "zusatz": "verkabelt"
+    },
+    {
+     "id": "allein",
+     "name": "e-lock Griff Stand Alone",
+     "code": "allein",
+     "zusatz": "ohne Steuergerät"
+    },
+    {
+     "id": "1150",
+     "name": "e-lock Griff 1150",
+     "code": "1150",
+     "zusatz": "für 25-mm-Ausschnitt"
+    },
+    {
+     "id": "hid",
+     "name": "Access Unit HID",
+     "code": "hid",
+     "zusatz": "für verkabelte Griffe"
+    },
+    {
+     "id": "funk2",
+     "name": "Access Wireless EU",
+     "code": "funk2",
+     "zusatz": "für Funkgriffe"
+    },
+    {
+     "id": "control",
+     "name": "Control Unit",
+     "code": "control",
+     "zusatz": "Zentrale"
+    },
+    {
+     "id": "locking",
+     "name": "Locking Unit 1150",
+     "code": "locking",
+     "zusatz": "für 8 Griffe"
+    },
+    {
+     "id": "tastatur",
+     "name": "CAN Tastatur",
+     "code": "tastatur",
+     "zusatz": "mit PIN"
+    }
+   ]
+  },
+  {
+   "id": "anzahl",
+   "name": "Anzahl",
+   "group": "teil",
+   "type": "quantity",
+   "min": 1,
+   "max": 50,
+   "step": 1,
+   "default": 1,
+   "unit": "Stück"
+  },
+  {
+   "id": "karten",
+   "name": "RFID-Karten",
+   "group": "zub",
+   "type": "quantity",
+   "min": 0,
+   "max": 100,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück"
+  },
+  {
+   "id": "kontakt",
+   "name": "Türkontakte",
+   "group": "zub",
+   "type": "quantity",
+   "min": 0,
+   "max": 50,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück"
+  },
+  {
+   "id": "netzteil",
+   "name": "Netzteil 12 V DC",
+   "group": "zub",
+   "type": "quantity",
+   "min": 0,
+   "max": 10,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück"
+  },
+  {
+   "id": "tkabel",
+   "name": "Tastaturkabel 3 m",
+   "group": "zub",
+   "type": "quantity",
+   "min": 0,
+   "max": 10,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück"
+  },
+  {
+   "id": "software",
+   "name": "e-lock Software",
+   "group": "zub",
+   "default": "nein",
+   "values": [
+    {
+     "id": "nein",
+     "name": "ohne",
+     "code": "nein"
+    },
+    {
+     "id": "ja",
+     "name": "mit",
+     "code": "ja"
+    }
+   ]
+  }
+ ]
+}
