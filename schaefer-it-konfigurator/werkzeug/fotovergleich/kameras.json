@@ -1,0 +1,195 @@
+[
+ {
+  "name": "serverrack-zu",
+  "foto": "Serverrack-IS1.jpg",
+  "ausschnitt": [
+   0,
+   0,
+   850,
+   1435
+  ],
+  "kamera": [
+   5513.0,
+   962.5,
+   694.2,
+   -0.3738,
+   -841.26,
+   972.7,
+   8926.25
+  ],
+  "dreh": 180,
+  "tueren": {},
+  "schrank": {
+   "H": 2000,
+   "T": 1200,
+   "B": 800,
+   "farbe": "7035",
+   "vorn": "zu",
+   "hinten": "loch",
+   "seiten": true
+  }
+ },
+ {
+  "name": "serverrack-offen",
+  "foto": "Serverrack-IS1.jpg",
+  "ausschnitt": [
+   790,
+   0,
+   1919,
+   1435
+  ],
+  "kamera": [
+   5513.0,
+   962.5,
+   694.2,
+   -0.374,
+   518.47,
+   972.46,
+   9447.35
+  ],
+  "dreh": 180,
+  "tueren": {
+   "h0": 0.6886
+  },
+  "schrank": {
+   "H": 2000,
+   "T": 1200,
+   "B": 800,
+   "farbe": "7035",
+   "vorn": "zu",
+   "hinten": "loch",
+   "seiten": "links"
+  }
+ },
+ {
+  "name": "netzwerkrack-zu",
+  "foto": "Netzwerkrack-IS1.jpg",
+  "ausschnitt": [
+   0,
+   0,
+   790,
+   1544
+  ],
+  "kamera": [
+   5790.29,
+   861.9,
+   775.18,
+   -0.3624,
+   -685.55,
+   872.48,
+   8942.92
+  ],
+  "dreh": 0,
+  "tueren": {},
+  "schrank": {
+   "H": 2000,
+   "T": 800,
+   "B": 800,
+   "farbe": "7035",
+   "vorn": "glas",
+   "hinten": "zu",
+   "seiten": true,
+   "sockel": 100,
+   "sockelLuft": true
+  }
+ },
+ {
+  "name": "netzwerkrack-offen",
+  "foto": "Netzwerkrack-IS1.jpg",
+  "ausschnitt": [
+   760,
+   0,
+   1919,
+   1544
+  ],
+  "kamera": [
+   5790.29,
+   861.9,
+   775.18,
+   -0.3624,
+   697.37,
+   872.15,
+   9467.42
+  ],
+  "dreh": 0,
+  "tueren": {
+   "v0": 0.6878
+  },
+  "schrank": {
+   "H": 2000,
+   "T": 800,
+   "B": 800,
+   "farbe": "7035",
+   "vorn": "glas",
+   "hinten": "zu",
+   "seiten": "rechts",
+   "sockel": 100,
+   "sockelLuft": true
+  }
+ },
+ {
+  "name": "colocation-600",
+  "foto": "Colocation-Rack-IS1.jpg",
+  "ausschnitt": [
+   0,
+   0,
+   850,
+   1918
+  ],
+  "kamera": [
+   6906.58,
+   744.08,
+   1011.15,
+   -0.3493,
+   -488.06,
+   968.78,
+   9037.72
+  ],
+  "dreh": 0,
+  "tueren": {},
+  "schrank": {
+   "H": 2200,
+   "T": 1000,
+   "B": 600,
+   "farbe": "9005",
+   "vorn": "loch",
+   "hinten": "loch",
+   "seiten": true,
+   "faecher": 3,
+   "dachZu": true,
+   "bodenblech": true
+  }
+ },
+ {
+  "name": "colocation-800",
+  "foto": "Colocation-Rack-IS1.jpg",
+  "ausschnitt": [
+   900,
+   0,
+   1840,
+   1918
+  ],
+  "kamera": [
+   6906.58,
+   744.08,
+   1011.15,
+   -0.3493,
+   849.21,
+   968.99,
+   9544.05
+  ],
+  "dreh": 0,
+  "tueren": {},
+  "schrank": {
+   "H": 2200,
+   "T": 1000,
+   "B": 800,
+   "farbe": "7035",
+   "vorn": "loch",
+   "hinten": "loch",
+   "seiten": true,
+   "faecher": 3,
+   "bodenblech": true
+  }
+ }
+]

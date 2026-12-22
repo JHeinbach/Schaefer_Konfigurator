@@ -2,7 +2,7 @@
    Kleingeräte: Zutrittskontrolle (e-lock), TITANUS RACK·SENS, Monitoring RMS mit Sensoren, 19-Zoll-USV
    Alles Zukaufteile; Außenmaße: masse.js (Gruppe sicher). Geräte stehen mit der Unterkante auf y = 0, Front bei z = 0
    ===================================================================== */
-import { X, Y, rechteck, feldMitte, kreis, langloch, reihe } from './kern.js';
+import { X, Y, rechteck, feldMitte, kreis, langloch, reihe, NY } from './kern.js';
 import { mass, N } from './masse.js';
 import { griff } from './is1.js';
 const M = n => mass('sicher', n);
@@ -11,9 +11,9 @@ const rj = (b, g, x, y, z = 0, rahmen = 'grau') => { b.kasten('RJ-Buchse', rahme
 const text = (b, g, t, x, y, w, h, z = 0.06, farbe = '#E8E8E8') => b.schild('Beschriftung', `text|${t}|${farbe}`, { o: [x, y, z], b: w, h, in: g });
 
 /* ---------- Zutritt ---------- */
-export function elockGriff(b, ziel, art, [x, y, z] = [0, 0, 0]) {
-  const g = b.gruppe('e-lock Griff', [x, y, z], { in: ziel }); if (art !== '1150') { griff(b, g, 0, 0, 'elock'); if (art === 'kabel') b.rohr('Anschlusskabel', 'schwarz', 4, [[0, -90, -4], [0, -105, -22], [6, -150, -24], [14, -260, -24]], { ecke: 14, in: g }); b.kasten('Befestigungsbrücke', 'zink', -14, 14, -70, -40, -14, -11, { r: 3, achse: 'z', in: g }); b.kasten('Schlossgehäuse', 'schwarz', -11, 11, -75, 75, -11, 0, { r: 4, achse: 'z', in: g }); return g; }
-  const [B, H, T] = M('elock1150'); b.kasten('Griffkorpus', 'schwarz', -B / 2, B / 2, -H / 2, H / 2, 0, 9, { r: 9, achse: 'z', in: g }); b.kasten('Schwenkhebel', 'schwarz', -B / 2 + 5, B / 2 - 5, -H / 2 + 6, H / 2 - 28, 9, T, { r: 11, achse: 'z', in: g }); b.zylinder('Zylinderabdeckung', 'led:#4BD35A', 13, 1.2, [0, -18, T], 'z', { in: g }); b.kasten('Schlossgehäuse', 'schwarz', -11, 13, -H / 2 + 14, H / 2 - 20, -42, 0, { r: 2, in: g }); b.kasten('Schließstange', 'zink', -8, 8, 40, 130, -34, -31, { r: 2, achse: 'z', in: g }); b.kasten('Schließstange', 'zink', -8, 8, -112, -52, -34, -31, { r: 2, achse: 'z', in: g }); return g;
+export function elockGriff(b, ziel, art, [x, y, z] = [0, 0, 0]) { // x, y = Mitte des Lochbilds; dahinter Stangenschloss mit kurzen Stangenstücken wie in der EMKA-Darstellung
+  const g = b.gruppe('e-lock Griff', [x, y, z], { in: ziel }), basic = art === '1150', stueck = (xs, y0, y1) => b.kasten('Schließstange 14 × 3', 'zink', xs - 1.5, xs + 1.5, y0, y1, -21, -7, { in: g }); griff(b, g, 0, 0, basic ? 'basic' : art); b.zukauf('stangenschloss', { o: [0, 50, -1.5], u: X, v: NY, in: g, still: true }); stueck(10.2, 32, 128); stueck(-10.2, basic ? -8 : -20, 68);
+  if (art === 'kabel') b.rohr('Anschlusskabel', 'schwarz', 4.5, [[0, -68, -1], [0, -92, -5], [3, -170, -8], [12, -255, -8]], { ecke: 14, in: g }); return g;
 }
 const EINHEIT = { hid: 'Access Unit HID', funk2: 'Access Wireless EU', control: 'Control Unit', locking: 'Locking Unit 1150' };
 export function elockEinheit(b, ziel, art, x = 0) {

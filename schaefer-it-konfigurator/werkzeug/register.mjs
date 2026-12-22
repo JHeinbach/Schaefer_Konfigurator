@@ -1,7 +1,7 @@
 /* Schreibt docs/MASSREGISTER.md aus dem Maßregister (werkzeug/bau/masse.js) und den Produktdaten. Aufruf: npm run register */
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 import { REGISTER } from './bau/masse.js'; import { WIDERSPRUECHE, FEHLT } from './pakete/widersprueche.mjs';
-const W = path.dirname(fileURLToPath(import.meta.url)), P = path.join(W, '..', 'produkte'), KLASSE = { K: 'Katalog oder Datenblatt', N: 'Norm', Z: 'aus Katalogzeichnung gemessen', F: 'aus Produktfoto entzerrt, ± 5 mm', A: 'Annahme', O: 'nicht veröffentlicht' };
+const W = path.dirname(fileURLToPath(import.meta.url)), P = path.join(W, '..', 'produkte'), KLASSE = { K: 'Katalog oder Datenblatt', N: 'Norm', Z: 'aus Katalogzeichnung gemessen', F: 'aus Produktfoto, ± 5 mm (IS-1 eingemessen, ± 1,5 mm)', A: 'Annahme', O: 'nicht veröffentlicht' };
 const wert = v => (Array.isArray(v) ? v.map(x => (typeof x === 'object' ? `(${wert(x)})` : wert(x))).join(' × ') : v && typeof v === 'object' ? Object.entries(v).map(([k, x]) => `${k}: ${wert(x)}`).join('; ') : typeof v === 'number' ? v.toLocaleString('de-DE', { maximumFractionDigits: 3 }) : String(v)), zelle = t => String(t).replaceAll('|', '/').replaceAll('\n', ' ');
 const alle = Object.entries(REGISTER).flatMap(([g, x]) => Object.entries(x.m).map(([n, [w, k, b]]) => ({ g, n, w, k, b, titel: x.titel }))), zahl = k => alle.filter(e => e.k === k).length, offen = alle.filter(e => 'FAO'.includes(e.k));
 for (const e of alle) if (!KLASSE[e.k]) throw new Error(`${e.g}.${e.n}: Klasse ${e.k} unbekannt`);

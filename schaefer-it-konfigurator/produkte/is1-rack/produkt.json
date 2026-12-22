@@ -1,0 +1,8614 @@
+{
+ "id": "is1-rack",
+ "adresse": "is1",
+ "format": 1,
+ "bereich": "it",
+ "umgebung": "rechenzentrum",
+ "umgebungen": [
+  "rechenzentrum",
+  "beton"
+ ],
+ "raeume": [
+  {
+   "id": "rechenzentrum",
+   "name": "Rechenzentrum",
+   "datei": "modelle/rechenzentrum.glb",
+   "farbe": "#C9CED3"
+  }
+ ],
+ "start": {
+  "art": "server",
+  "breite": "800",
+  "hoehe": "2000",
+  "tiefe": "1000",
+  "farbe": "7035"
+ },
+ "rules": [
+  {
+   "when": [
+    {
+     "c": "breite",
+     "in": [
+      "700"
+     ]
+    }
+   ],
+   "then": {
+    "c": "hoehe",
+    "only": [
+     "2000",
+     "2200"
+    ]
+   },
+   "message": "Breite 700 mm gibt es in den Höhen 2.000 und 2.200 mm."
+  },
+  {
+   "when": [
+    {
+     "c": "breite",
+     "in": [
+      "700"
+     ]
+    }
+   ],
+   "then": {
+    "c": "tiefe",
+    "only": [
+     "1000",
+     "1200"
+    ]
+   },
+   "message": "Breite 700 mm gibt es in den Tiefen 1.000 und 1.200 mm."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "colo2",
+      "colo3"
+     ]
+    }
+   ],
+   "then": [
+    {
+     "c": "breite",
+     "not": [
+      "700"
+     ]
+    },
+    {
+     "c": "hoehe",
+     "only": [
+      "2000",
+      "2200"
+     ]
+    },
+    {
+     "c": "tiefe",
+     "only": [
+      "1000",
+      "1200"
+     ]
+    }
+   ],
+   "message": "Colocation-Racks gibt es 600 und 800 mm breit, 2.000 und 2.200 mm hoch, 1.000 und 1.200 mm tief."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "colo2",
+      "colo3"
+     ]
+    }
+   ],
+   "then": [
+    {
+     "c": "vorn",
+     "only": [
+      "loch"
+     ]
+    },
+    {
+     "c": "hinten",
+     "only": [
+      "loch"
+     ]
+    },
+    {
+     "c": "seiten",
+     "only": [
+      "ja"
+     ]
+    }
+   ],
+   "message": "Beim Colocation-Rack hat jedes Abteil vorn und hinten eine eigene Lochtür, die Seiten sind geschlossen."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "colo2",
+      "colo3"
+     ]
+    },
+    {
+     "c": "breite",
+     "in": [
+      "600"
+     ]
+    }
+   ],
+   "then": {
+    "c": "dach",
+    "only": [
+     "zu"
+    ]
+   },
+   "message": "Bei 600 mm Breite kommen die Kabel von unten, das Dach ist geschlossen."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "colo2",
+      "colo3"
+     ]
+    },
+    {
+     "c": "breite",
+     "in": [
+      "800"
+     ]
+    }
+   ],
+   "then": {
+    "c": "dach",
+    "only": [
+     "zwei"
+    ]
+   },
+   "message": "Bei 800 mm Breite hat das Colocation-Rack ein Dach mit Kabeleinführung."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "ip54"
+     ]
+    }
+   ],
+   "then": [
+    {
+     "c": "vorn",
+     "not": [
+      "loch",
+      "loch2",
+      "ohne"
+     ]
+    },
+    {
+     "c": "hinten",
+     "not": [
+      "loch",
+      "loch2",
+      "ohne"
+     ]
+    },
+    {
+     "c": "seiten",
+     "only": [
+      "ja"
+     ]
+    },
+    {
+     "c": "dach",
+     "only": [
+      "zu"
+     ]
+    },
+    {
+     "c": "sockel",
+     "not": [
+      "100-luft",
+      "200-luft"
+     ]
+    }
+   ],
+   "message": "Für Schutzart IP54 muss der Schrank rundum geschlossen sein."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "netzluft"
+     ]
+    }
+   ],
+   "then": {
+    "c": "dach",
+    "only": [
+     "zwei"
+    ]
+   },
+   "message": "Die Lüfter sitzen im zweiteiligen Dach."
+  },
+  {
+   "when": [
+    {
+     "c": "breite",
+     "in": [
+      "600",
+      "700"
+     ]
+    }
+   ],
+   "then": {
+    "c": "vorn",
+    "not": [
+     "loch2",
+     "glas2",
+     "zu2"
+    ]
+   },
+   "message": "Geteilte Türen gibt es für 800 mm breite Racks."
+  },
+  {
+   "when": [
+    {
+     "c": "hoehe",
+     "in": [
+      "1200",
+      "1800"
+     ]
+    }
+   ],
+   "then": {
+    "c": "vorn",
+    "not": [
+     "loch2",
+     "glas2"
+    ]
+   },
+   "message": "Geteilte Loch- und Sichttüren gibt es ab 2.000 mm Höhe."
+  },
+  {
+   "when": [
+    {
+     "c": "hoehe",
+     "in": [
+      "1800"
+     ]
+    }
+   ],
+   "then": {
+    "c": "vorn",
+    "not": [
+     "zu2"
+    ]
+   },
+   "message": "Geteilte Türen gibt es für die Höhen 1.200, 2.000 und 2.200 mm."
+  },
+  {
+   "when": [
+    {
+     "c": "breite",
+     "in": [
+      "600",
+      "700"
+     ]
+    }
+   ],
+   "then": {
+    "c": "hinten",
+    "not": [
+     "loch2",
+     "glas2",
+     "zu2"
+    ]
+   },
+   "message": "Geteilte Türen gibt es für 800 mm breite Racks."
+  },
+  {
+   "when": [
+    {
+     "c": "hoehe",
+     "in": [
+      "1200",
+      "1800"
+     ]
+    }
+   ],
+   "then": {
+    "c": "hinten",
+    "not": [
+     "loch2",
+     "glas2"
+    ]
+   },
+   "message": "Geteilte Loch- und Sichttüren gibt es ab 2.000 mm Höhe."
+  },
+  {
+   "when": [
+    {
+     "c": "hoehe",
+     "in": [
+      "1800"
+     ]
+    }
+   ],
+   "then": {
+    "c": "hinten",
+    "not": [
+     "zu2"
+    ]
+   },
+   "message": "Geteilte Türen gibt es für die Höhen 1.200, 2.000 und 2.200 mm."
+  },
+  {
+   "when": [
+    {
+     "c": "tiefe",
+     "in": [
+      "600"
+     ]
+    }
+   ],
+   "then": {
+    "c": "luefter",
+    "not": [
+     "3"
+    ]
+   },
+   "message": "Bei 600 mm Tiefe ist im Dach Platz für höchstens 4 Lüfter."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "netzluft"
+     ]
+    }
+   ],
+   "then": {
+    "c": "luefter",
+    "not": [
+     "3"
+    ]
+   },
+   "message": "Das Dach nimmt höchstens 6 Lüfter auf, 2 sind schon eingebaut."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "netzluft"
+     ]
+    },
+    {
+     "c": "tiefe",
+     "in": [
+      "600"
+     ]
+    }
+   ],
+   "then": {
+    "c": "luefter",
+    "not": [
+     "2",
+     "3"
+    ]
+   },
+   "message": "Bei 600 mm Tiefe ist im Dach Platz für höchstens 4 Lüfter, 2 sind schon eingebaut."
+  },
+  {
+   "when": [
+    {
+     "c": "breite",
+     "in": [
+      "800"
+     ]
+    },
+    {
+     "c": "tiefe",
+     "in": [
+      "600"
+     ]
+    }
+   ],
+   "then": {
+    "c": "sockel",
+    "only": [
+     "0"
+    ]
+   },
+   "message": "Für 800 × 600 mm gibt es keinen Sockel."
+  },
+  {
+   "when": [
+    {
+     "c": "hoehe",
+     "in": [
+      "1200",
+      "1800"
+     ]
+    }
+   ],
+   "then": {
+    "c": "schottung",
+    "only": [
+     "nein"
+    ]
+   },
+   "message": "Schottsets gibt es für die Höhen 2.000 und 2.200 mm."
+  },
+  {
+   "when": [
+    {
+     "c": "breite",
+     "in": [
+      "600"
+     ]
+    }
+   ],
+   "then": {
+    "c": "kabel",
+    "not": [
+     "manager"
+    ]
+   },
+   "message": "Der vertikale Kabelmanager passt nur in 700 und 800 mm breite Racks."
+  },
+  {
+   "when": [
+    {
+     "c": "hoehe",
+     "in": [
+      "1200",
+      "1800"
+     ]
+    }
+   ],
+   "then": {
+    "c": "kabel",
+    "only": [
+     "ohne"
+    ]
+   },
+   "message": "Kabelmanager und Kabelrinne gibt es für die Höhen 2.000 und 2.200 mm."
+  },
+  {
+   "when": [
+    {
+     "c": "breite",
+     "in": [
+      "600",
+      "700"
+     ]
+    },
+    {
+     "c": "pdus",
+     "in": [
+      "1",
+      "2"
+     ]
+    }
+   ],
+   "then": {
+    "c": "kabel",
+    "not": [
+     "rinne"
+    ]
+   },
+   "message": "Bis 700 mm Breite sitzen die PDUs dort, wo die Kabelrinne wäre."
+  },
+  {
+   "when": [
+    {
+     "c": "hoehe",
+     "in": [
+      "1200"
+     ]
+    }
+   ],
+   "then": {
+    "c": "pduart",
+    "only": [
+     "7860100",
+     "7860202"
+    ]
+   },
+   "message": "Diese PDU ist länger als das Rack hoch ist."
+  },
+  {
+   "when": [
+    {
+     "c": "hoehe",
+     "in": [
+      "1800"
+     ]
+    }
+   ],
+   "then": {
+    "c": "pduart",
+    "only": [
+     "7860100",
+     "7860112",
+     "7860124",
+     "7860202",
+     "7860206",
+     "7860226",
+     "7860306"
+    ]
+   },
+   "message": "Diese PDU ist länger als das Rack hoch ist."
+  },
+  {
+   "when": [
+    {
+     "c": "breite",
+     "in": [
+      "600"
+     ]
+    },
+    {
+     "c": "tiefe",
+     "in": [
+      "600",
+      "800"
+     ]
+    }
+   ],
+   "then": {
+    "c": "pdus",
+    "only": [
+     "0"
+    ]
+   },
+   "message": "Bei 600 mm Breite und geringer Tiefe ist hinter der 19-Zoll-Ebene kein Platz für eine senkrechte PDU."
+  },
+  {
+   "when": [
+    {
+     "c": "hoehe",
+     "in": [
+      "1200"
+     ]
+    }
+   ],
+   "then": {
+    "c": "rangier",
+    "max": 4
+   },
+   "message": "Mehr passt nicht in 25 Höheneinheiten."
+  },
+  {
+   "when": [
+    {
+     "c": "hoehe",
+     "in": [
+      "1200"
+     ]
+    }
+   ],
+   "then": {
+    "c": "buerstenblenden",
+    "max": 2
+   },
+   "message": "Mehr passt nicht in 25 Höheneinheiten."
+  },
+  {
+   "when": [
+    {
+     "c": "hoehe",
+     "in": [
+      "1200"
+     ]
+    }
+   ],
+   "then": {
+    "c": "fachboeden",
+    "max": 2
+   },
+   "message": "Mehr passt nicht in 25 Höheneinheiten."
+  },
+  {
+   "when": [
+    {
+     "c": "hoehe",
+     "in": [
+      "1200"
+     ]
+    }
+   ],
+   "then": {
+    "c": "auszugboeden",
+    "max": 2
+   },
+   "message": "Mehr passt nicht in 25 Höheneinheiten."
+  },
+  {
+   "when": [
+    {
+     "c": "hoehe",
+     "in": [
+      "1200"
+     ]
+    }
+   ],
+   "then": {
+    "c": "blenden",
+    "max": 10
+   },
+   "message": "Mehr passt nicht in 25 Höheneinheiten."
+  },
+  {
+   "when": [
+    {
+     "c": "hoehe",
+     "in": [
+      "1800"
+     ]
+    }
+   ],
+   "then": {
+    "c": "blenden",
+    "max": 10
+   },
+   "message": "Mehr passt nicht in 38 Höheneinheiten."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "colo2",
+      "colo3"
+     ]
+    }
+   ],
+   "then": {
+    "c": "blenden",
+    "max": 10
+   },
+   "message": "Mehr passt nicht in die Abteile."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "colo2",
+      "colo3"
+     ]
+    }
+   ],
+   "then": {
+    "c": "fachboeden",
+    "max": 3
+   },
+   "message": "Mehr passt nicht in die Abteile."
+  },
+  {
+   "when": [
+    {
+     "c": "tiefe",
+     "in": [
+      "600"
+     ]
+    }
+   ],
+   "then": {
+    "c": "fachboeden",
+    "max": 0
+   },
+   "message": "Der Ebenenabstand von 347 mm ist für diesen Fachboden zu klein."
+  },
+  {
+   "when": [
+    {
+     "c": "tiefe",
+     "in": [
+      "600"
+     ]
+    }
+   ],
+   "then": {
+    "c": "auszugboeden",
+    "max": 0
+   },
+   "message": "Der Ebenenabstand von 347 mm ist für diesen Fachboden zu klein."
+  },
+  {
+   "when": [
+    {
+     "c": "tiefe",
+     "in": [
+      "600"
+     ]
+    }
+   ],
+   "then": {
+    "c": "schublade",
+    "only": [
+     "ohne",
+     "2"
+    ]
+   },
+   "message": "Die Schublade mit 1 HE braucht mehr Tiefe."
+  },
+  {
+   "when": [
+    {
+     "c": "dach",
+     "in": [
+      "zu"
+     ]
+    }
+   ],
+   "then": {
+    "c": "trasse",
+    "only": [
+     "ohne"
+    ]
+   },
+   "message": "Die Kabel kommen durch die Bürsten im zweiteiligen Dach in die Trasse."
+  },
+  {
+   "when": [
+    {
+     "c": "tiefe",
+     "in": [
+      "600",
+      "800",
+      "900"
+     ]
+    }
+   ],
+   "then": {
+    "c": "trasse",
+    "only": [
+     "ohne"
+    ]
+   },
+   "message": "Systemträger für Kabeltrassen gibt es für 1.000 und 1.200 mm tiefe Racks."
+  }
+ ],
+ "positions": [
+  {
+   "id": "grund",
+   "role": "main",
+   "restrict": false,
+   "name": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm",
+   "group": "Grundartikel",
+   "qty": 1,
+   "keys": [
+    "art",
+    "breite",
+    "hoehe",
+    "tiefe",
+    "vorn",
+    "hinten",
+    "seiten",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "art": "netz",
+      "breite": "600",
+      "hoehe": "1200",
+      "tiefe": "600",
+      "vorn": "glas",
+      "hinten": "zu",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "sap": "B55612061220",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "netz",
+      "breite": "600",
+      "hoehe": "1200",
+      "tiefe": "600",
+      "vorn": "glas",
+      "hinten": "zu",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "sap": "B55612061225",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "netz",
+      "breite": "600",
+      "hoehe": "2000",
+      "tiefe": "600",
+      "vorn": "glas",
+      "hinten": "zu",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "sap": "B55620061220",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "netz",
+      "breite": "600",
+      "hoehe": "2000",
+      "tiefe": "600",
+      "vorn": "glas",
+      "hinten": "zu",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "sap": "B55620061225",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "netz",
+      "breite": "600",
+      "hoehe": "2000",
+      "tiefe": "800",
+      "vorn": "glas",
+      "hinten": "zu",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "sap": "B55620081220",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "netz",
+      "breite": "600",
+      "hoehe": "2000",
+      "tiefe": "800",
+      "vorn": "glas",
+      "hinten": "zu",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "sap": "B55620081225",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "netz",
+      "breite": "600",
+      "hoehe": "2200",
+      "tiefe": "800",
+      "vorn": "glas",
+      "hinten": "zu",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "sap": "B55622081220",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "netz",
+      "breite": "600",
+      "hoehe": "2200",
+      "tiefe": "800",
+      "vorn": "glas",
+      "hinten": "zu",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "sap": "B55622081225",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "netz",
+      "breite": "600",
+      "hoehe": "1200",
+      "tiefe": "600",
+      "vorn": "glas",
+      "hinten": "zu",
+      "seiten": "nein",
+      "farbe": "7035"
+     },
+     "sap": "B55612061200",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "netz",
+      "breite": "600",
+      "hoehe": "1200",
+      "tiefe": "600",
+      "vorn": "glas",
+      "hinten": "zu",
+      "seiten": "nein",
+      "farbe": "9005"
+     },
+     "sap": "B55612061205",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "netz",
+      "breite": "600",
+      "hoehe": "2000",
+      "tiefe": "600",
+      "vorn": "glas",
+      "hinten": "zu",
+      "seiten": "nein",
+      "farbe": "7035"
+     },
+     "sap": "B55620061200",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "netz",
+      "breite": "600",
+      "hoehe": "2000",
+      "tiefe": "600",
+      "vorn": "glas",
+      "hinten": "zu",
+      "seiten": "nein",
+      "farbe": "9005"
+     },
+     "sap": "B55620061205",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "netz",
+      "breite": "600",
+      "hoehe": "2000",
+      "tiefe": "800",
+      "vorn": "glas",
+      "hinten": "zu",
+      "seiten": "nein",
+      "farbe": "7035"
+     },
+     "sap": "B55620081200",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "netz",
+      "breite": "600",
+      "hoehe": "2000",
+      "tiefe": "800",
+      "vorn": "glas",
+      "hinten": "zu",
+      "seiten": "nein",
+      "farbe": "9005"
+     },
+     "sap": "B55620081205",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "netz",
+      "breite": "600",
+      "hoehe": "2200",
+      "tiefe": "800",
+      "vorn": "glas",
+      "hinten": "zu",
+      "seiten": "nein",
+      "farbe": "7035"
+     },
+     "sap": "B55622081200",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "netz",
+      "breite": "600",
+      "hoehe": "2200",
+      "tiefe": "800",
+      "vorn": "glas",
+      "hinten": "zu",
+      "seiten": "nein",
+      "farbe": "9005"
+     },
+     "sap": "B55622081205",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "netz",
+      "breite": "800",
+      "hoehe": "1200",
+      "tiefe": "800",
+      "vorn": "glas",
+      "hinten": "zu",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "sap": "B55812081220",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "netz",
+      "breite": "800",
+      "hoehe": "1200",
+      "tiefe": "800",
+      "vorn": "glas",
+      "hinten": "zu",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "sap": "B55812081225",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "netz",
+      "breite": "800",
+      "hoehe": "2000",
+      "tiefe": "800",
+      "vorn": "glas",
+      "hinten": "zu",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "sap": "B55820081220",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "netz",
+      "breite": "800",
+      "hoehe": "2000",
+      "tiefe": "800",
+      "vorn": "glas",
+      "hinten": "zu",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "sap": "B55820081225",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "netz",
+      "breite": "800",
+      "hoehe": "2200",
+      "tiefe": "800",
+      "vorn": "glas",
+      "hinten": "zu",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "sap": "B55822081220",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "netz",
+      "breite": "800",
+      "hoehe": "2200",
+      "tiefe": "800",
+      "vorn": "glas",
+      "hinten": "zu",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "sap": "B55822081225",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "netz",
+      "breite": "800",
+      "hoehe": "1200",
+      "tiefe": "800",
+      "vorn": "glas",
+      "hinten": "zu",
+      "seiten": "nein",
+      "farbe": "7035"
+     },
+     "sap": "B55812081200",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "netz",
+      "breite": "800",
+      "hoehe": "1200",
+      "tiefe": "800",
+      "vorn": "glas",
+      "hinten": "zu",
+      "seiten": "nein",
+      "farbe": "9005"
+     },
+     "sap": "B55812081205",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "netz",
+      "breite": "800",
+      "hoehe": "2000",
+      "tiefe": "800",
+      "vorn": "glas",
+      "hinten": "zu",
+      "seiten": "nein",
+      "farbe": "7035"
+     },
+     "sap": "B55820081200",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "netz",
+      "breite": "800",
+      "hoehe": "2000",
+      "tiefe": "800",
+      "vorn": "glas",
+      "hinten": "zu",
+      "seiten": "nein",
+      "farbe": "9005"
+     },
+     "sap": "B55820081205",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "netz",
+      "breite": "800",
+      "hoehe": "2200",
+      "tiefe": "800",
+      "vorn": "glas",
+      "hinten": "zu",
+      "seiten": "nein",
+      "farbe": "7035"
+     },
+     "sap": "B55822081200",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "netz",
+      "breite": "800",
+      "hoehe": "2200",
+      "tiefe": "800",
+      "vorn": "glas",
+      "hinten": "zu",
+      "seiten": "nein",
+      "farbe": "9005"
+     },
+     "sap": "B55822081205",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "netz",
+      "breite": "800",
+      "hoehe": "2000",
+      "tiefe": "800",
+      "vorn": "glas2",
+      "hinten": "zu2",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "sap": "B55820084520",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "netz",
+      "breite": "800",
+      "hoehe": "2000",
+      "tiefe": "800",
+      "vorn": "glas2",
+      "hinten": "zu2",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "sap": "B55820084525",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "netz",
+      "breite": "800",
+      "hoehe": "2200",
+      "tiefe": "800",
+      "vorn": "glas2",
+      "hinten": "zu2",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "sap": "B55822084520",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "netz",
+      "breite": "800",
+      "hoehe": "2200",
+      "tiefe": "800",
+      "vorn": "glas2",
+      "hinten": "zu2",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "sap": "B55822084525",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "netz",
+      "breite": "800",
+      "hoehe": "2000",
+      "tiefe": "800",
+      "vorn": "glas2",
+      "hinten": "zu2",
+      "seiten": "nein",
+      "farbe": "7035"
+     },
+     "sap": "B55820084500",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "netz",
+      "breite": "800",
+      "hoehe": "2000",
+      "tiefe": "800",
+      "vorn": "glas2",
+      "hinten": "zu2",
+      "seiten": "nein",
+      "farbe": "9005"
+     },
+     "sap": "B55820084505",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "netz",
+      "breite": "800",
+      "hoehe": "2200",
+      "tiefe": "800",
+      "vorn": "glas2",
+      "hinten": "zu2",
+      "seiten": "nein",
+      "farbe": "7035"
+     },
+     "sap": "B55822084500",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "netz",
+      "breite": "800",
+      "hoehe": "2200",
+      "tiefe": "800",
+      "vorn": "glas2",
+      "hinten": "zu2",
+      "seiten": "nein",
+      "farbe": "9005"
+     },
+     "sap": "B55822084505",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "netzluft",
+      "breite": "600",
+      "hoehe": "1200",
+      "tiefe": "600",
+      "vorn": "glas",
+      "hinten": "zu",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "sap": "B56612061220",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "netzluft",
+      "breite": "600",
+      "hoehe": "1200",
+      "tiefe": "600",
+      "vorn": "glas",
+      "hinten": "zu",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "sap": "B56612061225",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "netzluft",
+      "breite": "800",
+      "hoehe": "2000",
+      "tiefe": "800",
+      "vorn": "glas",
+      "hinten": "zu",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "sap": "B56820081220",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "netzluft",
+      "breite": "800",
+      "hoehe": "2000",
+      "tiefe": "800",
+      "vorn": "glas",
+      "hinten": "zu",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "sap": "B56820081225",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "netzluft",
+      "breite": "800",
+      "hoehe": "2000",
+      "tiefe": "900",
+      "vorn": "glas",
+      "hinten": "zu",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "sap": "B56820091220",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "netzluft",
+      "breite": "800",
+      "hoehe": "2000",
+      "tiefe": "900",
+      "vorn": "glas",
+      "hinten": "zu",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "sap": "B56820091225",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "netzluft",
+      "breite": "800",
+      "hoehe": "2000",
+      "tiefe": "1000",
+      "vorn": "glas",
+      "hinten": "zu",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "sap": "B56820101220",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "netzluft",
+      "breite": "800",
+      "hoehe": "2000",
+      "tiefe": "1000",
+      "vorn": "glas",
+      "hinten": "zu",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "sap": "B56820101225",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "netzluft",
+      "breite": "800",
+      "hoehe": "2000",
+      "tiefe": "1200",
+      "vorn": "glas",
+      "hinten": "zu",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "sap": "B56820121220",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "netzluft",
+      "breite": "800",
+      "hoehe": "2000",
+      "tiefe": "1200",
+      "vorn": "glas",
+      "hinten": "zu",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "sap": "B56820121225",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "netzluft",
+      "breite": "800",
+      "hoehe": "2000",
+      "tiefe": "800",
+      "vorn": "glas2",
+      "hinten": "zu2",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "sap": "B56820084520",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "netzluft",
+      "breite": "800",
+      "hoehe": "2000",
+      "tiefe": "800",
+      "vorn": "glas2",
+      "hinten": "zu2",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "sap": "B56820084525",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "netzluft",
+      "breite": "800",
+      "hoehe": "2000",
+      "tiefe": "1000",
+      "vorn": "glas2",
+      "hinten": "zu2",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "sap": "B56820104520",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "netzluft",
+      "breite": "800",
+      "hoehe": "2000",
+      "tiefe": "1000",
+      "vorn": "glas2",
+      "hinten": "zu2",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "sap": "B56820104525",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "netzluft",
+      "breite": "800",
+      "hoehe": "2000",
+      "tiefe": "1200",
+      "vorn": "glas2",
+      "hinten": "zu2",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "sap": "B56820124520",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "netzluft",
+      "breite": "800",
+      "hoehe": "2000",
+      "tiefe": "1200",
+      "vorn": "glas2",
+      "hinten": "zu2",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "sap": "B56820124525",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "600",
+      "hoehe": "1200",
+      "tiefe": "900",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "sap": "B50612093320",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "600",
+      "hoehe": "1200",
+      "tiefe": "900",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "sap": "B50612093325",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "600",
+      "hoehe": "2000",
+      "tiefe": "900",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "sap": "B50621093320",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "600",
+      "hoehe": "2000",
+      "tiefe": "900",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "sap": "B50621093325",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "600",
+      "hoehe": "1200",
+      "tiefe": "1000",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "sap": "B50612103320",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "600",
+      "hoehe": "1200",
+      "tiefe": "1000",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "sap": "B50612103325",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "600",
+      "hoehe": "2000",
+      "tiefe": "1000",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "sap": "B50620103320",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "600",
+      "hoehe": "2000",
+      "tiefe": "1000",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "sap": "B50620103325",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "600",
+      "hoehe": "2200",
+      "tiefe": "1000",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "sap": "B50622103320",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "600",
+      "hoehe": "2200",
+      "tiefe": "1000",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "sap": "B50622103325",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "600",
+      "hoehe": "2000",
+      "tiefe": "1200",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "sap": "B50620123320",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "600",
+      "hoehe": "2000",
+      "tiefe": "1200",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "sap": "B50620123325",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "600",
+      "hoehe": "2200",
+      "tiefe": "1200",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "sap": "B50622123320",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "600",
+      "hoehe": "2200",
+      "tiefe": "1200",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "sap": "B50622123325",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "600",
+      "hoehe": "1200",
+      "tiefe": "900",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "nein",
+      "farbe": "7035"
+     },
+     "sap": "B50612093300",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "600",
+      "hoehe": "1200",
+      "tiefe": "900",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "nein",
+      "farbe": "9005"
+     },
+     "sap": "B50612093305",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "600",
+      "hoehe": "2000",
+      "tiefe": "900",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "nein",
+      "farbe": "7035"
+     },
+     "sap": "B50621093300",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "600",
+      "hoehe": "2000",
+      "tiefe": "900",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "nein",
+      "farbe": "9005"
+     },
+     "sap": "B50621093305",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "600",
+      "hoehe": "1200",
+      "tiefe": "1000",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "nein",
+      "farbe": "7035"
+     },
+     "sap": "B50612103300",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "600",
+      "hoehe": "1200",
+      "tiefe": "1000",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "nein",
+      "farbe": "9005"
+     },
+     "sap": "B50612103305",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "600",
+      "hoehe": "2000",
+      "tiefe": "1000",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "nein",
+      "farbe": "7035"
+     },
+     "sap": "B50620103300",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "600",
+      "hoehe": "2000",
+      "tiefe": "1000",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "nein",
+      "farbe": "9005"
+     },
+     "sap": "B50620103305",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "600",
+      "hoehe": "2200",
+      "tiefe": "1000",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "nein",
+      "farbe": "7035"
+     },
+     "sap": "B50622103300",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "600",
+      "hoehe": "2200",
+      "tiefe": "1000",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "nein",
+      "farbe": "9005"
+     },
+     "sap": "B50622103305",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "600",
+      "hoehe": "2000",
+      "tiefe": "1200",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "nein",
+      "farbe": "7035"
+     },
+     "sap": "B50620123300",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "600",
+      "hoehe": "2000",
+      "tiefe": "1200",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "nein",
+      "farbe": "9005"
+     },
+     "sap": "B50620123305",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "600",
+      "hoehe": "2200",
+      "tiefe": "1200",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "nein",
+      "farbe": "7035"
+     },
+     "sap": "B50622123300",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "600",
+      "hoehe": "2200",
+      "tiefe": "1200",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "nein",
+      "farbe": "9005"
+     },
+     "sap": "B50622123305",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "700",
+      "hoehe": "2000",
+      "tiefe": "1000",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "sap": "B50720103320",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "700",
+      "hoehe": "2000",
+      "tiefe": "1000",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "sap": "B50720103325",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "700",
+      "hoehe": "2000",
+      "tiefe": "1200",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "sap": "B50720123320",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "700",
+      "hoehe": "2000",
+      "tiefe": "1200",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "sap": "B50720123325",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "700",
+      "hoehe": "2200",
+      "tiefe": "1000",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "sap": "B50722103320",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "700",
+      "hoehe": "2200",
+      "tiefe": "1000",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "sap": "B50722103325",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "700",
+      "hoehe": "2200",
+      "tiefe": "1200",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "sap": "B50722123320",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "700",
+      "hoehe": "2200",
+      "tiefe": "1200",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "sap": "B50722123325",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "700",
+      "hoehe": "2000",
+      "tiefe": "1000",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "nein",
+      "farbe": "7035"
+     },
+     "sap": "B50720103300",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "700",
+      "hoehe": "2000",
+      "tiefe": "1000",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "nein",
+      "farbe": "9005"
+     },
+     "sap": "B50720103305",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "700",
+      "hoehe": "2000",
+      "tiefe": "1200",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "nein",
+      "farbe": "7035"
+     },
+     "sap": "B50720123300",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "700",
+      "hoehe": "2000",
+      "tiefe": "1200",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "nein",
+      "farbe": "9005"
+     },
+     "sap": "B50720123305",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "700",
+      "hoehe": "2200",
+      "tiefe": "1000",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "nein",
+      "farbe": "7035"
+     },
+     "sap": "B50722103300",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "700",
+      "hoehe": "2200",
+      "tiefe": "1000",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "nein",
+      "farbe": "9005"
+     },
+     "sap": "B50722103305",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "700",
+      "hoehe": "2200",
+      "tiefe": "1200",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "nein",
+      "farbe": "7035"
+     },
+     "sap": "B50722123300",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "700",
+      "hoehe": "2200",
+      "tiefe": "1200",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "nein",
+      "farbe": "9005"
+     },
+     "sap": "B50722123305",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "800",
+      "hoehe": "1200",
+      "tiefe": "900",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "sap": "B50812093320",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "800",
+      "hoehe": "1200",
+      "tiefe": "900",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "sap": "B50812093325",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "800",
+      "hoehe": "2000",
+      "tiefe": "900",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "sap": "B50821093320",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "800",
+      "hoehe": "2000",
+      "tiefe": "900",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "sap": "B50821093325",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "800",
+      "hoehe": "2200",
+      "tiefe": "900",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "sap": "B50822093320",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "800",
+      "hoehe": "2200",
+      "tiefe": "900",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "sap": "B50822093325",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "800",
+      "hoehe": "1200",
+      "tiefe": "1000",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "sap": "B50812103320",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "800",
+      "hoehe": "1200",
+      "tiefe": "1000",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "sap": "B50812103325",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "800",
+      "hoehe": "2000",
+      "tiefe": "1000",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "sap": "B50820103320",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "800",
+      "hoehe": "2000",
+      "tiefe": "1000",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "sap": "B50820103325",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "800",
+      "hoehe": "2200",
+      "tiefe": "1000",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "sap": "B50822103320",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "800",
+      "hoehe": "2200",
+      "tiefe": "1000",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "sap": "B50822103325",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "800",
+      "hoehe": "2000",
+      "tiefe": "1200",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "sap": "B50820123320",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "800",
+      "hoehe": "2000",
+      "tiefe": "1200",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "sap": "B50820123325",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "800",
+      "hoehe": "2200",
+      "tiefe": "1200",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "sap": "B50822123320",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "800",
+      "hoehe": "2200",
+      "tiefe": "1200",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "sap": "B50822123325",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "800",
+      "hoehe": "1200",
+      "tiefe": "900",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "nein",
+      "farbe": "7035"
+     },
+     "sap": "B50812093300",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "800",
+      "hoehe": "1200",
+      "tiefe": "900",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "nein",
+      "farbe": "9005"
+     },
+     "sap": "B50812093305",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "800",
+      "hoehe": "2000",
+      "tiefe": "900",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "nein",
+      "farbe": "7035"
+     },
+     "sap": "B50821093300",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "800",
+      "hoehe": "2000",
+      "tiefe": "900",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "nein",
+      "farbe": "9005"
+     },
+     "sap": "B50821093305",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "800",
+      "hoehe": "2200",
+      "tiefe": "900",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "nein",
+      "farbe": "7035"
+     },
+     "sap": "B50822093300",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "800",
+      "hoehe": "2200",
+      "tiefe": "900",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "nein",
+      "farbe": "9005"
+     },
+     "sap": "B50822093305",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "800",
+      "hoehe": "1200",
+      "tiefe": "1000",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "nein",
+      "farbe": "7035"
+     },
+     "sap": "B50812103300",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "800",
+      "hoehe": "1200",
+      "tiefe": "1000",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "nein",
+      "farbe": "9005"
+     },
+     "sap": "B50812103305",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "800",
+      "hoehe": "2000",
+      "tiefe": "1000",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "nein",
+      "farbe": "7035"
+     },
+     "sap": "B50820103300",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "800",
+      "hoehe": "2000",
+      "tiefe": "1000",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "nein",
+      "farbe": "9005"
+     },
+     "sap": "B50820103305",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "800",
+      "hoehe": "2200",
+      "tiefe": "1000",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "nein",
+      "farbe": "7035"
+     },
+     "sap": "B50822103300",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "800",
+      "hoehe": "2200",
+      "tiefe": "1000",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "nein",
+      "farbe": "9005"
+     },
+     "sap": "B50822103305",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "800",
+      "hoehe": "2000",
+      "tiefe": "1200",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "nein",
+      "farbe": "7035"
+     },
+     "sap": "B50820123300",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "800",
+      "hoehe": "2000",
+      "tiefe": "1200",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "nein",
+      "farbe": "9005"
+     },
+     "sap": "B50820123305",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "800",
+      "hoehe": "2200",
+      "tiefe": "1200",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "nein",
+      "farbe": "7035"
+     },
+     "sap": "B50822123300",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "800",
+      "hoehe": "2200",
+      "tiefe": "1200",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "nein",
+      "farbe": "9005"
+     },
+     "sap": "B50822123305",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "800",
+      "hoehe": "2000",
+      "tiefe": "1000",
+      "vorn": "loch2",
+      "hinten": "loch2",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "sap": "B50820106620",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "800",
+      "hoehe": "2000",
+      "tiefe": "1000",
+      "vorn": "loch2",
+      "hinten": "loch2",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "sap": "B50820106625",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "800",
+      "hoehe": "2200",
+      "tiefe": "1000",
+      "vorn": "loch2",
+      "hinten": "loch2",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "sap": "B50822106620",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "800",
+      "hoehe": "2200",
+      "tiefe": "1000",
+      "vorn": "loch2",
+      "hinten": "loch2",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "sap": "B50822106625",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "800",
+      "hoehe": "2000",
+      "tiefe": "1200",
+      "vorn": "loch2",
+      "hinten": "loch2",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "sap": "B50820126620",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "800",
+      "hoehe": "2000",
+      "tiefe": "1200",
+      "vorn": "loch2",
+      "hinten": "loch2",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "sap": "B50820126625",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "800",
+      "hoehe": "2200",
+      "tiefe": "1200",
+      "vorn": "loch2",
+      "hinten": "loch2",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "sap": "B50822126620",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "800",
+      "hoehe": "2200",
+      "tiefe": "1200",
+      "vorn": "loch2",
+      "hinten": "loch2",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "sap": "B50822126625",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "800",
+      "hoehe": "2000",
+      "tiefe": "1000",
+      "vorn": "loch2",
+      "hinten": "loch2",
+      "seiten": "nein",
+      "farbe": "7035"
+     },
+     "sap": "B50820106600",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "800",
+      "hoehe": "2000",
+      "tiefe": "1000",
+      "vorn": "loch2",
+      "hinten": "loch2",
+      "seiten": "nein",
+      "farbe": "9005"
+     },
+     "sap": "B50820106605",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "800",
+      "hoehe": "2200",
+      "tiefe": "1000",
+      "vorn": "loch2",
+      "hinten": "loch2",
+      "seiten": "nein",
+      "farbe": "7035"
+     },
+     "sap": "B50822106600",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "800",
+      "hoehe": "2200",
+      "tiefe": "1000",
+      "vorn": "loch2",
+      "hinten": "loch2",
+      "seiten": "nein",
+      "farbe": "9005"
+     },
+     "sap": "B50822106605",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "800",
+      "hoehe": "2000",
+      "tiefe": "1200",
+      "vorn": "loch2",
+      "hinten": "loch2",
+      "seiten": "nein",
+      "farbe": "7035"
+     },
+     "sap": "B50820126600",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "800",
+      "hoehe": "2000",
+      "tiefe": "1200",
+      "vorn": "loch2",
+      "hinten": "loch2",
+      "seiten": "nein",
+      "farbe": "9005"
+     },
+     "sap": "B50820126605",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "800",
+      "hoehe": "2200",
+      "tiefe": "1200",
+      "vorn": "loch2",
+      "hinten": "loch2",
+      "seiten": "nein",
+      "farbe": "7035"
+     },
+     "sap": "B50822126600",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "server",
+      "breite": "800",
+      "hoehe": "2200",
+      "tiefe": "1200",
+      "vorn": "loch2",
+      "hinten": "loch2",
+      "seiten": "nein",
+      "farbe": "9005"
+     },
+     "sap": "B50822126605",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "ip54",
+      "breite": "600",
+      "hoehe": "1200",
+      "tiefe": "1000",
+      "vorn": "glas",
+      "hinten": "zu",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "sap": "B51612101220",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "ip54",
+      "breite": "600",
+      "hoehe": "1200",
+      "tiefe": "1000",
+      "vorn": "glas",
+      "hinten": "zu",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "sap": "B51612101225",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "ip54",
+      "breite": "600",
+      "hoehe": "2000",
+      "tiefe": "1000",
+      "vorn": "glas",
+      "hinten": "zu",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "sap": "B51620101220",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "ip54",
+      "breite": "600",
+      "hoehe": "2000",
+      "tiefe": "1000",
+      "vorn": "glas",
+      "hinten": "zu",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "sap": "B51620101225",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "ip54",
+      "breite": "800",
+      "hoehe": "1200",
+      "tiefe": "800",
+      "vorn": "glas",
+      "hinten": "zu",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "sap": "B51812081220",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "ip54",
+      "breite": "800",
+      "hoehe": "1200",
+      "tiefe": "800",
+      "vorn": "glas",
+      "hinten": "zu",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "sap": "B51812081225",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "ip54",
+      "breite": "800",
+      "hoehe": "2000",
+      "tiefe": "800",
+      "vorn": "glas",
+      "hinten": "zu",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "sap": "B51820081220",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "ip54",
+      "breite": "800",
+      "hoehe": "2000",
+      "tiefe": "800",
+      "vorn": "glas",
+      "hinten": "zu",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "sap": "B51820081225",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "ip54",
+      "breite": "800",
+      "hoehe": "2000",
+      "tiefe": "900",
+      "vorn": "glas",
+      "hinten": "zu",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "sap": "B51820091220",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "ip54",
+      "breite": "800",
+      "hoehe": "2000",
+      "tiefe": "900",
+      "vorn": "glas",
+      "hinten": "zu",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "sap": "B51820091225",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "ip54",
+      "breite": "800",
+      "hoehe": "2000",
+      "tiefe": "1000",
+      "vorn": "glas",
+      "hinten": "zu",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "sap": "B51820101220",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "ip54",
+      "breite": "800",
+      "hoehe": "2000",
+      "tiefe": "1000",
+      "vorn": "glas",
+      "hinten": "zu",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "sap": "B51820101225",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "colo2",
+      "breite": "600",
+      "hoehe": "2000",
+      "tiefe": "1000",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "sap": "B52620103320",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "colo2",
+      "breite": "600",
+      "hoehe": "2000",
+      "tiefe": "1000",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "sap": "B52620103325",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "colo2",
+      "breite": "600",
+      "hoehe": "2200",
+      "tiefe": "1000",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "sap": "B52622103320",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "colo2",
+      "breite": "600",
+      "hoehe": "2200",
+      "tiefe": "1000",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "sap": "B52622103325",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "colo2",
+      "breite": "600",
+      "hoehe": "2000",
+      "tiefe": "1200",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "sap": "B52620123320",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "colo2",
+      "breite": "600",
+      "hoehe": "2000",
+      "tiefe": "1200",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "sap": "B52620123325",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "colo2",
+      "breite": "600",
+      "hoehe": "2200",
+      "tiefe": "1200",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "sap": "B52622123320",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "colo2",
+      "breite": "600",
+      "hoehe": "2200",
+      "tiefe": "1200",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "sap": "B52622123325",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "colo2",
+      "breite": "800",
+      "hoehe": "2000",
+      "tiefe": "1000",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "sap": "B52820103320",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "colo2",
+      "breite": "800",
+      "hoehe": "2000",
+      "tiefe": "1000",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "sap": "B52820103325",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "colo2",
+      "breite": "800",
+      "hoehe": "2200",
+      "tiefe": "1000",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "sap": "B52822103320",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "colo2",
+      "breite": "800",
+      "hoehe": "2200",
+      "tiefe": "1000",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "sap": "B52822103325",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "colo2",
+      "breite": "800",
+      "hoehe": "2000",
+      "tiefe": "1200",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "sap": "B52820123320",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "colo2",
+      "breite": "800",
+      "hoehe": "2000",
+      "tiefe": "1200",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "sap": "B52820123325",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "colo2",
+      "breite": "800",
+      "hoehe": "2200",
+      "tiefe": "1200",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "sap": "B52822123320",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "colo2",
+      "breite": "800",
+      "hoehe": "2200",
+      "tiefe": "1200",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "sap": "B52822123325",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "colo3",
+      "breite": "600",
+      "hoehe": "2000",
+      "tiefe": "1000",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "sap": "B53620103320",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "colo3",
+      "breite": "600",
+      "hoehe": "2000",
+      "tiefe": "1000",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "sap": "B53620103325",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "colo3",
+      "breite": "600",
+      "hoehe": "2200",
+      "tiefe": "1000",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "sap": "B53622103320",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "colo3",
+      "breite": "600",
+      "hoehe": "2200",
+      "tiefe": "1000",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "sap": "B53622103325",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "colo3",
+      "breite": "600",
+      "hoehe": "2000",
+      "tiefe": "1200",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "sap": "B53620123320",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "colo3",
+      "breite": "600",
+      "hoehe": "2000",
+      "tiefe": "1200",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "sap": "B53620123325",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "colo3",
+      "breite": "600",
+      "hoehe": "2200",
+      "tiefe": "1200",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "sap": "B53622123320",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "colo3",
+      "breite": "600",
+      "hoehe": "2200",
+      "tiefe": "1200",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "sap": "B53622123325",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "colo3",
+      "breite": "800",
+      "hoehe": "2000",
+      "tiefe": "1000",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "sap": "B53820103320",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "colo3",
+      "breite": "800",
+      "hoehe": "2000",
+      "tiefe": "1000",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "sap": "B53820103325",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "colo3",
+      "breite": "800",
+      "hoehe": "2200",
+      "tiefe": "1000",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "sap": "B53822103320",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "colo3",
+      "breite": "800",
+      "hoehe": "2200",
+      "tiefe": "1000",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "sap": "B53822103325",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "colo3",
+      "breite": "800",
+      "hoehe": "2000",
+      "tiefe": "1200",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "sap": "B53820123320",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "colo3",
+      "breite": "800",
+      "hoehe": "2000",
+      "tiefe": "1200",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "sap": "B53820123325",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "colo3",
+      "breite": "800",
+      "hoehe": "2200",
+      "tiefe": "1200",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "sap": "B53822123320",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {
+      "art": "colo3",
+      "breite": "800",
+      "hoehe": "2200",
+      "tiefe": "1200",
+      "vorn": "loch",
+      "hinten": "loch",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "sap": "B53822123325",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm"
+    },
+    {
+     "v": {},
+     "sap": "B5{art.nr}{breite.nr}{hoehe.nr}{tiefe.nr}{vorn.nr}{hinten.nr}{seiten.nr}{farbe.nr}",
+     "price": null,
+     "text": "IS-1 {art.name} {breite} × {hoehe} × {tiefe} mm, Fronttür {vorn.name}, Rücktür {hinten.name}, {seiten.name} (Nummer nach Systematik, Lieferung auf Anfrage)"
+    }
+   ]
+  },
+  {
+   "id": "sockel",
+   "role": "option",
+   "name": "Sockel {sockel.name}",
+   "qty": 1,
+   "keys": [
+    "breite",
+    "tiefe",
+    "farbe",
+    "sockel"
+   ],
+   "rows": [
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "600",
+      "sockel": "100-luft",
+      "farbe": "7035"
+     },
+     "sap": "506721000",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "600",
+      "sockel": "100-luft",
+      "farbe": "9005"
+     },
+     "sap": "506721050",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "600",
+      "sockel": "100-zu",
+      "farbe": "7035"
+     },
+     "sap": "506723000",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "600",
+      "sockel": "100-zu",
+      "farbe": "9005"
+     },
+     "sap": "506723050",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "600",
+      "sockel": "200-luft",
+      "farbe": "7035"
+     },
+     "sap": "506966200",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "600",
+      "sockel": "200-luft",
+      "farbe": "9005"
+     },
+     "sap": "506966250",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "600",
+      "sockel": "200-zu",
+      "farbe": "7035"
+     },
+     "sap": "506966300",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "600",
+      "sockel": "200-zu",
+      "farbe": "9005"
+     },
+     "sap": "506966350",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "800",
+      "sockel": "100-luft",
+      "farbe": "7035"
+     },
+     "sap": "506722000",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "800",
+      "sockel": "100-luft",
+      "farbe": "9005"
+     },
+     "sap": "506722050",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "800",
+      "sockel": "100-zu",
+      "farbe": "7035"
+     },
+     "sap": "506724000",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "800",
+      "sockel": "100-zu",
+      "farbe": "9005"
+     },
+     "sap": "506724050",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "800",
+      "sockel": "200-luft",
+      "farbe": "7035"
+     },
+     "sap": "506968200",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "800",
+      "sockel": "200-luft",
+      "farbe": "9005"
+     },
+     "sap": "506968250",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "800",
+      "sockel": "200-zu",
+      "farbe": "7035"
+     },
+     "sap": "506968300",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "800",
+      "sockel": "200-zu",
+      "farbe": "9005"
+     },
+     "sap": "506968350",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "900",
+      "sockel": "100-luft",
+      "farbe": "7035"
+     },
+     "sap": "506726000",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "900",
+      "sockel": "100-luft",
+      "farbe": "9005"
+     },
+     "sap": "506726050",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "900",
+      "sockel": "100-zu",
+      "farbe": "7035"
+     },
+     "sap": "506725000",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "900",
+      "sockel": "100-zu",
+      "farbe": "9005"
+     },
+     "sap": "506725050",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "900",
+      "sockel": "200-luft",
+      "farbe": "7035"
+     },
+     "sap": "506969200",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "900",
+      "sockel": "200-luft",
+      "farbe": "9005"
+     },
+     "sap": "506969250",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "900",
+      "sockel": "200-zu",
+      "farbe": "7035"
+     },
+     "sap": "506969300",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "900",
+      "sockel": "200-zu",
+      "farbe": "9005"
+     },
+     "sap": "506969350",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "1000",
+      "sockel": "100-luft",
+      "farbe": "7035"
+     },
+     "sap": "506722500",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "1000",
+      "sockel": "100-luft",
+      "farbe": "9005"
+     },
+     "sap": "506722550",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "1000",
+      "sockel": "100-zu",
+      "farbe": "7035"
+     },
+     "sap": "506723500",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "1000",
+      "sockel": "100-zu",
+      "farbe": "9005"
+     },
+     "sap": "506723550",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "1000",
+      "sockel": "200-luft",
+      "farbe": "7035"
+     },
+     "sap": "506961200",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "1000",
+      "sockel": "200-luft",
+      "farbe": "9005"
+     },
+     "sap": "506961250",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "1000",
+      "sockel": "200-zu",
+      "farbe": "7035"
+     },
+     "sap": "506961300",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "1000",
+      "sockel": "200-zu",
+      "farbe": "9005"
+     },
+     "sap": "506961350",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "1200",
+      "sockel": "100-luft",
+      "farbe": "7035"
+     },
+     "sap": "506728500",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "1200",
+      "sockel": "100-luft",
+      "farbe": "9005"
+     },
+     "sap": "506728550",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "1200",
+      "sockel": "100-zu",
+      "farbe": "7035"
+     },
+     "sap": "506727500",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "1200",
+      "sockel": "100-zu",
+      "farbe": "9005"
+     },
+     "sap": "506727550",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "1200",
+      "sockel": "200-luft",
+      "farbe": "7035"
+     },
+     "sap": "506962200",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "1200",
+      "sockel": "200-luft",
+      "farbe": "9005"
+     },
+     "sap": "506962250",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "1200",
+      "sockel": "200-zu",
+      "farbe": "7035"
+     },
+     "sap": "506962300",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "1200",
+      "sockel": "200-zu",
+      "farbe": "9005"
+     },
+     "sap": "506962350",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "tiefe": "1000",
+      "sockel": "100-luft",
+      "farbe": "7035"
+     },
+     "sap": "506522500",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "tiefe": "1000",
+      "sockel": "100-luft",
+      "farbe": "9005"
+     },
+     "sap": "506522550",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "tiefe": "1000",
+      "sockel": "100-zu",
+      "farbe": "7035"
+     },
+     "sap": "506523500",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "tiefe": "1000",
+      "sockel": "100-zu",
+      "farbe": "9005"
+     },
+     "sap": "506523550",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "tiefe": "1000",
+      "sockel": "200-luft",
+      "farbe": "7035"
+     },
+     "sap": "506971200",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "tiefe": "1000",
+      "sockel": "200-luft",
+      "farbe": "9005"
+     },
+     "sap": "506971250",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "tiefe": "1000",
+      "sockel": "200-zu",
+      "farbe": "7035"
+     },
+     "sap": "506971300",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "tiefe": "1000",
+      "sockel": "200-zu",
+      "farbe": "9005"
+     },
+     "sap": "506971350",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "tiefe": "1200",
+      "sockel": "100-luft",
+      "farbe": "7035"
+     },
+     "sap": "506521500",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "tiefe": "1200",
+      "sockel": "100-luft",
+      "farbe": "9005"
+     },
+     "sap": "506521550",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "tiefe": "1200",
+      "sockel": "100-zu",
+      "farbe": "7035"
+     },
+     "sap": "506524500",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "tiefe": "1200",
+      "sockel": "100-zu",
+      "farbe": "9005"
+     },
+     "sap": "506524550",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "tiefe": "1200",
+      "sockel": "200-luft",
+      "farbe": "7035"
+     },
+     "sap": "506972200",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "tiefe": "1200",
+      "sockel": "200-luft",
+      "farbe": "9005"
+     },
+     "sap": "506972250",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "tiefe": "1200",
+      "sockel": "200-zu",
+      "farbe": "7035"
+     },
+     "sap": "506972300",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "tiefe": "1200",
+      "sockel": "200-zu",
+      "farbe": "9005"
+     },
+     "sap": "506972350",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "800",
+      "sockel": "100-luft",
+      "farbe": "7035"
+     },
+     "sap": "506922000",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "800",
+      "sockel": "100-luft",
+      "farbe": "9005"
+     },
+     "sap": "506922050",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "800",
+      "sockel": "100-zu",
+      "farbe": "7035"
+     },
+     "sap": "506924000",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "800",
+      "sockel": "100-zu",
+      "farbe": "9005"
+     },
+     "sap": "506924050",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "800",
+      "sockel": "200-luft",
+      "farbe": "7035"
+     },
+     "sap": "506922200",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "800",
+      "sockel": "200-luft",
+      "farbe": "9005"
+     },
+     "sap": "506922250",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "800",
+      "sockel": "200-zu",
+      "farbe": "7035"
+     },
+     "sap": "506924200",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "800",
+      "sockel": "200-zu",
+      "farbe": "9005"
+     },
+     "sap": "506924250",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "900",
+      "sockel": "100-luft",
+      "farbe": "7035"
+     },
+     "sap": "506926000",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "900",
+      "sockel": "100-luft",
+      "farbe": "9005"
+     },
+     "sap": "506926050",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "900",
+      "sockel": "100-zu",
+      "farbe": "7035"
+     },
+     "sap": "506925000",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "900",
+      "sockel": "100-zu",
+      "farbe": "9005"
+     },
+     "sap": "506925050",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "900",
+      "sockel": "200-luft",
+      "farbe": "7035"
+     },
+     "sap": "506926200",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "900",
+      "sockel": "200-luft",
+      "farbe": "9005"
+     },
+     "sap": "506926250",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "900",
+      "sockel": "200-zu",
+      "farbe": "7035"
+     },
+     "sap": "506925200",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "900",
+      "sockel": "200-zu",
+      "farbe": "9005"
+     },
+     "sap": "506925250",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "1000",
+      "sockel": "100-luft",
+      "farbe": "7035"
+     },
+     "sap": "506922500",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "1000",
+      "sockel": "100-luft",
+      "farbe": "9005"
+     },
+     "sap": "506922550",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "1000",
+      "sockel": "100-zu",
+      "farbe": "7035"
+     },
+     "sap": "506923500",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "1000",
+      "sockel": "100-zu",
+      "farbe": "9005"
+     },
+     "sap": "506923550",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "1000",
+      "sockel": "200-luft",
+      "farbe": "7035"
+     },
+     "sap": "506928200",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "1000",
+      "sockel": "200-luft",
+      "farbe": "9005"
+     },
+     "sap": "506928260",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "1000",
+      "sockel": "200-zu",
+      "farbe": "7035"
+     },
+     "sap": "506923200",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "1000",
+      "sockel": "200-zu",
+      "farbe": "9005"
+     },
+     "sap": "506923250",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "1200",
+      "sockel": "100-luft",
+      "farbe": "7035"
+     },
+     "sap": "506921500",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "1200",
+      "sockel": "100-luft",
+      "farbe": "9005"
+     },
+     "sap": "506921550",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "1200",
+      "sockel": "100-zu",
+      "farbe": "7035"
+     },
+     "sap": "506924500",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "1200",
+      "sockel": "100-zu",
+      "farbe": "9005"
+     },
+     "sap": "506924550",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "1200",
+      "sockel": "200-luft",
+      "farbe": "7035"
+     },
+     "sap": "506921200",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "1200",
+      "sockel": "200-luft",
+      "farbe": "9005"
+     },
+     "sap": "506921250",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "1200",
+      "sockel": "200-zu",
+      "farbe": "7035"
+     },
+     "sap": "506927200",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "1200",
+      "sockel": "200-zu",
+      "farbe": "9005"
+     },
+     "sap": "506927260",
+     "price": null
+    }
+   ],
+   "group": "Zubehör",
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "server",
+      "colo2",
+      "colo3"
+     ]
+    },
+    {
+     "c": "sockel",
+     "notIn": [
+      "0"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sockel-netz",
+   "role": "option",
+   "name": "Sockel {sockel.name}",
+   "qty": 1,
+   "keys": [
+    "breite",
+    "tiefe",
+    "farbe",
+    "sockel"
+   ],
+   "rows": [
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "600",
+      "sockel": "100-zu",
+      "farbe": "7035"
+     },
+     "sap": "506723000",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "600",
+      "sockel": "100-zu",
+      "farbe": "9005"
+     },
+     "sap": "506723050",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "600",
+      "sockel": "200-luft",
+      "farbe": "7035"
+     },
+     "sap": "506966200",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "600",
+      "sockel": "200-luft",
+      "farbe": "9005"
+     },
+     "sap": "506966250",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "600",
+      "sockel": "200-zu",
+      "farbe": "7035"
+     },
+     "sap": "506966300",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "600",
+      "sockel": "200-zu",
+      "farbe": "9005"
+     },
+     "sap": "506966350",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "800",
+      "sockel": "100-zu",
+      "farbe": "7035"
+     },
+     "sap": "506724000",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "800",
+      "sockel": "100-zu",
+      "farbe": "9005"
+     },
+     "sap": "506724050",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "800",
+      "sockel": "200-luft",
+      "farbe": "7035"
+     },
+     "sap": "506968200",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "800",
+      "sockel": "200-luft",
+      "farbe": "9005"
+     },
+     "sap": "506968250",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "800",
+      "sockel": "200-zu",
+      "farbe": "7035"
+     },
+     "sap": "506968300",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "800",
+      "sockel": "200-zu",
+      "farbe": "9005"
+     },
+     "sap": "506968350",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "900",
+      "sockel": "100-zu",
+      "farbe": "7035"
+     },
+     "sap": "506725000",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "900",
+      "sockel": "100-zu",
+      "farbe": "9005"
+     },
+     "sap": "506725050",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "900",
+      "sockel": "200-luft",
+      "farbe": "7035"
+     },
+     "sap": "506969200",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "900",
+      "sockel": "200-luft",
+      "farbe": "9005"
+     },
+     "sap": "506969250",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "900",
+      "sockel": "200-zu",
+      "farbe": "7035"
+     },
+     "sap": "506969300",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "900",
+      "sockel": "200-zu",
+      "farbe": "9005"
+     },
+     "sap": "506969350",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "1000",
+      "sockel": "100-zu",
+      "farbe": "7035"
+     },
+     "sap": "506723500",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "1000",
+      "sockel": "100-zu",
+      "farbe": "9005"
+     },
+     "sap": "506723550",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "1000",
+      "sockel": "200-luft",
+      "farbe": "7035"
+     },
+     "sap": "506961200",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "1000",
+      "sockel": "200-luft",
+      "farbe": "9005"
+     },
+     "sap": "506961250",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "1000",
+      "sockel": "200-zu",
+      "farbe": "7035"
+     },
+     "sap": "506961300",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "1000",
+      "sockel": "200-zu",
+      "farbe": "9005"
+     },
+     "sap": "506961350",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "1200",
+      "sockel": "100-zu",
+      "farbe": "7035"
+     },
+     "sap": "506727500",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "1200",
+      "sockel": "100-zu",
+      "farbe": "9005"
+     },
+     "sap": "506727550",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "1200",
+      "sockel": "200-luft",
+      "farbe": "7035"
+     },
+     "sap": "506962200",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "1200",
+      "sockel": "200-luft",
+      "farbe": "9005"
+     },
+     "sap": "506962250",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "1200",
+      "sockel": "200-zu",
+      "farbe": "7035"
+     },
+     "sap": "506962300",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "1200",
+      "sockel": "200-zu",
+      "farbe": "9005"
+     },
+     "sap": "506962350",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "tiefe": "1000",
+      "sockel": "100-zu",
+      "farbe": "7035"
+     },
+     "sap": "506523500",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "tiefe": "1000",
+      "sockel": "100-zu",
+      "farbe": "9005"
+     },
+     "sap": "506523550",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "tiefe": "1000",
+      "sockel": "200-luft",
+      "farbe": "7035"
+     },
+     "sap": "506971200",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "tiefe": "1000",
+      "sockel": "200-luft",
+      "farbe": "9005"
+     },
+     "sap": "506971250",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "tiefe": "1000",
+      "sockel": "200-zu",
+      "farbe": "7035"
+     },
+     "sap": "506971300",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "tiefe": "1000",
+      "sockel": "200-zu",
+      "farbe": "9005"
+     },
+     "sap": "506971350",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "tiefe": "1200",
+      "sockel": "100-zu",
+      "farbe": "7035"
+     },
+     "sap": "506524500",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "tiefe": "1200",
+      "sockel": "100-zu",
+      "farbe": "9005"
+     },
+     "sap": "506524550",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "tiefe": "1200",
+      "sockel": "200-luft",
+      "farbe": "7035"
+     },
+     "sap": "506972200",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "tiefe": "1200",
+      "sockel": "200-luft",
+      "farbe": "9005"
+     },
+     "sap": "506972250",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "tiefe": "1200",
+      "sockel": "200-zu",
+      "farbe": "7035"
+     },
+     "sap": "506972300",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "tiefe": "1200",
+      "sockel": "200-zu",
+      "farbe": "9005"
+     },
+     "sap": "506972350",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "800",
+      "sockel": "100-zu",
+      "farbe": "7035"
+     },
+     "sap": "506924000",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "800",
+      "sockel": "100-zu",
+      "farbe": "9005"
+     },
+     "sap": "506924050",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "800",
+      "sockel": "200-luft",
+      "farbe": "7035"
+     },
+     "sap": "506922200",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "800",
+      "sockel": "200-luft",
+      "farbe": "9005"
+     },
+     "sap": "506922250",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "800",
+      "sockel": "200-zu",
+      "farbe": "7035"
+     },
+     "sap": "506924200",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "800",
+      "sockel": "200-zu",
+      "farbe": "9005"
+     },
+     "sap": "506924250",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "900",
+      "sockel": "100-zu",
+      "farbe": "7035"
+     },
+     "sap": "506925000",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "900",
+      "sockel": "100-zu",
+      "farbe": "9005"
+     },
+     "sap": "506925050",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "900",
+      "sockel": "200-luft",
+      "farbe": "7035"
+     },
+     "sap": "506926200",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "900",
+      "sockel": "200-luft",
+      "farbe": "9005"
+     },
+     "sap": "506926250",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "900",
+      "sockel": "200-zu",
+      "farbe": "7035"
+     },
+     "sap": "506925200",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "900",
+      "sockel": "200-zu",
+      "farbe": "9005"
+     },
+     "sap": "506925250",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "1000",
+      "sockel": "100-zu",
+      "farbe": "7035"
+     },
+     "sap": "506923500",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "1000",
+      "sockel": "100-zu",
+      "farbe": "9005"
+     },
+     "sap": "506923550",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "1000",
+      "sockel": "200-luft",
+      "farbe": "7035"
+     },
+     "sap": "506928200",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "1000",
+      "sockel": "200-luft",
+      "farbe": "9005"
+     },
+     "sap": "506928260",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "1000",
+      "sockel": "200-zu",
+      "farbe": "7035"
+     },
+     "sap": "506923200",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "1000",
+      "sockel": "200-zu",
+      "farbe": "9005"
+     },
+     "sap": "506923250",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "1200",
+      "sockel": "100-zu",
+      "farbe": "7035"
+     },
+     "sap": "506924500",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "1200",
+      "sockel": "100-zu",
+      "farbe": "9005"
+     },
+     "sap": "506924550",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "1200",
+      "sockel": "200-luft",
+      "farbe": "7035"
+     },
+     "sap": "506921200",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "1200",
+      "sockel": "200-luft",
+      "farbe": "9005"
+     },
+     "sap": "506921250",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "1200",
+      "sockel": "200-zu",
+      "farbe": "7035"
+     },
+     "sap": "506927200",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "1200",
+      "sockel": "200-zu",
+      "farbe": "9005"
+     },
+     "sap": "506927260",
+     "price": null
+    }
+   ],
+   "group": "Zubehör",
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "netz",
+      "netzluft"
+     ]
+    },
+    {
+     "c": "sockel",
+     "notIn": [
+      "0",
+      "100-luft"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sockel-ip54",
+   "role": "option",
+   "name": "Sockel {sockel.name}",
+   "qty": 1,
+   "keys": [
+    "breite",
+    "tiefe",
+    "farbe",
+    "sockel"
+   ],
+   "rows": [
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "600",
+      "sockel": "100-luft",
+      "farbe": "7035"
+     },
+     "sap": "506721000",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "600",
+      "sockel": "100-luft",
+      "farbe": "9005"
+     },
+     "sap": "506721050",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "600",
+      "sockel": "200-luft",
+      "farbe": "7035"
+     },
+     "sap": "506966200",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "600",
+      "sockel": "200-luft",
+      "farbe": "9005"
+     },
+     "sap": "506966250",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "600",
+      "sockel": "200-zu",
+      "farbe": "7035"
+     },
+     "sap": "506966300",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "600",
+      "sockel": "200-zu",
+      "farbe": "9005"
+     },
+     "sap": "506966350",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "800",
+      "sockel": "100-luft",
+      "farbe": "7035"
+     },
+     "sap": "506722000",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "800",
+      "sockel": "100-luft",
+      "farbe": "9005"
+     },
+     "sap": "506722050",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "800",
+      "sockel": "200-luft",
+      "farbe": "7035"
+     },
+     "sap": "506968200",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "800",
+      "sockel": "200-luft",
+      "farbe": "9005"
+     },
+     "sap": "506968250",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "800",
+      "sockel": "200-zu",
+      "farbe": "7035"
+     },
+     "sap": "506968300",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "800",
+      "sockel": "200-zu",
+      "farbe": "9005"
+     },
+     "sap": "506968350",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "900",
+      "sockel": "100-luft",
+      "farbe": "7035"
+     },
+     "sap": "506726000",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "900",
+      "sockel": "100-luft",
+      "farbe": "9005"
+     },
+     "sap": "506726050",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "900",
+      "sockel": "200-luft",
+      "farbe": "7035"
+     },
+     "sap": "506969200",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "900",
+      "sockel": "200-luft",
+      "farbe": "9005"
+     },
+     "sap": "506969250",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "900",
+      "sockel": "200-zu",
+      "farbe": "7035"
+     },
+     "sap": "506969300",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "900",
+      "sockel": "200-zu",
+      "farbe": "9005"
+     },
+     "sap": "506969350",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "1000",
+      "sockel": "100-luft",
+      "farbe": "7035"
+     },
+     "sap": "506722500",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "1000",
+      "sockel": "100-luft",
+      "farbe": "9005"
+     },
+     "sap": "506722550",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "1000",
+      "sockel": "200-luft",
+      "farbe": "7035"
+     },
+     "sap": "506961200",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "1000",
+      "sockel": "200-luft",
+      "farbe": "9005"
+     },
+     "sap": "506961250",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "1000",
+      "sockel": "200-zu",
+      "farbe": "7035"
+     },
+     "sap": "506961300",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "1000",
+      "sockel": "200-zu",
+      "farbe": "9005"
+     },
+     "sap": "506961350",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "1200",
+      "sockel": "100-luft",
+      "farbe": "7035"
+     },
+     "sap": "506728500",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "1200",
+      "sockel": "100-luft",
+      "farbe": "9005"
+     },
+     "sap": "506728550",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "1200",
+      "sockel": "200-luft",
+      "farbe": "7035"
+     },
+     "sap": "506962200",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "1200",
+      "sockel": "200-luft",
+      "farbe": "9005"
+     },
+     "sap": "506962250",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "1200",
+      "sockel": "200-zu",
+      "farbe": "7035"
+     },
+     "sap": "506962300",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "1200",
+      "sockel": "200-zu",
+      "farbe": "9005"
+     },
+     "sap": "506962350",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "tiefe": "1000",
+      "sockel": "100-luft",
+      "farbe": "7035"
+     },
+     "sap": "506522500",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "tiefe": "1000",
+      "sockel": "100-luft",
+      "farbe": "9005"
+     },
+     "sap": "506522550",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "tiefe": "1000",
+      "sockel": "200-luft",
+      "farbe": "7035"
+     },
+     "sap": "506971200",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "tiefe": "1000",
+      "sockel": "200-luft",
+      "farbe": "9005"
+     },
+     "sap": "506971250",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "tiefe": "1000",
+      "sockel": "200-zu",
+      "farbe": "7035"
+     },
+     "sap": "506971300",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "tiefe": "1000",
+      "sockel": "200-zu",
+      "farbe": "9005"
+     },
+     "sap": "506971350",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "tiefe": "1200",
+      "sockel": "100-luft",
+      "farbe": "7035"
+     },
+     "sap": "506521500",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "tiefe": "1200",
+      "sockel": "100-luft",
+      "farbe": "9005"
+     },
+     "sap": "506521550",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "tiefe": "1200",
+      "sockel": "200-luft",
+      "farbe": "7035"
+     },
+     "sap": "506972200",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "tiefe": "1200",
+      "sockel": "200-luft",
+      "farbe": "9005"
+     },
+     "sap": "506972250",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "tiefe": "1200",
+      "sockel": "200-zu",
+      "farbe": "7035"
+     },
+     "sap": "506972300",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "tiefe": "1200",
+      "sockel": "200-zu",
+      "farbe": "9005"
+     },
+     "sap": "506972350",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "800",
+      "sockel": "100-luft",
+      "farbe": "7035"
+     },
+     "sap": "506922000",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "800",
+      "sockel": "100-luft",
+      "farbe": "9005"
+     },
+     "sap": "506922050",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "800",
+      "sockel": "200-luft",
+      "farbe": "7035"
+     },
+     "sap": "506922200",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "800",
+      "sockel": "200-luft",
+      "farbe": "9005"
+     },
+     "sap": "506922250",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "800",
+      "sockel": "200-zu",
+      "farbe": "7035"
+     },
+     "sap": "506924200",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "800",
+      "sockel": "200-zu",
+      "farbe": "9005"
+     },
+     "sap": "506924250",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "900",
+      "sockel": "100-luft",
+      "farbe": "7035"
+     },
+     "sap": "506926000",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "900",
+      "sockel": "100-luft",
+      "farbe": "9005"
+     },
+     "sap": "506926050",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "900",
+      "sockel": "200-luft",
+      "farbe": "7035"
+     },
+     "sap": "506926200",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "900",
+      "sockel": "200-luft",
+      "farbe": "9005"
+     },
+     "sap": "506926250",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "900",
+      "sockel": "200-zu",
+      "farbe": "7035"
+     },
+     "sap": "506925200",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "900",
+      "sockel": "200-zu",
+      "farbe": "9005"
+     },
+     "sap": "506925250",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "1000",
+      "sockel": "100-luft",
+      "farbe": "7035"
+     },
+     "sap": "506922500",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "1000",
+      "sockel": "100-luft",
+      "farbe": "9005"
+     },
+     "sap": "506922550",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "1000",
+      "sockel": "200-luft",
+      "farbe": "7035"
+     },
+     "sap": "506928200",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "1000",
+      "sockel": "200-luft",
+      "farbe": "9005"
+     },
+     "sap": "506928260",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "1000",
+      "sockel": "200-zu",
+      "farbe": "7035"
+     },
+     "sap": "506923200",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "1000",
+      "sockel": "200-zu",
+      "farbe": "9005"
+     },
+     "sap": "506923250",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "1200",
+      "sockel": "100-luft",
+      "farbe": "7035"
+     },
+     "sap": "506921500",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "1200",
+      "sockel": "100-luft",
+      "farbe": "9005"
+     },
+     "sap": "506921550",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "1200",
+      "sockel": "200-luft",
+      "farbe": "7035"
+     },
+     "sap": "506921200",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "1200",
+      "sockel": "200-luft",
+      "farbe": "9005"
+     },
+     "sap": "506921250",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "1200",
+      "sockel": "200-zu",
+      "farbe": "7035"
+     },
+     "sap": "506927200",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "1200",
+      "sockel": "200-zu",
+      "farbe": "9005"
+     },
+     "sap": "506927260",
+     "price": null
+    }
+   ],
+   "group": "Zubehör",
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "ip54"
+     ]
+    },
+    {
+     "c": "sockel",
+     "notIn": [
+      "0",
+      "100-zu"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dach",
+   "role": "option",
+   "name": "Dach geschlossen IP54",
+   "qty": 1,
+   "keys": [
+    "breite",
+    "tiefe",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "600",
+      "farbe": "7035"
+     },
+     "sap": "506705010",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "600",
+      "farbe": "9005"
+     },
+     "sap": "506705060",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "800",
+      "farbe": "7035"
+     },
+     "sap": "506706010",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "800",
+      "farbe": "9005"
+     },
+     "sap": "506706060",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "900",
+      "farbe": "7035"
+     },
+     "sap": "506720010",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "900",
+      "farbe": "9005"
+     },
+     "sap": "506720060",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "1000",
+      "farbe": "7035"
+     },
+     "sap": "506730010",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "1000",
+      "farbe": "9005"
+     },
+     "sap": "506730060",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "1200",
+      "farbe": "7035"
+     },
+     "sap": "506740010",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "1200",
+      "farbe": "9005"
+     },
+     "sap": "506740090",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "tiefe": "1000",
+      "farbe": "7035"
+     },
+     "sap": "506520120",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "tiefe": "1000",
+      "farbe": "9005"
+     },
+     "sap": "506520150",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "tiefe": "1200",
+      "farbe": "7035"
+     },
+     "sap": "506521120",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "tiefe": "1200",
+      "farbe": "9005"
+     },
+     "sap": "506521150",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "600",
+      "farbe": "7035"
+     },
+     "sap": "506905010",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "600",
+      "farbe": "9005"
+     },
+     "sap": "506905050",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "800",
+      "farbe": "7035"
+     },
+     "sap": "506915010",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "800",
+      "farbe": "9005"
+     },
+     "sap": "506951050",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "900",
+      "farbe": "7035"
+     },
+     "sap": "506920010",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "900",
+      "farbe": "9005"
+     },
+     "sap": "506920060",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "1000",
+      "farbe": "7035"
+     },
+     "sap": "506930010",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "1000",
+      "farbe": "9005"
+     },
+     "sap": "506930050",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "1200",
+      "farbe": "7035"
+     },
+     "sap": "506940010",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "1200",
+      "farbe": "9005"
+     },
+     "sap": "506940050",
+     "price": null
+    }
+   ],
+   "group": "Zubehör",
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "server",
+      "netz"
+     ]
+    },
+    {
+     "c": "dach",
+     "in": [
+      "zu"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rollen",
+   "role": "option",
+   "name": "Lenkrollen, 4 Stück",
+   "qty": 1,
+   "sap": "506790300",
+   "text": "Lenkrollen, 4 Stück",
+   "when": [
+    {
+     "c": "stand",
+     "in": [
+      "rollen"
+     ]
+    },
+    {
+     "c": "sockel",
+     "in": [
+      "0"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "boden",
+   "role": "option",
+   "name": "Bodenmodul {boden.name}",
+   "qty": 1,
+   "keys": [
+    "breite",
+    "tiefe",
+    "boden"
+   ],
+   "rows": [
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "600",
+      "boden": "kabel"
+     },
+     "sap": "507006060",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "600",
+      "boden": "zu"
+     },
+     "sap": "509606000",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "800",
+      "boden": "kabel"
+     },
+     "sap": "507006080",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "800",
+      "boden": "zu"
+     },
+     "sap": "509608000",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "900",
+      "boden": "kabel"
+     },
+     "sap": "507006090",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "900",
+      "boden": "zu"
+     },
+     "sap": "509609000",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "1000",
+      "boden": "kabel"
+     },
+     "sap": "507006100",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "1000",
+      "boden": "zu"
+     },
+     "sap": "509601000",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "1200",
+      "boden": "kabel"
+     },
+     "sap": "507006120",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "1200",
+      "boden": "zu"
+     },
+     "sap": "509601200",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "tiefe": "1000",
+      "boden": "kabel"
+     },
+     "sap": "507007100",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "tiefe": "1000",
+      "boden": "zu"
+     },
+     "sap": "507601000",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "tiefe": "1200",
+      "boden": "kabel"
+     },
+     "sap": "507007120",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "tiefe": "1200",
+      "boden": "zu"
+     },
+     "sap": "507601200",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "800",
+      "boden": "kabel"
+     },
+     "sap": "507008080",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "800",
+      "boden": "zu"
+     },
+     "sap": "508808000",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "900",
+      "boden": "kabel"
+     },
+     "sap": "507008090",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "900",
+      "boden": "zu"
+     },
+     "sap": "508809000",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "1000",
+      "boden": "kabel"
+     },
+     "sap": "507008100",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "1000",
+      "boden": "zu"
+     },
+     "sap": "508801000",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "1200",
+      "boden": "kabel"
+     },
+     "sap": "507008120",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "1200",
+      "boden": "zu"
+     },
+     "sap": "508801200",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "600",
+      "boden": "kabel"
+     },
+     "sap": "507008060",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "600",
+      "boden": "zu"
+     },
+     "sap": "508806000",
+     "price": null
+    }
+   ],
+   "group": "Zubehör",
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "server",
+      "netz",
+      "netzluft"
+     ]
+    },
+    {
+     "c": "boden",
+     "notIn": [
+      "ohne"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "luefter",
+   "role": "option",
+   "name": "Lüftermodul 2-fach",
+   "qty": "{luefter}",
+   "sap": "7719300",
+   "text": "Lüftermodul 2-fach",
+   "when": [
+    {
+     "c": "luefter",
+     "notIn": [
+      "0"
+     ]
+    },
+    {
+     "c": "dach",
+     "in": [
+      "zwei"
+     ]
+    },
+    {
+     "c": "art",
+     "in": [
+      "server",
+      "netz",
+      "netzluft"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "griffe",
+   "role": "option",
+   "name": "Schwenkgriff {schloss.name}",
+   "qty": "({vorn.griffe} + {hinten.griffe}) * {art.abteile}",
+   "keys": [
+    "schloss"
+   ],
+   "rows": [
+    {
+     "v": {
+      "schloss": "funk"
+     },
+     "sap": "7809010",
+     "price": null
+    },
+    {
+     "v": {
+      "schloss": "kabel"
+     },
+     "sap": "7809000",
+     "price": null
+    },
+    {
+     "v": {
+      "schloss": "allein"
+     },
+     "sap": "7809020",
+     "price": null
+    },
+    {
+     "v": {
+      "schloss": "basic"
+     },
+     "sap": "7809040",
+     "price": null
+    }
+   ],
+   "group": "Zubehör",
+   "when": [
+    {
+     "c": "schloss",
+     "notIn": [
+      "griff"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "schott",
+   "role": "option",
+   "name": "Schottset",
+   "qty": 1,
+   "keys": [
+    "breite",
+    "hoehe",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "breite": "600",
+      "hoehe": "2000",
+      "farbe": "7035"
+     },
+     "sap": "506602000",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "hoehe": "2000",
+      "farbe": "9005"
+     },
+     "sap": "506602050",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "hoehe": "2200",
+      "farbe": "7035"
+     },
+     "sap": "506602200",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "hoehe": "2200",
+      "farbe": "9005"
+     },
+     "sap": "506602250",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "hoehe": "2000",
+      "farbe": "7035"
+     },
+     "sap": "507702000",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "hoehe": "2000",
+      "farbe": "9005"
+     },
+     "sap": "507702050",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "hoehe": "2200",
+      "farbe": "7035"
+     },
+     "sap": "507702200",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "hoehe": "2200",
+      "farbe": "9005"
+     },
+     "sap": "507702250",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "hoehe": "2000",
+      "farbe": "7035"
+     },
+     "sap": "506802000",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "hoehe": "2000",
+      "farbe": "9005"
+     },
+     "sap": "506802050",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "hoehe": "2200",
+      "farbe": "7035"
+     },
+     "sap": "506802200",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "hoehe": "2200",
+      "farbe": "9005"
+     },
+     "sap": "506802250",
+     "price": null
+    }
+   ],
+   "group": "Zubehör",
+   "when": [
+    {
+     "c": "schottung",
+     "in": [
+      "ja"
+     ]
+    },
+    {
+     "c": "kabel",
+     "notIn": [
+      "manager"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "schott-manager",
+   "role": "option",
+   "name": "Schottset für vertikale Kabelmanager",
+   "qty": 1,
+   "keys": [
+    "breite",
+    "hoehe",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "breite": "800",
+      "hoehe": "2000",
+      "farbe": "7035"
+     },
+     "sap": "506009000",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "hoehe": "2000",
+      "farbe": "9005"
+     },
+     "sap": "506009050",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "hoehe": "2200",
+      "farbe": "7035"
+     },
+     "sap": "506010000",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "hoehe": "2200",
+      "farbe": "9005"
+     },
+     "sap": "506010050",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "hoehe": "2000",
+      "farbe": "7035"
+     },
+     "sap": "506009200",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "hoehe": "2000",
+      "farbe": "9005"
+     },
+     "sap": "506009250",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "hoehe": "2200",
+      "farbe": "7035"
+     },
+     "sap": "506010200",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "hoehe": "2200",
+      "farbe": "9005"
+     },
+     "sap": "506010250",
+     "price": null
+    }
+   ],
+   "group": "Zubehör",
+   "when": [
+    {
+     "c": "schottung",
+     "in": [
+      "ja"
+     ]
+    },
+    {
+     "c": "kabel",
+     "in": [
+      "manager"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kabelrinne",
+   "role": "option",
+   "name": "Kabelrinne B 100",
+   "qty": 2,
+   "keys": [
+    "hoehe",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "hoehe": "2000",
+      "farbe": "7035"
+     },
+     "sap": "506102000",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2000",
+      "farbe": "9005"
+     },
+     "sap": "506102050",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "farbe": "7035"
+     },
+     "sap": "506102200",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "farbe": "9005"
+     },
+     "sap": "506102250",
+     "price": null
+    }
+   ],
+   "group": "Zubehör",
+   "when": [
+    {
+     "c": "kabel",
+     "in": [
+      "rinne"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kabelmanager",
+   "role": "option",
+   "name": "Kabelmanager vertikal",
+   "qty": "{breite} / 100 - 6",
+   "keys": [
+    "breite",
+    "hoehe",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "breite": "700",
+      "hoehe": "2000",
+      "farbe": "7035"
+     },
+     "sap": "506001000",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "hoehe": "2000",
+      "farbe": "9005"
+     },
+     "sap": "506001050",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "hoehe": "2000",
+      "farbe": "7035"
+     },
+     "sap": "506001000",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "hoehe": "2000",
+      "farbe": "9005"
+     },
+     "sap": "506001050",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "hoehe": "2200",
+      "farbe": "7035"
+     },
+     "sap": "506002000",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "hoehe": "2200",
+      "farbe": "9005"
+     },
+     "sap": "506002050",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "hoehe": "2200",
+      "farbe": "7035"
+     },
+     "sap": "506002000",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "hoehe": "2200",
+      "farbe": "9005"
+     },
+     "sap": "506002050",
+     "price": null
+    }
+   ],
+   "group": "Zubehör",
+   "when": [
+    {
+     "c": "kabel",
+     "in": [
+      "manager"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "systemtraeger",
+   "role": "option",
+   "name": "Systemträger für Kabeltrassen",
+   "qty": 2,
+   "keys": [
+    "tiefe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "tiefe": "1000"
+     },
+     "sap": "506780400",
+     "price": null
+    },
+    {
+     "v": {
+      "tiefe": "1200"
+     },
+     "sap": "506780450",
+     "price": null
+    }
+   ],
+   "group": "Zubehör",
+   "when": [
+    {
+     "c": "trasse",
+     "notIn": [
+      "ohne"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pdu",
+   "role": "option",
+   "name": "iFlex Rack PDU {pduart.name}",
+   "qty": "{pdus}",
+   "keys": [
+    "pduart"
+   ],
+   "rows": [
+    {
+     "v": {
+      "pduart": "7860100"
+     },
+     "sap": "7860100",
+     "price": null
+    },
+    {
+     "v": {
+      "pduart": "7860112"
+     },
+     "sap": "7860112",
+     "price": null
+    },
+    {
+     "v": {
+      "pduart": "7860124"
+     },
+     "sap": "7860124",
+     "price": null
+    },
+    {
+     "v": {
+      "pduart": "7860202"
+     },
+     "sap": "7860202",
+     "price": null
+    },
+    {
+     "v": {
+      "pduart": "7860206"
+     },
+     "sap": "7860206",
+     "price": null
+    },
+    {
+     "v": {
+      "pduart": "7860208"
+     },
+     "sap": "7860208",
+     "price": null
+    },
+    {
+     "v": {
+      "pduart": "7860226"
+     },
+     "sap": "7860226",
+     "price": null
+    },
+    {
+     "v": {
+      "pduart": "7860228"
+     },
+     "sap": "7860228",
+     "price": null
+    },
+    {
+     "v": {
+      "pduart": "7860306"
+     },
+     "sap": "7860306",
+     "price": null
+    }
+   ],
+   "group": "Stromverteilung",
+   "when": [
+    {
+     "c": "pdus",
+     "notIn": [
+      "0"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pduwinkel",
+   "role": "option",
+   "name": "IS-1 Montageset Smart PDU 1",
+   "qty": "{pdus}",
+   "sap": "7782740",
+   "text": "IS-1 Montageset Smart PDU 1",
+   "when": [
+    {
+     "c": "pdus",
+     "notIn": [
+      "0"
+     ]
+    }
+   ],
+   "group": "Stromverteilung"
+  },
+  {
+   "id": "rangier",
+   "role": "option",
+   "name": "Rangierpanel {rangierart.name}",
+   "qty": "{rangier}",
+   "keys": [
+    "rangierart",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "rangierart": "kunststoff",
+      "farbe": "7035"
+     },
+     "sap": "7970000",
+     "price": null
+    },
+    {
+     "v": {
+      "rangierart": "kunststoff",
+      "farbe": "9005"
+     },
+     "sap": "7970050",
+     "price": null
+    },
+    {
+     "v": {
+      "rangierart": "stahl1",
+      "farbe": "7035"
+     },
+     "sap": "7979100",
+     "price": null
+    },
+    {
+     "v": {
+      "rangierart": "stahl1",
+      "farbe": "9005"
+     },
+     "sap": "7979250",
+     "price": null
+    },
+    {
+     "v": {
+      "rangierart": "chrom75",
+      "farbe": "7035"
+     },
+     "sap": "7979000",
+     "price": null
+    },
+    {
+     "v": {
+      "rangierart": "chrom75",
+      "farbe": "9005"
+     },
+     "sap": "7979050",
+     "price": null
+    },
+    {
+     "v": {
+      "rangierart": "chrom110",
+      "farbe": "7035"
+     },
+     "sap": "7979600",
+     "price": null
+    },
+    {
+     "v": {
+      "rangierart": "chrom110",
+      "farbe": "9005"
+     },
+     "sap": "7979650",
+     "price": null
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "buerste",
+   "role": "option",
+   "name": "Kabeleinführblende SnapIn (VE 2)",
+   "qty": "{buerstenblenden} / 2",
+   "keys": [
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "farbe": "7035"
+     },
+     "sap": "507977600",
+     "price": null
+    },
+    {
+     "v": {
+      "farbe": "9005"
+     },
+     "sap": "507977650",
+     "price": null
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "blende",
+   "role": "option",
+   "name": "Blindblende SnapIn 1 HE (VE 10)",
+   "qty": "{blenden} / 10",
+   "keys": [
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "farbe": "7035"
+     },
+     "sap": "507976000",
+     "price": null
+    },
+    {
+     "v": {
+      "farbe": "9005"
+     },
+     "sap": "507976050",
+     "price": null
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "boeden",
+   "role": "option",
+   "name": "Fachboden fest 1 HE",
+   "qty": "{fachboeden}",
+   "keys": [
+    "tiefe",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "tiefe": "800",
+      "farbe": "7035"
+     },
+     "sap": "6550500",
+     "price": null
+    },
+    {
+     "v": {
+      "tiefe": "800",
+      "farbe": "9005"
+     },
+     "sap": "6550550",
+     "price": null
+    },
+    {
+     "v": {
+      "tiefe": "900",
+      "farbe": "7035"
+     },
+     "sap": "6550600",
+     "price": null
+    },
+    {
+     "v": {
+      "tiefe": "900",
+      "farbe": "9005"
+     },
+     "sap": "6550650",
+     "price": null
+    },
+    {
+     "v": {
+      "tiefe": "1000",
+      "farbe": "7035"
+     },
+     "sap": "6550600",
+     "price": null
+    },
+    {
+     "v": {
+      "tiefe": "1000",
+      "farbe": "9005"
+     },
+     "sap": "6550650",
+     "price": null
+    },
+    {
+     "v": {
+      "tiefe": "1200",
+      "farbe": "7035"
+     },
+     "sap": "6550600",
+     "price": null
+    },
+    {
+     "v": {
+      "tiefe": "1200",
+      "farbe": "9005"
+     },
+     "sap": "6550650",
+     "price": null
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "auszug",
+   "role": "option",
+   "name": "Fachboden Vollauszug",
+   "qty": "{auszugboeden}",
+   "keys": [
+    "tiefe",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "tiefe": "800",
+      "farbe": "7035"
+     },
+     "sap": "6760500",
+     "price": null
+    },
+    {
+     "v": {
+      "tiefe": "800",
+      "farbe": "9005"
+     },
+     "sap": "6760550",
+     "price": null
+    },
+    {
+     "v": {
+      "tiefe": "900",
+      "farbe": "7035"
+     },
+     "sap": "6760500",
+     "price": null
+    },
+    {
+     "v": {
+      "tiefe": "900",
+      "farbe": "9005"
+     },
+     "sap": "6760550",
+     "price": null
+    },
+    {
+     "v": {
+      "tiefe": "1000",
+      "farbe": "7035"
+     },
+     "sap": "6760500",
+     "price": null
+    },
+    {
+     "v": {
+      "tiefe": "1000",
+      "farbe": "9005"
+     },
+     "sap": "6760550",
+     "price": null
+    },
+    {
+     "v": {
+      "tiefe": "1200",
+      "farbe": "7035"
+     },
+     "sap": "6760500",
+     "price": null
+    },
+    {
+     "v": {
+      "tiefe": "1200",
+      "farbe": "9005"
+     },
+     "sap": "6760550",
+     "price": null
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "schublade",
+   "role": "option",
+   "name": "Dokumentenschublade {schublade.name}",
+   "qty": 1,
+   "keys": [
+    "schublade",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "schublade": "1",
+      "farbe": "7035"
+     },
+     "sap": "7963500",
+     "price": null
+    },
+    {
+     "v": {
+      "schublade": "1",
+      "farbe": "9005"
+     },
+     "sap": "7963550",
+     "price": null
+    },
+    {
+     "v": {
+      "schublade": "2",
+      "farbe": "7035"
+     },
+     "sap": "7540500",
+     "price": null
+    },
+    {
+     "v": {
+      "schublade": "2",
+      "farbe": "9005"
+     },
+     "sap": "7800015",
+     "price": null
+    }
+   ],
+   "group": "Zubehör",
+   "when": [
+    {
+     "c": "schublade",
+     "notIn": [
+      "ohne"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "leuchte",
+   "role": "option",
+   "name": "Innenleuchte LED",
+   "qty": 1,
+   "sap": "7764200",
+   "text": "Innenleuchte LED",
+   "when": [
+    {
+     "c": "leuchte",
+     "in": [
+      "ja"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "brand",
+   "role": "option",
+   "name": "TITANUS RACK·SENS {brand.zusatz}",
+   "qty": 1,
+   "keys": [
+    "brand"
+   ],
+   "rows": [
+    {
+     "v": {
+      "brand": "1"
+     },
+     "sap": "7809400",
+     "price": null
+    },
+    {
+     "v": {
+      "brand": "2"
+     },
+     "sap": "7809410",
+     "price": null
+    }
+   ],
+   "group": "Sicherheit",
+   "when": [
+    {
+     "c": "brand",
+     "notIn": [
+      "ohne"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "monitoring",
+   "role": "option",
+   "name": "iQdata RMS 842+",
+   "qty": 1,
+   "sap": "7808020",
+   "text": "iQdata RMS 842+",
+   "when": [
+    {
+     "c": "monitoring",
+     "in": [
+      "ja"
+     ]
+    }
+   ],
+   "group": "Sicherheit"
+  }
+ ],
+ "name": "IS-1 Rack",
+ "category": "Racks",
+ "tagline": "Server, Netzwerk, IP54 und Colocation, 25 bis 47 HE",
+ "groups": [
+  {
+   "id": "art",
+   "name": "Schrankart"
+  },
+  {
+   "id": "masse",
+   "name": "Größe und Farbe"
+  },
+  {
+   "id": "tueren",
+   "name": "Türen und Wände"
+  },
+  {
+   "id": "unterbau",
+   "name": "Dach, Boden, Sockel"
+  },
+  {
+   "id": "kabel",
+   "name": "Kabel und Strom",
+   "ansicht": "open"
+  },
+  {
+   "id": "innen",
+   "name": "19-Zoll-Einbau",
+   "ansicht": "open"
+  }
+ ],
+ "characteristics": [
+  {
+   "id": "art",
+   "name": "Schrankart",
+   "group": "art",
+   "default": "server",
+   "values": [
+    {
+     "id": "server",
+     "name": "Serverrack",
+     "code": "server",
+     "zusatz": "Lochtüren vorn und hinten",
+     "nr": "0",
+     "abteile": "1",
+     "vorgaben": {
+      "vorn": "loch",
+      "hinten": "loch",
+      "dach": "zwei",
+      "sockel": "0",
+      "boden": "ohne",
+      "luefter": "0"
+     }
+    },
+    {
+     "id": "netz",
+     "name": "Netzwerkrack",
+     "code": "netz",
+     "zusatz": "Sichttür, belüfteter Sockel",
+     "nr": "5",
+     "abteile": "1",
+     "vorgaben": {
+      "vorn": "glas",
+      "hinten": "zu",
+      "dach": "zwei",
+      "sockel": "100-luft",
+      "boden": "ohne",
+      "luefter": "0"
+     }
+    },
+    {
+     "id": "netzluft",
+     "name": "Netzwerkrack mit Lüfter",
+     "code": "netzluft",
+     "zusatz": "2 Aktivlüfter im Dach",
+     "nr": "6",
+     "abteile": "1",
+     "vorgaben": {
+      "vorn": "glas",
+      "hinten": "zu",
+      "dach": "zwei",
+      "sockel": "100-luft",
+      "boden": "ohne",
+      "luefter": "0"
+     }
+    },
+    {
+     "id": "ip54",
+     "name": "Schutzschrank IP54",
+     "code": "ip54",
+     "zusatz": "rundum geschlossen",
+     "nr": "1",
+     "abteile": "1",
+     "vorgaben": {
+      "vorn": "glas",
+      "hinten": "zu",
+      "dach": "zu",
+      "sockel": "100-zu",
+      "seiten": "ja",
+      "luefter": "0"
+     }
+    },
+    {
+     "id": "colo2",
+     "name": "Colocation, 2 Abteile",
+     "code": "colo2",
+     "zusatz": "20 bis 23 HE je Abteil",
+     "nr": "2",
+     "abteile": "2",
+     "vorgaben": {
+      "vorn": "loch",
+      "hinten": "loch",
+      "sockel": "0",
+      "seiten": "ja",
+      "luefter": "0"
+     }
+    },
+    {
+     "id": "colo3",
+     "name": "Colocation, 3 Abteile",
+     "code": "colo3",
+     "zusatz": "13 bis 15 HE je Abteil",
+     "nr": "3",
+     "abteile": "3",
+     "vorgaben": {
+      "vorn": "loch",
+      "hinten": "loch",
+      "sockel": "0",
+      "seiten": "ja",
+      "luefter": "0"
+     }
+    }
+   ]
+  },
+  {
+   "id": "breite",
+   "name": "Breite",
+   "group": "masse",
+   "default": "800",
+   "values": [
+    {
+     "id": "600",
+     "name": "600 mm",
+     "code": "600",
+     "nr": "6"
+    },
+    {
+     "id": "700",
+     "name": "700 mm",
+     "code": "700",
+     "nr": "7"
+    },
+    {
+     "id": "800",
+     "name": "800 mm",
+     "code": "800",
+     "nr": "8"
+    }
+   ]
+  },
+  {
+   "id": "hoehe",
+   "name": "Höhe",
+   "group": "masse",
+   "default": "2000",
+   "values": [
+    {
+     "id": "1200",
+     "name": "1.200 mm",
+     "code": "1200",
+     "zusatz": "25 HE",
+     "nr": "12"
+    },
+    {
+     "id": "1800",
+     "name": "1.800 mm",
+     "code": "1800",
+     "zusatz": "38 HE",
+     "nr": "18"
+    },
+    {
+     "id": "2000",
+     "name": "2.000 mm",
+     "code": "2000",
+     "zusatz": "43 HE",
+     "nr": "20"
+    },
+    {
+     "id": "2200",
+     "name": "2.200 mm",
+     "code": "2200",
+     "zusatz": "47 HE",
+     "nr": "22"
+    }
+   ]
+  },
+  {
+   "id": "tiefe",
+   "name": "Tiefe",
+   "group": "masse",
+   "default": "1000",
+   "values": [
+    {
+     "id": "600",
+     "name": "600 mm",
+     "code": "600",
+     "nr": "06"
+    },
+    {
+     "id": "800",
+     "name": "800 mm",
+     "code": "800",
+     "nr": "08"
+    },
+    {
+     "id": "900",
+     "name": "900 mm",
+     "code": "900",
+     "nr": "09"
+    },
+    {
+     "id": "1000",
+     "name": "1.000 mm",
+     "code": "1000",
+     "nr": "10"
+    },
+    {
+     "id": "1200",
+     "name": "1.200 mm",
+     "code": "1200",
+     "nr": "12"
+    }
+   ]
+  },
+  {
+   "id": "farbe",
+   "name": "Farbe",
+   "group": "masse",
+   "default": "7035",
+   "values": [
+    {
+     "id": "7035",
+     "name": "Lichtgrau (RAL 7035)",
+     "code": "7035",
+     "nr": "0"
+    },
+    {
+     "id": "9005",
+     "name": "Tiefschwarz (RAL 9005)",
+     "code": "9005",
+     "nr": "5"
+    }
+   ]
+  },
+  {
+   "id": "vorn",
+   "name": "Fronttür",
+   "group": "tueren",
+   "default": "loch",
+   "values": [
+    {
+     "id": "loch",
+     "name": "Lochtür",
+     "code": "loch",
+     "zusatz": "81 % frei",
+     "nr": "3",
+     "griffe": "1"
+    },
+    {
+     "id": "glas",
+     "name": "Sichttür",
+     "code": "glas",
+     "zusatz": "Sicherheitsglas",
+     "nr": "1",
+     "griffe": "1"
+    },
+    {
+     "id": "zu",
+     "name": "Blechtür",
+     "code": "zu",
+     "zusatz": "geschlossen",
+     "nr": "2",
+     "griffe": "1"
+    },
+    {
+     "id": "loch2",
+     "name": "Lochtür geteilt",
+     "code": "loch2",
+     "zusatz": "zweiflüglig",
+     "nr": "6",
+     "griffe": "1"
+    },
+    {
+     "id": "glas2",
+     "name": "Sichttür geteilt",
+     "code": "glas2",
+     "zusatz": "zweiflüglig",
+     "nr": "4",
+     "griffe": "1"
+    },
+    {
+     "id": "zu2",
+     "name": "Blechtür geteilt",
+     "code": "zu2",
+     "zusatz": "zweiflüglig",
+     "nr": "5",
+     "griffe": "1"
+    },
+    {
+     "id": "wand",
+     "name": "feste Wand",
+     "code": "wand",
+     "zusatz": "verschraubt",
+     "nr": "7",
+     "griffe": "0"
+    },
+    {
+     "id": "ohne",
+     "name": "ohne Tür",
+     "code": "ohne",
+     "nr": "0",
+     "griffe": "0"
+    }
+   ]
+  },
+  {
+   "id": "hinten",
+   "name": "Rücktür",
+   "group": "tueren",
+   "default": "loch",
+   "values": [
+    {
+     "id": "loch",
+     "name": "Lochtür",
+     "code": "loch",
+     "zusatz": "81 % frei",
+     "nr": "3",
+     "griffe": "1"
+    },
+    {
+     "id": "glas",
+     "name": "Sichttür",
+     "code": "glas",
+     "zusatz": "Sicherheitsglas",
+     "nr": "1",
+     "griffe": "1"
+    },
+    {
+     "id": "zu",
+     "name": "Blechtür",
+     "code": "zu",
+     "zusatz": "geschlossen",
+     "nr": "2",
+     "griffe": "1"
+    },
+    {
+     "id": "loch2",
+     "name": "Lochtür geteilt",
+     "code": "loch2",
+     "zusatz": "zweiflüglig",
+     "nr": "6",
+     "griffe": "1"
+    },
+    {
+     "id": "glas2",
+     "name": "Sichttür geteilt",
+     "code": "glas2",
+     "zusatz": "zweiflüglig",
+     "nr": "4",
+     "griffe": "1"
+    },
+    {
+     "id": "zu2",
+     "name": "Blechtür geteilt",
+     "code": "zu2",
+     "zusatz": "zweiflüglig",
+     "nr": "5",
+     "griffe": "1"
+    },
+    {
+     "id": "wand",
+     "name": "Rückwand",
+     "code": "wand",
+     "zusatz": "verschraubt",
+     "nr": "7",
+     "griffe": "0"
+    },
+    {
+     "id": "ohne",
+     "name": "ohne Tür",
+     "code": "ohne",
+     "nr": "0",
+     "griffe": "0"
+    }
+   ]
+  },
+  {
+   "id": "seiten",
+   "name": "Seitenwände",
+   "group": "tueren",
+   "default": "ja",
+   "values": [
+    {
+     "id": "ja",
+     "name": "mit Seitenwänden",
+     "code": "ja",
+     "nr": "2"
+    },
+    {
+     "id": "nein",
+     "name": "ohne",
+     "code": "nein",
+     "zusatz": "zum Anreihen",
+     "nr": "0"
+    }
+   ]
+  },
+  {
+   "id": "schloss",
+   "name": "Griff",
+   "group": "tueren",
+   "default": "griff",
+   "values": [
+    {
+     "id": "griff",
+     "name": "Schwenkhebelgriff",
+     "code": "griff",
+     "zusatz": "Profilhalbzylinder 30/10, EK333"
+    },
+    {
+     "id": "funk",
+     "name": "iQdata e-lock Wireless",
+     "code": "funk",
+     "zusatz": "RFID im Griff, per Funk vernetzt"
+    },
+    {
+     "id": "kabel",
+     "name": "iQdata e-lock Wired",
+     "code": "kabel",
+     "zusatz": "RFID im Griff, verkabelt"
+    },
+    {
+     "id": "allein",
+     "name": "iQdata e-lock Stand-Alone",
+     "code": "allein",
+     "zusatz": "RFID im Griff, ohne Vernetzung"
+    },
+    {
+     "id": "basic",
+     "name": "iQdata e-lock 1150 Basic",
+     "code": "basic",
+     "zusatz": "öffnet per Signal, 12 V"
+    }
+   ]
+  },
+  {
+   "id": "dach",
+   "name": "Dach",
+   "group": "unterbau",
+   "default": "zwei",
+   "values": [
+    {
+     "id": "zwei",
+     "name": "zweiteilig",
+     "code": "zwei",
+     "zusatz": "Kabeleinführung mit Bürsten"
+    },
+    {
+     "id": "zu",
+     "name": "geschlossen",
+     "code": "zu",
+     "zusatz": "einteilig"
+    }
+   ]
+  },
+  {
+   "id": "luefter",
+   "name": "Aktivlüfter im Dach",
+   "group": "unterbau",
+   "default": "0",
+   "values": [
+    {
+     "id": "0",
+     "name": "keine weiteren",
+     "code": "0"
+    },
+    {
+     "id": "1",
+     "name": "1 Modul, 2 Lüfter",
+     "code": "1"
+    },
+    {
+     "id": "2",
+     "name": "2 Module, 4 Lüfter",
+     "code": "2"
+    },
+    {
+     "id": "3",
+     "name": "3 Module, 6 Lüfter",
+     "code": "3"
+    }
+   ],
+   "showIf": [
+    {
+     "c": "dach",
+     "in": [
+      "zwei"
+     ]
+    },
+    {
+     "c": "art",
+     "in": [
+      "server",
+      "netz",
+      "netzluft"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "boden",
+   "name": "Boden",
+   "group": "unterbau",
+   "default": "ohne",
+   "values": [
+    {
+     "id": "ohne",
+     "name": "offener Bodenrahmen",
+     "code": "ohne"
+    },
+    {
+     "id": "kabel",
+     "name": "Bodenmodul mit Kabeleinführung",
+     "code": "kabel",
+     "zusatz": "Bürstenleiste"
+    },
+    {
+     "id": "zu",
+     "name": "Bodenmodul geschlossen",
+     "code": "zu"
+    }
+   ],
+   "showIf": [
+    {
+     "c": "art",
+     "in": [
+      "server",
+      "netz",
+      "netzluft"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sockel",
+   "name": "Sockel",
+   "group": "unterbau",
+   "default": "0",
+   "values": [
+    {
+     "id": "0",
+     "name": "ohne Sockel",
+     "code": "0"
+    },
+    {
+     "id": "100-luft",
+     "name": "H 100 belüftet",
+     "code": "100-luft"
+    },
+    {
+     "id": "100-zu",
+     "name": "H 100 geschlossen",
+     "code": "100-zu"
+    },
+    {
+     "id": "200-luft",
+     "name": "H 200 belüftet",
+     "code": "200-luft"
+    },
+    {
+     "id": "200-zu",
+     "name": "H 200 geschlossen",
+     "code": "200-zu"
+    }
+   ]
+  },
+  {
+   "id": "stand",
+   "name": "Aufstellung",
+   "group": "unterbau",
+   "default": "fuesse",
+   "values": [
+    {
+     "id": "fuesse",
+     "name": "Nivellierfüße",
+     "code": "fuesse",
+     "zusatz": "im Lieferumfang"
+    },
+    {
+     "id": "rollen",
+     "name": "Lenkrollen",
+     "code": "rollen",
+     "zusatz": "300 kg je Rack"
+    }
+   ],
+   "showIf": [
+    {
+     "c": "sockel",
+     "in": [
+      "0"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "schottung",
+   "name": "Schottset",
+   "group": "kabel",
+   "default": "nein",
+   "values": [
+    {
+     "id": "nein",
+     "name": "ohne",
+     "code": "nein"
+    },
+    {
+     "id": "ja",
+     "name": "mit Schottblenden",
+     "code": "ja",
+     "zusatz": "trennt Warm- und Kaltbereich"
+    }
+   ],
+   "showIf": [
+    {
+     "c": "art",
+     "notIn": [
+      "colo2",
+      "colo3"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kabel",
+   "name": "Kabelführung",
+   "group": "kabel",
+   "default": "ohne",
+   "values": [
+    {
+     "id": "ohne",
+     "name": "ohne",
+     "code": "ohne"
+    },
+    {
+     "id": "manager",
+     "name": "Kabelmanager vertikal",
+     "code": "manager",
+     "zusatz": "90 × 112 mm, L-Finger je HE"
+    },
+    {
+     "id": "rinne",
+     "name": "Kabelrinne hinten",
+     "code": "rinne",
+     "zusatz": "Breite 100 mm"
+    }
+   ],
+   "showIf": [
+    {
+     "c": "art",
+     "notIn": [
+      "colo2",
+      "colo3"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pdus",
+   "name": "iFlex Rack PDU",
+   "group": "kabel",
+   "default": "0",
+   "values": [
+    {
+     "id": "0",
+     "name": "ohne",
+     "code": "0"
+    },
+    {
+     "id": "1",
+     "name": "1 PDU",
+     "code": "1"
+    },
+    {
+     "id": "2",
+     "name": "2 PDUs, Feed A und B",
+     "code": "2"
+    }
+   ],
+   "showIf": [
+    {
+     "c": "art",
+     "notIn": [
+      "colo2",
+      "colo3"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pduart",
+   "name": "PDU-Typ",
+   "group": "kabel",
+   "default": "7860206",
+   "values": [
+    {
+     "id": "7860100",
+     "name": "Basic",
+     "code": "7860100",
+     "zusatz": "24 × C13, 3 × C19, 16 A, 805 mm"
+    },
+    {
+     "id": "7860112",
+     "name": "Basic",
+     "code": "7860112",
+     "zusatz": "36 × C13, 6 × C19, 3 × 16 A, 1.250 mm"
+    },
+    {
+     "id": "7860124",
+     "name": "Basic",
+     "code": "7860124",
+     "zusatz": "36 × C13, 6 × C19, 3 × 32 A, 1.425 mm"
+    },
+    {
+     "id": "7860202",
+     "name": "Smart, Messung am Eingang",
+     "code": "7860202",
+     "zusatz": "18 × C13, 4 × C19, 16 A, 850 mm"
+    },
+    {
+     "id": "7860206",
+     "name": "Smart, Messung am Eingang",
+     "code": "7860206",
+     "zusatz": "36 × C13, 6 × C19, 3 × 16 A, 1.380 mm"
+    },
+    {
+     "id": "7860208",
+     "name": "Smart, Messung am Eingang",
+     "code": "7860208",
+     "zusatz": "36 × C13, 12 × C19, 3 × 32 A, 1.765 mm"
+    },
+    {
+     "id": "7860226",
+     "name": "Smart, Messung und schaltbar",
+     "code": "7860226",
+     "zusatz": "24 × C13, 6 × C19, 3 × 16 A, 1.565 mm"
+    },
+    {
+     "id": "7860228",
+     "name": "Smart, Messung und schaltbar",
+     "code": "7860228",
+     "zusatz": "24 × C13, 6 × C19, 3 × 32 A, 1.745 mm"
+    },
+    {
+     "id": "7860306",
+     "name": "Smart, Messung am Eingang mit RCM",
+     "code": "7860306",
+     "zusatz": "36 × C13, 6 × C19, 3 × 16 A, 1.430 mm"
+    }
+   ],
+   "showIf": [
+    {
+     "c": "pdus",
+     "notIn": [
+      "0"
+     ]
+    },
+    {
+     "c": "art",
+     "notIn": [
+      "colo2",
+      "colo3"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "trasse",
+   "name": "Kabeltrasse über dem Rack",
+   "group": "kabel",
+   "default": "ohne",
+   "values": [
+    {
+     "id": "ohne",
+     "name": "ohne",
+     "code": "ohne"
+    },
+    {
+     "id": "gelb",
+     "name": "Gelb",
+     "code": "gelb"
+    },
+    {
+     "id": "orange",
+     "name": "Orange",
+     "code": "orange"
+    },
+    {
+     "id": "schwarz",
+     "name": "Schwarz",
+     "code": "schwarz"
+    }
+   ]
+  },
+  {
+   "id": "trassenbreite",
+   "name": "Trassenbreite",
+   "group": "kabel",
+   "default": "220",
+   "values": [
+    {
+     "id": "100",
+     "name": "100 mm",
+     "code": "100"
+    },
+    {
+     "id": "220",
+     "name": "220 mm",
+     "code": "220"
+    },
+    {
+     "id": "300",
+     "name": "300 mm",
+     "code": "300"
+    }
+   ],
+   "showIf": [
+    {
+     "c": "trasse",
+     "notIn": [
+      "ohne"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bestueckung",
+   "name": "Bestückung",
+   "type": "text",
+   "default": "",
+   "maxLength": 400,
+   "internal": true,
+   "affectsNumber": true
+  },
+  {
+   "id": "verkabelung",
+   "name": "Beispielkabel",
+   "group": "kabel",
+   "default": "nein",
+   "values": [
+    {
+     "id": "nein",
+     "name": "ohne",
+     "code": "nein"
+    },
+    {
+     "id": "ja",
+     "name": "anzeigen",
+     "code": "ja",
+     "zusatz": "nur Ansicht"
+    }
+   ],
+   "showIf": [
+    {
+     "c": "bestueckung",
+     "filled": true
+    }
+   ]
+  },
+  {
+   "id": "rangier",
+   "name": "Rangierpanel 1 HE",
+   "group": "innen",
+   "type": "quantity",
+   "min": 0,
+   "max": 6,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück"
+  },
+  {
+   "id": "rangierart",
+   "name": "Rangierbügel",
+   "group": "innen",
+   "default": "kunststoff",
+   "values": [
+    {
+     "id": "kunststoff",
+     "name": "Kunststoff, 56 mm",
+     "code": "kunststoff"
+    },
+    {
+     "id": "stahl1",
+     "name": "gekantet, 70 mm",
+     "code": "stahl1"
+    },
+    {
+     "id": "chrom75",
+     "name": "Stahl verchromt, 75 mm",
+     "code": "chrom75"
+    },
+    {
+     "id": "chrom110",
+     "name": "Stahl doppelt, 110 mm",
+     "code": "chrom110"
+    }
+   ],
+   "showIf": [
+    {
+     "c": "rangier",
+     "min": 1
+    }
+   ]
+  },
+  {
+   "id": "buerstenblenden",
+   "name": "Kabeleinführblende 1 HE",
+   "group": "innen",
+   "type": "quantity",
+   "min": 0,
+   "max": 6,
+   "step": 2,
+   "default": 0,
+   "unit": "Stück"
+  },
+  {
+   "id": "fachboeden",
+   "name": "Fachboden fest 1 HE",
+   "group": "innen",
+   "type": "quantity",
+   "min": 0,
+   "max": 4,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück"
+  },
+  {
+   "id": "auszugboeden",
+   "name": "Fachboden Vollauszug",
+   "group": "innen",
+   "type": "quantity",
+   "min": 0,
+   "max": 3,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück"
+  },
+  {
+   "id": "schublade",
+   "name": "Dokumentenschublade",
+   "group": "innen",
+   "default": "ohne",
+   "values": [
+    {
+     "id": "ohne",
+     "name": "ohne",
+     "code": "ohne"
+    },
+    {
+     "id": "1",
+     "name": "1 HE",
+     "code": "1"
+    },
+    {
+     "id": "2",
+     "name": "2 HE",
+     "code": "2"
+    }
+   ]
+  },
+  {
+   "id": "blenden",
+   "name": "Blindblende 1 HE",
+   "group": "innen",
+   "type": "quantity",
+   "min": 0,
+   "max": 20,
+   "step": 10,
+   "default": 0,
+   "unit": "Stück"
+  },
+  {
+   "id": "leuchte",
+   "name": "LED-Innenleuchte",
+   "group": "innen",
+   "default": "nein",
+   "values": [
+    {
+     "id": "nein",
+     "name": "ohne",
+     "code": "nein"
+    },
+    {
+     "id": "ja",
+     "name": "mit Leuchte",
+     "code": "ja",
+     "zusatz": "7,2 W, 945 lm"
+    }
+   ]
+  },
+  {
+   "id": "brand",
+   "name": "Brandfrüherkennung",
+   "group": "innen",
+   "default": "ohne",
+   "values": [
+    {
+     "id": "ohne",
+     "name": "ohne",
+     "code": "ohne"
+    },
+    {
+     "id": "1",
+     "name": "TITANUS RACK·SENS",
+     "code": "1",
+     "zusatz": "1 HE"
+    },
+    {
+     "id": "2",
+     "name": "TITANUS RACK·SENS",
+     "code": "2",
+     "zusatz": "2 HE, mit Löschung"
+    }
+   ]
+  },
+  {
+   "id": "monitoring",
+   "name": "Überwachung",
+   "group": "innen",
+   "default": "nein",
+   "values": [
+    {
+     "id": "nein",
+     "name": "ohne",
+     "code": "nein"
+    },
+    {
+     "id": "ja",
+     "name": "iQdata RMS 842+",
+     "code": "ja",
+     "zusatz": "1 HE, 8 Sensoren"
+    }
+   ]
+  },
+  {
+   "id": "luft",
+   "name": "Luftführung im Bild",
+   "group": "innen",
+   "default": "nein",
+   "values": [
+    {
+     "id": "nein",
+     "name": "ausblenden",
+     "code": "nein"
+    },
+    {
+     "id": "ja",
+     "name": "zeigen",
+     "code": "ja"
+    }
+   ],
+   "scene": true,
+   "showIf": [
+    {
+     "c": "art",
+     "in": [
+      "server",
+      "netz",
+      "netzluft"
+     ]
+    }
+   ]
+  }
+ ],
+ "numbering": {
+  "prefix": "IS1",
+  "typeKey": "B5{art.nr}{breite.nr}{hoehe.nr}{tiefe.nr}{vorn.nr}{hinten.nr}{seiten.nr}{farbe.nr}"
+ },
+ "startseite": [
+  {
+   "bild": "bilder/start-server.webp",
+   "text": "Serverrack, Lochtüren",
+   "werte": {
+    "art": "server",
+    "breite": "800",
+    "hoehe": "2000",
+    "tiefe": "1000",
+    "farbe": "7035",
+    "vorn": "loch",
+    "hinten": "loch"
+   }
+  },
+  {
+   "bild": "bilder/start-netz.webp",
+   "text": "Netzwerkrack, Sichttür",
+   "werte": {
+    "art": "netz",
+    "breite": "800",
+    "hoehe": "2000",
+    "tiefe": "800",
+    "farbe": "7035",
+    "vorn": "glas",
+    "hinten": "zu",
+    "sockel": "100-luft"
+   }
+  },
+  {
+   "bild": "bilder/start-colo.webp",
+   "text": "Colocation, 3 Abteile",
+   "werte": {
+    "art": "colo3",
+    "breite": "800",
+    "hoehe": "2200",
+    "tiefe": "1000",
+    "farbe": "9005"
+   }
+  },
+  {
+   "bild": "bilder/start-ip54.webp",
+   "text": "Schutzschrank IP54",
+   "werte": {
+    "art": "ip54",
+    "breite": "800",
+    "hoehe": "2000",
+    "tiefe": "800",
+    "farbe": "9005",
+    "vorn": "glas",
+    "hinten": "zu",
+    "dach": "zu",
+    "sockel": "100-zu"
+   }
+  },
+  {
+   "bild": "bilder/start-geteilt.webp",
+   "text": "geteilte Türen",
+   "werte": {
+    "art": "server",
+    "breite": "800",
+    "hoehe": "2200",
+    "tiefe": "1200",
+    "farbe": "9005",
+    "vorn": "loch2",
+    "hinten": "loch2"
+   }
+  },
+  {
+   "bild": "bilder/start-offen.webp",
+   "text": "mit Servern und Kabeln",
+   "werte": {
+    "art": "server",
+    "breite": "800",
+    "hoehe": "2000",
+    "tiefe": "1000",
+    "farbe": "7035",
+    "vorn": "loch",
+    "hinten": "loch",
+    "pdus": "2",
+    "kabel": "manager",
+    "trasse": "gelb",
+    "bestueckung": "1sb.3sb.5sb.7sb.10sb.12sb.14sb.16sb.26sa.27sa.28sa.29sa.31sa.32sa.33sa.34sa.36uk.38pl.39xr.40na.41na.42xr.43pb",
+    "rangier": 2,
+    "verkabelung": "ja",
+    "blenden": 20
+   }
+  }
+ ]
+}

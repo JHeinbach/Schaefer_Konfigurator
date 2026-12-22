@@ -6,16 +6,16 @@ Jedes Hauptmaß der 3D-Modelle steht hier genau einmal, mit Herkunft. 3D-Ansicht
 
 | Klasse | Bedeutung | Anzahl | Für die Fertigung |
 |---|---|---|---|
-| K | Katalog oder Datenblatt | 87 | belegt |
+| K | Katalog oder Datenblatt | 94 | belegt |
 | N | Norm | 17 | belegt |
-| Z | aus Katalogzeichnung gemessen | 13 | mit der Fertigungszeichnung abgleichen |
-| F | aus Produktfoto entzerrt, ± 5 mm | 34 | **von der Konstruktion bestätigen lassen** |
-| A | Annahme | 12 | **von der Konstruktion festlegen lassen** |
+| Z | aus Katalogzeichnung gemessen | 12 | mit der Fertigungszeichnung abgleichen |
+| F | aus Produktfoto, ± 5 mm (IS-1 eingemessen, ± 1,5 mm) | 68 | **von der Konstruktion bestätigen lassen** |
+| A | Annahme | 13 | **von der Konstruktion festlegen lassen** |
 | O | nicht veröffentlicht | 2 | **Maß fehlt** |
 
-Wichtig: Kataloge enthalten keine Fertigungszeichnungen. Biegeradien, Innenteile, Schweiß- und Schraubpunkte sind deshalb nicht belegt, solange sie hier nicht mit K oder N stehen. Eine Fertigung direkt aus diesen Daten ist erst nach Freigabe der 48 offenen Einträge sinnvoll. Außerdem stehen Maße einzelner Bauteile (z. B. Bohrungen an Zukaufteilen, Lage von Schrauben, Beschriftungen) direkt im Code der Bauteile unter `werkzeug/bau/`; auch sie sind nach Foto oder Annahme gesetzt und nicht fertigungsreif.
+Wichtig: Kataloge enthalten keine Fertigungszeichnungen. Biegeradien, Innenteile, Schweiß- und Schraubpunkte sind deshalb nicht belegt, solange sie hier nicht mit K oder N stehen. Eine Fertigung direkt aus diesen Daten ist erst nach Freigabe der 83 offenen Einträge sinnvoll. Außerdem stehen Maße einzelner Bauteile (z. B. Bohrungen an Zukaufteilen, Lage von Schrauben, Beschriftungen) direkt im Code der Bauteile unter `werkzeug/bau/`; auch sie sind nach Foto oder Annahme gesetzt und nicht fertigungsreif.
 
-## Offene Einträge (48)
+## Offene Einträge (83)
 
 | Kennung | gebaut mit (mm) | Bemerkung |
 |---|---|---|
@@ -23,9 +23,7 @@ Wichtig: Kataloge enthalten keine Fertigungszeichnungen. Biegeradien, Innenteile
 | `edge.ocpMass` | 800 × 2.200 × 1.200 | Außenmaß des OCP Racks ist nicht veröffentlicht; gebaut auf IS-1 Rahmen 800 × 2.200 × 1.200 |
 | `edge.mdcMass` | 800 × 2.000 × 1.200 | Außenmaße der Micro und Mini DC sind nicht veröffentlicht; gebaut auf IS-1 800 × 2.000 × 1.200, Auswahl 2.200 möglich |
 | **Annahme** | | |
-| `is1.rueckkante` | 40 | Länge der inneren Rückkantung des Rahmenprofils |
-| `is1.tuerLuft` | 1,5 | Spalt der Tür zum Nennmaß je Seite |
-| `is1.tuerKante` | 23 × 14 | Umkantungen der Tür nach innen (Stufe 19 + Überstand 6 − Dichtung) |
+| `is1.radius` | 1 | Innenradius des Rahmenprofils |
 | `is1.glasRand` | 18 | Überdeckung der Scheibe hinter dem Türblech |
 | `px.stufe` | 22 | Rücksprung des Rahmens für die innenliegenden Türen und Wände |
 | `px.winkel` | 20 | Vorderschenkel des Lochwinkels; Grenze ist NB = 491 bei Breite 600 |
@@ -33,24 +31,58 @@ Wichtig: Kataloge enthalten keine Fertigungszeichnungen. Biegeradien, Innenteile
 | `kuehl.backT` | 66 | BackCooler 3R: drei Rohrreihen zu 22 mm |
 | `kuehl.manifoldP` | 44,45 | Abstand der Kupplungen: 1 HE |
 | `kuehl.uqd` | 02: 18; 04: 22; 06: 27; 08: 33 | Außendurchmesser der UQD-Kupplungen |
+| `trasse.wand` | 2,5 | Wanddicke der Kunststoffkanäle |
+| `trasse.bogen` | 60 | Biegeradiusbegrenzung in Bögen, T-Stücken und Kreuzungen |
+| `trasse.auslass` | 55 | Biegeradius der Seitenauslässe |
 | `edge.busbar` | 62 × 26 | Querschnitt der 48-V-Stromschiene mit Abdeckung |
 | `edge.gestellRohr` | 40 × 3 | Stützen und Riegel des Sockelgestells: Quadratrohr 40 × 3 |
-| **aus Produktfoto entzerrt, ± 5 mm** | | |
-| `is1.rasterloch` | 9,5 | Vierkant im Rahmenraster; Breite und Höhe aus Foto |
-| `is1.winkelTiefe` | 50 | Seitenschenkel des Lochwinkels |
-| `is1.winkelBreite` | 23 | Vorderschenkel des Lochwinkels; Grenze ist der lichte Rahmen bei B 600 (510) |
-| `is1.traverse` | 30 × 20 | Querträger der Lochwinkel ab B 700; bei B 600 Einbauwinkel direkt am Rahmen (Katalog S. 29) |
-| `is1.lochRandS` | 88 | Lochfeld bis Türkante seitlich (Colocation-Foto: 90 / 84) |
-| `is1.lochRandH` | 72 | Lochfeld bis Türkante oben und unten (Colocation-Foto: 71 / 74) |
-| `is1.scheibe` | 420 | sichtbare Scheibenbreite (Netzwerkrack-Foto: 190 bis 610 bei Breite 800) |
-| `is1.scheibeRand` | 80 | Scheibe bis Türkante oben und unten |
-| `is1.griff` | 36 × 180 | Griffmulde des Schwenkhebels; Hebel nach DIN 43668 |
-| `is1.griffX` | 24 | Griffmitte bis Türkante (Fotos: 23 und 28) |
-| `is1.scharnierH` | 60 | Höhe des Scharniers |
-| `is1.scharnierRand` | 111 | Scharniermitte bis Türkante oben und unten |
-| `is1.scharnierB` | 30 | sichtbare Breite des Scharniers |
-| `is1.sockelSchlitz` | 55 × 5,5 × 62 × 13,5 | Belüftungsschlitze: Länge, Höhe, Teilung quer, Teilung hoch |
-| `is1.colo3` | 682 × 1.327 | Trennung der Colocation-Türen dreifach über Türunterkante (bei Höhe 2000) |
+| **aus Produktfoto, ± 5 mm (IS-1 eingemessen, ± 1,5 mm)** | | |
+| `is1.rasterloch` | 13 × 11 | Foto eingemessen: Rechteckloch längs × quer, dazwischen Rundloch |
+| `is1.rasterLinie` | 28 | Foto eingemessen: Mitte der Rasterlöcher ab Vorderkante des Rahmens |
+| `is1.winkel` | lippe: 12; front: 26; seite: 42; versatz: 8; hinten: 14,5 | Lochwinkel: Front 26 und Tiefe 56,5 im Foto eingemessen; Aufteilung nach Katalogfoto S. 29 (± 2) |
+| `is1.winkelSchlitz` | 29 × 6,3 × 5,5 | Katalogfoto S. 29: Langloch 29 × 6,3 im 25-mm-Raster, dazwischen Rundloch 5,5 (± 1) |
+| `is1.winkelTiefe` | 50 | Seitenschenkel einfacher Lochwinkel (Zubehöransicht) |
+| `is1.winkelBreite` | 26 | Foto eingemessen: Vorderschenkel 225 bis 251 ab Mitte |
+| `is1.traverse` | 23 × 42 | Foto eingemessen: Querträger 23 hoch, Oberkante bündig mit der Rahmeninnenkante; Tiefe nach Katalogfoto S. 29 (± 4) |
+| `is1.traverseEnde` | 13 × 55 | Foto eingemessen: Träger endet 13 vor dem Rahmen (Krallen), Bohrungen in der Mitte und 55 vor dem Rahmen |
+| `is1.traverseVor` | 7,5 | Foto eingemessen: Querträger steht 7,5 vor der 19-Zoll-Ebene |
+| `is1.einbauwinkel` | 60 × 40 | Foto eingemessen: Einbauwinkel 60 hoch; Tiefe nach Katalogfoto S. 29 |
+| `is1.tuerLuft` | 2,25 | Foto eingemessen an vier Schränken: Türbreite = C − 4,5 |
+| `is1.tuerRand` | 11,5 | Foto eingemessen an vier Schränken: Tür 11,5 über Unterkante und unter Oberkante des Rahmens |
+| `is1.tuerKante` | 22 | Foto eingemessen: Bautiefe der Tür, 21,7 und 22,5 an zwei offenen Türen |
+| `is1.lochRandS` | 81 | Foto eingemessen: Lochfeld bis Türkante seitlich (81 bei B 800, 84 bei Colocation) |
+| `is1.lochRandH` | 74,5 | Foto eingemessen: Lochfeld bis Türkante oben und unten |
+| `is1.scheibe` | 419 | Foto eingemessen: sichtbare Scheibenbreite |
+| `is1.scheibeRand` | 78 | Foto eingemessen: Scheibe bis Türkante oben und unten |
+| `is1.fluegelFenster` | 126 × 210 × 108 × 86 | Katalogfoto S. 25 (± 8): Ausschnitt geteilter Türen ab Bandseite, Breite, Rand oben/unten bei Glas und bei Lochblech |
+| `is1.innenrahmen` | 52,25 × 42 × 18,5 × 16,5 | Foto eingemessen: Türinnenrahmen umlaufend 54 ab Rahmenaußenkante, also 52,25 seitlich und 42 oben/unten ab Türkante; Breite, Höhe |
+| `is1.dichtung` | 37,5 × 31 × 24 × 12 | Foto eingemessen (± 3): Türdichtung ab Türkante auf Schlossseite (neben dem Lochbild 25 × 150), Bandseite, oben/unten; reicht bis zum Innenrahmen; Dicke |
+| `is1.griffX` | 23,5 | Foto eingemessen an vier Schränken: Griffmitte bis Türkante |
+| `is1.griffY` | 0 | Foto eingemessen: Lochbild sitzt mittig auf dem Rasterpunkt (Mulde nach Zeichnung 2,2 tiefer) |
+| `is1.stangeLage` | 18,6 × 33,7 × 13,3 × 7,5 | Foto eingemessen: Mitte der Stange ab Türkante; am Stangenschloss oben und unten (Achse ± 10,2 laut EMKA 1121), neben dem Schließbaustein |
+| `is1.fuehrung` | 37,5 × 29,6 | Foto eingemessen: Stangenführung (EMKA 1121-U71) 37,5 außerhalb des Schließpunkts; Schraubenachse ab Türkante |
+| `is1.nocken` | 24 × 5 | Foto eingemessen: Kröpfung der Stange am Schließpunkt, Länge 23 bis 25; Versatz ± 1,5 |
+| `is1.scharnierH` | 60 | Foto eingemessen: Höhe des Türlappens |
+| `is1.scharnierAchse` | 0,75 × 7 × 14 | Foto eingemessen: Achse 0,75 neben der Türkante und 7 vor der Türfläche, Rolle Ø 14 |
+| `is1.scharnierB` | 30,5 | Foto eingemessen: Lappen ab Türkante |
+| `is1.schliessblech` | 40 × 28 | Foto eingemessen: Schließblech am Pfosten |
+| `is1.wandRand` | 23,5 | Foto eingemessen: Seitenwand endet vorn und hinten 23,5 hinter dem Rahmen |
+| `is1.wandSchraube` | 12 × 15,5 | Foto eingemessen: Schrauben ab Wandkante und ab Fuge; in der Höhe ± 875 und ± 250 ab Rahmenmitte |
+| `is1.strebe` | 88 × 31 | Foto eingemessen: Mittelstrebe hinter der Fuge geteilter Seitenwände |
+| `is1.dachBuerste` | 56 × 98 × 34,5 × 155 × 22 | Katalogfotos S. 16 und 24 über die Lüfterteilung entzerrt (± 3): Trennfuge ab Hinterkante, Rand seitlich, Bürstenleiste von/bis ab Hinterkante, Halterbreite |
+| `is1.dachLuefter` | 280,5 × 276 × 199,5 | Katalogfotos S. 16 und 24 entzerrt (± 1): Lüfterausbrüche in zwei Spalten, erste Reihe ab Hinterkante, Reihenabstand |
+| `is1.dachAchteck` | 118 | Katalogfoto S. 24 entzerrt (± 2): achteckiger Lüfterausbruch |
+| `is1.dachSeite` | 66 × 161 × 212 × 609 | Katalogfotos S. 16 und 24 entzerrt (± 3): seitlicher Kabelausbruch von/bis ab Seitenkante, von/bis ab Hinterkante (Breite 800) |
+| `is1.dachRand` | 9 | Foto eingemessen: Dachkante reicht 9 unter die Oberkante des Rahmens |
+| `is1.fuss` | 22 | Foto eingemessen; laut Katalog S. 15 mindestens 16, verstellbar |
+| `is1.sockelHoch` | 3 | Foto eingemessen: Sockel reicht 3 über die Unterkante des Rahmens |
+| `is1.sockelSchlitz` | 58,4 × 6,4 × 66 × 13 | Foto eingemessen: Rechteckschlitze Länge, Höhe, Teilung quer, Teilung hoch; 7 Reihen, um die halbe Teilung versetzt |
+| `is1.sockelSchlitz200` | 58,4 × 11 × 66 × 21,7 | Katalogfoto S. 27 (± 2): wie vor bei H 200, 8 Reihen |
+| `is1.sockelRand` | 50,5 × 68 | Foto eingemessen: Schraube und Schlitzfeld ab Blendenkante |
+| `is1.colo3` | 600: 702 × 1.385,6; 800: 748 × 1.451 | Foto eingemessen: Teilung dreifach bei H 2200 ab Rahmenunterkante; übrige Größen aus den Höheneinheiten je Abteil im Katalog berechnet |
+| `is1.coloSchicht` | 600: 61,3; 800: 36 | Foto eingemessen: Höhe von Träger und Trennboden zwischen zwei Abteilen; ergibt mit dem Katalog genau die HE je Abteil |
+| `is1.kopfblende` | 105 | Foto eingemessen: obere Blende bei Colocation B 600 H 2200 |
+| `is1.coloSpalt` | 600: 7; 800: 4,7 | Foto eingemessen: Spalt zwischen den Türen |
 | `nt.dachkante` | 28 | Höhe der Kante von Dach und Boden (± 2) |
 | `nt.schlitz` | 4 × 30 × 9,5 × 18 | Lüftungsschlitze Seitenwand: Breite, Höhe, Teilung, Anzahl |
 | `nt.rahmenS` | 22 | sichtbarer Rand des Korpus neben der Glastür |
@@ -60,7 +92,8 @@ Wichtig: Kataloge enthalten keine Fertigungszeichnungen. Biegeradien, Innenteile
 | `pdu.teilung13` | 27,5 | Teilung C13 längs; folgt aus den Längen der Artikeltabelle (Power-Katalog S. 24–27) |
 | `pdu.teilung19` | 33 | Teilung C19 längs; folgt aus der Artikeltabelle |
 | `pdu.teilungS` | 45 | Teilung Schutzkontakt längs; Einsatz 45 × 45 |
-| `ein.schlitzB` | 8 × 38 × 45 × 30 | Schräge Schlitze der perforierten Fachböden: Breite, Länge, Teilung quer, Teilung tief (Produktfoto) |
+| `ein.schlitzB` | 8 × 35 × 52 × 49,4 | Produktfoto Fachboden entzerrt (± 1): schräge Schlitze Breite, Länge, Teilung quer, Teilung tief |
+| `ein.boden` | 51 × 182 × 107 × 17 | Produktfoto Bodenmodul entzerrt (± 4): Auflageleiste Breite, hinteres Bodenblech, Bürstenfeld, Abschlussleiste |
 | `kuehl.venti` | 230 | Ventilatorplatte SideCooler: Kantenlänge |
 | `kuehl.elektro` | 215 | Höhe der Elektronikeinheit SideCooler |
 | `kuehl.tauscher` | 560 × 42 | Wärmeübertrager SideCooler: Tiefe bei Gehäusetiefe 1.000 und Dicke |
@@ -68,6 +101,8 @@ Wichtig: Kataloge enthalten keine Fertigungszeichnungen. Biegeradien, Innenteile
 | `kuehl.schlitz` | 70 | seitliche Ansaugöffnung hinten: Breite |
 | `kuehl.backRand` | 62 | BackCooler: Rand um den Wärmeübertrager |
 | `kuehl.slotLuft` | 190 | Ventilatordurchmesser Slot-InCooler |
+| `trasse.traeger` | 100 × 1,5 × 45 × 48 × 30 | Rack-Katalog S. 32: Höhe 100 und Blech 1,5 mm; Fußlänge, Schräge und Auflagebreite nach dem Katalogfoto (± 5) |
+| `trasse.traegerLoch` | 170 × 45 | Katalogfoto S. 32: Kabelöffnungen im Systemträger (± 10) |
 | `edge.schiene` | 110 × 150 | Stromschienen und Abgangskästen auf dem Dach der Mini DC (Produktfoto) |
 | `edge.palette` | 130 × 60 × 120 | Rammschutzpalette: Höhe, Breite und Höhe des Rammschutzes (Produktfoto) |
 
@@ -79,12 +114,17 @@ Wichtig: Kataloge enthalten keine Fertigungszeichnungen. Biegeradien, Innenteile
 - Wärmeübertragerstation (Heat Exchanger, bis 300 kW): Die Website nennt keine Abmessungen und keine Bauform, deshalb gibt es dafür kein Modell.
 - Freikühler: Die Produktseite gibt es nicht mehr, deshalb nicht aufgenommen.
 - AirTube und AirDuct sind Sonderteile je Switch „auf Anfrage“ ohne Maße, deshalb nicht aufgenommen.
+- IS-1 Rack: Zeichnungen und CAD-Daten der Konstruktion liegen nicht vor. Nicht im Foto zu sehen und deshalb angenommen: Teilung der Colocation-Türen außer bei H 2.200 dreifach, Lage der Scharniere bei H 1.200 und 1.800, Kabelkanäle und Luftschottung im Colocationrack, innere Biegeradien.
+- IS-1 Rack auf Anfrage, nicht im Konfigurator: Breiten 300, 1.000 und 1.200 mm, Tiefe 1.400 mm, 34, 52 und 56 HE, Sonderfarben.
+- IS-1 Rack, Höhe 1.800 mm: in der Nummernsystematik und bei den Seitenwänden geführt, eigene Türnummern stehen nicht im Katalog.
 - OCP Rack: Lage und Lochung der 21-Zoll-Profile folgen dem Raster von Open Rack V3 (48 mm). Das genaue Lochbild von SCHÄFER ist nicht veröffentlicht.
 
 ## Widersprüche in den Unterlagen
 
 - IS-1 mit Höhe 2.200 mm und Tiefe 1.200 mm: An einer Stelle stehen 43 HE, sonst 47 HE. Gebaut mit 47 HE.
 - IS-1 mit Tiefe 600 mm: Ebenenabstand 347 mm und an anderer Stelle 547 mm. Gebaut mit 347 mm, weil nur das in den Rahmen passt.
+- IS-1 Serverrack 2.000 × 900 mm: Die acht Katalognummern tragen an der Stelle der Höhe 21 statt 20. Übernommen wie gedruckt.
+- IS-1 Sockelhöhe: Netzwerk- und Schutzschränke stehen im Katalog mit 100 mm Sockel in der Höhe (2.100 = 2.000 + 100). Im Konfigurator zählt die Rahmenhöhe, der Sockel ist ein eigenes Merkmal.
 - Colocationrack: Seitenwand 1,5 mm und an anderer Stelle 0,75 mm.
 - IS-1 Schutzschrank: Auf Seite 22 des Gesamtkatalogs stehen für dieselben Artikel IP20 und IP54.
 - PX Rack, letzter Tabellenblock auf Seite 57 (600 × 2.000 mm, eine Ebene): Die Nummern gehören laut Aufbau zu Breite 800. Diese Zeilen stehen ohne Nummer.
@@ -95,7 +135,7 @@ Wichtig: Kataloge enthalten keine Fertigungszeichnungen. Biegeradien, Innenteile
 - RMS 442: Breite 179 mm ohne und 206 mm mit LTE; der Katalog zeigt nur eine Zeichnung.
 - Bei einzelnen Artikeln steht dieselbe Nummer an zwei Ausführungen. Übernommen ist die Nummer aus der Produkttabelle.
 
-## Produkte (31, 791 verschiedene Artikelnummern)
+## Produkte (29, 863 verschiedene Artikelnummern)
 
 | Produkt | Adresse | Merkmale | Regeln | Artikelnummern |
 |---|---|---|---|---|
@@ -107,10 +147,7 @@ Wichtig: Kataloge enthalten keine Fertigungszeichnungen. Biegeradien, Innenteile
 | Filterlüfter | `/filterluefter` | 2 | 0 | 4 |
 | iFlex Rack PDU | `/iflex-pdu` | 8 | 16 | 56 |
 | InRack DLC | `/inrack-dlc` | 4 | 1 | 8 |
-| IS-1 Colocationrack | `/is1-colocation` | 16 | 3 | 89 |
-| IS-1 Netzwerkrack | `/is1-netzwerkrack` | 23 | 31 | 159 |
-| IS-1 Schutzschrank IP54 | `/is1-schutzschrank` | 17 | 11 | 52 |
-| IS-1 Serverrack | `/is1-serverrack` | 23 | 20 | 228 |
+| IS-1 Rack | `/is1` | 33 | 38 | 397 |
 | IS-1 Sockelgestell | `/is1-sockelgestell` | 6 | 0 | keine veröffentlicht |
 | Kaltwassersatz | `/kaltwassersatz` | 7 | 0 | 17 |
 | Manifold | `/manifold` | 5 | 0 | 16 |
@@ -123,6 +160,7 @@ Wichtig: Kataloge enthalten keine Fertigungszeichnungen. Biegeradien, Innenteile
 | OCP Rack | `/ocp-rack` | 14 | 3 | keine veröffentlicht |
 | ProtectaCool Rack | `/protectacool` | 3 | 0 | keine veröffentlicht |
 | PX Rack | `/px-rack` | 17 | 39 | 68 |
+| Serverraum | `/serverraum` | 62 | 4 | 117 |
 | SideCooler DX | `/sidecooler-dx` | 10 | 4 | keine veröffentlicht |
 | SideCooler Enterprise | `/sidecooler-enterprise` | 16 | 1 | 2 |
 | SideCooler HPC | `/sidecooler-hpc` | 7 | 0 | 2 |
@@ -154,54 +192,87 @@ Wichtig: Kataloge enthalten keine Fertigungszeichnungen. Biegeradien, Innenteile
 | `is1.abzugB` | K | 3 | Rack-Katalog S. 14: Rahmenbreite C = Nennbreite − 3 (797 bei 800) |
 | `is1.abzugH` | K | 1 | Rack-Katalog S. 14: Rahmenhöhe A = Nennhöhe − 1 (1999 bei 2000) |
 | `is1.abzugT` | K | 3 | Rack-Katalog S. 14: Rahmentiefe F = Nenntiefe − 3 |
-| `is1.profil` | K | 43,5 | Rack-Katalog S. 14: (C − D) / 2 = (797 − 710) / 2; Zeichnung ± 0,9 |
-| `is1.stufe` | Z | 19 | Rack-Katalog S. 14: Stufe für Tür und Wand bei 18,7–20,5; passt zu Lochlinie (C − E) / 2 = 31,25 als Mitte der Fläche 19–43,5 |
+| `is1.profil` | K | 43,5 | Rack-Katalog S. 14: (C − D) / 2 = (797 − 710) / 2; Innenfläche des Profils |
+| `is1.stufe` | Z | 20 | Rack-Katalog S. 14: Außenfläche des Profils 20,2 hinter dem Außenmaß; Foto eingemessen 20 |
+| `is1.lippe` | Z | 3 | Rack-Katalog S. 14: Dichtkante 40,5 bis 43,5, doppelt gelegtes Blech |
 | `is1.lochlinie` | K | 31,25 | Rack-Katalog S. 14: (C − E) / 2 = (797 − 734,5) / 2 |
 | `is1.blech` | K | 1,5 | Gesamtkatalog S. 14: Grundgestell 1,50 |
-| `is1.radius` | Z | 2 | Rack-Katalog S. 14: Biegekante 3,4 mm hinter der Außenfläche |
-| `is1.rueckkante` | A | 40 | Länge der inneren Rückkantung des Rahmenprofils |
+| `is1.radius` | A | 1 | Innenradius des Rahmenprofils |
 | `is1.raster` | K | 25 | Gesamtkatalog S. 14: umlaufende 25-mm-Rasterlochung |
-| `is1.rasterloch` | F | 9,5 | Vierkant im Rahmenraster; Breite und Höhe aus Foto |
-| `is1.dreier0` | Z | 127 | Rack-Katalog S. 14: Mitte der ersten Dreierlochung über Rahmenunterkante (± 0,9) |
-| `is1.dreierTeilung` | Z | 125 | Rack-Katalog S. 14: 124,8 gemessen |
+| `is1.rasterloch` | F | 13 × 11 | Foto eingemessen: Rechteckloch längs × quer, dazwischen Rundloch |
+| `is1.rasterLinie` | F | 28 | Foto eingemessen: Mitte der Rasterlöcher ab Vorderkante des Rahmens |
+| `is1.dreierTeilung` | Z | 125 | Rack-Katalog S. 14: 124,8 gemessen; Lage ab Rahmenmitte an drei Produktfotos bestätigt (Scharniere, Schließbleche, Griffe, Seitenwandschrauben) |
 | `is1.dreierSchritt` | Z | 12,5 | Rack-Katalog S. 14: Abstand in der Dreiergruppe |
 | `is1.dreierAussen` | Z | 5 | Rack-Katalog S. 14: äußere Löcher Ø 4,5–5,4 |
 | `is1.dreierMitte` | Z | 4 | Rack-Katalog S. 14: mittleres Loch Ø 3,6–4,9 |
 | `is1.eckloch` | Z | 17,3 × 29,4 × 42,4 | Rack-Katalog S. 14: Löcher der waagerechten Holme ab Innenecke |
-| `is1.vorn` | K | 112 | Rack-Katalog S. 15: Rahmenabstand vorne 112 (Colo B 600 T 1200: 162) |
+| `is1.vorn` | K | 112 | Rack-Katalog S. 16–21: Rahmenabstand vorne 112 (Colo B 600 T 1200: 162) |
 | `is1.ebene` | K | 600: 347; 800: 547; 900: 647; 1000: 747; 1200: 747 | Gesamtkatalog S. 15–19: Ebenenabstand je Tiefe |
 | `is1.traverseT` | K | 2 | Gesamtkatalog S. 14: 19-Zoll-Traversen 2,00 |
 | `is1.profil19` | K | 2 | Gesamtkatalog S. 14: 19-Zoll-Lochwinkel 2,00 |
-| `is1.winkelTiefe` | F | 50 | Seitenschenkel des Lochwinkels |
-| `is1.winkelBreite` | F | 23 | Vorderschenkel des Lochwinkels; Grenze ist der lichte Rahmen bei B 600 (510) |
-| `is1.traverse` | F | 30 × 20 | Querträger der Lochwinkel ab B 700; bei B 600 Einbauwinkel direkt am Rahmen (Katalog S. 29) |
-| `is1.tuerVor` | K | 6 | Rack-Katalog S. 14: Tür je 6 vor dem Rahmen |
+| `is1.winkel` | F | lippe: 12; front: 26; seite: 42; versatz: 8; hinten: 14,5 | Lochwinkel: Front 26 und Tiefe 56,5 im Foto eingemessen; Aufteilung nach Katalogfoto S. 29 (± 2) |
+| `is1.winkelSchlitz` | F | 29 × 6,3 × 5,5 | Katalogfoto S. 29: Langloch 29 × 6,3 im 25-mm-Raster, dazwischen Rundloch 5,5 (± 1) |
+| `is1.winkelTiefe` | F | 50 | Seitenschenkel einfacher Lochwinkel (Zubehöransicht) |
+| `is1.winkelBreite` | F | 26 | Foto eingemessen: Vorderschenkel 225 bis 251 ab Mitte |
+| `is1.traverse` | F | 23 × 42 | Foto eingemessen: Querträger 23 hoch, Oberkante bündig mit der Rahmeninnenkante; Tiefe nach Katalogfoto S. 29 (± 4) |
+| `is1.traverseEnde` | F | 13 × 55 | Foto eingemessen: Träger endet 13 vor dem Rahmen (Krallen), Bohrungen in der Mitte und 55 vor dem Rahmen |
+| `is1.traverseVor` | F | 7,5 | Foto eingemessen: Querträger steht 7,5 vor der 19-Zoll-Ebene |
+| `is1.einbauwinkel` | F | 60 × 40 | Foto eingemessen: Einbauwinkel 60 hoch; Tiefe nach Katalogfoto S. 29 |
+| `is1.tuerVor` | K | 6 | Rack-Katalog S. 15: Tür je 6 vor dem Rahmen |
 | `is1.tuerBlech` | K | 1,5 | Gesamtkatalog S. 14: Türen 1,50 |
-| `is1.tuerLuft` | A | 1,5 | Spalt der Tür zum Nennmaß je Seite |
-| `is1.tuerKante` | A | 23 × 14 | Umkantungen der Tür nach innen (Stufe 19 + Überstand 6 − Dichtung) |
-| `is1.lochRandS` | F | 88 | Lochfeld bis Türkante seitlich (Colocation-Foto: 90 / 84) |
-| `is1.lochRandH` | F | 72 | Lochfeld bis Türkante oben und unten (Colocation-Foto: 71 / 74) |
-| `is1.scheibe` | F | 420 | sichtbare Scheibenbreite (Netzwerkrack-Foto: 190 bis 610 bei Breite 800) |
-| `is1.scheibeRand` | F | 80 | Scheibe bis Türkante oben und unten |
+| `is1.tuerLuft` | F | 2,25 | Foto eingemessen an vier Schränken: Türbreite = C − 4,5 |
+| `is1.tuerRand` | F | 11,5 | Foto eingemessen an vier Schränken: Tür 11,5 über Unterkante und unter Oberkante des Rahmens |
+| `is1.tuerKante` | F | 22 | Foto eingemessen: Bautiefe der Tür, 21,7 und 22,5 an zwei offenen Türen |
+| `is1.lochRandS` | F | 81 | Foto eingemessen: Lochfeld bis Türkante seitlich (81 bei B 800, 84 bei Colocation) |
+| `is1.lochRandH` | F | 74,5 | Foto eingemessen: Lochfeld bis Türkante oben und unten |
+| `is1.scheibe` | F | 419 | Foto eingemessen: sichtbare Scheibenbreite |
+| `is1.scheibeRand` | F | 78 | Foto eingemessen: Scheibe bis Türkante oben und unten |
 | `is1.glas` | K | 3 | Gesamtkatalog S. 14: Einscheibensicherheitsglas 3,00 |
 | `is1.glasRand` | A | 18 | Überdeckung der Scheibe hinter dem Türblech |
-| `is1.griff` | F | 36 × 180 | Griffmulde des Schwenkhebels; Hebel nach DIN 43668 |
-| `is1.griffX` | F | 24 | Griffmitte bis Türkante (Fotos: 23 und 28) |
-| `is1.scharnierH` | F | 60 | Höhe des Scharniers |
-| `is1.scharnierRand` | F | 111 | Scharniermitte bis Türkante oben und unten |
-| `is1.scharnierB` | F | 30 | sichtbare Breite des Scharniers |
-| `is1.wandVor` | K | 4,5 | Rack-Katalog S. 14: Seitenwand je 4,5 |
+| `is1.fluegelFenster` | F | 126 × 210 × 108 × 86 | Katalogfoto S. 25 (± 8): Ausschnitt geteilter Türen ab Bandseite, Breite, Rand oben/unten bei Glas und bei Lochblech |
+| `is1.innenrahmen` | F | 52,25 × 42 × 18,5 × 16,5 | Foto eingemessen: Türinnenrahmen umlaufend 54 ab Rahmenaußenkante, also 52,25 seitlich und 42 oben/unten ab Türkante; Breite, Höhe |
+| `is1.dichtung` | F | 37,5 × 31 × 24 × 12 | Foto eingemessen (± 3): Türdichtung ab Türkante auf Schlossseite (neben dem Lochbild 25 × 150), Bandseite, oben/unten; reicht bis zum Innenrahmen; Dicke |
+| `is1.griff` | K | 35 × 179 | EMKA 1325-U2-01, Zeichnung: Griffmulde 35 × 179 |
+| `is1.griffHoehe` | K | 23 × 5 | EMKA 1325-U2-01, Zeichnung: 23 vor der Tür, Zylinderabdeckung 5 darüber |
+| `is1.griffLoch` | K | 25 × 150 | Datenblatt iQdata e-lock und EMKA 1325: Lochbild 25 × 150, Mitte = Mitte Tür |
+| `is1.griffAchse` | K | 50 | Datenblatt iQdata e-lock: Drehachse 50 über Mitte Tür |
+| `is1.griffX` | F | 23,5 | Foto eingemessen an vier Schränken: Griffmitte bis Türkante |
+| `is1.griffY` | F | 0 | Foto eingemessen: Lochbild sitzt mittig auf dem Rasterpunkt (Mulde nach Zeichnung 2,2 tiefer) |
+| `is1.stange` | K | 14 × 3 | EMKA 1121: Flachstange 14 × 3 |
+| `is1.stangeLage` | F | 18,6 × 33,7 × 13,3 × 7,5 | Foto eingemessen: Mitte der Stange ab Türkante; am Stangenschloss oben und unten (Achse ± 10,2 laut EMKA 1121), neben dem Schließbaustein |
+| `is1.stangeTiefe` | K | 5,5 | EMKA 1121-U1-C: Stange 3,8 bis 18 über dem Türblech |
+| `is1.fuehrung` | F | 37,5 × 29,6 | Foto eingemessen: Stangenführung (EMKA 1121-U71) 37,5 außerhalb des Schließpunkts; Schraubenachse ab Türkante |
+| `is1.nocken` | F | 24 × 5 | Foto eingemessen: Kröpfung der Stange am Schließpunkt, Länge 23 bis 25; Versatz ± 1,5 |
+| `is1.scharnierH` | F | 60 | Foto eingemessen: Höhe des Türlappens |
+| `is1.scharnierAchse` | F | 0,75 × 7 × 14 | Foto eingemessen: Achse 0,75 neben der Türkante und 7 vor der Türfläche, Rolle Ø 14 |
+| `is1.scharnierB` | F | 30,5 | Foto eingemessen: Lappen ab Türkante |
+| `is1.schliessblech` | F | 40 × 28 | Foto eingemessen: Schließblech am Pfosten |
+| `is1.wandVor` | K | 4,5 | Rack-Katalog S. 15: Seitenwand je 4,5 |
 | `is1.wandBlech` | K | 0,75 | Gesamtkatalog S. 14: Seitenteile 0,75 |
 | `is1.wandBlech54` | K | 1,5 | Gesamtkatalog S. 18/20: Seitenteile 1,50 bei IP54 und Colocation |
 | `is1.wandTeilung` | K | 1.000 | Gesamtkatalog S. 18: Seitenwand ab Tiefe 1000 zweiteilig |
-| `is1.dach` | K | 4,5 | Rack-Katalog S. 14: Dach 4,5, mit Schrauben 10,5 |
+| `is1.wandRand` | F | 23,5 | Foto eingemessen: Seitenwand endet vorn und hinten 23,5 hinter dem Rahmen |
+| `is1.wandSchraube` | F | 12 × 15,5 | Foto eingemessen: Schrauben ab Wandkante und ab Fuge; in der Höhe ± 875 und ± 250 ab Rahmenmitte |
+| `is1.strebe` | F | 88 × 31 | Foto eingemessen: Mittelstrebe hinter der Fuge geteilter Seitenwände |
+| `is1.dach` | K | 4,5 | Rack-Katalog S. 15: Dach 4,5, mit Schrauben 10,5 |
 | `is1.dachBlech` | K | 1,5 | Rack-Katalog S. 14: Dach 1,50 |
-| `is1.fuss` | K | 16 | Rack-Katalog S. 14: Nivellierfüße mindestens 16 |
-| `is1.fussD` | K | 60 | Rack-Katalog S. 25: Nivellierfuß Ø 60, M12 |
+| `is1.dachBuerste` | F | 56 × 98 × 34,5 × 155 × 22 | Katalogfotos S. 16 und 24 über die Lüfterteilung entzerrt (± 3): Trennfuge ab Hinterkante, Rand seitlich, Bürstenleiste von/bis ab Hinterkante, Halterbreite |
+| `is1.dachLuefter` | F | 280,5 × 276 × 199,5 | Katalogfotos S. 16 und 24 entzerrt (± 1): Lüfterausbrüche in zwei Spalten, erste Reihe ab Hinterkante, Reihenabstand |
+| `is1.dachAchteck` | F | 118 | Katalogfoto S. 24 entzerrt (± 2): achteckiger Lüfterausbruch |
+| `is1.dachSeite` | F | 66 × 161 × 212 × 609 | Katalogfotos S. 16 und 24 entzerrt (± 3): seitlicher Kabelausbruch von/bis ab Seitenkante, von/bis ab Hinterkante (Breite 800) |
+| `is1.dachRand` | F | 9 | Foto eingemessen: Dachkante reicht 9 unter die Oberkante des Rahmens |
+| `is1.fuss` | F | 22 | Foto eingemessen; laut Katalog S. 15 mindestens 16, verstellbar |
+| `is1.fussD` | K | 60 | Rack-Katalog S. 28: Nivellierfuß Ø 60, M12 |
 | `is1.sockel` | K | 100 | Gesamtkatalog S. 14: Sockel H 100 |
-| `is1.sockelBlech` | K | 1,5 | Rack-Katalog S. 14: Sockelblenden 1,50 |
-| `is1.sockelSchlitz` | F | 55 × 5,5 × 62 × 13,5 | Belüftungsschlitze: Länge, Höhe, Teilung quer, Teilung hoch |
-| `is1.colo3` | F | 682 × 1.327 | Trennung der Colocation-Türen dreifach über Türunterkante (bei Höhe 2000) |
+| `is1.sockelHoch` | F | 3 | Foto eingemessen: Sockel reicht 3 über die Unterkante des Rahmens |
+| `is1.sockelBlech` | K | 1,5 | Rack-Katalog S. 27: Sockelblenden 1,50 |
+| `is1.sockelSchlitz` | F | 58,4 × 6,4 × 66 × 13 | Foto eingemessen: Rechteckschlitze Länge, Höhe, Teilung quer, Teilung hoch; 7 Reihen, um die halbe Teilung versetzt |
+| `is1.sockelSchlitz200` | F | 58,4 × 11 × 66 × 21,7 | Katalogfoto S. 27 (± 2): wie vor bei H 200, 8 Reihen |
+| `is1.sockelRand` | F | 50,5 × 68 | Foto eingemessen: Schraube und Schlitzfeld ab Blendenkante |
+| `is1.colo3` | F | 600: 702 × 1.385,6; 800: 748 × 1.451 | Foto eingemessen: Teilung dreifach bei H 2200 ab Rahmenunterkante; übrige Größen aus den Höheneinheiten je Abteil im Katalog berechnet |
+| `is1.coloSchicht` | F | 600: 61,3; 800: 36 | Foto eingemessen: Höhe von Träger und Trennboden zwischen zwei Abteilen; ergibt mit dem Katalog genau die HE je Abteil |
+| `is1.kopfblende` | F | 105 | Foto eingemessen: obere Blende bei Colocation B 600 H 2200 |
+| `is1.coloSpalt` | F | 600: 7; 800: 4,7 | Foto eingemessen: Spalt zwischen den Türen |
 
 ### PX Schranksystem
 
@@ -267,7 +338,8 @@ Wichtig: Kataloge enthalten keine Fertigungszeichnungen. Biegeradien, Innenteile
 | Kennung | Klasse | Maß (mm) | Beleg |
 |---|---|---|---|
 | `ein.spiel` | N | 0,8 | EIA-310: Frontplattenhöhe = HE × 44,45 − 0,8 |
-| `ein.schlitzB` | F | 8 × 38 × 45 × 30 | Schräge Schlitze der perforierten Fachböden: Breite, Länge, Teilung quer, Teilung tief (Produktfoto) |
+| `ein.schlitzB` | F | 8 × 35 × 52 × 49,4 | Produktfoto Fachboden entzerrt (± 1): schräge Schlitze Breite, Länge, Teilung quer, Teilung tief |
+| `ein.boden` | F | 51 × 182 × 107 × 17 | Produktfoto Bodenmodul entzerrt (± 4): Auflageleiste Breite, hinteres Bodenblech, Bürstenfeld, Abschlussleiste |
 
 ### Kühlung
 
@@ -313,6 +385,18 @@ Wichtig: Kataloge enthalten keine Fertigungszeichnungen. Biegeradien, Innenteile
 | `kuehl.dachplatte` | K | 6 | Cooling-Katalog S. 24: Dachelement Polycarbonat 6 mm |
 | `kuehl.fluegel` | K | 40 × 4 | Cooling-Katalog S. 24: Rahmen 40 × 40, Scheibe Polycarbonat 4 mm |
 | `kuehl.led` | K | 1.197 × 297 × 50 | Cooling-Katalog S. 25: LED-Panel |
+
+### Kabeltrassen über den Racks
+
+| Kennung | Klasse | Maß (mm) | Beleg |
+|---|---|---|---|
+| `trasse.traeger` | F | 100 × 1,5 × 45 × 48 × 30 | Rack-Katalog S. 32: Höhe 100 und Blech 1,5 mm; Fußlänge, Schräge und Auflagebreite nach dem Katalogfoto (± 5) |
+| `trasse.traegerLoch` | F | 170 × 45 | Katalogfoto S. 32: Kabelöffnungen im Systemträger (± 10) |
+| `trasse.element` | K | 2.000 × 34 × 6 × 3 | Rack-Katalog S. 40: Trassenelemente 2 m lang mit vorgestanzten Schlitzen; Schlitz 34 × 6 und Stoßfuge 3 nach Foto |
+| `trasse.breite` | K | 100 × 220 × 300 | Rack-Katalog S. 38 und 40: 30 × 30 bis 600 × 100, genannt sind 100, 220 und 300 |
+| `trasse.wand` | A | 2,5 | Wanddicke der Kunststoffkanäle |
+| `trasse.bogen` | A | 60 | Biegeradiusbegrenzung in Bögen, T-Stücken und Kreuzungen |
+| `trasse.auslass` | A | 55 | Biegeradius der Seitenauslässe |
 
 ### Zutritt, Brandschutz und Monitoring
 

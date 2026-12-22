@@ -19,7 +19,7 @@ import { createFenster } from './fenster.js';
 import { initKit, defineMaterials as kitMaterials } from '/app/buehne/kit.js';
 import { evaluate, charById, nameOf } from '/gemeinsam/engine.js';
 import { esc } from '/gemeinsam/html.js';
-import { widerspruch } from '/gemeinsam/auswahl.js';
+import { widerspruch, vorgaben } from '/gemeinsam/auswahl.js';
 import { COLORS } from '/gemeinsam/farben.js';
 import { produktLaden } from './produkt.js';
 import { umriss, pose, rand } from './rahmen.js';
@@ -336,12 +336,28 @@ const ansichten = () => [...ANSICHTEN.filter(([id]) => id !== 'open' || beweglic
 function ansichtenZeichnen() {
   $('#tuerKnopf').hidden = !beweglich(); $('#tuerKnopf').previousElementSibling.hidden = !beweglich();
   $('#ansichten').innerHTML = ansichten().map(([id, name, icon]) => `<button class="pt" type="button" data-shot="${id}" aria-pressed="${id === ansicht}" aria-label="${name}" title="${name}">${ICON[icon]}<span>${name}</span></button>`).join('');
+  ansichtInSicht();
+}
+// Leiste hochkant (Telefon) oder quer
+const leisteHoch = () => getComputedStyle($('#pillTools')).flexDirection === 'column';
+/** Gewählte Ansicht in der Leiste sichtbar machen, falls nicht alle Knöpfe hineinpassen */
+function ansichtInSicht() {
+  const g = $('#ansichten'), b = $('[aria-pressed="true"]', g), hoch = leisteHoch();
+  if (b) g.scrollTo({ [hoch ? 'top' : 'left']: hoch ? b.offsetTop - g.offsetTop - (g.clientHeight - b.offsetHeight) / 2 : b.offsetLeft - g.offsetLeft - (g.clientWidth - b.offsetWidth) / 2, behavior: reduziert() ? 'auto' : 'smooth' });
+  ansichtKanten();
+}
+/** Weiche Kante (26 px) an der Seite, an der noch Knöpfe folgen */
+function ansichtKanten() {
+  const g = $('#ansichten'), hoch = leisteHoch(), [weg, ganz, da] = hoch ? [g.scrollTop, g.scrollHeight, g.clientHeight] : [g.scrollLeft, g.scrollWidth, g.clientWidth];
+  g.classList.toggle('rollt', ganz > da + 1);
+  g.style.setProperty('--quer', hoch ? '180deg' : '90deg'); g.style.setProperty('--l', weg > 2 ? '26px' : '0px'); g.style.setProperty('--r', weg < ganz - da - 2 ? '26px' : '0px');
 }
 // Feste Ansicht anfahren; Türen öffnen bzw. schließen je nach Ansicht
 function zeigeAnsicht(id) {
   ansicht = id; S.tueren = id === 'open' || Stage.shots[id]?.doors === 'open';
   Stage.applyShot(id, { dur: reduziert() ? 0 : 'auto' }); rahmenMerken(); tuerKnopf(); if (UI.masse) masseZeichnen(true);
   $$('#ansichten .pt').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.shot === id)));
+  ansichtInSicht();
 }
 // Beschriftung und Zustand des Knopfs „Öffnen/Schließen“
 function tuerKnopf() { const b = $('#tuerKnopf'); b.setAttribute('aria-pressed', String(S.tueren)); $('span', b).textContent = S.tueren ? P.texte.schliessen : P.texte.oeffnen; }
@@ -411,6 +427,8 @@ function buehneStarten() {
   Stage.applyQuality();
   Stage.setEnvironment(UMGEBUNGEN.some(u => u.k === UI.umgebung) ? UI.umgebung : 'studio');
   ansichtenZeichnen();
+  $('#ansichten').addEventListener('scroll', ansichtKanten, { passive: true }); new ResizeObserver(ansichtKanten).observe($('#pillTools'));
+  $('#ansichten').addEventListener('wheel', e => { const g = e.currentTarget; if (g.scrollWidth > g.clientWidth && Math.abs(e.deltaY) > Math.abs(e.deltaX)) { g.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });   // Mausrad rollt die Leiste quer
   $('#ansichten').addEventListener('click', e => { const b = e.target.closest('[data-shot]'); if (b) zeigeAnsicht(b.dataset.shot); });
   $('#tuerKnopf').addEventListener('click', () => { S.tueren = !S.tueren; Stage.doors('all', S.tueren); tuerKnopf(); rahmen(800); if (UI.masse) masseZeichnen(true); });
   $('#stageWrap').addEventListener('pointerdown', () => drehHinweis(false)); $('#stage').addEventListener('wheel', () => drehHinweis(false), { passive: true });
@@ -563,6 +581,9 @@ function exportGruppe() {
   for (const [d, a] of tueren) d.anim.set(a);
   const weg = []; c.traverse(o => { if (o.userData.detail) weg.push(o); });
   weg.forEach(o => o.parent && o.parent.remove(o));
+  // Mehrfach gezeichnete Teile (InstancedMesh) als einzelne Netze mit gemeinsamer Geometrie: andere Programme und AR kennen sie sonst nicht
+  const viele = []; c.traverse(o => { if (o.isInstancedMesh) viele.push(o); });
+  for (const o of viele) { const g = new THREE.Group(); g.name = o.name; g.applyMatrix4(o.matrix); for (let i = 0; i < o.count; i++) { const m = new THREE.Mesh(o.geometry, o.material); m.name = o.name; o.getMatrixAt(i, m.matrix); m.matrix.decompose(m.position, m.quaternion, m.scale); g.add(m); } o.parent.add(g); o.removeFromParent(); }
   c.name = `SCHÄFER ${S.def.name} – ${code()}`;
   c.userData = { hersteller: S.def.kontakt?.name || 'SCHÄFER Werke', konfigurationscode: code(), typenschluessel: typ(), abmessungen_mm: S.masse ? `${S.masse.breite}x${S.masse.hoehe}x${S.masse.tiefe}` : '', einheiten: 'Meter, Y oben' };
   c.traverse(o => { if (o.isMesh && Array.isArray(o.material) === false && o.material) o.material = o.material.clone(); });
@@ -649,14 +670,14 @@ function schritteBilden() {
   const ohne = S.def.characteristics.filter(c => !gruppen.some(g => g.id === c.group));
   const merkmalSchritte = [...gruppen.map(g => ({ id: g.id, name: g.name, ansicht: g.ansicht, merkmale: S.def.characteristics.filter(c => c.group === g.id) })),
     ...(ohne.length ? [{ id: 'weitere', name: 'Weitere Angaben', merkmale: ohne }] : [])].filter(s => !S.ev || s.merkmale.some(sichtbar));   // gibt es bei dieser Auswahl nichts zu entscheiden, entfällt der Schritt
-  merkmalSchritte.push(...P.schritte.map(x => ({ id: x.id, name: x.name, merkmale: [], eigen: x })));   // eigene Schritte des Pakets
+  for (const x of P.schritte) { const i = x.vor ? merkmalSchritte.findIndex(s => s.id === x.vor) : -1, neu = { id: x.id, name: x.name, merkmale: [], eigen: x }; if (i < 0) merkmalSchritte.push(neu); else merkmalSchritte.splice(i, 0, neu); }   // eigene Schritte des Pakets, auf Wunsch vor einer Gruppe
   S.schritte = [...merkmalSchritte, { id: 'zusammenfassung', name: 'Zusammenfassung', merkmale: [] }, { id: 'anfrage', name: 'Anfrage', merkmale: [] }];
 }
 // Zahl zweistellig („03“)
 const zwei = n => String(n).padStart(2, '0');
 /** Sichtbar: nicht von einer Regel ausgeblendet und nicht von einer Regel fest gesetzt (nur ein möglicher Wert, z. B. die
     Höhe folgt der Produktgruppe) – dann gibt es nichts zu wählen */
-function sichtbar(ch) { const st = S.ev.state[ch.id]; return !(st && st.hidden) && !(st && st.locked && Array.isArray(st.allowed) && st.allowed.length === 1); }
+function sichtbar(ch) { const st = S.ev.state[ch.id]; return !ch.internal && !(st && st.hidden) && !(st && st.locked && Array.isArray(st.allowed) && st.allowed.length === 1); }
 // Kurzer Text der Auswahl eines Schritts (Schrittliste)
 const auswahlText = schritt => schritt.eigen ? schritt.eigen.text() : schritt.merkmale.filter(sichtbar).map(ch => anzeigeWert(ch, S.werte[ch.id])).join(' · ');
 // Anzeigename eines Werts: vom Paket (anzeige) oder aus produkt.json
@@ -757,7 +778,7 @@ function schrittWechseln(i) {
 /** Auswahl cid = vid auf die Werte „vorher“ anwenden – dieselbe Rechnung für Klick und Vorschaublase. Musste ein Zahlenwert
     weichen, den nächstgelegenen erlaubten nehmen (4 Abteile → 3, nicht 2; bei Gleichstand den größeren, 3 → 4 bei Doppel-Abteilen) */
 function mitWahl(vorher, cid, vid) {
-  const pins = [cid];
+  const pins = [cid]; vorher = { ...vorher, ...vorgaben(charById(S.def, cid), vid) };   // Schrankart o. Ä. bringt ihre Ausstattung mit
   let ev = evaluate(S.def, { ...vorher, [cid]: vid }, { pinned: pins });
   for (const c of S.def.characteristics) {
     const alt = Number(vorher[c.id]), erlaubt = ev.state[c.id]?.allowed;
@@ -1056,7 +1077,7 @@ function codeRegistrieren() {
 /* ---------- 7. Anfrage und Warenkorb ---------- */
 /** Kurzbeschreibung für Warenkorb und Anfrage: Merkmale außer Anzahl und Breite (stehen im Titel), Farben ohne RAL-Nummer */
 function kurzText() {
-  const ms = S.schritte.flatMap(s => s.merkmale).filter(sichtbar).filter(ch => !P.imTitel.includes(ch.id));
+  const ms = S.schritte.flatMap(s => s.merkmale).filter(sichtbar).filter(ch => !ch.scene && !P.imTitel.includes(ch.id));   // scene: nur Darstellung
   const ohneRal = ch => anzeigeWert(ch, S.werte[ch.id]).replace(/\s*\(RAL [^)]*\)$/, '');
   const farben = [...new Set(ms.filter(istFarbe).map(ohneRal))].join(' / ');   // Korpus / Tür, gleiche Farbe nur einmal
   return [...ms.filter(ch => !istFarbe(ch)).map(ohneRal), ...(farben ? [farben] : []),
@@ -1486,6 +1507,13 @@ async function start() {
         S.gesendet = null; adresseSchreiben();
         if (text) { korbBalken(); return; }
         zeichnen(); if (!ohne3d) bauPlanen();
+      },
+      /** Artikel dieser Auswahl: [{ menge, nr, name, gruppe }], ohne Preise */
+      artikel: () => (S.ev?.bom.lines || []).map(l => ({ menge: l.qty, nr: l.sap || '', name: l.text || l.name, gruppe: l.group || '' })),
+      /** Merkmale aus einem eigenen Schritt setzen: { merkmal: wert }. Es gelten dieselben Regeln wie bei einem Klick auf eine Auswahl */
+      waehlen(neu) {
+        if (sendet) return; const ids = Object.keys(neu).filter(id => charById(S.def, id)); if (!ids.length) return;
+        auswerten({ ...S.werte, ...Object.fromEntries(ids.map(id => [id, neu[id]])) }, ids); S.gesendet = null; adresseSchreiben(); zeichnen(); bauPlanen();
       },
     });
   } catch (e) { console.error(e); fehlerSeite('Der 3D-Aufbau dieses Produkts konnte nicht geladen werden. Bitte laden Sie die Seite neu.'); return; }

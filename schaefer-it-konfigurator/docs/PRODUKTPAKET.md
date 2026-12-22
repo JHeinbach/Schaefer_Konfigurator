@@ -44,9 +44,10 @@ Erlaubt: `.json .js .css .md .txt .glb .webp .png .jpg .jpeg`. Namen ohne Leerze
 }
 ```
 
+- **Vorgaben:** `"vorgaben": { "vorn": "glas", "sockel": "100-luft" }` an einem Wert setzt beim Wählen andere Merkmale mit (z. B. die übliche Ausstattung einer Schrankart). Danach bleibt alles frei änderbar; Regeln gehen vor.
 - **Farben:** Sind alle Werte-IDs eines Merkmals RAL-Nummern aus `gemeinsam/farben.js`, erscheint es als Farbfelder.
 - **Zahlen:** `{ "id": "boeden", "name": "Geräteböden", "group": "innen", "type": "quantity", "min": 0, "max": 6, "step": 1, "default": 2, "unit": "Stück" }`. Grenzen je Auswahl: Regel mit `then: { "c": "boeden", "max": 4 }`. Auch für Maße in mm.
-- **Freier Text:** `"type": "text"`, dazu `maxLength`, `placeholder`; mit `"affectsNumber": true` gehört er zum Code.
+- **Freier Text:** `"type": "text"`, dazu `maxLength`, `placeholder`; mit `"affectsNumber": true` gehört er zum Code. `"internal": true` blendet ein Merkmal überall aus; ein eigener Schritt setzt es dann mit `k.waehlen({ merkmal: wert })`.
 - **Nur manchmal sichtbar:** `"showIf": [{ "c": "front", "notIn": ["offen"] }]`, dazu `neutral` (Wert, solange ausgeblendet). Ein Schritt ohne sichtbare Merkmale entfällt.
 - **Reihenfolge:** Wichtiges zuerst. Ein Schritt richtet sich nach allen früheren, nie umgekehrt.
 - **Räume:** `umgebungen` schränkt die Auswahl ein. Eigene: `"raeume": [{ "id": "rechenzentrum", "name": "Rechenzentrum", "datei": "modelle/raum.glb", "farbe": "#C9CED3" }]`. Das Modell ist in Metern, Boden bei y = 0, Rückwand bei z = −0,3; Möbel in Gruppen `links` und `rechts` rücken mit der Produktbreite.
@@ -75,6 +76,7 @@ Maße in **Millimetern**. Nullpunkt: Mitte des Produkts auf dem Boden, x nach re
 | Werkzeug | Wirkung |
 |---|---|
 | `k.modell(datei, { massstab, oben, drehen })` | GLB laden. `massstab: 0.001`, wenn die Datei in mm ist; `oben: 'z'` bei CAD-Achsen; `drehen`: Grad um die Hochachse, falls die Front nicht nach vorn zeigt. Danach gelten die Achsen oben. `modell.umriss('Teil')` liefert die Lage in mm |
+| `k.daten(datei)` | JSON-Datei aus dem Paket laden, z. B. `bau/koerper/griff.json`. Nur Pfade innerhalb des Pakets. |
 | `k.lack(ral)`, `k.holz('buche')`, `k.lochblech(ral, {…})`, `k.kunststoff('#333')`, `k.stahl`, `k.verzinkt`, `k.alu`, `k.edelstahl`, `k.chrom`, `k.schwarz`, `k.gummi`, `k.glas` | Werkstoffe |
 | `b.teil(modell, name, { x, y, z, dreh, spiegeln, farben, strecken, in })` | Teil einsetzen; `farben` ordnet Werkstoffnamen des GLB zu (`'*'` = alle übrigen); ohne Namen das ganze Modell |
 | `strecken: [{ achse: 'x', ebene: 0, um: 200 }]` | länger ohne Verzerren: alles jenseits der Ebene rückt um `um` mm. Ebene in einen glatten Bereich legen, nie durch Griffe oder Löcher |

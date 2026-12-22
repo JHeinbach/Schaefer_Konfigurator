@@ -4,6 +4,7 @@
    Maße in Millimetern. Nullpunkt: Mitte des Produkts auf dem Boden; x = rechts, y = oben, z = nach vorn.
    Inhalt
      1. k.modell(datei, { massstab, oben, drehen })  GLB aus dem Paket laden → Teile nach Namen
+        k.daten(datei)                               JSON-Datei aus dem Paket laden (nur Pfade innerhalb des Pakets)
      2. Werkstoffe: k.lack(ral) · k.holz(art) · k.lochblech(ral, …) · k.kunststoff(farbe) · k.stahl · k.verzinkt · k.alu · k.edelstahl · k.chrom · k.schwarz · k.gummi · k.glas
      3. k.bau(): ein Produkt zusammensetzen
           teil(modell, name, { x, y, z, dreh, spiegeln, farben, strecken, in })   Teil aus dem GLB einsetzen
@@ -59,6 +60,14 @@ export function createBaukasten(def) {
         umriss(name) { const b = new THREE.Box3(); for (const n of this.netze(name)) b.union(n.geo.boundingBox); return { x0: b.min.x * 1000, x1: b.max.x * 1000, y0: b.min.y * 1000, y1: b.max.y * 1000, z0: b.min.z * 1000, z1: b.max.z * 1000 }; } };
     }).catch(e => { geladen.delete(key); throw new Error(`3D-Modell ${datei} konnte nicht geladen werden: ${e.message}`); }));
     return geladen.get(key);
+  }
+  /** JSON-Datei aus dem Paket laden, z. B. „bau/koerper/griff.json“. Nur eigene Dateien: kein „..“, keine Adresse
+      @param {string} datei */
+  const datenGeladen = new Map();
+  function daten(datei) {
+    if (!/^[A-Za-z0-9_][A-Za-z0-9_-]*(\/[A-Za-z0-9_][A-Za-z0-9_-]*)*\.json$/.test(datei)) return Promise.reject(new Error(`„${datei}“ ist keine JSON-Datei dieses Pakets`));
+    if (!datenGeladen.has(datei)) datenGeladen.set(datei, fetch(url(datei)).then(r => { if (!r.ok) throw new Error(`Datei ${datei} konnte nicht geladen werden (${r.status})`); return r.json(); }).catch(e => { datenGeladen.delete(datei); throw e; }));
+    return datenGeladen.get(datei);
   }
   // Verkleinerte Modelle speichern Lage und Normalen als kleine ganze Zahlen; zum Verschieben und Strecken braucht es echte Kommazahlen
   function entpackt(geo) {
@@ -120,7 +129,7 @@ export function createBaukasten(def) {
       /** Höhenverstellung: eigener Klickpunkt, kein „Öffnen“. texte: [Beschriftung zum Hochfahren, zum Absenken] */
       hub(g, { id = 'hub', name = 'Höhe', weg = 400, texte = ['Hochfahren', 'Absenken'] } = {}) { const start = g.position.y; anims[id] = { label: name, value: 0, door: false, texte, group: 'hub', groupLabel: name, set: v => { g.position.y = start + MM(weg) * v; } }; klick.push([id, name, g]); },
       /** @param {{ masse?: { breite: number, hoehe: number, tiefe: number }, ansichten?: any[] }} [o] masse: Katalogmaße, sonst gemessen;
-          ansichten: zusätzliche Blickwinkel { id, name, richtung: [x, y, z], offen?, ziel?: [x, y, z] in mm, groesse?: Bildausschnitt in mm } */
+          ansichten: zusätzliche Blickwinkel (id „hero“ ersetzt die Blickrichtung der Perspektive) { id, name, richtung: [x, y, z], offen?, ziel?: [x, y, z] in mm, groesse?: Bildausschnitt in mm } */
       fertig({ masse = null, ansichten = [] } = {}) {
         if (hinterTuer.length) {
           // Auszüge hinter Türen fahren erst, wenn alle Türen davor zu über 80 % offen sind; zwischen 80 und 100 % wächst der Weg mit
@@ -139,7 +148,8 @@ export function createBaukasten(def) {
           const s = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
           const hit = new THREE.Mesh(new THREE.BoxGeometry(s.x, s.y, s.z), TREFFER); hit.position.copy(c); hit.layers.set(1); hit.name = 'Trefferkörper';
           hit.userData = { keep: true, noFit: true, pick: { anim, label }, dispose: true, treffer: true }; g.add(hit);
-          const hinten = rueck.has(anim) && g.localToWorld(c.clone()).z < mitteZ;   // Rücktür: Klickpunkt zeigt nach hinten
+          const gedreht = new THREE.Vector3(0, 0, 1).transformDirection(g.matrixWorld).z < 0;   // Tür in einer um 180° gedrehten Gruppe: ihre Vorderseite zeigt schon nach hinten
+          const hinten = rueck.has(anim) && !gedreht && g.localToWorld(c.clone()).z < mitteZ;   // Rücktür: Klickpunkt zeigt nach hinten
           // Klickpunkt 4 mm vor der Fläche, damit er nicht in ihr verschwindet
           return { anim, label, obj: g, at: new THREE.Vector3(c.x, c.y, hinten ? box.min.z - 0.004 : box.max.z + 0.004), n: new THREE.Vector3(0, 0, hinten ? -1 : 1) };
         });
@@ -153,5 +163,5 @@ export function createBaukasten(def) {
     return b;
   }
   // Werkstoffe als Getter weiterreichen: feste Werkstoffe (k.stahl …) entstehen erst beim ersten Zugriff
-  return { THREE, url, modell, bau, ...Object.defineProperties({}, Object.getOwnPropertyDescriptors(werkstoffe)), get stahl() { return werkstoffe.stahl; }, get schwarz() { return werkstoffe.schwarz; }, get verzinkt() { return werkstoffe.verzinkt; }, get alu() { return werkstoffe.alu; }, get edelstahl() { return werkstoffe.edelstahl; }, get chrom() { return werkstoffe.chrom; }, get gummi() { return werkstoffe.gummi; } };
+  return { THREE, url, modell, daten, bau, ...Object.defineProperties({}, Object.getOwnPropertyDescriptors(werkstoffe)), get stahl() { return werkstoffe.stahl; }, get schwarz() { return werkstoffe.schwarz; }, get verzinkt() { return werkstoffe.verzinkt; }, get alu() { return werkstoffe.alu; }, get edelstahl() { return werkstoffe.edelstahl; }, get chrom() { return werkstoffe.chrom; }, get gummi() { return werkstoffe.gummi; } };
 }

@@ -582,6 +582,10 @@ export function createProductStage({ host = document.getElementById('stage'), la
      Bestimmt Schattenrichtung und -länge (kleineres y = längere Schatten). setEnvironment() setzt im Raum (−3 | 8 | 5);
      freigestellte Bilder (renderShotNow, editorial) verwackeln ihn je Durchlauf für weiche Halbschatten. */
   const SUN = new THREE.Vector3(-2.6, 8, 4.4);
+  // Zeigt die Perspektive eines Produkts von links vorn (Blickrichtung „hero“ mit x < 0), kommt das Licht von der anderen Seite: So bleibt die
+  // Seitenwand dunkler als die Front und das Produkt plastisch
+  let gespiegelt = false;
+  function lichtSeite(links) { gespiegelt = links; fill.position.x = links ? -5 : 5; rim.position.x = links ? 4 : -4; }
   // Ausschnitt der Schattenkarte an Blick und Abstand anpassen (moving: während der Bewegung nicht verfeinern). Setzt auch die Lage des Hauptlichts.
   function fitShadow(pos = camera.position, tgt = controls.target, moving = false) {
     if (!shadowFull) return;
@@ -596,10 +600,10 @@ export function createProductStage({ host = document.getElementById('stage'), la
       if (want <= shadowE * 1.2 && Math.hypot(tgt.x - shadowC.x, tgt.z - shadowC.z) < shadowE * 0.6) return;
       e = shadowFull.e; c = shadowFull.c;
     }
-    const k = `${c.x.toFixed(3)}|${c.y.toFixed(3)}|${c.z.toFixed(3)}|${e.toFixed(3)}`; if (k === shadowKey) return; shadowKey = k; shadowE = e; shadowC.copy(c);
+    const k = `${c.x.toFixed(3)}|${c.y.toFixed(3)}|${c.z.toFixed(3)}|${e.toFixed(3)}|${gespiegelt}`; if (k === shadowKey) return; shadowKey = k; shadowE = e; shadowC.copy(c);
     // Schattenkamera: quadratischer Ausschnitt ±e m, Tiefe 0,5–40 m. normalBias schrumpft mit dem Ausschnitt (mindestens 0,0025 m).
     const sc = key.shadow.camera; sc.left = -e; sc.right = e; sc.top = e; sc.bottom = -e; sc.near = 0.5; sc.far = 40; sc.updateProjectionMatrix();
-    key.position.copy(c).add(SUN); key.target.position.copy(c); key.target.updateMatrixWorld();
+    key.position.copy(c).add(SUN); if (gespiegelt) key.position.x = c.x - SUN.x; key.target.position.copy(c); key.target.updateMatrixWorld();
     key.shadow.normalBias = Math.max(0.0025, 0.015 * e / shadowFull.e);
     renderer.shadowMap.needsUpdate = true;
   }
@@ -809,11 +813,12 @@ export function createProductStage({ host = document.getElementById('stage'), la
     SHOTS = {};
     const add = (id, sh) => { SHOTS[id] = sh; };
     const custom = (group && group.userData.views) || [], canOpen = Doors.list.some(d => d.door);
-    add('hero', BASE_SHOTS.hero); add('front', BASE_SHOTS.front);
+    const cHero = custom.find(v => v.id === 'hero');   // eigene Blickrichtung der Perspektive
+    add('hero', cHero ? { ...BASE_SHOTS.hero, dir: cHero.dir } : BASE_SHOTS.hero); lichtSeite(SHOTS.hero.dir[0] < 0); add('front', BASE_SHOTS.front);
     const cOpen = custom.find(v => v.open);
     if (cOpen) add('open', { dir: cOpen.dir, doors: 'open', zoom: cOpen.zoom, dy: cOpen.dy || 0, pad: 1.16, label: cOpen.name || 'Innenraum' });
     else if (canOpen) add('open', BASE_SHOTS.open);
-    for (const v of custom) if (v !== cOpen) add('v-' + v.id, { dir: v.dir, doors: v.open ? 'open' : 'closed', zoom: v.zoom, dy: v.dy || 0, target: v.target, span: v.span, pad: 1.16, label: v.name || v.id, detail: (v.zoom || 1) < 0.5 });
+    for (const v of custom) if (v !== cOpen && v !== cHero) add('v-' + v.id, { dir: v.dir, doors: v.open ? 'open' : 'closed', zoom: v.zoom, dy: v.dy || 0, target: v.target, span: v.span, pad: 1.16, label: v.name || v.id, detail: (v.zoom || 1) < 0.5 });
     add('side', BASE_SHOTS.side); add('top', BASE_SHOTS.top); add('back', BASE_SHOTS.back);
     SHOTS.finish = { dir: [0.78, 0.28, 1.7], doors: 'closed', pad: 1.16, label: 'Abschluss' };
   }
@@ -1167,7 +1172,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
     const hid = helpers.visible; helpers.visible = false; controls.enabled = false;
     const hideForAlpha = transparent ? [floorShadow, scenery].filter(o => o.visible) : [];
     if (transparent) root.traverse(o => { if (o.userData.noFit && o.visible) hideForAlpha.push(o); });
-    let comp = null, out = null, mask = null, maskTmp = null, maskMat = null;
+    let comp = null, out = null, mask = null, maskTmp = null, maskMat = null, deck = null, deckTmp = null;
     const lods = [], shadowSize = key.shadow.mapSize.clone();
     if (framing === 'current' && !pose && baseBox && !baseBox.isEmpty()) pose = poseForBox(baseBox, camera.position.clone().sub(controls.target).normalize().toArray(), 1.06, w / h);
     root.traverse(o => { if (o.isLOD) { o.userData.buildNear?.(); lods.push([o, o.autoUpdate]); o.autoUpdate = false; o.levels.forEach((v, i) => { v.object.visible = i === 0; }); } });
@@ -1193,10 +1198,13 @@ export function createProductStage({ host = document.getElementById('stage'), la
         mask = new THREE.WebGLRenderTarget(tw, th, { type: THREE.FloatType, depthBuffer: false });
         maskTmp = new THREE.WebGLRenderTarget(tw, th, { type: THREE.HalfFloatType, samples: 0 });
         maskMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+        // Zweite Maske mit der echten Deckkraft: Glas und Lochblech lassen den Hintergrund durch
+        deck = new THREE.WebGLRenderTarget(tw, th, { type: THREE.FloatType, depthBuffer: false }); deckTmp = new THREE.WebGLRenderTarget(tw, th, { type: THREE.HalfFloatType, samples: 0 });
       }
+      const lin = v => (v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)), srgb = v => (v <= 0.0031308 ? v * 12.92 : 1.055 * Math.pow(v, 1 / 2.4) - 0.055);
       const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
       const ctx2 = cv.getContext('2d'), img = ctx2.createImageData(w, h), D = img.data;
-      const buf = new Float32Array(cw * ch * 4), mbuf = transparent ? new Float32Array(cw * ch * 4) : null;
+      const buf = new Float32Array(cw * ch * 4), mbuf = transparent ? new Float32Array(cw * ch * 4) : null, dbuf = transparent ? new Float32Array(cw * ch * 4) : null;
       const total = cols * rows * samples; let done = 0, lastYield = performance.now();
       for (let iy = 0; iy < rows; iy++) for (let ix = 0; ix < cols; ix++) {
         const x0 = ix * cw, y0 = iy * ch, cwi = Math.min(cw, w - x0), chi = Math.min(ch, h - y0);
@@ -1208,6 +1216,8 @@ export function createProductStage({ host = document.getElementById('stage'), la
           if (transparent) {
             scene.overrideMaterial = maskMat; renderer.setRenderTarget(maskTmp); renderer.setClearColor(0x000000, 1); renderer.clear(); renderer.render(scene, camera); scene.overrideMaterial = null;
             blendInto(maskTmp.texture, mask, i);
+            const grund = scene.background; scene.background = null; renderer.setRenderTarget(deckTmp); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(scene, camera); scene.background = grund;
+            blendInto(deckTmp.texture, deck, i);
           }
           camera.clearViewOffset();
           done++;
@@ -1221,14 +1231,15 @@ export function createProductStage({ host = document.getElementById('stage'), la
         // Kernbereich zurücklesen (GL-Ursprung unten links) und seitenrichtig einsetzen
         const ry = th - pad - chi;
         renderer.readRenderTargetPixels(out, pad, ry, cwi, chi, buf);
-        if (transparent) renderer.readRenderTargetPixels(mask, pad, ry, cwi, chi, mbuf);
+        if (transparent) { renderer.readRenderTargetPixels(mask, pad, ry, cwi, chi, mbuf); renderer.readRenderTargetPixels(deck, pad, ry, cwi, chi, dbuf); }
         for (let r = 0; r < chi; r++) {
           const dst = ((y0 + chi - 1 - r) * w + x0) * 4, src = r * cwi * 4;
           for (let x = 0; x < cwi; x++) {
             const s = src + x * 4, d = dst + x * 4;
             if (!transparent) { D[d] = buf[s] * 255; D[d + 1] = buf[s + 1] * 255; D[d + 2] = buf[s + 2] * 255; D[d + 3] = 255; continue; }
-            const a = Math.min(1, mbuf[s]), k = a > 0.002 ? 1 / a : 0;
-            D[d] = Math.min(1, buf[s] * k) * 255; D[d + 1] = Math.min(1, buf[s + 1] * k) * 255; D[d + 2] = Math.min(1, buf[s + 2] * k) * 255; D[d + 3] = a * 255;
+            // a = vom Produkt bedeckter Anteil (Kantenglättung), t = Deckkraft des Werkstoffs dort; Farbe zuerst vom Rand, dann (linear) vom Durchschein befreien
+            const a = Math.min(1, mbuf[s]), k = a > 0.002 ? 1 / a : 0, g = Math.min(a, dbuf[s + 3]), t = a > 0.002 ? g / a : 0;
+            for (let c = 0; c < 3; c++) { const v = Math.min(1, buf[s + c] * k); D[d + c] = (t > 0.995 || t < 0.004 ? v : Math.min(1, srgb(lin(v) / t))) * 255; } D[d + 3] = g * 255;
           }
         }
       }
@@ -1239,7 +1250,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
       try { camera.clearViewOffset(); renderer.setRenderTarget(null); } catch (_) {}
       scene.overrideMaterial = null;
       if (comp) { try { comp.renderTarget1.dispose(); comp.renderTarget2.dispose(); comp.passes.forEach(p => p.dispose && p.dispose()); } catch (_) {} }
-      [out, mask, maskTmp].forEach(t => t && t.dispose()); if (maskMat) maskMat.dispose();
+      [out, mask, maskTmp, deck, deckTmp].forEach(t => t && t.dispose()); if (maskMat) maskMat.dispose();
       hideForAlpha.forEach(o => { o.visible = true; });
       scene.background = prev.bg; scene.fog = fog; helpers.visible = hid; controls.enabled = prev.ctl;
       camera.position.copy(prev.pos); controls.target.copy(prev.tgt); controls.pivot.copy(prev.pivot); camera.aspect = prev.aspect; camera.zoom = prev.zoom; camera.near = prev.near; controls.orient(); camera.updateProjectionMatrix(); camera.updateMatrixWorld(); root.updateMatrixWorld(true); Scenery.blick?.(camera, Infinity);

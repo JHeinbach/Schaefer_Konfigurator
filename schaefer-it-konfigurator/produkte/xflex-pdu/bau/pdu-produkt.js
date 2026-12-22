@@ -5,8 +5,8 @@ import { PDU_ARTEN } from './pdu-arten.js';
 import { EASYNET } from './easynet-arten.js';
 export const PDU_FARBE = { schwarz: '#1B1C1F', blau: '#0F6FC0', rot: '#B4232A', gelb: '#D9C514', gruen: '#2E8B4A', orange: '#E07A1C', silber: '#C6C9CC' };
 const U = 70; // Abstand vom Boden bei stehender Leiste: kleine Standfläche nur für die Ansicht, kein Lieferteil
-function stellen(b, L, T, bauen) {
-  if (L < 700) { const g = b.gruppe('Lage', [-L / 2, 60, 0], {}); bauen(g, [[L + 120, -20, -T / 2 - 30], [L + 130, -46, -T / 2 - 120], [L - 60, -46, -T / 2 - 190], [L - 260, -15, -T / 2 - 200]]); b.masse = { breite: L, hoehe: 60 + 33, tiefe: T }; return; }
+function stellen(b, L, T, bauen, hoch = 60) { // hoch: Höhe der Mitte über dem Boden, wenn die PDU liegt
+  if (L < 700) { const g = b.gruppe('Lage', [-L / 2, hoch, 0], {}), u = 14 - hoch; bauen(g, [[L + 120, -20, -T / 2 - 30], [L + 130, u, -T / 2 - 120], [L - 60, u, -T / 2 - 190], [L - 260, -15, -T / 2 - 200]]); b.masse = { breite: L, hoehe: hoch + 33, tiefe: T }; return; }
   const g = b.gruppe('Lage', [0, U + 90 + L, 0], { dreh: [0, 0, -90] }); bauen(g, [[L + 62, 0, -T / 2], [L + 112, 20, -T / 2 - 20], [L + 114, 120, -T / 2 - 20], [L + 104, 330, -T / 2 + 40]]); b.masse = { breite: T === 44 ? 44.4 : 65, hoehe: U + 90 + L, tiefe: T };
 }
 const ansichten = (b, L) => { b.ansichten = [{ id: 'hinten', name: 'Rückseite', richtung: [-0.7, 0.2, -1.2] }, { id: 'dosen', name: 'Steckdosen', richtung: [0.5, 0.25, 1], ziel: L < 700 ? [0, 60, 0] : [0, 130 + L * 0.6, 0], groesse: 260 }, { id: 'feld', name: 'Anschlussfeld', richtung: [0.45, 0.2, 1], ziel: L < 700 ? [L / 2 - 60, 60, 0] : [0, 190, 0], groesse: 230 }]; return b; };
@@ -14,7 +14,7 @@ export function iflexBauen(w) {
   const a = Object.values(PDU_ARTEN).find(x => x.art === w.art && x.rcm === (w.rcm === 'ja') && x.eingang === w.eingang && `${x.c13}-${x.c19}-${x.schuko}` === w.dosen) || PDU_ARTEN['7860206'], b = new Bau('iFlex Rack PDU');
   stellen(b, a.L, a.doppelt ? 105 : 52.6, (g, leitung) => { const p = pdu(b, g, { ...a, farbe: PDU_FARBE[w.farbe], usv: w.ueberspannung === 'ja', leitung });
     if (w.winkel !== 'ohne' && a.L > 460) for (const q of [45, a.L - 45]) { const br = w.winkel === 'doppelt' ? 150 : 80; b.kant('Montagewinkel iFlex', 'zink', { o: [q - 15, 0, -60.6], u: Y, v: NZ, laenge: 30, punkte: [[40, 0], [40 - br, 0], [40 - br, 30]].reverse(), t: 1.5, r: 1.5, in: p }); }
-    if (w.sensor === 'ja') { const q = a.L - 190; b.kasten('Temperatur- und Feuchtesensor', 'schwarz', q, q + 55, 40, 58, -32, -8, { r: 2, achse: 'z', in: p }); for (let i = 0; i < 5; i++) b.kasten('Lüftungsschlitz', 'matt', q + 8 + i * 7, q + 11 + i * 7, 43, 55, -8, -7.9, { achse: 'z', in: p, still: true }); b.rohr('Sensorleitung', 'kabel:#C9CBCC', 4, [[q + 55, 49, -20], [q + 80, 49, -16], [q + 110, 34, 12], [q + 116, 8, 14], [q + 116, 8, 2]], { ecke: 10, in: p }); } });
+    if (w.sensor === 'ja') { const q = a.L - 190; b.kasten('Temperatur- und Feuchtesensor', 'schwarz', q, q + 55, 40, 58, -32, -8, { r: 2, achse: 'z', in: p }); for (let i = 0; i < 5; i++) b.kasten('Lüftungsschlitz', 'matt', q + 8 + i * 7, q + 11 + i * 7, 43, 55, -8, -7.9, { achse: 'z', in: p, still: true }); b.rohr('Sensorleitung', 'kabel:#C9CBCC', 4, [[q + 55, 49, -20], [q + 80, 49, -16], [q + 110, 34, 12], [q + 116, 8, 14], [q + 116, 8, 2]], { ecke: 10, in: p }); } }, w.winkel === 'doppelt' && a.L > 460 ? 112 : 60);
   return ansichten(b, a.L);
 }
 export function xflexBauen(w) {

@@ -1,0 +1,3318 @@
+{
+ "id": "serverraum",
+ "adresse": "serverraum",
+ "format": 1,
+ "bereich": "it",
+ "umgebung": "studio",
+ "umgebungen": [
+  "studio"
+ ],
+ "raeume": [],
+ "start": {
+  "plan": "0.-12.0.ssKnsKdu_0.12.2.dsKscKss",
+  "raumbreite": 8400,
+  "raumtiefe": 6000,
+  "objekte": "T.1.15",
+  "einhausung": "kalt",
+  "tiefe": "1200",
+  "doppelboden": "400",
+  "hauptbreite": "800",
+  "nebenbreite": "600",
+  "n_racks": 12,
+  "n_haupt": 12,
+  "n_neben": 0,
+  "n_r6": 0,
+  "n_r8": 12,
+  "n_kuehler": 4,
+  "n_enden": 2,
+  "n_fugen": 14,
+  "n_gaenge": 1,
+  "n_dach6": 0,
+  "n_dach8": 6,
+  "n_dach3": 2,
+  "n_traeger": 18,
+  "n_trasse": 8,
+  "n_pdu16": 22,
+  "n_pdu32": 0,
+  "n_fuehrung": 12,
+  "n_blende": 15,
+  "n_rangier": 25,
+  "n_buerste": 0,
+  "n_auszug": 0,
+  "n_fach": 0,
+  "n_schub": 0,
+  "n_leuchte": 0,
+  "n_brand": 4,
+  "n_rms": 2,
+  "n_leck": 2,
+  "kwsart": "3",
+  "n_kwsm": 1,
+  "n_kwss": 2,
+  "gang": "1200"
+ },
+ "rules": [
+  {
+   "when": [
+    {
+     "c": "hoehe",
+     "in": [
+      "2000"
+     ]
+    }
+   ],
+   "then": {
+    "c": "kuehlerart",
+    "not": [
+     "hpc"
+    ]
+   },
+   "message": "Den SideCooler HPC gibt es 2.200 mm hoch."
+  },
+  {
+   "when": [
+    {
+     "c": "tiefe",
+     "in": [
+      "1000"
+     ]
+    }
+   ],
+   "then": {
+    "c": "kuehlerart",
+    "not": [
+     "hpc"
+    ]
+   },
+   "message": "Den SideCooler HPC gibt es 1.200 mm tief."
+  },
+  {
+   "when": [
+    {
+     "c": "n_r8",
+     "max": 0
+    },
+    {
+     "c": "n_r6",
+     "min": 1
+    }
+   ],
+   "then": {
+    "c": "fuehrung",
+    "only": [
+     "ohne"
+    ]
+   },
+   "message": "In 600 mm breiten Racks ist neben der 19-Zoll-Ebene kein Platz für eine Kabelführung."
+  },
+  {
+   "when": [
+    {
+     "c": "doppelboden",
+     "in": [
+      "0"
+     ]
+    }
+   ],
+   "then": [
+    {
+     "c": "trasse",
+     "not": [
+      "ohne"
+     ]
+    },
+    {
+     "c": "stromtrasse",
+     "only": [
+      "ja"
+     ]
+    }
+   ],
+   "message": "Ohne Doppelboden laufen alle Kabel über den Racks."
+  }
+ ],
+ "positions": [
+  {
+   "id": "grund",
+   "role": "main",
+   "restrict": false,
+   "name": "IS-1 Serverrack",
+   "group": "Racks",
+   "qty": "{n_haupt}",
+   "keys": [
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "farbe": "7035"
+     },
+     "sap": "B50{hauptbreite.nr}{hoehe.nr}{tiefe.nr}3{hauptbreite.d}00",
+     "price": null,
+     "text": "IS-1 Serverrack {hauptbreite} × {hoehe} × {tiefe} mm, Lochtüren, ohne Seitenwände zum Anreihen"
+    },
+    {
+     "v": {
+      "farbe": "9005"
+     },
+     "sap": "B50{hauptbreite.nr}{hoehe.nr}{tiefe.nr}3{hauptbreite.d}05",
+     "price": null,
+     "text": "IS-1 Serverrack {hauptbreite} × {hoehe} × {tiefe} mm, Lochtüren, ohne Seitenwände zum Anreihen"
+    }
+   ]
+  },
+  {
+   "id": "neben",
+   "role": "option",
+   "name": "IS-1 Serverrack",
+   "group": "Racks",
+   "qty": "{n_neben}",
+   "when": [
+    {
+     "c": "n_neben",
+     "min": 1
+    }
+   ],
+   "keys": [
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "farbe": "7035"
+     },
+     "sap": "B50{nebenbreite.nr}{hoehe.nr}{tiefe.nr}3{nebenbreite.d}00",
+     "price": null,
+     "text": "IS-1 Serverrack {nebenbreite} × {hoehe} × {tiefe} mm, Lochtüren, ohne Seitenwände zum Anreihen"
+    },
+    {
+     "v": {
+      "farbe": "9005"
+     },
+     "sap": "B50{nebenbreite.nr}{hoehe.nr}{tiefe.nr}3{nebenbreite.d}05",
+     "price": null,
+     "text": "IS-1 Serverrack {nebenbreite} × {hoehe} × {tiefe} mm, Lochtüren, ohne Seitenwände zum Anreihen"
+    }
+   ]
+  },
+  {
+   "id": "seitenwand",
+   "role": "option",
+   "name": "Seitenwände IP20, Paar",
+   "qty": "{n_enden}",
+   "keys": [
+    "hoehe",
+    "tiefe",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "hoehe": "2000",
+      "tiefe": "1000",
+      "farbe": "7035"
+     },
+     "sap": "510201000",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2000",
+      "tiefe": "1000",
+      "farbe": "9005"
+     },
+     "sap": "510201050",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2000",
+      "tiefe": "1200",
+      "farbe": "7035"
+     },
+     "sap": "510201200",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2000",
+      "tiefe": "1200",
+      "farbe": "9005"
+     },
+     "sap": "510201250",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "tiefe": "1000",
+      "farbe": "7035"
+     },
+     "sap": "510221000",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "tiefe": "1000",
+      "farbe": "9005"
+     },
+     "sap": "510221050",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "tiefe": "1200",
+      "farbe": "7035"
+     },
+     "sap": "510221200",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "tiefe": "1200",
+      "farbe": "9005"
+     },
+     "sap": "510221250",
+     "price": null
+    }
+   ],
+   "group": "Racks",
+   "when": [
+    {
+     "c": "n_enden",
+     "min": 1
+    }
+   ]
+  },
+  {
+   "id": "anreih",
+   "role": "option",
+   "name": "Anreihsatz mit Abdichtmaterial",
+   "qty": "{n_fugen}",
+   "sap": "506790200",
+   "text": "Anreihsatz mit Abdichtmaterial",
+   "when": [
+    {
+     "c": "schottung",
+     "in": [
+      "ja"
+     ]
+    },
+    {
+     "c": "n_fugen",
+     "min": 1
+    }
+   ],
+   "group": "Racks"
+  },
+  {
+   "id": "anreihoffen",
+   "role": "option",
+   "name": "Anreihsatz ohne Abdichtmaterial",
+   "qty": "{n_fugen}",
+   "sap": "506790100",
+   "text": "Anreihsatz ohne Abdichtmaterial",
+   "when": [
+    {
+     "c": "schottung",
+     "in": [
+      "nein"
+     ]
+    },
+    {
+     "c": "n_fugen",
+     "min": 1
+    }
+   ],
+   "group": "Racks"
+  },
+  {
+   "id": "griffe",
+   "role": "option",
+   "name": "Schwenkgriff {schloss.name}",
+   "qty": "{n_racks} * 2",
+   "keys": [
+    "schloss"
+   ],
+   "rows": [
+    {
+     "v": {
+      "schloss": "funk"
+     },
+     "sap": "7809010",
+     "price": null
+    },
+    {
+     "v": {
+      "schloss": "kabel"
+     },
+     "sap": "7809000",
+     "price": null
+    },
+    {
+     "v": {
+      "schloss": "allein"
+     },
+     "sap": "7809020",
+     "price": null
+    },
+    {
+     "v": {
+      "schloss": "basic"
+     },
+     "sap": "7809040",
+     "price": null
+    }
+   ],
+   "group": "Sicherheit",
+   "when": [
+    {
+     "c": "schloss",
+     "notIn": [
+      "griff"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "brand",
+   "role": "option",
+   "name": "TITANUS RACK·SENS 1 HE",
+   "qty": "{n_brand}",
+   "sap": "7809400",
+   "text": "TITANUS RACK·SENS 1 HE",
+   "when": [
+    {
+     "c": "brand",
+     "in": [
+      "1"
+     ]
+    },
+    {
+     "c": "n_brand",
+     "min": 1
+    }
+   ],
+   "group": "Sicherheit"
+  },
+  {
+   "id": "rms",
+   "role": "option",
+   "name": "iQdata RMS 842+",
+   "qty": "{n_rms}",
+   "sap": "7808020",
+   "text": "iQdata RMS 842+",
+   "when": [
+    {
+     "c": "monitoring",
+     "in": [
+      "ja"
+     ]
+    },
+    {
+     "c": "n_rms",
+     "min": 1
+    }
+   ],
+   "group": "Sicherheit"
+  },
+  {
+   "id": "gestell",
+   "role": "option",
+   "name": "IS-1 Sockelgestell {doppelboden.name}",
+   "qty": "{n_racks}",
+   "sap": "",
+   "text": "IS-1 Sockelgestell {doppelboden.name}",
+   "when": [
+    {
+     "c": "doppelboden",
+     "notIn": [
+      "0"
+     ]
+    }
+   ],
+   "group": "Racks",
+   "missing": "ignore"
+  },
+  {
+   "id": "gestellk",
+   "role": "option",
+   "name": "Sockelgestell {doppelboden.name} für SideCooler",
+   "qty": "{n_kuehler}",
+   "sap": "",
+   "text": "Sockelgestell {doppelboden.name} für SideCooler",
+   "when": [
+    {
+     "c": "doppelboden",
+     "notIn": [
+      "0"
+     ]
+    },
+    {
+     "c": "n_kuehler",
+     "min": 1
+    }
+   ],
+   "group": "Kühlung",
+   "missing": "ignore"
+  },
+  {
+   "id": "dach600",
+   "role": "option",
+   "name": "Gangdach, Element L 600 für Gangbreite {gang} mm",
+   "group": "Kaltgang",
+   "qty": "{n_dach6}",
+   "keys": [
+    "gang"
+   ],
+   "when": [
+    {
+     "c": "einhausung",
+     "in": [
+      "kalt"
+     ]
+    },
+    {
+     "c": "n_gaenge",
+     "min": 1
+    },
+    {
+     "c": "n_dach6",
+     "min": 1
+    }
+   ],
+   "rows": [
+    {
+     "v": {
+      "gang": "1000"
+     },
+     "sap": "506341600",
+     "price": null
+    },
+    {
+     "v": {
+      "gang": "1200"
+     },
+     "sap": "506341100",
+     "price": null
+    },
+    {
+     "v": {
+      "gang": "1800"
+     },
+     "sap": "506341200",
+     "price": null
+    }
+   ]
+  },
+  {
+   "id": "dach800",
+   "role": "option",
+   "name": "Gangdach, Element L 800 für Gangbreite {gang} mm",
+   "group": "Kaltgang",
+   "qty": "{n_dach8}",
+   "keys": [
+    "gang"
+   ],
+   "when": [
+    {
+     "c": "einhausung",
+     "in": [
+      "kalt"
+     ]
+    },
+    {
+     "c": "n_gaenge",
+     "min": 1
+    },
+    {
+     "c": "n_dach8",
+     "min": 1
+    }
+   ],
+   "rows": [
+    {
+     "v": {
+      "gang": "1000"
+     },
+     "sap": "506341920",
+     "price": null
+    },
+    {
+     "v": {
+      "gang": "1200"
+     },
+     "sap": "506341400",
+     "price": null
+    },
+    {
+     "v": {
+      "gang": "1800"
+     },
+     "sap": "506341500",
+     "price": null
+    }
+   ]
+  },
+  {
+   "id": "dach300",
+   "role": "option",
+   "name": "Gangdach, Element L 300 für Gangbreite {gang} mm",
+   "qty": "{n_dach3}",
+   "keys": [
+    "gang"
+   ],
+   "rows": [
+    {
+     "v": {
+      "gang": "1000"
+     },
+     "sap": "506341300",
+     "price": null
+    },
+    {
+     "v": {
+      "gang": "1200"
+     },
+     "sap": "506341700",
+     "price": null
+    },
+    {
+     "v": {
+      "gang": "1800"
+     },
+     "sap": "506341800",
+     "price": null
+    }
+   ],
+   "group": "Kaltgang",
+   "when": [
+    {
+     "c": "einhausung",
+     "in": [
+      "kalt"
+     ]
+    },
+    {
+     "c": "n_gaenge",
+     "min": 1
+    },
+    {
+     "c": "n_dach3",
+     "min": 1
+    }
+   ]
+  },
+  {
+   "id": "tuer-mech",
+   "role": "option",
+   "name": "Schiebetür zweiflügelig, mechanisch",
+   "qty": "{n_gaenge} * 2",
+   "keys": [
+    "hoehe",
+    "gang",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "hoehe": "2000",
+      "gang": "1000",
+      "farbe": "7035"
+     },
+     "sap": "506340000",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2000",
+      "gang": "1000",
+      "farbe": "9005"
+     },
+     "sap": "506340050",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2000",
+      "gang": "1200",
+      "farbe": "7035"
+     },
+     "sap": "506340000",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2000",
+      "gang": "1200",
+      "farbe": "9005"
+     },
+     "sap": "506340050",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2000",
+      "gang": "1800",
+      "farbe": "7035"
+     },
+     "sap": "506340700",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2000",
+      "gang": "1800",
+      "farbe": "9005"
+     },
+     "sap": "506340750",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "gang": "1000",
+      "farbe": "7035"
+     },
+     "sap": "506340600",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "gang": "1000",
+      "farbe": "9005"
+     },
+     "sap": "506340650",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "gang": "1200",
+      "farbe": "7035"
+     },
+     "sap": "506340300",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "gang": "1200",
+      "farbe": "9005"
+     },
+     "sap": "506340350",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "gang": "1800",
+      "farbe": "7035"
+     },
+     "sap": "506340900",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "gang": "1800",
+      "farbe": "9005"
+     },
+     "sap": "506340950",
+     "price": null
+    }
+   ],
+   "group": "Kaltgang",
+   "when": [
+    {
+     "c": "einhausung",
+     "in": [
+      "kalt"
+     ]
+    },
+    {
+     "c": "n_gaenge",
+     "min": 1
+    },
+    {
+     "c": "tuer",
+     "in": [
+      "mech"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tuer-elek",
+   "role": "option",
+   "name": "Schiebetür zweiflügelig, elektrisch",
+   "qty": "{n_gaenge} * 2",
+   "keys": [
+    "hoehe",
+    "gang",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "hoehe": "2000",
+      "gang": "1000",
+      "farbe": "7035"
+     },
+     "sap": "509122000",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2000",
+      "gang": "1000",
+      "farbe": "9005"
+     },
+     "sap": "509122050",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2000",
+      "gang": "1200",
+      "farbe": "7035"
+     },
+     "sap": "509122000",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2000",
+      "gang": "1200",
+      "farbe": "9005"
+     },
+     "sap": "509122050",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2000",
+      "gang": "1800",
+      "farbe": "7035"
+     },
+     "sap": "509182000",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2000",
+      "gang": "1800",
+      "farbe": "9005"
+     },
+     "sap": "509182050",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "gang": "1000",
+      "farbe": "7035"
+     },
+     "sap": "509102200",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "gang": "1000",
+      "farbe": "9005"
+     },
+     "sap": "509102250",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "gang": "1200",
+      "farbe": "7035"
+     },
+     "sap": "509122200",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "gang": "1200",
+      "farbe": "9005"
+     },
+     "sap": "509122250",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "gang": "1800",
+      "farbe": "7035"
+     },
+     "sap": "509182200",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "gang": "1800",
+      "farbe": "9005"
+     },
+     "sap": "509182250",
+     "price": null
+    }
+   ],
+   "group": "Kaltgang",
+   "when": [
+    {
+     "c": "einhausung",
+     "in": [
+      "kalt"
+     ]
+    },
+    {
+     "c": "n_gaenge",
+     "min": 1
+    },
+    {
+     "c": "tuer",
+     "in": [
+      "elek"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tuer-fluegel",
+   "role": "option",
+   "name": "Flügeltür zweiflügelig",
+   "qty": "{n_gaenge} * 2",
+   "keys": [
+    "hoehe",
+    "gang",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "hoehe": "2000",
+      "gang": "1000",
+      "farbe": "7035"
+     },
+     "sap": "6349000",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2000",
+      "gang": "1000",
+      "farbe": "9005"
+     },
+     "sap": "6349050",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2000",
+      "gang": "1200",
+      "farbe": "7035"
+     },
+     "sap": "6349100",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2000",
+      "gang": "1200",
+      "farbe": "9005"
+     },
+     "sap": "6349150",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2000",
+      "gang": "1800",
+      "farbe": "7035"
+     },
+     "sap": "6349300",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2000",
+      "gang": "1800",
+      "farbe": "9005"
+     },
+     "sap": "6349350",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "gang": "1000",
+      "farbe": "7035"
+     },
+     "sap": "6349400",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "gang": "1000",
+      "farbe": "9005"
+     },
+     "sap": "6349450",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "gang": "1200",
+      "farbe": "7035"
+     },
+     "sap": "6349500",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "gang": "1200",
+      "farbe": "9005"
+     },
+     "sap": "6349550",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "gang": "1800",
+      "farbe": "7035"
+     },
+     "sap": "6349700",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "gang": "1800",
+      "farbe": "9005"
+     },
+     "sap": "6349750",
+     "price": null
+    }
+   ],
+   "group": "Kaltgang",
+   "when": [
+    {
+     "c": "einhausung",
+     "in": [
+      "kalt"
+     ]
+    },
+    {
+     "c": "n_gaenge",
+     "min": 1
+    },
+    {
+     "c": "tuer",
+     "in": [
+      "fluegel"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kuehler",
+   "role": "option",
+   "name": "SideCooler {kuehlerart.name}, 300 × {hoehe} × {tiefe} mm, offene Bauform",
+   "qty": "{n_kuehler}",
+   "sap": "",
+   "text": "SideCooler {kuehlerart.name}, 300 × {hoehe} × {tiefe} mm, offene Bauform",
+   "when": [
+    {
+     "c": "n_kuehler",
+     "min": 1
+    }
+   ],
+   "group": "Kühlung",
+   "missing": "ignore"
+  },
+  {
+   "id": "aussen",
+   "role": "option",
+   "name": "Außengerät zum SideCooler DX, R32",
+   "qty": "{n_kuehler}",
+   "sap": "",
+   "text": "Außengerät zum SideCooler DX, R32",
+   "when": [
+    {
+     "c": "n_kuehler",
+     "min": 1
+    },
+    {
+     "c": "kuehlerart",
+     "in": [
+      "dx"
+     ]
+    }
+   ],
+   "group": "Kühlung",
+   "missing": "ignore"
+  },
+  {
+   "id": "anschluss",
+   "role": "option",
+   "name": "Anschluss-Set 1 1/2 Zoll mit Strangregulierventil, Schläuchen und Kugelhahn",
+   "qty": "{n_kuehler}",
+   "sap": "526000448",
+   "text": "Anschluss-Set 1 1/2 Zoll mit Strangregulierventil, Schläuchen und Kugelhahn",
+   "when": [
+    {
+     "c": "n_kuehler",
+     "min": 1
+    },
+    {
+     "c": "kuehlerart",
+     "notIn": [
+      "dx"
+     ]
+    }
+   ],
+   "group": "Kühlung"
+  },
+  {
+   "id": "leckage",
+   "role": "option",
+   "name": "Leckagesensor",
+   "qty": "{n_leck}",
+   "sap": "506347650",
+   "text": "Leckagesensor",
+   "when": [
+    {
+     "c": "n_leck",
+     "min": 1
+    }
+   ],
+   "group": "Kühlung"
+  },
+  {
+   "id": "kwsm",
+   "role": "option",
+   "name": "Kaltwassersatz {kwsart.name} mit freier Kühlung, Master",
+   "qty": "{n_kwsm}",
+   "keys": [
+    "kwsart"
+   ],
+   "rows": [
+    {
+     "v": {
+      "kwsart": "0"
+     },
+     "sap": "B7802740",
+     "price": null
+    },
+    {
+     "v": {
+      "kwsart": "1"
+     },
+     "sap": "B7802750",
+     "price": null
+    },
+    {
+     "v": {
+      "kwsart": "2"
+     },
+     "sap": "B7802760",
+     "price": null
+    },
+    {
+     "v": {
+      "kwsart": "3"
+     },
+     "sap": "B7802770",
+     "price": null
+    }
+   ],
+   "group": "Kühlung",
+   "when": [
+    {
+     "c": "n_kwsm",
+     "min": 1
+    },
+    {
+     "c": "kuehlerart",
+     "notIn": [
+      "dx"
+     ]
+    },
+    {
+     "c": "kaltwasser",
+     "in": [
+      "kws"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kwss",
+   "role": "option",
+   "name": "Kaltwassersatz {kwsart.name} mit freier Kühlung, Slave",
+   "qty": "{n_kwss}",
+   "keys": [
+    "kwsart"
+   ],
+   "rows": [
+    {
+     "v": {
+      "kwsart": "0"
+     },
+     "sap": "B7802700",
+     "price": null
+    },
+    {
+     "v": {
+      "kwsart": "1"
+     },
+     "sap": "B7802710",
+     "price": null
+    },
+    {
+     "v": {
+      "kwsart": "2"
+     },
+     "sap": "B7802720",
+     "price": null
+    },
+    {
+     "v": {
+      "kwsart": "3"
+     },
+     "sap": "B7802730",
+     "price": null
+    }
+   ],
+   "group": "Kühlung",
+   "when": [
+    {
+     "c": "n_kwss",
+     "min": 1
+    },
+    {
+     "c": "kuehlerart",
+     "notIn": [
+      "dx"
+     ]
+    },
+    {
+     "c": "kaltwasser",
+     "in": [
+      "kws"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rohre",
+   "role": "option",
+   "name": "Kaltwasserleitungen nach Aufmaß",
+   "qty": 1,
+   "sap": "",
+   "text": "Kaltwasserleitungen nach Aufmaß",
+   "when": [
+    {
+     "c": "n_kuehler",
+     "min": 1
+    },
+    {
+     "c": "kuehlerart",
+     "notIn": [
+      "dx"
+     ]
+    }
+   ],
+   "group": "Kühlung",
+   "missing": "ignore"
+  },
+  {
+   "id": "schott6",
+   "role": "option",
+   "name": "Schottset {hoehe.name}, Breite 600 mm",
+   "qty": "{n_r6}",
+   "keys": [
+    "hoehe",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "hoehe": "2000",
+      "farbe": "7035"
+     },
+     "sap": "506602000",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2000",
+      "farbe": "9005"
+     },
+     "sap": "506602050",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "farbe": "7035"
+     },
+     "sap": "506602200",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "farbe": "9005"
+     },
+     "sap": "506602250",
+     "price": null
+    }
+   ],
+   "group": "Racks",
+   "when": [
+    {
+     "c": "schottung",
+     "in": [
+      "ja"
+     ]
+    },
+    {
+     "c": "n_r6",
+     "min": 1
+    }
+   ]
+  },
+  {
+   "id": "schott8",
+   "role": "option",
+   "name": "Schottset {hoehe.name}, Breite 800 mm",
+   "qty": "{n_r8}",
+   "keys": [
+    "hoehe",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "hoehe": "2000",
+      "farbe": "7035"
+     },
+     "sap": "506802000",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2000",
+      "farbe": "9005"
+     },
+     "sap": "506802050",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "farbe": "7035"
+     },
+     "sap": "506802200",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "farbe": "9005"
+     },
+     "sap": "506802250",
+     "price": null
+    }
+   ],
+   "group": "Racks",
+   "when": [
+    {
+     "c": "schottung",
+     "in": [
+      "ja"
+     ]
+    },
+    {
+     "c": "n_r8",
+     "min": 1
+    },
+    {
+     "c": "fuehrung",
+     "notIn": [
+      "manager"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "schott8m",
+   "role": "option",
+   "name": "Schottset {hoehe.name}, Breite 800 mm, für Kabelmanager",
+   "qty": "{n_r8}",
+   "keys": [
+    "hoehe",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "hoehe": "2000",
+      "farbe": "7035"
+     },
+     "sap": "506009000",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2000",
+      "farbe": "9005"
+     },
+     "sap": "506009050",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "farbe": "7035"
+     },
+     "sap": "506010000",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "farbe": "9005"
+     },
+     "sap": "506010050",
+     "price": null
+    }
+   ],
+   "group": "Racks",
+   "when": [
+    {
+     "c": "schottung",
+     "in": [
+      "ja"
+     ]
+    },
+    {
+     "c": "n_r8",
+     "min": 1
+    },
+    {
+     "c": "fuehrung",
+     "in": [
+      "manager"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "blende",
+   "role": "option",
+   "name": "Blindblende SnapIn 1 HE (VE 10)",
+   "qty": "{n_blende}",
+   "keys": [
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "farbe": "7035"
+     },
+     "sap": "507976000",
+     "price": null
+    },
+    {
+     "v": {
+      "farbe": "9005"
+     },
+     "sap": "507976050",
+     "price": null
+    }
+   ],
+   "group": "Racks",
+   "when": [
+    {
+     "c": "n_blende",
+     "min": 1
+    }
+   ]
+  },
+  {
+   "id": "traeger",
+   "role": "option",
+   "name": "Systemträger für Kabeltrassen",
+   "qty": "{n_traeger}",
+   "keys": [
+    "tiefe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "tiefe": "1000"
+     },
+     "sap": "506780400",
+     "price": null
+    },
+    {
+     "v": {
+      "tiefe": "1200"
+     },
+     "sap": "506780450",
+     "price": null
+    }
+   ],
+   "group": "Kabel und Strom",
+   "when": [
+    {
+     "c": "trasse",
+     "notIn": [
+      "ohne"
+     ]
+    },
+    {
+     "c": "n_traeger",
+     "min": 1
+    }
+   ]
+  },
+  {
+   "id": "traegerstrom",
+   "role": "option",
+   "name": "Systemträger für Kabeltrassen",
+   "qty": "{n_traeger}",
+   "keys": [
+    "tiefe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "tiefe": "1000"
+     },
+     "sap": "506780400",
+     "price": null
+    },
+    {
+     "v": {
+      "tiefe": "1200"
+     },
+     "sap": "506780450",
+     "price": null
+    }
+   ],
+   "group": "Kabel und Strom",
+   "when": [
+    {
+     "c": "trasse",
+     "in": [
+      "ohne"
+     ]
+    },
+    {
+     "c": "stromtrasse",
+     "in": [
+      "ja"
+     ]
+    },
+    {
+     "c": "n_traeger",
+     "min": 1
+    }
+   ]
+  },
+  {
+   "id": "stromtrasse",
+   "role": "option",
+   "name": "Kabeltrasse Schwarz für Strom, 220 mm, Element 2 m",
+   "qty": "{n_trasse}",
+   "sap": "",
+   "text": "Kabeltrasse Schwarz für Strom, 220 mm, Element 2 m",
+   "when": [
+    {
+     "c": "stromtrasse",
+     "in": [
+      "ja"
+     ]
+    },
+    {
+     "c": "n_trasse",
+     "min": 1
+    }
+   ],
+   "group": "Kabel und Strom",
+   "missing": "ignore"
+  },
+  {
+   "id": "trasse",
+   "role": "option",
+   "name": "Kabeltrasse {trasse.name}, {trassenbreite.name}, Element 2 m",
+   "qty": "{n_trasse}",
+   "sap": "",
+   "text": "Kabeltrasse {trasse.name}, {trassenbreite.name}, Element 2 m",
+   "when": [
+    {
+     "c": "trasse",
+     "notIn": [
+      "ohne"
+     ]
+    },
+    {
+     "c": "n_trasse",
+     "min": 1
+    }
+   ],
+   "group": "Kabel und Strom",
+   "missing": "ignore"
+  },
+  {
+   "id": "auslass",
+   "role": "option",
+   "name": "Seitenauslass zur Kabeltrasse",
+   "qty": "{n_racks}",
+   "sap": "",
+   "text": "Seitenauslass zur Kabeltrasse",
+   "when": [
+    {
+     "c": "trasse",
+     "notIn": [
+      "ohne"
+     ]
+    }
+   ],
+   "group": "Kabel und Strom",
+   "missing": "ignore"
+  },
+  {
+   "id": "pdu16",
+   "role": "option",
+   "name": "iFlex Rack PDU {pduart.name}, 3 × 16 A",
+   "qty": "{n_pdu16}",
+   "keys": [
+    "pduart"
+   ],
+   "rows": [
+    {
+     "v": {
+      "pduart": "basic"
+     },
+     "sap": "7860112",
+     "price": null
+    },
+    {
+     "v": {
+      "pduart": "eingang"
+     },
+     "sap": "7860206",
+     "price": null
+    },
+    {
+     "v": {
+      "pduart": "schalten"
+     },
+     "sap": "7860216",
+     "price": null
+    },
+    {
+     "v": {
+      "pduart": "alles"
+     },
+     "sap": "7860226",
+     "price": null
+    },
+    {
+     "v": {
+      "pduart": "ausgang"
+     },
+     "sap": "7860236",
+     "price": null
+    }
+   ],
+   "group": "Kabel und Strom",
+   "when": [
+    {
+     "c": "n_pdu16",
+     "min": 1
+    }
+   ]
+  },
+  {
+   "id": "pdu32",
+   "role": "option",
+   "name": "iFlex Rack PDU {pduart.name}, 3 × 32 A",
+   "qty": "{n_pdu32}",
+   "keys": [
+    "pduart"
+   ],
+   "rows": [
+    {
+     "v": {
+      "pduart": "basic"
+     },
+     "sap": "7860124",
+     "price": null
+    },
+    {
+     "v": {
+      "pduart": "eingang"
+     },
+     "sap": "7860208",
+     "price": null
+    },
+    {
+     "v": {
+      "pduart": "schalten"
+     },
+     "sap": "7860218",
+     "price": null
+    },
+    {
+     "v": {
+      "pduart": "alles"
+     },
+     "sap": "7860228",
+     "price": null
+    },
+    {
+     "v": {
+      "pduart": "ausgang"
+     },
+     "sap": "7860238",
+     "price": null
+    }
+   ],
+   "group": "Kabel und Strom",
+   "when": [
+    {
+     "c": "n_pdu32",
+     "min": 1
+    }
+   ]
+  },
+  {
+   "id": "pduwinkel",
+   "role": "option",
+   "name": "IS-1 Montageset Smart PDU 1",
+   "qty": "{n_pdu16} + {n_pdu32}",
+   "sap": "7782740",
+   "text": "IS-1 Montageset Smart PDU 1",
+   "when": [
+    {
+     "c": "n_racks",
+     "min": 1
+    }
+   ],
+   "group": "Kabel und Strom"
+  },
+  {
+   "id": "fuehrung-manager",
+   "role": "option",
+   "name": "Kabelmanager vertikal",
+   "qty": "{n_fuehrung} * 2",
+   "keys": [
+    "hoehe",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "hoehe": "2000",
+      "farbe": "7035"
+     },
+     "sap": "506001000",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2000",
+      "farbe": "9005"
+     },
+     "sap": "506001050",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "farbe": "7035"
+     },
+     "sap": "506002000",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "farbe": "9005"
+     },
+     "sap": "506002050",
+     "price": null
+    }
+   ],
+   "group": "Kabel und Strom",
+   "when": [
+    {
+     "c": "fuehrung",
+     "in": [
+      "manager"
+     ]
+    },
+    {
+     "c": "n_fuehrung",
+     "min": 1
+    }
+   ]
+  },
+  {
+   "id": "fuehrung-rinne",
+   "role": "option",
+   "name": "Kabelrinne B 100",
+   "qty": "{n_fuehrung} * 2",
+   "keys": [
+    "hoehe",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "hoehe": "2000",
+      "farbe": "7035"
+     },
+     "sap": "506102000",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2000",
+      "farbe": "9005"
+     },
+     "sap": "506102050",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "farbe": "7035"
+     },
+     "sap": "506102200",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "farbe": "9005"
+     },
+     "sap": "506102250",
+     "price": null
+    }
+   ],
+   "group": "Kabel und Strom",
+   "when": [
+    {
+     "c": "fuehrung",
+     "in": [
+      "rinne"
+     ]
+    },
+    {
+     "c": "n_fuehrung",
+     "min": 1
+    }
+   ]
+  },
+  {
+   "id": "rangier",
+   "role": "option",
+   "name": "Rangierpanel 1 HE",
+   "qty": "{n_rangier}",
+   "keys": [
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "farbe": "7035"
+     },
+     "sap": "7970000",
+     "price": null
+    },
+    {
+     "v": {
+      "farbe": "9005"
+     },
+     "sap": "7970050",
+     "price": null
+    }
+   ],
+   "group": "Kabel und Strom",
+   "when": [
+    {
+     "c": "n_rangier",
+     "min": 1
+    }
+   ]
+  },
+  {
+   "id": "buerste",
+   "role": "option",
+   "name": "Kabeleinführblende SnapIn (VE 2)",
+   "qty": "{n_buerste}",
+   "keys": [
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "farbe": "7035"
+     },
+     "sap": "507977600",
+     "price": null
+    },
+    {
+     "v": {
+      "farbe": "9005"
+     },
+     "sap": "507977650",
+     "price": null
+    }
+   ],
+   "group": "Kabel und Strom",
+   "when": [
+    {
+     "c": "n_buerste",
+     "min": 1
+    }
+   ]
+  },
+  {
+   "id": "fach",
+   "role": "option",
+   "name": "Fachboden fest 1 HE",
+   "qty": "{n_fach}",
+   "keys": [
+    "tiefe",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "tiefe": "1000",
+      "farbe": "7035"
+     },
+     "sap": "6550600",
+     "price": null
+    },
+    {
+     "v": {
+      "tiefe": "1000",
+      "farbe": "9005"
+     },
+     "sap": "6550650",
+     "price": null
+    },
+    {
+     "v": {
+      "tiefe": "1200",
+      "farbe": "7035"
+     },
+     "sap": "6550600",
+     "price": null
+    },
+    {
+     "v": {
+      "tiefe": "1200",
+      "farbe": "9005"
+     },
+     "sap": "6550650",
+     "price": null
+    }
+   ],
+   "group": "Racks",
+   "when": [
+    {
+     "c": "n_fach",
+     "min": 1
+    }
+   ]
+  },
+  {
+   "id": "auszug",
+   "role": "option",
+   "name": "Fachboden Vollauszug",
+   "qty": "{n_auszug}",
+   "keys": [
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "farbe": "7035"
+     },
+     "sap": "6760500",
+     "price": null
+    },
+    {
+     "v": {
+      "farbe": "9005"
+     },
+     "sap": "6760550",
+     "price": null
+    }
+   ],
+   "group": "Racks",
+   "when": [
+    {
+     "c": "n_auszug",
+     "min": 1
+    }
+   ]
+  },
+  {
+   "id": "schublade",
+   "role": "option",
+   "name": "Dokumentenschublade 1 HE",
+   "qty": "{n_schub}",
+   "keys": [
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "farbe": "7035"
+     },
+     "sap": "7963500",
+     "price": null
+    },
+    {
+     "v": {
+      "farbe": "9005"
+     },
+     "sap": "7963550",
+     "price": null
+    }
+   ],
+   "group": "Racks",
+   "when": [
+    {
+     "c": "n_schub",
+     "min": 1
+    }
+   ]
+  },
+  {
+   "id": "leuchte",
+   "role": "option",
+   "name": "Innenleuchte LED",
+   "qty": "{n_leuchte}",
+   "sap": "7764200",
+   "text": "Innenleuchte LED",
+   "when": [
+    {
+     "c": "n_leuchte",
+     "min": 1
+    }
+   ],
+   "group": "Racks"
+  }
+ ],
+ "name": "Serverraum",
+ "category": "Racks",
+ "tagline": "Den ganzen Raum planen: Racks, Kaltgang, Kühlung und Kabeltrassen",
+ "groups": [
+  {
+   "id": "raum",
+   "name": "Raum"
+  },
+  {
+   "id": "racks",
+   "name": "Racks"
+  },
+  {
+   "id": "kuehlung",
+   "name": "Kühlung und Kaltgang"
+  },
+  {
+   "id": "kabel",
+   "name": "Kabel und Strom"
+  },
+  {
+   "id": "sicher",
+   "name": "Sicherheit"
+  }
+ ],
+ "characteristics": [
+  {
+   "id": "plan",
+   "name": "Raumplan",
+   "type": "text",
+   "default": "",
+   "maxLength": 500,
+   "internal": true,
+   "affectsNumber": true
+  },
+  {
+   "id": "typen",
+   "name": "Bestückung je Racktyp",
+   "type": "text",
+   "default": "",
+   "maxLength": 2400,
+   "internal": true,
+   "affectsNumber": true
+  },
+  {
+   "id": "objekte",
+   "name": "Säulen und Raumtür",
+   "type": "text",
+   "default": "",
+   "maxLength": 160,
+   "internal": true,
+   "affectsNumber": true
+  },
+  {
+   "id": "raumbreite",
+   "name": "Raumbreite",
+   "group": "raum",
+   "type": "quantity",
+   "min": 3000,
+   "max": 24000,
+   "step": 600,
+   "default": 8400,
+   "unit": "mm"
+  },
+  {
+   "id": "raumtiefe",
+   "name": "Raumtiefe",
+   "group": "raum",
+   "type": "quantity",
+   "min": 3000,
+   "max": 18000,
+   "step": 600,
+   "default": 6000,
+   "unit": "mm"
+  },
+  {
+   "id": "raumhoehe",
+   "name": "Raumhöhe",
+   "group": "raum",
+   "default": "3000",
+   "values": [
+    {
+     "id": "2700",
+     "name": "2.700 mm",
+     "code": "2700"
+    },
+    {
+     "id": "3000",
+     "name": "3.000 mm",
+     "code": "3000"
+    },
+    {
+     "id": "3500",
+     "name": "3.500 mm",
+     "code": "3500"
+    },
+    {
+     "id": "4000",
+     "name": "4.000 mm",
+     "code": "4000"
+    }
+   ]
+  },
+  {
+   "id": "doppelboden",
+   "name": "Doppelboden",
+   "group": "raum",
+   "default": "400",
+   "values": [
+    {
+     "id": "0",
+     "name": "ohne",
+     "code": "0"
+    },
+    {
+     "id": "200",
+     "name": "200 mm",
+     "code": "200"
+    },
+    {
+     "id": "300",
+     "name": "300 mm",
+     "code": "300"
+    },
+    {
+     "id": "400",
+     "name": "400 mm",
+     "code": "400"
+    },
+    {
+     "id": "500",
+     "name": "500 mm",
+     "code": "500"
+    },
+    {
+     "id": "600",
+     "name": "600 mm",
+     "code": "600"
+    }
+   ]
+  },
+  {
+   "id": "bodenbild",
+   "name": "Doppelboden im Bild",
+   "group": "raum",
+   "default": "zu",
+   "values": [
+    {
+     "id": "zu",
+     "name": "geschlossen",
+     "code": "zu"
+    },
+    {
+     "id": "auf",
+     "name": "geöffnet",
+     "code": "auf",
+     "zusatz": "zeigt Rohre und Kabelwege"
+    }
+   ],
+   "scene": true,
+   "showIf": [
+    {
+     "c": "doppelboden",
+     "notIn": [
+      "0"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "waende",
+   "name": "Wände",
+   "group": "raum",
+   "default": "ja",
+   "values": [
+    {
+     "id": "ja",
+     "name": "zeigen",
+     "code": "ja"
+    },
+    {
+     "id": "nein",
+     "name": "ausblenden",
+     "code": "nein"
+    }
+   ],
+   "scene": true
+  },
+  {
+   "id": "ansicht",
+   "name": "Racktüren im Bild",
+   "group": "raum",
+   "default": "zu",
+   "values": [
+    {
+     "id": "zu",
+     "name": "geschlossen",
+     "code": "zu"
+    },
+    {
+     "id": "auf",
+     "name": "geöffnet",
+     "code": "auf"
+    },
+    {
+     "id": "ohne",
+     "name": "ausgeblendet",
+     "code": "ohne"
+    }
+   ],
+   "scene": true
+  },
+  {
+   "id": "luft",
+   "name": "Luftführung im Bild",
+   "group": "raum",
+   "default": "nein",
+   "values": [
+    {
+     "id": "nein",
+     "name": "ausblenden",
+     "code": "nein"
+    },
+    {
+     "id": "ja",
+     "name": "zeigen",
+     "code": "ja",
+     "zusatz": "blau Zuluft, rot Abluft"
+    }
+   ],
+   "scene": true
+  },
+  {
+   "id": "breite",
+   "name": "Rackbreite",
+   "group": "racks",
+   "default": "800",
+   "values": [
+    {
+     "id": "600",
+     "name": "600 mm",
+     "code": "600",
+     "nr": "6",
+     "d": "3"
+    },
+    {
+     "id": "800",
+     "name": "800 mm",
+     "code": "800",
+     "nr": "8",
+     "d": "6"
+    }
+   ]
+  },
+  {
+   "id": "hoehe",
+   "name": "Rackhöhe",
+   "group": "racks",
+   "default": "2000",
+   "values": [
+    {
+     "id": "2000",
+     "name": "2.000 mm",
+     "code": "2000",
+     "zusatz": "43 HE",
+     "nr": "20"
+    },
+    {
+     "id": "2200",
+     "name": "2.200 mm",
+     "code": "2200",
+     "zusatz": "47 HE",
+     "nr": "22"
+    }
+   ]
+  },
+  {
+   "id": "tiefe",
+   "name": "Racktiefe",
+   "group": "racks",
+   "default": "1200",
+   "values": [
+    {
+     "id": "1000",
+     "name": "1.000 mm",
+     "code": "1000",
+     "nr": "10"
+    },
+    {
+     "id": "1200",
+     "name": "1.200 mm",
+     "code": "1200",
+     "nr": "12"
+    }
+   ]
+  },
+  {
+   "id": "farbe",
+   "name": "Farbe",
+   "group": "racks",
+   "default": "9005",
+   "values": [
+    {
+     "id": "7035",
+     "name": "Lichtgrau (RAL 7035)",
+     "code": "7035"
+    },
+    {
+     "id": "9005",
+     "name": "Tiefschwarz (RAL 9005)",
+     "code": "9005"
+    }
+   ]
+  },
+  {
+   "id": "schloss",
+   "name": "Griff",
+   "group": "sicher",
+   "default": "griff",
+   "values": [
+    {
+     "id": "griff",
+     "name": "Schwenkhebelgriff",
+     "code": "griff",
+     "zusatz": "Profilhalbzylinder"
+    },
+    {
+     "id": "funk",
+     "name": "iQdata e-lock Wireless",
+     "code": "funk",
+     "zusatz": "per Funk vernetzt"
+    },
+    {
+     "id": "kabel",
+     "name": "iQdata e-lock Wired",
+     "code": "kabel",
+     "zusatz": "verkabelt"
+    },
+    {
+     "id": "allein",
+     "name": "iQdata e-lock Stand-Alone",
+     "code": "allein",
+     "zusatz": "ohne Vernetzung"
+    },
+    {
+     "id": "basic",
+     "name": "iQdata e-lock 1150 Basic",
+     "code": "basic",
+     "zusatz": "öffnet per Signal"
+    }
+   ]
+  },
+  {
+   "id": "einhausung",
+   "name": "Kaltgang",
+   "group": "kuehlung",
+   "default": "kalt",
+   "values": [
+    {
+     "id": "ohne",
+     "name": "offen",
+     "code": "ohne"
+    },
+    {
+     "id": "kalt",
+     "name": "eingehaust",
+     "code": "kalt",
+     "zusatz": "Dach und Türen"
+    }
+   ]
+  },
+  {
+   "id": "gang",
+   "name": "Gangbreite",
+   "group": "kuehlung",
+   "default": "1200",
+   "values": [
+    {
+     "id": "1000",
+     "name": "1.000 mm",
+     "code": "1000"
+    },
+    {
+     "id": "1200",
+     "name": "1.200 mm",
+     "code": "1200"
+    },
+    {
+     "id": "1800",
+     "name": "1.800 mm",
+     "code": "1800"
+    }
+   ]
+  },
+  {
+   "id": "tuer",
+   "name": "Türen am Gang",
+   "group": "kuehlung",
+   "default": "mech",
+   "values": [
+    {
+     "id": "mech",
+     "name": "Schiebetür",
+     "code": "mech",
+     "zusatz": "mechanischer Schließer"
+    },
+    {
+     "id": "elek",
+     "name": "Schiebetür",
+     "code": "elek",
+     "zusatz": "elektrischer Antrieb"
+    },
+    {
+     "id": "fluegel",
+     "name": "Flügeltür",
+     "code": "fluegel"
+    }
+   ],
+   "showIf": [
+    {
+     "c": "einhausung",
+     "in": [
+      "kalt"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kuehlerart",
+   "name": "SideCooler",
+   "group": "kuehlung",
+   "default": "enterprise",
+   "values": [
+    {
+     "id": "enterprise",
+     "name": "Enterprise",
+     "code": "enterprise",
+     "zusatz": "Kaltwasser, 30 kW, bei 2.200 mm Höhe 40 kW"
+    },
+    {
+     "id": "dx",
+     "name": "DX",
+     "code": "dx",
+     "zusatz": "Kältemittel R32, 25 kW"
+    },
+    {
+     "id": "hpc",
+     "name": "HPC",
+     "code": "hpc",
+     "zusatz": "Kaltwasser, 60 kW"
+    }
+   ]
+  },
+  {
+   "id": "kaltwasser",
+   "name": "Kaltwasser 18/24 °C",
+   "group": "kuehlung",
+   "default": "kws",
+   "values": [
+    {
+     "id": "kws",
+     "name": "Kaltwassersätze",
+     "code": "kws",
+     "zusatz": "mit freier Kühlung, ein Gerät Reserve"
+    },
+    {
+     "id": "haus",
+     "name": "vom Gebäude",
+     "code": "haus",
+     "zusatz": "schon vorhanden"
+    }
+   ],
+   "showIf": [
+    {
+     "c": "kuehlerart",
+     "notIn": [
+      "dx"
+     ]
+    },
+    {
+     "c": "n_kuehler",
+     "min": 1
+    }
+   ]
+  },
+  {
+   "id": "schottung",
+   "name": "Trennung von kalter und warmer Luft",
+   "group": "kuehlung",
+   "default": "ja",
+   "values": [
+    {
+     "id": "ja",
+     "name": "Schottsets und Blindblenden",
+     "code": "ja",
+     "zusatz": "nötig mit Einhausung oder SideCooler"
+    },
+    {
+     "id": "nein",
+     "name": "ohne",
+     "code": "nein"
+    }
+   ]
+  },
+  {
+   "id": "trasse",
+   "name": "Kabeltrassen über den Racks",
+   "group": "kabel",
+   "default": "gelb",
+   "values": [
+    {
+     "id": "ohne",
+     "name": "ohne",
+     "code": "ohne",
+     "zusatz": "Kabel im Boden"
+    },
+    {
+     "id": "gelb",
+     "name": "Gelb",
+     "code": "gelb"
+    },
+    {
+     "id": "orange",
+     "name": "Orange",
+     "code": "orange"
+    },
+    {
+     "id": "schwarz",
+     "name": "Schwarz",
+     "code": "schwarz"
+    }
+   ]
+  },
+  {
+   "id": "trassenbreite",
+   "name": "Trassenbreite",
+   "group": "kabel",
+   "default": "300",
+   "values": [
+    {
+     "id": "100",
+     "name": "100 mm",
+     "code": "100"
+    },
+    {
+     "id": "220",
+     "name": "220 mm",
+     "code": "220"
+    },
+    {
+     "id": "300",
+     "name": "300 mm",
+     "code": "300"
+    }
+   ],
+   "showIf": [
+    {
+     "c": "trasse",
+     "notIn": [
+      "ohne"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "stromtrasse",
+   "name": "Stromversorgung",
+   "group": "kabel",
+   "default": "nein",
+   "values": [
+    {
+     "id": "nein",
+     "name": "im Doppelboden",
+     "code": "nein"
+    },
+    {
+     "id": "ja",
+     "name": "über den Racks",
+     "code": "ja",
+     "zusatz": "mit CEE-Kupplung je PDU"
+    }
+   ]
+  },
+  {
+   "id": "fuehrung",
+   "name": "Kabelführung im Rack",
+   "group": "kabel",
+   "default": "manager",
+   "values": [
+    {
+     "id": "manager",
+     "name": "Kabelmanager vertikal",
+     "code": "manager",
+     "zusatz": "vorn, 2 je Rack"
+    },
+    {
+     "id": "rinne",
+     "name": "Kabelrinne",
+     "code": "rinne",
+     "zusatz": "hinten, 2 je Rack"
+    },
+    {
+     "id": "ohne",
+     "name": "ohne",
+     "code": "ohne"
+    }
+   ]
+  },
+  {
+   "id": "pduart",
+   "name": "iFlex Rack PDU, 2 je Rack",
+   "group": "kabel",
+   "default": "eingang",
+   "values": [
+    {
+     "id": "basic",
+     "name": "Basic",
+     "code": "basic",
+     "zusatz": "3 × 16 oder 3 × 32 A, je nach Last"
+    },
+    {
+     "id": "eingang",
+     "name": "Smart, Messung am Eingang",
+     "code": "eingang",
+     "zusatz": "3 × 16 oder 3 × 32 A, je nach Last"
+    },
+    {
+     "id": "schalten",
+     "name": "Smart, schaltbar",
+     "code": "schalten",
+     "zusatz": "3 × 16 oder 3 × 32 A, je nach Last"
+    },
+    {
+     "id": "alles",
+     "name": "Smart, Messung und schaltbar",
+     "code": "alles",
+     "zusatz": "3 × 16 oder 3 × 32 A, je nach Last"
+    },
+    {
+     "id": "ausgang",
+     "name": "Smart, Messung je Ausgang",
+     "code": "ausgang",
+     "zusatz": "3 × 16 oder 3 × 32 A, je nach Last"
+    }
+   ]
+  },
+  {
+   "id": "verkabelung",
+   "name": "Beispielkabel",
+   "group": "kabel",
+   "default": "ja",
+   "values": [
+    {
+     "id": "ja",
+     "name": "anzeigen",
+     "code": "ja",
+     "zusatz": "nur Ansicht"
+    },
+    {
+     "id": "nein",
+     "name": "ohne",
+     "code": "nein"
+    }
+   ]
+  },
+  {
+   "id": "brand",
+   "name": "Brandfrüherkennung",
+   "group": "sicher",
+   "default": "1",
+   "values": [
+    {
+     "id": "ohne",
+     "name": "ohne",
+     "code": "ohne"
+    },
+    {
+     "id": "1",
+     "name": "TITANUS RACK·SENS",
+     "code": "1",
+     "zusatz": "1 HE, je 5 Racks"
+    }
+   ]
+  },
+  {
+   "id": "monitoring",
+   "name": "Überwachung",
+   "group": "sicher",
+   "default": "ja",
+   "values": [
+    {
+     "id": "nein",
+     "name": "ohne",
+     "code": "nein"
+    },
+    {
+     "id": "ja",
+     "name": "iQdata RMS 842+",
+     "code": "ja",
+     "zusatz": "je Reihe 1"
+    }
+   ]
+  },
+  {
+   "id": "hauptbreite",
+   "name": "Häufigste Rackbreite",
+   "default": "800",
+   "values": [
+    {
+     "id": "600",
+     "name": "600",
+     "code": "600",
+     "nr": "6",
+     "d": "3"
+    },
+    {
+     "id": "800",
+     "name": "800",
+     "code": "800",
+     "nr": "8",
+     "d": "6"
+    }
+   ],
+   "internal": true
+  },
+  {
+   "id": "nebenbreite",
+   "name": "Zweite Rackbreite",
+   "default": "600",
+   "values": [
+    {
+     "id": "600",
+     "name": "600",
+     "code": "600",
+     "nr": "6",
+     "d": "3"
+    },
+    {
+     "id": "800",
+     "name": "800",
+     "code": "800",
+     "nr": "8",
+     "d": "6"
+    }
+   ],
+   "internal": true
+  },
+  {
+   "id": "kwsart",
+   "name": "Größe der Kaltwassersätze",
+   "default": "3",
+   "values": [
+    {
+     "id": "0",
+     "name": "11 kW",
+     "code": "0"
+    },
+    {
+     "id": "1",
+     "name": "15 kW",
+     "code": "1"
+    },
+    {
+     "id": "2",
+     "name": "27 kW",
+     "code": "2"
+    },
+    {
+     "id": "3",
+     "name": "47 kW",
+     "code": "3"
+    }
+   ],
+   "internal": true
+  },
+  {
+   "id": "n_racks",
+   "name": "Racks",
+   "type": "quantity",
+   "min": 0,
+   "max": 999,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück",
+   "internal": true
+  },
+  {
+   "id": "n_haupt",
+   "name": "Racks in der häufigsten Breite",
+   "type": "quantity",
+   "min": 0,
+   "max": 999,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück",
+   "internal": true
+  },
+  {
+   "id": "n_neben",
+   "name": "Racks in der zweiten Breite",
+   "type": "quantity",
+   "min": 0,
+   "max": 999,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück",
+   "internal": true
+  },
+  {
+   "id": "n_r6",
+   "name": "Racks 600",
+   "type": "quantity",
+   "min": 0,
+   "max": 999,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück",
+   "internal": true
+  },
+  {
+   "id": "n_r8",
+   "name": "Racks 800",
+   "type": "quantity",
+   "min": 0,
+   "max": 999,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück",
+   "internal": true
+  },
+  {
+   "id": "n_pdu16",
+   "name": "PDUs 3 × 16 A",
+   "type": "quantity",
+   "min": 0,
+   "max": 999,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück",
+   "internal": true
+  },
+  {
+   "id": "n_pdu32",
+   "name": "PDUs 3 × 32 A",
+   "type": "quantity",
+   "min": 0,
+   "max": 999,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück",
+   "internal": true
+  },
+  {
+   "id": "n_fuehrung",
+   "name": "Racks mit Kabelführung",
+   "type": "quantity",
+   "min": 0,
+   "max": 999,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück",
+   "internal": true
+  },
+  {
+   "id": "n_blende",
+   "name": "Blindblenden, Pakete",
+   "type": "quantity",
+   "min": 0,
+   "max": 999,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück",
+   "internal": true
+  },
+  {
+   "id": "n_leck",
+   "name": "Leckagesensoren",
+   "type": "quantity",
+   "min": 0,
+   "max": 999,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück",
+   "internal": true
+  },
+  {
+   "id": "n_kwsm",
+   "name": "Kaltwassersätze Master",
+   "type": "quantity",
+   "min": 0,
+   "max": 999,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück",
+   "internal": true
+  },
+  {
+   "id": "n_kwss",
+   "name": "Kaltwassersätze Slave",
+   "type": "quantity",
+   "min": 0,
+   "max": 999,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück",
+   "internal": true
+  },
+  {
+   "id": "n_kuehler",
+   "name": "SideCooler",
+   "type": "quantity",
+   "min": 0,
+   "max": 999,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück",
+   "internal": true
+  },
+  {
+   "id": "n_enden",
+   "name": "Seitenwände, Paare",
+   "type": "quantity",
+   "min": 0,
+   "max": 999,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück",
+   "internal": true
+  },
+  {
+   "id": "n_fugen",
+   "name": "Anreihungen",
+   "type": "quantity",
+   "min": 0,
+   "max": 999,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück",
+   "internal": true
+  },
+  {
+   "id": "n_gaenge",
+   "name": "Kaltgänge",
+   "type": "quantity",
+   "min": 0,
+   "max": 999,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück",
+   "internal": true
+  },
+  {
+   "id": "n_dach6",
+   "name": "Dachelemente 600",
+   "type": "quantity",
+   "min": 0,
+   "max": 999,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück",
+   "internal": true
+  },
+  {
+   "id": "n_dach8",
+   "name": "Dachelemente 800",
+   "type": "quantity",
+   "min": 0,
+   "max": 999,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück",
+   "internal": true
+  },
+  {
+   "id": "n_dach3",
+   "name": "Dachelemente 300",
+   "type": "quantity",
+   "min": 0,
+   "max": 999,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück",
+   "internal": true
+  },
+  {
+   "id": "n_traeger",
+   "name": "Systemträger",
+   "type": "quantity",
+   "min": 0,
+   "max": 999,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück",
+   "internal": true
+  },
+  {
+   "id": "n_trasse",
+   "name": "Trassenelemente",
+   "type": "quantity",
+   "min": 0,
+   "max": 999,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück",
+   "internal": true
+  },
+  {
+   "id": "n_rangier",
+   "name": "Rangierpanels",
+   "type": "quantity",
+   "min": 0,
+   "max": 999,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück",
+   "internal": true
+  },
+  {
+   "id": "n_buerste",
+   "name": "Kabeleinführblenden",
+   "type": "quantity",
+   "min": 0,
+   "max": 999,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück",
+   "internal": true
+  },
+  {
+   "id": "n_auszug",
+   "name": "Auszugböden",
+   "type": "quantity",
+   "min": 0,
+   "max": 999,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück",
+   "internal": true
+  },
+  {
+   "id": "n_fach",
+   "name": "Fachböden",
+   "type": "quantity",
+   "min": 0,
+   "max": 999,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück",
+   "internal": true
+  },
+  {
+   "id": "n_schub",
+   "name": "Schubladen",
+   "type": "quantity",
+   "min": 0,
+   "max": 999,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück",
+   "internal": true
+  },
+  {
+   "id": "n_leuchte",
+   "name": "Leuchten",
+   "type": "quantity",
+   "min": 0,
+   "max": 999,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück",
+   "internal": true
+  },
+  {
+   "id": "n_brand",
+   "name": "Brandfrüherkennung",
+   "type": "quantity",
+   "min": 0,
+   "max": 999,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück",
+   "internal": true
+  },
+  {
+   "id": "n_rms",
+   "name": "Überwachung",
+   "type": "quantity",
+   "min": 0,
+   "max": 999,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück",
+   "internal": true
+  }
+ ],
+ "numbering": {
+  "prefix": "RAUM",
+  "typeKey": "Serverraum {n_racks} × IS-1"
+ },
+ "startseite": [
+  {
+   "bild": "bilder/start-kaltgang.webp",
+   "text": "Kaltgang mit 12 Racks",
+   "werte": {
+    "plan": "0.-12.0.ssKnsKdu_0.12.2.dsKscKss",
+    "raumbreite": 8400,
+    "raumtiefe": 6000,
+    "objekte": "T.1.15",
+    "einhausung": "kalt",
+    "tiefe": "1200",
+    "doppelboden": "400",
+    "hauptbreite": "800",
+    "nebenbreite": "600",
+    "n_racks": 12,
+    "n_haupt": 12,
+    "n_neben": 0,
+    "n_r6": 0,
+    "n_r8": 12,
+    "n_kuehler": 4,
+    "n_enden": 2,
+    "n_fugen": 14,
+    "n_gaenge": 1,
+    "n_dach6": 0,
+    "n_dach8": 6,
+    "n_dach3": 2,
+    "n_traeger": 18,
+    "n_trasse": 8,
+    "n_pdu16": 22,
+    "n_pdu32": 0,
+    "n_fuehrung": 12,
+    "n_blende": 15,
+    "n_rangier": 25,
+    "n_buerste": 0,
+    "n_auszug": 0,
+    "n_fach": 0,
+    "n_schub": 0,
+    "n_leuchte": 0,
+    "n_brand": 4,
+    "n_rms": 2,
+    "n_leck": 2,
+    "kwsart": "3",
+    "n_kwsm": 1,
+    "n_kwss": 2,
+    "gang": "1200"
+   }
+  },
+  {
+   "bild": "bilder/start-gross.webp",
+   "text": "zwei Kaltgänge, 36 Racks",
+   "werte": {
+    "plan": "0.-36.0.ssKssKnsKsdu_0.-12.2.sssKscKssKss_0.12.0.ssKssKnsKsss_0.36.2.umsKssKssKdd",
+    "raumbreite": 11400,
+    "raumtiefe": 10800,
+    "objekte": "T.1.39",
+    "einhausung": "kalt",
+    "tiefe": "1200",
+    "doppelboden": "500",
+    "hauptbreite": "800",
+    "nebenbreite": "600",
+    "n_racks": 36,
+    "n_haupt": 36,
+    "n_neben": 0,
+    "n_r6": 0,
+    "n_r8": 36,
+    "n_kuehler": 12,
+    "n_enden": 4,
+    "n_fugen": 44,
+    "n_gaenge": 2,
+    "n_dach6": 0,
+    "n_dach8": 18,
+    "n_dach3": 6,
+    "n_traeger": 52,
+    "n_trasse": 24,
+    "n_pdu16": 68,
+    "n_pdu32": 0,
+    "n_fuehrung": 36,
+    "n_blende": 43,
+    "n_rangier": 74,
+    "n_buerste": 0,
+    "n_auszug": 0,
+    "n_fach": 0,
+    "n_schub": 0,
+    "n_leuchte": 0,
+    "n_brand": 8,
+    "n_rms": 4,
+    "n_leck": 4,
+    "kwsart": "3",
+    "n_kwsm": 1,
+    "n_kwss": 6,
+    "gang": "1200"
+   }
+  },
+  {
+   "bild": "bilder/start-klein.webp",
+   "text": "kleiner Technikraum",
+   "werte": {
+    "farbe": "7035",
+    "ansicht": "ohne",
+    "plan": "0.-3.0.nKsuKs",
+    "raumbreite": 6600,
+    "raumtiefe": 3600,
+    "objekte": "T.1.3",
+    "einhausung": "ohne",
+    "tiefe": "1200",
+    "doppelboden": "400",
+    "hauptbreite": "800",
+    "nebenbreite": "600",
+    "n_racks": 4,
+    "n_haupt": 4,
+    "n_neben": 0,
+    "n_r6": 0,
+    "n_r8": 4,
+    "n_kuehler": 2,
+    "n_enden": 1,
+    "n_fugen": 5,
+    "n_gaenge": 0,
+    "n_dach6": 0,
+    "n_dach8": 0,
+    "n_dach3": 0,
+    "n_traeger": 7,
+    "n_trasse": 3,
+    "n_pdu16": 6,
+    "n_pdu32": 0,
+    "n_fuehrung": 4,
+    "n_blende": 6,
+    "n_rangier": 10,
+    "n_buerste": 0,
+    "n_auszug": 0,
+    "n_fach": 0,
+    "n_schub": 0,
+    "n_leuchte": 0,
+    "n_brand": 1,
+    "n_rms": 1,
+    "n_leck": 1,
+    "kwsart": "2",
+    "n_kwsm": 1,
+    "n_kwss": 1,
+    "gang": "1200"
+   }
+  },
+  {
+   "bild": "bilder/start-boden.webp",
+   "text": "Kaltwasser im Doppelboden",
+   "werte": {
+    "bodenbild": "auf",
+    "waende": "nein",
+    "plan": "0.-12.0.ssKnsKdu_0.12.2.dsKscKss",
+    "raumbreite": 8400,
+    "raumtiefe": 6000,
+    "objekte": "T.1.15",
+    "einhausung": "kalt",
+    "tiefe": "1200",
+    "doppelboden": "400",
+    "hauptbreite": "800",
+    "nebenbreite": "600",
+    "n_racks": 12,
+    "n_haupt": 12,
+    "n_neben": 0,
+    "n_r6": 0,
+    "n_r8": 12,
+    "n_kuehler": 4,
+    "n_enden": 2,
+    "n_fugen": 14,
+    "n_gaenge": 1,
+    "n_dach6": 0,
+    "n_dach8": 6,
+    "n_dach3": 2,
+    "n_traeger": 18,
+    "n_trasse": 8,
+    "n_pdu16": 22,
+    "n_pdu32": 0,
+    "n_fuehrung": 12,
+    "n_blende": 15,
+    "n_rangier": 25,
+    "n_buerste": 0,
+    "n_auszug": 0,
+    "n_fach": 0,
+    "n_schub": 0,
+    "n_leuchte": 0,
+    "n_brand": 4,
+    "n_rms": 2,
+    "n_leck": 2,
+    "kwsart": "3",
+    "n_kwsm": 1,
+    "n_kwss": 2,
+    "gang": "1200"
+   }
+  }
+ ]
+}

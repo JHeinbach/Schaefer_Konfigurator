@@ -50,8 +50,8 @@ export async function anlegen(b) {
   const positionen = [];
   for (const p of roh) {
     const def = await datenFuerAnfrage(p?.produkt); if (!def) fail(404, 'Ein Produkt Ihrer Anfrage ist nicht mehr verfügbar.', { code: 'produkt_fehlt', hinweis: 'Bitte die Position aus dem Warenkorb entfernen.' });
-    const werte = Object.fromEntries(def.characteristics.filter(c => ['string', 'number'].includes(typeof p.werte?.[c.id])).map(c => [c.id, String(p.werte[c.id]).slice(0, 200)]));
-    // Menge 1–999 Stück; Merkmalswerte höchstens 200 Zeichen
+    const werte = Object.fromEntries(def.characteristics.filter(c => ['string', 'number'].includes(typeof p.werte?.[c.id])).map(c => [c.id, String(p.werte[c.id]).slice(0, c.type === 'text' ? Math.min(4000, c.maxLength || 200) : 200)]));
+    // Menge 1–999 Stück; Merkmalswerte höchstens 200 Zeichen, Textmerkmale bis zu ihrer maxLength (Obergrenze 4000)
     const ev = evaluate(def, werte), menge = Math.max(1, Math.min(999, Math.round(Number(p.menge)) || 1)), summe = bomTotals(ev.bom, menge);
     // Gespeichert wird alles, was das PDF später braucht, damit alte Anfragen auch nach Produktänderungen gleich aussehen. Texte gekürzt (Beschreibung 2000, Hinweis 3000).
     positionen.push({ produkt: def.id, name: def.name, bereich: (await bereichVon(def.bereich)).id, beschreibung: kurz(def.description, 2000), titel: zeile(p.titel, 200) || def.name, menge, werte: ev.values, hinweis: kurz(p.hinweis, 3000), bild: bildOk(p.bild, 400000), code: await nummerFuer(def, ev), typ: ev.numbers.typeKey || '', katalog: ev.numbers.isCatalogItem,

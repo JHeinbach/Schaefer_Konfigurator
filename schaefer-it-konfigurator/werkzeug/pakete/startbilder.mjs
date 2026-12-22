@@ -1,10 +1,12 @@
 /* Bilder der Produktauswahl: je Produkt [Kennung, Beschriftung, Werte, { richtung, offen }]. Gerendert mit werkzeug/startbilder.mjs, eingetragen von werkzeug/produkte-bauen.mjs */
-const VORN = [0.62, 0.2, 1], HINTEN = [-0.75, 0.2, -1], OBEN = [0.45, 0.55, 1];
+import { start as raumStart } from './serverraum.mjs';
+import { vorlage } from '../bau/belegung.js';
+const VORN = [0.62, 0.2, 1], LINKS = [-0.45, 0.16, 1], HINTEN = [-0.75, 0.2, -1], OBEN = [0.45, 0.55, 1];
+const VOLL = { art: 'server', breite: '800', hoehe: '2000', tiefe: '1000', farbe: '7035', vorn: 'loch', hinten: 'loch', pdus: '2', kabel: 'manager', trasse: 'gelb' };
 export const STARTBILDER = {
-  'is1-serverrack': [['licht', '800 × 2.200 × 1.200 mm', { breite: '800', hoehe: '2200', tiefe: '1200', farbe: '9005' }], ['hell', 'Lichtgrau, geteilte Türen', { breite: '800', hoehe: '2000', tiefe: '1000', farbe: '7035', tueren: '2' }], ['offen', 'mit PDUs und Fachböden', { breite: '800', hoehe: '2000', tiefe: '1000', farbe: '9005', pdus: '2', fachboeden: 2, auszugboeden: 1, rangier: 3 }, { offen: true }]],
-  'is1-netzwerkrack': [['glas', 'Sichttür', {}], ['offen', 'mit Rangierpanels', { rangier: 4, buerstenblenden: 2, fachboeden: 1 }, { offen: true }]],
-  'is1-schutzschrank': [['front', 'IP54', {}], ['hinten', 'Rückseite', {}, { richtung: HINTEN }]],
-  'is1-colocation': [['zwei', '2 Abteile', { abteile: '2' }], ['drei', '3 Abteile', { abteile: '3', farbe: '9005' }]],
+  'is1-rack': [['server', 'Serverrack, Lochtüren', { art: 'server', breite: '800', hoehe: '2000', tiefe: '1000', farbe: '7035', vorn: 'loch', hinten: 'loch' }, { richtung: LINKS }], ['netz', 'Netzwerkrack, Sichttür', { art: 'netz', breite: '800', hoehe: '2000', tiefe: '800', farbe: '7035', vorn: 'glas', hinten: 'zu', sockel: '100-luft' }, { richtung: LINKS }], ['colo', 'Colocation, 3 Abteile', { art: 'colo3', breite: '800', hoehe: '2200', tiefe: '1000', farbe: '9005' }, { richtung: LINKS }],
+    ['ip54', 'Schutzschrank IP54', { art: 'ip54', breite: '800', hoehe: '2000', tiefe: '800', farbe: '9005', vorn: 'glas', hinten: 'zu', dach: 'zu', sockel: '100-zu' }, { richtung: LINKS }], ['geteilt', 'geteilte Türen', { art: 'server', breite: '800', hoehe: '2200', tiefe: '1200', farbe: '9005', vorn: 'loch2', hinten: 'loch2' }, { richtung: LINKS }], ['offen', 'mit Servern und Kabeln', { ...VOLL, ...vorlage('server', VOLL), verkabelung: 'ja', blenden: 20 }, { richtung: [-0.45, 0.2, 1], offen: true }]],
+  serverraum: [['kaltgang', 'Kaltgang mit 12 Racks', raumStart('kaltgang'), { richtung: [-0.75, 0.85, 1.25] }], ['gross', 'zwei Kaltgänge, 36 Racks', raumStart('gross'), { richtung: [-0.75, 0.85, 1.25] }], ['klein', 'kleiner Technikraum', raumStart('klein', { farbe: '7035', ansicht: 'ohne' }), { richtung: [-0.5, 0.45, 1.2] }], ['boden', 'Kaltwasser im Doppelboden', raumStart('kaltgang', { bodenbild: 'auf', waende: 'nein' }), { richtung: [-0.8, 0.5, -1.1] }]],
   'ocp-rack': [['dlc', 'mit InRack DLC', {}], ['hinten', 'Stromschiene und Manifolds', {}, { richtung: HINTEN }]],
   'px-rack': [['front', 'Standardausführung', {}], ['offen', 'geöffnet', {}, { offen: true }]],
   'is1-sockelgestell': [['rack', 'unter einem IS-1 Rack', {}], ['einzeln', '600 mm hoch', { ansicht: 'einzeln', hoehe: '600', farbe: '7035' }, { richtung: OBEN }]],

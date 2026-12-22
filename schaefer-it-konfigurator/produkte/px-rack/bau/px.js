@@ -11,7 +11,7 @@ export const PX_HE = { 1200: 25, 1600: 34, 2000: 43 };
 
 export function schrankPx(b, o) {
   const { B, T, H } = o, g = b.gruppe('PX Rack', [0, 0, 0]), stoff = 'lack:7035', f = M('fuss'), y0 = f + (o.sockel ? 100 : 0), R = M('rahmen'), st = M('stufe'), P = M('profil'), t = M('blech'), K = M('kopf'), ba = (B - M('fussAbzug')) / 2, ta = (T - M('fussAbzug')) / 2;
-  fuesse(b, g, [-ba, ba], [-ta, ta], f, { d: 36 }); if (o.sockel) sockel(b, g, { C: B - 3, F: T - 3, y: f, h: 100, stoff, belueftet: true });
+  fuesse(b, g, [-ba, ba], [-ta, ta], f, { d: 36 }); if (o.sockel) sockel(b, g, { C: B - 3, F: T - 3, y: f, h: 100, stoff, belueftet: true, hoch: 0 });
   const l = H - 2 * t, nr = Math.floor((l - 100) / 25), r0 = (l - (nr - 1) * 25) / 2;
   // Vier Eckpfosten: geschlossene Ecke R × R, dahinter die Anschlagflächen für Tür und Wand mit 25-mm-Raster
   for (const [sx, sz] of [[-1, 1], [1, 1], [1, -1], [-1, -1]]) { const ax = sx > 0 ? NX : X, az = sz > 0 ? NZ : Z, hoch = kreuz(ax, az)[1] > 0, pk = [[P, st], [R, st], [R, 0], [0, 0], [0, R], [st, R], [st, P]], ra = q => reihe(nr, r0, q, 25, 0, (a, c) => feldMitte(a, c, 9.5, 9.5));

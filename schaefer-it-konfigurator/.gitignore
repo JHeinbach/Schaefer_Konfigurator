@@ -6,3 +6,4 @@ daten/
 .DS_Store
 produktordner/
 oeffentlich/
+__pycache__/

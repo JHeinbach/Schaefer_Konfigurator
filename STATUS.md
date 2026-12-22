@@ -2,7 +2,8 @@
 ## Neuer IT-Systems-Konfigurator mit CAD-Modellen – 22.12.2026, Claude Code
 
 - **Auftrag (Jakob):** Komplett neue Version im Stil des Live-Konfigurators mit allen Produkten der IT-Systems; 3D-Modelle neu und 1:1 nach Katalog, von der Steckdosenleiste bis zum Serverschrank; alte Modelle nicht verwenden.
-- **Umsetzung:** Ordner `schaefer-it-konfigurator/` (README, CLAUDE.md dort). 31 Produkte, Bauteile aus `werkzeug/bau/`, Maße mit Quelle in `docs/MASSREGISTER.md`, STEP und DXF aus denselben Werten.
+- **Umsetzung:** Ordner `schaefer-it-konfigurator/` (README, CLAUDE.md dort). 28 Produkte, Bauteile aus `werkzeug/bau/`, Maße mit Quelle in `docs/MASSREGISTER.md`, STEP und DXF aus denselben Werten.
+- **Nachtrag (Jakob): IS-1 als 1:1-Replik mit allen Kombinationen.** Ein Produkt `/is1` statt vier; alle Teile neu nach Vermessung der Produktfotos (`docs/IS1-VERMESSUNG.md`), 19.754 Grundausführungen mit Artikelnummer nach SCHÄFER-Systematik, Prüfung `npm run is1`. Branch `feat/is1-replika`, baut auf PR 140 auf.
 - **Stand:** Branch `feat/it-konfigurator`, nicht veröffentlicht; `schaefer-configurator/` ist unverändert. Offen: Freigabe der Foto- und Annahmemaße durch die Konstruktion, fehlende Maße und Artikelnummern (Liste im Maßregister), Adresse und Veröffentlichung.
 <!-- claude:it-konfigurator-20261222:end -->
 

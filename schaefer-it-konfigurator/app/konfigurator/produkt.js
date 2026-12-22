@@ -23,11 +23,14 @@
      ausschnitt                Vorschaublase je Merkmal: ganz, unten, innen, teiloffen, tuer, schloss
      bemassen({ THREE, gruppe, dim, offen, eng, ansicht })   eigene Bemaßung (Standard: Breite, Höhe, Tiefe)
      texte                     { oeffnen, schliessen } Beschriftung des Türknopfs
-     schritte                  eigene Schritte nach den Merkmalen: { id, name, ansicht?, html(), text(), zeilen(ICON), klick?(e), eingabe?(e), zeiger?(e) }
+     schritte                  eigene Schritte nach den Merkmalen, mit vor: '<Gruppe>' davor: { id, name, vor?, ansicht?, html(), text(), zeilen(ICON), klick?(e), eingabe?(e), zeiger?(e) }
      extras                    eigene Angaben neben den Merkmalen: { schluessel, lesen, setzen, gewaehlt, hinweis, kurz, fuerVorschau }
      alteWerte(werte)          frühere Links und Warenkörbe übernehmen
 
-   k sind die Werkzeuge aus baukasten.js, dazu: k.def, k.esc, k.toast, k.werte(), k.kit(), k.gesperrt(), k.geaendert(art)
+   k sind die Werkzeuge aus baukasten.js, dazu: k.def, k.esc, k.toast, k.werte(), k.kit(), k.gesperrt(), k.geaendert(art),
+   k.artikel() liefert die Artikel der Auswahl [{ menge, nr, name, gruppe }],
+   k.waehlen({ merkmal: wert }) setzt Merkmale aus einem eigenen Schritt. Merkmale mit „internal“: true erscheinen nirgends in der Oberfläche,
+   gehören aber zu Link und Code (z. B. der Plan eines eigenen Schritts als Textmerkmal mit affectsNumber)
    Inhalt: STANDARD · produktLaden(def, rahmen)
    ===================================================================== */
 // Aufgerufen von: app/konfigurator/app.js (produktLaden).
