@@ -44,13 +44,13 @@ export function ocpBauen(w) {
 
 /* ---------- Sockelgestell ---------- */
 export const GESTELL = { 200: [200], 300: [300], 400: [200, 200], 500: [300, 200], 600: [300, 300] };
-export function gestell(b, ziel, { B, T, hoehe, x = 0, farbe, enden = [true, true] }) {
+export function gestell(b, ziel, { B, T, hoehe, x = 0, farbe, enden = [true, true], blenden: mitBlenden = true }) {
   const { C, F } = masse({ B, H: 2000, T }), g = b.gruppe('Sockelgestell', [x, 0, 0], { in: ziel }), st = 'lack:' + farbe, [r, t] = M('gestellRohr'), fu = 25; let y = fu; const blenden = [], xs = [-C / 2 + 1.5 + r / 2, C / 2 - 1.5 - r / 2], zs = [-F / 2 + 1.5 + r / 2, 0, F / 2 - 1.5 - r / 2], ri = r - 2 * t, profil = (name, o, u, v, l) => b.prisma(`${name} Quadratrohr ${r} × ${r} × ${t}`, st, { o, u, v, t: l, kontur: feldMitte(0, 0, r, r, 4), loecher: [feldMitte(0, 0, ri, ri, 1)], in: g });
   fuesse(b, g, xs, zs, fu); for (const h0 of GESTELL[hoehe]) { const h = h0 - (y === fu ? fu : 0); for (const xx of xs) for (const z of zs) profil('Stütze', [xx, y + r, z], X, NZ, h - 2 * r);
     for (const q of [y, y + h - r]) { for (const z of zs) profil('Querriegel', [-C / 2 + 1.5, q + r / 2, z], Y, Z, C - 3); for (const xx of xs) for (const [a, c] of [[zs[0], zs[1]], [zs[1], zs[2]]]) profil('Längsriegel', [xx, q + r / 2, a + r / 2], X, Y, c - a - r); }
     blenden.push([y, h]); y += h; }
   // Abnehmbare Blenden auf allen Seiten, je Aufbaustufe eine Reihe
-  for (const [q, h] of blenden) { for (const s of [1, -1]) { const m = b.gruppe('Blende', [-s * C / 2, q + 1.5, s * (F / 2 + 1.5)], { dreh: [0, s > 0 ? 0 : 180, 0], in: g }); b.wanne('Blende vorn/hinten', st, { b: C, h: h - 3, t: 1.5, r: 1.5, in: m }); for (const a of [30, C - 30]) for (const c of [22, h - 25]) b.schraube([a, c, 0], 'z', { d: 12, kopf: 2.4, in: m }); }
+  if (mitBlenden) for (const [q, h] of blenden) { for (const s of [1, -1]) { const m = b.gruppe('Blende', [-s * C / 2, q + 1.5, s * (F / 2 + 1.5)], { dreh: [0, s > 0 ? 0 : 180, 0], in: g }); b.wanne('Blende vorn/hinten', st, { b: C, h: h - 3, t: 1.5, r: 1.5, in: m }); for (const a of [30, C - 30]) for (const c of [22, h - 25]) b.schraube([a, c, 0], 'z', { d: 12, kopf: 2.4, in: m }); }
     [-1, 1].forEach((s, i) => { if (!enden[i]) return; const m = b.gruppe('Blende', [s * (C / 2 + 1.5), q + 1.5, s * (F / 2)], { dreh: [0, s > 0 ? 90 : -90, 0], in: g }); b.wanne('Blende seitlich', st, { b: F, h: h - 3, t: 1.5, r: 1.5, in: m }); for (const a of [30, F - 30]) for (const c of [22, h - 25]) b.schraube([a, c, 0], 'z', { d: 12, kopf: 2.4, in: m }); }); }
   return y;
 }

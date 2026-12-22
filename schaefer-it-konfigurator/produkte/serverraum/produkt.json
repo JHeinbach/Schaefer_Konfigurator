@@ -15,15 +15,27 @@
   "objekte": "T.1.15",
   "einhausung": "kalt",
   "tiefe": "1200",
+  "doppelboden": "400",
+  "hauptbreite": "800",
+  "nebenbreite": "600",
   "n_racks": 12,
+  "n_haupt": 12,
+  "n_neben": 0,
+  "n_r6": 0,
+  "n_r8": 12,
   "n_kuehler": 4,
   "n_enden": 2,
   "n_fugen": 14,
   "n_gaenge": 1,
-  "n_dach": 6,
+  "n_dach6": 0,
+  "n_dach8": 6,
   "n_dach3": 2,
   "n_traeger": 18,
-  "n_trasse": 6,
+  "n_trasse": 8,
+  "n_pdu16": 22,
+  "n_pdu32": 0,
+  "n_fuehrung": 12,
+  "n_blende": 15,
   "n_rangier": 25,
   "n_buerste": 0,
   "n_auszug": 0,
@@ -32,6 +44,10 @@
   "n_leuchte": 0,
   "n_brand": 4,
   "n_rms": 2,
+  "n_leck": 2,
+  "kwsart": "3",
+  "n_kwsm": 1,
+  "n_kwss": 2,
   "gang": "1200"
  },
  "rules": [
@@ -72,10 +88,8 @@
   {
    "when": [
     {
-     "c": "breite",
-     "in": [
-      "600"
-     ]
+     "c": "n_r8",
+     "max": 0
     }
    ],
    "then": {
@@ -85,6 +99,31 @@
     ]
    },
    "message": "In 600 mm breiten Racks ist neben der 19-Zoll-Ebene kein Platz für eine Kabelführung."
+  },
+  {
+   "when": [
+    {
+     "c": "doppelboden",
+     "in": [
+      "0"
+     ]
+    }
+   ],
+   "then": [
+    {
+     "c": "trasse",
+     "not": [
+      "ohne"
+     ]
+    },
+    {
+     "c": "stromtrasse",
+     "only": [
+      "ja"
+     ]
+    }
+   ],
+   "message": "Ohne Doppelboden laufen alle Kabel über den Racks."
   }
  ],
  "positions": [
@@ -94,7 +133,7 @@
    "restrict": false,
    "name": "IS-1 Serverrack",
    "group": "Racks",
-   "qty": "{n_racks}",
+   "qty": "{n_haupt}",
    "keys": [
     "farbe"
    ],
@@ -103,17 +142,51 @@
      "v": {
       "farbe": "7035"
      },
-     "sap": "B50{breite.nr}{hoehe.nr}{tiefe.nr}3{breite.d}00",
+     "sap": "B50{hauptbreite.nr}{hoehe.nr}{tiefe.nr}3{hauptbreite.d}00",
      "price": null,
-     "text": "IS-1 Serverrack {breite} × {hoehe} × {tiefe} mm, Lochtüren, ohne Seitenwände zum Anreihen"
+     "text": "IS-1 Serverrack {hauptbreite} × {hoehe} × {tiefe} mm, Lochtüren, ohne Seitenwände zum Anreihen"
     },
     {
      "v": {
       "farbe": "9005"
      },
-     "sap": "B50{breite.nr}{hoehe.nr}{tiefe.nr}3{breite.d}05",
+     "sap": "B50{hauptbreite.nr}{hoehe.nr}{tiefe.nr}3{hauptbreite.d}05",
      "price": null,
-     "text": "IS-1 Serverrack {breite} × {hoehe} × {tiefe} mm, Lochtüren, ohne Seitenwände zum Anreihen"
+     "text": "IS-1 Serverrack {hauptbreite} × {hoehe} × {tiefe} mm, Lochtüren, ohne Seitenwände zum Anreihen"
+    }
+   ]
+  },
+  {
+   "id": "neben",
+   "role": "option",
+   "name": "IS-1 Serverrack",
+   "group": "Racks",
+   "qty": "{n_neben}",
+   "when": [
+    {
+     "c": "n_neben",
+     "min": 1
+    }
+   ],
+   "keys": [
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "farbe": "7035"
+     },
+     "sap": "B50{nebenbreite.nr}{hoehe.nr}{tiefe.nr}3{nebenbreite.d}00",
+     "price": null,
+     "text": "IS-1 Serverrack {nebenbreite} × {hoehe} × {tiefe} mm, Lochtüren, ohne Seitenwände zum Anreihen"
+    },
+    {
+     "v": {
+      "farbe": "9005"
+     },
+     "sap": "B50{nebenbreite.nr}{hoehe.nr}{tiefe.nr}3{nebenbreite.d}05",
+     "price": null,
+     "text": "IS-1 Serverrack {nebenbreite} × {hoehe} × {tiefe} mm, Lochtüren, ohne Seitenwände zum Anreihen"
     }
    ]
   },
@@ -218,9 +291,9 @@
    "text": "Anreihsatz mit Abdichtmaterial",
    "when": [
     {
-     "c": "einhausung",
+     "c": "schottung",
      "in": [
-      "kalt"
+      "ja"
      ]
     },
     {
@@ -239,9 +312,9 @@
    "text": "Anreihsatz ohne Abdichtmaterial",
    "when": [
     {
-     "c": "einhausung",
+     "c": "schottung",
      "in": [
-      "ohne"
+      "nein"
      ]
     },
     {
@@ -360,14 +433,35 @@
    "missing": "ignore"
   },
   {
-   "id": "dach",
+   "id": "gestellk",
    "role": "option",
-   "name": "Gangdach, Element L {breite} für Gangbreite {gang} mm",
+   "name": "Sockelgestell {doppelboden.name} für SideCooler",
+   "qty": "{n_kuehler}",
+   "sap": "",
+   "text": "Sockelgestell {doppelboden.name} für SideCooler",
+   "when": [
+    {
+     "c": "doppelboden",
+     "notIn": [
+      "0"
+     ]
+    },
+    {
+     "c": "n_kuehler",
+     "min": 1
+    }
+   ],
+   "group": "Kühlung",
+   "missing": "ignore"
+  },
+  {
+   "id": "dach600",
+   "role": "option",
+   "name": "Gangdach, Element L 600 für Gangbreite {gang} mm",
    "group": "Kaltgang",
-   "qty": "{n_dach}",
+   "qty": "{n_dach6}",
    "keys": [
-    "gang",
-    "breite"
+    "gang"
    ],
    "when": [
     {
@@ -381,55 +475,77 @@
      "min": 1
     },
     {
-     "c": "n_dach",
+     "c": "n_dach6",
      "min": 1
     }
    ],
    "rows": [
     {
      "v": {
-      "gang": "1000",
-      "breite": "600"
+      "gang": "1000"
      },
      "sap": "506341600",
      "price": null
     },
     {
      "v": {
-      "gang": "1000",
-      "breite": "800"
-     },
-     "sap": "506341920",
-     "price": null
-    },
-    {
-     "v": {
-      "gang": "1200",
-      "breite": "600"
+      "gang": "1200"
      },
      "sap": "506341100",
      "price": null
     },
     {
      "v": {
-      "gang": "1200",
-      "breite": "800"
+      "gang": "1800"
+     },
+     "sap": "506341200",
+     "price": null
+    }
+   ]
+  },
+  {
+   "id": "dach800",
+   "role": "option",
+   "name": "Gangdach, Element L 800 für Gangbreite {gang} mm",
+   "group": "Kaltgang",
+   "qty": "{n_dach8}",
+   "keys": [
+    "gang"
+   ],
+   "when": [
+    {
+     "c": "einhausung",
+     "in": [
+      "kalt"
+     ]
+    },
+    {
+     "c": "n_gaenge",
+     "min": 1
+    },
+    {
+     "c": "n_dach8",
+     "min": 1
+    }
+   ],
+   "rows": [
+    {
+     "v": {
+      "gang": "1000"
+     },
+     "sap": "506341920",
+     "price": null
+    },
+    {
+     "v": {
+      "gang": "1200"
      },
      "sap": "506341400",
      "price": null
     },
     {
      "v": {
-      "gang": "1800",
-      "breite": "600"
-     },
-     "sap": "506341200",
-     "price": null
-    },
-    {
-     "v": {
-      "gang": "1800",
-      "breite": "800"
+      "gang": "1800"
      },
      "sap": "506341500",
      "price": null
@@ -908,10 +1024,10 @@
   {
    "id": "kuehler",
    "role": "option",
-   "name": "SideCooler {kuehlerart.name}, 300 × {hoehe} × {tiefe} mm",
+   "name": "SideCooler {kuehlerart.name}, 300 × {hoehe} × {tiefe} mm, offene Bauform",
    "qty": "{n_kuehler}",
    "sap": "",
-   "text": "SideCooler {kuehlerart.name}, 300 × {hoehe} × {tiefe} mm",
+   "text": "SideCooler {kuehlerart.name}, 300 × {hoehe} × {tiefe} mm, offene Bauform",
    "when": [
     {
      "c": "n_kuehler",
@@ -924,10 +1040,10 @@
   {
    "id": "aussen",
    "role": "option",
-   "name": "Außengerät zum SideCooler DX",
+   "name": "Außengerät zum SideCooler DX, R32",
    "qty": "{n_kuehler}",
    "sap": "",
-   "text": "Außengerät zum SideCooler DX",
+   "text": "Außengerät zum SideCooler DX, R32",
    "when": [
     {
      "c": "n_kuehler",
@@ -942,6 +1058,395 @@
    ],
    "group": "Kühlung",
    "missing": "ignore"
+  },
+  {
+   "id": "anschluss",
+   "role": "option",
+   "name": "Anschluss-Set 1 1/2 Zoll mit Strangregulierventil, Schläuchen und Kugelhahn",
+   "qty": "{n_kuehler}",
+   "sap": "526000448",
+   "text": "Anschluss-Set 1 1/2 Zoll mit Strangregulierventil, Schläuchen und Kugelhahn",
+   "when": [
+    {
+     "c": "n_kuehler",
+     "min": 1
+    },
+    {
+     "c": "kuehlerart",
+     "notIn": [
+      "dx"
+     ]
+    }
+   ],
+   "group": "Kühlung"
+  },
+  {
+   "id": "leckage",
+   "role": "option",
+   "name": "Leckagesensor",
+   "qty": "{n_leck}",
+   "sap": "506347650",
+   "text": "Leckagesensor",
+   "when": [
+    {
+     "c": "n_leck",
+     "min": 1
+    }
+   ],
+   "group": "Kühlung"
+  },
+  {
+   "id": "kwsm",
+   "role": "option",
+   "name": "Kaltwassersatz {kwsart.name} mit freier Kühlung, Master",
+   "qty": "{n_kwsm}",
+   "keys": [
+    "kwsart"
+   ],
+   "rows": [
+    {
+     "v": {
+      "kwsart": "0"
+     },
+     "sap": "B7802740",
+     "price": null
+    },
+    {
+     "v": {
+      "kwsart": "1"
+     },
+     "sap": "B7802750",
+     "price": null
+    },
+    {
+     "v": {
+      "kwsart": "2"
+     },
+     "sap": "B7802760",
+     "price": null
+    },
+    {
+     "v": {
+      "kwsart": "3"
+     },
+     "sap": "B7802770",
+     "price": null
+    }
+   ],
+   "group": "Kühlung",
+   "when": [
+    {
+     "c": "n_kwsm",
+     "min": 1
+    },
+    {
+     "c": "kuehlerart",
+     "notIn": [
+      "dx"
+     ]
+    },
+    {
+     "c": "kaltwasser",
+     "in": [
+      "kws"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kwss",
+   "role": "option",
+   "name": "Kaltwassersatz {kwsart.name} mit freier Kühlung, Slave",
+   "qty": "{n_kwss}",
+   "keys": [
+    "kwsart"
+   ],
+   "rows": [
+    {
+     "v": {
+      "kwsart": "0"
+     },
+     "sap": "B7802700",
+     "price": null
+    },
+    {
+     "v": {
+      "kwsart": "1"
+     },
+     "sap": "B7802710",
+     "price": null
+    },
+    {
+     "v": {
+      "kwsart": "2"
+     },
+     "sap": "B7802720",
+     "price": null
+    },
+    {
+     "v": {
+      "kwsart": "3"
+     },
+     "sap": "B7802730",
+     "price": null
+    }
+   ],
+   "group": "Kühlung",
+   "when": [
+    {
+     "c": "n_kwss",
+     "min": 1
+    },
+    {
+     "c": "kuehlerart",
+     "notIn": [
+      "dx"
+     ]
+    },
+    {
+     "c": "kaltwasser",
+     "in": [
+      "kws"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rohre",
+   "role": "option",
+   "name": "Kaltwasserleitungen nach Aufmaß",
+   "qty": 1,
+   "sap": "",
+   "text": "Kaltwasserleitungen nach Aufmaß",
+   "when": [
+    {
+     "c": "n_kuehler",
+     "min": 1
+    },
+    {
+     "c": "kuehlerart",
+     "notIn": [
+      "dx"
+     ]
+    }
+   ],
+   "group": "Kühlung",
+   "missing": "ignore"
+  },
+  {
+   "id": "schott6",
+   "role": "option",
+   "name": "Schottset {hoehe.name}, Breite 600 mm",
+   "qty": "{n_r6}",
+   "keys": [
+    "hoehe",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "hoehe": "2000",
+      "farbe": "7035"
+     },
+     "sap": "506602000",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2000",
+      "farbe": "9005"
+     },
+     "sap": "506602050",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "farbe": "7035"
+     },
+     "sap": "506602200",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "farbe": "9005"
+     },
+     "sap": "506602250",
+     "price": null
+    }
+   ],
+   "group": "Racks",
+   "when": [
+    {
+     "c": "schottung",
+     "in": [
+      "ja"
+     ]
+    },
+    {
+     "c": "n_r6",
+     "min": 1
+    }
+   ]
+  },
+  {
+   "id": "schott8",
+   "role": "option",
+   "name": "Schottset {hoehe.name}, Breite 800 mm",
+   "qty": "{n_r8}",
+   "keys": [
+    "hoehe",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "hoehe": "2000",
+      "farbe": "7035"
+     },
+     "sap": "506802000",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2000",
+      "farbe": "9005"
+     },
+     "sap": "506802050",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "farbe": "7035"
+     },
+     "sap": "506802200",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "farbe": "9005"
+     },
+     "sap": "506802250",
+     "price": null
+    }
+   ],
+   "group": "Racks",
+   "when": [
+    {
+     "c": "schottung",
+     "in": [
+      "ja"
+     ]
+    },
+    {
+     "c": "n_r8",
+     "min": 1
+    },
+    {
+     "c": "fuehrung",
+     "notIn": [
+      "manager"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "schott8m",
+   "role": "option",
+   "name": "Schottset {hoehe.name}, Breite 800 mm, für Kabelmanager",
+   "qty": "{n_r8}",
+   "keys": [
+    "hoehe",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "hoehe": "2000",
+      "farbe": "7035"
+     },
+     "sap": "506009000",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2000",
+      "farbe": "9005"
+     },
+     "sap": "506009050",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "farbe": "7035"
+     },
+     "sap": "506010000",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "farbe": "9005"
+     },
+     "sap": "506010050",
+     "price": null
+    }
+   ],
+   "group": "Racks",
+   "when": [
+    {
+     "c": "schottung",
+     "in": [
+      "ja"
+     ]
+    },
+    {
+     "c": "n_r8",
+     "min": 1
+    },
+    {
+     "c": "fuehrung",
+     "in": [
+      "manager"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "blende",
+   "role": "option",
+   "name": "Blindblende SnapIn 1 HE (VE 10)",
+   "qty": "{n_blende}",
+   "keys": [
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "farbe": "7035"
+     },
+     "sap": "507976000",
+     "price": null
+    },
+    {
+     "v": {
+      "farbe": "9005"
+     },
+     "sap": "507976050",
+     "price": null
+    }
+   ],
+   "group": "Racks",
+   "when": [
+    {
+     "c": "n_blende",
+     "min": 1
+    }
+   ]
   },
   {
    "id": "traeger",
@@ -1028,10 +1533,10 @@
   {
    "id": "stromtrasse",
    "role": "option",
-   "name": "Stromtrasse Schwarz, 220 mm, Element 2 m",
+   "name": "Kabeltrasse Schwarz für Strom, 220 mm, Element 2 m",
    "qty": "{n_trasse}",
    "sap": "",
-   "text": "Stromtrasse Schwarz, 220 mm, Element 2 m",
+   "text": "Kabeltrasse Schwarz für Strom, 220 mm, Element 2 m",
    "when": [
     {
      "c": "stromtrasse",
@@ -1088,67 +1593,131 @@
    "missing": "ignore"
   },
   {
-   "id": "pdu",
+   "id": "pdu16",
    "role": "option",
-   "name": "iFlex Rack PDU {pduart.name}",
-   "qty": "{n_racks} * 2",
+   "name": "iFlex Rack PDU {pduart.name}, 3 × 16 A",
+   "qty": "{n_pdu16}",
    "keys": [
     "pduart"
    ],
    "rows": [
     {
      "v": {
-      "pduart": "7860206"
-     },
-     "sap": "7860206",
-     "price": null
-    },
-    {
-     "v": {
-      "pduart": "7860208"
-     },
-     "sap": "7860208",
-     "price": null
-    },
-    {
-     "v": {
-      "pduart": "7860226"
-     },
-     "sap": "7860226",
-     "price": null
-    },
-    {
-     "v": {
-      "pduart": "7860112"
+      "pduart": "basic"
      },
      "sap": "7860112",
      "price": null
     },
     {
      "v": {
-      "pduart": "7860124"
+      "pduart": "eingang"
      },
-     "sap": "7860124",
+     "sap": "7860206",
+     "price": null
+    },
+    {
+     "v": {
+      "pduart": "schalten"
+     },
+     "sap": "7860216",
+     "price": null
+    },
+    {
+     "v": {
+      "pduart": "alles"
+     },
+     "sap": "7860226",
+     "price": null
+    },
+    {
+     "v": {
+      "pduart": "ausgang"
+     },
+     "sap": "7860236",
      "price": null
     }
    ],
-   "group": "Kabel und Strom"
+   "group": "Kabel und Strom",
+   "when": [
+    {
+     "c": "n_pdu16",
+     "min": 1
+    }
+   ]
+  },
+  {
+   "id": "pdu32",
+   "role": "option",
+   "name": "iFlex Rack PDU {pduart.name}, 3 × 32 A",
+   "qty": "{n_pdu32}",
+   "keys": [
+    "pduart"
+   ],
+   "rows": [
+    {
+     "v": {
+      "pduart": "basic"
+     },
+     "sap": "7860124",
+     "price": null
+    },
+    {
+     "v": {
+      "pduart": "eingang"
+     },
+     "sap": "7860208",
+     "price": null
+    },
+    {
+     "v": {
+      "pduart": "schalten"
+     },
+     "sap": "7860218",
+     "price": null
+    },
+    {
+     "v": {
+      "pduart": "alles"
+     },
+     "sap": "7860228",
+     "price": null
+    },
+    {
+     "v": {
+      "pduart": "ausgang"
+     },
+     "sap": "7860238",
+     "price": null
+    }
+   ],
+   "group": "Kabel und Strom",
+   "when": [
+    {
+     "c": "n_pdu32",
+     "min": 1
+    }
+   ]
   },
   {
    "id": "pduwinkel",
    "role": "option",
    "name": "IS-1 Montageset Smart PDU 1",
-   "qty": "{n_racks} * 2",
+   "qty": "{n_pdu16} + {n_pdu32}",
    "sap": "7782740",
    "text": "IS-1 Montageset Smart PDU 1",
-   "when": [],
+   "when": [
+    {
+     "c": "n_racks",
+     "min": 1
+    }
+   ],
    "group": "Kabel und Strom"
   },
   {
    "id": "fuehrung-manager",
    "role": "option",
    "name": "Kabelmanager vertikal",
-   "qty": "{n_racks} * 2",
+   "qty": "{n_fuehrung} * 2",
    "keys": [
     "hoehe",
     "farbe"
@@ -1194,6 +1763,10 @@
      "in": [
       "manager"
      ]
+    },
+    {
+     "c": "n_fuehrung",
+     "min": 1
     }
    ]
   },
@@ -1201,7 +1774,7 @@
    "id": "fuehrung-rinne",
    "role": "option",
    "name": "Kabelrinne B 100",
-   "qty": "{n_racks} * 2",
+   "qty": "{n_fuehrung} * 2",
    "keys": [
     "hoehe",
     "farbe"
@@ -1247,6 +1820,10 @@
      "in": [
       "rinne"
      ]
+    },
+    {
+     "c": "n_fuehrung",
+     "min": 1
     }
    ]
   },
@@ -1587,6 +2164,34 @@
    ]
   },
   {
+   "id": "bodenbild",
+   "name": "Doppelboden im Bild",
+   "group": "raum",
+   "default": "zu",
+   "values": [
+    {
+     "id": "zu",
+     "name": "geschlossen",
+     "code": "zu"
+    },
+    {
+     "id": "auf",
+     "name": "geöffnet",
+     "code": "auf",
+     "zusatz": "zeigt Rohre und Kabelwege"
+    }
+   ],
+   "scene": true,
+   "showIf": [
+    {
+     "c": "doppelboden",
+     "notIn": [
+      "0"
+     ]
+    }
+   ]
+  },
+  {
    "id": "waende",
    "name": "Wände",
    "group": "raum",
@@ -1854,19 +2459,70 @@
      "id": "enterprise",
      "name": "Enterprise",
      "code": "enterprise",
-     "zusatz": "Kaltwasser, bis 40 kW"
+     "zusatz": "Kaltwasser, 30 kW, bei 2.200 mm Höhe 40 kW"
     },
     {
      "id": "dx",
      "name": "DX",
      "code": "dx",
-     "zusatz": "Kältemittel, bis 25 kW"
+     "zusatz": "Kältemittel R32, 25 kW"
     },
     {
      "id": "hpc",
      "name": "HPC",
      "code": "hpc",
      "zusatz": "Kaltwasser, 60 kW"
+    }
+   ]
+  },
+  {
+   "id": "kaltwasser",
+   "name": "Kaltwasser 18/24 °C",
+   "group": "kuehlung",
+   "default": "kws",
+   "values": [
+    {
+     "id": "kws",
+     "name": "Kaltwassersätze",
+     "code": "kws",
+     "zusatz": "mit freier Kühlung, ein Gerät Reserve"
+    },
+    {
+     "id": "haus",
+     "name": "vom Gebäude",
+     "code": "haus",
+     "zusatz": "schon vorhanden"
+    }
+   ],
+   "showIf": [
+    {
+     "c": "kuehlerart",
+     "notIn": [
+      "dx"
+     ]
+    },
+    {
+     "c": "n_kuehler",
+     "min": 1
+    }
+   ]
+  },
+  {
+   "id": "schottung",
+   "name": "Trennung von kalter und warmer Luft",
+   "group": "kuehlung",
+   "default": "ja",
+   "values": [
+    {
+     "id": "ja",
+     "name": "Schottsets und Blindblenden",
+     "code": "ja",
+     "zusatz": "nötig mit Einhausung oder SideCooler"
+    },
+    {
+     "id": "nein",
+     "name": "ohne",
+     "code": "nein"
     }
    ]
   },
@@ -1932,21 +2588,20 @@
   },
   {
    "id": "stromtrasse",
-   "name": "Stromtrasse über den Racks",
+   "name": "Stromversorgung",
    "group": "kabel",
    "default": "nein",
    "values": [
     {
      "id": "nein",
-     "name": "ohne",
-     "code": "nein",
-     "zusatz": "Zuleitung aus dem Boden"
+     "name": "im Doppelboden",
+     "code": "nein"
     },
     {
      "id": "ja",
-     "name": "mit",
+     "name": "über den Racks",
      "code": "ja",
-     "zusatz": "zu den USV-Racks"
+     "zusatz": "mit CEE-Kupplung je PDU"
     }
    ]
   },
@@ -1979,37 +2634,37 @@
    "id": "pduart",
    "name": "iFlex Rack PDU, 2 je Rack",
    "group": "kabel",
-   "default": "7860206",
+   "default": "eingang",
    "values": [
     {
-     "id": "7860206",
-     "name": "Smart, Messung am Eingang",
-     "code": "7860206",
-     "zusatz": "36 × C13, 6 × C19, 3 × 16 A, 1.380 mm"
+     "id": "basic",
+     "name": "Basic",
+     "code": "basic",
+     "zusatz": "3 × 16 oder 3 × 32 A, je nach Last"
     },
     {
-     "id": "7860208",
+     "id": "eingang",
      "name": "Smart, Messung am Eingang",
-     "code": "7860208",
-     "zusatz": "36 × C13, 12 × C19, 3 × 32 A, 1.765 mm"
+     "code": "eingang",
+     "zusatz": "3 × 16 oder 3 × 32 A, je nach Last"
     },
     {
-     "id": "7860226",
+     "id": "schalten",
+     "name": "Smart, schaltbar",
+     "code": "schalten",
+     "zusatz": "3 × 16 oder 3 × 32 A, je nach Last"
+    },
+    {
+     "id": "alles",
      "name": "Smart, Messung und schaltbar",
-     "code": "7860226",
-     "zusatz": "24 × C13, 6 × C19, 3 × 16 A, 1.565 mm"
+     "code": "alles",
+     "zusatz": "3 × 16 oder 3 × 32 A, je nach Last"
     },
     {
-     "id": "7860112",
-     "name": "Basic",
-     "code": "7860112",
-     "zusatz": "36 × C13, 6 × C19, 3 × 16 A, 1.250 mm"
-    },
-    {
-     "id": "7860124",
-     "name": "Basic",
-     "code": "7860124",
-     "zusatz": "36 × C13, 6 × C19, 3 × 32 A, 1.425 mm"
+     "id": "ausgang",
+     "name": "Smart, Messung je Ausgang",
+     "code": "ausgang",
+     "zusatz": "3 × 16 oder 3 × 32 A, je nach Last"
     }
    ]
   },
@@ -2071,8 +2726,201 @@
    ]
   },
   {
+   "id": "hauptbreite",
+   "name": "Häufigste Rackbreite",
+   "default": "800",
+   "values": [
+    {
+     "id": "600",
+     "name": "600",
+     "code": "600",
+     "nr": "6",
+     "d": "3"
+    },
+    {
+     "id": "800",
+     "name": "800",
+     "code": "800",
+     "nr": "8",
+     "d": "6"
+    }
+   ],
+   "internal": true
+  },
+  {
+   "id": "nebenbreite",
+   "name": "Zweite Rackbreite",
+   "default": "600",
+   "values": [
+    {
+     "id": "600",
+     "name": "600",
+     "code": "600",
+     "nr": "6",
+     "d": "3"
+    },
+    {
+     "id": "800",
+     "name": "800",
+     "code": "800",
+     "nr": "8",
+     "d": "6"
+    }
+   ],
+   "internal": true
+  },
+  {
+   "id": "kwsart",
+   "name": "Größe der Kaltwassersätze",
+   "default": "3",
+   "values": [
+    {
+     "id": "0",
+     "name": "11 kW",
+     "code": "0"
+    },
+    {
+     "id": "1",
+     "name": "15 kW",
+     "code": "1"
+    },
+    {
+     "id": "2",
+     "name": "27 kW",
+     "code": "2"
+    },
+    {
+     "id": "3",
+     "name": "47 kW",
+     "code": "3"
+    }
+   ],
+   "internal": true
+  },
+  {
    "id": "n_racks",
    "name": "Racks",
+   "type": "quantity",
+   "min": 0,
+   "max": 999,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück",
+   "internal": true
+  },
+  {
+   "id": "n_haupt",
+   "name": "Racks in der häufigsten Breite",
+   "type": "quantity",
+   "min": 0,
+   "max": 999,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück",
+   "internal": true
+  },
+  {
+   "id": "n_neben",
+   "name": "Racks in der zweiten Breite",
+   "type": "quantity",
+   "min": 0,
+   "max": 999,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück",
+   "internal": true
+  },
+  {
+   "id": "n_r6",
+   "name": "Racks 600",
+   "type": "quantity",
+   "min": 0,
+   "max": 999,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück",
+   "internal": true
+  },
+  {
+   "id": "n_r8",
+   "name": "Racks 800",
+   "type": "quantity",
+   "min": 0,
+   "max": 999,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück",
+   "internal": true
+  },
+  {
+   "id": "n_pdu16",
+   "name": "PDUs 3 × 16 A",
+   "type": "quantity",
+   "min": 0,
+   "max": 999,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück",
+   "internal": true
+  },
+  {
+   "id": "n_pdu32",
+   "name": "PDUs 3 × 32 A",
+   "type": "quantity",
+   "min": 0,
+   "max": 999,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück",
+   "internal": true
+  },
+  {
+   "id": "n_fuehrung",
+   "name": "Racks mit Kabelführung",
+   "type": "quantity",
+   "min": 0,
+   "max": 999,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück",
+   "internal": true
+  },
+  {
+   "id": "n_blende",
+   "name": "Blindblenden, Pakete",
+   "type": "quantity",
+   "min": 0,
+   "max": 999,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück",
+   "internal": true
+  },
+  {
+   "id": "n_leck",
+   "name": "Leckagesensoren",
+   "type": "quantity",
+   "min": 0,
+   "max": 999,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück",
+   "internal": true
+  },
+  {
+   "id": "n_kwsm",
+   "name": "Kaltwassersätze Master",
+   "type": "quantity",
+   "min": 0,
+   "max": 999,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück",
+   "internal": true
+  },
+  {
+   "id": "n_kwss",
+   "name": "Kaltwassersätze Slave",
    "type": "quantity",
    "min": 0,
    "max": 999,
@@ -2126,8 +2974,19 @@
    "internal": true
   },
   {
-   "id": "n_dach",
-   "name": "Dachelemente",
+   "id": "n_dach6",
+   "name": "Dachelemente 600",
+   "type": "quantity",
+   "min": 0,
+   "max": 999,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück",
+   "internal": true
+  },
+  {
+   "id": "n_dach8",
+   "name": "Dachelemente 800",
    "type": "quantity",
    "min": 0,
    "max": 999,
@@ -2273,15 +3132,27 @@
     "objekte": "T.1.15",
     "einhausung": "kalt",
     "tiefe": "1200",
+    "doppelboden": "400",
+    "hauptbreite": "800",
+    "nebenbreite": "600",
     "n_racks": 12,
+    "n_haupt": 12,
+    "n_neben": 0,
+    "n_r6": 0,
+    "n_r8": 12,
     "n_kuehler": 4,
     "n_enden": 2,
     "n_fugen": 14,
     "n_gaenge": 1,
-    "n_dach": 6,
+    "n_dach6": 0,
+    "n_dach8": 6,
     "n_dach3": 2,
     "n_traeger": 18,
-    "n_trasse": 6,
+    "n_trasse": 8,
+    "n_pdu16": 22,
+    "n_pdu32": 0,
+    "n_fuehrung": 12,
+    "n_blende": 15,
     "n_rangier": 25,
     "n_buerste": 0,
     "n_auszug": 0,
@@ -2290,6 +3161,10 @@
     "n_leuchte": 0,
     "n_brand": 4,
     "n_rms": 2,
+    "n_leck": 2,
+    "kwsart": "3",
+    "n_kwsm": 1,
+    "n_kwss": 2,
     "gang": "1200"
    }
   },
@@ -2297,21 +3172,33 @@
    "bild": "bilder/start-gross.webp",
    "text": "zwei Kaltgänge, 36 Racks",
    "werte": {
-    "plan": "0.-36.0.ssKssnKssdu_0.-12.2.ssssKcssKss_0.12.0.ssKssnKssss_0.36.2.umssKsssKdd",
-    "raumbreite": 10800,
+    "plan": "0.-36.0.ssKssKnsKsdu_0.-12.2.sssKscKssKss_0.12.0.ssKssKnsKsss_0.36.2.umsKssKssKdd",
+    "raumbreite": 11400,
     "raumtiefe": 10800,
     "objekte": "T.1.39",
     "einhausung": "kalt",
     "tiefe": "1200",
+    "doppelboden": "500",
+    "hauptbreite": "800",
+    "nebenbreite": "600",
     "n_racks": 36,
-    "n_kuehler": 8,
+    "n_haupt": 36,
+    "n_neben": 0,
+    "n_r6": 0,
+    "n_r8": 36,
+    "n_kuehler": 12,
     "n_enden": 4,
-    "n_fugen": 40,
+    "n_fugen": 44,
     "n_gaenge": 2,
-    "n_dach": 18,
-    "n_dach3": 4,
-    "n_traeger": 48,
-    "n_trasse": 20,
+    "n_dach6": 0,
+    "n_dach8": 18,
+    "n_dach3": 6,
+    "n_traeger": 52,
+    "n_trasse": 24,
+    "n_pdu16": 68,
+    "n_pdu32": 0,
+    "n_fuehrung": 36,
+    "n_blende": 43,
     "n_rangier": 74,
     "n_buerste": 0,
     "n_auszug": 0,
@@ -2320,6 +3207,10 @@
     "n_leuchte": 0,
     "n_brand": 8,
     "n_rms": 4,
+    "n_leck": 4,
+    "kwsart": "3",
+    "n_kwsm": 1,
+    "n_kwss": 6,
     "gang": "1200"
    }
   },
@@ -2329,22 +3220,34 @@
    "werte": {
     "farbe": "7035",
     "ansicht": "ohne",
-    "plan": "0.-3.0.nssm",
-    "raumbreite": 6000,
+    "plan": "0.-3.0.nKsuKs",
+    "raumbreite": 6600,
     "raumtiefe": 3600,
     "objekte": "T.1.3",
     "einhausung": "ohne",
     "tiefe": "1200",
+    "doppelboden": "400",
+    "hauptbreite": "800",
+    "nebenbreite": "600",
     "n_racks": 4,
-    "n_kuehler": 0,
+    "n_haupt": 4,
+    "n_neben": 0,
+    "n_r6": 0,
+    "n_r8": 4,
+    "n_kuehler": 2,
     "n_enden": 1,
-    "n_fugen": 3,
+    "n_fugen": 5,
     "n_gaenge": 0,
-    "n_dach": 0,
+    "n_dach6": 0,
+    "n_dach8": 0,
     "n_dach3": 0,
-    "n_traeger": 5,
-    "n_trasse": 2,
-    "n_rangier": 12,
+    "n_traeger": 7,
+    "n_trasse": 3,
+    "n_pdu16": 6,
+    "n_pdu32": 0,
+    "n_fuehrung": 4,
+    "n_blende": 6,
+    "n_rangier": 10,
     "n_buerste": 0,
     "n_auszug": 0,
     "n_fach": 0,
@@ -2352,6 +3255,10 @@
     "n_leuchte": 0,
     "n_brand": 1,
     "n_rms": 1,
+    "n_leck": 1,
+    "kwsart": "2",
+    "n_kwsm": 1,
+    "n_kwss": 1,
     "gang": "1200"
    }
   }

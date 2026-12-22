@@ -43,18 +43,18 @@ export function belegung(w, felder = heFelder(w)) {
 export const einbauAngaben = (id, w, abstand) => ({ xl: { art: 'leuchte' }, xr: { art: 'rangierpanel', variante: w.rangierart || 'kunststoff' }, xb: { art: 'buerstenblende' }, xs: { art: 'schublade', he: Number(w.schublade) || 1 }, xa: { art: 'fachboden', auszug: true, tiefe: bodenTiefe(abstand, true) }, xf: { art: 'fachboden', tiefe: bodenTiefe(abstand, false) || 400 }, x0: { art: 'blindblende', he: 1 }, xt: { art: 'titanus', he: Number(w.brand) || 1 }, xm: { art: 'rms' } })[id];
 
 /* ---------- Vorlagen ---------- */
-/** Fertige Bestückung von oben nach unten; '-' = 1 HE frei. Geräte, die zu tief sind, werden durch ein flacheres ersetzt oder weggelassen */
+/** Fertige Bestückung von oben nach unten; '-' = 1 HE frei, nach '|' von unten nach oben (Schweres steht unten). Geräte, die zu tief sind, werden durch ein flacheres ersetzt oder weggelassen */
 const LISTEN = {
-  server: ['pb', 'xr', 'na', 'na', 'xr', 'pl', '-', 'uk', '-', 'sa', 'sa', 'sa', 'sa', '-', 'sb', 'sb', 'sb', 'sb', '-', 'sa', 'sa', 'sa', 'sa', '-', 'sb', 'sb', 'sb', 'sb'], netz: ['pl', 'xr', 'nb', 'nb', '-', 'pb', 'xr', 'na', 'xr', 'pb', '-', 'pb', 'xr', 'na', 'xr', 'pb', '-', 'pb', 'xr', 'na', 'xr', 'pb', '-', 'nf', 'nf', '-', 'ua', 'ub'],
-  speicher: ['pb', 'xr', 'na', 'na', '-', 'sa', 'sa', '-', 'db', 'db', 'db', '-', 'da', 'da', 'da', 'da', '-', 'dt'], ki: ['pl', 'xr', 'nb', 'nb', '-', 'na', '-', 'sg', '-', 'sg', '-', 'sg', '-', 'sg', '-', 'sg', '-', 'sg'], core: ['pl', 'pl', 'xr', 'nc', '-', 'xr', 'pl', 'pl', '-', 'nc', '-', 'xr', 'pb', 'pb', '-', 'nf', 'nf', '-', 'uk'], misch: ['pb', 'xr', 'na', 'xr', 'pl', 'nf', '-', 'uk', '-', 'sb', 'sb', 'sb', '-', 'sa', 'sa', 'sa', 'sa', '-', 'da', 'da', '-', 'ua', 'ub'],
+  server: ['pb', 'xr', 'na', 'na', 'xr', 'pl', '-', 'uk', '-', 'sa', 'sa', 'sa', 'sa', '-', 'sa', 'sa', 'sa', 'sa', '|', 'sb', 'sb', 'sb', 'sb', '-', 'sb', 'sb', 'sb', 'sb'], netz: ['pl', 'xr', 'nb', 'nb', '-', 'pb', 'xr', 'na', 'xr', 'pb', '-', 'pb', 'xr', 'na', 'xr', 'pb', '-', 'pb', 'xr', 'na', 'xr', 'pb', '-', 'nf', 'nf', '|', 'ub', 'ua'],
+  speicher: ['pb', 'xr', 'na', 'na', '-', 'sa', 'sa', '-', 'dt', '|', 'db', 'db', 'db', '-', 'da', 'da', 'da', 'da'], ki: ['pl', 'xr', 'nb', 'nb', '-', 'na', '|', 'sg', '-', 'sg', '-', 'sg', '-', 'sg', '-', 'sg', '-', 'sg'], core: ['pl', 'pl', 'xr', 'pb', 'pb', 'xr', 'nf', 'nf', '-', 'uk', '|', 'nc', 'xr', 'pl', 'pl', '-', 'nc'], misch: ['pb', 'xr', 'na', 'xr', 'pl', 'nf', '-', 'uk', '-', 'sa', 'sa', 'sa', 'sa', '|', 'ub', 'ua', '-', 'da', 'da', '-', 'sb', 'sb', 'sb'],
 };
 export const VORLAGEN = [['server', 'Server'], ['netz', 'Netzwerk'], ['speicher', 'Speicher'], ['ki', 'KI / GPU'], ['core', 'Core-Netzwerk'], ['misch', 'Gemischt']];
-/** Vorlage → Merkmale { bestueckung, rangier }: füllt jedes Abteil von oben, solange Platz ist */
+/** Vorlage → Merkmale { bestueckung, rangier }: füllt jedes Abteil von oben und von unten, solange Platz ist */
 export function vorlage(name, w, felder = heFelder(w)) {
-  const l = [], tausch = { sg: 'sb', db: 'da', sb: 'sa', sa: 'na', nc: 'nb' }; let rangier = 0, start = 1; const hoechstens = 6;
-  for (const n of felder) { let he = start + n; for (let id of LISTEN[name] || []) { if (id === '-') { if (he > start) he--; continue; } while (id && hindernis(id, w)) id = tausch[id]; if (!id) continue; if (id === 'xr' && rangier >= hoechstens) continue; const h = heVon(id, w); if (he - h < start) continue; he -= h; l.push({ he, id }); if (id === 'xr') rangier++; } start += n; }
+  const l = [], tausch = { sg: 'sb', db: 'da', sb: 'sa', sa: 'na', nc: 'nb' }, [oben, unten = []] = (LISTEN[name] || []).join(' ').split(' | ').map(t => t.split(' ')), hoechstens = 6; let rangier = 0, start = 1;
+  for (const n of felder) { let hoch = start + n, tief = start; for (const [liste, vonUnten] of [[oben, false], [unten, true]]) for (let id of liste) { if (id === '-') { if (hoch - tief > 0) vonUnten ? tief++ : hoch--; continue; } while (id && hindernis(id, w)) id = tausch[id]; if (!id || (id === 'xr' && rangier >= hoechstens)) continue; const h = heVon(id, w); if (hoch - tief < h) continue; if (vonUnten) { l.push({ he: tief, id }); tief += h; } else { hoch -= h; l.push({ he: hoch, id }); } if (id === 'xr') rangier++; } start += n; }
   return { bestueckung: schreiben(l), rangier };
 }
-/** Summen der geplanten Technik: Anzahl, Gewicht (kg) und Leistung (W), Richtwerte */
-export const summe = plaetze => plaetze.reduce((s, p) => { const t = TECHNIK[p.id]; return t ? { geraete: s.geraete + 1, he: s.he + t.he, kg: s.kg + t.kg, watt: s.watt + t.watt } : { ...s, he: s.he + p.hoehe }; }, { geraete: 0, he: 0, kg: 0, watt: 0 });
+/** Summen der geplanten Technik: Anzahl, Gewicht (kg), Leistung (W) und USV-Leistung (kW), Richtwerte */
+export const summe = plaetze => plaetze.reduce((s, p) => { const t = TECHNIK[p.id]; return t ? { geraete: s.geraete + 1, he: s.he + t.he, kg: s.kg + t.kg, watt: s.watt + t.watt, usv: s.usv + (t.usv || 0) } : { ...s, he: s.he + p.hoehe }; }, { geraete: 0, he: 0, kg: 0, watt: 0, usv: 0 });
 void N;

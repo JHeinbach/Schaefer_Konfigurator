@@ -150,8 +150,8 @@ function schildGeometrie({ o, u, v, b, h, hoehen }) {
   l.forEach((d, i) => { const s = (l[Math.min(k, i + 1)] - l[Math.max(0, i - 1)]) / (b / k * (Math.min(k, i + 1) - Math.max(0, i - 1))), q = Math.hypot(1, s); for (const f of [0, 1]) { for (let j = 0; j < 3; j++) { P.push((o[j] + u[j] * b * i / k + v[j] * h * f + n[j] * d) / 1000); N.push((n[j] - u[j] * s) / q); } T.push(i / k, f); } if (i) { const e = i * 2; I.push(e - 2, e, e + 1, e - 2, e + 1, e - 1); } });
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(T, 2)); g.setIndex(I); return g;
 }
-function bildWerkstoff(bild) { return memo('b' + bild, () => { const { canvas, leucht = 0, rau = 0.5, metall = 0, opak = false } = bildZeichnen(bild), t = new THREE.CanvasTexture(canvas); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.generateMipmaps = true;
-  return new THREE.MeshStandardMaterial({ name: 'Bild ' + bild, map: t, roughness: rau, metalness: metall, ...(opak ? {} : { transparent: true, alphaTest: 0.02 }), ...(leucht ? { emissive: '#ffffff', emissiveMap: t, emissiveIntensity: leucht } : {}) }); }); }
+function bildWerkstoff(bild) { return memo('b' + bild, () => { const { canvas, leucht = 0, rau = 0.5, metall = 0, opak = false, stanz = false } = bildZeichnen(bild), t = new THREE.CanvasTexture(canvas); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.generateMipmaps = true;
+  return new THREE.MeshStandardMaterial({ name: 'Bild ' + bild, map: t, roughness: rau, metalness: metall, ...(opak ? {} : stanz ? { alphaTest: 0.5 } : { transparent: true, alphaTest: 0.02 }), ...(leucht ? { emissive: '#ffffff', emissiveMap: t, emissiveIntensity: leucht } : {}) }); }); }
 
 /* ---------- Zusammensetzen ---------- */
 const bausteinNetze = new Map();

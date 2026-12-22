@@ -3,10 +3,14 @@
    ---------------------------------------------------------------------
    Weg der Daten: Server hinten → Bündel an der Schrankseite → Rückseite Patchfeld → vorn Patchkabel (durch das Rangierpanel) → Switch.
    Switch-Uplinks laufen in Gelb zum Glasfaser-Patchfeld, von dort gehen die Stammkabel nach oben in die Trasse oder nach unten in den Boden.
-   Strom: Netzteil A zur linken, Netzteil B zur rechten PDU, immer zur nächsten freien Dose. Nur Ansicht, kein Lieferumfang.
-   verkabeln(b, g, s) mit s = { geraete, panels: [[y, z]], ebene, D, F, dosen: [[{ p, frei }] …], hinten (z der Rückseite innen), grob, aus: { art: 'oben' | 'unten' | '', x, y, z, weiter }, ausKupfer: anderer Weg für die Kupferkabel aus dem Gebäude }
+   Strom: Netzteil A zur linken, Netzteil B zur rechten PDU. C14-Stecker brauchen eine Dose C13, C20-Stecker eine C19; je Gruppe höchstens 16 A, auch wenn die
+   andere PDU ausfällt. Unter den freien Dosen zählt der kurze Weg und die gleichmäßige Last der drei Phasen. USV-Geräte hängen nicht an der PDU: Netz und Ausgang
+   sind fest angeschlossen, Batteriemodule reihum verbunden. Nur Ansicht, kein Lieferumfang.
+   verkabeln(b, g, s) mit s = { geraete, panels: [[y, z]], ebene, D, F, dosen: [[{ p, frei }] …], hinten (z der Rückseite innen), grob, aus: { art: 'oben' | 'unten' | '', x, y, z, weiter }, ausKupfer: anderer Weg für die Kupferkabel aus dem Gebäude, ausUsv: { art, weg(x, z, nr, d) → Punkte nach draußen } }
    ===================================================================== */
 import { X, Z, kreis } from './kern.js';
+import { TECHNIK } from './technik.js';
+import { COSPHI, VOLT } from './auslegung.js';
 export const KABEL = { kupfer: 'kabel:#1F66B0', server: 'kabel:#2F7FC8', verwaltung: 'kabel:#3E9B57', sicher: 'kabel:#C0392B', glas: 'kabel:#E9B800', spine: 'kabel:#22A7B5', a: 'kabel:#17181A', b: 'kabel:#565B61', stamm: 'kabel:#24507E' };
 const STECKER = 'kunststoff:#C7CCD0', TUELLE = 'schwarz';
 const zufall = saat => () => (saat = (saat * 16807) % 2147483647) / 2147483647 - 0.5;
@@ -48,9 +52,15 @@ export function verkabeln(b, ziel, s) {
   if (paare.length && s.aus?.art) for (const f of felder) for (let i = 0; i < 2 && f.h + i < f.q.hinten.length; i++) hinaus(f.q.hinten[f.q.hinten.length - 1 - i], KABEL.stamm, 6, 'Gebäudekabel', s.ausKupfer || s.aus);
 
   /* ---------- Strom ---------- */
-  const dosen = (s.dosen || []).map(l => l.map(p => ({ p, frei: true }))); if (dosen.length) for (const q of oben) q.strom.forEach((p, i) => { const l = dosen[dosen.length > 1 ? i % 2 : 0], d = l.filter(x => x.frei).sort((x, y) => Math.abs(x.p[1] - p[1]) - Math.abs(y.p[1] - p[1]))[0]; if (!d) return; d.frei = false; const [x1, y1, z1] = d.p, st = KABEL[i % 2 ? 'b' : 'a'], zz = Math.min(p[2], z1) - 52 - Math.abs(rnd()) * 14, sx = Math.sign(x1 - p[0]) || 1; zahl.strom++;
-    box('Kaltgerätestecker', TUELLE, p[0], p[1], p[2], 26, 19, 30, -1); box('Kaltgerätestecker', TUELLE, x1, y1, z1, 19, 26, 30, -1);
-    k('Netzleitung', st, 6.4, [p.with(2, p[2] - 30), [p[0] + sx * 5, p[1] - 5, Math.min(p[2] - 48, zz + 10)], [p[0] + (x1 - p[0]) * 0.4, Math.min(p[1], y1) - 22 + rnd() * 16, zz], [x1 - sx * 28, y1 - 13, zz], [x1 - sx * 4, y1 - 3, Math.min(z1 - 46, zz + 10)], [x1, y1, z1 - 30]]); });
+  const dosen = (s.dosen || []).map(l => ({ l: l.map(p => ({ p, frei: true })), gruppe: {}, phase: { 1: 0, 2: 0, 3: 0 } })), je16 = 16 * VOLT * COSPHI; zahl.ohneDose = 0;
+  if (dosen.length) for (const q of [...oben].sort((a, c) => TECHNIK[c.id].watt / (TECHNIK[c.id].netzteile || 1) - TECHNIK[a.id].watt / (TECHNIK[a.id].netzteile || 1))) { const t = TECHNIK[q.id], last = t.watt / Math.max(1, Math.floor(t.netzteile / 2)), art = t.stecker === 'c20' ? 'c19' : 'c13';
+    q.strom.forEach((p, i) => { const { l, gruppe, phase } = dosen[dosen.length > 1 ? i % 2 : 0], leicht = Math.min(...Object.values(phase)), wert = x => Math.abs(x.p[1] - p[1]) + (phase[x.p.phase || 1] - leicht) * 0.12, d = l.filter(x => x.frei && (!x.p.art || x.p.art === art) && (gruppe[x.p.gruppe] || 0) + last <= je16).sort((x, y) => wert(x) - wert(y))[0]; if (!d) { zahl.ohneDose++; return; } d.frei = false; gruppe[d.p.gruppe] = (gruppe[d.p.gruppe] || 0) + last; phase[d.p.phase || 1] += last;
+      const [x1, y1, z1] = d.p, st = KABEL[i % 2 ? 'b' : 'a'], zz = Math.min(p[2], z1) - 52 - Math.abs(rnd()) * 14, sx = Math.sign(x1 - p[0]) || 1, dick = art === 'c19' ? 9 : 6.4; zahl.strom++;
+      box('Kaltgerätestecker', TUELLE, p[0], p[1], p[2], art === 'c19' ? 31 : 26, art === 'c19' ? 23 : 19, 30, -1); box('Kaltgerätestecker', TUELLE, x1, y1, z1, art === 'c19' ? 23 : 19, art === 'c19' ? 31 : 26, 30, -1);
+      k('Netzleitung', st, dick, [p.with(2, p[2] - 30), [p[0] + sx * 5, p[1] - 5, Math.min(p[2] - 48, zz + 10)], [p[0] + (x1 - p[0]) * 0.4, Math.min(p[1], y1) - 22 + rnd() * 16, zz], [x1 - sx * 28, y1 - 13, zz], [x1 - sx * 4, y1 - 3, Math.min(z1 - 46, zz + 10)], [x1, y1, z1 - 30]]); }); }
+  // USV: Batterien reihum verbinden, Netz und Ausgang als dicke Leitungen an der rechten Schrankseite nach draußen
+  const bat = oben.filter(q => q.bat.length).sort((a, c) => a.y - c.y); for (let i = 1; i < bat.length; i++) { const p = bat[i - 1].bat[0], q = bat[i].bat.at(-1), h = q[1] - p[1]; if (h > 400) continue; for (const [x, st] of [[-9, 'kabel:#B3261E'], [9, KABEL.a]]) k('Batterieleitung', st, 11, [[p[0] + x, p[1], p[2]], [p[0] + x, p[1] + 4, p[2] - 40], [(p[0] + q[0]) / 2 + x, (p[1] + q[1]) / 2, Math.min(p[2], q[2]) - 58], [q[0] + x, q[1] - 4, q[2] - 40], [q[0] + x, q[1], q[2]]]); }
+  let nu = 0; if (s.ausUsv?.art) for (const q of oben) [...q.ein.map(p => [p, 'b', 'USV-Netzanschluss']), ...q.aus.map(p => [p, 'a', 'USV-Ausgang'])].forEach(([p, st, name]) => { const gross = q.id === 'ug', d = gross ? 28 : 15, hoch = s.ausUsv.art === 'oben', m = nu++, x = D / 2 - 34 - (m % 3) * (d + 3), z = zb - 4 + Math.floor(m / 3) * (d + 3), z0 = p[2] - 46; zahl.usv = (zahl.usv || 0) + 1; k(name, KABEL[st], d, [p, [p[0], p[1], z0], [(p[0] + x) / 2, p[1] + (hoch ? 26 : -26), (z0 + z) / 2], [x, p[1] + (hoch ? 110 : -110), z], ...s.ausUsv.weg(x, z, m, d)]); });
 
   /* ---------- Klettbänder um die Bündel ---------- */
   if (bund.length > 3 && !s.grob) { const y0 = Math.min(...bund.flat()), y1 = Math.max(...bund.flat()); for (let y = y0 + 90; y < y1 - 60; y += 220) { const n = bund.filter(([p, q]) => Math.min(p, q) < y && Math.max(p, q) > y).length; if (n < 3) continue; const r = (Math.sqrt(nb / 3) + 1) * 5.8 + 4; b.prisma('Klettband', 'schwarz', { o: [xb, y, zb], u: Z, v: X, t: 14, kontur: kreis(0, 0, 2 * r), loecher: [kreis(0, 0, 2 * r - 3)], in: g, still: true }); } }

@@ -6,6 +6,7 @@
    rackPlan(…) zeichnet nur den Schrank und wird auch im Raumplaner benutzt.
    ===================================================================== */
 import { TECHNIK, GRUPPEN } from './technik.js';
+import { bedarf, pduPruefen } from './auslegung.js';
 import { EINBAU, VORLAGEN, belegung, heFelder, heVon, hindernis, nameVon, schreiben, summe, vorlage } from './belegung.js';
 
 const zahl = (v, s = 0) => v.toLocaleString('de-DE', { maximumFractionDigits: s }), HOCH = 14, TRENN = 10, VE = { xb: 2, x0: 10 };
@@ -37,7 +38,7 @@ export const STIL = `<style>
 .bp-pop button{display:grid;place-items:center;height:36px;padding:0;border:0;border-radius:7px;background:var(--fill);font-size:17px;line-height:1}
 .bp-pop button:hover{background:var(--fill-2)}
 .bp-summe{margin:14px 0 0;padding:12px 14px;border-radius:10px;background:var(--fill);font-size:var(--fs-sm)}
-.bp-summe b{font-weight:600}.bp-summe small{display:block;margin-top:4px;color:var(--ink-3);font-size:var(--fs-xs)}
+.bp-summe b{font-weight:600}.bp-summe .bp-warn{color:#8A4B00;font-weight:600}.bp-summe small{display:block;margin-top:4px;color:var(--ink-3);font-size:var(--fs-xs)}
 @media (max-width:520px){.bp-feld{grid-template-columns:1fr 1fr;gap:12px}.bp-teil{font-size:9.5px;padding:0 5px}}
 </style>`;
 /** Zeile im Raster (ab 1) zu einer HE: oben steht die höchste, zwischen Abteilen eine Trennzeile */
@@ -69,13 +70,15 @@ export function planer(k, { raum = false } = {}) {
   function rueckeAuf(he, neu) { const l = plan().plaetze.filter(x => x.id !== 'x0' || x.he === he), p = l.find(x => x.he === he); if (!p || neu === he || !frei(l.filter(x => x !== p), neu, p.hoehe)) return false; wahl = neu; uebernehmen(l.map(x => (x === p ? { ...p, he: neu } : x)), {}, neu); return true; }
   function schieben(he, s) { const l = plan().plaetze.filter(x => x.id !== 'x0'), p = l.find(x => x.he === he), n = plan().n; if (!p) return; const o = l.filter(x => x !== p); for (let q = he + s; q > 0 && q <= n; q += s) if (frei(o, q, p.hoehe)) { rueckeAuf(he, q); return; } }
   const heAn = y => { const r = document.querySelector('[data-bp-rack]'), f = felder(); if (!r) return 0; let q = y - r.getBoundingClientRect().top - 8, he = f.reduce((a, x) => a + x, 0); for (const n of [...f].reverse()) { if (q < n * HOCH) return Math.max(1, he - Math.max(0, Math.floor(q / HOCH))); q -= n * HOCH + TRENN; he -= n; } return 1; };
+  /** Trägt eine PDU das Rack allein, wenn die andere ausfällt? Satz für die Zusammenfassung unter dem Plan */
+  const stromText = p => { const v = w(), b = bedarf(p.plaetze); if (!b.watt || !Number(v.pdus)) return ''; const d = pduPruefen(v.pduart, b), a = `${zahl(b.watt / 1000, 1)} von ${zahl(d.kw, 1)} kW`; if (!d.dosen) return ['warn', 'Diese PDU hat zu wenig passende Steckdosen für die geplante Technik.']; if (!d.passt) return ['warn', `Eine PDU trägt ${zahl(d.kw, 1)} kW, geplant sind ${zahl(b.watt / 1000, 1)} kW. Bitte eine größere PDU wählen.`]; return ['', Number(v.pdus) > 1 ? `Strom: ${a} je PDU, reicht auch bei Ausfall einer Einspeisung.` : `Strom: ${a}, ohne zweite Einspeisung.`]; };
   const html = () => {
     const v = w(), f = felder(), p = plan(), s = summe(p.plaetze), g = p.plaetze.find(x => x.he === wahl); if (!g) wahl = 0; const zeilen = id => { const t = TECHNIK[id], grund = hindernis(id, v), h = heVon(id, v); return `<button type="button" class="bp-wahl g-${farbKlasse(id)}" data-bp-neu="${id}"${grund ? ' aria-disabled="true"' : ''}><i style="--h:${h}"></i><span>${k.esc((t || EINBAU[id]).name)}${grund ? `<small>${k.esc(grund)}</small>` : ''}</span></button>`; };
     const gruppen = [...Object.entries(GRUPPEN).map(([id, n]) => [n, Object.keys(TECHNIK).filter(t => TECHNIK[t].gruppe === id)]), ['SCHÄFER Einbauten', Object.keys(EINBAU).filter(x => x !== 'x0' && !(raum && ['xt', 'xm'].includes(x)))]];
     return `${STIL}<div class="gruppe"><div class="gruppe-kopf"><h3>Vorlage</h3></div><div class="optionen">${VORLAGEN.map(([id, n]) => `<button type="button" class="opt" data-bp-vorlage="${id}"><span>${n}</span></button>`).join('')}<button type="button" class="opt" data-bp-vorlage=""><span>Leeren</span></button></div></div>
     <div class="gruppe"><div class="bp-akt" role="status">${g ? `<b>${k.esc(nameVon(g.id))}, HE ${g.he}${g.hoehe > 1 ? ` bis ${g.he + g.hoehe - 1}` : ''}</b>` : `<b>${ziel ? `HE ${ziel} gewählt` : 'Platz oder Gerät wählen'}</b>`}</div>
     <div class="bp-feld">${rackPlan(k.esc, p, f, { wahl, ziel, werkzeug: g ? `<button type="button" data-bp-tun="hoch" aria-label="Nach oben" title="Nach oben">↑</button><button type="button" data-bp-tun="runter" aria-label="Nach unten" title="Nach unten">↓</button>${['xs', 'xl', 'x0', 'xt', 'xm'].includes(g.id) ? '' : '<button type="button" data-bp-tun="noch" aria-label="Noch eins" title="Noch eins">+</button>'}<button type="button" data-bp-tun="weg" aria-label="Entfernen" title="Entfernen">×</button>` : '' })}<div class="bp-liste">${gruppen.map(([n, l]) => `<h4>${n}</h4>${l.map(zeilen).join('')}`).join('')}${!raum && p.frei > 0 && p.plaetze.length ? '<button type="button" class="bp-wahl g-einbau" data-bp-fuellen><i></i><span>Freie HE mit Blindblenden schließen</span></button>' : ''}</div></div>
-    <p class="bp-summe"><b>${p.n - p.frei} von ${p.n} HE belegt</b>${s.geraete ? `, ${s.geraete} Geräte, rund ${zahl(s.kg)} kg, rund ${zahl(s.watt / 1000, 1)} kW` : ''}${p.kein.filter(x => TECHNIK[x]).length ? `<small>Ohne Platz: ${[...new Set(p.kein.filter(x => TECHNIK[x]).map(nameVon))].map(k.esc).join(', ')}</small>` : ''}<small>Gewicht und Leistung sind Richtwerte. Server, Netzwerktechnik und Kabel zeigen Ihre Planung und gehören nicht zum Angebot.</small></p></div>`;
+    <p class="bp-summe"><b>${p.n - p.frei} von ${p.n} HE belegt</b>${s.geraete ? `, ${s.geraete} Geräte, rund ${zahl(s.kg)} kg, rund ${zahl(s.watt / 1000, 1)} kW` : ''}${(([art, t] = []) => (t ? `<small${art ? ' class="bp-warn"' : ''}>${t}</small>` : ''))(stromText(p) || [])}${p.kein.filter(x => TECHNIK[x]).length ? `<small>Ohne Platz: ${[...new Set(p.kein.filter(x => TECHNIK[x]).map(nameVon))].map(k.esc).join(', ')}</small>` : ''}<small>Gewicht und Leistung sind Richtwerte. Server, Netzwerktechnik und Kabel zeigen Ihre Planung und gehören nicht zum Angebot.</small></p></div>`;
   };
   function klick(e) {
     if (stumm) { stumm = false; if (e.target.closest?.('[data-bp-rack],[data-bp-neu]')) return true; } const q = s => e.target.closest?.(s); let b;

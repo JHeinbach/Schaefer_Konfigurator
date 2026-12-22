@@ -488,23 +488,6 @@
   {
    "when": [
     {
-     "c": "schottung",
-     "in": [
-      "ja"
-     ]
-    }
-   ],
-   "then": {
-    "c": "kabel",
-    "not": [
-     "manager"
-    ]
-   },
-   "message": "Mit vertikalem Kabelmanager ist ein eigenes Schottset nötig; bitte in der Anfrage angeben."
-  },
-  {
-   "when": [
-    {
      "c": "breite",
      "in": [
       "600",
@@ -6658,6 +6641,112 @@
      "in": [
       "ja"
      ]
+    },
+    {
+     "c": "kabel",
+     "notIn": [
+      "manager"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "schott-manager",
+   "role": "option",
+   "name": "Schottset für vertikale Kabelmanager",
+   "qty": 1,
+   "keys": [
+    "breite",
+    "hoehe",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "breite": "800",
+      "hoehe": "2000",
+      "farbe": "7035"
+     },
+     "sap": "506009000",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "hoehe": "2000",
+      "farbe": "9005"
+     },
+     "sap": "506009050",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "hoehe": "2200",
+      "farbe": "7035"
+     },
+     "sap": "506010000",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "hoehe": "2200",
+      "farbe": "9005"
+     },
+     "sap": "506010050",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "hoehe": "2000",
+      "farbe": "7035"
+     },
+     "sap": "506009200",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "hoehe": "2000",
+      "farbe": "9005"
+     },
+     "sap": "506009250",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "hoehe": "2200",
+      "farbe": "7035"
+     },
+     "sap": "506010200",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "hoehe": "2200",
+      "farbe": "9005"
+     },
+     "sap": "506010250",
+     "price": null
+    }
+   ],
+   "group": "Zubehör",
+   "when": [
+    {
+     "c": "schottung",
+     "in": [
+      "ja"
+     ]
+    },
+    {
+     "c": "kabel",
+     "in": [
+      "manager"
+     ]
     }
    ]
   },
@@ -8515,7 +8604,7 @@
     "pdus": "2",
     "kabel": "manager",
     "trasse": "gelb",
-    "bestueckung": "8sb.10sb.12sb.14sb.17sa.18sa.19sa.20sa.22sb.24sb.26sb.28sb.31sa.32sa.33sa.34sa.36uk.38pl.39xr.40na.41na.42xr.43pb",
+    "bestueckung": "1sb.3sb.5sb.7sb.10sb.12sb.14sb.16sb.26sa.27sa.28sa.29sa.31sa.32sa.33sa.34sa.36uk.38pl.39xr.40na.41na.42xr.43pb",
     "rangier": 2,
     "verkabelung": "ja"
    }

@@ -55,3 +55,8 @@ export function auslass(b, ziel, { x, zw, y, s, breite = 110, hoehe = 100, farbe
   const lippe = [[-18, 0, 0], [0, 0, -q], [R, -R, 0], [R, -R - tief, 0], [R + 34, -R - tief, 0], [R + 34, -R, q], [0, 34, 0], [-18, 34, 0]]; for (const xl of [0, breite - t]) b.prisma('Seitenauslass Wange', stoff, { o: [xl, 0, 0], u: Y, v: Z, t, kontur: vieleck(lippe.map(P)), in: g, still: true });
   return { y: y + hoehe - 34, R };
 }
+/** Gitterrinne aus verzinktem Draht, 60 mm hoch, für Kabel im Doppelboden: Längsdrähte und Bügel alle 100 mm. Lage wie bei kanal() */
+export function gitterrinne(b, ziel, { r = 'x', a, e, m, y, breite, hoehe = 60 }) {
+  const g = b.gruppe('Gitterrinne', [0, 0, 0], { in: ziel }), d = 4, w = breite / 2, quer = (x0, x1, y0, y1, q0, q1) => (r === 'x' ? b.kasten('Gitterrinne', 'zink', x0, x1, y0, y1, q0, q1, { in: g, still: true }) : b.kasten('Gitterrinne', 'zink', q0, q1, y0, y1, x0, x1, { in: g, still: true }));
+  for (const q of [m - w, m - w / 3, m + w / 3, m + w - d]) quer(a, e, y, y + d, q, q + d); for (const q of [m - w, m + w - d]) quer(a, e, y + hoehe - d, y + hoehe, q, q + d); for (let s = a + 20; s < e; s += 100) { quer(s, s + d, y - d, y, m - w, m + w); for (const q of [m - w - d, m + w]) quer(s, s + d, y - d, y + hoehe, q, q + d); } return g;
+}

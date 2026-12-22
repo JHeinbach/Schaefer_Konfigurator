@@ -39,6 +39,12 @@ export function leitung(b, g, art, weg, farbe = 'kabel:#1B1C1E') {
   const gross = art === 'c20'; b.dreh('Knickschutz', farbe, [[e.d + 3, 26]], [0, 0, -4], 'z', { in: s }); b.kasten(`Stecker ${e.name}`, farbe, gross ? -17 : -14, gross ? 17 : 14, -12, 12, 20, 52, { r: 5, achse: 'z', in: s }); b.prisma('Steckerkragen', farbe, { o: [0, 0, 52], t: 18, kontur: feldMitte(0, 0, gross ? 31 : 24, gross ? 23 : 16, 2), loecher: [feldMitte(0, 0, gross ? 28 : 21, gross ? 20 : 13, 1)], in: s });
   for (const x of [-7, 0, 7]) b.kasten('Kontakt', 'messing', gross ? x - 4 : x - 1, gross ? x + 4 : x + 1, (x ? -1 : 1) - (gross ? 1 : 2), (x ? -1 : 1) + (gross ? 1 : 2), 52, 68, { achse: 'z', in: s, still: true });
 }
+/** Stecker der PDU in einer CEE-Kupplung (IEC 60309, rot, 5-polig): ab p in Richtung achse ('y' | 'z') zuerst der Stecker. Rückgabe: Ende der Kupplung, dort geht die Zuleitung weiter */
+export const CEE_LAENGE = 232;
+export function ceePaar(b, ziel, { gross, p, achse = 'y' }) {
+  const K = gross ? 78 : 68, d = gross ? 17 : 13, i = achse === 'y' ? 1 : 2, bei = a => p.map((v, q) => (q === i ? v + a : v)), g = b.gruppe('CEE-Verbindung', [0, 0, 0], { in: ziel }), rot = 'kunststoff:#C3272B', grau = 'kunststoff:#D8DADB'; g.beiwerk = true; const t = (name, st, stufen, a) => b.dreh(name, st, stufen, bei(a), achse, { in: g, still: true });
+  t('CEE-Stecker', grau, [[d + 12, 14], [K * 0.7, 12], [K * 0.8, 40]], 0); t('CEE-Stecker Kragen', rot, [[K, 38]], 66); t('CEE-Kupplung', rot, [[K * 1.04, 12], [K * 0.94, 34]], 104); t('CEE-Kupplung Gehäuse', grau, [[K * 0.82, 40], [K * 0.66, 26], [d + 12, 16]], 150); b.kasten('Klappdeckel', rot, ...(i === 1 ? [p[0] - K * 0.3, p[0] + K * 0.3, p[1] + 96, p[1] + 128, p[2] + K * 0.5, p[2] + K * 0.5 + 9] : [p[0] - K * 0.3, p[0] + K * 0.3, p[1] + K * 0.5, p[1] + K * 0.5 + 9, p[2] + 96, p[2] + 128]), { in: g, still: true }); return bei(CEE_LAENGE);
+}
 const verschraubung = (b, g, L, d, y, z) => { b.dreh('Kabelverschraubung', 'schwarz', [[d + 13, 5], [d + 11, 3]], [L, y, z], 'x', { in: g }); b.prisma('Kabelverschraubung Sechskant', 'schwarz', { o: [L + 8, y, z], u: Y, v: Z, t: 9, kontur: sechseck(0, 0, d + 13), in: g }); b.dreh('Hutmutter', 'schwarz', [[d + 12, 9], [d + 9, 3], [d + 5, 2]], [L + 17, y, z], 'x', { in: g }); };
 
 /** Anzahl je Gruppe gleichmäßig verteilen */
@@ -50,8 +56,8 @@ export function pdu(b, ziel, o) {
   const lang = a.map((n, i) => n * p13 + c[i] * p19 + s[i] * pS), steuer = o.modul ? 146 : smart ? 104 : 0, rest = L - lang.reduce((x, y) => x + y, 0) - k * fuse, rand = 9, luft = Math.max(0, rest - steuer - (o.usv ? 58 : 0) - 2 * rand), l = Math.min(16, luft / (k + 1)), loecher = [], n = b.gruppe('Steckdosen', [0, 0, 0], { in: g }), dosen = g.dosen = [];
   let x = rand + (luft > 80 ? 6 : 0); const phase = o.phasen3 ? i => 1 + Math.floor(i * 3 / k) : () => 1;
   for (let i = 0; i < k; i++) {
-    const x0 = x; for (let j = 0; j < s[i]; j++, x += pS) { schuko(b, n, x + pS / 2); loecher.push(feldMitte(x + pS / 2, 0, 43, 43)); } for (let j = 0; j < c[i]; j++, x += p19) { kalt(b, n, x + p19 / 2, true); dosen.push([x + p19 / 2, 'c19']); loecher.push(feldMitte(x + p19 / 2, 0, 30.4, 38)); }
-    for (let j = 0; j < a[i]; j++, x += p13) { kalt(b, n, x + p13 / 2, false); dosen.push([x + p13 / 2, 'c13']); loecher.push(feldMitte(x + p13 / 2, 0, 25, 35)); }
+    const x0 = x; for (let j = 0; j < s[i]; j++, x += pS) { schuko(b, n, x + pS / 2); loecher.push(feldMitte(x + pS / 2, 0, 43, 43)); } for (let j = 0; j < c[i]; j++, x += p19) { kalt(b, n, x + p19 / 2, true); dosen.push([x + p19 / 2, 'c19', i, phase(i)]); loecher.push(feldMitte(x + p19 / 2, 0, 30.4, 38)); }
+    for (let j = 0; j < a[i]; j++, x += p13) { kalt(b, n, x + p13 / 2, false); dosen.push([x + p13 / 2, 'c13', i, phase(i)]); loecher.push(feldMitte(x + p13 / 2, 0, 25, 35)); }
     b.prisma('Gravur', 'weiss', { o: [0, 0, 0], t: 0.05, kontur: feldMitte((x0 + x) / 2, 0, x - x0 + 5, B - 14, 4), loecher: [feldMitte((x0 + x) / 2, 0, x - x0 + 4, B - 15, 3.6)], in: g, still: true });
     if (fuse) { b.prisma('Überlastschalter', 'schwarz', { o: [0, 0, 0], t: 3, kontur: sechseck(x + fuse / 2 + 1, 0, 17), in: g }); b.dreh('Rückstelltaste', 'weiss', [[9, 5]], [x + fuse / 2 + 1, 0, 3], 'z', { in: g, still: true }); loecher.push(kreis(x + fuse / 2 + 1, 0, 11)); b.schild('Beschriftung', `text|B${i + 1} L${phase(i)}`, { o: [x + fuse / 2 - 11, 15, 0.08], b: 24, h: 4.5, in: g }); x += fuse; }
     x += l; }
