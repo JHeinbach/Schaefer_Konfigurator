@@ -15,7 +15,9 @@
     "produkte": "node werkzeug/produkte-bauen.mjs",
     "modelle": "node werkzeug/modelle-pruefen.mjs",
     "startbilder": "node werkzeug/startbilder.mjs",
-    "register": "node werkzeug/register.mjs"
+    "register": "node werkzeug/register.mjs",
+    "is1": "node werkzeug/is1-pruefen.mjs",
+    "vergleich": "node werkzeug/fotovergleich.mjs"
   },
   "dependencies": {
     "@electric-sql/pglite": "0.5.8",

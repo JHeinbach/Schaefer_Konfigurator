@@ -19,7 +19,7 @@ import { createFenster } from './fenster.js';
 import { initKit, defineMaterials as kitMaterials } from '/app/buehne/kit.js';
 import { evaluate, charById, nameOf } from '/gemeinsam/engine.js';
 import { esc } from '/gemeinsam/html.js';
-import { widerspruch } from '/gemeinsam/auswahl.js';
+import { widerspruch, vorgaben } from '/gemeinsam/auswahl.js';
 import { COLORS } from '/gemeinsam/farben.js';
 import { produktLaden } from './produkt.js';
 import { umriss, pose, rand } from './rahmen.js';
@@ -757,7 +757,7 @@ function schrittWechseln(i) {
 /** Auswahl cid = vid auf die Werte „vorher“ anwenden – dieselbe Rechnung für Klick und Vorschaublase. Musste ein Zahlenwert
     weichen, den nächstgelegenen erlaubten nehmen (4 Abteile → 3, nicht 2; bei Gleichstand den größeren, 3 → 4 bei Doppel-Abteilen) */
 function mitWahl(vorher, cid, vid) {
-  const pins = [cid];
+  const pins = [cid]; vorher = { ...vorher, ...vorgaben(charById(S.def, cid), vid) };   // Schrankart o. Ä. bringt ihre Ausstattung mit
   let ev = evaluate(S.def, { ...vorher, [cid]: vid }, { pinned: pins });
   for (const c of S.def.characteristics) {
     const alt = Number(vorher[c.id]), erlaubt = ev.state[c.id]?.allowed;

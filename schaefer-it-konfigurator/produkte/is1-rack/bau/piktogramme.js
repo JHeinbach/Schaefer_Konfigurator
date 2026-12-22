@@ -1,0 +1,24 @@
+/* Kleine Zeichnungen für die Auswahl des IS-1 Racks (Schrankart, Türen, Wände, Dach, Sockel), 64 × 52, Strichfarbe der Oberfläche.
+   piktogramm(merkmal, wert, werte) → SVG oder '' (dann erscheint nur Text) */
+const svg = i => `<svg viewBox="0 0 64 52" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${i}</svg>`;
+const R = (x, y, b, h, z = '') => `<rect x="${x}" y="${y}" width="${b}" height="${h}" ${z}/>`, L = (a, b, c, d, z = '') => `<path d="M${a} ${b}L${c} ${d}" ${z}/>`;
+const punkte = (x, y, b, h) => { let d = ''; for (let j = 0; j * 3 <= h; j++) for (let i = 0; i * 3 + (j % 2 ? 1.5 : 0) <= b; i++) d += `M${(x + i * 3 + (j % 2 ? 1.5 : 0)).toFixed(1)} ${(y + j * 3).toFixed(1)}h.01`; return `<path d="${d}" stroke-width="1.5"/>`; };
+const glas = (x, y, b, h) => `${R(x, y, b, h, 'fill="currentColor" fill-opacity=".1"')}${L(x + b * 0.2, y + h * 0.42, x + b * 0.62, y + h * 0.2, 'stroke-width="1"')}`;
+const griff = (x, y) => L(x, y - 3, x, y + 3, 'stroke-width="2.2"'), band = (x, y0, h) => [0.1, 0.5, 0.9].map(q => L(x, y0 + h * q - 1.4, x, y0 + h * q + 1.4, 'stroke-width="2.4"')).join('');
+const blatt = (art, x, y, b, h) => (art === 'loch' ? punkte(x + 4, y + 5, b - 8, h - 9) : art === 'glas' ? glas(x + b * 0.25, y + 5, b * 0.5, h - 10) : '');
+/** Tür von vorn: 24 × 46 */
+function tuer(id) { const x = 20, y = 3, b = 24, h = 46, art = id.replace('2', ''), rand = R(x, y, b, h, 'rx="1"');
+  if (id === 'ohne') return svg(R(x, y, b, h, 'rx="1" stroke-dasharray="3 3"')); if (id === 'wand') return svg(rand + [[x + 3, y + 4], [x + b - 3, y + 4], [x + 3, y + h - 4], [x + b - 3, y + h - 4]].map(([p, q]) => `<circle cx="${p}" cy="${q}" r=".8"/>`).join(''));
+  if (id.endsWith('2')) { const w = b / 2, f = s => (art === 'loch' ? punkte(s + 3.5, y + 5, 5, h - 10) : art === 'glas' ? glas(s + 3.2, y + 6, 5.6, h - 12) : ''); return svg(rand + L(x + w, y, x + w, y + h) + f(x) + f(x + w) + griff(x + w + 1.8, y + h / 2) + band(x, y, h) + band(x + b, y, h)); }
+  return svg(rand + blatt(art, x, y, b, h) + griff(x + 2.4, y + h / 2) + band(x + b, y, h)); }
+/** Schrank schräg von vorn */
+function rack(vorn, { teile = 1, sockel = '', luefter = false } = {}) { const hs = sockel ? 5 : 0, x = 24, y = 8, b = 22, h = 40 - hs, seite = `<path d="M${x} ${y}L15 4.6V${(y + h - 4.6).toFixed(1)}L${x} ${y + h}M15 4.6H37.5L${x + b} ${y}"/>`; let t = R(x, y, b, h);
+  for (let i = 0; i < teile; i++) { const hh = h / teile, yy = y + i * hh; t += (i ? L(x, yy, x + b, yy) : '') + (teile > 1 ? punkte(x + 5, yy + 3.4, b - 10, hh - 6.5) : blatt(vorn, x, yy, b, hh)) + griff(x + 2.3, yy + hh / 2); }
+  if (sockel) t += `<path d="M15 ${(y + h - 4.6).toFixed(1)}v${hs}L${x} ${y + h + hs}h${b}v-${hs}"/>` + (sockel === 'luft' ? L(x + 4, y + h + 2.5, x + b - 4, y + h + 2.5, 'stroke-dasharray="3 1.6" stroke-width="1.2"') : ''); if (luefter) t += '<ellipse cx="26" cy="6.2" rx="2.6" ry=".9"/><ellipse cx="33.5" cy="6.2" rx="2.6" ry=".9"/>'; return svg(seite + t); }
+const BILDER = {
+  art: { server: () => rack('loch'), netz: () => rack('glas', { sockel: 'luft' }), netzluft: () => rack('glas', { sockel: 'luft', luefter: true }), ip54: () => rack('glas', { sockel: 'zu' }), colo2: () => rack('loch', { teile: 2 }), colo3: () => rack('loch', { teile: 3 }) },
+  seiten: { ja: () => svg('<path d="M22 6l20-3v43l-20 3z" fill="currentColor" fill-opacity=".1"/>' + L(32, 4.5, 32, 47.5)), nein: () => svg('<path d="M22 6l20-3v43l-20 3z"/><path d="M25 9l14-2v36l-14 2z"/>') },
+  dach: { zwei: () => svg('<path d="M6 30L24 12h34L42 30z"/><path d="M19.5 17H53.4"/><path d="M27.5 14.8h20" stroke-width="2.4" stroke-dasharray="1.2 1.6"/>' + [[24, 22], [33, 22], [42, 22], [20.5, 26], [29.5, 26], [38.5, 26]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="3" ry="1.3"/>`).join('') + '<path d="M6 30v3h36v-3M42 33l16-18v-3"/>'), zu: () => svg('<path d="M6 30L24 12h34L42 30z"/><path d="M6 30v3h36v-3M42 33l16-18v-3"/>') },
+  sockel: { 0: () => svg(R(12, 8, 40, 26) + '<path d="M18 34v5M46 34v5M14 40h8M42 40h8"/>'), '100-luft': () => svg(R(12, 6, 40, 24) + R(12, 32, 40, 9) + '<path d="M18 35h28M18 38h28" stroke-dasharray="5 2" stroke-width="1.2"/><path d="M18 41v4M46 41v4M14 46h8M42 46h8"/>'), '100-zu': () => svg(R(12, 6, 40, 24) + R(12, 32, 40, 9) + '<path d="M18 41v4M46 41v4M14 46h8M42 46h8"/>'), '200-luft': () => svg(R(12, 4, 40, 18) + R(12, 24, 40, 17) + '<path d="M18 28h28M18 31h28M18 34h28M18 37h28" stroke-dasharray="5 2" stroke-width="1.2"/><path d="M18 41v4M46 41v4M14 46h8M42 46h8"/>'), '200-zu': () => svg(R(12, 4, 40, 18) + R(12, 24, 40, 17) + '<path d="M18 41v4M46 41v4M14 46h8M42 46h8"/>') },
+};
+export function piktogramm(merkmal, wert) { if (merkmal === 'vorn' || merkmal === 'hinten') return tuer(String(wert)); return BILDER[merkmal]?.[wert]?.() || ''; }

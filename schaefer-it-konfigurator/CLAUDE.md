@@ -6,6 +6,7 @@ Eigener Ordner im Stil von `schaefer-configurator/` (Stand Dezember 2026), nur f
 - **Maße** stehen in `werkzeug/bau/masse.js`, jedes mit Klasse (K Katalog, N Norm, Z Zeichnung, F Foto, A Annahme, O offen) und Beleg. Kein Hauptmaß ohne Beleg eintragen, nichts schätzen und als belegt ausgeben. Danach `npm run register`.
 - **Ein Bauteil** ist eine Konstruktion (Blech mit Umkantungen, Kantprofil, Drehteil) aus `werkzeug/bau/kern.js`. Daraus entstehen 3D-Ansicht, STEP und DXF-Abwicklung. Kein Bauteil nur für die Ansicht zeichnen, außer `still`, `beiwerk`, Rohr und Schild.
 - **Prüfen:** `npm run modelle [-- id]` (baut alle Grundausführungen und Zufallsauswahlen), `npm run paket -- pruefen produkte/<id>`, `npm test`.
+- **IS-1 Rack:** ein Produkt für alle Schrankarten (`werkzeug/pakete/is1.mjs`, `werkzeug/bau/is1.js`, `rack.js`). Nach Änderungen `npm run is1` (alle Kombinationen; `-- --teil=1/6` teilt auf mehrere Prozesse auf). Maße nicht nach Augenmaß ändern, sondern wie in `docs/IS1-VERMESSUNG.md` beschrieben.
 - **Startbilder:** `npm run startbilder` rendert sie aus den Modellen, danach `npm run produkte`.
 - Logo: nur das vollständige SCHÄFER-Werke-Logo, keine Schriftzüge auf den Modellen.
 - **Programm ändern** nur, wenn es für alle Produkte gilt. Nichts Produktspezifisches in `app/`, `server/`, `gemeinsam/`. Kein Build-Schritt. Vertrag zwischen Oberfläche und Paket: `app/konfigurator/produkt.js`; er darf wachsen, aber nie brechen.

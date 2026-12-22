@@ -187,6 +187,14 @@ export function jedesTeil(bau, fn) {
   const geh = (g, m) => { const n = verketten(m, g); for (const t of g.teile) fn(t, n, g); for (const k of g.kinder) geh(k, n); };
   geh(bau.wurzel, { o: [0, 0, 0], x: X, y: Y, z: Z });
 }
+/** Fehler einer Baugruppe, die in der Ansicht oder im Zuschnitt Löcher verschwinden lassen: Loch außerhalb der Fläche oder zwei Löcher übereinander */
+export function lochFehler(bau) {
+  const l = new Set(), innen = (k, x, y) => { let drin = false; for (let i = 0, j = k.length - 1; i < k.length; j = i++) if ((k[i].y > y) !== (k[j].y > y) && x < (k[j].x - k[i].x) * (y - k[i].y) / (k[j].y - k[i].y) + k[i].x) drin = !drin; return drin; };
+  jedesTeil(bau, t => { for (const p of t.prismen) { if (!p.loecher.length) continue; const rund = p.kontur.some(q => q.b), a = umfang(p.kontur), u = p.loecher.map(umfang);
+    u.forEach((q, i) => { const m = `x ${q.x0.toFixed(1)}–${q.x1.toFixed(1)}, y ${q.y0.toFixed(1)}–${q.y1.toFixed(1)}`; if (q.x0 < a.x0 - 1e-6 || q.y0 < a.y0 - 1e-6 || q.x1 > a.x1 + 1e-6 || q.y1 > a.y1 + 1e-6 || (!rund && !p.loecher[i].every(e => innen(p.kontur, e.x + (q.x0 + q.x1 - 2 * e.x) * 1e-4, e.y + (q.y0 + q.y1 - 2 * e.y) * 1e-4)))) l.add(`${t.name}: Loch liegt nicht ganz im Blech (${m}; Fläche x ${a.x0.toFixed(1)}–${a.x1.toFixed(1)}, y ${a.y0.toFixed(1)}–${a.y1.toFixed(1)})`); });
+    const voll = i => { const q = u[i]; return Math.abs(flaeche(p.loecher[i])) > 0.35 * (q.x1 - q.x0) * (q.y1 - q.y0); }, s = u.map((q, i) => i).filter(voll).sort((i, j) => u[i].x0 - u[j].x0); for (let i = 0; i < s.length; i++) for (let j = i + 1; j < s.length && u[s[j]].x0 < u[s[i]].x1 - 1e-6; j++) { const q = u[s[i]], w = u[s[j]]; const beide = p.loecher[s[i]].length + p.loecher[s[j]].length, kr = beide === 4 && Math.hypot((q.x0 + q.x1 - w.x0 - w.x1) / 2, (q.y0 + q.y1 - w.y0 - w.y1) / 2) > (q.x1 - q.x0 + w.x1 - w.x0) / 2; if (!kr && w.y0 < q.y1 - 1e-6 && w.y1 > q.y0 + 1e-6 && beide <= 8 && Math.min(q.x1 - q.x0, q.y1 - q.y0, w.x1 - w.x0, w.y1 - w.y0) > 1) l.add(`${t.name}: Löcher überschneiden sich bei x ${w.x0.toFixed(1)}, y ${w.y0.toFixed(1)}`); } } });
+  return [...l];
+}
 export const anwenden = (m, p) => [0, 1, 2].map(i => m.o[i] + m.x[i] * p[0] + m.y[i] * p[1] + m.z[i] * p[2]);
 export const richtung = (m, p) => [0, 1, 2].map(i => m.x[i] * p[0] + m.y[i] * p[1] + m.z[i] * p[2]);
 function verketten(m, g) { // Drehung wie three.js: Reihenfolge XYZ (R = Rx · Ry · Rz)

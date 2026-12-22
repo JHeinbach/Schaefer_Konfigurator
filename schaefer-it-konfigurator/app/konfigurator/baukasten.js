@@ -120,7 +120,7 @@ export function createBaukasten(def) {
       /** Höhenverstellung: eigener Klickpunkt, kein „Öffnen“. texte: [Beschriftung zum Hochfahren, zum Absenken] */
       hub(g, { id = 'hub', name = 'Höhe', weg = 400, texte = ['Hochfahren', 'Absenken'] } = {}) { const start = g.position.y; anims[id] = { label: name, value: 0, door: false, texte, group: 'hub', groupLabel: name, set: v => { g.position.y = start + MM(weg) * v; } }; klick.push([id, name, g]); },
       /** @param {{ masse?: { breite: number, hoehe: number, tiefe: number }, ansichten?: any[] }} [o] masse: Katalogmaße, sonst gemessen;
-          ansichten: zusätzliche Blickwinkel { id, name, richtung: [x, y, z], offen?, ziel?: [x, y, z] in mm, groesse?: Bildausschnitt in mm } */
+          ansichten: zusätzliche Blickwinkel (id „hero“ ersetzt die Blickrichtung der Perspektive) { id, name, richtung: [x, y, z], offen?, ziel?: [x, y, z] in mm, groesse?: Bildausschnitt in mm } */
       fertig({ masse = null, ansichten = [] } = {}) {
         if (hinterTuer.length) {
           // Auszüge hinter Türen fahren erst, wenn alle Türen davor zu über 80 % offen sind; zwischen 80 und 100 % wächst der Weg mit
@@ -139,7 +139,8 @@ export function createBaukasten(def) {
           const s = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
           const hit = new THREE.Mesh(new THREE.BoxGeometry(s.x, s.y, s.z), TREFFER); hit.position.copy(c); hit.layers.set(1); hit.name = 'Trefferkörper';
           hit.userData = { keep: true, noFit: true, pick: { anim, label }, dispose: true, treffer: true }; g.add(hit);
-          const hinten = rueck.has(anim) && g.localToWorld(c.clone()).z < mitteZ;   // Rücktür: Klickpunkt zeigt nach hinten
+          const gedreht = new THREE.Vector3(0, 0, 1).transformDirection(g.matrixWorld).z < 0;   // Tür in einer um 180° gedrehten Gruppe: ihre Vorderseite zeigt schon nach hinten
+          const hinten = rueck.has(anim) && !gedreht && g.localToWorld(c.clone()).z < mitteZ;   // Rücktür: Klickpunkt zeigt nach hinten
           // Klickpunkt 4 mm vor der Fläche, damit er nicht in ihr verschwindet
           return { anim, label, obj: g, at: new THREE.Vector3(c.x, c.y, hinten ? box.min.z - 0.004 : box.max.z + 0.004), n: new THREE.Vector3(0, 0, hinten ? -1 : 1) };
         });

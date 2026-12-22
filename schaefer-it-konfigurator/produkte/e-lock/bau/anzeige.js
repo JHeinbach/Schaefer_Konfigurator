@@ -4,6 +4,7 @@
    anzeigen(k, bau)   Baugruppe → Produkt für die Bühne (k.bau() aus dem Baukasten), Türen und Auszüge beweglich
    Teile gleichen Werkstoffs werden je Gruppe zu einem Netz zusammengefasst. Lochfelder (über 20.000 Löcher je Tür) rechnet der
    Shader je Bildpunkt aus Lochgröße, Teilung und Blechdicke: maßhaltig, mit sichtbarer Lochwand und ohne Flimmern.
+   Innenraum: Im Schrank kommt nur Licht durch Türen, offene Seiten und Boden an (bau.innen); ohne das wirkt eine Lochtür wie Glas.
    ===================================================================== */
 import * as THREE from 'three';
 import { powder, M, defineMaterials } from 'konfigurator/kit';
@@ -13,17 +14,44 @@ import { bildZeichnen } from './bilder.js';
 const merk = new Map(), memo = (k, f) => { if (!merk.has(k)) merk.set(k, f()); return merk.get(k); };
 /* ---------- Werkstoffe ---------- */
 export const FARBE_LACK = { '7035': 1, '9005': 1 };
-function werkstoff(k, s) {
-  return memo('w' + s, () => {
+const werkstoff = (k, s) => memo('w' + s, () => verschatten(roherWerkstoff(k, s)));
+function roherWerkstoff(k, s) {
+  {
     defineMaterials(); const [art, wert] = s.split(':'), neu = (o, C = THREE.MeshStandardMaterial) => new C({ name: s, ...o });
     if (art === 'lack') return wert === '9005' ? schwarzLack() : powder(wert);
     if (art === 'kunststoff') return M.plastic(wert);
     return ({ zink: () => M.zinc, alu: () => M.alu, stahl: () => M.steel, edelstahl: () => M.stainless, chrom: () => M.chrome, schwarz: () => M.plasticBlack, matt: () => M.plasticMatte, gummi: () => M.rubber, grau: () => M.plasticGrey, weiss: () => M.plasticWhite,
-      glas: () => neu({ color: '#DDE7E8', roughness: 0.03, transparent: true, opacity: 0.16, depthWrite: false, envMapIntensity: 1.3, specularIntensity: 1 }, THREE.MeshPhysicalMaterial),
+      glas: () => neu({ color: '#A9ADAF', roughness: 0.03, transparent: true, opacity: 0.1, depthWrite: false, envMapIntensity: 1.6, specularIntensity: 1 }, THREE.MeshPhysicalMaterial),
       kupfer: () => neu({ color: '#C98A5E', metalness: 1, roughness: 0.24 }), messing: () => neu({ color: '#CFAE62', metalness: 1, roughness: 0.28 }), eloxal: () => neu({ color: wert || '#15161A', metalness: 0.55, roughness: 0.42, envMapIntensity: 0.9 }),
       lamellen: () => neu({ color: wert || '#8FA6B8', metalness: 0.75, roughness: 0.42 }), buerste: () => neu({ color: '#141516', roughness: 0.98 }), schaum: () => neu({ color: '#1B1C1E', roughness: 1 }), filz: () => neu({ color: '#D9C48E', roughness: 1 }),
       led: () => neu({ color: wert || '#7BE07B', emissive: wert || '#4BE04B', emissiveIntensity: 1.8, roughness: 0.3 }), acryl: () => neu({ color: wert || '#DCE6E8', roughness: 0.05, transparent: true, opacity: 0.3, depthWrite: false }, THREE.MeshPhysicalMaterial), kabel: () => neu({ color: wert || '#17181A', roughness: 0.55 }) }[art] || (() => { throw new Error('Werkstoff unbekannt: ' + s); }))();
-  });
+  }
+}
+/* ---------- Innenraum ---------- */
+// Gemeinsame Werte aller Werkstoffe, je Modell vor dem Zeichnen gesetzt: Lage des Schranks, halbe Breite, Unter- und Oberkante, halbe Tiefe (m), Durchlass vorn, hinten, seitlich, unten (0–1)
+const INNEN = { uInLage: { value: new THREE.Matrix4() }, uInMass: { value: new THREE.Vector4(1, 0, 1, 1) }, uInAuf: { value: new THREE.Vector4(1, 1, 1, 1) }, uInAn: { value: 0 } };
+const INNEN_KOPF = `varying vec3 vInP; varying vec3 vInN; uniform vec4 uInMass; uniform vec4 uInAuf; uniform float uInAn;
+// Anteil des Umgebungslichts an dieser Stelle: 1 außen; innen fällt er mit dem Abstand zu den Öffnungen. Punkt 3 cm vor der Fläche, damit Außenseiten als außen gelten
+float inLicht(){ if (uInAn < 0.5) return 1.0; vec3 n = normalize(vInN), p = vInP + n * 0.03; float b = uInMass.x, t = uInMass.w;
+  vec3 r = vec3(b - abs(p.x), min(p.y - uInMass.y, uInMass.z - p.y), t - abs(p.z)); float drin = smoothstep(-0.004, 0.012, min(r.x, min(r.y, r.z))); if (drin <= 0.0) return 1.0;
+  float w = b * 1.05, v = t - p.z, h = t + p.z, u = p.y - uInMass.y;
+  float l = uInAuf.x * (0.55 + 0.45 * n.z) / (1.0 + v * v / (w * w)) + uInAuf.y * (0.55 - 0.45 * n.z) / (1.0 + h * h / (w * w));
+  l += uInAuf.z * ((0.5 + 0.4 * n.x) / (1.0 + (b - p.x) * (b - p.x) / (t * t)) + (0.5 - 0.4 * n.x) / (1.0 + (b + p.x) * (b + p.x) / (t * t))) + uInAuf.w * 0.22 * (0.6 - 0.4 * n.y) / (1.0 + u * u / (w * w));
+  return mix(1.0, clamp(0.13 + 0.87 * l, 0.0, 1.0), drin); }`;
+/** Kopie eines Werkstoffs, die auf den Innenraum reagiert */
+function verschatten(g) {
+  const m = g.clone(); m.onBeforeCompile = sh => { g.onBeforeCompile?.(sh); Object.assign(sh.uniforms, INNEN);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform mat4 uInLage; varying vec3 vInP; varying vec3 vInN;').replace('#include <project_vertex>', '#include <project_vertex>\n{ mat4 lage = uInLage * modelMatrix; vInP = (lage * vec4(transformed, 1.0)).xyz; vInN = mat3(lage) * objectNormal; }');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + INNEN_KOPF).replace('#include <aomap_fragment>', `#include <aomap_fragment>
+      { float inL = inLicht(), inD = mix(0.42, 1.0, inL); reflectedLight.indirectDiffuse *= inL; reflectedLight.indirectSpecular *= inL; reflectedLight.directDiffuse *= inD; reflectedLight.directSpecular *= inD; }`); };
+  m.customProgramCacheKey = () => 'innen|' + (g.customProgramCacheKey?.() || ''); return m;
+}
+/** Verschattung an das fertige Modell hängen; offene Türen lassen Licht herein */
+function innenraum(w, bau) {
+  const i = bau.innen, auf = {}, inv = new THREE.Matrix4(), stand = { vorn: i?.vorn ?? 1, hinten: i?.hinten ?? 1 };
+  if (i) for (const [id, a] of Object.entries(w.userData.anims)) { const seite = i.tueren?.[id]; if (!seite) continue; const set = a.set; a.set = v => { set(v); auf[id] = v; const l = Object.keys(i.tueren).filter(t => i.tueren[t] === seite), offen = l.reduce((s, t) => s + Math.min(1, (auf[t] || 0) * 1.6), 0) / l.length; stand[seite] = i[seite] + (1 - i[seite]) * offen; }; }
+  const setzen = () => { INNEN.uInAn.value = i ? 1 : 0; if (!i) return; INNEN.uInLage.value.copy(inv.copy(w.matrixWorld).invert()); INNEN.uInMass.value.set(i.b / 1000, i.y0 / 1000, i.y1 / 1000, i.t / 1000); INNEN.uInAuf.value.set(stand.vorn, stand.hinten, i.seiten, i.boden); };
+  w.traverse(o => { if (o.isMesh && o.material?.visible !== false) o.onBeforeRender = setzen; });
 }
 // RAL 9005 matt glänzend wie auf den Produktfotos: etwas heller als reines Schwarz, sonst verschwinden Kanten und Lochung
 const schwarzLack = () => memo('9005', () => { const m = powder('9005').clone(); m.onBeforeCompile = powder('9005').onBeforeCompile; m.customProgramCacheKey = powder('9005').customProgramCacheKey; m.color.set('#17181A'); m.roughness = 0.5; m.clearcoat = 0.22; m.envMapIntensity = 1.15; return m; });
@@ -49,8 +77,8 @@ function lochWerkstoff(k, stoff, { form = 'sechseck', loch, teilung }, t) {
           float deck = drin ? smoothstep(-0.5 * w, 0.5 * w, d) : 1.0;
           float offen = pow(max(0.0, ${f(loch)} - length(schub)), 2.0) / ${f(teilung * teilung)} * ${form === 'rund' ? '0.9069' : '1.0'};
           bool rand = abs(p.x) > vFeld.z - ${f(loch / 2)} || abs(p.y) > vFeld.w - ${f(loch / 2)};
-          float fern = smoothstep(0.22, 0.6, w / ${f(teilung)});
-          diffuseColor.a = mix(deck, rand ? 1.0 : 1.0 - offen, fern);
+          float fern = smoothstep(0.3, 0.62, w / ${f(teilung)}), steg = 1.0 - ${f(loch * loch / teilung / teilung)} * ${form === 'rund' ? '0.9069' : '1.0'};
+          diffuseColor.a = mix(deck, rand ? 1.0 : 1.0 - offen, fern); if (!rand) diffuseColor.rgb *= mix(1.0, mix(0.5, 1.0, clamp(steg / max(1.0 - offen, 0.01), 0.0, 1.0)), fern);
           if (diffuseColor.a < 0.004) discard;
           if (drin && dv < 0.0 && dh >= 0.0) { lfIn = 1.0 - fern; vec2 g = normalize(c - (p + schub) + vec2(1e-5)); lfWand = normalize(U * g.x + V * g.y - B * 0.15); diffuseColor.rgb *= 0.82; } }`)
         .replace('#include <clearcoat_normal_fragment_begin>', `if (lfIn > 0.0) normal = normalize(mix(normal, lfWand, lfIn));\n#include <clearcoat_normal_fragment_begin>`); };
@@ -120,5 +148,5 @@ export function anzeigen(k, bau) {
     if (g.bewegung) { const { art, ...o } = g.bewegung; b[art](hier, o); }
     return hier;
   };
-  gruppe(bau.wurzel, b.wurzel); const w = b.fertig({ masse: bau.masse, ansichten: bau.ansichten }); w.userData.bau = bau; return w;
+  gruppe(bau.wurzel, b.wurzel); const w = b.fertig({ masse: bau.masse, ansichten: bau.ansichten }); w.userData.bau = bau; innenraum(w, bau); return w;
 }

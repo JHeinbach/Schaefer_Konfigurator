@@ -44,6 +44,7 @@ Erlaubt: `.json .js .css .md .txt .glb .webp .png .jpg .jpeg`. Namen ohne Leerze
 }
 ```
 
+- **Vorgaben:** `"vorgaben": { "vorn": "glas", "sockel": "100-luft" }` an einem Wert setzt beim Wählen andere Merkmale mit (z. B. die übliche Ausstattung einer Schrankart). Danach bleibt alles frei änderbar; Regeln gehen vor.
 - **Farben:** Sind alle Werte-IDs eines Merkmals RAL-Nummern aus `gemeinsam/farben.js`, erscheint es als Farbfelder.
 - **Zahlen:** `{ "id": "boeden", "name": "Geräteböden", "group": "innen", "type": "quantity", "min": 0, "max": 6, "step": 1, "default": 2, "unit": "Stück" }`. Grenzen je Auswahl: Regel mit `then: { "c": "boeden", "max": 4 }`. Auch für Maße in mm.
 - **Freier Text:** `"type": "text"`, dazu `maxLength`, `placeholder`; mit `"affectsNumber": true` gehört er zum Code.

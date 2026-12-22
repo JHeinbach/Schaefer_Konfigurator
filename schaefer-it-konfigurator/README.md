@@ -1,14 +1,14 @@
 # SCHÄFER IT-Systems Konfigurator
 
-Alle Produkte der SCHÄFER IT-Systems in einem Konfigurator: 31 Produkte vom Serverrack bis zur Steckdosenleiste, mit neu konstruierten 3D-Modellen. Oberfläche, Anfrage und Admin-Bereich entsprechen `schaefer-configurator/`.
+Alle Produkte der SCHÄFER IT-Systems in einem Konfigurator: 28 Produkte vom Serverrack bis zur Steckdosenleiste, mit neu konstruierten 3D-Modellen. Oberfläche, Anfrage und Admin-Bereich entsprechen `schaefer-configurator/`.
 
 **Grundidee:** Die Modelle sind keine gezeichneten Bilder, sondern Konstruktionen aus Maßen. Blechteile haben Dicke, Biegeradius, Umkantungen und echte Löcher. Aus denselben Werten entstehen die 3D-Ansicht, die STEP-Datei, die DXF-Abwicklungen und die Stückliste. Beides lässt sich im Konfigurator je Ausführung herunterladen.
 
-**Wie genau?** Jedes Hauptmaß steht mit Herkunft in [`docs/MASSREGISTER.md`](docs/MASSREGISTER.md), auch was nur aus Fotos gemessen, angenommen oder nicht veröffentlicht ist. Diese Einträge muss die Konstruktion freigeben, bevor aus den Daten gefertigt wird.
+**Wie genau?** Jedes Hauptmaß steht mit Herkunft in [`docs/MASSREGISTER.md`](docs/MASSREGISTER.md), auch was nur aus Fotos gemessen, angenommen oder nicht veröffentlicht ist. Diese Einträge muss die Konstruktion freigeben, bevor aus den Daten gefertigt wird. Das IS-1 Rack ist zusätzlich aus den Produktfotos eingemessen und mit ihnen verglichen: [`docs/IS1-VERMESSUNG.md`](docs/IS1-VERMESSUNG.md). `npm run is1` prüft jede Kombination.
 
 | Bereich | Produkte |
 |---|---|
-| Racks | IS-1 Serverrack, Netzwerkrack, Schutzschrank IP54, Colocationrack, OCP Rack, PX Rack, IS-1 Sockelgestell |
+| Racks | IS-1 Rack (Server, Netzwerk, Schutzschrank IP54, Colocation; Türen, Wände, Dach und Sockel frei kombinierbar), OCP Rack, PX Rack, IS-1 Sockelgestell |
 | Wandgehäuse | NT Box, NT Mini Rack, NT Box Slimline |
 | Stromverteilung | iFlex, xFlex und EasyNet Rack PDU |
 | Kühlung | SideCooler Enterprise, HPC und DX, BackCooler, Slot-InCooler, InRack DLC, Manifold, ProtectaCool, Kaltwassersatz, Einhausung, Filterlüfter |
@@ -35,7 +35,7 @@ Dann `http://localhost:5200`. Beim ersten Start steht in der Konsole ein Link, m
 | Adresse | Was |
 |---|---|
 | `/`, `/produkte` | Produktauswahl |
-| `/<adresse>`, z. B. `/is1-serverrack` | Konfigurator eines Produkts (Groß-/Kleinschreibung egal) – dorthin verlinkt die Website |
+| `/<adresse>`, z. B. `/is1` | Konfigurator eines Produkts (Groß-/Kleinschreibung egal) – dorthin verlinkt die Website |
 | `/admin` | Produkte hochladen und veröffentlichen, Anfragen, Team |
 | `/api/status` | Überwachung |
 
@@ -114,7 +114,7 @@ schaefer-it-konfigurator/
 │   ├── zugang.html, zugang/ Seite für das Entwicklerpasswort
 │   ├── bilder/              Logo, Zeichen, Bild der Produktauswahl
 │   └── vendor/              Three.js und Open Sans, unverändert mit Lizenz
-├── produkte/                31 Produktordner, erzeugt mit npm run produkte; nicht von Hand ändern. reihenfolge.json: Folge der Kacheln
+├── produkte/                28 Produktordner, erzeugt mit npm run produkte; nicht von Hand ändern. reihenfolge.json: Folge der Kacheln
 ├── werkzeug/bau/            Bauteile: Maßregister (masse.js), CAD-Kern (kern.js), STEP/DXF (cad.js), Schränke, Kühler, PDUs …
 ├── werkzeug/pakete/         je Produkt Merkmale, Regeln und Artikelnummern; daraus entstehen die Produktordner
 ├── docs/MASSREGISTER.md     alle Maße mit Quelle, offene Maße, Widersprüche in den Katalogen (npm run register)

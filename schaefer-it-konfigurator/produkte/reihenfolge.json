@@ -1,4 +1,4 @@
-["is1-serverrack", "is1-netzwerkrack", "is1-schutzschrank", "is1-colocation", "ocp-rack", "px-rack", "is1-sockelgestell",
+["is1-rack", "ocp-rack", "px-rack", "is1-sockelgestell",
  "nt-box", "nt-mini-rack", "nt-slimline",
  "iflex-pdu", "xflex-pdu", "easynet-pdu",
  "sidecooler-enterprise", "sidecooler-hpc", "sidecooler-dx", "backcooler", "slot-incooler", "inrack-dlc", "manifold", "protectacool", "kaltwassersatz", "einhausung", "filterluefter",

@@ -6,11 +6,16 @@ export const FEHLT = [
   'Wärmeübertragerstation (Heat Exchanger, bis 300 kW): Die Website nennt keine Abmessungen und keine Bauform, deshalb gibt es dafür kein Modell.',
   'Freikühler: Die Produktseite gibt es nicht mehr, deshalb nicht aufgenommen.',
   'AirTube und AirDuct sind Sonderteile je Switch „auf Anfrage“ ohne Maße, deshalb nicht aufgenommen.',
+  'IS-1 Rack: Zeichnungen und CAD-Daten der Konstruktion liegen nicht vor. Nicht im Foto zu sehen und deshalb angenommen: Teilung der Colocation-Türen außer bei H 2.200 dreifach, Lage der Scharniere bei H 1.200 und 1.800, Kabelkanäle und Luftschottung im Colocationrack, innere Biegeradien.',
+  'IS-1 Rack auf Anfrage, nicht im Konfigurator: Breiten 300, 1.000 und 1.200 mm, Tiefe 1.400 mm, 34, 52 und 56 HE, Sonderfarben.',
+  'IS-1 Rack, Höhe 1.800 mm: in der Nummernsystematik und bei den Seitenwänden geführt, eigene Türnummern stehen nicht im Katalog.',
   'OCP Rack: Lage und Lochung der 21-Zoll-Profile folgen dem Raster von Open Rack V3 (48 mm). Das genaue Lochbild von SCHÄFER ist nicht veröffentlicht.',
 ];
 export const WIDERSPRUECHE = [
   'IS-1 mit Höhe 2.200 mm und Tiefe 1.200 mm: An einer Stelle stehen 43 HE, sonst 47 HE. Gebaut mit 47 HE.',
   'IS-1 mit Tiefe 600 mm: Ebenenabstand 347 mm und an anderer Stelle 547 mm. Gebaut mit 347 mm, weil nur das in den Rahmen passt.',
+  'IS-1 Serverrack 2.000 × 900 mm: Die acht Katalognummern tragen an der Stelle der Höhe 21 statt 20. Übernommen wie gedruckt.',
+  'IS-1 Sockelhöhe: Netzwerk- und Schutzschränke stehen im Katalog mit 100 mm Sockel in der Höhe (2.100 = 2.000 + 100). Im Konfigurator zählt die Rahmenhöhe, der Sockel ist ein eigenes Merkmal.',
   'Colocationrack: Seitenwand 1,5 mm und an anderer Stelle 0,75 mm.',
   'IS-1 Schutzschrank: Auf Seite 22 des Gesamtkatalogs stehen für dieselben Artikel IP20 und IP54.',
   'PX Rack, letzter Tabellenblock auf Seite 57 (600 × 2.000 mm, eine Ebene): Die Nummern gehören laut Aufbau zu Breite 800. Diese Zeilen stehen ohne Nummer.',
