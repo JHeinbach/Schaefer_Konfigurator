@@ -7294,6 +7294,57 @@
     }
    ],
    "group": "Zubehör"
+  },
+  {
+   "id": "brand",
+   "role": "option",
+   "name": "TITANUS RACK·SENS {brand.zusatz}",
+   "qty": 1,
+   "keys": [
+    "brand"
+   ],
+   "rows": [
+    {
+     "v": {
+      "brand": "1"
+     },
+     "sap": "7809400",
+     "price": null
+    },
+    {
+     "v": {
+      "brand": "2"
+     },
+     "sap": "7809410",
+     "price": null
+    }
+   ],
+   "group": "Sicherheit",
+   "when": [
+    {
+     "c": "brand",
+     "notIn": [
+      "ohne"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "monitoring",
+   "role": "option",
+   "name": "iQdata RMS 842+",
+   "qty": 1,
+   "sap": "7808020",
+   "text": "iQdata RMS 842+",
+   "when": [
+    {
+     "c": "monitoring",
+     "in": [
+      "ja"
+     ]
+    }
+   ],
+   "group": "Sicherheit"
   }
  ],
  "name": "IS-1 Rack",
@@ -8302,6 +8353,79 @@
      "name": "mit Leuchte",
      "code": "ja",
      "zusatz": "7,2 W, 945 lm"
+    }
+   ]
+  },
+  {
+   "id": "brand",
+   "name": "Brandfrüherkennung",
+   "group": "innen",
+   "default": "ohne",
+   "values": [
+    {
+     "id": "ohne",
+     "name": "ohne",
+     "code": "ohne"
+    },
+    {
+     "id": "1",
+     "name": "TITANUS RACK·SENS",
+     "code": "1",
+     "zusatz": "1 HE"
+    },
+    {
+     "id": "2",
+     "name": "TITANUS RACK·SENS",
+     "code": "2",
+     "zusatz": "2 HE, mit Löschung"
+    }
+   ]
+  },
+  {
+   "id": "monitoring",
+   "name": "Überwachung",
+   "group": "innen",
+   "default": "nein",
+   "values": [
+    {
+     "id": "nein",
+     "name": "ohne",
+     "code": "nein"
+    },
+    {
+     "id": "ja",
+     "name": "iQdata RMS 842+",
+     "code": "ja",
+     "zusatz": "1 HE, 8 Sensoren"
+    }
+   ]
+  },
+  {
+   "id": "luft",
+   "name": "Luftführung im Bild",
+   "group": "innen",
+   "default": "nein",
+   "values": [
+    {
+     "id": "nein",
+     "name": "ausblenden",
+     "code": "nein"
+    },
+    {
+     "id": "ja",
+     "name": "zeigen",
+     "code": "ja"
+    }
+   ],
+   "scene": true,
+   "showIf": [
+    {
+     "c": "art",
+     "in": [
+      "server",
+      "netz",
+      "netzluft"
+     ]
     }
    ]
   }

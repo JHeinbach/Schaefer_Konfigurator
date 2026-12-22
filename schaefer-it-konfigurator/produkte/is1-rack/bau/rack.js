@@ -7,14 +7,17 @@ import { TECHNIK, geraet } from './technik.js';
 import { belegung, einbauAngaben, nameVon, HE_JE_FACH } from './belegung.js';
 import { verkabeln, KABEL } from './verkabelung.js';
 import { systemtraeger, kanal, auslass, endkappe } from './trassen.js';
-import { TEILE, kabelrinne, kabelmanager, schottung, bodenmodul, pduSenkrecht } from './einbau.js';
+import { titanus, rms } from './geraete.js';
+import { luftPfeile } from './luft.js';
+import { TEILE as EINBAUTEILE, kabelrinne, kabelmanager, schottung, bodenmodul, pduSenkrecht } from './einbau.js';
 import { PDU_ARTEN } from './pdu-arten.js';
 
+const TEILE = { ...EINBAUTEILE, titanus: (b, g, { he }) => titanus(b, g, { he }), rms: (b, g) => { rms(b, g, '842'); return 1; } };
 /** Türwert (Ziffer der Artikelnummer) → Bauart und Flügelzahl */
 const TUER = { loch: ['loch', 0], glas: ['glas', 0], zu: ['zu', 0], loch2: ['loch', 1], glas2: ['glas', 1], zu2: ['zu', 1], wand: ['wand', 0], ohne: ['ohne', 0] };
 export { HE_JE_FACH };
 /** Rack in eine Gruppe bauen. grob: vereinfachte Kabel für die Raumansicht, ausgang: Weg der Stammkabel nach draußen. Rückgabe: Maße und Ebenen aus schrank() */
-export function rackIn(b, ziel, w, { grob = false, ausgang = null } = {}) {
+export function rackIn(b, ziel, w, { grob = false, ausgang = null, strom = null } = {}) {
   const B = +w.breite, T = +w.tiefe, H = +w.hoehe, sockel = (w.sockel || '0').split('-'), k = { colo2: 2, colo3: 3 }[w.art] || 1, ip = w.art === 'ip54', [vorn, gV] = TUER[w.vorn], [hinten, gH] = TUER[w.hinten];
   const o = { B, H, T, farbe: w.farbe, vorn, hinten, geteiltV: !!gV, geteiltH: !!gH, seiten: w.seiten !== 'nein', sockel: +sockel[0], sockelLuft: sockel[1] !== 'zu', luefter: w.dach === 'zu' ? 0 : (+w.luefter || 0) * 2 + (w.art === 'netzluft' ? 2 : 0), dachZu: w.dach === 'zu', wand54: ip, faecher: k, kanal: k > 1 ? KANAL(B) : null, heJeFach: k > 1 ? Array(k).fill(HE_JE_FACH[k][B][H]) : null, griff: !w.schloss || w.schloss === 'griff' ? 'standard' : w.schloss, rollen: w.stand === 'rollen' && w.sockel === '0', bodenblech: ip || k > 1, rahmenVorn: k > 1 && B === 600 && T === 1200 ? 162 : undefined };
   const s = schrank(b, o, 0, ziel), { g, D, G, C, BH, p, y0, stoff } = s, F = s.F, e0 = s.ebenen[0], yi = y0 + p;
@@ -24,7 +27,7 @@ export function rackIn(b, ziel, w, { grob = false, ausgang = null } = {}) {
   if (w.kabel === 'manager') for (const q of B === 700 ? [-1] : [-1, 1]) kabelmanager(b, g, { x: q * (D / 2 - 47), y: yi, z: e0.zv, h: BH, he: { 1200: 25, 2000: 41, 2200: 45 }[H] || 41, stoff });
   if (w.kabel === 'rinne') for (const q of [-1, 1]) kabelrinne(b, g, { x: q * (D / 2 - 51), y: yi, z: -F / 2 + p + 4, h: BH, stoff });
   const pdus = []; if (+w.pdus && k === 1) { const a = PDU_ARTEN[w.pduart]; for (let i = 0; i < +w.pdus; i++) { const q = i ? 1 : -1, eng = B < 800; const pg = pduSenkrecht(b, g, { x: q * (eng ? D / 2 - 36 : (D / 2 + 254) / 2), y: yi + Math.max(10, (BH - a.L) / 2), z: eng ? e0.zh - 64 : e0.zh + 14, art: { ...a, farbe: w.pdufarbe || a.farbe, leitung: null } }), m = lageVon(pg); pdus.push({ dosen: pg.dosen.map(([x, art]) => Object.assign(anwenden(m, [x, 0, 1]), { art })), ende: anwenden(m, [a.L + 20, 0, -26]) }); } }
-  const plan = belegung(w, s.ebenen.map(e => e.n)); b.plan = plan; const trasse = ausgang ? { aus: ausgang(s) } : trasseUeberRack(b, g, s, w); einsetzen(b, g, s, w, plan, { pdus, trasse, grob }); return { ...s, vorn, gV, sockel: +sockel[0] };
+  const plan = belegung(w, s.ebenen.map(e => e.n)); b.plan = plan; const trasse = ausgang ? { aus: ausgang(s) } : trasseUeberRack(b, g, s, w); einsetzen(b, g, s, w, plan, { pdus, trasse, grob, strom }); return { ...s, vorn, gV, sockel: +sockel[0] };
 }
 export function rackBauen(w) {
   const b = new Bau('IS-1 Rack'), s = rackIn(b, b.wurzel, w), { C, F, y0, vorn, gV } = s, B = +w.breite, T = +w.tiefe, H = +w.hoehe, k = s.ebenen.length;
@@ -34,15 +37,17 @@ export function rackBauen(w) {
   return b;
 }
 /** Belegung in die Ebenen setzen: Technik als gemeinsame Bausteine, SCHÄFER-Einbauten als Bauteile; danach auf Wunsch verkabeln. grob: einfachere Kabel (Raumansicht) */
-export function einsetzen(b, g, s, w, plan, { pdus = [], trasse = null, grob = false } = {}) {
+export function einsetzen(b, g, s, w, plan, { pdus = [], trasse = null, grob = false, strom = null } = {}) {
   const HE = N.he, je = s.ebenen.map(() => ({ geraete: [], panels: [] }));
   plan.plaetze.forEach((p, i) => { const e = s.ebenen[p.feld], y = e.y + p.unten * HE; if (TECHNIK[p.id]) { je[p.feld].geraete.push(geraet(b, e.gruppe, p.id, [e.x, y, e.zv])); return; }
     const q = b.gruppe('Einbau', [e.x, y, e.zv], { in: e.gruppe }), t = einbauAngaben(p.id, w, e.zv - e.zh); TEILE[t.art](b, q, { stoff: s.stoff, abstand: e.zv - e.zh, id: `e${i}`, ...t, art: t.variante }); if (p.id === 'xr') je[p.feld].panels.push([y + p.hoehe * HE / 2, e.zv]); });
   for (const id of plan.kein) if (!TECHNIK[id] && (id !== 'x0' || !je.some(q => q.geraete.length))) b.hinweise.push(`${nameVon(id)}: kein Platz mehr`);
+  if (w.luft === 'ja' && s.ebenen.length === 1) luftPfeile(b, g, { T: +w.tiefe, y0: s.y0, H: s.A });
   if (w.verkabelung !== 'ja') return; const einzeln = s.ebenen.length === 1, { D, F, G, y0 } = s, unten = einzeln && w.boden !== 'zu' && w.art !== 'ip54';
   const boden = unten ? { art: 'unten', x: -(D / 2 - 92), y: 3, z: -G / 2 + 70 } : null, aus = !einzeln ? null : trasse ? trasse.aus : boden;
   s.ebenen.forEach((e, i) => { if (je[i].geraete.length) b.kabelzahl = verkabeln(b, e.gruppe, { ...je[i], ebene: e, D, F, dosen: pdus.map(p => p.dosen), hinten: -F / 2 + 8, grob, aus, ausKupfer: grob ? boden : null }); });
-  // Zuleitung der PDUs: oben heraus, an der Schrankseite nach unten in den Boden
+  // Zuleitung der PDUs: durch den seitlichen Dachausbruch in die Stromtrasse, sonst an der Schrankseite nach unten in den Boden
+  if (strom) { pdus.forEach((p, i) => { const [x, y, z] = p.ende, q = x < 0 ? -1 : 1, xd = q * (s.C / 2 - 112) + i * 0.1; b.kabel('PDU-Zuleitung', KABEL[i % 2 ? 'b' : 'a'], 13, [[x, y, z], [x, y + 60, z + 4], [(x + xd) / 2, s.oben - 90, (z + strom.z) / 2], [xd, s.oben - 10, strom.z], [xd, strom.y + 60, strom.z - 4], [xd, strom.y + 112, strom.wand + 6], [xd + strom.r * 40, strom.y + 40, strom.wand + 60 + i * 16], [xd + strom.r * 160, strom.y + 9, strom.wand + 70 + i * 16]], { fein: grob ? 3 : 6, seiten: grob ? 5 : 9, in: g }); }); return; }
   if (unten) pdus.forEach((p, i) => { const [x, y, z] = p.ende, q = x < 0 ? -1 : 1, xs = q * (D / 2 - 14); b.kabel('PDU-Zuleitung', KABEL.a, 13, [[x, y, z], [x, y + 40, z], [(x + xs) / 2, y + 66, z - 10], [xs, y + 30, z - 16], [xs, (y + y0) / 2, z - 16], [xs, y0 + 60, z - 16 - i * 4], [xs - q * 14, 3, z - 24]], { fein: grob ? 2 : 6, seiten: grob ? 5 : 9, in: g }); });
 }
 /** Kabeltrasse quer über dem Rack auf zwei Systemträgern, mit Seitenauslass über der Kabeleinführung im Dach. Rückgabe: Ausgang für die Stammkabel */

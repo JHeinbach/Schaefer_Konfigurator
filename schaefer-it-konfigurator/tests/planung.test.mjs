@@ -58,3 +58,14 @@ test('Stammkabel im Raum liegen in der Trasse', () => {
   const w = raumWerte('gross'), b = raumBauen(w), t = trassenLage(w), l = raum.lesenRaum(w.plan), quer = l.map(r => raum.imRaum(r, 0, t.mitte)[1]); let n = 0; jedesTeil(b, (q, m) => { if (q.name !== 'Stammkabel') return; n++; for (const p of [q.rohr.punkte[0], q.rohr.punkte.at(-1)]) { const [, y, z] = anwenden(m, p); assert.ok(quer.some(c => Math.abs(z - c) < t.breite / 2), `z ${z.toFixed(0)}`); assert.ok(y > +w.doppelboden + t.y && y < +w.doppelboden + t.y + 100, `y ${y.toFixed(0)}`); } }); assert.ok(n > 60, `${n} Stammkabel`);
 });
 test('Gangbreite ändern rückt die Reihen, der Gang bleibt eingehaust', () => { const w = raumWerte('gross'), l = raum.angleichen(raum.lesenRaum(w.plan), w, w, 1800), g = raum.gaenge(l, w); assert.deepEqual(g.map(x => [x.gang, x.passt]), [[1800, true], [1800, true]]); });
+
+test('Säulen und Türen: im Raum gehalten, Hinweis bei verstelltem Platz', () => {
+  assert.equal(raum.schreibenObjekte(raum.lesenObjekte('S.12.-20_T.1.15_T.7.0_X.1.1')), 'S.12.-20_T.1.15'); const w = raumWerte('kaltgang'); assert.deepEqual(raum.imRahmen({ art: 'S', a: 900, b: 0 }, w), { art: 'S', a: +w.raumbreite / 200 - 2, b: 0 });
+  const l = raum.lesenRaum(w.plan), h = raum.pruefen(l, { ...w, objekte: 'S.0.-12' }); assert.ok(h.some(x => x.text === 'Reihe A steht in einer Säule.')); const k = raumWerte('klein'); assert.deepEqual(raum.pruefen(raum.lesenRaum(k.plan), k), []); assert.ok(raum.pruefen(raum.lesenRaum(k.plan), { ...k, objekte: 'T.0.0' }).some(x => x.text.includes('versperrt die Raumtür')));
+});
+test('Brandfrüherkennung je fünf Racks, Überwachung je Reihe, im Modell wie in der Stückliste', () => {
+  const w = raumWerte('gross', { brand: '1', monitoring: 'ja' }), l = evaluate(rdef, w).bom.lines, m = nr => l.find(x => x.sap === nr)?.qty; assert.equal(m('7809400'), 8); assert.equal(m('7808020'), 4); const b = raumBauen(w); let t = 0; const geh = g => { if (g.muster?.startsWith('rack|') && g.muster.includes('"brand":"1"')) t++; g.kinder.forEach(geh); }; geh(b.wurzel); assert.equal(t, 8);
+});
+test('Stromtrasse: Zuleitungen enden an USV-Racks oder am Reihenende im Boden', () => {
+  for (const id of ['gross', 'klein']) { const w = raumWerte(id, { stromtrasse: 'ja' }), b = raumBauen(w); let n = 0; jedesTeil(b, (q, m) => { if (q.name !== 'Zuleitung') return; n++; const e = anwenden(m, q.rohr.punkte.at(-1)); assert.ok(q.rohr.punkte.flat().every(Number.isFinite)); if (id === 'klein') assert.ok(e[1] < +w.doppelboden + 10); }); assert.ok(n >= 6, `${id}: ${n}`); assert.equal(evaluate(rdef, w).bom.lines.some(x => x.text.startsWith('Stromtrasse')), true); }
+});

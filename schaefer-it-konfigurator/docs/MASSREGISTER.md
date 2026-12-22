@@ -147,7 +147,7 @@ Wichtig: Kataloge enthalten keine Fertigungszeichnungen. Biegeradien, Innenteile
 | Filterlüfter | `/filterluefter` | 2 | 0 | 4 |
 | iFlex Rack PDU | `/iflex-pdu` | 8 | 16 | 56 |
 | InRack DLC | `/inrack-dlc` | 4 | 1 | 8 |
-| IS-1 Rack | `/is1` | 30 | 39 | 386 |
+| IS-1 Rack | `/is1` | 33 | 39 | 389 |
 | IS-1 Sockelgestell | `/is1-sockelgestell` | 6 | 0 | keine veröffentlicht |
 | Kaltwassersatz | `/kaltwassersatz` | 7 | 0 | 17 |
 | Manifold | `/manifold` | 5 | 0 | 16 |
@@ -160,7 +160,7 @@ Wichtig: Kataloge enthalten keine Fertigungszeichnungen. Biegeradien, Innenteile
 | OCP Rack | `/ocp-rack` | 14 | 3 | keine veröffentlicht |
 | ProtectaCool Rack | `/protectacool` | 3 | 0 | keine veröffentlicht |
 | PX Rack | `/px-rack` | 17 | 39 | 68 |
-| Serverraum | `/serverraum` | 36 | 2 | 76 |
+| Serverraum | `/serverraum` | 43 | 2 | 78 |
 | SideCooler DX | `/sidecooler-dx` | 10 | 4 | keine veröffentlicht |
 | SideCooler Enterprise | `/sidecooler-enterprise` | 16 | 1 | 2 |
 | SideCooler HPC | `/sidecooler-hpc` | 7 | 0 | 2 |
