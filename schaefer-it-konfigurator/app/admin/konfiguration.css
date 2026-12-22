@@ -1,0 +1,67 @@
+/* Konfigurationsdetails. Inhalt: Dialog, Regelkarten, Bedingungen und Achsen, kleine Bildschirme. */
+dialog.konfiguration { width: min(940px, calc(100vw - 32px)); padding: 0; overflow: hidden; }
+.konfiguration[open] { display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto auto; height: min(850px, calc(100dvh - 52px)); }
+.konfiguration header, .konfiguration footer, .konf-reihe { display: flex; gap: 12px; justify-content: space-between; align-items: center; }
+.konfiguration header { padding: 20px 24px 12px; }
+.konfiguration h2 { margin: 0; }
+.konfiguration .segmente { margin: 0 24px 18px; justify-self: start; max-width: calc(100% - 48px); }
+.konfiguration footer { border-top: 1px solid var(--line); padding: 16px 24px; }
+.konfiguration > * { min-width: 0; }
+.konf-inhalt, .konf-fehler { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; overflow-wrap: anywhere; }
+.konf-inhalt { background: var(--bg); padding: 20px 24px; border-top: 1px solid var(--line); }
+.konf-inhalt > * + * { margin-top: 12px; }
+.konf-inhalt .feld { margin: 0; }
+.konf-inhalt textarea { resize: vertical; }
+.konf-inhalt input[type=color] { padding: 4px; }
+.konf-inhalt input:invalid, .konf-inhalt textarea:invalid { border-color: var(--rot); }
+.konf-fehler { max-height: 20dvh; padding: 0 24px; }
+.konf-reihe { flex-wrap: wrap; }
+.konf-reihe > p, .konf-reihe > .feld { flex: 1 1 240px; }
+.konf-karte { border: 1px solid var(--line); border-radius: 12px; background: var(--flaeche); }
+.konf-karte[open] { border-color: var(--rand); }
+.konf-karte summary { display: flex; align-items: center; gap: 12px; padding: 16px; }
+.konf-karte summary:hover, .konf-karte[open] summary { color: var(--blau); }
+.konf-karte[open] summary .symbol { transform: rotate(90deg); }
+.konf-karte summary span { flex: 1; min-width: 0; }
+.konf-karte summary small { display: block; margin-top: 4px; }
+.konf-form, .konf-block { display: grid; gap: 14px; }
+.konf-form { border-top: 1px solid var(--line); padding: 18px; grid-template-columns: minmax(0,1fr); }
+.konf-block { background: var(--bg); padding: 14px; border-radius: 8px; grid-template-columns: minmax(0,1fr); }
+.konf-block .link { font-size: 13px; justify-self: start; }
+.konf-zeile, .konf-felder, .konf-achsen, .konf-wert { display: grid; align-items: end; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
+.konf-zeile > .link { align-self: center; color: var(--leise); }
+.konf-chips { display: flex; flex-wrap: wrap; gap: 6px; grid-column: 1 / -1; }
+.konf-chips button { padding: 7px 12px; background: var(--flaeche); border: 1px solid var(--rand); border-radius: 8px; font-size: 13px; text-align: left; }
+.konf-chips [aria-pressed=true] { border-color: var(--blau); background: var(--aktiv); color: var(--blau); font-weight: 600; }
+.konf-haken { display: flex; align-items: center; gap: 8px; cursor: pointer; min-height: 38px; }
+.konf-haken input { accent-color: var(--aktion); width: 17px; height: 17px; margin: 0; }
+.konf-gewaehlt { display: flex; flex-wrap: wrap; gap: 6px; max-height: 132px; overflow: auto; }
+.konf-gewaehlt li { background: var(--aktiv); padding: 6px 10px; border-radius: 6px; font-size: 13px; }
+dialog.konf-auswahl { width: min(560px, calc(100vw - 26px)); }
+.konf-auswahl h2 { margin-bottom: 4px; }
+.konf-auswahl .konf-reihe { margin-bottom: 8px; font-size: 13px; gap: 6px; }
+.konf-ziele { height: min(410px, max(155px, calc(100dvh - 340px))); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; border: 1px solid var(--line); border-radius: 9px; background: var(--bg); }
+.konf-ziele label { gap: 12px; padding: 9px 14px; overflow-wrap: anywhere; }
+.konf-ziele label + label { border-top: 1px solid var(--line); }
+.konf-ziele label:hover { background: var(--hover); }
+.konf-ziele label:has(:checked) { background: var(--aktiv); color: var(--blau); }
+.konf-ziele input { flex: none; }
+.konf-ziele small { display: block; font-size: 12px; }
+.konf-achsen { grid-template-columns: minmax(145px, 1.5fr) repeat(3, minmax(0, 1fr)); border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+.konf-bild { width: 70px; height: 46px; border-radius: 6px; object-fit: cover; }
+.konf-wert { grid-template-columns: minmax(76px,.5fr) repeat(3,minmax(0,1fr)) 100px; align-items: center; }
+.konf-wert .link { font-size: 12px; }
+@media (max-width: 700px) {
+  dialog.konfiguration { width: 100%; max-width: none; height: 100dvh; max-height: none; border: 0; border-radius: 0; }
+  .konfiguration header, .konfiguration footer, .konf-inhalt { padding: 14px; }
+  .konfiguration .segmente { margin: 0 14px 12px; max-width: calc(100% - 28px); }
+  .konfiguration .segmente button { padding: 7px 9px; }
+  .konfiguration footer small { font-size: 11px; }
+  .konfiguration footer button { flex: none; }
+  .konfiguration .segmente { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); justify-self: stretch; }
+  .konf-form, .konf-block, .konf-karte summary { padding: 12px; }
+  .konf-zeile, .konf-felder, .konf-wert { grid-template-columns: minmax(0,1fr); }
+  .konf-achsen { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .konf-achsen .konf-haken { grid-column: 1/-1; }
+  .konf-wert { border-top: 1px solid var(--line); padding-top: 12px; }
+}

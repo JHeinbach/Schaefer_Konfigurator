@@ -1,0 +1,145 @@
+{
+ "format": 1,
+ "id": "arbeitstisch",
+ "adresse": "arbeitstisch",
+ "name": "Arbeitstisch (Beispiel)",
+ "category": "Arbeitsplätze",
+ "tagline": "Vorlage für Tische: Höhenverstellung, Holzplatte, Anbauten",
+ "umgebung": "werkstatt",
+ "groups": [
+  {
+   "id": "platte",
+   "name": "Tischplatte"
+  },
+  {
+   "id": "gestell",
+   "name": "Gestell"
+  },
+  {
+   "id": "anbau",
+   "name": "Anbauten"
+  }
+ ],
+ "characteristics": [
+  {
+   "id": "breite",
+   "name": "Breite",
+   "group": "platte",
+   "default": "1500",
+   "values": [
+    {
+     "id": "1500",
+     "name": "1.500 mm"
+    },
+    {
+     "id": "2000",
+     "name": "2.000 mm"
+    }
+   ]
+  },
+  {
+   "id": "platte",
+   "name": "Platte",
+   "group": "platte",
+   "default": "buche",
+   "values": [
+    {
+     "id": "buche",
+     "name": "Buche"
+    },
+    {
+     "id": "ahorn",
+     "name": "Ahorn"
+    }
+   ]
+  },
+  {
+   "id": "gestell",
+   "name": "Gestell",
+   "group": "gestell",
+   "default": "motor",
+   "values": [
+    {
+     "id": "fest",
+     "name": "Feste Höhe",
+     "zusatz": "850 mm"
+    },
+    {
+     "id": "motor",
+     "name": "Höhenverstellbar",
+     "zusatz": "700 bis 1.100 mm"
+    }
+   ]
+  },
+  {
+   "id": "farbe",
+   "name": "Farbe",
+   "group": "gestell",
+   "default": "7016",
+   "values": [
+    {
+     "id": "7016",
+     "name": "Anthrazitgrau (RAL 7016)",
+     "code": "7016"
+    },
+    {
+     "id": "7035",
+     "name": "Lichtgrau (RAL 7035)",
+     "code": "7035"
+    },
+    {
+     "id": "9006",
+     "name": "Weißaluminium (RAL 9006)",
+     "code": "9006"
+    }
+   ]
+  },
+  {
+   "id": "steckdosen",
+   "name": "Steckdosen",
+   "group": "anbau",
+   "type": "quantity",
+   "min": 0,
+   "max": 8,
+   "step": 1,
+   "default": 2,
+   "unit": "Stück"
+  },
+  {
+   "id": "aufbau",
+   "name": "Aufbau",
+   "group": "anbau",
+   "default": "ohne",
+   "values": [
+    {
+     "id": "ohne",
+     "name": "Ohne"
+    },
+    {
+     "id": "lochwand",
+     "name": "Lochwand"
+    }
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "when": [
+    {
+     "c": "breite",
+     "in": [
+      "1500"
+     ]
+    }
+   ],
+   "then": {
+    "c": "steckdosen",
+    "max": 6
+   },
+   "message": "An 1.500 mm Breite passen bis zu sechs Steckdosen."
+  }
+ ],
+ "numbering": {
+  "prefix": "AT"
+ }
+}
