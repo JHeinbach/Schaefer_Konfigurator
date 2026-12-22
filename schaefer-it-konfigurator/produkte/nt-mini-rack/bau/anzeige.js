@@ -9,7 +9,7 @@
    ===================================================================== */
 import * as THREE from 'three';
 import { powder, M, defineMaterials } from 'konfigurator/kit';
-import { kreuz, umfang } from './kern.js';
+import { kreuz, leitungsPunkte, umfang } from './kern.js';
 import { bildZeichnen } from './bilder.js';
 import { koerper } from './koerper.js';
 
@@ -129,15 +129,8 @@ class Sammler {
   fertig() { const g = new THREE.BufferGeometry(), P = new Float32Array(this.n * 3), N = new Float32Array(this.n * 3), I = new Uint32Array(this.idx.reduce((s, [l]) => s + l.length, 0)); let a = 0, b = 0; for (const p of this.pos) { P.set(p, a); a += p.length; } a = 0; for (const p of this.nor) { N.set(p, a); a += p.length; } for (const [l, v] of this.idx) for (let i = 0; i < l.length; i++) I[b++] = l[i] + v;
     g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setIndex(new THREE.BufferAttribute(I, 1)); return g; }
 }
-/** Punkte einer Leitung mit Bögen in den Ecken (Radius r) */
-export function leitungsPunkte(p, r, teile = 8) { const l = [p[0]], V = (a, b) => [b[0] - a[0], b[1] - a[1], b[2] - a[2]], L = a => Math.hypot(...a);
-  for (let i = 1; i < p.length - 1; i++) { const a = V(p[i], p[i - 1]), b = V(p[i], p[i + 1]), la = L(a), lb = L(b), e = a.map(v => v / la), f = b.map(v => v / lb), c = e[0] * f[0] + e[1] * f[1] + e[2] * f[2], w = Math.acos(Math.max(-1, Math.min(1, c))); if (Math.PI - w < 0.02) continue;
-    const s = Math.min(r / Math.tan(w / 2), la * 0.49, lb * 0.49), A = p[i].map((v, j) => v + e[j] * s), B = p[i].map((v, j) => v + f[j] * s); for (let j = 0; j <= teile; j++) { const t = j / teile; l.push([0, 1, 2].map(q => (1 - t) ** 2 * A[q] + 2 * t * (1 - t) * p[i][q] + t * t * B[q])); } }
-  l.push(p[p.length - 1]); return l; }
-/** Punkte eines weich verlegten Kabels (Catmull-Rom, ohne Überschwingen) */
-const weichePunkte = (punkte, fein) => new THREE.CatmullRomCurve3(punkte.map(q => new THREE.Vector3(...q)), false, 'centripetal').getPoints((punkte.length - 1) * fein).map(q => q.toArray());
-function rohrGeometrie({ d, punkte, ecke, weich, fein, seiten }, grob = false) {
-  const p = (weich ? weichePunkte(punkte, fein) : leitungsPunkte(punkte, ecke, grob ? 3 : 8)).map(q => new THREE.Vector3(q[0] / 1000, q[1] / 1000, q[2] / 1000)).filter((q, i, l) => !i || q.distanceTo(l[i - 1]) > 1e-6), n = weich ? seiten : grob ? (d < 14 ? 5 : 8) : d < 5 ? 8 : d < 14 ? 12 : 20, P = [], N = [], I = [];
+function rohrGeometrie({ d, punkte, ecke, teile, seiten }, grob = false) {
+  const p = leitungsPunkte(punkte, ecke, teile || (grob ? 3 : 8)).map(q => new THREE.Vector3(q[0] / 1000, q[1] / 1000, q[2] / 1000)).filter((q, i, l) => !i || q.distanceTo(l[i - 1]) > 1e-6), n = seiten || (grob ? (d < 14 ? 5 : 8) : d < 5 ? 8 : d < 14 ? 12 : 20), P = [], N = [], I = [];
   let t = p[1].clone().sub(p[0]).normalize(), q = new THREE.Vector3(Math.abs(t.y) < 0.9 ? 0 : 1, Math.abs(t.y) < 0.9 ? 1 : 0, 0).cross(t).normalize();
   p.forEach((c, i) => { const vor = p[Math.max(0, i - 1)], nach = p[Math.min(p.length - 1, i + 1)], t2 = nach.clone().sub(vor).normalize(); q.sub(t2.clone().multiplyScalar(q.dot(t2))).normalize(); const w = t2.clone().cross(q); t = t2;
     for (let j = 0; j <= n; j++) { const a = j / n * Math.PI * 2, r = q.clone().multiplyScalar(Math.cos(a)).addScaledVector(w, Math.sin(a)); P.push(c.x + r.x * d / 2000, c.y + r.y * d / 2000, c.z + r.z * d / 2000); N.push(r.x, r.y, r.z); if (i && j) { const e = i * (n + 1) + j; I.push(e - n - 2, e - n - 1, e, e - n - 2, e, e - 1); } } });

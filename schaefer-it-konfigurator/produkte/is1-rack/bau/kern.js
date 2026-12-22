@@ -159,8 +159,8 @@ export class Bau {
   }
   /** Rohr, Kabel oder Draht entlang von Punkten; ecke = Biegeradius der Mittellinie */
   rohr(name, stoff, d, punkte, { ecke = d, innen = 0, seiten = 0, ...rest } = {}) { const t = this.teil(name, stoff, [], rest); t.rohr = { d, punkte, ecke, innen, seiten }; return t; }
-  /** Lose verlegtes Kabel: weicher Bogen durch die Punkte. fein: Stützstellen je Abschnitt, seiten: Ecken im Querschnitt */
-  kabel(name, stoff, d, punkte, { fein = 7, seiten = 6, ...rest } = {}) { const t = this.teil(name, stoff, [], { still: true, ...rest }); t.rohr = { d, punkte, ecke: 0, weich: true, fein, seiten }; return t; }
+  /** Kabel in fester Spur: gerade Strecken mit gerundeten Ecken (ecke = Biegeradius). fein: Stützstellen je Ecke, seiten: Ecken im Querschnitt. Nur Ansicht */
+  kabel(name, stoff, d, punkte, { ecke = d * 3, fein = 6, seiten = 9, ...rest } = {}) { const t = this.teil(name, stoff, [], { still: true, ...rest }); t.rohr = { d, punkte: punkte.filter((p, i, l) => !i || Math.hypot(p[0] - l[i - 1][0], p[1] - l[i - 1][1], p[2] - l[i - 1][2]) > 0.4), ecke, teile: fein, seiten }; return t; }
   /** Beschriftung oder Anzeige als Bild: bild = Kennung aus anzeige.js. hoehen: Abstände nach vorn (u × v) in gleichen Schritten entlang u, für gewölbte Flächen */
   schild(name, bild, { o, u = X, v = Y, b, h, hoehen = null, ...rest }) { const t = this.teil(name, 'bild', [], rest); t.schild = { bild, o, u, v, b, h, hoehen }; return t; }
   /** Zukaufteil als CAD-Körper aus koerper/ (werkzeug/cad): Nullpunkt o, Achsen u (x) und v (y) des Teils, z = u × v. ohne / nur: Namen einzelner Teile; stoffe: { Name: Werkstoff } */
@@ -220,6 +220,11 @@ export function lochFehler(bau) {
     const voll = i => { const q = u[i]; return Math.abs(flaeche(p.loecher[i])) > 0.35 * (q.x1 - q.x0) * (q.y1 - q.y0); }, s = u.map((q, i) => i).filter(voll).sort((i, j) => u[i].x0 - u[j].x0); for (let i = 0; i < s.length; i++) for (let j = i + 1; j < s.length && u[s[j]].x0 < u[s[i]].x1 - 1e-6; j++) { const q = u[s[i]], w = u[s[j]]; const beide = p.loecher[s[i]].length + p.loecher[s[j]].length, kr = beide === 4 && Math.hypot((q.x0 + q.x1 - w.x0 - w.x1) / 2, (q.y0 + q.y1 - w.y0 - w.y1) / 2) > (q.x1 - q.x0 + w.x1 - w.x0) / 2; if (!kr && w.y0 < q.y1 - 1e-6 && w.y1 > q.y0 + 1e-6 && beide <= 8 && Math.min(q.x1 - q.x0, q.y1 - q.y0, w.x1 - w.x0, w.y1 - w.y0) > 1) l.add(`${t.name}: Löcher überschneiden sich bei x ${w.x0.toFixed(1)}, y ${w.y0.toFixed(1)}`); } } });
   return [...l];
 }
+/** Punkte einer Leitung mit Bögen in den Ecken (Radius r) */
+export function leitungsPunkte(p, r, teile = 8) { const l = [p[0]], V = (a, b) => [b[0] - a[0], b[1] - a[1], b[2] - a[2]], L = a => Math.hypot(...a);
+  for (let i = 1; i < p.length - 1; i++) { const a = V(p[i], p[i - 1]), b = V(p[i], p[i + 1]), la = L(a), lb = L(b), e = a.map(v => v / la), f = b.map(v => v / lb), c = e[0] * f[0] + e[1] * f[1] + e[2] * f[2], w = Math.acos(Math.max(-1, Math.min(1, c))); if (Math.PI - w < 0.02) continue;
+    const s = Math.min(r / Math.tan(w / 2), la * 0.49, lb * 0.49), A = p[i].map((v, j) => v + e[j] * s), B = p[i].map((v, j) => v + f[j] * s); for (let j = 0; j <= teile; j++) { const t = j / teile; l.push([0, 1, 2].map(q => (1 - t) ** 2 * A[q] + 2 * t * (1 - t) * p[i][q] + t * t * B[q])); } }
+  l.push(p[p.length - 1]); return l; }
 export const anwenden = (m, p) => [0, 1, 2].map(i => m.o[i] + m.x[i] * p[0] + m.y[i] * p[1] + m.z[i] * p[2]);
 export const richtung = (m, p) => [0, 1, 2].map(i => m.x[i] * p[0] + m.y[i] * p[1] + m.z[i] * p[2]);
 /** Lage einer Gruppe im Raum ihrer Elterngruppe: anwenden(lageVon(g), punkt) */

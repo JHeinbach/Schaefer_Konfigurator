@@ -15,6 +15,11 @@ export function masse(o) { const p = M('profil'), C = o.B - M('abzugB'), F = o.T
 /** Rasterpunkte A/2 + 125·k zwischen von und bis (Höhe über Rahmenunterkante) */
 export const raster = (A, von, bis) => { const t = M('dreierTeilung'), l = []; for (let k = Math.ceil((von - A / 2) / t - 1e-6); A / 2 + k * t <= bis + 1e-6; k++) l.push(A / 2 + k * t); return l; };
 const naechster = (l, y) => l.reduce((a, v) => (Math.abs(v - y) < Math.abs(a - y) ? v : a), Infinity);
+/** Höhen einer Tür zwischen unten und oben (über der Rahmenunterkante): Scharniere, Schließpunkte und Griff im 125er Raster des Rahmens, über der Türunterkante. Gilt auch für die Türen der SideCooler, damit in der Reihe alles fluchtet */
+export function tuerLage(A, unten = M('tuerRand'), oben = A - M('tuerRand')) {
+  const u = unten, h = oben - u, ra = raster(A, u + 60, oben - 60), sch = h > 900 ? [ra[0], naechster(ra, u + h / 2), ra[ra.length - 1]] : [ra[0], ra[ra.length - 1]], mitte = u + h / 2, gr = naechster(ra, mitte), schl = h > 1500 ? (v => [-v, -250, 250, v])(h > 1900 ? 875 : 750).map(v => A / 2 + v) : sch.filter((_, j, l) => j === 0 || j === l.length - 1);
+  return { u, h, scharnierY: sch.map(v => v - u), schliessY: schl.map(v => v - u), griffY: (Math.abs(gr - mitte) < 35 ? gr : mitte) - u + M('griffY') };
+}
 
 /** Kantprofil mit vorgegebener Längsrichtung. Querschnitt in u/v (u, v dürfen gespiegelt liegen), Material links der Laufrichtung in diesem Bild;
     loecher[i]: x ab Anfang in Längsrichtung, y ab Schenkelanfang */
@@ -106,6 +111,8 @@ export function griff(b, ziel, x, y, art = 'standard', { aufdruck = false } = {}
 }
 /** Scharnier (Zukaufteil, CAD-Körper): Türlappen mit zwei Rollen, dazwischen die Rolle des Rahmenteils. s = Bandseite (1 rechts); y über Türunterkante; Türgruppe hat die Drehachse als Nullpunkt */
 function scharnier(b, tuer, fest, s, y, [px, py, pz]) {
+  // In der Raumansicht ohne die Rolle, die 4 mm über die Rackbreite steht: sonst überlappen sich die Scharniere zweier Racks nebeneinander
+  if (b.fern) { b.kasten('Scharnier Türlappen', 'kunststoff:#4C4D4E', s > 0 ? -31.2 : -0.6, s > 0 ? 0.6 : 31.2, y - 30, y + 30, -7, 7, { r: 1.5, achse: 'y', in: tuer, still: true }); return; }
   const lage = s > 0 ? { u: X, v: Y } : { u: NX, v: NY }; b.zukauf('scharnier', { o: [0, y, 0], ...lage, in: tuer, still: true });
   b.zukauf('scharnier-rahmen', { ...lage, in: b.gruppe('Scharnier Rahmenteil', [px, py + y, pz], { in: fest }), still: true });
 }
@@ -209,9 +216,11 @@ export function dach(b, ziel, { C, F, y, stoff, zu = false, luefterZahl = 0, T, 
 }
 export const schlitzBogen = (cx, cy, r, a0, a1) => { const b = Math.tan((a1 - a0) / 4), w = 0.3, q = (rr, a) => [cx + rr * Math.cos(a), cy + rr * Math.sin(a)]; return vieleck([[...q(r + w, a0), b], [...q(r + w, a1), 0], [...q(r - w, a1), -b], [...q(r - w, a0), 0]]); };
 /** Nivellierfüße (Teller, Mutter, Gewindestange M12) oder Doppelrollen; h = Höhe bis zur Unterkante des Rahmens. Vorn sitzen Rollen mit Feststeller */
-export function fuesse(b, ziel, xs, zs, h, { d = M('fussD'), rolle = false } = {}) {
+/** gestell: Schrank steht auf dem Sockelgestell und ist ohne Fußteller mit ihm verschraubt */
+export function fuesse(b, ziel, xs, zs, h, { d = M('fussD'), rolle = false, gestell = false } = {}) {
   const g = b.gruppe('Füße', [0, 0, 0], { in: ziel });
   for (const x of xs) for (const z of zs) { const lage = { o: [x, 0, z], u: X, v: NZ, in: g, still: true }; // Teil: z nach oben, y nach hinten
+    if (gestell) { b.kasten('Auflage auf dem Sockelgestell', 'schwarz', x - 18, x + 18, 0, h, z - 18, z + 18, { r: 4, achse: 'y', in: g, still: true }); continue; }
     if (rolle) { b.zukauf('lenkrolle', { ...lage, v: Z, u: NX }); if (z > 0) b.zukauf('feststeller', { ...lage, v: Z, u: NX }); continue; } if (d === M('fussD') && h >= 18 && !b.fern) { b.zukauf('fuss', lage); continue; }
     const m = Math.min(8, h - 7.5); b.dreh('Nivellierfuß Teller', 'zink', [[d, 1.8], [d * 0.94, 1.1], [d * 0.55, 1.5], [d * 0.42, 1.4]], [x, 0, z], 'y', { in: g }); b.prisma('Nivellierfuß Mutter', 'zink', { o: [x, 5.8, z], u: Z, v: X, t: m, kontur: sechseck(0, 0, 19), in: g }); b.zylinder('Nivellierfuß Spindel M12', 'zink', 12, h - 5.8 - m + 9, [x, 5.8 + m, z], 'y', { in: g }); b.zylinder('Schutzkappe', 'matt', d + 1, 1, [x, 0, z], 'y', { in: g, still: true }); }
 }
@@ -236,16 +245,16 @@ export function coloTeilung(B, H, k) {
     versatz: Lage in einer Schrankreihe. Rückgabe: Einbauebenen je Fach */
 export function schrank(b, o, versatz = 0, wurzel = b.wurzel) {
   const g = b.gruppe('Schrank', [versatz, 0, 0], { in: wurzel }), m = masse(o), { C, F, A, D, G, BH, p } = m, stoff = 'lack:' + o.farbe, fuss = o.rollen ? 100 : M('fuss'), y0 = fuss + (o.sockel || 0), id = o.id || '', e = M('lochlinie');
-  fuesse(b, g, [-C / 2 + e, C / 2 - e], [-F / 2 + e, F / 2 - e], fuss, { rolle: o.rollen }); if (o.sockel) sockel(b, g, { C, F, y: fuss, h: o.sockel, stoff, belueftet: o.sockelLuft });
+  fuesse(b, g, [-C / 2 + e, C / 2 - e], [-F / 2 + e, F / 2 - e], fuss, { rolle: o.rollen, gestell: o.gestell }); if (o.sockel) sockel(b, g, { C, F, y: fuss, h: o.sockel, stoff, belueftet: o.sockelLuft });
   rahmen(b, o, y0, stoff, g); if (o.dach !== false) dach(b, g, { C, F, y: y0 + A, stoff, zu: o.dachZu, luefterZahl: +o.luefter || 0, T: o.T, B: o.B });
   if (o.bodenblech) b.wanne('Bodenblech', 'zink', { o: [-D / 2, y0 + 12, -G / 2], u: Z, v: X, b: G, h: D, t: 1.5, r: 1.5, kanten: { links: [12], rechts: [12], oben: [12], unten: [12] }, in: g });
   const k = o.faecher || 1, l0 = M('tuerLuft'), rv = M('tuerRand'), co = k > 1 ? coloTeilung(o.B, o.H, k) : { trenn: [], schicht: 0, kopf: 0, spalt: 0 }, wT = C - 2 * l0, unten = [rv, ...co.trenn.map(v => v + co.spalt / 2)], oben = [...co.trenn.map(v => v - co.spalt / 2), A - rv - (co.kopf ? co.kopf + co.spalt : 0)];
   for (const [seite, art, geteilt] of [[1, o.vorn, o.geteiltV], [-1, o.hinten, o.geteiltH]]) { if (!art || art === 'ohne') continue; const seiteG = seite > 0 ? g : b.gruppe('Rückseite', [0, 0, 0], { dreh: [0, 180, 0], in: g }), z = F / 2 + M('tuerVor'), wo = seite > 0 ? 'Fronttür' : 'Rücktür', ids = seite > 0 ? 'v' : 'h', zl = { g: seiteG, lack: stoff }, kante = [M('tuerKante')], blende = (name, y, h, ys) => { const w = b.gruppe(name, [-wT / 2, y0 + y, z], { in: seiteG }), xy = [wT / 2 - 125.3, wT / 2 + 125.3].flatMap(a => ys.map(c => [a, c])); b.wanne(name, stoff, { b: wT, h, t: 1.5, r: 1.5, kanten: { links: kante, rechts: kante, oben: kante, unten: kante }, ecken: true, loecher: xy.map(([a, c]) => kreis(a, c, 7)), in: w }); for (const [a, c] of xy) { b.dreh('Senkschraube M6', stoff === 'lack:9005' ? 'schwarz' : 'zink', [[13, 0.4], [11, 0.4]], [a, c, 0], 'z', { in: w, still: true }); b.prisma('Innensechskant', 'schwarz', { o: [a, c, 0.8], t: 0.05, kontur: sechseck(0, 0, 4), in: w, still: true }); } };
     if (art === 'wand') { const h = A - 2 * rv; blende('Rückwand', rv, h, h > 1500 ? [h / 2 - 875, h / 2 - 250, h / 2 + 250, h / 2 + 875].filter(v => v > 20) : [h / 2 - 500, h / 2 + 500]); continue; }
     if (co.kopf) blende('Kopfblende', A - rv - co.kopf, co.kopf, [co.kopf / 2 + 2]);
-    for (let i = 0; i < k; i++) { const u = unten[i], h = oben[i] - u, ra = raster(A, u + 60, oben[i] - 60), sch = h > 900 ? [ra[0], naechster(ra, u + h / 2), ra[ra.length - 1]] : [ra[0], ra[ra.length - 1]], mitte = u + h / 2, gr = naechster(ra, mitte), schl = h > 1500 ? (v => [-v, -250, 250, v])(h > 1900 ? 875 : 750).map(v => A / 2 + v) : sch.filter((_, j, l) => j === 0 || j === l.length - 1), gem = { art, y0: y0 + u, h, z, griffArt: o.griff, griffY: (Math.abs(gr - mitte) < 35 ? gr : mitte) - u + M('griffY'), scharnierY: sch.map(v => v - u), schliessY: schl.map(v => v - u) }, nm = k > 1 ? ` Fach ${i + 1}` : '';
+    for (let i = 0; i < k; i++) { const lage = tuerLage(A, unten[i], oben[i]), gem = { art, y0: y0 + lage.u, h: lage.h, z, griffArt: o.griff, griffY: lage.griffY, scharnierY: lage.scharnierY, schliessY: lage.schliessY }, nm = k > 1 ? ` Fach ${i + 1}` : '';
       if (geteilt) { const w = (wT - 1.5) / 2; tuer(b, zl, { ...gem, fluegel: true, id: `${id}${ids}${i}l`, name: `${wo}${nm} links`, x0: -wT / 2, w, band: 'links', mitGriff: false }); tuer(b, zl, { ...gem, fluegel: true, id: `${id}${ids}${i}r`, name: `${wo}${nm} rechts`, x0: 0.75, w, band: 'rechts' }); }
-      else { tuer(b, zl, { ...gem, id: `${id}${ids}${i}`, name: wo + nm, x0: -wT / 2, w: wT, band: 'rechts', vorsatz: seite > 0 ? o.vorsatz : null }); for (const y of schl) schliessblech(b, seiteG, -1, -C / 2, y0 + y, F / 2); } } }
+      else { tuer(b, zl, { ...gem, id: `${id}${ids}${i}`, name: wo + nm, x0: -wT / 2, w: wT, band: 'rechts', vorsatz: seite > 0 ? o.vorsatz : null }); for (const y of lage.schliessY) schliessblech(b, seiteG, -1, -C / 2, y0 + lage.u + y, F / 2); } } }
   const teile = o.T >= M('wandTeilung') ? 2 : 1; if (o.seiten) for (const s of o.seiten === 'links' ? [-1] : o.seiten === 'rechts' ? [1] : [-1, 1]) { seitenwand(b, g, s, { F, A, C, y0, blech: o.wand54 ? M('wandBlech54') : M('wandBlech'), teile, stoff, vorsatz: o.wandVorsatz }); if (teile > 1) strebe(b, g, s, { C, BH, p, y0, stoff }); }
   // 19-Zoll-Ebenen, bei Colocation je Fach mit geschlossenem Trennboden; Träger und Trennboden liegen in einer gemeinsamen Schicht
   const zv = F / 2 - (o.rahmenVorn || M('vorn')), abstand = M('ebene')[o.T] || 747, x = o.B === 700 ? 50 : 0, l = [], tr = M('traverse')[0];

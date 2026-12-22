@@ -4,7 +4,7 @@
    ===================================================================== */
 import { X, Y, Z, NX, NZ, rechteck, feldMitte, kreis, langloch, reihe, vieleck } from './kern.js';
 import { mass, N } from './masse.js';
-import { masse, rahmen, tuer, sockel, fuesse, griff } from './is1.js';
+import { masse, rahmen, tuer, sockel, fuesse, griff, tuerLage } from './is1.js';
 const M = n => mass('kuehl', n), I = n => mass('is1', n);
 
 /* ---------- Zukaufteile ---------- */
@@ -31,14 +31,14 @@ const anzeige = (b, ziel, x, y, z, titel) => { b.kasten('Bediengerät', 'schwarz
 /** o: { art: 'enterprise' | 'hpc' | 'dx', H, T, farbe, bauform: O | C | H | Y, module (0–6), anschluss: O | U | S, sockel, pumpe, zaehler } */
 export function sideCooler(b, o, wurzel = b.wurzel, versatz = 0, id = '') {
   const B = M('side'), q = { B, H: o.H, T: o.T }, { C, F, A, D, G, BH, p } = masse(q), g = b.gruppe('SideCooler', [versatz, 0, 0], { in: wurzel }), stoff = 'lack:' + o.farbe, fuss = I('fuss'), y0 = fuss + (o.sockel || 0), dunkel = o.farbe === '9005';
-  fuesse(b, g, [-C / 2 + 31.25, C / 2 - 31.25], [-F / 2 + 31.25, F / 2 - 31.25], fuss); if (o.sockel) sockel(b, g, { C, F, y: fuss, h: o.sockel, stoff, belueftet: false }); rahmen(b, q, y0, stoff, g);
+  fuesse(b, g, [-C / 2 + 31.25, C / 2 - 31.25], [-F / 2 + 31.25, F / 2 - 31.25], fuss, { gestell: o.gestell }); if (o.sockel) sockel(b, g, { C, F, y: fuss, h: o.sockel, stoff, belueftet: false }); rahmen(b, q, y0, stoff, g);
   // Dach: geschlossen, Kabelausschnitt; bei Anschluss oben mit zwei Rohrdurchführungen
   const f = F + 2 * I('tuerVor') - 1, hd = I('dach'), rx = [-48, 48], rz = -F / 2 + 150, dw = M('wasser'), dr = o.art === 'dx' ? { 4.5: [10, 16], 8: [10, 16], 10: [10, 16], 15: [10, 16], 20: [10, 22], 25: [12, 28] }[o.kw] || [10, 16] : [dw, dw], oben = o.anschluss === 'O';
   b.wanne('Dach', stoff, { o: [-C / 2, y0 + A + hd, -f / 2], u: Z, v: X, b: f, h: C, t: I('dachBlech'), r: 1.5, kanten: { links: [hd + 12], rechts: [hd + 12] }, loecher: [feldMitte(f / 2 + 80, C / 2, 160, 90, 4), ...(oben ? rx.map((x, i) => kreis(rz + f / 2, C / 2 + x, dr[i] + 22)) : [])], in: g });
   b.kasten('Abdeckplatte', stoff, -57, 57, y0 + A + hd, y0 + A + hd + 1.5, -8, 168, { r: 3, in: g }); for (const x of [-50, 50]) for (const z of [0, 160]) b.schraube([x, y0 + A + hd + 1.5, z], 'y', { d: 9, kopf: 2, in: g });
   // Türen: offen = Lochblech, geschlossen = Vollblech
-  const l0 = I('tuerLuft'), th = A - 2 * l0, vorn = 'OH'.includes(o.bauform) ? 'loch' : 'zu', hinten = 'OY'.includes(o.bauform) ? 'loch' : 'zu', rueck = b.gruppe('Rückseite', [0, 0, 0], { dreh: [0, 180, 0], in: g }), w = C - 2 * l0;
-  tuer(b, { g, lack: stoff }, { id: id + 'v', name: 'Fronttür', art: vorn, x0: -C / 2 + l0, w, y0: y0 + l0, h: th, z: F / 2 + I('tuerVor'), vorsatz: { loecher: [feldMitte(w / 2, th * 0.72, 90, 58, 2)], bauen: (b2, tg, lx, fz) => anzeige(b2, tg, lx + w / 2, th * 0.72, fz, 'SideCooler|Zuluft 24,0 °C|Vorlauf 18,0 °C') } }); tuer(b, { g: rueck, lack: stoff }, { id: id + 'h', name: 'Rücktür', art: hinten, x0: -C / 2 + l0, w, y0: y0 + l0, h: th, z: F / 2 + I('tuerVor') });
+  const l0 = I('tuerLuft'), lage = tuerLage(A), th = lage.h, hoehen = { y0: y0 + lage.u, h: th, griffY: lage.griffY, scharnierY: lage.scharnierY, schliessY: lage.schliessY }, vorn = 'OH'.includes(o.bauform) ? 'loch' : 'zu', hinten = 'OY'.includes(o.bauform) ? 'loch' : 'zu', rueck = b.gruppe('Rückseite', [0, 0, 0], { dreh: [0, 180, 0], in: g }), w = C - 2 * l0;
+  tuer(b, { g, lack: stoff }, { id: id + 'v', name: 'Fronttür', art: vorn, x0: -C / 2 + l0, w, ...hoehen, z: F / 2 + I('tuerVor'), vorsatz: { loecher: [feldMitte(w / 2, th * 0.72, 90, 58, 2)], bauen: (b2, tg, lx, fz) => anzeige(b2, tg, lx + w / 2, th * 0.72, fz, 'SideCooler|Zuluft 24,0 °C|Vorlauf 18,0 °C') } }); tuer(b, { g: rueck, lack: stoff }, { id: id + 'h', name: 'Rücktür', art: hinten, x0: -C / 2 + l0, w, ...hoehen, z: F / 2 + I('tuerVor') });
   // Seitenbleche: Ausblasfenster vorn, Ansaugöffnung hinten, je nach Bauform
   const n = Math.min(+o.module, o.H === 2000 ? 5 : 6), mod = M('modul'), platz = o.H === 2000 ? 5 : 6, yE = y0 + A - p - M('elektro'), ys = Array.from({ length: platz }, (_, i) => yE - 12 - mod / 2 - i * mod), [fb, fh] = M('fenster'), auf = 'CY'.includes(o.bauform), zu = 'CH'.includes(o.bauform), bl = F - 2 * p - 2, hS = BH - 2;
   for (const s of [1, -1]) { const m = b.gruppe('Seitenblech', [s * (C / 2 - 19 + 0.5), y0 + p + 1, s > 0 ? G / 2 - 1 : -G / 2 + 1], { dreh: [0, s > 0 ? 90 : -90, 0], in: g }), lo = [], v = a => (s > 0 ? a : bl - a);

@@ -6,7 +6,7 @@ Zwei Produkte greifen ineinander: Im **IS-1 Rack** plant man den Inhalt eines Sc
 
 - Schritt „Bestückung“: Plan je Höheneinheit mit Servern, Speicher, Switches, Patchfeldern, USV und den SCHÄFER-Einbauten. Vorlagen füllen den Schrank mit einem Klick.
 - Zu tiefe Geräte sind gesperrt und nennen die nötige Racktiefe. 60 mm bleiben hinten für Stecker und Kabel frei.
-- „Beispielkabel“ verlegt alles automatisch: Server zu Patchfeld, Patchfeld zu Switch, Glasfaser nach draußen, Netzteil A und B an getrennte PDUs.
+- „Beispielkabel“ verlegt alles automatisch: Server zu Patchfeld, Patchfeld zu Switch, Glasfaser nach draußen, Netzteil A und B an getrennte PDUs. Jedes Kabel hat eine eigene Spur: waagerecht hinter dem Gerät, senkrecht neben der PDU oder im Bündel an der Seitenwand, vorn durch die Lücken des Rangierpanels.
 - Unter dem Plan steht, ob eine PDU das ganze Rack trägt. Reicht sie nicht, wechselt ein Knopf auf 3 × 32 A.
 - „Kabeltrasse über dem Rack“ setzt zwei Systemträger und einen Kanal mit Seitenauslass aufs Dach.
 
@@ -42,6 +42,10 @@ Die Prüfung ersetzt keine Fachplanung. Leitungsschutz, Selektivität, Rohrstati
 
 - **Kaltwasser:** Vorlauf und Rücklauf je Reihe im Warmgang, Hauptleitung am Kopf der Reihen, Absperrklappen und Durchführung an der Wand. Je Kühler Kugelhahn, Strangregulierventil und zwei Schläuche wie im Anschluss-Set und im Handbuch SideCooler CW (S. 26). Zwei Reihen Rücken an Rücken teilen sich eine Leitung. Stützen des Doppelbodens weichen den Rohren aus.
 - **Kältemittel:** je Kühler ein eigenes Kupferpaar, 12 und 28 mm.
+- **Kabel stecken nirgends ineinander.** `werkzeug/durchdringung.mjs` tastet jedes Kabel ab und meldet jede Stelle, an der es in einem Bauteil, in einem anderen Kabel oder offen endet. Ein Test verlangt null für jede Rackvorlage in den üblichen Größen und für jede Raumvorlage.
+- **Glasfaser:** jedes Rack mit Uplinks hat zwei Stammkabel, wenn möglich zu zwei verschiedenen Netzwerkracks. Sechs Anschlüsse gehen über einen Aufteiler in ein Stammkabel, dann durch den Schacht des Seitenauslasses in die Trasse. Ohne Netzwerkrack laufen sie zur Wand.
+- **Kupfer** der Patchfelder im Netzwerkrack geht als Stammkabel (sechs Anschlüsse je Kabel) nach unten in die hintere Rinne im Doppelboden und zur Wand.
+- **Zuleitungen** aller Racks und der USV laufen zur Wand. Dort sitzen die Unterverteilungen A (hinter der USV) und B.
 - **Strom:** jede PDU steckt in einer CEE-Kupplung, an der Stromtrasse oder im Doppelboden. Die Anschlussleitung bleibt unter 3 m (Test).
 - **Racks auf Sockelgestellen:** Sie stehen auf dem Rohboden, dort liegen keine Platten.
 - **Brandfrüherkennung:** ein TITANUS RACK·SENS je fünf Racks mit Ansaugrohr durch die Öffnungen der Systemträger, zwei Ansaugstellen je Rack.
@@ -54,6 +58,10 @@ Die Prüfung ersetzt keine Fachplanung. Leitungsschutz, Selektivität, Rohrstati
 | Kabeltrassen, Seitenauslässe, Sockelgestell, SideCooler, Außengeräte, Kaltwasserleitungen | im Katalog ohne Bestellnummer, stehen als „auf Anfrage“ |
 | Maße der Trassen | Breiten 100, 220, 300 und Höhe 100 aus dem Katalog; Wanddicke und Radien angenommen |
 | Server, Switches, USV und andere Technik | neutrale Platzhalter, kein Lieferumfang; Tiefe, Gewicht und Leistung sind Richtwerte |
+| Kabelwege, Durchmesser der Stammkabel, Aufteiler, Lage der Rinnen im Doppelboden | übliche Ausführung, keine Vorgabe von SCHÄFER |
+| Seitenauslass | Form nach den Katalogfotos S. 39 und 41, Breite 110 oder 220 und Tiefe 70 angenommen |
+| Scharniere in der Raumansicht | ohne die Rolle, die laut Fotovermessung 4 mm über die Rackbreite steht; sonst überlappen sich zwei Racks nebeneinander |
+| Racks auf dem Sockelgestell | ohne Stellfüße verschraubt (angenommen) |
 | Lage der Schottblenden hinter dem Kabelmanager | nach der Beschreibung im Katalog (S. 35), kein Maßbild vorhanden |
 | Rohrführung, Dämmdicken, Abstände der Halter | übliche Ausführung, keine SCHÄFER-Vorgabe |
 | Ein RMS 842+ und ein Leckagesensor je Reihe | Annahme |
@@ -64,7 +72,8 @@ Die Prüfung ersetzt keine Fachplanung. Leitungsschutz, Selektivität, Rohrstati
 |---|---|
 | `technik.js` | Geräte mit Tiefe, Gewicht, Leistung und Anschlüssen |
 | `belegung.js` | Plan je Höheneinheit, Vorlagen |
-| `verkabelung.js` | Kabelwege im Schrank |
+| `verkabelung.js` | Kabelwege im Schrank, eine Spur je Kabel |
+| `kabelwege.js` | Kabelwege im Raum: Verbindungen, Trassennetz, Rinnen im Doppelboden |
 | `trassen.js` | Systemträger, Kanäle, Bögen, Auslässe |
 | `luft.js` | Pfeile für die Luftführung |
 | `raumplan.js` | Raumplan, Gänge, Stückzahlen, Raumvorlagen (ohne 3D) |

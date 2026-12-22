@@ -11,7 +11,7 @@ import { evaluate } from '../gemeinsam/engine.js';
 
 registerHooks({ resolve: (s, c, n) => (s === './anzeige.js' ? { url: 'data:text/javascript,export const anzeigen=(k,b)=>b;', shortCircuit: true } : n(s, c)) });
 await (await import('../werkzeug/bau/koerper.js')).koerperLaden(ausOrdner(path.join(ROOT, 'werkzeug', 'bau')));
-const { belegung, vorlage, VORLAGEN, lesen, schreiben, heFelder, hindernis } = await import('../werkzeug/bau/belegung.js'), { TECHNIK } = await import('../werkzeug/bau/technik.js'), { rackBauen } = await import('../werkzeug/bau/rack.js'), { jedesTeil, anwenden } = await import('../werkzeug/bau/kern.js');
+const { belegung, vorlage, VORLAGEN, lesen, schreiben, heFelder, hindernis } = await import('../werkzeug/bau/belegung.js'), { TECHNIK } = await import('../werkzeug/bau/technik.js'), { rackBauen } = await import('../werkzeug/bau/rack.js'), { jedesTeil, anwenden } = await import('../werkzeug/bau/kern.js'), { pruefen } = await import('../werkzeug/durchdringung.mjs');
 const def = (await import('../werkzeug/pakete/is1-rack/def.mjs')).default, werte = w => evaluate(def, { ...def.start, ...w }).values;
 
 test('Plan lesen und schreiben, Unbekanntes fällt weg', () => {
@@ -28,7 +28,7 @@ test('Jede Vorlage passt in jede Höhe und Tiefe', () => {
 test('Kabel: endlich, im Schrank, jeder Anschluss nur einmal', () => {
   for (const [id] of VORLAGEN) for (const [breite, tiefe, kabel] of [['800', '1200', 'manager'], ['600', '1000', 'ohne'], ['800', '1000', 'rinne'], ['700', '1000', 'ohne']]) for (const trasse of ['ohne', 'gelb']) {
     const w0 = werte({ breite, tiefe, kabel, pdus: '2', trasse }), w = werte({ ...w0, ...vorlage(id, w0), verkabelung: 'ja' }), b = rackBauen(w), B = +breite / 2, T = +tiefe / 2, name = `${id} ${breite} × ${tiefe} ${kabel} ${trasse}`; let n = 0; const enden = new Set();
-    jedesTeil(b, (t, m) => { if (!t.rohr?.weich) return; n++; const p = t.rohr.punkte.map(q => anwenden(m, q)); for (const [x, y, z] of p) { assert.ok([x, y, z].every(Number.isFinite), `${name}: ${t.name}`); if (y < +w.hoehe) assert.ok(Math.abs(x) < B - 3 && z < T + 6 && z > -T - 2 && y > 0, `${name}: ${t.name} verlässt den Schrank bei ${[x, y, z].map(Math.round)}`); }
+    jedesTeil(b, (t, m) => { if (!t.rohr?.teile) return; n++; const p = t.rohr.punkte.map(q => anwenden(m, q)); for (const [x, y, z] of p) { assert.ok([x, y, z].every(Number.isFinite), `${name}: ${t.name}`); if (y < +w.hoehe) assert.ok(Math.abs(x) < B - 3 && z < T + 6 && z > -T - 2 && y > 0, `${name}: ${t.name} verlässt den Schrank bei ${[x, y, z].map(Math.round)}`); }
       const a = p[0].map(Math.round).join(); assert.ok(!enden.has(a), `${name}: zwei Kabel am selben Anschluss (${t.name}, ${a})`); enden.add(a); });
     assert.ok(n > 10, `${name}: nur ${n} Kabel`);
   }
@@ -36,6 +36,12 @@ test('Kabel: endlich, im Schrank, jeder Anschluss nur einmal', () => {
 test('Netzleitungen: jede Dose nur einmal, Netzteil A und B an getrennten PDUs', () => {
   const w0 = werte({ pdus: '2', pduart: '7860206' }), w = werte({ ...w0, ...vorlage('server', w0), verkabelung: 'ja' }), b = rackBauen(w), dosen = new Set(); let links = 0, rechts = 0; jedesTeil(b, (t, m) => { if (t.name !== 'Netzleitung') return; const e = anwenden(m, t.rohr.punkte.at(-1)), k = e.map(Math.round).join(); assert.ok(!dosen.has(k)); dosen.add(k); if (e[0] < 0) links++; else rechts++; });
   assert.ok(links > 10 && Math.abs(links - rechts) <= 6, `${links} links, ${rechts} rechts`); assert.equal(b.kabelzahl.strom, links + rechts);
+});
+test('Kabel liegen in festen Spuren: keines steckt in einem Bauteil oder in einem anderen Kabel, keines hat ein loses Ende', () => {
+  for (const [id] of VORLAGEN) for (const [breite, tiefe, kabel] of [['800', '1200', 'manager'], ['800', '1000', 'manager'], ['600', '1200', 'ohne'], ['600', '1000', 'ohne'], ['700', '1000', 'ohne']]) for (const trasse of ['ohne', 'gelb']) {
+    if (id === 'ki' && breite !== '800') continue; // braucht größere PDUs
+    const w0 = werte({ breite, tiefe, kabel, pdus: '2', trasse }), a = pruefen(rackBauen(werte({ ...w0, ...vorlage(id, w0), verkabelung: 'ja' }))), name = `${id} ${breite} × ${tiefe} ${kabel} ${trasse}`; assert.ok(a.zahl > 10, name); assert.deepEqual(a.teile.map(e => `${e.kabel} → ${e.an}`), [], name); assert.deepEqual(a.kabel.map(e => `${e.a} ↔ ${e.b}`), [], name);
+    assert.deepEqual(a.lose.filter(e => !(e.p[1] < 6 || (trasse === 'gelb' && e.kabel === 'Stammkabel'))), [], `${name}: loses Ende`); } // offen sind nur Kabel, die durch den Boden oder die Trasse hinausgehen
 });
 test('Höheneinheiten je Schrankart wie im Katalog', () => { assert.deepEqual(heFelder(werte({ hoehe: '2200' })), [47]); assert.deepEqual(heFelder(werte({ art: 'colo3', hoehe: '2200', breite: '800' })), [15, 15, 15]); });
 
@@ -55,8 +61,11 @@ test('Serverraum: Artikel mit Katalognummern in der richtigen Menge', () => {
   const w = raumWerte('kaltgang'), z = raum.zaehlen(raum.lesenRaum(w.plan), w), l = evaluate(rdef, w).bom.lines, m = nr => l.find(x => x.sap === nr)?.qty; assert.equal(z.racks, 12); assert.equal(m('B50820123605'), 12); assert.equal(m('510201250'), 2); assert.equal(m('506790200'), 14); assert.equal(m('506341400'), 6); assert.equal(m('506009050'), 12, 'Schottset für Kabelmanager'); assert.equal(m('507976050'), Math.ceil(z.blenden / 10)); assert.equal(m('526000448'), 4); assert.equal(m('B7802770'), 1); assert.equal(m('B7802730'), 2); assert.equal(m('506341700'), 2); assert.equal(m('506340050'), 2); assert.equal(m('506780450'), z.traeger); assert.equal(m('7860206'), 22, 'USV-Rack ohne PDU'); assert.ok(l.every(x => !x.missing));
   const offen = evaluate(rdef, { ...w, einhausung: 'ohne', schottung: 'nein' }).bom.lines; assert.ok(offen.some(x => x.sap === '506790100')); assert.ok(!offen.some(x => x.text.startsWith('Schottset'))); assert.ok(!offen.some(x => x.group === 'Kaltgang'));
 });
-test('Stammkabel im Raum liegen in der Trasse', () => {
-  const w = raumWerte('gross'), b = raumBauen(w), t = trassenLage(w), l = raum.lesenRaum(w.plan), quer = l.map(r => raum.imRaum(r, 0, t.mitte)[1]); let n = 0; jedesTeil(b, (q, m) => { if (q.name !== 'Stammkabel') return; n++; for (const p of [q.rohr.punkte[0], q.rohr.punkte.at(-1)]) { const [, y, z] = anwenden(m, p); assert.ok(quer.some(c => Math.abs(z - c) < t.breite / 2), `z ${z.toFixed(0)}`); assert.ok(y > +w.doppelboden + t.y && y < +w.doppelboden + t.y + 100, `y ${y.toFixed(0)}`); } }); assert.ok(n > 60, `${n} Stammkabel`);
+test('Kabel im Raum: durchgehend verlegt, nichts steckt ineinander, jede Vorlage', () => {
+  for (const [id] of raum.RAUMVORLAGEN) for (const m of [{ bodenbild: 'auf' }, ...(id === 'kaltgang' ? [{ stromtrasse: 'ja' }, { trasse: 'ohne', bodenbild: 'auf' }, { doppelboden: '0' }, { breite: '600', bodenbild: 'auf' }, { tiefe: '1000', bodenbild: 'auf' }] : [])]) { const w = raumWerte(id, m), a = pruefen(raumBauen(w)), name = `${id} ${JSON.stringify(m)}`; assert.ok(a.zahl > 200, name); assert.deepEqual(a.teile.map(e => `${e.kabel} → ${e.an}`), [], name); assert.deepEqual(a.kabel.map(e => `${e.a} ↔ ${e.b}`), [], name); if (m.bodenbild) assert.deepEqual(a.lose, [], `${name}: loses Ende`); }
+});
+test('Stammkabel im Raum: zwei je Rack mit Uplinks, vom Rack durch den Schacht in die Trasse und zum Netzwerkrack', () => {
+  const w = raumWerte('gross'), b = raumBauen(w), t = trassenLage(w), l = raum.lesenRaum(w.plan), n = l.flatMap(r => r.plaetze).filter(p => raum.istRack(p) && !['u', 'l'].includes(p)).length; let zahl = 0; jedesTeil(b, (q, m) => { if (q.name !== 'Stammkabel') return; zahl++; const p = q.rohr.punkte.map(x => anwenden(m, x)), hb = +w.doppelboden, unten = hb + t.y; for (const e of [p[0], p.at(-1)]) assert.ok(Math.abs(e[1] - (hb + t.yd + 7.5)) < 12, `Ende bei ${e[1].toFixed(0)}`); assert.ok(p.filter(e => e[1] > unten && e[1] < unten + 60).length >= 4, 'liegt in der Trasse'); }); assert.ok(zahl > n && zahl <= n * 2 + 6, `${zahl} Stammkabel für ${n} Racks`);
 });
 test('Gangbreite ändern rückt die Reihen, der Gang bleibt eingehaust', () => { const w = raumWerte('gross'), l = raum.angleichen(raum.lesenRaum(w.plan), w, w, 1800), g = raum.gaenge(l, w); assert.deepEqual(g.map(x => [x.gang, x.passt]), [[1800, true], [1800, true]]); });
 
@@ -67,10 +76,14 @@ test('Säulen und Türen: im Raum gehalten, Hinweis bei verstelltem Platz', () =
 test('Brandfrüherkennung je fünf Racks, Überwachung je Reihe, im Modell wie in der Stückliste', () => {
   const w = raumWerte('gross', { brand: '1', monitoring: 'ja' }), l = evaluate(rdef, w).bom.lines, m = nr => l.find(x => x.sap === nr)?.qty; assert.equal(m('7809400'), 8); assert.equal(m('7808020'), 4); const b = raumBauen(w); let t = 0; const geh = g => { if (g.muster?.startsWith('rack|') && g.muster.includes('"brand":"1"')) t++; g.kinder.forEach(geh); }; geh(b.wurzel); assert.equal(t, 8);
 });
-test('Zuleitungen: A zur USV, B zum Netz, über den Racks und im Doppelboden', () => {
-  for (const id of ['gross', 'klein']) for (const m of [{ stromtrasse: 'ja' }, { stromtrasse: 'nein', bodenbild: 'auf' }, { stromtrasse: 'ja', doppelboden: '0' }]) { const w = raumWerte(id, m), b = raumBauen(w), l = raum.lesenRaum(w.plan), name = `${id} ${JSON.stringify(m)}`; let n = 0, usv = 0; const hb = +w.doppelboden;
-    jedesTeil(b, (q, mm) => { if (q.name !== 'Zuleitung') return; n++; assert.ok(q.rohr.punkte.flat().every(Number.isFinite), name); const [x, y] = anwenden(mm, q.rohr.punkte.at(-1)); if (l.some(r => { const { orte } = raum.masseReihe(r, w); return r.plaetze.some((p, i) => p === 'u' && Math.abs(raum.imRaum(r, orte[i], 0)[0] - x) < 2); })) usv++; else if (m.stromtrasse === 'ja' && hb) assert.ok(y < hb + 10, `${name}: endet bei ${y}`); else assert.ok(Math.abs(Math.abs(x) - w.raumbreite / 2) < 5, `${name}: endet bei x ${x.toFixed(0)}`); });
-    const racks = l.flatMap(r => r.plaetze).filter(p => raum.istRack(p) && p !== 'u').length, u = l.flatMap(r => r.plaetze).filter(p => p === 'u').length; assert.ok(n >= racks * 2 - 2 && n <= racks * 2 + u, `${name}: ${n}`); assert.ok(usv >= racks - 2 && usv <= racks, `${name}: ${usv} zur USV`); }
+test('Zuleitungen: zwei je Rack und drei je USV, alle bis zur Wand', () => {
+  for (const id of ['gross', 'klein']) for (const m of [{ stromtrasse: 'ja' }, { stromtrasse: 'nein', bodenbild: 'auf' }, { stromtrasse: 'ja', doppelboden: '0' }]) { const w = raumWerte(id, m), b = raumBauen(w), p = raum.lesenRaum(w.plan).flatMap(r => r.plaetze), name = `${id} ${JSON.stringify(m)}`; let n = 0, usv = 0;
+    jedesTeil(b, (q, mm) => { if (q.name === 'USV-Zuleitung') usv++; else if (q.name === 'Zuleitung') n++; else return; const [x, , z] = anwenden(mm, q.rohr.punkte.at(-1)); assert.ok(Math.abs(Math.abs(x) - w.raumbreite / 2) < 5 || Math.abs(Math.abs(z) - w.raumtiefe / 2) < 5, `${name}: endet bei ${x.toFixed(0)}, ${z.toFixed(0)}`); });
+    assert.equal(n, 2 * p.filter(q => raum.istRack(q) && !['u', 'l'].includes(q)).length, name); assert.equal(usv, 3 * p.filter(q => q === 'u').length, name); }
+});
+test('Scharniere und Türen fluchten: Nachbarn überlappen nicht, Racks und SideCooler haben dieselben Höhen', () => {
+  const w = raumWerte('kaltgang', { verkabelung: 'nein' }), l = []; jedesTeil(raumBauen(w), (t, m) => { if (t.name !== 'Scharnier Türlappen') return; const p = t.prismen[0], e = [[0, 0], [p.kontur.reduce((a, q) => Math.max(a, q.x), 0), p.kontur.reduce((a, q) => Math.max(a, q.y), 0)]].flatMap(([a, c]) => [0, p.t].map(d => anwenden(m, [0, 1, 2].map(i => p.o[i] + p.u[i] * a + p.v[i] * c + [p.u[1] * p.v[2] - p.u[2] * p.v[1], p.u[2] * p.v[0] - p.u[0] * p.v[2], p.u[0] * p.v[1] - p.u[1] * p.v[0]][i] * d)))), k = i => [Math.min(...e.map(q => q[i])), Math.max(...e.map(q => q[i]))]; l.push([k(0), k(1), k(2)]); });
+  assert.ok(l.length > 60); const hoehen = new Set(l.map(q => Math.round(q[1][0]))); assert.equal(hoehen.size, 3, [...hoehen].join()); for (let i = 0; i < l.length; i++) for (let j = i + 1; j < l.length; j++) assert.ok([0, 1, 2].some(k => l[i][k][0] >= l[j][k][1] - 0.01 || l[j][k][0] >= l[i][k][1] - 0.01), `${l[i]} und ${l[j]}`);
 });
 test('Serverraum-Paket enthält die CAD-Körper jedes Griffs und jedes Einbaus', async () => {
   const { KOERPER } = await import('../produkte/serverraum/bau/koerper/liste.js'), fehlt = new Set(), { proben } = await import('../werkzeug/pakete/serverraum/def.mjs'); for (const p of proben) jedesTeil(raumBauen({ ...raumWerte('kaltgang'), ...p }), t => { if (t.cad && !KOERPER.includes(t.cad.id)) fehlt.add(t.cad.id); }); assert.deepEqual([...fehlt], []); for (const n of ['elock', 'elock1150', 'griff', 'leuchte']) assert.ok(KOERPER.includes(n), n);
