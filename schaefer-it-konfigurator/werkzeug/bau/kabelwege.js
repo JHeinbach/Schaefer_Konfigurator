@@ -18,7 +18,7 @@ const LUFT = 0.6, max = l => Math.max(...l), min = l => Math.min(...l), summe = 
 /** Kabelrinnen im Doppelboden: Daten hinten unter den Kabelausgängen, Strom davor (bei flachen Racks vor der mittleren Stütze des Sockelgestells), dazwischen die CEE-Kupplungen. Ohne Trasse über den Racks liegt auch die Glasfaser im Boden, dann ist die Rinne breiter. z in Racklage, y über dem Rohboden */
 export function flurLage(w) {
   const { F } = masse({ B: +w.breite, H: +w.hoehe, T: +w.tiefe }), hinten = -F / 2 + 48, datenBreite = w.trasse && w.trasse !== 'ohne' ? 200 : 300, daten = hinten + datenBreite / 2, kupplung = hinten + datenBreite + 50, vorn = kupplung + 54, hintenFrei = -24 - vorn, stromBreite = hintenFrei >= 100 ? Math.min(150, hintenFrei) : 150, vor = hintenFrei >= 100 ? vorn : 30;
-  return { tief: +w.doppelboden, daten, datenBreite, kupplung, strom: vor + stromBreite / 2, stromBreite, y: 66 };
+  return { tief: +w.doppelboden, daten, datenBreite, kupplung, strom: vor + stromBreite / 2, stromBreite, y: 71 }; // die Querdrähte liegen auf den unteren Riegeln des Sockelgestells auf (65 mm)
 }
 /** Geräte je Racktyp */
 const geraeteVon = (typ, w) => belegung(rackWerte(typ, w)).plaetze.map(p => p.id);
@@ -96,5 +96,5 @@ function wandschott(b, g, { L, a, quer, y, breite, h, s }) { const [a0, a1] = [a
 /** Kabel aus dem Rack von oben in eine Rinne im Boden: über die Seitenwand der Rinne hinweg, dann nach unten in die Spur. aus.p = Kabelende am Rack. Von hintereinander liegenden Kabeln bleibt das unten, das die anderen kreuzt */
 export const vonOben = (aus, { lage, yv }) => { const [x, y0, z] = aus.p, r = lage > z ? aus.zeilen - 1 - aus.reihe : aus.reihe, h = yv + r * (aus.d + 0.6); return [[x, y0, z], [x, h, z], [x, h, lage]]; };
 /** Kabel von einer CEE-Kupplung über die Seitenwand in die Rinne oder Trasse. wand = z der Seitenwand, hoch = ihre Oberkante, s = Richtung ins Innere */
-export const ueberWand = (aus, { lage, yv }, { wand, hoch, s = 1, quer = 0 }) => { const [x, y0, z] = aus.p, d = aus.d, xk = x + quer, innen = Math.abs(lage - wand) > 34 ? wand + s * 30 : lage, ho = hoch + 7 + d / 2; return [[x, y0, z], ...(quer ? [[xk, y0, z]] : []), [xk, ho, z], [xk, ho, innen], [xk, yv, innen], ...(Math.abs(lage - innen) > 1 ? [[xk, yv, lage]] : [])]; };
+export const ueberWand = (aus, { lage, yv }, { wand, hoch, s = 1, quer = 0 }) => { const [x, y0, z] = aus.p, d = aus.d, xk = x + quer, innen = Math.abs(lage - wand) > 34 ? wand + s * 30 : lage, ho = hoch + 3 + d / 2; return [[x, y0, z], ...(quer ? [[xk, y0, z]] : []), [xk, ho, z], [xk, ho, innen], [xk, yv, innen], ...(Math.abs(lage - innen) > 1 ? [[xk, yv, lage]] : [])]; };
 export { DM, KABEL, einlauf };

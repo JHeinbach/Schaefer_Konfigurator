@@ -107,7 +107,8 @@ export function angleichen(l, alt, neu, gang) { const g = gaenge(l, alt), aus = 
 /** Rohrweiten des Kaltwassers: Leitung je Reihe und Hauptleitung, auf den Nennvolumenstrom aller Kühler ausgelegt */
 export function rohrnetzDaten(l, w) { const q = kuehlerDaten(w).m3h, je = l.map(r => r.plaetze.filter(p => p === 'K').length); return { reihen: je.map(n => (n ? rohrFuer(n * q) : null)), haupt: rohrFuer(je.reduce((a, n) => a + n, 0) * q) }; }
 /** Höhe des Doppelbodens, die Hauptleitung und Abzweig übereinander brauchen, in 100 mm (rohre.js: zwei Ebenen, 60 mm unten, 20 mm dazwischen, 60 mm bis zur Platte) */
-export function bodenFuerWasser(l, w) { if (w.kuehlerart === 'dx' || !l.some(r => r.plaetze.includes('K'))) return 0; const r = rohrnetzDaten(l, w); return Math.ceil((60 + r.haupt.aussen + 20 + Math.max(STICH.aussen, ...r.reihen.filter(Boolean).map(q => q.aussen)) + 60) / 100) * 100; }
+export function bodenFuerWasser(l, w) { if (!l.some(r => r.plaetze.includes('K'))) return 0; if (w.kuehlerart === 'dx') return 300; // Kältemittelleitungen über den Kabelrinnen
+  const r = rohrnetzDaten(l, w); return Math.ceil((60 + r.haupt.aussen + 20 + Math.max(STICH.aussen, ...r.reihen.filter(Boolean).map(q => q.aussen)) + 60) / 100) * 100; }
 
 /* ---------- Vorlagen für ganze Räume ---------- */
 const doppelt = (oben, unten, z, w, gang = 1200) => { const v = (gang + Number(w.tiefe)) / 200; return [{ x: 0, z: z - v, r: 0, plaetze: [...oben] }, { x: 0, z: z + v, r: 2, plaetze: [...unten].reverse() }]; };

@@ -13,11 +13,11 @@ const drin = (l, x, y) => { let d = false; for (let i = 0, j = l.length - 1; i <
 class Gitter { constructor(r = RASTER) { this.r = r; this.m = new Map(); } key(a, b, c) { return (a + 5000) * 1e8 + (b + 5000) * 1e4 + c + 5000; }
   dazu(lo, hi, w) { const [a, b, c] = lo.map(v => Math.floor(v / this.r)), [d, e, f] = hi.map(v => Math.floor(v / this.r)); for (let i = a; i <= d; i++) for (let j = b; j <= e; j++) for (let k = c; k <= f; k++) { const q = this.key(i, j, k); let l = this.m.get(q); if (!l) this.m.set(q, l = []); l.push(w); } }
   bei(p) { return this.m.get(this.key(...p.map(v => Math.floor(v / this.r)))) || []; } }
-/** Alle Teile und Kabel eines Baus in Raumlage. nur: Gruppen auslassen; je Baustein wird nur das erste Exemplar geprüft (alle: jedes) */
-export function sammeln(bau, { alle = false, ohne = OHNE } = {}) {
+/** Alle Teile und Kabel eines Baus in Raumlage. nur: Gruppen auslassen; je Baustein wird nur das erste Exemplar geprüft (alle: jedes). rohre: statt der Kabel die Rohre mit diesem Namen abtasten */
+export function sammeln(bau, { alle = false, ohne = OHNE, rohre = null } = {}) {
   const teile = [], kabel = [], stecker = [], weitere = [], gesehen = new Set();
   const gang = (g, m, weg, innen) => { if (g.muster && !alle) { const s = g.muster.split('|')[0]; if (['rack', 'gestell', 'kuehler', 'wand'].includes(s) || !innen) { if (gesehen.has(g.muster)) innen = 'zweit'; gesehen.add(g.muster); } } const w = [...weg, g.name];
-    for (const t of g.teile) { if (t.rohr) { const p = leitungsPunkte(t.rohr.punkte, t.rohr.ecke, 4).map(q => anwenden(m, q)); if (t.rohr.teile) { (innen !== 'zweit' ? kabel : weitere).push({ name: t.name, d: t.rohr.d, p, weg: w.join(' › ') }); } else teile.push({ name: t.name, rohr: p, d: t.rohr.d, weg: w.join(' › ') }); continue; }
+    for (const t of g.teile) { if (t.rohr) { const p = leitungsPunkte(t.rohr.punkte, t.rohr.ecke, 4).map(q => anwenden(m, q)); if (rohre ? rohre.test(t.name) : t.rohr.teile) { (innen !== 'zweit' ? kabel : weitere).push({ name: t.name, d: t.rohr.d, p, weg: w.join(' › ') }); } else (ohne.test(t.name) ? stecker : teile).push({ name: t.name, rohr: p, d: t.rohr.d, weg: w.join(' › ') }); continue; }
       const ziel = ohne.test(t.name) ? stecker : teile; if (t.cad) { const k = koerper(t.cad.id)?.[t.cad.i]; if (!k?.pos) continue; const { o, u, v } = t.cad, n = kreuz(u, v), P = []; for (let i = 0; i < k.pos.length; i += 3) P.push(anwenden(m, [0, 1, 2].map(j => o[j] + u[j] * k.pos[i] + v[j] * k.pos[i + 1] + n[j] * k.pos[i + 2]))); ziel.push({ name: t.name, netz: { P, idx: k.idx }, weg: w.join(' › ') }); continue; }
       for (const p of t.prismen || []) ziel.push({ name: t.name, prisma: p, o: anwenden(m, p.o), u: dreh(m, p.u), v: dreh(m, p.v), n: dreh(m, kreuz(p.u, p.v)), t: p.t, weg: w.join(' › ') }); }
     for (const c of g.kinder) gang(c, mal(m, c), w, innen || (g.muster ? 'ja' : '')); };
