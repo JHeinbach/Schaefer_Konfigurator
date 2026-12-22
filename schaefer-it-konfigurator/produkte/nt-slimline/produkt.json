@@ -1,0 +1,129 @@
+{
+ "id": "nt-slimline",
+ "adresse": "nt-slimline",
+ "format": 1,
+ "bereich": "it",
+ "umgebung": "rechenzentrum",
+ "umgebungen": [
+  "rechenzentrum",
+  "beton"
+ ],
+ "raeume": [
+  {
+   "id": "rechenzentrum",
+   "name": "Rechenzentrum",
+   "datei": "modelle/rechenzentrum.glb",
+   "farbe": "#C9CED3"
+  }
+ ],
+ "start": {},
+ "rules": [],
+ "positions": [
+  {
+   "id": "grund",
+   "role": "main",
+   "name": "NT Box Slimline {he.name}, 600 × 600 mm, RAL 7035",
+   "group": "Grundartikel",
+   "qty": 1,
+   "keys": [
+    "he"
+   ],
+   "rows": [
+    {
+     "v": {
+      "he": "4"
+     },
+     "sap": "7317000",
+     "price": null
+    },
+    {
+     "v": {
+      "he": "6"
+     },
+     "sap": "7318000",
+     "price": null
+    }
+   ]
+  },
+  {
+   "id": "luefter",
+   "role": "option",
+   "name": "Slimline Lüfter",
+   "qty": 1,
+   "sap": "7719400",
+   "text": "Slimline Lüfter",
+   "when": [
+    {
+     "c": "luefter",
+     "in": [
+      "ja"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  }
+ ],
+ "name": "NT Box Slimline",
+ "category": "Wandgehäuse",
+ "tagline": "Flach an der Wand, Geräte stehen senkrecht",
+ "groups": [
+  {
+   "id": "typ",
+   "name": "Ausführung"
+  },
+  {
+   "id": "zub",
+   "name": "Zubehör"
+  }
+ ],
+ "characteristics": [
+  {
+   "id": "he",
+   "name": "Größe",
+   "group": "typ",
+   "default": "4",
+   "values": [
+    {
+     "id": "4",
+     "name": "4 HE",
+     "code": "4",
+     "zusatz": "Breite 245 mm"
+    },
+    {
+     "id": "6",
+     "name": "6 HE",
+     "code": "6",
+     "zusatz": "Breite 350 mm"
+    }
+   ]
+  },
+  {
+   "id": "luefter",
+   "name": "Slimline Lüfter",
+   "group": "zub",
+   "default": "nein",
+   "values": [
+    {
+     "id": "nein",
+     "name": "ohne",
+     "code": "nein"
+    },
+    {
+     "id": "ja",
+     "name": "mit Lüfter 120 × 120 × 20 mm",
+     "code": "ja"
+    }
+   ]
+  }
+ ],
+ "numbering": {
+  "prefix": "NTS"
+ },
+ "startseite": [
+  {
+   "bild": "bilder/start-front.webp",
+   "text": "an der Wand",
+   "werte": {}
+  }
+ ]
+}

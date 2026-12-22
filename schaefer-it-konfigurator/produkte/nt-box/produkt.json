@@ -1,0 +1,801 @@
+{
+ "id": "nt-box",
+ "adresse": "nt-box",
+ "format": 1,
+ "bereich": "it",
+ "umgebung": "rechenzentrum",
+ "umgebungen": [
+  "rechenzentrum",
+  "beton"
+ ],
+ "raeume": [
+  {
+   "id": "rechenzentrum",
+   "name": "Rechenzentrum",
+   "datei": "modelle/rechenzentrum.glb",
+   "farbe": "#C9CED3"
+  }
+ ],
+ "start": {},
+ "rules": [
+  {
+   "when": [
+    {
+     "c": "bauart",
+     "in": [
+      "dreiteilig"
+     ]
+    }
+   ],
+   "then": {
+    "c": "he",
+    "only": [
+     "6",
+     "9",
+     "12",
+     "15",
+     "18"
+    ]
+   },
+   "message": "Höhe: mit dieser Auswahl laut Katalog 6 HE oder 9 HE oder 12 HE oder 15 HE oder 18 HE."
+  },
+  {
+   "when": [
+    {
+     "c": "bauart",
+     "in": [
+      "montiert"
+     ]
+    }
+   ],
+   "then": {
+    "c": "tiefe",
+    "only": [
+     "400",
+     "500",
+     "600"
+    ]
+   },
+   "message": "Tiefe: mit dieser Auswahl laut Katalog 400 mm oder 500 mm oder 600 mm."
+  },
+  {
+   "when": [
+    {
+     "c": "bauart",
+     "in": [
+      "flat"
+     ]
+    }
+   ],
+   "then": {
+    "c": "tiefe",
+    "only": [
+     "500"
+    ]
+   },
+   "message": "Tiefe: mit dieser Auswahl laut Katalog 500 mm."
+  },
+  {
+   "when": [
+    {
+     "c": "bauart",
+     "in": [
+      "dreiteilig"
+     ]
+    }
+   ],
+   "then": {
+    "c": "tiefe",
+    "only": [
+     "650"
+    ]
+   },
+   "message": "Tiefe: mit dieser Auswahl laut Katalog 650 mm."
+  },
+  {
+   "when": [
+    {
+     "c": "bauart",
+     "in": [
+      "dreiteilig"
+     ]
+    }
+   ],
+   "then": {
+    "c": "stand",
+    "not": [
+     "gummi"
+    ]
+   },
+   "message": "Die 3-teilige Box hängt mit dem Wandteil an der Wand."
+  },
+  {
+   "when": [
+    {
+     "c": "tiefe",
+     "in": [
+      "400"
+     ]
+    }
+   ],
+   "then": {
+    "c": "luft",
+    "not": [
+     "beide"
+    ]
+   },
+   "message": "Bei 400 mm Tiefe bleibt unten die Kabeleinführung frei."
+  }
+ ],
+ "positions": [
+  {
+   "id": "grund",
+   "role": "main",
+   "name": "NT Box {bauart.name}, {he.name}, 570 × {he.zusatz} × {tiefe.name}, RAL 7035",
+   "group": "Grundartikel",
+   "qty": 1,
+   "keys": [
+    "bauart",
+    "he",
+    "tiefe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "bauart": "montiert",
+      "he": "6",
+      "tiefe": "400"
+     },
+     "sap": "7306400",
+     "price": null
+    },
+    {
+     "v": {
+      "bauart": "montiert",
+      "he": "6",
+      "tiefe": "500"
+     },
+     "sap": "7306500",
+     "price": null
+    },
+    {
+     "v": {
+      "bauart": "montiert",
+      "he": "6",
+      "tiefe": "600"
+     },
+     "sap": "7306600",
+     "price": null
+    },
+    {
+     "v": {
+      "bauart": "flat",
+      "he": "6",
+      "tiefe": "500"
+     },
+     "sap": "7406500",
+     "price": null
+    },
+    {
+     "v": {
+      "bauart": "dreiteilig",
+      "he": "6",
+      "tiefe": "650"
+     },
+     "sap": "7306650",
+     "price": null
+    },
+    {
+     "v": {
+      "bauart": "montiert",
+      "he": "9",
+      "tiefe": "400"
+     },
+     "sap": "7309400",
+     "price": null
+    },
+    {
+     "v": {
+      "bauart": "montiert",
+      "he": "9",
+      "tiefe": "500"
+     },
+     "sap": "7309500",
+     "price": null
+    },
+    {
+     "v": {
+      "bauart": "montiert",
+      "he": "9",
+      "tiefe": "600"
+     },
+     "sap": "7309600",
+     "price": null
+    },
+    {
+     "v": {
+      "bauart": "flat",
+      "he": "9",
+      "tiefe": "500"
+     },
+     "sap": "7409500",
+     "price": null
+    },
+    {
+     "v": {
+      "bauart": "dreiteilig",
+      "he": "9",
+      "tiefe": "650"
+     },
+     "sap": "7309650",
+     "price": null
+    },
+    {
+     "v": {
+      "bauart": "montiert",
+      "he": "12",
+      "tiefe": "400"
+     },
+     "sap": "7312400",
+     "price": null
+    },
+    {
+     "v": {
+      "bauart": "montiert",
+      "he": "12",
+      "tiefe": "500"
+     },
+     "sap": "7312500",
+     "price": null
+    },
+    {
+     "v": {
+      "bauart": "montiert",
+      "he": "12",
+      "tiefe": "600"
+     },
+     "sap": "7312600",
+     "price": null
+    },
+    {
+     "v": {
+      "bauart": "flat",
+      "he": "12",
+      "tiefe": "500"
+     },
+     "sap": "7412500",
+     "price": null
+    },
+    {
+     "v": {
+      "bauart": "dreiteilig",
+      "he": "12",
+      "tiefe": "650"
+     },
+     "sap": "7312650",
+     "price": null
+    },
+    {
+     "v": {
+      "bauart": "montiert",
+      "he": "15",
+      "tiefe": "400"
+     },
+     "sap": "7315400",
+     "price": null
+    },
+    {
+     "v": {
+      "bauart": "montiert",
+      "he": "15",
+      "tiefe": "500"
+     },
+     "sap": "7315500",
+     "price": null
+    },
+    {
+     "v": {
+      "bauart": "montiert",
+      "he": "15",
+      "tiefe": "600"
+     },
+     "sap": "7315600",
+     "price": null
+    },
+    {
+     "v": {
+      "bauart": "flat",
+      "he": "15",
+      "tiefe": "500"
+     },
+     "sap": "7415500",
+     "price": null
+    },
+    {
+     "v": {
+      "bauart": "dreiteilig",
+      "he": "15",
+      "tiefe": "650"
+     },
+     "sap": "7315650",
+     "price": null
+    },
+    {
+     "v": {
+      "bauart": "montiert",
+      "he": "18",
+      "tiefe": "400"
+     },
+     "sap": "7318400",
+     "price": null
+    },
+    {
+     "v": {
+      "bauart": "montiert",
+      "he": "18",
+      "tiefe": "500"
+     },
+     "sap": "7318500",
+     "price": null
+    },
+    {
+     "v": {
+      "bauart": "montiert",
+      "he": "18",
+      "tiefe": "600"
+     },
+     "sap": "7318600",
+     "price": null
+    },
+    {
+     "v": {
+      "bauart": "flat",
+      "he": "18",
+      "tiefe": "500"
+     },
+     "sap": "7418500",
+     "price": null
+    },
+    {
+     "v": {
+      "bauart": "dreiteilig",
+      "he": "18",
+      "tiefe": "650"
+     },
+     "sap": "7318650",
+     "price": null
+    },
+    {
+     "v": {
+      "bauart": "montiert",
+      "he": "21",
+      "tiefe": "400"
+     },
+     "sap": "7321400",
+     "price": null
+    },
+    {
+     "v": {
+      "bauart": "montiert",
+      "he": "21",
+      "tiefe": "500"
+     },
+     "sap": "7321500",
+     "price": null
+    },
+    {
+     "v": {
+      "bauart": "montiert",
+      "he": "21",
+      "tiefe": "600"
+     },
+     "sap": "7321600",
+     "price": null
+    },
+    {
+     "v": {
+      "bauart": "flat",
+      "he": "21",
+      "tiefe": "500"
+     },
+     "sap": "7421500",
+     "price": null
+    }
+   ]
+  },
+  {
+   "id": "set",
+   "role": "option",
+   "name": "Montageset für Wandbefestigung",
+   "qty": 1,
+   "sap": "7100900",
+   "text": "Montageset für Wandbefestigung",
+   "when": [
+    {
+     "c": "stand",
+     "in": [
+      "set"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "fuesse",
+   "role": "option",
+   "name": "Standfüße",
+   "qty": 1,
+   "sap": "7110500",
+   "text": "Standfüße",
+   "when": [
+    {
+     "c": "stand",
+     "in": [
+      "gummi"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "griff",
+   "role": "option",
+   "name": "Griff für Profilhalbzylinder",
+   "qty": 1,
+   "sap": "7100010",
+   "text": "Griff für Profilhalbzylinder",
+   "when": [
+    {
+     "c": "schloss",
+     "in": [
+      "griff"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "flansch",
+   "role": "option",
+   "name": "Flanschplatte, geschlossen",
+   "qty": 2,
+   "sap": "7100800",
+   "text": "Flanschplatte, geschlossen",
+   "when": [
+    {
+     "c": "luft",
+     "in": [
+      "zu"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "luefter",
+   "role": "option",
+   "name": "Flanschplatte mit 2 Aktivlüftern",
+   "qty": 1,
+   "keys": [
+    "luft"
+   ],
+   "rows": [
+    {
+     "v": {
+      "luft": "oben"
+     },
+     "sap": "7100700",
+     "price": null
+    }
+   ],
+   "group": "Zubehör",
+   "when": [
+    {
+     "c": "luft",
+     "in": [
+      "oben"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "luefter2",
+   "role": "option",
+   "name": "Flanschplatte mit 2 Aktivlüftern",
+   "qty": 2,
+   "sap": "7100700",
+   "text": "Flanschplatte mit 2 Aktivlüftern",
+   "when": [
+    {
+     "c": "luft",
+     "in": [
+      "beide"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "ebene",
+   "role": "option",
+   "name": "19-Zoll-Lochwinkel {he.name}",
+   "qty": 1,
+   "keys": [
+    "he"
+   ],
+   "rows": [
+    {
+     "v": {
+      "he": "6"
+     },
+     "sap": "7100060",
+     "price": null
+    },
+    {
+     "v": {
+      "he": "9"
+     },
+     "sap": "7100090",
+     "price": null
+    },
+    {
+     "v": {
+      "he": "12"
+     },
+     "sap": "7100120",
+     "price": null
+    },
+    {
+     "v": {
+      "he": "15"
+     },
+     "sap": "7100150",
+     "price": null
+    },
+    {
+     "v": {
+      "he": "18"
+     },
+     "sap": "7100180",
+     "price": null
+    },
+    {
+     "v": {
+      "he": "21"
+     },
+     "sap": "7100210",
+     "price": null
+    }
+   ],
+   "group": "Zubehör",
+   "when": [
+    {
+     "c": "ebene2",
+     "in": [
+      "ja"
+     ]
+    }
+   ]
+  }
+ ],
+ "name": "NT Box",
+ "category": "Wandgehäuse",
+ "tagline": "Netzwerkgehäuse für Wand oder Boden, 6 bis 21 HE",
+ "groups": [
+  {
+   "id": "typ",
+   "name": "Ausführung"
+  },
+  {
+   "id": "zub",
+   "name": "Zubehör"
+  }
+ ],
+ "characteristics": [
+  {
+   "id": "bauart",
+   "name": "Bauart",
+   "group": "typ",
+   "default": "montiert",
+   "values": [
+    {
+     "id": "montiert",
+     "name": "vormontiert",
+     "code": "montiert",
+     "zusatz": "sofort einsatzbereit"
+    },
+    {
+     "id": "flat",
+     "name": "Flat-Pack",
+     "code": "flat",
+     "zusatz": "zerlegt verpackt"
+    },
+    {
+     "id": "dreiteilig",
+     "name": "3-teilig",
+     "code": "dreiteilig",
+     "zusatz": "Mittelteil schwenkbar"
+    }
+   ]
+  },
+  {
+   "id": "he",
+   "name": "Höhe",
+   "group": "typ",
+   "default": "12",
+   "values": [
+    {
+     "id": "6",
+     "name": "6 HE",
+     "code": "6",
+     "zusatz": "350 mm"
+    },
+    {
+     "id": "9",
+     "name": "9 HE",
+     "code": "9",
+     "zusatz": "475 mm"
+    },
+    {
+     "id": "12",
+     "name": "12 HE",
+     "code": "12",
+     "zusatz": "625 mm"
+    },
+    {
+     "id": "15",
+     "name": "15 HE",
+     "code": "15",
+     "zusatz": "750 mm"
+    },
+    {
+     "id": "18",
+     "name": "18 HE",
+     "code": "18",
+     "zusatz": "875 mm"
+    },
+    {
+     "id": "21",
+     "name": "21 HE",
+     "code": "21",
+     "zusatz": "1.025 mm"
+    }
+   ]
+  },
+  {
+   "id": "tiefe",
+   "name": "Tiefe",
+   "group": "typ",
+   "default": "500",
+   "values": [
+    {
+     "id": "400",
+     "name": "400 mm",
+     "code": "400"
+    },
+    {
+     "id": "500",
+     "name": "500 mm",
+     "code": "500"
+    },
+    {
+     "id": "600",
+     "name": "600 mm",
+     "code": "600"
+    },
+    {
+     "id": "650",
+     "name": "650 mm",
+     "code": "650",
+     "zusatz": "500 + 150 Wandteil"
+    }
+   ]
+  },
+  {
+   "id": "stand",
+   "name": "Aufstellung",
+   "group": "zub",
+   "default": "wand",
+   "values": [
+    {
+     "id": "wand",
+     "name": "Wandmontage",
+     "code": "wand"
+    },
+    {
+     "id": "set",
+     "name": "Wandmontage mit Montageset",
+     "code": "set"
+    },
+    {
+     "id": "gummi",
+     "name": "Standfüße",
+     "code": "gummi",
+     "zusatz": "11 mm hoch"
+    }
+   ]
+  },
+  {
+   "id": "schloss",
+   "name": "Verschluss",
+   "group": "zub",
+   "default": "vorreiber",
+   "values": [
+    {
+     "id": "vorreiber",
+     "name": "Vorreiber",
+     "code": "vorreiber",
+     "zusatz": "Schließung EK333"
+    },
+    {
+     "id": "griff",
+     "name": "Griff für Profilhalbzylinder",
+     "code": "griff"
+    }
+   ]
+  },
+  {
+   "id": "luft",
+   "name": "Kabeleinführung",
+   "group": "zub",
+   "default": "keine",
+   "values": [
+    {
+     "id": "keine",
+     "name": "Bürstenleisten",
+     "code": "keine",
+     "zusatz": "im Lieferumfang"
+    },
+    {
+     "id": "zu",
+     "name": "geschlossene Flanschplatten",
+     "code": "zu"
+    },
+    {
+     "id": "oben",
+     "name": "oben 2 Aktivlüfter",
+     "code": "oben"
+    },
+    {
+     "id": "beide",
+     "name": "oben und unten je 2 Aktivlüfter",
+     "code": "beide"
+    }
+   ]
+  },
+  {
+   "id": "ebene2",
+   "name": "Zweite 19-Zoll-Ebene",
+   "group": "zub",
+   "default": "nein",
+   "values": [
+    {
+     "id": "nein",
+     "name": "ohne",
+     "code": "nein"
+    },
+    {
+     "id": "ja",
+     "name": "mit 2 weiteren Lochwinkeln",
+     "code": "ja"
+    }
+   ]
+  }
+ ],
+ "numbering": {
+  "prefix": "NT",
+  "typeKey": "NT {he.code} HE T {tiefe.code}"
+ },
+ "startseite": [
+  {
+   "bild": "bilder/start-front.webp",
+   "text": "Wandgehäuse",
+   "werte": {}
+  },
+  {
+   "bild": "bilder/start-offen.webp",
+   "text": "geöffnet",
+   "werte": {}
+  }
+ ]
+}

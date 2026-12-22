@@ -1,0 +1,3227 @@
+{
+ "id": "is1-netzwerkrack",
+ "adresse": "is1-netzwerkrack",
+ "format": 1,
+ "bereich": "it",
+ "umgebung": "rechenzentrum",
+ "umgebungen": [
+  "rechenzentrum",
+  "beton"
+ ],
+ "raeume": [
+  {
+   "id": "rechenzentrum",
+   "name": "Rechenzentrum",
+   "datei": "modelle/rechenzentrum.glb",
+   "farbe": "#C9CED3"
+  }
+ ],
+ "start": {
+  "breite": "800",
+  "hoehe": "2100",
+  "tiefe": "800",
+  "farbe": "7035"
+ },
+ "rules": [
+  {
+   "when": [
+    {
+     "c": "breite",
+     "in": [
+      "600"
+     ]
+    },
+    {
+     "c": "hoehe",
+     "in": [
+      "1300"
+     ]
+    }
+   ],
+   "then": {
+    "c": "tiefe",
+    "only": [
+     "600"
+    ]
+   },
+   "message": "Tiefe: mit dieser Auswahl laut Katalog 600 mm."
+  },
+  {
+   "when": [
+    {
+     "c": "breite",
+     "in": [
+      "600"
+     ]
+    },
+    {
+     "c": "hoehe",
+     "in": [
+      "2100"
+     ]
+    }
+   ],
+   "then": {
+    "c": "tiefe",
+    "only": [
+     "600",
+     "800"
+    ]
+   },
+   "message": "Tiefe: mit dieser Auswahl laut Katalog 600 mm oder 800 mm."
+  },
+  {
+   "when": [
+    {
+     "c": "hoehe",
+     "in": [
+      "2300"
+     ]
+    }
+   ],
+   "then": {
+    "c": "tiefe",
+    "only": [
+     "800"
+    ]
+   },
+   "message": "Tiefe: mit dieser Auswahl laut Katalog 800 mm."
+  },
+  {
+   "when": [
+    {
+     "c": "breite",
+     "in": [
+      "800"
+     ]
+    },
+    {
+     "c": "hoehe",
+     "in": [
+      "1300"
+     ]
+    }
+   ],
+   "then": {
+    "c": "tiefe",
+    "only": [
+     "800"
+    ]
+   },
+   "message": "Tiefe: mit dieser Auswahl laut Katalog 800 mm."
+  },
+  {
+   "when": [
+    {
+     "c": "breite",
+     "in": [
+      "800"
+     ]
+    },
+    {
+     "c": "hoehe",
+     "in": [
+      "2100"
+     ]
+    }
+   ],
+   "then": {
+    "c": "tiefe",
+    "only": [
+     "800",
+     "900",
+     "1000",
+     "1200"
+    ]
+   },
+   "message": "Tiefe: mit dieser Auswahl laut Katalog 800 mm oder 900 mm oder 1.000 mm oder 1.200 mm."
+  },
+  {
+   "when": [
+    {
+     "c": "breite",
+     "in": [
+      "600"
+     ]
+    },
+    {
+     "c": "hoehe",
+     "in": [
+      "1300",
+      "2100"
+     ]
+    },
+    {
+     "c": "tiefe",
+     "in": [
+      "600"
+     ]
+    }
+   ],
+   "then": {
+    "c": "tueren",
+    "only": [
+     "1"
+    ]
+   },
+   "message": "Türen: mit dieser Auswahl laut Katalog einflüglig."
+  },
+  {
+   "when": [
+    {
+     "c": "breite",
+     "in": [
+      "600"
+     ]
+    },
+    {
+     "c": "hoehe",
+     "in": [
+      "2100",
+      "2300"
+     ]
+    },
+    {
+     "c": "tiefe",
+     "in": [
+      "800"
+     ]
+    }
+   ],
+   "then": {
+    "c": "tueren",
+    "only": [
+     "1"
+    ]
+   },
+   "message": "Türen: mit dieser Auswahl laut Katalog einflüglig."
+  },
+  {
+   "when": [
+    {
+     "c": "breite",
+     "in": [
+      "800"
+     ]
+    },
+    {
+     "c": "hoehe",
+     "in": [
+      "1300"
+     ]
+    },
+    {
+     "c": "tiefe",
+     "in": [
+      "800"
+     ]
+    }
+   ],
+   "then": {
+    "c": "tueren",
+    "only": [
+     "1"
+    ]
+   },
+   "message": "Türen: mit dieser Auswahl laut Katalog einflüglig."
+  },
+  {
+   "when": [
+    {
+     "c": "breite",
+     "in": [
+      "800"
+     ]
+    },
+    {
+     "c": "hoehe",
+     "in": [
+      "2100"
+     ]
+    },
+    {
+     "c": "tiefe",
+     "in": [
+      "900"
+     ]
+    }
+   ],
+   "then": {
+    "c": "tueren",
+    "only": [
+     "1"
+    ]
+   },
+   "message": "Türen: mit dieser Auswahl laut Katalog einflüglig."
+  },
+  {
+   "when": [
+    {
+     "c": "breite",
+     "in": [
+      "600"
+     ]
+    },
+    {
+     "c": "hoehe",
+     "in": [
+      "2100"
+     ]
+    },
+    {
+     "c": "tiefe",
+     "in": [
+      "600",
+      "800"
+     ]
+    }
+   ],
+   "then": {
+    "c": "belueftung",
+    "only": [
+     "ohne"
+    ]
+   },
+   "message": "Belüftung: mit dieser Auswahl laut Katalog ohne Lüfter."
+  },
+  {
+   "when": [
+    {
+     "c": "hoehe",
+     "in": [
+      "2300"
+     ]
+    },
+    {
+     "c": "tiefe",
+     "in": [
+      "800"
+     ]
+    }
+   ],
+   "then": {
+    "c": "belueftung",
+    "only": [
+     "ohne"
+    ]
+   },
+   "message": "Belüftung: mit dieser Auswahl laut Katalog ohne Lüfter."
+  },
+  {
+   "when": [
+    {
+     "c": "breite",
+     "in": [
+      "800"
+     ]
+    },
+    {
+     "c": "hoehe",
+     "in": [
+      "1300"
+     ]
+    },
+    {
+     "c": "tiefe",
+     "in": [
+      "800"
+     ]
+    }
+   ],
+   "then": {
+    "c": "belueftung",
+    "only": [
+     "ohne"
+    ]
+   },
+   "message": "Belüftung: mit dieser Auswahl laut Katalog ohne Lüfter."
+  },
+  {
+   "when": [
+    {
+     "c": "breite",
+     "in": [
+      "800"
+     ]
+    },
+    {
+     "c": "hoehe",
+     "in": [
+      "2100"
+     ]
+    },
+    {
+     "c": "tiefe",
+     "in": [
+      "900",
+      "1000",
+      "1200"
+     ]
+    }
+   ],
+   "then": {
+    "c": "belueftung",
+    "only": [
+     "aktiv"
+    ]
+   },
+   "message": "Belüftung: mit dieser Auswahl laut Katalog 2 Aktivlüfter im Dach."
+  },
+  {
+   "when": [
+    {
+     "c": "belueftung",
+     "in": [
+      "aktiv"
+     ]
+    }
+   ],
+   "then": {
+    "c": "seiten",
+    "only": [
+     "ja"
+    ]
+   },
+   "message": "Seitenwände: mit dieser Auswahl laut Katalog mit Seitenwänden."
+  },
+  {
+   "when": [
+    {
+     "c": "tiefe",
+     "in": [
+      "600"
+     ]
+    }
+   ],
+   "then": {
+    "c": "luefter",
+    "only": [
+     "0",
+     "1"
+    ]
+   },
+   "message": "Bei 600 mm Tiefe ist im Dach nur Platz für ein weiteres Lüftermodul."
+  },
+  {
+   "when": [
+    {
+     "c": "belueftung",
+     "in": [
+      "aktiv"
+     ]
+    }
+   ],
+   "then": {
+    "c": "luefter",
+    "not": [
+     "2"
+    ]
+   },
+   "message": "Das Dach nimmt höchstens 6 Lüfter auf, bei Tiefe 600 höchstens 4. Zwei sind schon eingebaut."
+  },
+  {
+   "when": [
+    {
+     "c": "hoehe",
+     "in": [
+      "1300"
+     ]
+    }
+   ],
+   "then": {
+    "c": "schottung",
+    "only": [
+     "nein"
+    ]
+   },
+   "message": "Schottsets gibt es für die Höhen 2.000 und 2.200 mm."
+  },
+  {
+   "when": [
+    {
+     "c": "breite",
+     "in": [
+      "600"
+     ]
+    }
+   ],
+   "then": {
+    "c": "kabel",
+    "not": [
+     "manager"
+    ]
+   },
+   "message": "Der vertikale Kabelmanager passt nur in 700 und 800 mm breite Racks."
+  },
+  {
+   "when": [
+    {
+     "c": "hoehe",
+     "in": [
+      "1300"
+     ]
+    }
+   ],
+   "then": {
+    "c": "kabel",
+    "only": [
+     "ohne"
+    ]
+   },
+   "message": "Kabelmanager und Kabelrinne gibt es für die Höhen 2.000 und 2.200 mm."
+  },
+  {
+   "when": [
+    {
+     "c": "schottung",
+     "in": [
+      "ja"
+     ]
+    }
+   ],
+   "then": {
+    "c": "kabel",
+    "not": [
+     "manager"
+    ]
+   },
+   "message": "Mit vertikalem Kabelmanager ist ein eigenes Schottset nötig; bitte in der Anfrage angeben."
+  },
+  {
+   "when": [
+    {
+     "c": "breite",
+     "in": [
+      "600"
+     ]
+    },
+    {
+     "c": "pdus",
+     "notIn": [
+      "0"
+     ]
+    }
+   ],
+   "then": {
+    "c": "kabel",
+    "not": [
+     "rinne"
+    ]
+   },
+   "message": "Bis 700 mm Breite sitzen die PDUs dort, wo die Kabelrinne wäre."
+  },
+  {
+   "when": [
+    {
+     "c": "hoehe",
+     "in": [
+      "1300"
+     ]
+    }
+   ],
+   "then": {
+    "c": "pduart",
+    "only": [
+     "7860100",
+     "7860202"
+    ]
+   },
+   "message": "Diese PDU ist länger als das Rack hoch ist."
+  },
+  {
+   "when": [
+    {
+     "c": "breite",
+     "in": [
+      "600"
+     ]
+    },
+    {
+     "c": "tiefe",
+     "in": [
+      "600",
+      "800"
+     ]
+    }
+   ],
+   "then": {
+    "c": "pdus",
+    "only": [
+     "0"
+    ]
+   },
+   "message": "Bei 600 mm Breite und geringer Tiefe ist hinter der 19-Zoll-Ebene kein Platz für eine senkrechte PDU."
+  },
+  {
+   "when": [
+    {
+     "c": "hoehe",
+     "in": [
+      "1300"
+     ]
+    }
+   ],
+   "then": {
+    "c": "rangier",
+    "max": 4
+   },
+   "message": "Mehr passt nicht in 25 Höheneinheiten."
+  },
+  {
+   "when": [
+    {
+     "c": "hoehe",
+     "in": [
+      "1300"
+     ]
+    }
+   ],
+   "then": {
+    "c": "buerstenblenden",
+    "max": 2
+   },
+   "message": "Mehr passt nicht in 25 Höheneinheiten."
+  },
+  {
+   "when": [
+    {
+     "c": "hoehe",
+     "in": [
+      "1300"
+     ]
+    }
+   ],
+   "then": {
+    "c": "fachboeden",
+    "max": 2
+   },
+   "message": "Mehr passt nicht in 25 Höheneinheiten."
+  },
+  {
+   "when": [
+    {
+     "c": "hoehe",
+     "in": [
+      "1300"
+     ]
+    }
+   ],
+   "then": {
+    "c": "auszugboeden",
+    "max": 2
+   },
+   "message": "Mehr passt nicht in 25 Höheneinheiten."
+  },
+  {
+   "when": [
+    {
+     "c": "hoehe",
+     "in": [
+      "1300"
+     ]
+    }
+   ],
+   "then": {
+    "c": "blenden",
+    "max": 10
+   },
+   "message": "Mehr passt nicht in 25 Höheneinheiten."
+  },
+  {
+   "when": [
+    {
+     "c": "tiefe",
+     "in": [
+      "600"
+     ]
+    }
+   ],
+   "then": {
+    "c": "fachboeden",
+    "max": 0
+   },
+   "message": "Der Ebenenabstand von 347 mm ist für diesen Fachboden zu klein."
+  },
+  {
+   "when": [
+    {
+     "c": "tiefe",
+     "in": [
+      "600"
+     ]
+    }
+   ],
+   "then": {
+    "c": "auszugboeden",
+    "max": 0
+   },
+   "message": "Der Ebenenabstand von 347 mm ist für diesen Fachboden zu klein."
+  },
+  {
+   "when": [
+    {
+     "c": "tiefe",
+     "in": [
+      "600"
+     ]
+    }
+   ],
+   "then": {
+    "c": "schublade",
+    "only": [
+     "ohne",
+     "2"
+    ]
+   },
+   "message": "Die Schublade mit 1 HE braucht mehr Tiefe."
+  }
+ ],
+ "positions": [
+  {
+   "id": "grund",
+   "role": "main",
+   "name": "IS-1 Netzwerkrack {breite} × {hoehe} × {tiefe} mm",
+   "group": "Grundartikel",
+   "qty": 1,
+   "keys": [
+    "breite",
+    "hoehe",
+    "tiefe",
+    "tueren",
+    "belueftung",
+    "seiten",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "sap": "B55612061220",
+     "v": {
+      "breite": "600",
+      "hoehe": "1300",
+      "tiefe": "600",
+      "tueren": "1",
+      "belueftung": "ohne",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "price": null
+    },
+    {
+     "sap": "B55612061225",
+     "v": {
+      "breite": "600",
+      "hoehe": "1300",
+      "tiefe": "600",
+      "tueren": "1",
+      "belueftung": "ohne",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "price": null
+    },
+    {
+     "sap": "B55620061220",
+     "v": {
+      "breite": "600",
+      "hoehe": "2100",
+      "tiefe": "600",
+      "tueren": "1",
+      "belueftung": "ohne",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "price": null
+    },
+    {
+     "sap": "B55620061225",
+     "v": {
+      "breite": "600",
+      "hoehe": "2100",
+      "tiefe": "600",
+      "tueren": "1",
+      "belueftung": "ohne",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "price": null
+    },
+    {
+     "sap": "B55620081220",
+     "v": {
+      "breite": "600",
+      "hoehe": "2100",
+      "tiefe": "800",
+      "tueren": "1",
+      "belueftung": "ohne",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "price": null
+    },
+    {
+     "sap": "B55620081225",
+     "v": {
+      "breite": "600",
+      "hoehe": "2100",
+      "tiefe": "800",
+      "tueren": "1",
+      "belueftung": "ohne",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "price": null
+    },
+    {
+     "sap": "B55622081220",
+     "v": {
+      "breite": "600",
+      "hoehe": "2300",
+      "tiefe": "800",
+      "tueren": "1",
+      "belueftung": "ohne",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "price": null
+    },
+    {
+     "sap": "B55622081225",
+     "v": {
+      "breite": "600",
+      "hoehe": "2300",
+      "tiefe": "800",
+      "tueren": "1",
+      "belueftung": "ohne",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "price": null
+    },
+    {
+     "sap": "B55612061200",
+     "v": {
+      "breite": "600",
+      "hoehe": "1300",
+      "tiefe": "600",
+      "tueren": "1",
+      "belueftung": "ohne",
+      "seiten": "nein",
+      "farbe": "7035"
+     },
+     "price": null
+    },
+    {
+     "sap": "B55612061205",
+     "v": {
+      "breite": "600",
+      "hoehe": "1300",
+      "tiefe": "600",
+      "tueren": "1",
+      "belueftung": "ohne",
+      "seiten": "nein",
+      "farbe": "9005"
+     },
+     "price": null
+    },
+    {
+     "sap": "B55620061200",
+     "v": {
+      "breite": "600",
+      "hoehe": "2100",
+      "tiefe": "600",
+      "tueren": "1",
+      "belueftung": "ohne",
+      "seiten": "nein",
+      "farbe": "7035"
+     },
+     "price": null
+    },
+    {
+     "sap": "B55620061205",
+     "v": {
+      "breite": "600",
+      "hoehe": "2100",
+      "tiefe": "600",
+      "tueren": "1",
+      "belueftung": "ohne",
+      "seiten": "nein",
+      "farbe": "9005"
+     },
+     "price": null
+    },
+    {
+     "sap": "B55620081200",
+     "v": {
+      "breite": "600",
+      "hoehe": "2100",
+      "tiefe": "800",
+      "tueren": "1",
+      "belueftung": "ohne",
+      "seiten": "nein",
+      "farbe": "7035"
+     },
+     "price": null
+    },
+    {
+     "sap": "B55620081205",
+     "v": {
+      "breite": "600",
+      "hoehe": "2100",
+      "tiefe": "800",
+      "tueren": "1",
+      "belueftung": "ohne",
+      "seiten": "nein",
+      "farbe": "9005"
+     },
+     "price": null
+    },
+    {
+     "sap": "B55622081200",
+     "v": {
+      "breite": "600",
+      "hoehe": "2300",
+      "tiefe": "800",
+      "tueren": "1",
+      "belueftung": "ohne",
+      "seiten": "nein",
+      "farbe": "7035"
+     },
+     "price": null
+    },
+    {
+     "sap": "B55622081205",
+     "v": {
+      "breite": "600",
+      "hoehe": "2300",
+      "tiefe": "800",
+      "tueren": "1",
+      "belueftung": "ohne",
+      "seiten": "nein",
+      "farbe": "9005"
+     },
+     "price": null
+    },
+    {
+     "sap": "B55812081220",
+     "v": {
+      "breite": "800",
+      "hoehe": "1300",
+      "tiefe": "800",
+      "tueren": "1",
+      "belueftung": "ohne",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "price": null
+    },
+    {
+     "sap": "B55812081225",
+     "v": {
+      "breite": "800",
+      "hoehe": "1300",
+      "tiefe": "800",
+      "tueren": "1",
+      "belueftung": "ohne",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "price": null
+    },
+    {
+     "sap": "B55820081220",
+     "v": {
+      "breite": "800",
+      "hoehe": "2100",
+      "tiefe": "800",
+      "tueren": "1",
+      "belueftung": "ohne",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "price": null
+    },
+    {
+     "sap": "B55820081225",
+     "v": {
+      "breite": "800",
+      "hoehe": "2100",
+      "tiefe": "800",
+      "tueren": "1",
+      "belueftung": "ohne",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "price": null
+    },
+    {
+     "sap": "B55822081220",
+     "v": {
+      "breite": "800",
+      "hoehe": "2300",
+      "tiefe": "800",
+      "tueren": "1",
+      "belueftung": "ohne",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "price": null
+    },
+    {
+     "sap": "B55822081225",
+     "v": {
+      "breite": "800",
+      "hoehe": "2300",
+      "tiefe": "800",
+      "tueren": "1",
+      "belueftung": "ohne",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "price": null
+    },
+    {
+     "sap": "B55812081200",
+     "v": {
+      "breite": "800",
+      "hoehe": "1300",
+      "tiefe": "800",
+      "tueren": "1",
+      "belueftung": "ohne",
+      "seiten": "nein",
+      "farbe": "7035"
+     },
+     "price": null
+    },
+    {
+     "sap": "B55812081205",
+     "v": {
+      "breite": "800",
+      "hoehe": "1300",
+      "tiefe": "800",
+      "tueren": "1",
+      "belueftung": "ohne",
+      "seiten": "nein",
+      "farbe": "9005"
+     },
+     "price": null
+    },
+    {
+     "sap": "B55820081200",
+     "v": {
+      "breite": "800",
+      "hoehe": "2100",
+      "tiefe": "800",
+      "tueren": "1",
+      "belueftung": "ohne",
+      "seiten": "nein",
+      "farbe": "7035"
+     },
+     "price": null
+    },
+    {
+     "sap": "B55820081205",
+     "v": {
+      "breite": "800",
+      "hoehe": "2100",
+      "tiefe": "800",
+      "tueren": "1",
+      "belueftung": "ohne",
+      "seiten": "nein",
+      "farbe": "9005"
+     },
+     "price": null
+    },
+    {
+     "sap": "B55822081200",
+     "v": {
+      "breite": "800",
+      "hoehe": "2300",
+      "tiefe": "800",
+      "tueren": "1",
+      "belueftung": "ohne",
+      "seiten": "nein",
+      "farbe": "7035"
+     },
+     "price": null
+    },
+    {
+     "sap": "B55822081205",
+     "v": {
+      "breite": "800",
+      "hoehe": "2300",
+      "tiefe": "800",
+      "tueren": "1",
+      "belueftung": "ohne",
+      "seiten": "nein",
+      "farbe": "9005"
+     },
+     "price": null
+    },
+    {
+     "sap": "B55820084520",
+     "v": {
+      "breite": "800",
+      "hoehe": "2100",
+      "tiefe": "800",
+      "tueren": "2",
+      "belueftung": "ohne",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "price": null
+    },
+    {
+     "sap": "B55820084525",
+     "v": {
+      "breite": "800",
+      "hoehe": "2100",
+      "tiefe": "800",
+      "tueren": "2",
+      "belueftung": "ohne",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "price": null
+    },
+    {
+     "sap": "B55822084520",
+     "v": {
+      "breite": "800",
+      "hoehe": "2300",
+      "tiefe": "800",
+      "tueren": "2",
+      "belueftung": "ohne",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "price": null
+    },
+    {
+     "sap": "B55822084525",
+     "v": {
+      "breite": "800",
+      "hoehe": "2300",
+      "tiefe": "800",
+      "tueren": "2",
+      "belueftung": "ohne",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "price": null
+    },
+    {
+     "sap": "B55820084500",
+     "v": {
+      "breite": "800",
+      "hoehe": "2100",
+      "tiefe": "800",
+      "tueren": "2",
+      "belueftung": "ohne",
+      "seiten": "nein",
+      "farbe": "7035"
+     },
+     "price": null
+    },
+    {
+     "sap": "B55820084505",
+     "v": {
+      "breite": "800",
+      "hoehe": "2100",
+      "tiefe": "800",
+      "tueren": "2",
+      "belueftung": "ohne",
+      "seiten": "nein",
+      "farbe": "9005"
+     },
+     "price": null
+    },
+    {
+     "sap": "B55822084500",
+     "v": {
+      "breite": "800",
+      "hoehe": "2300",
+      "tiefe": "800",
+      "tueren": "2",
+      "belueftung": "ohne",
+      "seiten": "nein",
+      "farbe": "7035"
+     },
+     "price": null
+    },
+    {
+     "sap": "B55822084505",
+     "v": {
+      "breite": "800",
+      "hoehe": "2300",
+      "tiefe": "800",
+      "tueren": "2",
+      "belueftung": "ohne",
+      "seiten": "nein",
+      "farbe": "9005"
+     },
+     "price": null
+    },
+    {
+     "sap": "B56612061220",
+     "v": {
+      "breite": "600",
+      "hoehe": "1300",
+      "tiefe": "600",
+      "tueren": "1",
+      "belueftung": "aktiv",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "price": null
+    },
+    {
+     "sap": "B56612061225",
+     "v": {
+      "breite": "600",
+      "hoehe": "1300",
+      "tiefe": "600",
+      "tueren": "1",
+      "belueftung": "aktiv",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "price": null
+    },
+    {
+     "sap": "B56820081220",
+     "v": {
+      "breite": "800",
+      "hoehe": "2100",
+      "tiefe": "800",
+      "tueren": "1",
+      "belueftung": "aktiv",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "price": null
+    },
+    {
+     "sap": "B56820081225",
+     "v": {
+      "breite": "800",
+      "hoehe": "2100",
+      "tiefe": "800",
+      "tueren": "1",
+      "belueftung": "aktiv",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "price": null
+    },
+    {
+     "sap": "B56820091220",
+     "v": {
+      "breite": "800",
+      "hoehe": "2100",
+      "tiefe": "900",
+      "tueren": "1",
+      "belueftung": "aktiv",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "price": null
+    },
+    {
+     "sap": "B56820091225",
+     "v": {
+      "breite": "800",
+      "hoehe": "2100",
+      "tiefe": "900",
+      "tueren": "1",
+      "belueftung": "aktiv",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "price": null
+    },
+    {
+     "sap": "B56820101220",
+     "v": {
+      "breite": "800",
+      "hoehe": "2100",
+      "tiefe": "1000",
+      "tueren": "1",
+      "belueftung": "aktiv",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "price": null
+    },
+    {
+     "sap": "B56820101225",
+     "v": {
+      "breite": "800",
+      "hoehe": "2100",
+      "tiefe": "1000",
+      "tueren": "1",
+      "belueftung": "aktiv",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "price": null
+    },
+    {
+     "sap": "B56820121220",
+     "v": {
+      "breite": "800",
+      "hoehe": "2100",
+      "tiefe": "1200",
+      "tueren": "1",
+      "belueftung": "aktiv",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "price": null
+    },
+    {
+     "sap": "B56820121225",
+     "v": {
+      "breite": "800",
+      "hoehe": "2100",
+      "tiefe": "1200",
+      "tueren": "1",
+      "belueftung": "aktiv",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "price": null
+    },
+    {
+     "sap": "B56820084520",
+     "v": {
+      "breite": "800",
+      "hoehe": "2100",
+      "tiefe": "800",
+      "tueren": "2",
+      "belueftung": "aktiv",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "price": null
+    },
+    {
+     "sap": "B56820084525",
+     "v": {
+      "breite": "800",
+      "hoehe": "2100",
+      "tiefe": "800",
+      "tueren": "2",
+      "belueftung": "aktiv",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "price": null
+    },
+    {
+     "sap": "B56820104520",
+     "v": {
+      "breite": "800",
+      "hoehe": "2100",
+      "tiefe": "1000",
+      "tueren": "2",
+      "belueftung": "aktiv",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "price": null
+    },
+    {
+     "sap": "B56820104525",
+     "v": {
+      "breite": "800",
+      "hoehe": "2100",
+      "tiefe": "1000",
+      "tueren": "2",
+      "belueftung": "aktiv",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "price": null
+    },
+    {
+     "sap": "B56820124520",
+     "v": {
+      "breite": "800",
+      "hoehe": "2100",
+      "tiefe": "1200",
+      "tueren": "2",
+      "belueftung": "aktiv",
+      "seiten": "ja",
+      "farbe": "7035"
+     },
+     "price": null
+    },
+    {
+     "sap": "B56820124525",
+     "v": {
+      "breite": "800",
+      "hoehe": "2100",
+      "tiefe": "1200",
+      "tueren": "2",
+      "belueftung": "aktiv",
+      "seiten": "ja",
+      "farbe": "9005"
+     },
+     "price": null
+    }
+   ]
+  },
+  {
+   "id": "sockel",
+   "role": "option",
+   "name": "Sockel {sockel.name}",
+   "qty": 1,
+   "keys": [
+    "breite",
+    "tiefe",
+    "farbe",
+    "sockel"
+   ],
+   "rows": [
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "600",
+      "sockel": "200-luft",
+      "farbe": "7035"
+     },
+     "sap": "506966200",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "600",
+      "sockel": "200-luft",
+      "farbe": "9005"
+     },
+     "sap": "506966250",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "600",
+      "sockel": "200-zu",
+      "farbe": "7035"
+     },
+     "sap": "506966300",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "600",
+      "sockel": "200-zu",
+      "farbe": "9005"
+     },
+     "sap": "506966350",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "800",
+      "sockel": "200-luft",
+      "farbe": "7035"
+     },
+     "sap": "506968200",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "800",
+      "sockel": "200-luft",
+      "farbe": "9005"
+     },
+     "sap": "506968250",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "800",
+      "sockel": "200-zu",
+      "farbe": "7035"
+     },
+     "sap": "506968300",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "800",
+      "sockel": "200-zu",
+      "farbe": "9005"
+     },
+     "sap": "506968350",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "900",
+      "sockel": "200-luft",
+      "farbe": "7035"
+     },
+     "sap": "506969200",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "900",
+      "sockel": "200-luft",
+      "farbe": "9005"
+     },
+     "sap": "506969250",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "900",
+      "sockel": "200-zu",
+      "farbe": "7035"
+     },
+     "sap": "506969300",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "900",
+      "sockel": "200-zu",
+      "farbe": "9005"
+     },
+     "sap": "506969350",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "1000",
+      "sockel": "200-luft",
+      "farbe": "7035"
+     },
+     "sap": "506961200",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "1000",
+      "sockel": "200-luft",
+      "farbe": "9005"
+     },
+     "sap": "506961250",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "1000",
+      "sockel": "200-zu",
+      "farbe": "7035"
+     },
+     "sap": "506961300",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "1000",
+      "sockel": "200-zu",
+      "farbe": "9005"
+     },
+     "sap": "506961350",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "1200",
+      "sockel": "200-luft",
+      "farbe": "7035"
+     },
+     "sap": "506962200",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "1200",
+      "sockel": "200-luft",
+      "farbe": "9005"
+     },
+     "sap": "506962250",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "1200",
+      "sockel": "200-zu",
+      "farbe": "7035"
+     },
+     "sap": "506962300",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "1200",
+      "sockel": "200-zu",
+      "farbe": "9005"
+     },
+     "sap": "506962350",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "800",
+      "sockel": "200-luft",
+      "farbe": "7035"
+     },
+     "sap": "506922200",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "800",
+      "sockel": "200-luft",
+      "farbe": "9005"
+     },
+     "sap": "506922250",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "800",
+      "sockel": "200-zu",
+      "farbe": "7035"
+     },
+     "sap": "506924200",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "800",
+      "sockel": "200-zu",
+      "farbe": "9005"
+     },
+     "sap": "506924250",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "900",
+      "sockel": "200-luft",
+      "farbe": "7035"
+     },
+     "sap": "506926200",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "900",
+      "sockel": "200-luft",
+      "farbe": "9005"
+     },
+     "sap": "506926250",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "900",
+      "sockel": "200-zu",
+      "farbe": "7035"
+     },
+     "sap": "506925200",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "900",
+      "sockel": "200-zu",
+      "farbe": "9005"
+     },
+     "sap": "506925250",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "1000",
+      "sockel": "200-luft",
+      "farbe": "7035"
+     },
+     "sap": "506928200",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "1000",
+      "sockel": "200-luft",
+      "farbe": "9005"
+     },
+     "sap": "506928260",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "1000",
+      "sockel": "200-zu",
+      "farbe": "7035"
+     },
+     "sap": "506923200",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "1000",
+      "sockel": "200-zu",
+      "farbe": "9005"
+     },
+     "sap": "506923250",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "1200",
+      "sockel": "200-luft",
+      "farbe": "7035"
+     },
+     "sap": "506921200",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "1200",
+      "sockel": "200-luft",
+      "farbe": "9005"
+     },
+     "sap": "506921250",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "1200",
+      "sockel": "200-zu",
+      "farbe": "7035"
+     },
+     "sap": "506927200",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "1200",
+      "sockel": "200-zu",
+      "farbe": "9005"
+     },
+     "sap": "506927260",
+     "price": null
+    }
+   ],
+   "group": "Zubehör",
+   "when": [
+    {
+     "c": "sockel",
+     "notIn": [
+      "100-luft"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "boden",
+   "role": "option",
+   "name": "Bodenmodul {boden.name}",
+   "qty": 1,
+   "keys": [
+    "breite",
+    "tiefe",
+    "boden"
+   ],
+   "rows": [
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "600",
+      "boden": "kabel"
+     },
+     "sap": "507006060",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "600",
+      "boden": "zu"
+     },
+     "sap": "509606000",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "800",
+      "boden": "kabel"
+     },
+     "sap": "507006080",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "800",
+      "boden": "zu"
+     },
+     "sap": "509608000",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "900",
+      "boden": "kabel"
+     },
+     "sap": "507006090",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "900",
+      "boden": "zu"
+     },
+     "sap": "509609000",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "1000",
+      "boden": "kabel"
+     },
+     "sap": "507006100",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "1000",
+      "boden": "zu"
+     },
+     "sap": "509601000",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "1200",
+      "boden": "kabel"
+     },
+     "sap": "507006120",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "1200",
+      "boden": "zu"
+     },
+     "sap": "509601200",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "800",
+      "boden": "kabel"
+     },
+     "sap": "507008080",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "800",
+      "boden": "zu"
+     },
+     "sap": "508808000",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "900",
+      "boden": "kabel"
+     },
+     "sap": "507008090",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "900",
+      "boden": "zu"
+     },
+     "sap": "508809000",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "1000",
+      "boden": "kabel"
+     },
+     "sap": "507008100",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "1000",
+      "boden": "zu"
+     },
+     "sap": "508801000",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "1200",
+      "boden": "kabel"
+     },
+     "sap": "507008120",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "1200",
+      "boden": "zu"
+     },
+     "sap": "508801200",
+     "price": null
+    }
+   ],
+   "group": "Zubehör",
+   "when": [
+    {
+     "c": "boden",
+     "notIn": [
+      "ohne"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "luefter",
+   "role": "option",
+   "name": "Lüftermodul 2-fach",
+   "qty": "{luefter}",
+   "sap": "7719300",
+   "text": "Lüftermodul 2-fach",
+   "when": [
+    {
+     "c": "luefter",
+     "notIn": [
+      "0"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "griffe",
+   "role": "option",
+   "name": "e-lock Griff, {schloss.name}",
+   "qty": 2,
+   "keys": [
+    "schloss"
+   ],
+   "rows": [
+    {
+     "v": {
+      "schloss": "funk"
+     },
+     "sap": "7809010",
+     "price": null
+    },
+    {
+     "v": {
+      "schloss": "kabel"
+     },
+     "sap": "7809000",
+     "price": null
+    },
+    {
+     "v": {
+      "schloss": "allein"
+     },
+     "sap": "7809020",
+     "price": null
+    }
+   ],
+   "group": "Zubehör",
+   "when": [
+    {
+     "c": "schloss",
+     "notIn": [
+      "griff"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "schott",
+   "role": "option",
+   "name": "Schottset",
+   "qty": 1,
+   "keys": [
+    "breite",
+    "hoehe",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "breite": "600",
+      "hoehe": "2100",
+      "farbe": "7035"
+     },
+     "sap": "506602000",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "hoehe": "2100",
+      "farbe": "9005"
+     },
+     "sap": "506602050",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "hoehe": "2300",
+      "farbe": "7035"
+     },
+     "sap": "506602200",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "hoehe": "2300",
+      "farbe": "9005"
+     },
+     "sap": "506602250",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "hoehe": "2100",
+      "farbe": "7035"
+     },
+     "sap": "506802000",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "hoehe": "2100",
+      "farbe": "9005"
+     },
+     "sap": "506802050",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "hoehe": "2300",
+      "farbe": "7035"
+     },
+     "sap": "506802200",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "hoehe": "2300",
+      "farbe": "9005"
+     },
+     "sap": "506802250",
+     "price": null
+    }
+   ],
+   "group": "Zubehör",
+   "when": [
+    {
+     "c": "schottung",
+     "in": [
+      "ja"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kabelrinne",
+   "role": "option",
+   "name": "Kabelrinne B 100",
+   "qty": 2,
+   "keys": [
+    "hoehe",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "hoehe": "2100",
+      "farbe": "7035"
+     },
+     "sap": "506102000",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2100",
+      "farbe": "9005"
+     },
+     "sap": "506102050",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2300",
+      "farbe": "7035"
+     },
+     "sap": "506102200",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2300",
+      "farbe": "9005"
+     },
+     "sap": "506102250",
+     "price": null
+    }
+   ],
+   "group": "Zubehör",
+   "when": [
+    {
+     "c": "kabel",
+     "in": [
+      "rinne"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kabelmanager",
+   "role": "option",
+   "name": "Kabelmanager vertikal",
+   "qty": "{breite} / 100 - 6",
+   "keys": [
+    "breite",
+    "hoehe",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "breite": "800",
+      "hoehe": "2100",
+      "farbe": "7035"
+     },
+     "sap": "506001000",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "hoehe": "2100",
+      "farbe": "9005"
+     },
+     "sap": "506001050",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "hoehe": "2300",
+      "farbe": "7035"
+     },
+     "sap": "506002000",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "hoehe": "2300",
+      "farbe": "9005"
+     },
+     "sap": "506002050",
+     "price": null
+    }
+   ],
+   "group": "Zubehör",
+   "when": [
+    {
+     "c": "kabel",
+     "in": [
+      "manager"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pdu",
+   "role": "option",
+   "name": "iFlex Rack PDU {pduart.name}",
+   "qty": "{pdus}",
+   "keys": [
+    "pduart"
+   ],
+   "rows": [
+    {
+     "v": {
+      "pduart": "7860100"
+     },
+     "sap": "7860100",
+     "price": null
+    },
+    {
+     "v": {
+      "pduart": "7860112"
+     },
+     "sap": "7860112",
+     "price": null
+    },
+    {
+     "v": {
+      "pduart": "7860124"
+     },
+     "sap": "7860124",
+     "price": null
+    },
+    {
+     "v": {
+      "pduart": "7860202"
+     },
+     "sap": "7860202",
+     "price": null
+    },
+    {
+     "v": {
+      "pduart": "7860206"
+     },
+     "sap": "7860206",
+     "price": null
+    },
+    {
+     "v": {
+      "pduart": "7860208"
+     },
+     "sap": "7860208",
+     "price": null
+    },
+    {
+     "v": {
+      "pduart": "7860226"
+     },
+     "sap": "7860226",
+     "price": null
+    },
+    {
+     "v": {
+      "pduart": "7860228"
+     },
+     "sap": "7860228",
+     "price": null
+    },
+    {
+     "v": {
+      "pduart": "7860306"
+     },
+     "sap": "7860306",
+     "price": null
+    }
+   ],
+   "group": "Stromverteilung",
+   "when": [
+    {
+     "c": "pdus",
+     "notIn": [
+      "0"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pduwinkel",
+   "role": "option",
+   "name": "IS-1 Montageset Smart PDU 1",
+   "qty": "{pdus}",
+   "sap": "7782740",
+   "text": "IS-1 Montageset Smart PDU 1",
+   "when": [
+    {
+     "c": "pdus",
+     "notIn": [
+      "0"
+     ]
+    }
+   ],
+   "group": "Stromverteilung"
+  },
+  {
+   "id": "rangier",
+   "role": "option",
+   "name": "Rangierpanel {rangierart.name}",
+   "qty": "{rangier}",
+   "keys": [
+    "rangierart",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "rangierart": "kunststoff",
+      "farbe": "7035"
+     },
+     "sap": "7970000",
+     "price": null
+    },
+    {
+     "v": {
+      "rangierart": "kunststoff",
+      "farbe": "9005"
+     },
+     "sap": "7970050",
+     "price": null
+    },
+    {
+     "v": {
+      "rangierart": "stahl1",
+      "farbe": "7035"
+     },
+     "sap": "7979100",
+     "price": null
+    },
+    {
+     "v": {
+      "rangierart": "stahl1",
+      "farbe": "9005"
+     },
+     "sap": "7979250",
+     "price": null
+    },
+    {
+     "v": {
+      "rangierart": "chrom75",
+      "farbe": "7035"
+     },
+     "sap": "7979000",
+     "price": null
+    },
+    {
+     "v": {
+      "rangierart": "chrom75",
+      "farbe": "9005"
+     },
+     "sap": "7979050",
+     "price": null
+    },
+    {
+     "v": {
+      "rangierart": "chrom110",
+      "farbe": "7035"
+     },
+     "sap": "7979600",
+     "price": null
+    },
+    {
+     "v": {
+      "rangierart": "chrom110",
+      "farbe": "9005"
+     },
+     "sap": "7979650",
+     "price": null
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "buerste",
+   "role": "option",
+   "name": "Kabeleinführblende SnapIn (VE 2)",
+   "qty": "{buerstenblenden} / 2",
+   "keys": [
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "farbe": "7035"
+     },
+     "sap": "507977600",
+     "price": null
+    },
+    {
+     "v": {
+      "farbe": "9005"
+     },
+     "sap": "507977650",
+     "price": null
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "blende",
+   "role": "option",
+   "name": "Blindblende SnapIn 1 HE (VE 10)",
+   "qty": "{blenden} / 10",
+   "keys": [
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "farbe": "7035"
+     },
+     "sap": "507976000",
+     "price": null
+    },
+    {
+     "v": {
+      "farbe": "9005"
+     },
+     "sap": "507976050",
+     "price": null
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "boeden",
+   "role": "option",
+   "name": "Fachboden fest 1 HE",
+   "qty": "{fachboeden}",
+   "keys": [
+    "tiefe",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "tiefe": "800",
+      "farbe": "7035"
+     },
+     "sap": "6550500",
+     "price": null
+    },
+    {
+     "v": {
+      "tiefe": "800",
+      "farbe": "9005"
+     },
+     "sap": "6550550",
+     "price": null
+    },
+    {
+     "v": {
+      "tiefe": "900",
+      "farbe": "7035"
+     },
+     "sap": "6550600",
+     "price": null
+    },
+    {
+     "v": {
+      "tiefe": "900",
+      "farbe": "9005"
+     },
+     "sap": "6550650",
+     "price": null
+    },
+    {
+     "v": {
+      "tiefe": "1000",
+      "farbe": "7035"
+     },
+     "sap": "6550600",
+     "price": null
+    },
+    {
+     "v": {
+      "tiefe": "1000",
+      "farbe": "9005"
+     },
+     "sap": "6550650",
+     "price": null
+    },
+    {
+     "v": {
+      "tiefe": "1200",
+      "farbe": "7035"
+     },
+     "sap": "6550600",
+     "price": null
+    },
+    {
+     "v": {
+      "tiefe": "1200",
+      "farbe": "9005"
+     },
+     "sap": "6550650",
+     "price": null
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "auszug",
+   "role": "option",
+   "name": "Fachboden Vollauszug",
+   "qty": "{auszugboeden}",
+   "keys": [
+    "tiefe",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "tiefe": "800",
+      "farbe": "7035"
+     },
+     "sap": "6760500",
+     "price": null
+    },
+    {
+     "v": {
+      "tiefe": "800",
+      "farbe": "9005"
+     },
+     "sap": "6760550",
+     "price": null
+    },
+    {
+     "v": {
+      "tiefe": "900",
+      "farbe": "7035"
+     },
+     "sap": "6760500",
+     "price": null
+    },
+    {
+     "v": {
+      "tiefe": "900",
+      "farbe": "9005"
+     },
+     "sap": "6760550",
+     "price": null
+    },
+    {
+     "v": {
+      "tiefe": "1000",
+      "farbe": "7035"
+     },
+     "sap": "6760500",
+     "price": null
+    },
+    {
+     "v": {
+      "tiefe": "1000",
+      "farbe": "9005"
+     },
+     "sap": "6760550",
+     "price": null
+    },
+    {
+     "v": {
+      "tiefe": "1200",
+      "farbe": "7035"
+     },
+     "sap": "6760500",
+     "price": null
+    },
+    {
+     "v": {
+      "tiefe": "1200",
+      "farbe": "9005"
+     },
+     "sap": "6760550",
+     "price": null
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "schublade",
+   "role": "option",
+   "name": "Dokumentenschublade {schublade.name}",
+   "qty": 1,
+   "keys": [
+    "schublade",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "schublade": "1",
+      "farbe": "7035"
+     },
+     "sap": "7963500",
+     "price": null
+    },
+    {
+     "v": {
+      "schublade": "1",
+      "farbe": "9005"
+     },
+     "sap": "7963550",
+     "price": null
+    },
+    {
+     "v": {
+      "schublade": "2",
+      "farbe": "7035"
+     },
+     "sap": "7540500",
+     "price": null
+    },
+    {
+     "v": {
+      "schublade": "2",
+      "farbe": "9005"
+     },
+     "sap": "7800015",
+     "price": null
+    }
+   ],
+   "group": "Zubehör",
+   "when": [
+    {
+     "c": "schublade",
+     "notIn": [
+      "ohne"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "leuchte",
+   "role": "option",
+   "name": "Innenleuchte LED",
+   "qty": 1,
+   "sap": "7764200",
+   "text": "Innenleuchte LED",
+   "when": [
+    {
+     "c": "leuchte",
+     "in": [
+      "ja"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  }
+ ],
+ "name": "IS-1 Netzwerkrack",
+ "category": "Racks",
+ "tagline": "Sichttür mit Sicherheitsglas, 25 bis 47 HE",
+ "startseite": [
+  {
+   "bild": "bilder/start-glas.webp",
+   "text": "Sichttür",
+   "werte": {}
+  },
+  {
+   "bild": "bilder/start-offen.webp",
+   "text": "mit Rangierpanels",
+   "werte": {
+    "rangier": 4,
+    "buerstenblenden": 2,
+    "fachboeden": 1
+   }
+  }
+ ],
+ "groups": [
+  {
+   "id": "masse",
+   "name": "Größe und Farbe"
+  },
+  {
+   "id": "verkleidung",
+   "name": "Türen und Wände"
+  },
+  {
+   "id": "unterbau",
+   "name": "Boden und Dach"
+  },
+  {
+   "id": "kabel",
+   "name": "Kabel und Strom",
+   "ansicht": "open"
+  },
+  {
+   "id": "innen",
+   "name": "19-Zoll-Einbau",
+   "ansicht": "open"
+  }
+ ],
+ "characteristics": [
+  {
+   "id": "breite",
+   "name": "Breite",
+   "group": "masse",
+   "default": "800",
+   "values": [
+    {
+     "id": "600",
+     "name": "600 mm",
+     "code": "600"
+    },
+    {
+     "id": "800",
+     "name": "800 mm",
+     "code": "800"
+    }
+   ]
+  },
+  {
+   "id": "hoehe",
+   "name": "Höhe",
+   "group": "masse",
+   "default": "2100",
+   "values": [
+    {
+     "id": "1300",
+     "name": "1.200 mm + Sockel",
+     "code": "1300",
+     "zusatz": "25 HE"
+    },
+    {
+     "id": "2100",
+     "name": "2.000 mm + Sockel",
+     "code": "2100",
+     "zusatz": "43 HE"
+    },
+    {
+     "id": "2300",
+     "name": "2.200 mm + Sockel",
+     "code": "2300",
+     "zusatz": "47 HE"
+    }
+   ]
+  },
+  {
+   "id": "tiefe",
+   "name": "Tiefe",
+   "group": "masse",
+   "default": "800",
+   "values": [
+    {
+     "id": "600",
+     "name": "600 mm",
+     "code": "600"
+    },
+    {
+     "id": "800",
+     "name": "800 mm",
+     "code": "800"
+    },
+    {
+     "id": "900",
+     "name": "900 mm",
+     "code": "900"
+    },
+    {
+     "id": "1000",
+     "name": "1.000 mm",
+     "code": "1000"
+    },
+    {
+     "id": "1200",
+     "name": "1.200 mm",
+     "code": "1200"
+    }
+   ]
+  },
+  {
+   "id": "farbe",
+   "name": "Farbe",
+   "group": "masse",
+   "default": "7035",
+   "values": [
+    {
+     "id": "7035",
+     "name": "Lichtgrau (RAL 7035)",
+     "code": "7035"
+    },
+    {
+     "id": "9005",
+     "name": "Tiefschwarz (RAL 9005)",
+     "code": "9005"
+    }
+   ]
+  },
+  {
+   "id": "tueren",
+   "name": "Türen",
+   "group": "verkleidung",
+   "default": "1",
+   "values": [
+    {
+     "id": "1",
+     "name": "einflüglig",
+     "code": "1"
+    },
+    {
+     "id": "2",
+     "name": "geteilt, zweiflüglig",
+     "code": "2"
+    }
+   ]
+  },
+  {
+   "id": "belueftung",
+   "name": "Belüftung",
+   "group": "verkleidung",
+   "default": "ohne",
+   "values": [
+    {
+     "id": "ohne",
+     "name": "ohne Lüfter",
+     "code": "ohne"
+    },
+    {
+     "id": "aktiv",
+     "name": "2 Aktivlüfter im Dach",
+     "code": "aktiv"
+    }
+   ]
+  },
+  {
+   "id": "seiten",
+   "name": "Seitenwände",
+   "group": "verkleidung",
+   "default": "ja",
+   "values": [
+    {
+     "id": "ja",
+     "name": "mit Seitenwänden",
+     "code": "ja"
+    },
+    {
+     "id": "nein",
+     "name": "ohne, zum Anreihen",
+     "code": "nein"
+    }
+   ]
+  },
+  {
+   "id": "schloss",
+   "name": "Griff",
+   "group": "verkleidung",
+   "default": "griff",
+   "values": [
+    {
+     "id": "griff",
+     "name": "Schwenkhebelgriff",
+     "code": "griff",
+     "zusatz": "Profilhalbzylinder 30/10, EK333"
+    },
+    {
+     "id": "funk",
+     "name": "e-lock Griff, Funk",
+     "code": "funk",
+     "zusatz": "RFID im Griff"
+    },
+    {
+     "id": "kabel",
+     "name": "e-lock Griff, verkabelt",
+     "code": "kabel",
+     "zusatz": "RFID im Griff"
+    },
+    {
+     "id": "allein",
+     "name": "e-lock Griff, stand-alone",
+     "code": "allein",
+     "zusatz": "RFID im Griff"
+    }
+   ]
+  },
+  {
+   "id": "sockel",
+   "name": "Sockel",
+   "group": "unterbau",
+   "default": "100-luft",
+   "values": [
+    {
+     "id": "100-luft",
+     "name": "H 100 belüftet",
+     "code": "100-luft",
+     "zusatz": "im Lieferumfang"
+    },
+    {
+     "id": "200-luft",
+     "name": "H 200 belüftet",
+     "code": "200-luft"
+    },
+    {
+     "id": "200-zu",
+     "name": "H 200 geschlossen",
+     "code": "200-zu"
+    }
+   ]
+  },
+  {
+   "id": "boden",
+   "name": "Bodenmodul",
+   "group": "unterbau",
+   "default": "ohne",
+   "values": [
+    {
+     "id": "ohne",
+     "name": "offener Bodenrahmen",
+     "code": "ohne"
+    },
+    {
+     "id": "kabel",
+     "name": "mit Kabeleinführung",
+     "code": "kabel",
+     "zusatz": "Bürstenleiste"
+    },
+    {
+     "id": "zu",
+     "name": "geschlossen",
+     "code": "zu"
+    }
+   ]
+  },
+  {
+   "id": "luefter",
+   "name": "Aktivlüfter im Dach",
+   "group": "unterbau",
+   "default": "0",
+   "values": [
+    {
+     "id": "0",
+     "name": "keine weiteren",
+     "code": "0"
+    },
+    {
+     "id": "1",
+     "name": "1 Modul, 2 Lüfter",
+     "code": "1"
+    },
+    {
+     "id": "2",
+     "name": "2 Module, 4 Lüfter",
+     "code": "2"
+    }
+   ]
+  },
+  {
+   "id": "schottung",
+   "name": "Schottset",
+   "group": "kabel",
+   "default": "nein",
+   "values": [
+    {
+     "id": "nein",
+     "name": "ohne",
+     "code": "nein"
+    },
+    {
+     "id": "ja",
+     "name": "mit Schottblenden",
+     "code": "ja",
+     "zusatz": "trennt Warm- und Kaltbereich"
+    }
+   ]
+  },
+  {
+   "id": "kabel",
+   "name": "Kabelführung",
+   "group": "kabel",
+   "default": "ohne",
+   "values": [
+    {
+     "id": "ohne",
+     "name": "ohne",
+     "code": "ohne"
+    },
+    {
+     "id": "manager",
+     "name": "Kabelmanager vertikal",
+     "code": "manager",
+     "zusatz": "90 × 112 mm, L-Finger je HE"
+    },
+    {
+     "id": "rinne",
+     "name": "Kabelrinne hinten",
+     "code": "rinne",
+     "zusatz": "Breite 100 mm"
+    }
+   ]
+  },
+  {
+   "id": "pdus",
+   "name": "iFlex Rack PDU",
+   "group": "kabel",
+   "default": "0",
+   "values": [
+    {
+     "id": "0",
+     "name": "ohne",
+     "code": "0"
+    },
+    {
+     "id": "1",
+     "name": "1 PDU",
+     "code": "1"
+    },
+    {
+     "id": "2",
+     "name": "2 PDUs, Feed A und B",
+     "code": "2"
+    }
+   ]
+  },
+  {
+   "id": "pduart",
+   "name": "PDU-Typ",
+   "group": "kabel",
+   "default": "7860206",
+   "values": [
+    {
+     "id": "7860100",
+     "name": "Basic",
+     "code": "7860100",
+     "zusatz": "24 × C13, 3 × C19, 16 A, 805 mm"
+    },
+    {
+     "id": "7860112",
+     "name": "Basic",
+     "code": "7860112",
+     "zusatz": "36 × C13, 6 × C19, 3 × 16 A, 1.250 mm"
+    },
+    {
+     "id": "7860124",
+     "name": "Basic",
+     "code": "7860124",
+     "zusatz": "36 × C13, 6 × C19, 3 × 32 A, 1.425 mm"
+    },
+    {
+     "id": "7860202",
+     "name": "Smart, Messung am Eingang",
+     "code": "7860202",
+     "zusatz": "18 × C13, 4 × C19, 16 A, 850 mm"
+    },
+    {
+     "id": "7860206",
+     "name": "Smart, Messung am Eingang",
+     "code": "7860206",
+     "zusatz": "36 × C13, 6 × C19, 3 × 16 A, 1.380 mm"
+    },
+    {
+     "id": "7860208",
+     "name": "Smart, Messung am Eingang",
+     "code": "7860208",
+     "zusatz": "36 × C13, 12 × C19, 3 × 32 A, 1.765 mm"
+    },
+    {
+     "id": "7860226",
+     "name": "Smart, Messung und schaltbar",
+     "code": "7860226",
+     "zusatz": "24 × C13, 6 × C19, 3 × 16 A, 1.565 mm"
+    },
+    {
+     "id": "7860228",
+     "name": "Smart, Messung und schaltbar",
+     "code": "7860228",
+     "zusatz": "24 × C13, 6 × C19, 3 × 32 A, 1.745 mm"
+    },
+    {
+     "id": "7860306",
+     "name": "Smart, Messung am Eingang mit RCM",
+     "code": "7860306",
+     "zusatz": "36 × C13, 6 × C19, 3 × 16 A, 1.430 mm"
+    }
+   ],
+   "showIf": [
+    {
+     "c": "pdus",
+     "notIn": [
+      "0"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rangier",
+   "name": "Rangierpanel 1 HE",
+   "group": "innen",
+   "type": "quantity",
+   "min": 0,
+   "max": 6,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück"
+  },
+  {
+   "id": "rangierart",
+   "name": "Rangierbügel",
+   "group": "innen",
+   "default": "kunststoff",
+   "values": [
+    {
+     "id": "kunststoff",
+     "name": "Kunststoff, 56 mm",
+     "code": "kunststoff"
+    },
+    {
+     "id": "stahl1",
+     "name": "gekantet, 70 mm",
+     "code": "stahl1"
+    },
+    {
+     "id": "chrom75",
+     "name": "Stahl verchromt, 75 mm",
+     "code": "chrom75"
+    },
+    {
+     "id": "chrom110",
+     "name": "Stahl doppelt, 110 mm",
+     "code": "chrom110"
+    }
+   ],
+   "showIf": [
+    {
+     "c": "rangier",
+     "min": 1
+    }
+   ]
+  },
+  {
+   "id": "buerstenblenden",
+   "name": "Kabeleinführblende 1 HE",
+   "group": "innen",
+   "type": "quantity",
+   "min": 0,
+   "max": 6,
+   "step": 2,
+   "default": 0,
+   "unit": "Stück"
+  },
+  {
+   "id": "fachboeden",
+   "name": "Fachboden fest 1 HE",
+   "group": "innen",
+   "type": "quantity",
+   "min": 0,
+   "max": 4,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück"
+  },
+  {
+   "id": "auszugboeden",
+   "name": "Fachboden Vollauszug",
+   "group": "innen",
+   "type": "quantity",
+   "min": 0,
+   "max": 3,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück"
+  },
+  {
+   "id": "schublade",
+   "name": "Dokumentenschublade",
+   "group": "innen",
+   "default": "ohne",
+   "values": [
+    {
+     "id": "ohne",
+     "name": "ohne",
+     "code": "ohne"
+    },
+    {
+     "id": "1",
+     "name": "1 HE",
+     "code": "1"
+    },
+    {
+     "id": "2",
+     "name": "2 HE",
+     "code": "2"
+    }
+   ]
+  },
+  {
+   "id": "blenden",
+   "name": "Blindblende 1 HE",
+   "group": "innen",
+   "type": "quantity",
+   "min": 0,
+   "max": 20,
+   "step": 10,
+   "default": 0,
+   "unit": "Stück"
+  },
+  {
+   "id": "leuchte",
+   "name": "LED-Innenleuchte",
+   "group": "innen",
+   "default": "nein",
+   "values": [
+    {
+     "id": "nein",
+     "name": "ohne",
+     "code": "nein"
+    },
+    {
+     "id": "ja",
+     "name": "mit Leuchte",
+     "code": "ja",
+     "zusatz": "7,2 W, 945 lm"
+    }
+   ]
+  }
+ ],
+ "numbering": {
+  "prefix": "IS1-N",
+  "typeKey": "IS1-N {breite.code}/{hoehe.code}/{tiefe.code} {farbe.code}"
+ }
+}

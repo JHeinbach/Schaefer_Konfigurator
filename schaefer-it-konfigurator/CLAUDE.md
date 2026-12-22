@@ -1,0 +1,13 @@
+# CLAUDE.md – SCHÄFER IT-Systems Konfigurator (eigenständig)
+
+Eigener Ordner im Stil von `schaefer-configurator/` (Stand Dezember 2026), nur für die Produkte der IT-Systems. Er darf auf nichts außerhalb verweisen. Alle 3D-Modelle sind neu aus Katalogmaßen aufgebaut; Modelle aus den alten Konfiguratoren nicht übernehmen.
+
+- **Nie direkt in `produkte/` ändern.** Der Inhalt wird erzeugt: `npm run produkte [-- id …]` aus `werkzeug/pakete/<id>/` (Merkmale, Regeln, Artikelnummern) und `werkzeug/bau/` (Bauteile).
+- **Maße** stehen in `werkzeug/bau/masse.js`, jedes mit Klasse (K Katalog, N Norm, Z Zeichnung, F Foto, A Annahme, O offen) und Beleg. Kein Hauptmaß ohne Beleg eintragen, nichts schätzen und als belegt ausgeben. Danach `npm run register`.
+- **Ein Bauteil** ist eine Konstruktion (Blech mit Umkantungen, Kantprofil, Drehteil) aus `werkzeug/bau/kern.js`. Daraus entstehen 3D-Ansicht, STEP und DXF-Abwicklung. Kein Bauteil nur für die Ansicht zeichnen, außer `still`, `beiwerk`, Rohr und Schild.
+- **Prüfen:** `npm run modelle [-- id]` (baut alle Grundausführungen und Zufallsauswahlen), `npm run paket -- pruefen produkte/<id>`, `npm test`.
+- **Startbilder:** `npm run startbilder` rendert sie aus den Modellen, danach `npm run produkte`.
+- Logo: nur das vollständige SCHÄFER-Werke-Logo, keine Schriftzüge auf den Modellen.
+- **Programm ändern** nur, wenn es für alle Produkte gilt. Nichts Produktspezifisches in `app/`, `server/`, `gemeinsam/`. Kein Build-Schritt. Vertrag zwischen Oberfläche und Paket: `app/konfigurator/produkt.js`; er darf wachsen, aber nie brechen.
+- Datenbank: `server/schema.sql` ist wiederholbar und wird nur ergänzt.
+- Deutsch, einfache Sprache, wenig Text in der Oberfläche. Vor der Übergabe `npm test`.

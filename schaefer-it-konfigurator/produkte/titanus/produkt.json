@@ -1,0 +1,108 @@
+{
+ "id": "titanus",
+ "adresse": "titanus",
+ "format": 1,
+ "bereich": "it",
+ "umgebung": "rechenzentrum",
+ "umgebungen": [
+  "rechenzentrum",
+  "beton"
+ ],
+ "raeume": [
+  {
+   "id": "rechenzentrum",
+   "name": "Rechenzentrum",
+   "datei": "modelle/rechenzentrum.glb",
+   "farbe": "#C9CED3"
+  }
+ ],
+ "start": {},
+ "rules": [],
+ "positions": [
+  {
+   "id": "grund",
+   "role": "main",
+   "name": "TITANUS RACK·SENS {he.name}",
+   "group": "Grundartikel",
+   "qty": "{anzahl}",
+   "keys": [
+    "he"
+   ],
+   "rows": [
+    {
+     "v": {
+      "he": "1"
+     },
+     "sap": "7809400",
+     "price": null
+    },
+    {
+     "v": {
+      "he": "2"
+     },
+     "sap": "7809410",
+     "price": null
+    }
+   ]
+  }
+ ],
+ "name": "TITANUS RACK·SENS",
+ "category": "Sicherheit",
+ "tagline": "Brandfrüherkennung als 19-Zoll-Einschub, auf Wunsch mit Löscheinheit",
+ "groups": [
+  {
+   "id": "typ",
+   "name": "Ausführung"
+  }
+ ],
+ "numbering": {
+  "prefix": "TRS"
+ },
+ "characteristics": [
+  {
+   "id": "he",
+   "name": "Bauhöhe",
+   "group": "typ",
+   "default": "1",
+   "values": [
+    {
+     "id": "1",
+     "name": "1 HE",
+     "code": "1",
+     "zusatz": "Früherkennung"
+    },
+    {
+     "id": "2",
+     "name": "2 HE",
+     "code": "2",
+     "zusatz": "Früherkennung und Löschung"
+    }
+   ]
+  },
+  {
+   "id": "anzahl",
+   "name": "Anzahl",
+   "group": "typ",
+   "type": "quantity",
+   "min": 1,
+   "max": 20,
+   "step": 1,
+   "default": 1,
+   "unit": "Stück"
+  }
+ ],
+ "startseite": [
+  {
+   "bild": "bilder/start-1.webp",
+   "text": "1 HE",
+   "werte": {}
+  },
+  {
+   "bild": "bilder/start-2.webp",
+   "text": "2 HE mit Löschung",
+   "werte": {
+    "he": "2"
+   }
+  }
+ ]
+}

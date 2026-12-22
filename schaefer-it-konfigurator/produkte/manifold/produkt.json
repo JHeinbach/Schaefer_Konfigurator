@@ -1,0 +1,306 @@
+{
+ "id": "manifold",
+ "adresse": "manifold",
+ "format": 1,
+ "bereich": "it",
+ "umgebung": "rechenzentrum",
+ "umgebungen": [
+  "rechenzentrum",
+  "beton"
+ ],
+ "raeume": [
+  {
+   "id": "rechenzentrum",
+   "name": "Rechenzentrum",
+   "datei": "modelle/rechenzentrum.glb",
+   "farbe": "#C9CED3"
+  }
+ ],
+ "start": {},
+ "rules": [],
+ "positions": [
+  {
+   "id": "grund",
+   "role": "main",
+   "name": "Manifold {uqd.name} {laenge}, {lieferung.name}",
+   "group": "Grundartikel",
+   "qty": "{anzahl}",
+   "keys": [
+    "laenge",
+    "uqd",
+    "lieferung"
+   ],
+   "rows": [
+    {
+     "v": {
+      "laenge": "1500",
+      "uqd": "02",
+      "lieferung": "montiert"
+     },
+     "sap": "508061305",
+     "price": null
+    },
+    {
+     "v": {
+      "laenge": "1500",
+      "uqd": "02",
+      "lieferung": "paket"
+     },
+     "sap": "508061300",
+     "price": null
+    },
+    {
+     "v": {
+      "laenge": "1500",
+      "uqd": "04",
+      "lieferung": "montiert"
+     },
+     "sap": "508061315",
+     "price": null
+    },
+    {
+     "v": {
+      "laenge": "1500",
+      "uqd": "04",
+      "lieferung": "paket"
+     },
+     "sap": "508061310",
+     "price": null
+    },
+    {
+     "v": {
+      "laenge": "1500",
+      "uqd": "06",
+      "lieferung": "montiert"
+     },
+     "sap": "508061325",
+     "price": null
+    },
+    {
+     "v": {
+      "laenge": "1500",
+      "uqd": "06",
+      "lieferung": "paket"
+     },
+     "sap": "508061320",
+     "price": null
+    },
+    {
+     "v": {
+      "laenge": "1500",
+      "uqd": "08",
+      "lieferung": "montiert"
+     },
+     "sap": "508061335",
+     "price": null
+    },
+    {
+     "v": {
+      "laenge": "1500",
+      "uqd": "08",
+      "lieferung": "paket"
+     },
+     "sap": "508061330",
+     "price": null
+    },
+    {
+     "v": {
+      "laenge": "1800",
+      "uqd": "02",
+      "lieferung": "montiert"
+     },
+     "sap": "508061345",
+     "price": null
+    },
+    {
+     "v": {
+      "laenge": "1800",
+      "uqd": "02",
+      "lieferung": "paket"
+     },
+     "sap": "508061340",
+     "price": null
+    },
+    {
+     "v": {
+      "laenge": "1800",
+      "uqd": "04",
+      "lieferung": "montiert"
+     },
+     "sap": "508061355",
+     "price": null
+    },
+    {
+     "v": {
+      "laenge": "1800",
+      "uqd": "04",
+      "lieferung": "paket"
+     },
+     "sap": "508061350",
+     "price": null
+    },
+    {
+     "v": {
+      "laenge": "1800",
+      "uqd": "06",
+      "lieferung": "montiert"
+     },
+     "sap": "508061365",
+     "price": null
+    },
+    {
+     "v": {
+      "laenge": "1800",
+      "uqd": "06",
+      "lieferung": "paket"
+     },
+     "sap": "508061360",
+     "price": null
+    },
+    {
+     "v": {
+      "laenge": "1800",
+      "uqd": "08",
+      "lieferung": "montiert"
+     },
+     "sap": "508061375",
+     "price": null
+    },
+    {
+     "v": {
+      "laenge": "1800",
+      "uqd": "08",
+      "lieferung": "paket"
+     },
+     "sap": "508061370",
+     "price": null
+    }
+   ]
+  }
+ ],
+ "name": "Manifold",
+ "category": "Kühlung",
+ "tagline": "Verteiler aus Edelstahl für flüssigkeitsgekühlte Server",
+ "groups": [
+  {
+   "id": "typ",
+   "name": "Ausführung"
+  }
+ ],
+ "numbering": {
+  "prefix": "MF"
+ },
+ "characteristics": [
+  {
+   "id": "laenge",
+   "name": "Größe",
+   "group": "typ",
+   "default": "1500",
+   "values": [
+    {
+     "id": "1500",
+     "name": "Manifold 1500",
+     "code": "1500",
+     "zusatz": "1.601 mm, 31 Anschlüsse"
+    },
+    {
+     "id": "1800",
+     "name": "Manifold 1800",
+     "code": "1800",
+     "zusatz": "1.906 mm, 38 Anschlüsse"
+    }
+   ]
+  },
+  {
+   "id": "uqd",
+   "name": "Kupplung",
+   "group": "typ",
+   "default": "04",
+   "values": [
+    {
+     "id": "02",
+     "name": "UQD02",
+     "code": "02"
+    },
+    {
+     "id": "04",
+     "name": "UQD04",
+     "code": "04"
+    },
+    {
+     "id": "06",
+     "name": "UQD06",
+     "code": "06"
+    },
+    {
+     "id": "08",
+     "name": "UQD08",
+     "code": "08"
+    }
+   ]
+  },
+  {
+   "id": "lieferung",
+   "name": "Lieferung",
+   "group": "typ",
+   "default": "montiert",
+   "values": [
+    {
+     "id": "montiert",
+     "name": "im Rack montiert",
+     "code": "montiert"
+    },
+    {
+     "id": "paket",
+     "name": "verpackt",
+     "code": "paket",
+     "zusatz": "als Paket"
+    }
+   ]
+  },
+  {
+   "id": "anschluss",
+   "name": "Wasseranschluss",
+   "group": "typ",
+   "default": "unten",
+   "values": [
+    {
+     "id": "unten",
+     "name": "unten",
+     "code": "unten"
+    },
+    {
+     "id": "oben",
+     "name": "oben",
+     "code": "oben"
+    }
+   ]
+  },
+  {
+   "id": "anzahl",
+   "name": "Anzahl",
+   "group": "typ",
+   "default": "2",
+   "values": [
+    {
+     "id": "1",
+     "name": "1 Stück",
+     "code": "1"
+    },
+    {
+     "id": "2",
+     "name": "2 Stück",
+     "code": "2",
+     "zusatz": "Vorlauf und Rücklauf"
+    }
+   ]
+  }
+ ],
+ "startseite": [
+  {
+   "bild": "bilder/start-zwei.webp",
+   "text": "Vorlauf und Rücklauf",
+   "werte": {}
+  }
+ ]
+}

@@ -1,0 +1,650 @@
+{
+ "id": "sidecooler-dx",
+ "adresse": "sidecooler-dx",
+ "format": 1,
+ "bereich": "it",
+ "umgebung": "rechenzentrum",
+ "umgebungen": [
+  "rechenzentrum",
+  "beton"
+ ],
+ "raeume": [
+  {
+   "id": "rechenzentrum",
+   "name": "Rechenzentrum",
+   "datei": "modelle/rechenzentrum.glb",
+   "farbe": "#C9CED3"
+  }
+ ],
+ "start": {},
+ "rules": [
+  {
+   "when": [
+    {
+     "c": "hoehe",
+     "in": [
+      "2000"
+     ]
+    }
+   ],
+   "then": {
+    "c": "module",
+    "not": [
+     "6"
+    ]
+   },
+   "message": "Sechs Ventilatoren gibt es nur in 2.200 mm Höhe."
+  },
+  {
+   "when": [
+    {
+     "c": "kw",
+     "in": [
+      "10"
+     ]
+    }
+   ],
+   "then": {
+    "c": "module",
+    "not": [
+     "2"
+    ]
+   },
+   "message": "Für diese Leistung sind mindestens 3 Ventilatoren nötig."
+  },
+  {
+   "when": [
+    {
+     "c": "kw",
+     "in": [
+      "15"
+     ]
+    }
+   ],
+   "then": {
+    "c": "module",
+    "not": [
+     "2",
+     "3"
+    ]
+   },
+   "message": "Für diese Leistung sind mindestens 4 Ventilatoren nötig."
+  },
+  {
+   "when": [
+    {
+     "c": "kw",
+     "in": [
+      "20",
+      "25"
+     ]
+    }
+   ],
+   "then": {
+    "c": "module",
+    "not": [
+     "2",
+     "3",
+     "4"
+    ]
+   },
+   "message": "Für diese Leistung sind mindestens 5 Ventilatoren nötig."
+  }
+ ],
+ "positions": [
+  {
+   "id": "grund",
+   "role": "main",
+   "name": "SideCooler {kw.name}, {module} Ventilatoren, 300 × {hoehe} × {tiefe} mm, {farbe.name}",
+   "group": "Grundartikel",
+   "qty": 1,
+   "keys": [
+    "kw",
+    "hoehe",
+    "tiefe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "kw": "8",
+      "hoehe": "2000",
+      "tiefe": "1000"
+     },
+     "sap": "",
+     "price": null
+    },
+    {
+     "v": {
+      "kw": "8",
+      "hoehe": "2000",
+      "tiefe": "1200"
+     },
+     "sap": "",
+     "price": null
+    },
+    {
+     "v": {
+      "kw": "8",
+      "hoehe": "2200",
+      "tiefe": "1000"
+     },
+     "sap": "",
+     "price": null
+    },
+    {
+     "v": {
+      "kw": "8",
+      "hoehe": "2200",
+      "tiefe": "1200"
+     },
+     "sap": "",
+     "price": null
+    },
+    {
+     "v": {
+      "kw": "10",
+      "hoehe": "2000",
+      "tiefe": "1000"
+     },
+     "sap": "",
+     "price": null
+    },
+    {
+     "v": {
+      "kw": "10",
+      "hoehe": "2000",
+      "tiefe": "1200"
+     },
+     "sap": "",
+     "price": null
+    },
+    {
+     "v": {
+      "kw": "10",
+      "hoehe": "2200",
+      "tiefe": "1000"
+     },
+     "sap": "",
+     "price": null
+    },
+    {
+     "v": {
+      "kw": "10",
+      "hoehe": "2200",
+      "tiefe": "1200"
+     },
+     "sap": "",
+     "price": null
+    },
+    {
+     "v": {
+      "kw": "15",
+      "hoehe": "2000",
+      "tiefe": "1000"
+     },
+     "sap": "",
+     "price": null
+    },
+    {
+     "v": {
+      "kw": "15",
+      "hoehe": "2000",
+      "tiefe": "1200"
+     },
+     "sap": "",
+     "price": null
+    },
+    {
+     "v": {
+      "kw": "15",
+      "hoehe": "2200",
+      "tiefe": "1000"
+     },
+     "sap": "",
+     "price": null
+    },
+    {
+     "v": {
+      "kw": "15",
+      "hoehe": "2200",
+      "tiefe": "1200"
+     },
+     "sap": "",
+     "price": null
+    },
+    {
+     "v": {
+      "kw": "20",
+      "hoehe": "2000",
+      "tiefe": "1000"
+     },
+     "sap": "",
+     "price": null
+    },
+    {
+     "v": {
+      "kw": "20",
+      "hoehe": "2000",
+      "tiefe": "1200"
+     },
+     "sap": "",
+     "price": null
+    },
+    {
+     "v": {
+      "kw": "20",
+      "hoehe": "2200",
+      "tiefe": "1000"
+     },
+     "sap": "",
+     "price": null
+    },
+    {
+     "v": {
+      "kw": "20",
+      "hoehe": "2200",
+      "tiefe": "1200"
+     },
+     "sap": "",
+     "price": null
+    },
+    {
+     "v": {
+      "kw": "25",
+      "hoehe": "2000",
+      "tiefe": "1000"
+     },
+     "sap": "",
+     "price": null
+    },
+    {
+     "v": {
+      "kw": "25",
+      "hoehe": "2000",
+      "tiefe": "1200"
+     },
+     "sap": "",
+     "price": null
+    },
+    {
+     "v": {
+      "kw": "25",
+      "hoehe": "2200",
+      "tiefe": "1000"
+     },
+     "sap": "",
+     "price": null
+    },
+    {
+     "v": {
+      "kw": "25",
+      "hoehe": "2200",
+      "tiefe": "1200"
+     },
+     "sap": "",
+     "price": null
+    },
+    {
+     "v": {
+      "kw": "4.5",
+      "hoehe": "2000",
+      "tiefe": "1000"
+     },
+     "sap": "",
+     "price": null
+    },
+    {
+     "v": {
+      "kw": "4.5",
+      "hoehe": "2000",
+      "tiefe": "1200"
+     },
+     "sap": "",
+     "price": null
+    },
+    {
+     "v": {
+      "kw": "4.5",
+      "hoehe": "2200",
+      "tiefe": "1000"
+     },
+     "sap": "",
+     "price": null
+    },
+    {
+     "v": {
+      "kw": "4.5",
+      "hoehe": "2200",
+      "tiefe": "1200"
+     },
+     "sap": "",
+     "price": null
+    }
+   ]
+  },
+  {
+   "id": "aussen",
+   "role": "option",
+   "name": "Außengerät zu {kw.name}, R32",
+   "qty": 1,
+   "group": "Grundartikel",
+   "keys": [
+    "kw"
+   ],
+   "rows": [
+    {
+     "v": {
+      "kw": "8"
+     },
+     "sap": "",
+     "price": null
+    },
+    {
+     "v": {
+      "kw": "10"
+     },
+     "sap": "",
+     "price": null
+    },
+    {
+     "v": {
+      "kw": "15"
+     },
+     "sap": "",
+     "price": null
+    },
+    {
+     "v": {
+      "kw": "20"
+     },
+     "sap": "",
+     "price": null
+    },
+    {
+     "v": {
+      "kw": "25"
+     },
+     "sap": "",
+     "price": null
+    },
+    {
+     "v": {
+      "kw": "4.5"
+     },
+     "sap": "",
+     "price": null
+    }
+   ]
+  }
+ ],
+ "name": "SideCooler DX",
+ "category": "Kühlung",
+ "tagline": "Reihenkühler mit Kältemittel R32, 4,5 bis 25 kW",
+ "groups": [
+  {
+   "id": "typ",
+   "name": "Bauform"
+  },
+  {
+   "id": "masse",
+   "name": "Größe"
+  },
+  {
+   "id": "kuehl",
+   "name": "Kühlung"
+  }
+ ],
+ "characteristics": [
+  {
+   "id": "bauform",
+   "name": "Lüftungsarchitektur",
+   "group": "typ",
+   "default": "O",
+   "values": [
+    {
+     "id": "O",
+     "name": "Offen",
+     "code": "O",
+     "zusatz": "Türen vorn und hinten perforiert"
+    },
+    {
+     "id": "C",
+     "name": "Geschlossen",
+     "code": "C",
+     "zusatz": "Luftkreis zwischen Kühler und Rack"
+    },
+    {
+     "id": "H",
+     "name": "Hybrid, hinten geschlossen",
+     "code": "H",
+     "zusatz": "ersetzt die Warmgangeinhausung"
+    },
+    {
+     "id": "Y",
+     "name": "Hybrid, vorn geschlossen",
+     "code": "Y",
+     "zusatz": "ersetzt die Kaltgangeinhausung"
+    }
+   ]
+  },
+  {
+   "id": "kw",
+   "name": "Kühlleistung",
+   "group": "kuehl",
+   "default": "15",
+   "values": [
+    {
+     "id": "4.5",
+     "name": "DX 4,5 kW",
+     "code": "4.5",
+     "zusatz": "2 Ventilatoren bei Nennleistung"
+    },
+    {
+     "id": "8",
+     "name": "DX 8 kW",
+     "code": "8",
+     "zusatz": "2 Ventilatoren bei Nennleistung"
+    },
+    {
+     "id": "10",
+     "name": "DX 10 kW",
+     "code": "10",
+     "zusatz": "3 Ventilatoren bei Nennleistung"
+    },
+    {
+     "id": "15",
+     "name": "DX 15 kW",
+     "code": "15",
+     "zusatz": "4 Ventilatoren bei Nennleistung"
+    },
+    {
+     "id": "20",
+     "name": "DX 20 kW",
+     "code": "20",
+     "zusatz": "5 Ventilatoren bei Nennleistung"
+    },
+    {
+     "id": "25",
+     "name": "DX 25 kW",
+     "code": "25",
+     "zusatz": "5 Ventilatoren bei Nennleistung"
+    }
+   ]
+  },
+  {
+   "id": "hoehe",
+   "name": "Höhe",
+   "group": "masse",
+   "default": "2000",
+   "values": [
+    {
+     "id": "2000",
+     "name": "2.000 mm",
+     "code": "2000"
+    },
+    {
+     "id": "2200",
+     "name": "2.200 mm",
+     "code": "2200"
+    }
+   ]
+  },
+  {
+   "id": "tiefe",
+   "name": "Tiefe",
+   "group": "masse",
+   "default": "1200",
+   "values": [
+    {
+     "id": "1000",
+     "name": "1.000 mm",
+     "code": "1000"
+    },
+    {
+     "id": "1200",
+     "name": "1.200 mm",
+     "code": "1200"
+    }
+   ]
+  },
+  {
+   "id": "farbe",
+   "name": "Farbe",
+   "group": "masse",
+   "default": "9005",
+   "values": [
+    {
+     "id": "7035",
+     "name": "Lichtgrau (RAL 7035)",
+     "code": "1"
+    },
+    {
+     "id": "9005",
+     "name": "Tiefschwarz (RAL 9005)",
+     "code": "2"
+    }
+   ]
+  },
+  {
+   "id": "sockel",
+   "name": "Sockel",
+   "group": "masse",
+   "default": "0",
+   "values": [
+    {
+     "id": "0",
+     "name": "ohne",
+     "code": "0"
+    },
+    {
+     "id": "100",
+     "name": "100 mm",
+     "code": "2"
+    },
+    {
+     "id": "200",
+     "name": "200 mm",
+     "code": "1"
+    }
+   ]
+  },
+  {
+   "id": "module",
+   "name": "Ventilatoren",
+   "group": "kuehl",
+   "default": "5",
+   "values": [
+    {
+     "id": "2",
+     "name": "2 Stück",
+     "code": "2"
+    },
+    {
+     "id": "3",
+     "name": "3 Stück",
+     "code": "3"
+    },
+    {
+     "id": "4",
+     "name": "4 Stück",
+     "code": "4"
+    },
+    {
+     "id": "5",
+     "name": "5 Stück",
+     "code": "5"
+    },
+    {
+     "id": "6",
+     "name": "6 Stück",
+     "code": "6"
+    }
+   ]
+  },
+  {
+   "id": "anschluss",
+   "name": "Leitungsanschluss",
+   "group": "kuehl",
+   "default": "U",
+   "values": [
+    {
+     "id": "U",
+     "name": "von unten",
+     "code": "U"
+    },
+    {
+     "id": "O",
+     "name": "von oben",
+     "code": "O"
+    }
+   ]
+  },
+  {
+   "id": "pumpe",
+   "name": "Kondensatpumpe",
+   "group": "kuehl",
+   "default": "nein",
+   "values": [
+    {
+     "id": "nein",
+     "name": "ohne",
+     "code": "0"
+    },
+    {
+     "id": "ja",
+     "name": "mit",
+     "code": "1"
+    }
+   ]
+  },
+  {
+   "id": "aussen",
+   "name": "Außengerät",
+   "group": "kuehl",
+   "default": "ja",
+   "values": [
+    {
+     "id": "ja",
+     "name": "im Bild zeigen",
+     "code": "ja",
+     "zusatz": "gehört immer dazu"
+    },
+    {
+     "id": "nein",
+     "name": "im Bild ausblenden",
+     "code": "nein"
+    }
+   ]
+  }
+ ],
+ "numbering": {
+  "prefix": "DX"
+ },
+ "startseite": [
+  {
+   "bild": "bilder/start-front.webp",
+   "text": "mit Kältemittel",
+   "werte": {}
+  }
+ ]
+}

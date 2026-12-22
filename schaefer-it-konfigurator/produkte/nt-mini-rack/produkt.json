@@ -1,0 +1,255 @@
+{
+ "id": "nt-mini-rack",
+ "adresse": "nt-mini-rack",
+ "format": 1,
+ "bereich": "it",
+ "umgebung": "rechenzentrum",
+ "umgebungen": [
+  "rechenzentrum",
+  "beton"
+ ],
+ "raeume": [
+  {
+   "id": "rechenzentrum",
+   "name": "Rechenzentrum",
+   "datei": "modelle/rechenzentrum.glb",
+   "farbe": "#C9CED3"
+  }
+ ],
+ "start": {},
+ "rules": [],
+ "positions": [
+  {
+   "id": "grund",
+   "role": "main",
+   "name": "NT Mini Rack 18 HE, Tür {tuer.name}, RAL 7035",
+   "group": "Grundartikel",
+   "qty": 1,
+   "keys": [
+    "tuer"
+   ],
+   "rows": [
+    {
+     "v": {
+      "tuer": "glas"
+     },
+     "sap": "7318680",
+     "price": null
+    },
+    {
+     "v": {
+      "tuer": "loch"
+     },
+     "sap": "7318690",
+     "price": null
+    }
+   ]
+  },
+  {
+   "id": "griff",
+   "role": "option",
+   "name": "Griff für Profilhalbzylinder",
+   "qty": 1,
+   "sap": "7100010",
+   "text": "Griff für Profilhalbzylinder",
+   "when": [
+    {
+     "c": "schloss",
+     "in": [
+      "griff"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "flansch",
+   "role": "option",
+   "name": "Flanschplatte, geschlossen",
+   "qty": 2,
+   "sap": "7100800",
+   "text": "Flanschplatte, geschlossen",
+   "when": [
+    {
+     "c": "luft",
+     "in": [
+      "zu"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "luefter",
+   "role": "option",
+   "name": "Flanschplatte mit 2 Aktivlüftern",
+   "qty": 1,
+   "keys": [
+    "luft"
+   ],
+   "rows": [
+    {
+     "v": {
+      "luft": "oben"
+     },
+     "sap": "7100700",
+     "price": null
+    }
+   ],
+   "group": "Zubehör",
+   "when": [
+    {
+     "c": "luft",
+     "in": [
+      "oben"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "luefter2",
+   "role": "option",
+   "name": "Flanschplatte mit 2 Aktivlüftern",
+   "qty": 2,
+   "sap": "7100700",
+   "text": "Flanschplatte mit 2 Aktivlüftern",
+   "when": [
+    {
+     "c": "luft",
+     "in": [
+      "beide"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "ebene",
+   "role": "option",
+   "name": "19-Zoll-Lochwinkel 18 HE",
+   "qty": 1,
+   "sap": "7100180",
+   "text": "19-Zoll-Lochwinkel 18 HE",
+   "when": [
+    {
+     "c": "ebene2",
+     "in": [
+      "ja"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  }
+ ],
+ "name": "NT Mini Rack 18 HE",
+ "category": "Wandgehäuse",
+ "tagline": "Kompaktes Standrack, 570 × 910 × 600 mm",
+ "groups": [
+  {
+   "id": "typ",
+   "name": "Ausführung"
+  },
+  {
+   "id": "zub",
+   "name": "Zubehör"
+  }
+ ],
+ "characteristics": [
+  {
+   "id": "tuer",
+   "name": "Fronttür",
+   "group": "typ",
+   "default": "glas",
+   "values": [
+    {
+     "id": "glas",
+     "name": "Glas",
+     "code": "glas",
+     "zusatz": "ESG 4 mm"
+    },
+    {
+     "id": "loch",
+     "name": "perforiert",
+     "code": "loch",
+     "zusatz": "Stahlblech"
+    }
+   ]
+  },
+  {
+   "id": "schloss",
+   "name": "Verschluss",
+   "group": "zub",
+   "default": "vorreiber",
+   "values": [
+    {
+     "id": "vorreiber",
+     "name": "Vorreiber",
+     "code": "vorreiber",
+     "zusatz": "Schließung EK333"
+    },
+    {
+     "id": "griff",
+     "name": "Griff für Profilhalbzylinder",
+     "code": "griff"
+    }
+   ]
+  },
+  {
+   "id": "luft",
+   "name": "Kabeleinführung",
+   "group": "zub",
+   "default": "keine",
+   "values": [
+    {
+     "id": "keine",
+     "name": "Bürstenleisten",
+     "code": "keine",
+     "zusatz": "im Lieferumfang"
+    },
+    {
+     "id": "zu",
+     "name": "geschlossene Flanschplatten",
+     "code": "zu"
+    },
+    {
+     "id": "oben",
+     "name": "oben 2 Aktivlüfter",
+     "code": "oben"
+    },
+    {
+     "id": "beide",
+     "name": "oben und unten je 2 Aktivlüfter",
+     "code": "beide"
+    }
+   ]
+  },
+  {
+   "id": "ebene2",
+   "name": "Zweite 19-Zoll-Ebene",
+   "group": "zub",
+   "default": "nein",
+   "values": [
+    {
+     "id": "nein",
+     "name": "ohne",
+     "code": "nein"
+    },
+    {
+     "id": "ja",
+     "name": "mit 2 weiteren Lochwinkeln",
+     "code": "ja"
+    }
+   ]
+  }
+ ],
+ "numbering": {
+  "prefix": "NTM"
+ },
+ "startseite": [
+  {
+   "bild": "bilder/start-front.webp",
+   "text": "18 HE",
+   "werte": {}
+  }
+ ]
+}

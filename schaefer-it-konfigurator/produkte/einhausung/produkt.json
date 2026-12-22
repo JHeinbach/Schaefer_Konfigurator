@@ -1,0 +1,2538 @@
+{
+ "id": "einhausung",
+ "adresse": "einhausung",
+ "format": 1,
+ "bereich": "it",
+ "umgebung": "rechenzentrum",
+ "umgebungen": [
+  "rechenzentrum",
+  "beton"
+ ],
+ "raeume": [
+  {
+   "id": "rechenzentrum",
+   "name": "Rechenzentrum",
+   "datei": "modelle/rechenzentrum.glb",
+   "farbe": "#C9CED3"
+  }
+ ],
+ "start": {},
+ "rules": [
+  {
+   "when": [
+    {
+     "c": "reihen",
+     "in": [
+      "1"
+     ]
+    }
+   ],
+   "then": {
+    "c": "tuer",
+    "only": [
+     "ein"
+    ]
+   },
+   "message": "Einreihige Einhausungen zur Wand bekommen die einflügelige Schiebetür."
+  },
+  {
+   "when": [
+    {
+     "c": "reihen",
+     "in": [
+      "2"
+     ]
+    }
+   ],
+   "then": {
+    "c": "tuer",
+    "not": [
+     "ein"
+    ]
+   },
+   "message": "Die einflügelige Schiebetür ist für einreihige Einhausungen zur Wand."
+  },
+  {
+   "when": [
+    {
+     "c": "reihen",
+     "in": [
+      "1"
+     ]
+    }
+   ],
+   "then": {
+    "c": "gang",
+    "not": [
+     "1800"
+    ]
+   },
+   "message": "Die einflügelige Schiebetür gibt es für Gangbreiten bis 1.200 mm."
+  },
+  {
+   "when": [
+    {
+     "c": "gang",
+     "in": [
+      "1000"
+     ]
+    }
+   ],
+   "then": {
+    "c": "led",
+    "only": [
+     "nein"
+    ]
+   },
+   "message": "Die LED-Dachbeleuchtung gibt es für 1.200 und 1.800 mm Gangbreite."
+  },
+  {
+   "when": [
+    {
+     "c": "breite",
+     "notIn": [
+      "600"
+     ]
+    }
+   ],
+   "then": {
+    "c": "led",
+    "only": [
+     "nein"
+    ]
+   },
+   "message": "Das LED-Panel ersetzt ein Dachelement mit 300 mm Länge und passt damit ins 600-mm-Raster."
+  }
+ ],
+ "positions": [
+  {
+   "id": "grund",
+   "role": "main",
+   "name": "Gangdach, Element L {breite} für Gangbreite {gang} mm",
+   "group": "Dach",
+   "qty": "{racks}",
+   "keys": [
+    "gang",
+    "breite"
+   ],
+   "when": [
+    {
+     "c": "led",
+     "in": [
+      "nein"
+     ]
+    }
+   ],
+   "rows": [
+    {
+     "v": {
+      "gang": "1000",
+      "breite": "600"
+     },
+     "sap": "506341600",
+     "price": null
+    },
+    {
+     "v": {
+      "gang": "1000",
+      "breite": "700"
+     },
+     "sap": "506341000",
+     "price": null
+    },
+    {
+     "v": {
+      "gang": "1000",
+      "breite": "800"
+     },
+     "sap": "506341920",
+     "price": null
+    },
+    {
+     "v": {
+      "gang": "1200",
+      "breite": "600"
+     },
+     "sap": "506341100",
+     "price": null
+    },
+    {
+     "v": {
+      "gang": "1200",
+      "breite": "700"
+     },
+     "sap": "506341900",
+     "price": null
+    },
+    {
+     "v": {
+      "gang": "1200",
+      "breite": "800"
+     },
+     "sap": "506341400",
+     "price": null
+    },
+    {
+     "v": {
+      "gang": "1800",
+      "breite": "600"
+     },
+     "sap": "506341200",
+     "price": null
+    },
+    {
+     "v": {
+      "gang": "1800",
+      "breite": "700"
+     },
+     "sap": "506341910",
+     "price": null
+    },
+    {
+     "v": {
+      "gang": "1800",
+      "breite": "800"
+     },
+     "sap": "506341500",
+     "price": null
+    }
+   ]
+  },
+  {
+   "id": "dachled",
+   "role": "option",
+   "name": "Gangdach, Element L 600 für Gangbreite {gang} mm",
+   "qty": "{racks} - 1",
+   "keys": [
+    "gang"
+   ],
+   "rows": [
+    {
+     "v": {
+      "gang": "1000"
+     },
+     "sap": "506341600",
+     "price": null
+    },
+    {
+     "v": {
+      "gang": "1200"
+     },
+     "sap": "506341100",
+     "price": null
+    },
+    {
+     "v": {
+      "gang": "1800"
+     },
+     "sap": "506341200",
+     "price": null
+    }
+   ],
+   "group": "Dach",
+   "when": [
+    {
+     "c": "led",
+     "in": [
+      "ja"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dach300",
+   "role": "option",
+   "name": "Gangdach, Element L 300 für Gangbreite {gang} mm",
+   "qty": 1,
+   "keys": [
+    "gang"
+   ],
+   "rows": [
+    {
+     "v": {
+      "gang": "1000"
+     },
+     "sap": "506341300",
+     "price": null
+    },
+    {
+     "v": {
+      "gang": "1200"
+     },
+     "sap": "506341700",
+     "price": null
+    },
+    {
+     "v": {
+      "gang": "1800"
+     },
+     "sap": "506341800",
+     "price": null
+    }
+   ],
+   "group": "Dach",
+   "when": [
+    {
+     "c": "led",
+     "in": [
+      "ja"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "led",
+   "role": "option",
+   "name": "LED-Dachbeleuchtung",
+   "qty": 1,
+   "keys": [
+    "gang"
+   ],
+   "rows": [
+    {
+     "v": {
+      "gang": "1200"
+     },
+     "sap": "506342100",
+     "price": null
+    },
+    {
+     "v": {
+      "gang": "1800"
+     },
+     "sap": "506342180",
+     "price": null
+    }
+   ],
+   "group": "Dach",
+   "when": [
+    {
+     "c": "led",
+     "in": [
+      "ja"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "erhoehung600x1",
+   "role": "option",
+   "name": "Dacherhöhung {erhoehung.name}, L 2.400 mm",
+   "qty": 2,
+   "keys": [
+    "erhoehung",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "erhoehung": "100",
+      "farbe": "7035"
+     },
+     "sap": "506345100",
+     "price": null
+    },
+    {
+     "v": {
+      "erhoehung": "100",
+      "farbe": "9005"
+     },
+     "sap": "506345150",
+     "price": null
+    },
+    {
+     "v": {
+      "erhoehung": "200",
+      "farbe": "7035"
+     },
+     "sap": "506345200",
+     "price": null
+    },
+    {
+     "v": {
+      "erhoehung": "200",
+      "farbe": "9005"
+     },
+     "sap": "506345250",
+     "price": null
+    }
+   ],
+   "group": "Dach",
+   "when": [
+    {
+     "c": "erhoehung",
+     "notIn": [
+      "0"
+     ]
+    },
+    {
+     "c": "breite",
+     "in": [
+      "600"
+     ]
+    },
+    {
+     "c": "racks",
+     "min": 2,
+     "max": 4
+    }
+   ]
+  },
+  {
+   "id": "erhoehung600x2",
+   "role": "option",
+   "name": "Dacherhöhung {erhoehung.name}, L 2.400 mm",
+   "qty": 4,
+   "keys": [
+    "erhoehung",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "erhoehung": "100",
+      "farbe": "7035"
+     },
+     "sap": "506345100",
+     "price": null
+    },
+    {
+     "v": {
+      "erhoehung": "100",
+      "farbe": "9005"
+     },
+     "sap": "506345150",
+     "price": null
+    },
+    {
+     "v": {
+      "erhoehung": "200",
+      "farbe": "7035"
+     },
+     "sap": "506345200",
+     "price": null
+    },
+    {
+     "v": {
+      "erhoehung": "200",
+      "farbe": "9005"
+     },
+     "sap": "506345250",
+     "price": null
+    }
+   ],
+   "group": "Dach",
+   "when": [
+    {
+     "c": "erhoehung",
+     "notIn": [
+      "0"
+     ]
+    },
+    {
+     "c": "breite",
+     "in": [
+      "600"
+     ]
+    },
+    {
+     "c": "racks",
+     "min": 5,
+     "max": 6
+    }
+   ]
+  },
+  {
+   "id": "erhoehung700x1",
+   "role": "option",
+   "name": "Dacherhöhung {erhoehung.name}, L 2.400 mm",
+   "qty": 2,
+   "keys": [
+    "erhoehung",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "erhoehung": "100",
+      "farbe": "7035"
+     },
+     "sap": "506345100",
+     "price": null
+    },
+    {
+     "v": {
+      "erhoehung": "100",
+      "farbe": "9005"
+     },
+     "sap": "506345150",
+     "price": null
+    },
+    {
+     "v": {
+      "erhoehung": "200",
+      "farbe": "7035"
+     },
+     "sap": "506345200",
+     "price": null
+    },
+    {
+     "v": {
+      "erhoehung": "200",
+      "farbe": "9005"
+     },
+     "sap": "506345250",
+     "price": null
+    }
+   ],
+   "group": "Dach",
+   "when": [
+    {
+     "c": "erhoehung",
+     "notIn": [
+      "0"
+     ]
+    },
+    {
+     "c": "breite",
+     "in": [
+      "700"
+     ]
+    },
+    {
+     "c": "racks",
+     "min": 2,
+     "max": 3
+    }
+   ]
+  },
+  {
+   "id": "erhoehung700x2",
+   "role": "option",
+   "name": "Dacherhöhung {erhoehung.name}, L 2.400 mm",
+   "qty": 4,
+   "keys": [
+    "erhoehung",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "erhoehung": "100",
+      "farbe": "7035"
+     },
+     "sap": "506345100",
+     "price": null
+    },
+    {
+     "v": {
+      "erhoehung": "100",
+      "farbe": "9005"
+     },
+     "sap": "506345150",
+     "price": null
+    },
+    {
+     "v": {
+      "erhoehung": "200",
+      "farbe": "7035"
+     },
+     "sap": "506345200",
+     "price": null
+    },
+    {
+     "v": {
+      "erhoehung": "200",
+      "farbe": "9005"
+     },
+     "sap": "506345250",
+     "price": null
+    }
+   ],
+   "group": "Dach",
+   "when": [
+    {
+     "c": "erhoehung",
+     "notIn": [
+      "0"
+     ]
+    },
+    {
+     "c": "breite",
+     "in": [
+      "700"
+     ]
+    },
+    {
+     "c": "racks",
+     "min": 4,
+     "max": 6
+    }
+   ]
+  },
+  {
+   "id": "erhoehung800x1",
+   "role": "option",
+   "name": "Dacherhöhung {erhoehung.name}, L 2.400 mm",
+   "qty": 2,
+   "keys": [
+    "erhoehung",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "erhoehung": "100",
+      "farbe": "7035"
+     },
+     "sap": "506345100",
+     "price": null
+    },
+    {
+     "v": {
+      "erhoehung": "100",
+      "farbe": "9005"
+     },
+     "sap": "506345150",
+     "price": null
+    },
+    {
+     "v": {
+      "erhoehung": "200",
+      "farbe": "7035"
+     },
+     "sap": "506345200",
+     "price": null
+    },
+    {
+     "v": {
+      "erhoehung": "200",
+      "farbe": "9005"
+     },
+     "sap": "506345250",
+     "price": null
+    }
+   ],
+   "group": "Dach",
+   "when": [
+    {
+     "c": "erhoehung",
+     "notIn": [
+      "0"
+     ]
+    },
+    {
+     "c": "breite",
+     "in": [
+      "800"
+     ]
+    },
+    {
+     "c": "racks",
+     "min": 2,
+     "max": 3
+    }
+   ]
+  },
+  {
+   "id": "erhoehung800x2",
+   "role": "option",
+   "name": "Dacherhöhung {erhoehung.name}, L 2.400 mm",
+   "qty": 4,
+   "keys": [
+    "erhoehung",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "erhoehung": "100",
+      "farbe": "7035"
+     },
+     "sap": "506345100",
+     "price": null
+    },
+    {
+     "v": {
+      "erhoehung": "100",
+      "farbe": "9005"
+     },
+     "sap": "506345150",
+     "price": null
+    },
+    {
+     "v": {
+      "erhoehung": "200",
+      "farbe": "7035"
+     },
+     "sap": "506345200",
+     "price": null
+    },
+    {
+     "v": {
+      "erhoehung": "200",
+      "farbe": "9005"
+     },
+     "sap": "506345250",
+     "price": null
+    }
+   ],
+   "group": "Dach",
+   "when": [
+    {
+     "c": "erhoehung",
+     "notIn": [
+      "0"
+     ]
+    },
+    {
+     "c": "breite",
+     "in": [
+      "800"
+     ]
+    },
+    {
+     "c": "racks",
+     "min": 4,
+     "max": 6
+    }
+   ]
+  },
+  {
+   "id": "mech2",
+   "role": "option",
+   "name": "Schiebetür zweiflügelig, mechanisch",
+   "qty": 2,
+   "keys": [
+    "hoehe",
+    "gang",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "hoehe": "2000",
+      "gang": "1000",
+      "farbe": "7035"
+     },
+     "sap": "506340000",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2000",
+      "gang": "1000",
+      "farbe": "9005"
+     },
+     "sap": "506340050",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2000",
+      "gang": "1200",
+      "farbe": "7035"
+     },
+     "sap": "506340000",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2000",
+      "gang": "1200",
+      "farbe": "9005"
+     },
+     "sap": "506340050",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2000",
+      "gang": "1800",
+      "farbe": "7035"
+     },
+     "sap": "506340700",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2000",
+      "gang": "1800",
+      "farbe": "9005"
+     },
+     "sap": "506340750",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "gang": "1000",
+      "farbe": "7035"
+     },
+     "sap": "506340600",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "gang": "1000",
+      "farbe": "9005"
+     },
+     "sap": "506340650",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "gang": "1200",
+      "farbe": "7035"
+     },
+     "sap": "506340300",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "gang": "1200",
+      "farbe": "9005"
+     },
+     "sap": "506340350",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "gang": "1800",
+      "farbe": "7035"
+     },
+     "sap": "506340900",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "gang": "1800",
+      "farbe": "9005"
+     },
+     "sap": "506340950",
+     "price": null
+    }
+   ],
+   "group": "Türen",
+   "when": [
+    {
+     "c": "tuer",
+     "in": [
+      "mech"
+     ]
+    },
+    {
+     "c": "enden",
+     "in": [
+      "beide"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mech1",
+   "role": "option",
+   "name": "Schiebetür zweiflügelig, mechanisch",
+   "qty": 1,
+   "keys": [
+    "hoehe",
+    "gang",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "hoehe": "2000",
+      "gang": "1000",
+      "farbe": "7035"
+     },
+     "sap": "506340000",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2000",
+      "gang": "1000",
+      "farbe": "9005"
+     },
+     "sap": "506340050",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2000",
+      "gang": "1200",
+      "farbe": "7035"
+     },
+     "sap": "506340000",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2000",
+      "gang": "1200",
+      "farbe": "9005"
+     },
+     "sap": "506340050",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2000",
+      "gang": "1800",
+      "farbe": "7035"
+     },
+     "sap": "506340700",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2000",
+      "gang": "1800",
+      "farbe": "9005"
+     },
+     "sap": "506340750",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "gang": "1000",
+      "farbe": "7035"
+     },
+     "sap": "506340600",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "gang": "1000",
+      "farbe": "9005"
+     },
+     "sap": "506340650",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "gang": "1200",
+      "farbe": "7035"
+     },
+     "sap": "506340300",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "gang": "1200",
+      "farbe": "9005"
+     },
+     "sap": "506340350",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "gang": "1800",
+      "farbe": "7035"
+     },
+     "sap": "506340900",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "gang": "1800",
+      "farbe": "9005"
+     },
+     "sap": "506340950",
+     "price": null
+    }
+   ],
+   "group": "Türen",
+   "when": [
+    {
+     "c": "tuer",
+     "in": [
+      "mech"
+     ]
+    },
+    {
+     "c": "enden",
+     "in": [
+      "eins"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "elek2",
+   "role": "option",
+   "name": "Schiebetür zweiflügelig, elektrisch",
+   "qty": 2,
+   "keys": [
+    "hoehe",
+    "gang",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "hoehe": "2000",
+      "gang": "1000",
+      "farbe": "7035"
+     },
+     "sap": "509122000",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2000",
+      "gang": "1000",
+      "farbe": "9005"
+     },
+     "sap": "509122050",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2000",
+      "gang": "1200",
+      "farbe": "7035"
+     },
+     "sap": "509122000",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2000",
+      "gang": "1200",
+      "farbe": "9005"
+     },
+     "sap": "509122050",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2000",
+      "gang": "1800",
+      "farbe": "7035"
+     },
+     "sap": "509182000",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2000",
+      "gang": "1800",
+      "farbe": "9005"
+     },
+     "sap": "509182050",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "gang": "1000",
+      "farbe": "7035"
+     },
+     "sap": "509102200",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "gang": "1000",
+      "farbe": "9005"
+     },
+     "sap": "509102250",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "gang": "1200",
+      "farbe": "7035"
+     },
+     "sap": "509122200",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "gang": "1200",
+      "farbe": "9005"
+     },
+     "sap": "509122250",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "gang": "1800",
+      "farbe": "7035"
+     },
+     "sap": "509182200",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "gang": "1800",
+      "farbe": "9005"
+     },
+     "sap": "509182250",
+     "price": null
+    }
+   ],
+   "group": "Türen",
+   "when": [
+    {
+     "c": "tuer",
+     "in": [
+      "elek"
+     ]
+    },
+    {
+     "c": "enden",
+     "in": [
+      "beide"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "elek1",
+   "role": "option",
+   "name": "Schiebetür zweiflügelig, elektrisch",
+   "qty": 1,
+   "keys": [
+    "hoehe",
+    "gang",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "hoehe": "2000",
+      "gang": "1000",
+      "farbe": "7035"
+     },
+     "sap": "509122000",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2000",
+      "gang": "1000",
+      "farbe": "9005"
+     },
+     "sap": "509122050",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2000",
+      "gang": "1200",
+      "farbe": "7035"
+     },
+     "sap": "509122000",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2000",
+      "gang": "1200",
+      "farbe": "9005"
+     },
+     "sap": "509122050",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2000",
+      "gang": "1800",
+      "farbe": "7035"
+     },
+     "sap": "509182000",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2000",
+      "gang": "1800",
+      "farbe": "9005"
+     },
+     "sap": "509182050",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "gang": "1000",
+      "farbe": "7035"
+     },
+     "sap": "509102200",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "gang": "1000",
+      "farbe": "9005"
+     },
+     "sap": "509102250",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "gang": "1200",
+      "farbe": "7035"
+     },
+     "sap": "509122200",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "gang": "1200",
+      "farbe": "9005"
+     },
+     "sap": "509122250",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "gang": "1800",
+      "farbe": "7035"
+     },
+     "sap": "509182200",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "gang": "1800",
+      "farbe": "9005"
+     },
+     "sap": "509182250",
+     "price": null
+    }
+   ],
+   "group": "Türen",
+   "when": [
+    {
+     "c": "tuer",
+     "in": [
+      "elek"
+     ]
+    },
+    {
+     "c": "enden",
+     "in": [
+      "eins"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ein2",
+   "role": "option",
+   "name": "Schiebetür einflügelig",
+   "qty": 2,
+   "keys": [
+    "hoehe",
+    "gang",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "hoehe": "2000",
+      "gang": "1000",
+      "farbe": "7035"
+     },
+     "sap": "506344650",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2000",
+      "gang": "1000",
+      "farbe": "9005"
+     },
+     "sap": "506344670",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2000",
+      "gang": "1200",
+      "farbe": "7035"
+     },
+     "sap": "506344660",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2000",
+      "gang": "1200",
+      "farbe": "9005"
+     },
+     "sap": "506344680",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "gang": "1000",
+      "farbe": "7035"
+     },
+     "sap": "506344690",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "gang": "1000",
+      "farbe": "9005"
+     },
+     "sap": "506344720",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "gang": "1200",
+      "farbe": "7035"
+     },
+     "sap": "506344710",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "gang": "1200",
+      "farbe": "9005"
+     },
+     "sap": "506344730",
+     "price": null
+    }
+   ],
+   "group": "Türen",
+   "when": [
+    {
+     "c": "tuer",
+     "in": [
+      "ein"
+     ]
+    },
+    {
+     "c": "enden",
+     "in": [
+      "beide"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ein1",
+   "role": "option",
+   "name": "Schiebetür einflügelig",
+   "qty": 1,
+   "keys": [
+    "hoehe",
+    "gang",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "hoehe": "2000",
+      "gang": "1000",
+      "farbe": "7035"
+     },
+     "sap": "506344650",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2000",
+      "gang": "1000",
+      "farbe": "9005"
+     },
+     "sap": "506344670",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2000",
+      "gang": "1200",
+      "farbe": "7035"
+     },
+     "sap": "506344660",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2000",
+      "gang": "1200",
+      "farbe": "9005"
+     },
+     "sap": "506344680",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "gang": "1000",
+      "farbe": "7035"
+     },
+     "sap": "506344690",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "gang": "1000",
+      "farbe": "9005"
+     },
+     "sap": "506344720",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "gang": "1200",
+      "farbe": "7035"
+     },
+     "sap": "506344710",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "gang": "1200",
+      "farbe": "9005"
+     },
+     "sap": "506344730",
+     "price": null
+    }
+   ],
+   "group": "Türen",
+   "when": [
+    {
+     "c": "tuer",
+     "in": [
+      "ein"
+     ]
+    },
+    {
+     "c": "enden",
+     "in": [
+      "eins"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fluegel2",
+   "role": "option",
+   "name": "Flügeltür zweiflügelig",
+   "qty": 2,
+   "keys": [
+    "hoehe",
+    "gang",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "hoehe": "2000",
+      "gang": "1000",
+      "farbe": "7035"
+     },
+     "sap": "6349000",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2000",
+      "gang": "1000",
+      "farbe": "9005"
+     },
+     "sap": "6349050",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2000",
+      "gang": "1200",
+      "farbe": "7035"
+     },
+     "sap": "6349100",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2000",
+      "gang": "1200",
+      "farbe": "9005"
+     },
+     "sap": "6349150",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2000",
+      "gang": "1800",
+      "farbe": "7035"
+     },
+     "sap": "6349300",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2000",
+      "gang": "1800",
+      "farbe": "9005"
+     },
+     "sap": "6349350",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "gang": "1000",
+      "farbe": "7035"
+     },
+     "sap": "6349400",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "gang": "1000",
+      "farbe": "9005"
+     },
+     "sap": "6349450",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "gang": "1200",
+      "farbe": "7035"
+     },
+     "sap": "6349500",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "gang": "1200",
+      "farbe": "9005"
+     },
+     "sap": "6349550",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "gang": "1800",
+      "farbe": "7035"
+     },
+     "sap": "6349700",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "gang": "1800",
+      "farbe": "9005"
+     },
+     "sap": "6349750",
+     "price": null
+    }
+   ],
+   "group": "Türen",
+   "when": [
+    {
+     "c": "tuer",
+     "in": [
+      "fluegel"
+     ]
+    },
+    {
+     "c": "enden",
+     "in": [
+      "beide"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fluegel1",
+   "role": "option",
+   "name": "Flügeltür zweiflügelig",
+   "qty": 1,
+   "keys": [
+    "hoehe",
+    "gang",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "hoehe": "2000",
+      "gang": "1000",
+      "farbe": "7035"
+     },
+     "sap": "6349000",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2000",
+      "gang": "1000",
+      "farbe": "9005"
+     },
+     "sap": "6349050",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2000",
+      "gang": "1200",
+      "farbe": "7035"
+     },
+     "sap": "6349100",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2000",
+      "gang": "1200",
+      "farbe": "9005"
+     },
+     "sap": "6349150",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2000",
+      "gang": "1800",
+      "farbe": "7035"
+     },
+     "sap": "6349300",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2000",
+      "gang": "1800",
+      "farbe": "9005"
+     },
+     "sap": "6349350",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "gang": "1000",
+      "farbe": "7035"
+     },
+     "sap": "6349400",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "gang": "1000",
+      "farbe": "9005"
+     },
+     "sap": "6349450",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "gang": "1200",
+      "farbe": "7035"
+     },
+     "sap": "6349500",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "gang": "1200",
+      "farbe": "9005"
+     },
+     "sap": "6349550",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "gang": "1800",
+      "farbe": "7035"
+     },
+     "sap": "6349700",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "gang": "1800",
+      "farbe": "9005"
+     },
+     "sap": "6349750",
+     "price": null
+    }
+   ],
+   "group": "Türen",
+   "when": [
+    {
+     "c": "tuer",
+     "in": [
+      "fluegel"
+     ]
+    },
+    {
+     "c": "enden",
+     "in": [
+      "eins"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "verl2",
+   "role": "option",
+   "name": "Türverlängerung {sockel.name}",
+   "qty": 2,
+   "keys": [
+    "sockel",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "sockel": "100",
+      "farbe": "7035"
+     },
+     "sap": "506345000",
+     "price": null
+    },
+    {
+     "v": {
+      "sockel": "100",
+      "farbe": "9005"
+     },
+     "sap": "506345050",
+     "price": null
+    },
+    {
+     "v": {
+      "sockel": "200",
+      "farbe": "7035"
+     },
+     "sap": "506346000",
+     "price": null
+    },
+    {
+     "v": {
+      "sockel": "200",
+      "farbe": "9005"
+     },
+     "sap": "506346050",
+     "price": null
+    }
+   ],
+   "group": "Türen",
+   "when": [
+    {
+     "c": "sockel",
+     "notIn": [
+      "0"
+     ]
+    },
+    {
+     "c": "tuer",
+     "in": [
+      "mech",
+      "elek"
+     ]
+    },
+    {
+     "c": "enden",
+     "in": [
+      "beide"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "verl1",
+   "role": "option",
+   "name": "Türverlängerung {sockel.name}",
+   "qty": 1,
+   "keys": [
+    "sockel",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "sockel": "100",
+      "farbe": "7035"
+     },
+     "sap": "506345000",
+     "price": null
+    },
+    {
+     "v": {
+      "sockel": "100",
+      "farbe": "9005"
+     },
+     "sap": "506345050",
+     "price": null
+    },
+    {
+     "v": {
+      "sockel": "200",
+      "farbe": "7035"
+     },
+     "sap": "506346000",
+     "price": null
+    },
+    {
+     "v": {
+      "sockel": "200",
+      "farbe": "9005"
+     },
+     "sap": "506346050",
+     "price": null
+    }
+   ],
+   "group": "Türen",
+   "when": [
+    {
+     "c": "sockel",
+     "notIn": [
+      "0"
+     ]
+    },
+    {
+     "c": "tuer",
+     "in": [
+      "mech",
+      "elek"
+     ]
+    },
+    {
+     "c": "enden",
+     "in": [
+      "eins"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "verlein",
+   "role": "option",
+   "name": "Türverlängerung für einflügelige Schiebetür",
+   "qty": 1,
+   "keys": [
+    "sockel",
+    "gang",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "sockel": "100",
+      "gang": "1000",
+      "farbe": "7035"
+     },
+     "sap": "506347000",
+     "price": null
+    },
+    {
+     "v": {
+      "sockel": "100",
+      "gang": "1000",
+      "farbe": "9005"
+     },
+     "sap": "506348000",
+     "price": null
+    },
+    {
+     "v": {
+      "sockel": "100",
+      "gang": "1200",
+      "farbe": "7035"
+     },
+     "sap": "506347010",
+     "price": null
+    },
+    {
+     "v": {
+      "sockel": "100",
+      "gang": "1200",
+      "farbe": "9005"
+     },
+     "sap": "506348010",
+     "price": null
+    },
+    {
+     "v": {
+      "sockel": "200",
+      "gang": "1000",
+      "farbe": "7035"
+     },
+     "sap": "506347050",
+     "price": null
+    },
+    {
+     "v": {
+      "sockel": "200",
+      "gang": "1000",
+      "farbe": "9005"
+     },
+     "sap": "506348050",
+     "price": null
+    },
+    {
+     "v": {
+      "sockel": "200",
+      "gang": "1200",
+      "farbe": "7035"
+     },
+     "sap": "506347060",
+     "price": null
+    },
+    {
+     "v": {
+      "sockel": "200",
+      "gang": "1200",
+      "farbe": "9005"
+     },
+     "sap": "506348060",
+     "price": null
+    }
+   ],
+   "group": "Türen",
+   "when": [
+    {
+     "c": "sockel",
+     "notIn": [
+      "0"
+     ]
+    },
+    {
+     "c": "tuer",
+     "in": [
+      "ein"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "abdeckung",
+   "role": "option",
+   "name": "Schiebetürabdeckung oben",
+   "qty": 1,
+   "keys": [
+    "gang",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "gang": "1000",
+      "farbe": "7035"
+     },
+     "sap": "506344000",
+     "price": null
+    },
+    {
+     "v": {
+      "gang": "1000",
+      "farbe": "9005"
+     },
+     "sap": "506344050",
+     "price": null
+    },
+    {
+     "v": {
+      "gang": "1200",
+      "farbe": "7035"
+     },
+     "sap": "506344100",
+     "price": null
+    },
+    {
+     "v": {
+      "gang": "1200",
+      "farbe": "9005"
+     },
+     "sap": "506344150",
+     "price": null
+    },
+    {
+     "v": {
+      "gang": "1800",
+      "farbe": "7035"
+     },
+     "sap": "506344200",
+     "price": null
+    },
+    {
+     "v": {
+      "gang": "1800",
+      "farbe": "9005"
+     },
+     "sap": "506344250",
+     "price": null
+    }
+   ],
+   "group": "Türen",
+   "when": [
+    {
+     "c": "erhoehung",
+     "in": [
+      "200"
+     ]
+    },
+    {
+     "c": "tuer",
+     "in": [
+      "mech",
+      "elek"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "abschluss",
+   "role": "option",
+   "name": "Gangabschlusselement",
+   "qty": 1,
+   "keys": [
+    "gang",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "gang": "1000",
+      "farbe": "7035"
+     },
+     "sap": "506349000",
+     "price": null
+    },
+    {
+     "v": {
+      "gang": "1000",
+      "farbe": "9005"
+     },
+     "sap": "506349050",
+     "price": null
+    },
+    {
+     "v": {
+      "gang": "1200",
+      "farbe": "7035"
+     },
+     "sap": "506349000",
+     "price": null
+    },
+    {
+     "v": {
+      "gang": "1200",
+      "farbe": "9005"
+     },
+     "sap": "506349050",
+     "price": null
+    },
+    {
+     "v": {
+      "gang": "1800",
+      "farbe": "7035"
+     },
+     "sap": "506350100",
+     "price": null
+    },
+    {
+     "v": {
+      "gang": "1800",
+      "farbe": "9005"
+     },
+     "sap": "506350150",
+     "price": null
+    }
+   ],
+   "group": "Türen",
+   "when": [
+    {
+     "c": "enden",
+     "in": [
+      "eins"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "wand600x1",
+   "role": "option",
+   "name": "Wandauflagewinkel L 2.400 mm",
+   "qty": 1,
+   "sap": "506356250",
+   "text": "Wandauflagewinkel L 2.400 mm",
+   "when": [
+    {
+     "c": "reihen",
+     "in": [
+      "1"
+     ]
+    },
+    {
+     "c": "breite",
+     "in": [
+      "600"
+     ]
+    },
+    {
+     "c": "racks",
+     "min": 2,
+     "max": 4
+    }
+   ],
+   "group": "Dach"
+  },
+  {
+   "id": "wand600x2",
+   "role": "option",
+   "name": "Wandauflagewinkel L 2.400 mm",
+   "qty": 2,
+   "sap": "506356250",
+   "text": "Wandauflagewinkel L 2.400 mm",
+   "when": [
+    {
+     "c": "reihen",
+     "in": [
+      "1"
+     ]
+    },
+    {
+     "c": "breite",
+     "in": [
+      "600"
+     ]
+    },
+    {
+     "c": "racks",
+     "min": 5,
+     "max": 6
+    }
+   ],
+   "group": "Dach"
+  },
+  {
+   "id": "wand700x1",
+   "role": "option",
+   "name": "Wandauflagewinkel L 2.400 mm",
+   "qty": 1,
+   "sap": "506356250",
+   "text": "Wandauflagewinkel L 2.400 mm",
+   "when": [
+    {
+     "c": "reihen",
+     "in": [
+      "1"
+     ]
+    },
+    {
+     "c": "breite",
+     "in": [
+      "700"
+     ]
+    },
+    {
+     "c": "racks",
+     "min": 2,
+     "max": 3
+    }
+   ],
+   "group": "Dach"
+  },
+  {
+   "id": "wand700x2",
+   "role": "option",
+   "name": "Wandauflagewinkel L 2.400 mm",
+   "qty": 2,
+   "sap": "506356250",
+   "text": "Wandauflagewinkel L 2.400 mm",
+   "when": [
+    {
+     "c": "reihen",
+     "in": [
+      "1"
+     ]
+    },
+    {
+     "c": "breite",
+     "in": [
+      "700"
+     ]
+    },
+    {
+     "c": "racks",
+     "min": 4,
+     "max": 6
+    }
+   ],
+   "group": "Dach"
+  },
+  {
+   "id": "wand800x1",
+   "role": "option",
+   "name": "Wandauflagewinkel L 2.400 mm",
+   "qty": 1,
+   "sap": "506356250",
+   "text": "Wandauflagewinkel L 2.400 mm",
+   "when": [
+    {
+     "c": "reihen",
+     "in": [
+      "1"
+     ]
+    },
+    {
+     "c": "breite",
+     "in": [
+      "800"
+     ]
+    },
+    {
+     "c": "racks",
+     "min": 2,
+     "max": 3
+    }
+   ],
+   "group": "Dach"
+  },
+  {
+   "id": "wand800x2",
+   "role": "option",
+   "name": "Wandauflagewinkel L 2.400 mm",
+   "qty": 2,
+   "sap": "506356250",
+   "text": "Wandauflagewinkel L 2.400 mm",
+   "when": [
+    {
+     "c": "reihen",
+     "in": [
+      "1"
+     ]
+    },
+    {
+     "c": "breite",
+     "in": [
+      "800"
+     ]
+    },
+    {
+     "c": "racks",
+     "min": 4,
+     "max": 6
+    }
+   ],
+   "group": "Dach"
+  }
+ ],
+ "name": "Einhausung",
+ "category": "Kühlung",
+ "tagline": "Kalt- oder Warmgang mit Dach und Türen für IS-1 Racks",
+ "groups": [
+  {
+   "id": "typ",
+   "name": "Aufbau"
+  },
+  {
+   "id": "rack",
+   "name": "Racks"
+  },
+  {
+   "id": "tuer",
+   "name": "Türen"
+  },
+  {
+   "id": "dach",
+   "name": "Dach"
+  }
+ ],
+ "characteristics": [
+  {
+   "id": "reihen",
+   "name": "Aufbau",
+   "group": "typ",
+   "default": "2",
+   "values": [
+    {
+     "id": "2",
+     "name": "zwei Rackreihen",
+     "code": "2"
+    },
+    {
+     "id": "1",
+     "name": "eine Reihe gegen die Wand",
+     "code": "1"
+    }
+   ]
+  },
+  {
+   "id": "gang",
+   "name": "Gangbreite",
+   "group": "typ",
+   "default": "1200",
+   "values": [
+    {
+     "id": "1000",
+     "name": "1.000 mm",
+     "code": "1000"
+    },
+    {
+     "id": "1200",
+     "name": "1.200 mm",
+     "code": "1200"
+    },
+    {
+     "id": "1800",
+     "name": "1.800 mm",
+     "code": "1800"
+    }
+   ]
+  },
+  {
+   "id": "racks",
+   "name": "Racks je Reihe",
+   "group": "typ",
+   "type": "quantity",
+   "min": 2,
+   "max": 6,
+   "step": 1,
+   "default": 4,
+   "unit": "Stück"
+  },
+  {
+   "id": "farbe",
+   "name": "Farbe",
+   "group": "typ",
+   "default": "9005",
+   "values": [
+    {
+     "id": "7035",
+     "name": "Lichtgrau (RAL 7035)",
+     "code": "7035"
+    },
+    {
+     "id": "9005",
+     "name": "Tiefschwarz (RAL 9005)",
+     "code": "9005"
+    }
+   ]
+  },
+  {
+   "id": "hoehe",
+   "name": "Rackhöhe",
+   "group": "rack",
+   "default": "2000",
+   "values": [
+    {
+     "id": "2000",
+     "name": "2.000 mm",
+     "code": "2000"
+    },
+    {
+     "id": "2200",
+     "name": "2.200 mm",
+     "code": "2200"
+    }
+   ]
+  },
+  {
+   "id": "breite",
+   "name": "Rackbreite",
+   "group": "rack",
+   "default": "800",
+   "values": [
+    {
+     "id": "600",
+     "name": "600 mm",
+     "code": "600"
+    },
+    {
+     "id": "700",
+     "name": "700 mm",
+     "code": "700"
+    },
+    {
+     "id": "800",
+     "name": "800 mm",
+     "code": "800"
+    }
+   ]
+  },
+  {
+   "id": "tiefe",
+   "name": "Racktiefe",
+   "group": "rack",
+   "default": "1200",
+   "values": [
+    {
+     "id": "1000",
+     "name": "1.000 mm",
+     "code": "1000"
+    },
+    {
+     "id": "1200",
+     "name": "1.200 mm",
+     "code": "1200"
+    }
+   ]
+  },
+  {
+   "id": "sockel",
+   "name": "Sockel der Racks",
+   "group": "rack",
+   "default": "0",
+   "values": [
+    {
+     "id": "0",
+     "name": "ohne",
+     "code": "0"
+    },
+    {
+     "id": "100",
+     "name": "100 mm",
+     "code": "100"
+    },
+    {
+     "id": "200",
+     "name": "200 mm",
+     "code": "200"
+    }
+   ]
+  },
+  {
+   "id": "tuer",
+   "name": "Tür",
+   "group": "tuer",
+   "default": "mech",
+   "values": [
+    {
+     "id": "mech",
+     "name": "Schiebetür zweiflügelig",
+     "code": "mech",
+     "zusatz": "mechanischer Schließer"
+    },
+    {
+     "id": "elek",
+     "name": "Schiebetür zweiflügelig",
+     "code": "elek",
+     "zusatz": "elektrischer Antrieb"
+    },
+    {
+     "id": "ein",
+     "name": "Schiebetür einflügelig",
+     "code": "ein"
+    },
+    {
+     "id": "fluegel",
+     "name": "Flügeltür zweiflügelig",
+     "code": "fluegel"
+    }
+   ]
+  },
+  {
+   "id": "enden",
+   "name": "Gangenden",
+   "group": "tuer",
+   "default": "beide",
+   "values": [
+    {
+     "id": "beide",
+     "name": "zwei Türen",
+     "code": "beide"
+    },
+    {
+     "id": "eins",
+     "name": "eine Tür, ein Gangabschluss",
+     "code": "eins"
+    }
+   ]
+  },
+  {
+   "id": "erhoehung",
+   "name": "Dacherhöhung",
+   "group": "dach",
+   "default": "0",
+   "values": [
+    {
+     "id": "0",
+     "name": "ohne",
+     "code": "0"
+    },
+    {
+     "id": "100",
+     "name": "100 mm",
+     "code": "100"
+    },
+    {
+     "id": "200",
+     "name": "200 mm",
+     "code": "200"
+    }
+   ]
+  },
+  {
+   "id": "led",
+   "name": "LED-Dachbeleuchtung",
+   "group": "dach",
+   "default": "nein",
+   "values": [
+    {
+     "id": "nein",
+     "name": "ohne",
+     "code": "nein"
+    },
+    {
+     "id": "ja",
+     "name": "mit",
+     "code": "ja",
+     "zusatz": "50 W, 4.450 lm"
+    }
+   ]
+  }
+ ],
+ "numbering": {
+  "prefix": "EH"
+ },
+ "startseite": [
+  {
+   "bild": "bilder/start-zwei.webp",
+   "text": "zwei Rackreihen",
+   "werte": {}
+  }
+ ]
+}

@@ -1,0 +1,304 @@
+{
+ "id": "xflex-pdu",
+ "adresse": "xflex-pdu",
+ "format": 1,
+ "bereich": "it",
+ "umgebung": "rechenzentrum",
+ "umgebungen": [
+  "rechenzentrum",
+  "beton"
+ ],
+ "raeume": [
+  {
+   "id": "rechenzentrum",
+   "name": "Rechenzentrum",
+   "datei": "modelle/rechenzentrum.glb",
+   "farbe": "#C9CED3"
+  }
+ ],
+ "start": {},
+ "rules": [
+  {
+   "when": [
+    {
+     "c": "c13",
+     "max": 0
+    },
+    {
+     "c": "c19",
+     "max": 0
+    }
+   ],
+   "then": {
+    "c": "schuko",
+    "min": 3
+   },
+   "message": "Mindestens drei Steckdosen werden gebraucht."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "basic"
+     ]
+    }
+   ],
+   "then": {
+    "c": "rcm",
+    "only": [
+     "nein"
+    ]
+   },
+   "message": "Die Differenzstrommessung braucht ein Kommunikationsmodul."
+  }
+ ],
+ "positions": [
+  {
+   "id": "grund",
+   "role": "main",
+   "name": "xFlex Rack PDU {art.name}, {c13} × C13, {c19} × C19, {schuko} × CEE 7/3",
+   "text": "xFlex Rack PDU {art.name}, {c13} × C13, {c19} × C19, {schuko} × CEE 7/3",
+   "group": "Grundartikel",
+   "qty": 1,
+   "keys": [],
+   "rows": []
+  }
+ ],
+ "name": "xFlex Rack PDU",
+ "category": "Stromverteilung",
+ "tagline": "Frei bestückbar, mit Kommunikationsmodul und LED-Ring",
+ "groups": [
+  {
+   "id": "typ",
+   "name": "Ausführung"
+  },
+  {
+   "id": "strom",
+   "name": "Anschluss und Steckdosen"
+  },
+  {
+   "id": "optik",
+   "name": "Farbe und Zubehör"
+  }
+ ],
+ "characteristics": [
+  {
+   "id": "art",
+   "name": "Funktion",
+   "group": "typ",
+   "default": "eingang",
+   "values": [
+    {
+     "id": "basic",
+     "name": "Basic",
+     "code": "basic",
+     "zusatz": "ohne Überwachung"
+    },
+    {
+     "id": "eingang",
+     "name": "Input Metered",
+     "code": "eingang",
+     "zusatz": "Messung je Phase"
+    },
+    {
+     "id": "ausgang",
+     "name": "Output Metered",
+     "code": "ausgang",
+     "zusatz": "Messung je Phase und Ausgang"
+    },
+    {
+     "id": "schalten",
+     "name": "Switched",
+     "code": "schalten",
+     "zusatz": "Schalten je Ausgang"
+    },
+    {
+     "id": "alles",
+     "name": "Managed",
+     "code": "alles",
+     "zusatz": "messen und schalten je Ausgang"
+    }
+   ]
+  },
+  {
+   "id": "tiefe",
+   "name": "Gehäusetiefe",
+   "group": "typ",
+   "default": "52",
+   "values": [
+    {
+     "id": "52",
+     "name": "52,5 mm",
+     "code": "52"
+    },
+    {
+     "id": "105",
+     "name": "105 mm",
+     "code": "105"
+    }
+   ]
+  },
+  {
+   "id": "eingang",
+   "name": "Einspeisung",
+   "group": "strom",
+   "default": "cee3",
+   "values": [
+    {
+     "id": "c20",
+     "name": "IEC 60320 C20",
+     "code": "c20",
+     "zusatz": "230 V, 16 A"
+    },
+    {
+     "id": "cee1",
+     "name": "IEC 60309 1ph/N/PE 6h",
+     "code": "cee1",
+     "zusatz": "230 V, 16 A"
+    },
+    {
+     "id": "cee1gross",
+     "name": "IEC 60309 1ph/N/PE 6h",
+     "code": "cee1gross",
+     "zusatz": "230 V, 32 A"
+    },
+    {
+     "id": "cee3",
+     "name": "IEC 60309 3ph/N/PE 6h",
+     "code": "cee3",
+     "zusatz": "230/400 V, 3 × 16 A"
+    },
+    {
+     "id": "cee3gross",
+     "name": "IEC 60309 3ph/N/PE 6h",
+     "code": "cee3gross",
+     "zusatz": "230/400 V, 3 × 32 A"
+    }
+   ]
+  },
+  {
+   "id": "c13",
+   "name": "Steckdosen C13",
+   "group": "strom",
+   "type": "quantity",
+   "min": 0,
+   "max": 48,
+   "step": 6,
+   "default": 24,
+   "unit": "Stück"
+  },
+  {
+   "id": "c19",
+   "name": "Steckdosen C19",
+   "group": "strom",
+   "type": "quantity",
+   "min": 0,
+   "max": 12,
+   "step": 3,
+   "default": 6,
+   "unit": "Stück"
+  },
+  {
+   "id": "schuko",
+   "name": "Steckdosen CEE 7/3",
+   "group": "strom",
+   "type": "quantity",
+   "min": 0,
+   "max": 12,
+   "step": 3,
+   "default": 0,
+   "unit": "Stück"
+  },
+  {
+   "id": "farbe",
+   "name": "Gehäusefarbe",
+   "group": "optik",
+   "default": "blau",
+   "values": [
+    {
+     "id": "schwarz",
+     "name": "Schwarz",
+     "code": "schwarz"
+    },
+    {
+     "id": "blau",
+     "name": "Blau",
+     "code": "blau"
+    },
+    {
+     "id": "rot",
+     "name": "Rot",
+     "code": "rot"
+    },
+    {
+     "id": "gelb",
+     "name": "Gelb",
+     "code": "gelb"
+    },
+    {
+     "id": "gruen",
+     "name": "Grün",
+     "code": "gruen"
+    },
+    {
+     "id": "orange",
+     "name": "Orange",
+     "code": "orange"
+    },
+    {
+     "id": "silber",
+     "name": "Silber",
+     "code": "silber"
+    }
+   ]
+  },
+  {
+   "id": "rcm",
+   "name": "Differenzstrommessung",
+   "group": "optik",
+   "default": "nein",
+   "values": [
+    {
+     "id": "nein",
+     "name": "ohne",
+     "code": "nein"
+    },
+    {
+     "id": "ja",
+     "name": "mit RCM Typ B",
+     "code": "ja"
+    }
+   ]
+  },
+  {
+   "id": "ueberspannung",
+   "name": "Überspannungsschutz Typ 3",
+   "group": "optik",
+   "default": "nein",
+   "values": [
+    {
+     "id": "nein",
+     "name": "ohne",
+     "code": "nein"
+    },
+    {
+     "id": "ja",
+     "name": "mit Dehn-Modul",
+     "code": "ja",
+     "zusatz": "im Betrieb tauschbar"
+    }
+   ]
+  }
+ ],
+ "numbering": {
+  "prefix": "XFLEX"
+ },
+ "startseite": [
+  {
+   "bild": "bilder/start-front.webp",
+   "text": "frei bestückbar",
+   "werte": {}
+  }
+ ]
+}

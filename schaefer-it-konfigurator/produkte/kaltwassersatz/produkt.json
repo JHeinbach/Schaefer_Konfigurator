@@ -1,0 +1,489 @@
+{
+ "id": "kaltwassersatz",
+ "adresse": "kaltwassersatz",
+ "format": 1,
+ "bereich": "it",
+ "umgebung": "beton",
+ "umgebungen": [
+  "rechenzentrum",
+  "beton"
+ ],
+ "raeume": [
+  {
+   "id": "rechenzentrum",
+   "name": "Rechenzentrum",
+   "datei": "modelle/rechenzentrum.glb",
+   "farbe": "#C9CED3"
+  }
+ ],
+ "start": {},
+ "rules": [],
+ "positions": [
+  {
+   "id": "grund",
+   "role": "main",
+   "name": "Kaltwassersatz {art.name}",
+   "group": "Grundartikel",
+   "qty": 1,
+   "keys": [
+    "art",
+    "kw",
+    "version",
+    "kwi"
+   ],
+   "rows": [
+    {
+     "v": {
+      "art": "frei",
+      "kw": "11",
+      "version": "slave",
+      "kwi": "13"
+     },
+     "sap": "7802700",
+     "text": "Kaltwassersatz 11,3 kW, Slave",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "frei",
+      "kw": "11",
+      "version": "master",
+      "kwi": "13"
+     },
+     "sap": "7802740",
+     "text": "Kaltwassersatz 11,3 kW, Master",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "frei",
+      "kw": "15",
+      "version": "slave",
+      "kwi": "13"
+     },
+     "sap": "7802710",
+     "text": "Kaltwassersatz 14,9 kW, Slave",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "frei",
+      "kw": "15",
+      "version": "master",
+      "kwi": "13"
+     },
+     "sap": "7802750",
+     "text": "Kaltwassersatz 14,9 kW, Master",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "frei",
+      "kw": "27",
+      "version": "slave",
+      "kwi": "13"
+     },
+     "sap": "7802720",
+     "text": "Kaltwassersatz 26,9 kW, Slave",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "frei",
+      "kw": "27",
+      "version": "master",
+      "kwi": "13"
+     },
+     "sap": "7802760",
+     "text": "Kaltwassersatz 26,9 kW, Master",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "frei",
+      "kw": "47",
+      "version": "slave",
+      "kwi": "13"
+     },
+     "sap": "7802730",
+     "text": "Kaltwassersatz 47,0 kW, Slave",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "frei",
+      "kw": "47",
+      "version": "master",
+      "kwi": "13"
+     },
+     "sap": "7802770",
+     "text": "Kaltwassersatz 47,0 kW, Master",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "inverter",
+      "kw": "27",
+      "version": "slave",
+      "kwi": "5"
+     },
+     "sap": "7802600",
+     "text": "Kaltwassersatz Inverter 5 kW",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "inverter",
+      "kw": "27",
+      "version": "slave",
+      "kwi": "8"
+     },
+     "sap": "7802610",
+     "text": "Kaltwassersatz Inverter 8 kW",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "inverter",
+      "kw": "27",
+      "version": "slave",
+      "kwi": "13"
+     },
+     "sap": "7802620",
+     "text": "Kaltwassersatz Inverter 13 kW",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "inverter",
+      "kw": "27",
+      "version": "slave",
+      "kwi": "18"
+     },
+     "sap": "7802630",
+     "text": "Kaltwassersatz Inverter 18 kW",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "inverter",
+      "kw": "27",
+      "version": "slave",
+      "kwi": "22"
+     },
+     "sap": "7802640",
+     "text": "Kaltwassersatz Inverter 22 kW",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "inverter",
+      "kw": "27",
+      "version": "slave",
+      "kwi": "26"
+     },
+     "sap": "7802650",
+     "text": "Kaltwassersatz Inverter 26 kW",
+     "price": null
+    }
+   ]
+  },
+  {
+   "id": "daempfer",
+   "role": "option",
+   "name": "Schwingungsdämpferset SD2",
+   "qty": 1,
+   "sap": "7802660",
+   "text": "Schwingungsdämpferset SD2",
+   "when": [
+    {
+     "c": "daempfer",
+     "in": [
+      "ja"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "trenner",
+   "role": "option",
+   "name": "Externer Netztrennschalter RVS",
+   "qty": 1,
+   "sap": "7802670",
+   "text": "Externer Netztrennschalter RVS",
+   "when": [
+    {
+     "c": "trenner",
+     "in": [
+      "ja"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "fern",
+   "role": "option",
+   "name": "Kabel-FB RVS 50-260 Pro",
+   "qty": 1,
+   "sap": "7802680",
+   "text": "Kabel-FB RVS 50-260 Pro",
+   "when": [
+    {
+     "c": "fern",
+     "in": [
+      "ja"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  }
+ ],
+ "name": "Kaltwassersatz",
+ "category": "Kühlung",
+ "tagline": "Rückkühlung mit Kältemittel R290 (Propan), 5 bis 47 kW",
+ "groups": [
+  {
+   "id": "typ",
+   "name": "Ausführung"
+  },
+  {
+   "id": "zub",
+   "name": "Zubehör"
+  }
+ ],
+ "numbering": {
+  "prefix": "KWS"
+ },
+ "characteristics": [
+  {
+   "id": "art",
+   "name": "Bauart",
+   "group": "typ",
+   "default": "frei",
+   "values": [
+    {
+     "id": "frei",
+     "name": "mit Freikühlung",
+     "code": "frei",
+     "zusatz": "11,3 bis 47 kW"
+    },
+    {
+     "id": "inverter",
+     "name": "Inverter ohne Freikühlung",
+     "code": "inverter",
+     "zusatz": "5 bis 26 kW"
+    }
+   ]
+  },
+  {
+   "id": "kw",
+   "name": "Kühlleistung",
+   "group": "typ",
+   "default": "27",
+   "values": [
+    {
+     "id": "11",
+     "name": "11,3 kW",
+     "code": "11"
+    },
+    {
+     "id": "15",
+     "name": "14,9 kW",
+     "code": "15"
+    },
+    {
+     "id": "27",
+     "name": "26,9 kW",
+     "code": "27"
+    },
+    {
+     "id": "47",
+     "name": "47,0 kW",
+     "code": "47"
+    }
+   ],
+   "showIf": [
+    {
+     "c": "art",
+     "in": [
+      "frei"
+     ]
+    }
+   ],
+   "neutral": "27"
+  },
+  {
+   "id": "version",
+   "name": "Version",
+   "group": "typ",
+   "default": "slave",
+   "values": [
+    {
+     "id": "slave",
+     "name": "Slave",
+     "code": "slave",
+     "zusatz": "Einzelgerät"
+    },
+    {
+     "id": "master",
+     "name": "Master",
+     "code": "master",
+     "zusatz": "für redundante Anlagen"
+    }
+   ],
+   "showIf": [
+    {
+     "c": "art",
+     "in": [
+      "frei"
+     ]
+    }
+   ],
+   "neutral": "slave"
+  },
+  {
+   "id": "kwi",
+   "name": "Leistung",
+   "group": "typ",
+   "default": "13",
+   "values": [
+    {
+     "id": "5",
+     "name": "5 kW",
+     "code": "5"
+    },
+    {
+     "id": "8",
+     "name": "8 kW",
+     "code": "8"
+    },
+    {
+     "id": "13",
+     "name": "13 kW",
+     "code": "13"
+    },
+    {
+     "id": "18",
+     "name": "18 kW",
+     "code": "18"
+    },
+    {
+     "id": "22",
+     "name": "22 kW",
+     "code": "22"
+    },
+    {
+     "id": "26",
+     "name": "26 kW",
+     "code": "26"
+    }
+   ],
+   "showIf": [
+    {
+     "c": "art",
+     "in": [
+      "inverter"
+     ]
+    }
+   ],
+   "neutral": "13"
+  },
+  {
+   "id": "daempfer",
+   "name": "Schwingungsdämpfer",
+   "group": "zub",
+   "default": "nein",
+   "values": [
+    {
+     "id": "nein",
+     "name": "ohne",
+     "code": "nein"
+    },
+    {
+     "id": "ja",
+     "name": "mit",
+     "code": "ja"
+    }
+   ],
+   "showIf": [
+    {
+     "c": "art",
+     "in": [
+      "inverter"
+     ]
+    }
+   ],
+   "neutral": "nein"
+  },
+  {
+   "id": "trenner",
+   "name": "Externer Netztrennschalter",
+   "group": "zub",
+   "default": "nein",
+   "values": [
+    {
+     "id": "nein",
+     "name": "ohne",
+     "code": "nein"
+    },
+    {
+     "id": "ja",
+     "name": "mit",
+     "code": "ja"
+    }
+   ],
+   "showIf": [
+    {
+     "c": "art",
+     "in": [
+      "inverter"
+     ]
+    }
+   ],
+   "neutral": "nein"
+  },
+  {
+   "id": "fern",
+   "name": "Fernbedienung",
+   "group": "zub",
+   "default": "nein",
+   "values": [
+    {
+     "id": "nein",
+     "name": "ohne",
+     "code": "nein"
+    },
+    {
+     "id": "ja",
+     "name": "mit",
+     "code": "ja"
+    }
+   ],
+   "showIf": [
+    {
+     "c": "art",
+     "in": [
+      "inverter"
+     ]
+    }
+   ],
+   "neutral": "nein"
+  }
+ ],
+ "startseite": [
+  {
+   "bild": "bilder/start-frei.webp",
+   "text": "mit Freikühlung",
+   "werte": {}
+  },
+  {
+   "bild": "bilder/start-inverter.webp",
+   "text": "Inverter",
+   "werte": {
+    "art": "inverter"
+   }
+  }
+ ]
+}

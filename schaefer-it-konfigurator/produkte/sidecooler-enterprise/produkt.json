@@ -1,0 +1,573 @@
+{
+ "id": "sidecooler-enterprise",
+ "adresse": "sidecooler-enterprise",
+ "format": 1,
+ "bereich": "it",
+ "umgebung": "rechenzentrum",
+ "umgebungen": [
+  "rechenzentrum",
+  "beton"
+ ],
+ "raeume": [
+  {
+   "id": "rechenzentrum",
+   "name": "Rechenzentrum",
+   "datei": "modelle/rechenzentrum.glb",
+   "farbe": "#C9CED3"
+  }
+ ],
+ "start": {},
+ "rules": [
+  {
+   "when": [
+    {
+     "c": "hoehe",
+     "in": [
+      "2000"
+     ]
+    }
+   ],
+   "then": {
+    "c": "module",
+    "not": [
+     "6"
+    ]
+   },
+   "message": "Sechs Ventilatormodule gibt es nur in 2.200 und 2.400 mm Höhe."
+  }
+ ],
+ "positions": [
+  {
+   "id": "grund",
+   "role": "main",
+   "name": "SideCooler Enterprise SC {bauform.code}W{hoehe.code}{tiefe.code}{farbe.code} {sockel.code}{module.code}{anschluss.code}U{pumpe.code}{zaehler.code} {rauch.code}{schnitt.code}{temp.code}{tuerw.code}{io.code}{netz.code}, 300 × {hoehe} × {tiefe} mm, {farbe.name}",
+   "group": "Grundartikel",
+   "qty": 1,
+   "keys": [
+    "hoehe",
+    "tiefe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "hoehe": "2000",
+      "tiefe": "1000"
+     },
+     "sap": "",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2000",
+      "tiefe": "1200"
+     },
+     "sap": "",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2000",
+      "tiefe": "1400"
+     },
+     "sap": "",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "tiefe": "1000"
+     },
+     "sap": "",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "tiefe": "1200"
+     },
+     "sap": "",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "tiefe": "1400"
+     },
+     "sap": "",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2400",
+      "tiefe": "1000"
+     },
+     "sap": "",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2400",
+      "tiefe": "1200"
+     },
+     "sap": "",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2400",
+      "tiefe": "1400"
+     },
+     "sap": "",
+     "price": null
+    }
+   ]
+  },
+  {
+   "id": "set",
+   "role": "option",
+   "name": "Standardanschlussset mit Strangregulierventil",
+   "qty": 1,
+   "sap": "526000448",
+   "text": "Standardanschlussset mit Strangregulierventil",
+   "when": [
+    {
+     "c": "set",
+     "in": [
+      "ja"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "zaehler",
+   "role": "option",
+   "name": "Wärmemengenzähler Belimo",
+   "qty": 1,
+   "sap": "526000455",
+   "text": "Wärmemengenzähler Belimo",
+   "when": [
+    {
+     "c": "zaehler",
+     "in": [
+      "ja"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  }
+ ],
+ "name": "SideCooler Enterprise",
+ "category": "Kühlung",
+ "tagline": "Reihenkühler mit 300 mm Breite, bis 40 kW",
+ "groups": [
+  {
+   "id": "typ",
+   "name": "Bauform"
+  },
+  {
+   "id": "masse",
+   "name": "Größe"
+  },
+  {
+   "id": "kuehl",
+   "name": "Kühlung"
+  },
+  {
+   "id": "steuer",
+   "name": "Steuerung"
+  }
+ ],
+ "characteristics": [
+  {
+   "id": "bauform",
+   "name": "Lüftungsarchitektur",
+   "group": "typ",
+   "default": "O",
+   "values": [
+    {
+     "id": "O",
+     "name": "Offen",
+     "code": "O",
+     "zusatz": "Türen vorn und hinten perforiert"
+    },
+    {
+     "id": "C",
+     "name": "Geschlossen",
+     "code": "C",
+     "zusatz": "Luftkreis zwischen Kühler und Rack"
+    },
+    {
+     "id": "H",
+     "name": "Hybrid, hinten geschlossen",
+     "code": "H",
+     "zusatz": "ersetzt die Warmgangeinhausung"
+    },
+    {
+     "id": "Y",
+     "name": "Hybrid, vorn geschlossen",
+     "code": "Y",
+     "zusatz": "ersetzt die Kaltgangeinhausung"
+    }
+   ]
+  },
+  {
+   "id": "hoehe",
+   "name": "Höhe",
+   "group": "masse",
+   "default": "2000",
+   "values": [
+    {
+     "id": "2000",
+     "name": "2.000 mm",
+     "code": "N"
+    },
+    {
+     "id": "2200",
+     "name": "2.200 mm",
+     "code": "H"
+    },
+    {
+     "id": "2400",
+     "name": "2.400 mm",
+     "code": "M"
+    }
+   ]
+  },
+  {
+   "id": "tiefe",
+   "name": "Tiefe",
+   "group": "masse",
+   "default": "1200",
+   "values": [
+    {
+     "id": "1000",
+     "name": "1.000 mm",
+     "code": "1"
+    },
+    {
+     "id": "1200",
+     "name": "1.200 mm",
+     "code": "2"
+    },
+    {
+     "id": "1400",
+     "name": "1.400 mm",
+     "code": "3"
+    }
+   ]
+  },
+  {
+   "id": "farbe",
+   "name": "Farbe",
+   "group": "masse",
+   "default": "9005",
+   "values": [
+    {
+     "id": "7035",
+     "name": "Lichtgrau (RAL 7035)",
+     "code": "1"
+    },
+    {
+     "id": "9005",
+     "name": "Tiefschwarz (RAL 9005)",
+     "code": "2"
+    }
+   ]
+  },
+  {
+   "id": "sockel",
+   "name": "Sockel",
+   "group": "masse",
+   "default": "0",
+   "values": [
+    {
+     "id": "0",
+     "name": "ohne",
+     "code": "0"
+    },
+    {
+     "id": "100",
+     "name": "100 mm",
+     "code": "2"
+    },
+    {
+     "id": "200",
+     "name": "200 mm",
+     "code": "1"
+    }
+   ]
+  },
+  {
+   "id": "module",
+   "name": "Ventilatormodule",
+   "group": "kuehl",
+   "default": "5",
+   "values": [
+    {
+     "id": "1",
+     "name": "1 Stück",
+     "code": "1"
+    },
+    {
+     "id": "2",
+     "name": "2 Stück",
+     "code": "2"
+    },
+    {
+     "id": "3",
+     "name": "3 Stück",
+     "code": "3"
+    },
+    {
+     "id": "4",
+     "name": "4 Stück",
+     "code": "4"
+    },
+    {
+     "id": "5",
+     "name": "5 Stück",
+     "code": "5"
+    },
+    {
+     "id": "6",
+     "name": "6 Stück",
+     "code": "6"
+    }
+   ]
+  },
+  {
+   "id": "anschluss",
+   "name": "Kühlanschluss",
+   "group": "kuehl",
+   "default": "U",
+   "values": [
+    {
+     "id": "U",
+     "name": "von unten",
+     "code": "U"
+    },
+    {
+     "id": "O",
+     "name": "von oben",
+     "code": "O"
+    },
+    {
+     "id": "S",
+     "name": "durch Doppelboden",
+     "code": "S",
+     "zusatz": "oder Sockelrahmengestell"
+    }
+   ]
+  },
+  {
+   "id": "pumpe",
+   "name": "Kondensatpumpe",
+   "group": "kuehl",
+   "default": "nein",
+   "values": [
+    {
+     "id": "nein",
+     "name": "ohne",
+     "code": "0"
+    },
+    {
+     "id": "ja",
+     "name": "mit",
+     "code": "1"
+    }
+   ]
+  },
+  {
+   "id": "zaehler",
+   "name": "Wärmemengenzähler",
+   "group": "kuehl",
+   "default": "nein",
+   "values": [
+    {
+     "id": "nein",
+     "name": "ohne",
+     "code": "0"
+    },
+    {
+     "id": "ja",
+     "name": "mit",
+     "code": "1"
+    }
+   ]
+  },
+  {
+   "id": "set",
+   "name": "Anschluss-Set",
+   "group": "kuehl",
+   "default": "nein",
+   "values": [
+    {
+     "id": "nein",
+     "name": "ohne",
+     "code": "0"
+    },
+    {
+     "id": "ja",
+     "name": "1 1/2 Zoll mit Flexschläuchen",
+     "code": "1"
+    }
+   ]
+  },
+  {
+   "id": "rauch",
+   "name": "Raucherkennung",
+   "group": "steuer",
+   "default": "nein",
+   "values": [
+    {
+     "id": "nein",
+     "name": "ohne",
+     "code": "0"
+    },
+    {
+     "id": "ja",
+     "name": "mit",
+     "code": "1"
+    }
+   ]
+  },
+  {
+   "id": "schnitt",
+   "name": "Schnittstelle",
+   "group": "steuer",
+   "default": "S",
+   "values": [
+    {
+     "id": "S",
+     "name": "Standard",
+     "code": "S",
+     "zusatz": "HTTP, Modbus TCP und RTU, SNMP V2 und V3"
+    },
+    {
+     "id": "B",
+     "name": "BACnet",
+     "code": "B"
+    }
+   ]
+  },
+  {
+   "id": "temp",
+   "name": "Temperatursensoren",
+   "group": "steuer",
+   "default": "0",
+   "values": [
+    {
+     "id": "0",
+     "name": "ohne",
+     "code": "0"
+    },
+    {
+     "id": "1",
+     "name": "für 1 Schrank",
+     "code": "1"
+    },
+    {
+     "id": "2",
+     "name": "für 2 Schränke",
+     "code": "2"
+    },
+    {
+     "id": "3",
+     "name": "für 3 Schränke",
+     "code": "3"
+    },
+    {
+     "id": "4",
+     "name": "für 4 Schränke",
+     "code": "4"
+    }
+   ]
+  },
+  {
+   "id": "tuerw",
+   "name": "Türüberwachung",
+   "group": "steuer",
+   "default": "0",
+   "values": [
+    {
+     "id": "0",
+     "name": "ohne",
+     "code": "0"
+    },
+    {
+     "id": "1",
+     "name": "für 1 Schrank",
+     "code": "1"
+    },
+    {
+     "id": "2",
+     "name": "für 2 Schränke",
+     "code": "2"
+    },
+    {
+     "id": "3",
+     "name": "für 3 Schränke",
+     "code": "3"
+    },
+    {
+     "id": "4",
+     "name": "für 4 Schränke",
+     "code": "4"
+    }
+   ]
+  },
+  {
+   "id": "io",
+   "name": "Ein- und Ausgänge",
+   "group": "steuer",
+   "default": "nein",
+   "values": [
+    {
+     "id": "nein",
+     "name": "keine",
+     "code": "0"
+    },
+    {
+     "id": "ja",
+     "name": "2 Kontakte und 2 Digitaleingänge",
+     "code": "1"
+    }
+   ]
+  },
+  {
+   "id": "netz",
+   "name": "Netzversorgung",
+   "group": "steuer",
+   "default": "nein",
+   "values": [
+    {
+     "id": "nein",
+     "name": "einfache Einspeisung",
+     "code": "0"
+    },
+    {
+     "id": "ja",
+     "name": "A/B-Einspeisung",
+     "code": "1"
+    }
+   ]
+  }
+ ],
+ "numbering": {
+  "prefix": "SC",
+  "typeKey": "SC {bauform.code}W{hoehe.code}{tiefe.code}{farbe.code} {sockel.code}{module.code}{anschluss.code}U{pumpe.code}{zaehler.code} {rauch.code}{schnitt.code}{temp.code}{tuerw.code}{io.code}{netz.code}"
+ },
+ "startseite": [
+  {
+   "bild": "bilder/start-front.webp",
+   "text": "Vorderseite",
+   "werte": {}
+  },
+  {
+   "bild": "bilder/start-offen.webp",
+   "text": "geöffnet",
+   "werte": {}
+  }
+ ]
+}

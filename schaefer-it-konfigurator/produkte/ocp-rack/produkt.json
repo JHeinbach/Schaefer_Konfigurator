@@ -1,0 +1,537 @@
+{
+ "id": "ocp-rack",
+ "adresse": "ocp-rack",
+ "format": 1,
+ "bereich": "it",
+ "umgebung": "rechenzentrum",
+ "umgebungen": [
+  "rechenzentrum",
+  "beton"
+ ],
+ "raeume": [
+  {
+   "id": "rechenzentrum",
+   "name": "Rechenzentrum",
+   "datei": "modelle/rechenzentrum.glb",
+   "farbe": "#C9CED3"
+  }
+ ],
+ "start": {},
+ "rules": [
+  {
+   "when": [
+    {
+     "c": "hoehe",
+     "in": [
+      "2000"
+     ]
+    }
+   ],
+   "then": {
+    "c": "kuehlung",
+    "only": [
+     "ohne",
+     "back"
+    ]
+   },
+   "message": "InRack DLC mit Manifold braucht die Höhe 2.200 mm."
+  },
+  {
+   "when": [
+    {
+     "c": "busbar",
+     "in": [
+      "nein"
+     ]
+    }
+   ],
+   "then": {
+    "c": "powershelf",
+    "only": [
+     "nein"
+    ]
+   },
+   "message": "Das Powershelf speist die Stromschiene und braucht sie deshalb."
+  },
+  {
+   "when": [
+    {
+     "c": "kuehlung",
+     "in": [
+      "dlc",
+      "beide"
+     ]
+    },
+    {
+     "c": "art",
+     "in": [
+      "misch"
+     ]
+    }
+   ],
+   "then": {
+    "c": "schienen",
+    "max": 6
+   },
+   "message": "Mit InRack DLC und 19-Zoll-Bereich bleiben höchstens 6 Paare."
+  }
+ ],
+ "positions": [
+  {
+   "id": "grund",
+   "role": "main",
+   "name": "OCP Rack {art.name}, 800 × {hoehe} × {tiefe} mm, {farbe.name}",
+   "group": "Grundartikel",
+   "qty": 1,
+   "keys": [
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "farbe": "7035"
+     },
+     "sap": "",
+     "price": null
+    },
+    {
+     "v": {
+      "farbe": "9005"
+     },
+     "sap": "",
+     "price": null
+    }
+   ]
+  },
+  {
+   "id": "busbar",
+   "role": "option",
+   "name": "48-V-Stromschiene",
+   "qty": 1,
+   "sap": "",
+   "text": "48-V-Stromschiene",
+   "when": [
+    {
+     "c": "busbar",
+     "in": [
+      "ja"
+     ]
+    }
+   ],
+   "group": "Zubehör",
+   "missing": "ignore"
+  },
+  {
+   "id": "powershelf",
+   "role": "option",
+   "name": "Powershelf 1 OU",
+   "qty": 1,
+   "sap": "",
+   "text": "Powershelf 1 OU",
+   "when": [
+    {
+     "c": "powershelf",
+     "in": [
+      "ja"
+     ]
+    }
+   ],
+   "group": "Zubehör",
+   "missing": "ignore"
+  },
+  {
+   "id": "dlc",
+   "role": "option",
+   "name": "InRack DLC {leistung.name}",
+   "qty": 1,
+   "sap": "",
+   "text": "InRack DLC {leistung.name}",
+   "when": [
+    {
+     "c": "kuehlung",
+     "in": [
+      "dlc",
+      "beide"
+     ]
+    }
+   ],
+   "group": "Zubehör",
+   "missing": "ignore"
+  },
+  {
+   "id": "back",
+   "role": "option",
+   "name": "BackCooler B 800",
+   "qty": 1,
+   "sap": "",
+   "text": "BackCooler B 800",
+   "when": [
+    {
+     "c": "kuehlung",
+     "in": [
+      "back",
+      "beide"
+     ]
+    }
+   ],
+   "group": "Zubehör",
+   "missing": "ignore"
+  },
+  {
+   "id": "manifold",
+   "role": "option",
+   "name": "Manifold {uqd.name}",
+   "qty": 2,
+   "sap": "",
+   "text": "Manifold {uqd.name}",
+   "when": [
+    {
+     "c": "manifold",
+     "in": [
+      "ja"
+     ]
+    }
+   ],
+   "group": "Zubehör",
+   "missing": "ignore"
+  },
+  {
+   "id": "schienen",
+   "role": "option",
+   "name": "Tragschienen 21 Zoll, Paar",
+   "qty": "{schienen}",
+   "sap": "",
+   "text": "Tragschienen 21 Zoll, Paar",
+   "when": [
+    {
+     "c": "schienen",
+     "min": 1
+    }
+   ],
+   "group": "Zubehör",
+   "missing": "ignore"
+  }
+ ],
+ "name": "OCP Rack",
+ "category": "Racks",
+ "tagline": "21-Zoll-Rack nach Open Rack V3 mit Stromschiene und Flüssigkeitskühlung",
+ "groups": [
+  {
+   "id": "typ",
+   "name": "Rack"
+  },
+  {
+   "id": "strom",
+   "name": "Strom"
+  },
+  {
+   "id": "kuehl",
+   "name": "Kühlung"
+  }
+ ],
+ "numbering": {
+  "prefix": "OCP"
+ },
+ "characteristics": [
+  {
+   "id": "art",
+   "name": "Einbauraum",
+   "group": "typ",
+   "default": "rein",
+   "values": [
+    {
+     "id": "rein",
+     "name": "21 Zoll",
+     "code": "rein",
+     "zusatz": "ganze Höhe in OpenU"
+    },
+    {
+     "id": "misch",
+     "name": "19 und 21 Zoll gemischt",
+     "code": "misch",
+     "zusatz": "unten 16 HE, darüber OpenU"
+    }
+   ]
+  },
+  {
+   "id": "hoehe",
+   "name": "Höhe",
+   "group": "typ",
+   "default": "2200",
+   "values": [
+    {
+     "id": "2000",
+     "name": "2.000 mm",
+     "code": "2000"
+    },
+    {
+     "id": "2200",
+     "name": "2.200 mm",
+     "code": "2200"
+    }
+   ]
+  },
+  {
+   "id": "tiefe",
+   "name": "Tiefe",
+   "group": "typ",
+   "default": "1200",
+   "values": [
+    {
+     "id": "1200",
+     "name": "1.200 mm",
+     "code": "1200"
+    }
+   ]
+  },
+  {
+   "id": "farbe",
+   "name": "Farbe",
+   "group": "typ",
+   "default": "9005",
+   "values": [
+    {
+     "id": "7035",
+     "name": "Lichtgrau (RAL 7035)",
+     "code": "7035"
+    },
+    {
+     "id": "9005",
+     "name": "Tiefschwarz (RAL 9005)",
+     "code": "9005"
+    }
+   ]
+  },
+  {
+   "id": "seiten",
+   "name": "Seitenwände",
+   "group": "typ",
+   "default": "nein",
+   "values": [
+    {
+     "id": "nein",
+     "name": "ohne",
+     "code": "nein"
+    },
+    {
+     "id": "ja",
+     "name": "mit",
+     "code": "ja"
+    }
+   ]
+  },
+  {
+   "id": "tuer",
+   "name": "Türen",
+   "group": "typ",
+   "default": "ohne",
+   "values": [
+    {
+     "id": "ohne",
+     "name": "ohne",
+     "code": "ohne"
+    },
+    {
+     "id": "mit",
+     "name": "gelochte Türen",
+     "code": "mit",
+     "zusatz": "86 % freie Fläche"
+    }
+   ]
+  },
+  {
+   "id": "kabelfeld",
+   "name": "Seitliche Kabelfelder",
+   "group": "typ",
+   "default": "ja",
+   "values": [
+    {
+     "id": "nein",
+     "name": "ohne",
+     "code": "nein"
+    },
+    {
+     "id": "ja",
+     "name": "mit",
+     "code": "ja",
+     "zusatz": "mit Schlitzgruppen"
+    }
+   ]
+  },
+  {
+   "id": "schienen",
+   "name": "Tragschienen, Paare",
+   "group": "typ",
+   "type": "quantity",
+   "min": 0,
+   "max": 12,
+   "step": 1,
+   "default": 4,
+   "unit": "Stück"
+  },
+  {
+   "id": "busbar",
+   "name": "48-V-Stromschiene",
+   "group": "strom",
+   "default": "ja",
+   "values": [
+    {
+     "id": "nein",
+     "name": "ohne",
+     "code": "nein"
+    },
+    {
+     "id": "ja",
+     "name": "mit",
+     "code": "ja"
+    }
+   ]
+  },
+  {
+   "id": "powershelf",
+   "name": "Powershelf",
+   "group": "strom",
+   "default": "ja",
+   "values": [
+    {
+     "id": "nein",
+     "name": "ohne",
+     "code": "nein"
+    },
+    {
+     "id": "ja",
+     "name": "mit",
+     "code": "ja",
+     "zusatz": "1 OU, 6 Netzteile"
+    }
+   ]
+  },
+  {
+   "id": "kuehlung",
+   "name": "Kühlung",
+   "group": "kuehl",
+   "default": "dlc",
+   "values": [
+    {
+     "id": "ohne",
+     "name": "ohne",
+     "code": "ohne"
+    },
+    {
+     "id": "dlc",
+     "name": "InRack DLC",
+     "code": "dlc",
+     "zusatz": "Direktwasserkühlung"
+    },
+    {
+     "id": "back",
+     "name": "BackCooler",
+     "code": "back",
+     "zusatz": "Kühltür"
+    },
+    {
+     "id": "beide",
+     "name": "InRack DLC und BackCooler",
+     "code": "beide"
+    }
+   ]
+  },
+  {
+   "id": "leistung",
+   "name": "InRack DLC",
+   "group": "kuehl",
+   "default": "standard",
+   "values": [
+    {
+     "id": "standard",
+     "name": "Standard",
+     "code": "standard",
+     "zusatz": "bis 50 kW"
+    },
+    {
+     "id": "extreme",
+     "name": "Extreme",
+     "code": "extreme",
+     "zusatz": "bis 150 kW"
+    }
+   ],
+   "showIf": [
+    {
+     "c": "kuehlung",
+     "in": [
+      "dlc",
+      "beide"
+     ]
+    }
+   ],
+   "neutral": "standard"
+  },
+  {
+   "id": "manifold",
+   "name": "Manifolds, 2 Stück",
+   "group": "kuehl",
+   "default": "ja",
+   "values": [
+    {
+     "id": "nein",
+     "name": "ohne",
+     "code": "nein"
+    },
+    {
+     "id": "ja",
+     "name": "mit",
+     "code": "ja"
+    }
+   ]
+  },
+  {
+   "id": "uqd",
+   "name": "Kupplung",
+   "group": "kuehl",
+   "default": "04",
+   "values": [
+    {
+     "id": "02",
+     "name": "UQD02",
+     "code": "02"
+    },
+    {
+     "id": "04",
+     "name": "UQD04",
+     "code": "04"
+    },
+    {
+     "id": "06",
+     "name": "UQD06",
+     "code": "06"
+    },
+    {
+     "id": "08",
+     "name": "UQD08",
+     "code": "08"
+    }
+   ],
+   "showIf": [
+    {
+     "c": "manifold",
+     "in": [
+      "ja"
+     ]
+    }
+   ],
+   "neutral": "04"
+  }
+ ],
+ "startseite": [
+  {
+   "bild": "bilder/start-dlc.webp",
+   "text": "mit InRack DLC",
+   "werte": {}
+  },
+  {
+   "bild": "bilder/start-hinten.webp",
+   "text": "Stromschiene und Manifolds",
+   "werte": {}
+  }
+ ]
+}

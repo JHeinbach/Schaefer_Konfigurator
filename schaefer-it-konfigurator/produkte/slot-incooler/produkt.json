@@ -1,0 +1,361 @@
+{
+ "id": "slot-incooler",
+ "adresse": "slot-incooler",
+ "format": 1,
+ "bereich": "it",
+ "umgebung": "rechenzentrum",
+ "umgebungen": [
+  "rechenzentrum",
+  "beton"
+ ],
+ "raeume": [
+  {
+   "id": "rechenzentrum",
+   "name": "Rechenzentrum",
+   "datei": "modelle/rechenzentrum.glb",
+   "farbe": "#C9CED3"
+  }
+ ],
+ "start": {},
+ "rules": [],
+ "positions": [
+  {
+   "id": "grund",
+   "role": "main",
+   "name": "IS-1 Slot-InCooler für {hoehe} × {tiefe} mm, {seite.name}, Anschluss {anschluss.name}",
+   "group": "Grundartikel",
+   "qty": 1,
+   "keys": [
+    "hoehe",
+    "tiefe",
+    "seite",
+    "anschluss"
+   ],
+   "rows": [
+    {
+     "v": {
+      "hoehe": "2000",
+      "tiefe": "1000",
+      "seite": "links",
+      "anschluss": "oben"
+     },
+     "sap": "503201011",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2000",
+      "tiefe": "1000",
+      "seite": "links",
+      "anschluss": "unten"
+     },
+     "sap": "503201010",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2000",
+      "tiefe": "1000",
+      "seite": "rechts",
+      "anschluss": "oben"
+     },
+     "sap": "503201021",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2000",
+      "tiefe": "1000",
+      "seite": "rechts",
+      "anschluss": "unten"
+     },
+     "sap": "503201020",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2000",
+      "tiefe": "1200",
+      "seite": "links",
+      "anschluss": "oben"
+     },
+     "sap": "503201211",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2000",
+      "tiefe": "1200",
+      "seite": "links",
+      "anschluss": "unten"
+     },
+     "sap": "503201210",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2000",
+      "tiefe": "1200",
+      "seite": "rechts",
+      "anschluss": "oben"
+     },
+     "sap": "503201221",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2000",
+      "tiefe": "1200",
+      "seite": "rechts",
+      "anschluss": "unten"
+     },
+     "sap": "503201220",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "tiefe": "1000",
+      "seite": "links",
+      "anschluss": "oben"
+     },
+     "sap": "503221011",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "tiefe": "1000",
+      "seite": "links",
+      "anschluss": "unten"
+     },
+     "sap": "503221010",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "tiefe": "1000",
+      "seite": "rechts",
+      "anschluss": "oben"
+     },
+     "sap": "503221021",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "tiefe": "1000",
+      "seite": "rechts",
+      "anschluss": "unten"
+     },
+     "sap": "503221020",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "tiefe": "1200",
+      "seite": "links",
+      "anschluss": "oben"
+     },
+     "sap": "503221211",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "tiefe": "1200",
+      "seite": "links",
+      "anschluss": "unten"
+     },
+     "sap": "503221210",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "tiefe": "1200",
+      "seite": "rechts",
+      "anschluss": "oben"
+     },
+     "sap": "503221221",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "tiefe": "1200",
+      "seite": "rechts",
+      "anschluss": "unten"
+     },
+     "sap": "503221220",
+     "price": null
+    }
+   ]
+  },
+  {
+   "id": "set",
+   "role": "option",
+   "name": "Standardanschlussset mit Strangregulierventil",
+   "qty": 1,
+   "sap": "526000449",
+   "text": "Standardanschlussset mit Strangregulierventil",
+   "when": [
+    {
+     "c": "set",
+     "in": [
+      "ja"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  }
+ ],
+ "name": "Slot-InCooler",
+ "category": "Kühlung",
+ "tagline": "Kühler für den Einbau neben der 19-Zoll-Ebene, 7 kW",
+ "groups": [
+  {
+   "id": "typ",
+   "name": "Bauform"
+  },
+  {
+   "id": "masse",
+   "name": "Größe"
+  },
+  {
+   "id": "kuehl",
+   "name": "Kühlung"
+  }
+ ],
+ "characteristics": [
+  {
+   "id": "hoehe",
+   "name": "Für Schrankhöhe",
+   "group": "masse",
+   "default": "2000",
+   "values": [
+    {
+     "id": "2000",
+     "name": "2.000 mm",
+     "code": "2000"
+    },
+    {
+     "id": "2200",
+     "name": "2.200 mm",
+     "code": "2200"
+    }
+   ]
+  },
+  {
+   "id": "tiefe",
+   "name": "Für Schranktiefe",
+   "group": "masse",
+   "default": "1200",
+   "values": [
+    {
+     "id": "1000",
+     "name": "1.000 mm",
+     "code": "1000"
+    },
+    {
+     "id": "1200",
+     "name": "1.200 mm",
+     "code": "1200"
+    }
+   ]
+  },
+  {
+   "id": "seite",
+   "name": "Einbau im Schrank",
+   "group": "typ",
+   "default": "rechts",
+   "values": [
+    {
+     "id": "links",
+     "name": "linke Seite",
+     "code": "links"
+    },
+    {
+     "id": "rechts",
+     "name": "rechte Seite",
+     "code": "rechts"
+    }
+   ]
+  },
+  {
+   "id": "anschluss",
+   "name": "Anschlussbaugruppe",
+   "group": "typ",
+   "default": "unten",
+   "values": [
+    {
+     "id": "oben",
+     "name": "oben",
+     "code": "oben"
+    },
+    {
+     "id": "unten",
+     "name": "unten",
+     "code": "unten"
+    }
+   ]
+  },
+  {
+   "id": "set",
+   "name": "Anschluss-Set",
+   "group": "kuehl",
+   "default": "nein",
+   "values": [
+    {
+     "id": "nein",
+     "name": "ohne",
+     "code": "0"
+    },
+    {
+     "id": "ja",
+     "name": "1 1/4 Zoll mit Flexschläuchen",
+     "code": "1"
+    }
+   ]
+  },
+  {
+   "id": "ansicht",
+   "name": "Darstellung",
+   "group": "typ",
+   "default": "rack",
+   "values": [
+    {
+     "id": "rack",
+     "name": "im IS-1 Rahmen",
+     "code": "rack"
+    },
+    {
+     "id": "einzeln",
+     "name": "nur der Kühler",
+     "code": "einzeln"
+    }
+   ]
+  }
+ ],
+ "numbering": {
+  "prefix": "SLOT"
+ },
+ "startseite": [
+  {
+   "bild": "bilder/start-front.webp",
+   "text": "Kühler",
+   "werte": {
+    "ansicht": "einzeln"
+   }
+  },
+  {
+   "bild": "bilder/start-rack.webp",
+   "text": "im Rack",
+   "werte": {
+    "ansicht": "rack"
+   }
+  }
+ ]
+}

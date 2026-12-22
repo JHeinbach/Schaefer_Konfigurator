@@ -1,0 +1,127 @@
+{
+ "id": "protectacool",
+ "adresse": "protectacool",
+ "format": 1,
+ "bereich": "it",
+ "umgebung": "rechenzentrum",
+ "umgebungen": [
+  "rechenzentrum",
+  "beton"
+ ],
+ "raeume": [
+  {
+   "id": "rechenzentrum",
+   "name": "Rechenzentrum",
+   "datei": "modelle/rechenzentrum.glb",
+   "farbe": "#C9CED3"
+  }
+ ],
+ "start": {},
+ "rules": [],
+ "positions": [
+  {
+   "id": "grund",
+   "role": "main",
+   "name": "ProtectaCool Rack, Betrieb {schaltung.name}, {farbe.name}",
+   "group": "Grundartikel",
+   "qty": 1,
+   "keys": [
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "farbe": "7035"
+     },
+     "sap": "",
+     "price": null
+    },
+    {
+     "v": {
+      "farbe": "9005"
+     },
+     "sap": "",
+     "price": null
+    }
+   ]
+  }
+ ],
+ "name": "ProtectaCool Rack",
+ "category": "Kühlung",
+ "tagline": "Wasseraufbereitung für Flüssigkeitskühlung im IS-1 Rack",
+ "groups": [
+  {
+   "id": "typ",
+   "name": "Ausführung"
+  }
+ ],
+ "numbering": {
+  "prefix": "PC"
+ },
+ "characteristics": [
+  {
+   "id": "farbe",
+   "name": "Farbe",
+   "group": "typ",
+   "default": "7035",
+   "values": [
+    {
+     "id": "7035",
+     "name": "Lichtgrau (RAL 7035)",
+     "code": "7035"
+    },
+    {
+     "id": "9005",
+     "name": "Tiefschwarz (RAL 9005)",
+     "code": "9005"
+    }
+   ]
+  },
+  {
+   "id": "schaltung",
+   "name": "Betrieb",
+   "group": "typ",
+   "default": "reihe",
+   "values": [
+    {
+     "id": "reihe",
+     "name": "in Reihe",
+     "code": "reihe",
+     "zusatz": "voll durchströmt, bis 100 kW"
+    },
+    {
+     "id": "parallel",
+     "name": "parallel",
+     "code": "parallel",
+     "zusatz": "Teilstrom, bis 1.000 kW"
+    }
+   ]
+  },
+  {
+   "id": "tueren",
+   "name": "Darstellung",
+   "group": "typ",
+   "default": "offen",
+   "values": [
+    {
+     "id": "offen",
+     "name": "offen",
+     "code": "offen",
+     "zusatz": "Seitenwand und Tür ausgeblendet"
+    },
+    {
+     "id": "mit",
+     "name": "mit Türen und Wänden",
+     "code": "mit"
+    }
+   ]
+  }
+ ],
+ "startseite": [
+  {
+   "bild": "bilder/start-offen.webp",
+   "text": "im IS-1 Rahmen",
+   "werte": {}
+  }
+ ]
+}

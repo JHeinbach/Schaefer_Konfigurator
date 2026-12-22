@@ -1,0 +1,932 @@
+{
+ "id": "backcooler",
+ "adresse": "backcooler",
+ "format": 1,
+ "bereich": "it",
+ "umgebung": "rechenzentrum",
+ "umgebungen": [
+  "rechenzentrum",
+  "beton"
+ ],
+ "raeume": [
+  {
+   "id": "rechenzentrum",
+   "name": "Rechenzentrum",
+   "datei": "modelle/rechenzentrum.glb",
+   "farbe": "#C9CED3"
+  }
+ ],
+ "start": {},
+ "rules": [],
+ "positions": [
+  {
+   "id": "grund",
+   "role": "main",
+   "name": "IS-1 BackCooler 23 3R {breite} × {hoehe} mm, Anschluss {anschluss.name}, Anschlag {anschlag.name}, {farbe.name}",
+   "group": "Grundartikel",
+   "qty": 1,
+   "keys": [
+    "breite",
+    "hoehe",
+    "farbe",
+    "anschlag",
+    "anschluss"
+   ],
+   "rows": [
+    {
+     "v": {
+      "breite": "600",
+      "hoehe": "2000",
+      "farbe": "7035",
+      "anschlag": "links",
+      "anschluss": "oben"
+     },
+     "sap": "512620100",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "hoehe": "2000",
+      "farbe": "9005",
+      "anschlag": "links",
+      "anschluss": "oben"
+     },
+     "sap": "512620150",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "hoehe": "2000",
+      "farbe": "7035",
+      "anschlag": "rechts",
+      "anschluss": "oben"
+     },
+     "sap": "512620300",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "hoehe": "2000",
+      "farbe": "9005",
+      "anschlag": "rechts",
+      "anschluss": "oben"
+     },
+     "sap": "512620350",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "hoehe": "2000",
+      "farbe": "7035",
+      "anschlag": "links",
+      "anschluss": "unten"
+     },
+     "sap": "512620200",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "hoehe": "2000",
+      "farbe": "9005",
+      "anschlag": "links",
+      "anschluss": "unten"
+     },
+     "sap": "512620250",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "hoehe": "2000",
+      "farbe": "7035",
+      "anschlag": "rechts",
+      "anschluss": "unten"
+     },
+     "sap": "512620400",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "hoehe": "2000",
+      "farbe": "9005",
+      "anschlag": "rechts",
+      "anschluss": "unten"
+     },
+     "sap": "512620450",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "hoehe": "2200",
+      "farbe": "7035",
+      "anschlag": "links",
+      "anschluss": "oben"
+     },
+     "sap": "512622100",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "hoehe": "2200",
+      "farbe": "9005",
+      "anschlag": "links",
+      "anschluss": "oben"
+     },
+     "sap": "512622150",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "hoehe": "2200",
+      "farbe": "7035",
+      "anschlag": "rechts",
+      "anschluss": "oben"
+     },
+     "sap": "512622300",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "hoehe": "2200",
+      "farbe": "9005",
+      "anschlag": "rechts",
+      "anschluss": "oben"
+     },
+     "sap": "512622350",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "hoehe": "2200",
+      "farbe": "7035",
+      "anschlag": "links",
+      "anschluss": "unten"
+     },
+     "sap": "512622200",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "hoehe": "2200",
+      "farbe": "9005",
+      "anschlag": "links",
+      "anschluss": "unten"
+     },
+     "sap": "512622250",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "hoehe": "2200",
+      "farbe": "7035",
+      "anschlag": "rechts",
+      "anschluss": "unten"
+     },
+     "sap": "512622400",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "hoehe": "2200",
+      "farbe": "9005",
+      "anschlag": "rechts",
+      "anschluss": "unten"
+     },
+     "sap": "512622450",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "hoehe": "2000",
+      "farbe": "7035",
+      "anschlag": "links",
+      "anschluss": "oben"
+     },
+     "sap": "512720100",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "hoehe": "2000",
+      "farbe": "9005",
+      "anschlag": "links",
+      "anschluss": "oben"
+     },
+     "sap": "512720150",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "hoehe": "2000",
+      "farbe": "7035",
+      "anschlag": "rechts",
+      "anschluss": "oben"
+     },
+     "sap": "512720300",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "hoehe": "2000",
+      "farbe": "9005",
+      "anschlag": "rechts",
+      "anschluss": "oben"
+     },
+     "sap": "512720350",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "hoehe": "2000",
+      "farbe": "7035",
+      "anschlag": "links",
+      "anschluss": "unten"
+     },
+     "sap": "512720200",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "hoehe": "2000",
+      "farbe": "9005",
+      "anschlag": "links",
+      "anschluss": "unten"
+     },
+     "sap": "512720250",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "hoehe": "2000",
+      "farbe": "7035",
+      "anschlag": "rechts",
+      "anschluss": "unten"
+     },
+     "sap": "512720400",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "hoehe": "2000",
+      "farbe": "9005",
+      "anschlag": "rechts",
+      "anschluss": "unten"
+     },
+     "sap": "512720450",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "hoehe": "2200",
+      "farbe": "7035",
+      "anschlag": "links",
+      "anschluss": "oben"
+     },
+     "sap": "512722100",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "hoehe": "2200",
+      "farbe": "9005",
+      "anschlag": "links",
+      "anschluss": "oben"
+     },
+     "sap": "512722150",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "hoehe": "2200",
+      "farbe": "7035",
+      "anschlag": "rechts",
+      "anschluss": "oben"
+     },
+     "sap": "512722300",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "hoehe": "2200",
+      "farbe": "9005",
+      "anschlag": "rechts",
+      "anschluss": "oben"
+     },
+     "sap": "512722350",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "hoehe": "2200",
+      "farbe": "7035",
+      "anschlag": "links",
+      "anschluss": "unten"
+     },
+     "sap": "512722200",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "hoehe": "2200",
+      "farbe": "9005",
+      "anschlag": "links",
+      "anschluss": "unten"
+     },
+     "sap": "512722250",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "hoehe": "2200",
+      "farbe": "7035",
+      "anschlag": "rechts",
+      "anschluss": "unten"
+     },
+     "sap": "512722400",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "700",
+      "hoehe": "2200",
+      "farbe": "9005",
+      "anschlag": "rechts",
+      "anschluss": "unten"
+     },
+     "sap": "512722450",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "hoehe": "2000",
+      "farbe": "7035",
+      "anschlag": "links",
+      "anschluss": "oben"
+     },
+     "sap": "512820100",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "hoehe": "2000",
+      "farbe": "9005",
+      "anschlag": "links",
+      "anschluss": "oben"
+     },
+     "sap": "512820150",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "hoehe": "2000",
+      "farbe": "7035",
+      "anschlag": "rechts",
+      "anschluss": "oben"
+     },
+     "sap": "512820300",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "hoehe": "2000",
+      "farbe": "9005",
+      "anschlag": "rechts",
+      "anschluss": "oben"
+     },
+     "sap": "512820350",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "hoehe": "2000",
+      "farbe": "7035",
+      "anschlag": "links",
+      "anschluss": "unten"
+     },
+     "sap": "512820200",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "hoehe": "2000",
+      "farbe": "9005",
+      "anschlag": "links",
+      "anschluss": "unten"
+     },
+     "sap": "512820250",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "hoehe": "2000",
+      "farbe": "7035",
+      "anschlag": "rechts",
+      "anschluss": "unten"
+     },
+     "sap": "512820400",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "hoehe": "2000",
+      "farbe": "9005",
+      "anschlag": "rechts",
+      "anschluss": "unten"
+     },
+     "sap": "512820450",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "hoehe": "2200",
+      "farbe": "7035",
+      "anschlag": "links",
+      "anschluss": "oben"
+     },
+     "sap": "512822100",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "hoehe": "2200",
+      "farbe": "9005",
+      "anschlag": "links",
+      "anschluss": "oben"
+     },
+     "sap": "512822150",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "hoehe": "2200",
+      "farbe": "7035",
+      "anschlag": "rechts",
+      "anschluss": "oben"
+     },
+     "sap": "512822300",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "hoehe": "2200",
+      "farbe": "9005",
+      "anschlag": "rechts",
+      "anschluss": "oben"
+     },
+     "sap": "512822350",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "hoehe": "2200",
+      "farbe": "7035",
+      "anschlag": "links",
+      "anschluss": "unten"
+     },
+     "sap": "512822200",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "hoehe": "2200",
+      "farbe": "9005",
+      "anschlag": "links",
+      "anschluss": "unten"
+     },
+     "sap": "512822250",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "hoehe": "2200",
+      "farbe": "7035",
+      "anschlag": "rechts",
+      "anschluss": "unten"
+     },
+     "sap": "512822400",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "hoehe": "2200",
+      "farbe": "9005",
+      "anschlag": "rechts",
+      "anschluss": "unten"
+     },
+     "sap": "512822450",
+     "price": null
+    }
+   ]
+  },
+  {
+   "id": "ivu",
+   "role": "option",
+   "name": "Inside Ventilation-Unit",
+   "qty": 1,
+   "keys": [
+    "hoehe",
+    "breite"
+   ],
+   "rows": [
+    {
+     "v": {
+      "hoehe": "2000",
+      "breite": "600"
+     },
+     "sap": "506020600",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2000",
+      "breite": "700"
+     },
+     "sap": "506020700",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2000",
+      "breite": "800"
+     },
+     "sap": "506020800",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "breite": "600"
+     },
+     "sap": "506022600",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "breite": "700"
+     },
+     "sap": "506022700",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "breite": "800"
+     },
+     "sap": "506022800",
+     "price": null
+    }
+   ],
+   "group": "Zubehör",
+   "when": [
+    {
+     "c": "ivu",
+     "in": [
+      "ja"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "schott",
+   "role": "option",
+   "name": "BackCooler Schottblende",
+   "qty": 1,
+   "keys": [
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "farbe": "7035"
+     },
+     "sap": "506783950",
+     "price": null
+    },
+    {
+     "v": {
+      "farbe": "9005"
+     },
+     "sap": "506783960",
+     "price": null
+    }
+   ],
+   "group": "Zubehör",
+   "when": [
+    {
+     "c": "schott",
+     "in": [
+      "ja"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ventil",
+   "role": "option",
+   "name": "Regelventil: {ventil.name}",
+   "qty": 1,
+   "keys": [
+    "ventil"
+   ],
+   "rows": [
+    {
+     "v": {
+      "ventil": "d"
+     },
+     "sap": "506789100",
+     "price": null
+    },
+    {
+     "v": {
+      "ventil": "ds"
+     },
+     "sap": "506789110",
+     "price": null
+    },
+    {
+     "v": {
+      "ventil": "s"
+     },
+     "sap": "506789120",
+     "price": null
+    }
+   ],
+   "group": "Zubehör",
+   "when": [
+    {
+     "c": "ventil",
+     "notIn": [
+      "ohne"
+     ]
+    }
+   ]
+  }
+ ],
+ "name": "BackCooler",
+ "category": "Kühlung",
+ "tagline": "Wärmeübertrager als Rücktür für IS-1 Racks, bis 30 kW",
+ "groups": [
+  {
+   "id": "typ",
+   "name": "Bauform"
+  },
+  {
+   "id": "masse",
+   "name": "Größe"
+  },
+  {
+   "id": "kuehl",
+   "name": "Kühlung"
+  }
+ ],
+ "characteristics": [
+  {
+   "id": "breite",
+   "name": "Breite",
+   "group": "masse",
+   "default": "800",
+   "values": [
+    {
+     "id": "600",
+     "name": "600 mm",
+     "code": "600",
+     "zusatz": "19 kW"
+    },
+    {
+     "id": "700",
+     "name": "700 mm",
+     "code": "700",
+     "zusatz": "23 kW"
+    },
+    {
+     "id": "800",
+     "name": "800 mm",
+     "code": "800",
+     "zusatz": "30 kW"
+    }
+   ]
+  },
+  {
+   "id": "hoehe",
+   "name": "Höhe",
+   "group": "masse",
+   "default": "2000",
+   "values": [
+    {
+     "id": "2000",
+     "name": "2.000 mm",
+     "code": "2000"
+    },
+    {
+     "id": "2200",
+     "name": "2.200 mm",
+     "code": "2200"
+    }
+   ]
+  },
+  {
+   "id": "farbe",
+   "name": "Farbe",
+   "group": "masse",
+   "default": "9005",
+   "values": [
+    {
+     "id": "7035",
+     "name": "Lichtgrau (RAL 7035)",
+     "code": "7035"
+    },
+    {
+     "id": "9005",
+     "name": "Tiefschwarz (RAL 9005)",
+     "code": "9005"
+    }
+   ]
+  },
+  {
+   "id": "anschlag",
+   "name": "Türanschlag",
+   "group": "typ",
+   "default": "rechts",
+   "values": [
+    {
+     "id": "links",
+     "name": "links",
+     "code": "links"
+    },
+    {
+     "id": "rechts",
+     "name": "rechts",
+     "code": "rechts"
+    }
+   ]
+  },
+  {
+   "id": "anschluss",
+   "name": "Anschlussbaugruppe",
+   "group": "typ",
+   "default": "oben",
+   "values": [
+    {
+     "id": "oben",
+     "name": "oben",
+     "code": "oben"
+    },
+    {
+     "id": "unten",
+     "name": "unten",
+     "code": "unten"
+    }
+   ]
+  },
+  {
+   "id": "ivu",
+   "name": "Inside Ventilation-Unit",
+   "group": "kuehl",
+   "default": "nein",
+   "values": [
+    {
+     "id": "nein",
+     "name": "ohne",
+     "code": "0"
+    },
+    {
+     "id": "ja",
+     "name": "mit 4 EC-Ventilatoren",
+     "code": "1"
+    }
+   ]
+  },
+  {
+   "id": "schott",
+   "name": "Schottblende",
+   "group": "kuehl",
+   "default": "nein",
+   "values": [
+    {
+     "id": "nein",
+     "name": "ohne",
+     "code": "0"
+    },
+    {
+     "id": "ja",
+     "name": "mit",
+     "code": "1"
+    }
+   ]
+  },
+  {
+   "id": "ventil",
+   "name": "Regelventil",
+   "group": "kuehl",
+   "default": "ohne",
+   "values": [
+    {
+     "id": "ohne",
+     "name": "ohne",
+     "code": "ohne"
+    },
+    {
+     "id": "d",
+     "name": "Temperaturdifferenzregelung",
+     "code": "d",
+     "zusatz": "Belimo Energy Valve"
+    },
+    {
+     "id": "ds",
+     "name": "Temperaturdifferenzregelung",
+     "code": "ds",
+     "zusatz": "mit Anschlussschläuchen"
+    },
+    {
+     "id": "s",
+     "name": "Anschlussset",
+     "code": "s",
+     "zusatz": "mit Strangregulierventil"
+    }
+   ]
+  },
+  {
+   "id": "ansicht",
+   "name": "Darstellung",
+   "group": "typ",
+   "default": "rack",
+   "values": [
+    {
+     "id": "rack",
+     "name": "am IS-1 Rack",
+     "code": "rack"
+    },
+    {
+     "id": "einzeln",
+     "name": "nur der Kühler",
+     "code": "einzeln"
+    }
+   ]
+  }
+ ],
+ "numbering": {
+  "prefix": "BC"
+ },
+ "startseite": [
+  {
+   "bild": "bilder/start-front.webp",
+   "text": "Kühltür",
+   "werte": {
+    "ansicht": "einzeln"
+   }
+  },
+  {
+   "bild": "bilder/start-rack.webp",
+   "text": "am IS-1 Rack",
+   "werte": {
+    "ansicht": "rack"
+   }
+  }
+ ]
+}

@@ -1,0 +1,344 @@
+# Maßregister
+
+Erzeugt mit `npm run register` aus `werkzeug/bau/masse.js`. Nicht von Hand ändern.
+
+Jedes Hauptmaß der 3D-Modelle steht hier genau einmal, mit Herkunft. 3D-Ansicht, STEP und DXF benutzen dieselben Werte. Wird ein Maß im Register geändert, ändern sich alle Modelle mit (`npm run produkte`).
+
+| Klasse | Bedeutung | Anzahl | Für die Fertigung |
+|---|---|---|---|
+| K | Katalog oder Datenblatt | 87 | belegt |
+| N | Norm | 17 | belegt |
+| Z | aus Katalogzeichnung gemessen | 13 | mit der Fertigungszeichnung abgleichen |
+| F | aus Produktfoto entzerrt, ± 5 mm | 34 | **von der Konstruktion bestätigen lassen** |
+| A | Annahme | 12 | **von der Konstruktion festlegen lassen** |
+| O | nicht veröffentlicht | 2 | **Maß fehlt** |
+
+Wichtig: Kataloge enthalten keine Fertigungszeichnungen. Biegeradien, Innenteile, Schweiß- und Schraubpunkte sind deshalb nicht belegt, solange sie hier nicht mit K oder N stehen. Eine Fertigung direkt aus diesen Daten ist erst nach Freigabe der 48 offenen Einträge sinnvoll. Außerdem stehen Maße einzelner Bauteile (z. B. Bohrungen an Zukaufteilen, Lage von Schrauben, Beschriftungen) direkt im Code der Bauteile unter `werkzeug/bau/`; auch sie sind nach Foto oder Annahme gesetzt und nicht fertigungsreif.
+
+## Offene Einträge (48)
+
+| Kennung | gebaut mit (mm) | Bemerkung |
+|---|---|---|
+| **nicht veröffentlicht** | | |
+| `edge.ocpMass` | 800 × 2.200 × 1.200 | Außenmaß des OCP Racks ist nicht veröffentlicht; gebaut auf IS-1 Rahmen 800 × 2.200 × 1.200 |
+| `edge.mdcMass` | 800 × 2.000 × 1.200 | Außenmaße der Micro und Mini DC sind nicht veröffentlicht; gebaut auf IS-1 800 × 2.000 × 1.200, Auswahl 2.200 möglich |
+| **Annahme** | | |
+| `is1.rueckkante` | 40 | Länge der inneren Rückkantung des Rahmenprofils |
+| `is1.tuerLuft` | 1,5 | Spalt der Tür zum Nennmaß je Seite |
+| `is1.tuerKante` | 23 × 14 | Umkantungen der Tür nach innen (Stufe 19 + Überstand 6 − Dichtung) |
+| `is1.glasRand` | 18 | Überdeckung der Scheibe hinter dem Türblech |
+| `px.stufe` | 22 | Rücksprung des Rahmens für die innenliegenden Türen und Wände |
+| `px.winkel` | 20 | Vorderschenkel des Lochwinkels; Grenze ist NB = 491 bei Breite 600 |
+| `kuehl.spreiz` | 7 | halber Öffnungswinkel der V-förmigen Wärmeübertrager in Grad |
+| `kuehl.backT` | 66 | BackCooler 3R: drei Rohrreihen zu 22 mm |
+| `kuehl.manifoldP` | 44,45 | Abstand der Kupplungen: 1 HE |
+| `kuehl.uqd` | 02: 18; 04: 22; 06: 27; 08: 33 | Außendurchmesser der UQD-Kupplungen |
+| `edge.busbar` | 62 × 26 | Querschnitt der 48-V-Stromschiene mit Abdeckung |
+| `edge.gestellRohr` | 40 × 3 | Stützen und Riegel des Sockelgestells: Quadratrohr 40 × 3 |
+| **aus Produktfoto entzerrt, ± 5 mm** | | |
+| `is1.rasterloch` | 9,5 | Vierkant im Rahmenraster; Breite und Höhe aus Foto |
+| `is1.winkelTiefe` | 50 | Seitenschenkel des Lochwinkels |
+| `is1.winkelBreite` | 23 | Vorderschenkel des Lochwinkels; Grenze ist der lichte Rahmen bei B 600 (510) |
+| `is1.traverse` | 30 × 20 | Querträger der Lochwinkel ab B 700; bei B 600 Einbauwinkel direkt am Rahmen (Katalog S. 29) |
+| `is1.lochRandS` | 88 | Lochfeld bis Türkante seitlich (Colocation-Foto: 90 / 84) |
+| `is1.lochRandH` | 72 | Lochfeld bis Türkante oben und unten (Colocation-Foto: 71 / 74) |
+| `is1.scheibe` | 420 | sichtbare Scheibenbreite (Netzwerkrack-Foto: 190 bis 610 bei Breite 800) |
+| `is1.scheibeRand` | 80 | Scheibe bis Türkante oben und unten |
+| `is1.griff` | 36 × 180 | Griffmulde des Schwenkhebels; Hebel nach DIN 43668 |
+| `is1.griffX` | 24 | Griffmitte bis Türkante (Fotos: 23 und 28) |
+| `is1.scharnierH` | 60 | Höhe des Scharniers |
+| `is1.scharnierRand` | 111 | Scharniermitte bis Türkante oben und unten |
+| `is1.scharnierB` | 30 | sichtbare Breite des Scharniers |
+| `is1.sockelSchlitz` | 55 × 5,5 × 62 × 13,5 | Belüftungsschlitze: Länge, Höhe, Teilung quer, Teilung hoch |
+| `is1.colo3` | 682 × 1.327 | Trennung der Colocation-Türen dreifach über Türunterkante (bei Höhe 2000) |
+| `nt.dachkante` | 28 | Höhe der Kante von Dach und Boden (± 2) |
+| `nt.schlitz` | 4 × 30 × 9,5 × 18 | Lüftungsschlitze Seitenwand: Breite, Höhe, Teilung, Anzahl |
+| `nt.rahmenS` | 22 | sichtbarer Rand des Korpus neben der Glastür |
+| `nt.schlossX` | 22 | Schlossmitte bis Kante der Glastür |
+| `nt.oval` | 80 × 190 | ovales Lochfeld hinten in der Seitenwand (Katalogfoto S. 62) |
+| `nt.stellfuss` | 40 | Höhe der Stellfüße am Mini Rack |
+| `pdu.teilung13` | 27,5 | Teilung C13 längs; folgt aus den Längen der Artikeltabelle (Power-Katalog S. 24–27) |
+| `pdu.teilung19` | 33 | Teilung C19 längs; folgt aus der Artikeltabelle |
+| `pdu.teilungS` | 45 | Teilung Schutzkontakt längs; Einsatz 45 × 45 |
+| `ein.schlitzB` | 8 × 38 × 45 × 30 | Schräge Schlitze der perforierten Fachböden: Breite, Länge, Teilung quer, Teilung tief (Produktfoto) |
+| `kuehl.venti` | 230 | Ventilatorplatte SideCooler: Kantenlänge |
+| `kuehl.elektro` | 215 | Höhe der Elektronikeinheit SideCooler |
+| `kuehl.tauscher` | 560 × 42 | Wärmeübertrager SideCooler: Tiefe bei Gehäusetiefe 1.000 und Dicke |
+| `kuehl.fenster` | 92 × 235 | seitliche Ausblasfenster: Breite, Höhe |
+| `kuehl.schlitz` | 70 | seitliche Ansaugöffnung hinten: Breite |
+| `kuehl.backRand` | 62 | BackCooler: Rand um den Wärmeübertrager |
+| `kuehl.slotLuft` | 190 | Ventilatordurchmesser Slot-InCooler |
+| `edge.schiene` | 110 × 150 | Stromschienen und Abgangskästen auf dem Dach der Mini DC (Produktfoto) |
+| `edge.palette` | 130 × 60 × 120 | Rammschutzpalette: Höhe, Breite und Höhe des Rammschutzes (Produktfoto) |
+
+## Fehlende Angaben
+
+- Artikelnummern sind nicht veröffentlicht für: SideCooler Enterprise, HPC und DX (Grundgeräte), InRack DLC, ProtectaCool Rack, OCP Rack, IS-1 Sockelgestell, Filialschrank, Micro DC, Mini DC, xFlex PDU (Nummer je nach Bestückung). Diese Zeilen stehen ohne Nummer in der Anfrage.
+- Außenmaße sind nicht veröffentlicht für: OCP Rack, Micro DC, Mini DC, Filialschrank mit Rammschutzpalette. Sie sind auf den nachgewiesenen IS-1 Rahmen gebaut.
+- Innere Belegung der Micro und Mini DC: Die freien Höheneinheiten stimmen mit der Produktseite überein, die Aufteilung auf USV, Verteiler und Batterien ist angenommen.
+- Wärmeübertragerstation (Heat Exchanger, bis 300 kW): Die Website nennt keine Abmessungen und keine Bauform, deshalb gibt es dafür kein Modell.
+- Freikühler: Die Produktseite gibt es nicht mehr, deshalb nicht aufgenommen.
+- AirTube und AirDuct sind Sonderteile je Switch „auf Anfrage“ ohne Maße, deshalb nicht aufgenommen.
+- OCP Rack: Lage und Lochung der 21-Zoll-Profile folgen dem Raster von Open Rack V3 (48 mm). Das genaue Lochbild von SCHÄFER ist nicht veröffentlicht.
+
+## Widersprüche in den Unterlagen
+
+- IS-1 mit Höhe 2.200 mm und Tiefe 1.200 mm: An einer Stelle stehen 43 HE, sonst 47 HE. Gebaut mit 47 HE.
+- IS-1 mit Tiefe 600 mm: Ebenenabstand 347 mm und an anderer Stelle 547 mm. Gebaut mit 347 mm, weil nur das in den Rahmen passt.
+- Colocationrack: Seitenwand 1,5 mm und an anderer Stelle 0,75 mm.
+- IS-1 Schutzschrank: Auf Seite 22 des Gesamtkatalogs stehen für dieselben Artikel IP20 und IP54.
+- PX Rack, letzter Tabellenblock auf Seite 57 (600 × 2.000 mm, eine Ebene): Die Nummern gehören laut Aufbau zu Breite 800. Diese Zeilen stehen ohne Nummer.
+- PX Rack, Seiten 55 und 59: Die Ebenenabstände passen nicht zu den genannten Schranktiefen.
+- EasyNet PDU: Profilbreite 44 und 44,4 mm, Profiltiefe 44 und 47 mm.
+- Kaltwassersätze Inverter: Die Tabelle nennt vier Baugrößen für sechs Leistungen. Die Zuordnung ist nach der Tabellenlage gewählt.
+- Slot-InCooler: Die Tiefe ist nur als Bereich 934 bis 1.134 mm genannt, zugeordnet zu Racktiefe 1.000 und 1.200 mm.
+- RMS 442: Breite 179 mm ohne und 206 mm mit LTE; der Katalog zeigt nur eine Zeichnung.
+- Bei einzelnen Artikeln steht dieselbe Nummer an zwei Ausführungen. Übernommen ist die Nummer aus der Produkttabelle.
+
+## Produkte (31, 791 verschiedene Artikelnummern)
+
+| Produkt | Adresse | Merkmale | Regeln | Artikelnummern |
+|---|---|---|---|---|
+| BackCooler | `/backcooler` | 9 | 0 | 59 |
+| e-lock Zutrittskontrolle | `/e-lock` | 7 | 0 | 15 |
+| EasyNet Rack PDU | `/easynet-pdu` | 3 | 20 | 25 |
+| Einhausung | `/einhausung` | 12 | 5 | 81 |
+| Filialschrank | `/filialschrank` | 11 | 0 | 6 |
+| Filterlüfter | `/filterluefter` | 2 | 0 | 4 |
+| iFlex Rack PDU | `/iflex-pdu` | 8 | 16 | 56 |
+| InRack DLC | `/inrack-dlc` | 4 | 1 | 8 |
+| IS-1 Colocationrack | `/is1-colocation` | 16 | 3 | 89 |
+| IS-1 Netzwerkrack | `/is1-netzwerkrack` | 23 | 31 | 159 |
+| IS-1 Schutzschrank IP54 | `/is1-schutzschrank` | 17 | 11 | 52 |
+| IS-1 Serverrack | `/is1-serverrack` | 23 | 20 | 228 |
+| IS-1 Sockelgestell | `/is1-sockelgestell` | 6 | 0 | keine veröffentlicht |
+| Kaltwassersatz | `/kaltwassersatz` | 7 | 0 | 17 |
+| Manifold | `/manifold` | 5 | 0 | 16 |
+| Micro DC | `/micro-dc` | 7 | 0 | 10 |
+| Mini DC | `/mini-dc` | 7 | 0 | 10 |
+| Monitoring RMS | `/monitoring-rms` | 15 | 0 | 20 |
+| NT Box | `/nt-box` | 7 | 6 | 40 |
+| NT Mini Rack 18 HE | `/nt-mini-rack` | 4 | 0 | 6 |
+| NT Box Slimline | `/nt-slimline` | 2 | 0 | 3 |
+| OCP Rack | `/ocp-rack` | 14 | 3 | keine veröffentlicht |
+| ProtectaCool Rack | `/protectacool` | 3 | 0 | keine veröffentlicht |
+| PX Rack | `/px-rack` | 17 | 39 | 68 |
+| SideCooler DX | `/sidecooler-dx` | 10 | 4 | keine veröffentlicht |
+| SideCooler Enterprise | `/sidecooler-enterprise` | 16 | 1 | 2 |
+| SideCooler HPC | `/sidecooler-hpc` | 7 | 0 | 2 |
+| Slot-InCooler | `/slot-incooler` | 6 | 0 | 17 |
+| TITANUS RACK·SENS | `/titanus` | 2 | 0 | 2 |
+| xFlex Rack PDU | `/xflex-pdu` | 9 | 2 | keine veröffentlicht |
+| 19-Zoll-Zubehör | `/zubehoer-19-zoll` | 4 | 0 | 65 |
+
+## Alle Maße
+
+### 19-Zoll-Einbau
+
+| Kennung | Klasse | Maß (mm) | Beleg |
+|---|---|---|---|
+| `norm.he` | N | 44,45 | EIA-310-E / IEC 60297: 1 HE |
+| `norm.loch1` | N | 6,35 | EIA-310: erste Lochmitte ab HE-Grenze |
+| `norm.loch2` | N | 15,875 | EIA-310: Abstand Loch 1–2 und 2–3 |
+| `norm.lochbreite` | N | 465,1 | EIA-310: waagerechter Lochabstand |
+| `norm.oeffnung` | N | 450 | EIA-310: lichte Weite mindestens 450 |
+| `norm.front` | N | 482,6 | EIA-310: Frontplattenbreite |
+| `norm.vierkant` | N | 9,5 | EIA-310: Vierkantloch für Käfigmuttern 9,5 × 9,5 |
+| `norm.sechs` | K | 6 | Rack-Katalog S. 15: Sechskantlochung SW 6 |
+| `norm.teilung` | K | 6,7 | Rack-Katalog S. 15: SW 6 – 6,7 (freier Querschnitt laut Katalog 81 %, gerechnet 80,2 %) |
+
+### IS-1 Schranksystem
+
+| Kennung | Klasse | Maß (mm) | Beleg |
+|---|---|---|---|
+| `is1.abzugB` | K | 3 | Rack-Katalog S. 14: Rahmenbreite C = Nennbreite − 3 (797 bei 800) |
+| `is1.abzugH` | K | 1 | Rack-Katalog S. 14: Rahmenhöhe A = Nennhöhe − 1 (1999 bei 2000) |
+| `is1.abzugT` | K | 3 | Rack-Katalog S. 14: Rahmentiefe F = Nenntiefe − 3 |
+| `is1.profil` | K | 43,5 | Rack-Katalog S. 14: (C − D) / 2 = (797 − 710) / 2; Zeichnung ± 0,9 |
+| `is1.stufe` | Z | 19 | Rack-Katalog S. 14: Stufe für Tür und Wand bei 18,7–20,5; passt zu Lochlinie (C − E) / 2 = 31,25 als Mitte der Fläche 19–43,5 |
+| `is1.lochlinie` | K | 31,25 | Rack-Katalog S. 14: (C − E) / 2 = (797 − 734,5) / 2 |
+| `is1.blech` | K | 1,5 | Gesamtkatalog S. 14: Grundgestell 1,50 |
+| `is1.radius` | Z | 2 | Rack-Katalog S. 14: Biegekante 3,4 mm hinter der Außenfläche |
+| `is1.rueckkante` | A | 40 | Länge der inneren Rückkantung des Rahmenprofils |
+| `is1.raster` | K | 25 | Gesamtkatalog S. 14: umlaufende 25-mm-Rasterlochung |
+| `is1.rasterloch` | F | 9,5 | Vierkant im Rahmenraster; Breite und Höhe aus Foto |
+| `is1.dreier0` | Z | 127 | Rack-Katalog S. 14: Mitte der ersten Dreierlochung über Rahmenunterkante (± 0,9) |
+| `is1.dreierTeilung` | Z | 125 | Rack-Katalog S. 14: 124,8 gemessen |
+| `is1.dreierSchritt` | Z | 12,5 | Rack-Katalog S. 14: Abstand in der Dreiergruppe |
+| `is1.dreierAussen` | Z | 5 | Rack-Katalog S. 14: äußere Löcher Ø 4,5–5,4 |
+| `is1.dreierMitte` | Z | 4 | Rack-Katalog S. 14: mittleres Loch Ø 3,6–4,9 |
+| `is1.eckloch` | Z | 17,3 × 29,4 × 42,4 | Rack-Katalog S. 14: Löcher der waagerechten Holme ab Innenecke |
+| `is1.vorn` | K | 112 | Rack-Katalog S. 15: Rahmenabstand vorne 112 (Colo B 600 T 1200: 162) |
+| `is1.ebene` | K | 600: 347; 800: 547; 900: 647; 1000: 747; 1200: 747 | Gesamtkatalog S. 15–19: Ebenenabstand je Tiefe |
+| `is1.traverseT` | K | 2 | Gesamtkatalog S. 14: 19-Zoll-Traversen 2,00 |
+| `is1.profil19` | K | 2 | Gesamtkatalog S. 14: 19-Zoll-Lochwinkel 2,00 |
+| `is1.winkelTiefe` | F | 50 | Seitenschenkel des Lochwinkels |
+| `is1.winkelBreite` | F | 23 | Vorderschenkel des Lochwinkels; Grenze ist der lichte Rahmen bei B 600 (510) |
+| `is1.traverse` | F | 30 × 20 | Querträger der Lochwinkel ab B 700; bei B 600 Einbauwinkel direkt am Rahmen (Katalog S. 29) |
+| `is1.tuerVor` | K | 6 | Rack-Katalog S. 14: Tür je 6 vor dem Rahmen |
+| `is1.tuerBlech` | K | 1,5 | Gesamtkatalog S. 14: Türen 1,50 |
+| `is1.tuerLuft` | A | 1,5 | Spalt der Tür zum Nennmaß je Seite |
+| `is1.tuerKante` | A | 23 × 14 | Umkantungen der Tür nach innen (Stufe 19 + Überstand 6 − Dichtung) |
+| `is1.lochRandS` | F | 88 | Lochfeld bis Türkante seitlich (Colocation-Foto: 90 / 84) |
+| `is1.lochRandH` | F | 72 | Lochfeld bis Türkante oben und unten (Colocation-Foto: 71 / 74) |
+| `is1.scheibe` | F | 420 | sichtbare Scheibenbreite (Netzwerkrack-Foto: 190 bis 610 bei Breite 800) |
+| `is1.scheibeRand` | F | 80 | Scheibe bis Türkante oben und unten |
+| `is1.glas` | K | 3 | Gesamtkatalog S. 14: Einscheibensicherheitsglas 3,00 |
+| `is1.glasRand` | A | 18 | Überdeckung der Scheibe hinter dem Türblech |
+| `is1.griff` | F | 36 × 180 | Griffmulde des Schwenkhebels; Hebel nach DIN 43668 |
+| `is1.griffX` | F | 24 | Griffmitte bis Türkante (Fotos: 23 und 28) |
+| `is1.scharnierH` | F | 60 | Höhe des Scharniers |
+| `is1.scharnierRand` | F | 111 | Scharniermitte bis Türkante oben und unten |
+| `is1.scharnierB` | F | 30 | sichtbare Breite des Scharniers |
+| `is1.wandVor` | K | 4,5 | Rack-Katalog S. 14: Seitenwand je 4,5 |
+| `is1.wandBlech` | K | 0,75 | Gesamtkatalog S. 14: Seitenteile 0,75 |
+| `is1.wandBlech54` | K | 1,5 | Gesamtkatalog S. 18/20: Seitenteile 1,50 bei IP54 und Colocation |
+| `is1.wandTeilung` | K | 1.000 | Gesamtkatalog S. 18: Seitenwand ab Tiefe 1000 zweiteilig |
+| `is1.dach` | K | 4,5 | Rack-Katalog S. 14: Dach 4,5, mit Schrauben 10,5 |
+| `is1.dachBlech` | K | 1,5 | Rack-Katalog S. 14: Dach 1,50 |
+| `is1.fuss` | K | 16 | Rack-Katalog S. 14: Nivellierfüße mindestens 16 |
+| `is1.fussD` | K | 60 | Rack-Katalog S. 25: Nivellierfuß Ø 60, M12 |
+| `is1.sockel` | K | 100 | Gesamtkatalog S. 14: Sockel H 100 |
+| `is1.sockelBlech` | K | 1,5 | Rack-Katalog S. 14: Sockelblenden 1,50 |
+| `is1.sockelSchlitz` | F | 55 × 5,5 × 62 × 13,5 | Belüftungsschlitze: Länge, Höhe, Teilung quer, Teilung hoch |
+| `is1.colo3` | F | 682 × 1.327 | Trennung der Colocation-Türen dreifach über Türunterkante (bei Höhe 2000) |
+
+### PX Schranksystem
+
+| Kennung | Klasse | Maß (mm) | Beleg |
+|---|---|---|---|
+| `px.profil` | K | 54,5 | Rack-Katalog S. 53: (Breite − NB) / 2 = (600 − 491) / 2 |
+| `px.hoehe` | K | 25: 1.210; 34: 1.610; 43: 2.010 | Rack-Katalog S. 53 |
+| `px.nutz` | K | 25: 1.112,5; 34: 1.512,5; 43: 1.912,5 | Rack-Katalog S. 53: Nutzhöhe NH |
+| `px.fussAbzug` | K | 37,5 | Rack-Katalog S. 53: Fußabstand BF = Breite − 37,5 |
+| `px.scheibe` | K | 404 | Rack-Katalog S. 53: Scheibenbreite 404 |
+| `px.blech` | K | 1,5 | Rack-Katalog S. 53 |
+| `px.wand` | K | 0,75 | Rack-Katalog S. 52: Seitenwände und Türen innenliegend 0,75 |
+| `px.loch` | K | 3,8 × 4,5 | Rack-Katalog S. 52: Rundlochung Rv 3,8 – 4,5 (64,7 %) |
+| `px.vorn` | K | 115 | Rack-Katalog S. 52: Rahmenabstand vorne |
+| `px.buerste` | K | 400 | Rack-Katalog S. 53: Bürstenfeld hinten 400 |
+| `px.rahmen` | Z | 32 | Rack-Katalog S. 53: sichtbare Rahmenbreite vorne |
+| `px.kopf` | Z | 32 | Rack-Katalog S. 53: Höhe der Kopf- und Bodenblende |
+| `px.stufe` | A | 22 | Rücksprung des Rahmens für die innenliegenden Türen und Wände |
+| `px.fuss` | K | 10 | Rack-Katalog S. 53: Höhe 2010 = 2000 + 10 Fuß |
+| `px.glasRand` | Z | 66 | Datenblatt PX Netzwerkschrank S. 3: Scheibe bis Türkante (± 5) |
+| `px.winkel` | A | 20 | Vorderschenkel des Lochwinkels; Grenze ist NB = 491 bei Breite 600 |
+| `px.lueft` | Z | 110 × 10 | Rack-Katalog S. 53: quadratisches Lüfterfeld mit gerundeten Ecken |
+
+### NT Wandgehäuse
+
+| Kennung | Klasse | Maß (mm) | Beleg |
+|---|---|---|---|
+| `nt.breite` | K | 570 | Rack-Katalog S. 62 |
+| `nt.hoehe` | K | 6: 350; 9: 475; 12: 625; 15: 750; 18: 875; 21: 1.025 | Rack-Katalog S. 62 und Montageanleitung |
+| `nt.korpus` | K | 1,25 | Datenblatt NT Box: Korpus 1,25 |
+| `nt.glas` | K | 4 | Datenblatt NT Box: Glastür 4 |
+| `nt.wand` | K | 0,75 | Datenblatt NT Box: Seitenwand 0,75 |
+| `nt.profil` | K | 1,5 | Datenblatt NT Box: 19-Zoll-Winkel 1,5 |
+| `nt.bohrB` | K | 460 × 410 | Montageanleitung NT Box Bild 1: Bohrbild Breite |
+| `nt.bohrH` | K | 6: 230; 9: 355; 12: 495; 15: 630; 18: 755; 21: 895 | Montageanleitung NT Box Bild 1: Bohrbild Höhe |
+| `nt.nutzT` | K | 55 | Datenblatt NT Box: nutzbare Tiefe = Tiefe − 55 |
+| `nt.buerste` | K | 400 × 35 | Rack-Katalog S. 63: Kabeleinführung |
+| `nt.dachkante` | F | 28 | Höhe der Kante von Dach und Boden (± 2) |
+| `nt.schlitz` | F | 4 × 30 × 9,5 × 18 | Lüftungsschlitze Seitenwand: Breite, Höhe, Teilung, Anzahl |
+| `nt.rahmenS` | F | 22 | sichtbarer Rand des Korpus neben der Glastür |
+| `nt.schlossX` | F | 22 | Schlossmitte bis Kante der Glastür |
+| `nt.oval` | F | 80 × 190 | ovales Lochfeld hinten in der Seitenwand (Katalogfoto S. 62) |
+| `nt.stellfuss` | F | 40 | Höhe der Stellfüße am Mini Rack |
+
+### Steckdosenleisten
+
+| Kennung | Klasse | Maß (mm) | Beleg |
+|---|---|---|---|
+| `pdu.iflex` | K | 65 × 52,6 | Power-Katalog S. 24: Profil 65 × 52,6 |
+| `pdu.wand` | K | 1,5 | Power-Katalog S. 24: Aluminium 1,5 |
+| `pdu.xflex` | K | 65 × 52,5 | Power-Katalog S. 14 |
+| `pdu.easy` | K | 44,4 × 44 | Power-Katalog S. 28 |
+| `pdu.c13` | N | 25 × 17,5 | IEC 60320 Bauform F: Öffnung; Ausschnitt nach Hersteller |
+| `pdu.c19` | N | 31 × 23 | IEC 60320 Bauform J |
+| `pdu.schuko` | N | 45 | DIN 49440 / CEE 7/3: Einsatz 45 × 45 |
+| `pdu.teilung13` | F | 27,5 | Teilung C13 längs; folgt aus den Längen der Artikeltabelle (Power-Katalog S. 24–27) |
+| `pdu.teilung19` | F | 33 | Teilung C19 längs; folgt aus der Artikeltabelle |
+| `pdu.teilungS` | F | 45 | Teilung Schutzkontakt längs; Einsatz 45 × 45 |
+| `pdu.teilungE` | K | 47,2 | Power-Katalog S. 35: (671,4 − 482,6) / 4 = 47,2 (12 statt 8 Dosen) |
+
+### 19-Zoll-Zubehör
+
+| Kennung | Klasse | Maß (mm) | Beleg |
+|---|---|---|---|
+| `ein.spiel` | N | 0,8 | EIA-310: Frontplattenhöhe = HE × 44,45 − 0,8 |
+| `ein.schlitzB` | F | 8 × 38 × 45 × 30 | Schräge Schlitze der perforierten Fachböden: Breite, Länge, Teilung quer, Teilung tief (Produktfoto) |
+
+### Kühlung
+
+| Kennung | Klasse | Maß (mm) | Beleg |
+|---|---|---|---|
+| `kuehl.side` | K | 300 | Cooling-Katalog S. 41: SideCooler Breite 300 |
+| `kuehl.modul` | Z | 280 | Produktfoto SideCooler: 5 bzw. 6 Ventilatormodule übereinander, Teilung gegen Höhe 2.000 gemessen (± 8) |
+| `kuehl.venti` | F | 230 | Ventilatorplatte SideCooler: Kantenlänge |
+| `kuehl.elektro` | F | 215 | Höhe der Elektronikeinheit SideCooler |
+| `kuehl.tauscher` | F | 560 × 42 | Wärmeübertrager SideCooler: Tiefe bei Gehäusetiefe 1.000 und Dicke |
+| `kuehl.spreiz` | A | 7 | halber Öffnungswinkel der V-förmigen Wärmeübertrager in Grad |
+| `kuehl.fenster` | F | 92 × 235 | seitliche Ausblasfenster: Breite, Höhe |
+| `kuehl.schlitz` | F | 70 | seitliche Ansaugöffnung hinten: Breite |
+| `kuehl.wasser` | N | 42,4 | 1 1/4 Zoll: Rohr nach EN 10255 |
+| `kuehl.wasser1` | N | 33,7 | 1 Zoll: Rohr nach EN 10255 |
+| `kuehl.kondensat` | N | 21,3 | 1/2 Zoll: Rohr nach EN 10255 |
+| `kuehl.back` | K | 120 | Cooling-Katalog S. 54 und Bedienungsanleitung BackCooler: Bautiefe 120 |
+| `kuehl.backRand` | F | 62 | BackCooler: Rand um den Wärmeübertrager |
+| `kuehl.backT` | A | 66 | BackCooler 3R: drei Rohrreihen zu 22 mm |
+| `kuehl.slot` | K | 105 × 1.710 | Cooling-Katalog S. 35: Slot-InCooler Breite und Höhe |
+| `kuehl.slotT` | K | 1000: 934; 1200: 1.134 | Cooling-Katalog S. 35: Tiefe 934 bis 1.134, zugeordnet zu T 1.000 und 1.200 |
+| `kuehl.slotLuft` | F | 190 | Ventilatordurchmesser Slot-InCooler |
+| `kuehl.ivuB` | K | 600: 403; 700: 503; 800: 603 | Cooling-Katalog S. 57: Breite IVU |
+| `kuehl.ivuH` | K | 2000: 1.702; 2200: 1.902 | Cooling-Katalog S. 57: Höhe IVU |
+| `kuehl.ivuT` | K | 153 | Cooling-Katalog S. 57: Tiefe IVU 153 |
+| `kuehl.manifold` | K | 50 × 50 | Cooling-Katalog S. 63: Manifold 50 × 50 |
+| `kuehl.manifoldH` | K | 1500: 1.601; 1800: 1.906 | Cooling-Katalog S. 63: Länge |
+| `kuehl.manifoldN` | K | 1500: 31; 1800: 38 | Cooling-Katalog S. 63: Anzahl Anschlüsse |
+| `kuehl.manifoldP` | A | 44,45 | Abstand der Kupplungen: 1 HE |
+| `kuehl.clamp` | K | 42,2 × 50,5 | Cooling-Katalog S. 63: Tri Clamp 42,2/50,5 |
+| `kuehl.dlc` | K | 442 × 268 × 1.002 | Bedienungsanleitung InRack DLC S. 14: B 442, H 268, T 1.002 |
+| `kuehl.dlcStandard` | K | (66 × 44) × (-66 × 44) × (53 × 109) × (-53 × 109) | Bedienungsanleitung InRack DLC S. 16: Anschlüsse Standard (132 und 106 Abstand, Höhen 44 und 109) |
+| `kuehl.dlcExtreme` | K | (163 × 55,58) × (-163 × 55,58) × (-170 × 153) × (-170 × 226) | Bedienungsanleitung InRack DLC S. 16: Anschlüsse Extreme (192 und 185 ab Rahmen, Höhen 55,58 / 153 / 226) |
+| `kuehl.dlcVorn` | K | 162,5 | Bedienungsanleitung InRack DLC S. 16: 19-Zoll-Ebene 162,5 hinter der Vorderkante |
+| `kuehl.filter` | K | klein: 148 × 148 × 64,5; gross: 250 × 250 × 126 | Produktdatenblatt Filterlüfter (2019) |
+| `kuehl.uqd` | A | 02: 18; 04: 22; 06: 27; 08: 33 | Außendurchmesser der UQD-Kupplungen |
+| `kuehl.kws` | K | 11: 1.700 × 1.025 × 2.121; 15: 1.700 × 1.025 × 2.121; 27: 2.330 × 1.025 × 2.121; 47: 2.330 × 1.025 × 2.221 | Cooling-Katalog S. 69: Länge, Breite, Höhe |
+| `kuehl.inv` | K | 5: 1.126 × 486 × 873; 8: 1.126 × 486 × 873; 13: 1.276 × 522 × 973; 18: 1.126 × 509 × 1.378; 22: 1.276 × 540 × 1.580; 26: 1.276 × 540 × 1.580 | Cooling-Katalog S. 71: Länge, Breite, Höhe; Zuordnung der vier Baugrößen auf sechs Leistungen nach Tabellenlage |
+| `kuehl.dxAussen` | K | 8: 950 × 330 × 943; 10: 1.050 × 370 × 1.338; 15: 1.050 × 370 × 1.338; 20: 1.050 × 370 × 1.338; 25: 1.050 × 370 × 1.338; 4.5: 809 × 300 × 630 | Cooling-Katalog S. 49: Außengerät Breite, Tiefe, Höhe |
+| `kuehl.tuerblatt` | K | 32 | Cooling-Katalog S. 22: Schale 1 mm mit 30 mm Füllung |
+| `kuehl.tuerLicht` | K | 150 | Cooling-Katalog S. 22: lichte Breite = Gangbreite − 150 |
+| `kuehl.tprofil` | K | 50 × 50 × 2 | Cooling-Katalog S. 24: Aluminium-T-Profil 50 × 50 × 2 |
+| `kuehl.dachplatte` | K | 6 | Cooling-Katalog S. 24: Dachelement Polycarbonat 6 mm |
+| `kuehl.fluegel` | K | 40 × 4 | Cooling-Katalog S. 24: Rahmen 40 × 40, Scheibe Polycarbonat 4 mm |
+| `kuehl.led` | K | 1.197 × 297 × 50 | Cooling-Katalog S. 25: LED-Panel |
+
+### Zutritt, Brandschutz und Monitoring
+
+| Kennung | Klasse | Maß (mm) | Beleg |
+|---|---|---|---|
+| `sicher.elock` | K | 40 × 240 × 26 | Security-Katalog S. 12–14: 240 × 40 × 26 |
+| `sicher.elock1150` | K | 36 × 170 × 18 | Security-Katalog S. 14: 170 × 36 × 18 |
+| `sicher.einheiten` | K | hid: 135 × 33 × 107; funk2: 135 × 33 × 126; control: 140 × 33 × 123; locking: 135 × 33 × 235 | Security-Katalog S. 16/17: H 33, B 135/140, T 107/126/123/235 |
+| `sicher.tastatur` | K | 64 × 113 × 12 | Security-Katalog S. 18: 113 × 64 × 12 |
+| `sicher.titanus` | K | 482,6 × 43,6 × 300 | Security-Katalog S. 23: 482,6 × 43,6 × 300; zwei HE mit gleicher Tiefe angenommen |
+| `sicher.rms` | K | 222: 139 × 33,1 × 79,4; 442: 179 × 33,1 × 79,4; 842: 440 × 44,45 × 79,4; 442lte: 206 × 33,1 × 79,4; 842lte: 440 × 44,45 × 79,4; ext: 110 × 40 × 68; di: 215 × 40 × 40 | Gesamtkatalog S. 126–128, Datenblätter 7808011 und 7808021 |
+| `sicher.sensor` | K | 18 × 18 × 60 | Gesamtkatalog S. 128–132: 18 × 18 × 60 |
+| `sicher.rauch` | K | 100 × 45 | Gesamtkatalog S. 132: Durchmesser 100, Höhe 45 |
+| `sicher.ir` | K | 57 × 105 × 40 | Gesamtkatalog S. 133: 105 × 57 × 40 |
+
+### Edge, OCP, Sockelgestell und Filialschrank
+
+| Kennung | Klasse | Maß (mm) | Beleg |
+|---|---|---|---|
+| `edge.ou` | N | 48 | Open Rack V3: 1 OpenU = 48 mm |
+| `edge.itB` | N | 537 | Open Rack V3: Gerätebreite 537 mm |
+| `edge.oeffnung21` | N | 538 | Open Rack V3: lichte Breite 538 mm |
+| `edge.ocpMass` | O | 800 × 2.200 × 1.200 | Außenmaß des OCP Racks ist nicht veröffentlicht; gebaut auf IS-1 Rahmen 800 × 2.200 × 1.200 |
+| `edge.busbar` | A | 62 × 26 | Querschnitt der 48-V-Stromschiene mit Abdeckung |
+| `edge.mdcMass` | O | 800 × 2.000 × 1.200 | Außenmaße der Micro und Mini DC sind nicht veröffentlicht; gebaut auf IS-1 800 × 2.000 × 1.200, Auswahl 2.200 möglich |
+| `edge.schiene` | F | 110 × 150 | Stromschienen und Abgangskästen auf dem Dach der Mini DC (Produktfoto) |
+| `edge.palette` | F | 130 × 60 × 120 | Rammschutzpalette: Höhe, Breite und Höhe des Rammschutzes (Produktfoto) |
+| `edge.gestell` | K | 200 × 300 | Factsheet IS-1 Sockelgestell: Aufbauhöhen 200 und 300, bis 600 |
+| `edge.gestellRohr` | A | 40 × 3 | Stützen und Riegel des Sockelgestells: Quadratrohr 40 × 3 |

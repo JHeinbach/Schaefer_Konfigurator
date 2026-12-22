@@ -1,0 +1,411 @@
+{
+ "id": "micro-dc",
+ "adresse": "micro-dc",
+ "format": 1,
+ "bereich": "it",
+ "umgebung": "rechenzentrum",
+ "umgebungen": [
+  "rechenzentrum",
+  "beton"
+ ],
+ "raeume": [
+  {
+   "id": "rechenzentrum",
+   "name": "Rechenzentrum",
+   "datei": "modelle/rechenzentrum.glb",
+   "farbe": "#C9CED3"
+  }
+ ],
+ "start": {},
+ "rules": [],
+ "positions": [
+  {
+   "id": "grund",
+   "role": "main",
+   "name": "Micro DC {leistung.name}, {farbe.name}",
+   "group": "Grundartikel",
+   "qty": 1,
+   "keys": [
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "farbe": "7035"
+     },
+     "sap": "",
+     "price": null
+    },
+    {
+     "v": {
+      "farbe": "9005"
+     },
+     "sap": "",
+     "price": null
+    }
+   ]
+  },
+  {
+   "id": "pdu1",
+   "role": "option",
+   "name": "iFlex Rack PDU {pdu.name}",
+   "qty": 2,
+   "keys": [
+    "pdu"
+   ],
+   "rows": [
+    {
+     "v": {
+      "pdu": "7860206"
+     },
+     "sap": "7860206",
+     "price": null
+    },
+    {
+     "v": {
+      "pdu": "7860208"
+     },
+     "sap": "7860208",
+     "price": null
+    },
+    {
+     "v": {
+      "pdu": "7860226"
+     },
+     "sap": "7860226",
+     "price": null
+    },
+    {
+     "v": {
+      "pdu": "7860112"
+     },
+     "sap": "7860112",
+     "price": null
+    }
+   ],
+   "group": "Zubehör",
+   "when": [
+    {
+     "c": "leistung",
+     "in": [
+      "2",
+      "6",
+      "10",
+      "50"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "griffe1",
+   "role": "option",
+   "name": "e-lock Griff, {schloss.name}",
+   "qty": 2,
+   "keys": [
+    "schloss"
+   ],
+   "rows": [
+    {
+     "v": {
+      "schloss": "funk"
+     },
+     "sap": "7809010",
+     "price": null
+    },
+    {
+     "v": {
+      "schloss": "kabel"
+     },
+     "sap": "7809000",
+     "price": null
+    },
+    {
+     "v": {
+      "schloss": "allein"
+     },
+     "sap": "7809020",
+     "price": null
+    }
+   ],
+   "group": "Zubehör",
+   "when": [
+    {
+     "c": "schloss",
+     "notIn": [
+      "griff"
+     ]
+    },
+    {
+     "c": "leistung",
+     "in": [
+      "2",
+      "6",
+      "10",
+      "50"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rms",
+   "role": "option",
+   "name": "iQdata RMS 842+",
+   "qty": 1,
+   "sap": "7808020",
+   "text": "iQdata RMS 842+",
+   "when": [
+    {
+     "c": "monitoring",
+     "in": [
+      "ja"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "brand",
+   "role": "option",
+   "name": "{brand.name}",
+   "qty": 1,
+   "keys": [
+    "brand"
+   ],
+   "rows": [
+    {
+     "v": {
+      "brand": "1"
+     },
+     "sap": "7809400",
+     "price": null
+    },
+    {
+     "v": {
+      "brand": "2"
+     },
+     "sap": "7809410",
+     "price": null
+    }
+   ],
+   "group": "Zubehör",
+   "when": [
+    {
+     "c": "brand",
+     "notIn": [
+      "ohne"
+     ]
+    }
+   ]
+  }
+ ],
+ "name": "Micro DC",
+ "category": "Edge",
+ "tagline": "Rechenzentrum in einem Schrank, 2 bis 50 kW",
+ "groups": [
+  {
+   "id": "typ",
+   "name": "Rechenzentrum"
+  },
+  {
+   "id": "innen",
+   "name": "Strom und Sicherheit"
+  }
+ ],
+ "numbering": {
+  "prefix": "MDC"
+ },
+ "characteristics": [
+  {
+   "id": "leistung",
+   "name": "IT-Leistung",
+   "group": "typ",
+   "default": "10",
+   "values": [
+    {
+     "id": "2",
+     "name": "2 kW",
+     "code": "2",
+     "zusatz": "34 HE frei, Filterlüfter"
+    },
+    {
+     "id": "6",
+     "name": "6 kW",
+     "code": "6",
+     "zusatz": "34 HE frei, Slot-InCooler"
+    },
+    {
+     "id": "10",
+     "name": "10 kW",
+     "code": "10",
+     "zusatz": "30 HE frei, SideCooler"
+    },
+    {
+     "id": "50",
+     "name": "50 kW",
+     "code": "50",
+     "zusatz": "38 HE frei, SideCooler und InRack DLC"
+    }
+   ]
+  },
+  {
+   "id": "tiefe",
+   "name": "Tiefe",
+   "group": "typ",
+   "default": "1200",
+   "values": [
+    {
+     "id": "1200",
+     "name": "1.200 mm",
+     "code": "1200"
+    }
+   ]
+  },
+  {
+   "id": "farbe",
+   "name": "Farbe",
+   "group": "typ",
+   "default": "7035",
+   "values": [
+    {
+     "id": "7035",
+     "name": "Lichtgrau (RAL 7035)",
+     "code": "7035"
+    },
+    {
+     "id": "9005",
+     "name": "Tiefschwarz (RAL 9005)",
+     "code": "9005"
+    }
+   ]
+  },
+  {
+   "id": "schloss",
+   "name": "Griff",
+   "group": "innen",
+   "default": "griff",
+   "values": [
+    {
+     "id": "griff",
+     "name": "Schwenkhebelgriff",
+     "code": "griff"
+    },
+    {
+     "id": "funk",
+     "name": "e-lock Griff, Funk",
+     "code": "funk",
+     "zusatz": "RFID im Griff"
+    },
+    {
+     "id": "kabel",
+     "name": "e-lock Griff, verkabelt",
+     "code": "kabel",
+     "zusatz": "RFID im Griff"
+    },
+    {
+     "id": "allein",
+     "name": "e-lock Griff, stand-alone",
+     "code": "allein",
+     "zusatz": "RFID im Griff"
+    }
+   ]
+  },
+  {
+   "id": "pdu",
+   "name": "Rack PDU, 2 je Rack",
+   "group": "innen",
+   "default": "7860206",
+   "values": [
+    {
+     "id": "7860206",
+     "name": "Smart, Messung am Eingang",
+     "code": "7860206",
+     "zusatz": "36 × C13, 6 × C19, 3 × 16 A, 1.380 mm"
+    },
+    {
+     "id": "7860208",
+     "name": "Smart, Messung am Eingang",
+     "code": "7860208",
+     "zusatz": "36 × C13, 12 × C19, 3 × 32 A, 1.765 mm"
+    },
+    {
+     "id": "7860226",
+     "name": "Smart, Messung und schaltbar",
+     "code": "7860226",
+     "zusatz": "24 × C13, 6 × C19, 3 × 16 A, 1.565 mm"
+    },
+    {
+     "id": "7860112",
+     "name": "Basic",
+     "code": "7860112",
+     "zusatz": "36 × C13, 6 × C19, 3 × 16 A, 1.250 mm"
+    }
+   ]
+  },
+  {
+   "id": "monitoring",
+   "name": "Monitoring RMS 842+",
+   "group": "innen",
+   "default": "ja",
+   "values": [
+    {
+     "id": "nein",
+     "name": "ohne",
+     "code": "nein"
+    },
+    {
+     "id": "ja",
+     "name": "mit",
+     "code": "ja"
+    }
+   ]
+  },
+  {
+   "id": "brand",
+   "name": "Brandfrüherkennung",
+   "group": "innen",
+   "default": "1",
+   "values": [
+    {
+     "id": "ohne",
+     "name": "ohne",
+     "code": "ohne"
+    },
+    {
+     "id": "1",
+     "name": "TITANUS RACK·SENS 1 HE",
+     "code": "1"
+    },
+    {
+     "id": "2",
+     "name": "TITANUS RACK·SENS 2 HE",
+     "code": "2",
+     "zusatz": "mit Löscheinheit"
+    }
+   ]
+  }
+ ],
+ "startseite": [
+  {
+   "bild": "bilder/start-10.webp",
+   "text": "10 kW",
+   "werte": {
+    "leistung": "10"
+   }
+  },
+  {
+   "bild": "bilder/start-2.webp",
+   "text": "2 kW",
+   "werte": {
+    "leistung": "2"
+   }
+  },
+  {
+   "bild": "bilder/start-50.webp",
+   "text": "50 kW",
+   "werte": {
+    "leistung": "50",
+    "farbe": "9005"
+   }
+  }
+ ]
+}

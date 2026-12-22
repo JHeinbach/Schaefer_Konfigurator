@@ -1,0 +1,40 @@
+{
+  "name": "schaefer-it-konfigurator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SCHÄFER IT-Systems Konfigurator: alle IT-Produkte als maßhaltige 3D-Modelle mit STEP- und DXF-Ausgabe, Produktauswahl und Admin-Bereich. Produkte sind Ordner, die im Admin-Bereich hochgeladen werden – ohne Build, ohne Deployment.",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node server/start.js",
+    "dev": "node --watch-path=server --watch-path=gemeinsam server/start.js",
+    "test": "node --test --test-concurrency=1 tests/*.test.mjs",
+    "paket": "node werkzeug/paket.mjs",
+    "produkte": "node werkzeug/produkte-bauen.mjs",
+    "modelle": "node werkzeug/modelle-pruefen.mjs",
+    "startbilder": "node werkzeug/startbilder.mjs",
+    "register": "node werkzeug/register.mjs"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "0.5.8",
+    "@gltf-transform/core": "4.5.1",
+    "@gltf-transform/extensions": "4.5.1",
+    "@gltf-transform/functions": "4.5.1",
+    "@vercel/blob": "2.8.0",
+    "@vercel/functions": "3.9.9",
+    "acorn": "8.16.0",
+    "meshoptimizer": "1.3.0",
+    "nodemailer": "10.6.1",
+    "pg": "8.23.0",
+    "qrcode-generator": "2.0.4",
+    "sharp": "0.35.5"
+  },
+  "devDependencies": {
+    "draco3dgltf": "1.5.7"
+  },
+  "overrides": {
+    "zod": "4.6.7"
+  }
+}
