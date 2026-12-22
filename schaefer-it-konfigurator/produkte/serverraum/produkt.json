@@ -68,6 +68,23 @@
     ]
    },
    "message": "Den SideCooler HPC gibt es 1.200 mm tief."
+  },
+  {
+   "when": [
+    {
+     "c": "breite",
+     "in": [
+      "600"
+     ]
+    }
+   ],
+   "then": {
+    "c": "fuehrung",
+    "only": [
+     "ohne"
+    ]
+   },
+   "message": "In 600 mm breiten Racks ist neben der 19-Zoll-Ebene kein Platz für eine Kabelführung."
   }
  ],
  "positions": [
@@ -1128,6 +1145,112 @@
    "group": "Kabel und Strom"
   },
   {
+   "id": "fuehrung-manager",
+   "role": "option",
+   "name": "Kabelmanager vertikal",
+   "qty": "{n_racks} * 2",
+   "keys": [
+    "hoehe",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "hoehe": "2000",
+      "farbe": "7035"
+     },
+     "sap": "506001000",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2000",
+      "farbe": "9005"
+     },
+     "sap": "506001050",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "farbe": "7035"
+     },
+     "sap": "506002000",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "farbe": "9005"
+     },
+     "sap": "506002050",
+     "price": null
+    }
+   ],
+   "group": "Kabel und Strom",
+   "when": [
+    {
+     "c": "fuehrung",
+     "in": [
+      "manager"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fuehrung-rinne",
+   "role": "option",
+   "name": "Kabelrinne B 100",
+   "qty": "{n_racks} * 2",
+   "keys": [
+    "hoehe",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "hoehe": "2000",
+      "farbe": "7035"
+     },
+     "sap": "506102000",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2000",
+      "farbe": "9005"
+     },
+     "sap": "506102050",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "farbe": "7035"
+     },
+     "sap": "506102200",
+     "price": null
+    },
+    {
+     "v": {
+      "hoehe": "2200",
+      "farbe": "9005"
+     },
+     "sap": "506102250",
+     "price": null
+    }
+   ],
+   "group": "Kabel und Strom",
+   "when": [
+    {
+     "c": "fuehrung",
+     "in": [
+      "rinne"
+     ]
+    }
+   ]
+  },
+  {
    "id": "rangier",
    "role": "option",
    "name": "Rangierpanel 1 HE",
@@ -1824,6 +1947,31 @@
      "name": "mit",
      "code": "ja",
      "zusatz": "zu den USV-Racks"
+    }
+   ]
+  },
+  {
+   "id": "fuehrung",
+   "name": "Kabelführung im Rack",
+   "group": "kabel",
+   "default": "manager",
+   "values": [
+    {
+     "id": "manager",
+     "name": "Kabelmanager vertikal",
+     "code": "manager",
+     "zusatz": "vorn, 2 je Rack"
+    },
+    {
+     "id": "rinne",
+     "name": "Kabelrinne",
+     "code": "rinne",
+     "zusatz": "hinten, 2 je Rack"
+    },
+    {
+     "id": "ohne",
+     "name": "ohne",
+     "code": "ohne"
     }
    ]
   },

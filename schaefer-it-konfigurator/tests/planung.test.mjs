@@ -72,3 +72,7 @@ test('Stromtrasse: Zuleitungen enden an USV-Racks oder am Reihenende im Boden', 
 test('Serverraum-Paket enthält die CAD-Körper jedes Griffs und jedes Einbaus', async () => {
   const { KOERPER } = await import('../produkte/serverraum/bau/koerper/liste.js'), fehlt = new Set(), { proben } = await import('../werkzeug/pakete/serverraum/def.mjs'); for (const p of proben) jedesTeil(raumBauen({ ...raumWerte('kaltgang'), ...p }), t => { if (t.cad && !KOERPER.includes(t.cad.id)) fehlt.add(t.cad.id); }); assert.deepEqual([...fehlt], []); for (const n of ['elock', 'elock1150', 'griff', 'leuchte']) assert.ok(KOERPER.includes(n), n);
 });
+test('Kabelführung im Raum: Artikel je Rack, bei 600 mm Breite gesperrt', () => {
+  const m = (w, nr) => evaluate(rdef, w).bom.lines.find(x => x.sap === nr)?.qty; assert.equal(m(raumWerte('kaltgang'), '506001050'), 24); assert.equal(m(raumWerte('kaltgang', { fuehrung: 'rinne', farbe: '7035', hoehe: '2200' }), '506102200'), 24);
+  const w = raumWerte('kaltgang', { breite: '600' }); assert.equal(w.fuehrung, 'ohne'); assert.equal(raum.rackWerte('s', w).kabel, 'ohne'); assert.equal(raum.rackWerte('s', raumWerte('kaltgang')).kabel, 'manager');
+});

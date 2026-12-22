@@ -160,7 +160,7 @@ Wichtig: Kataloge enthalten keine Fertigungszeichnungen. Biegeradien, Innenteile
 | OCP Rack | `/ocp-rack` | 14 | 3 | keine veröffentlicht |
 | ProtectaCool Rack | `/protectacool` | 3 | 0 | keine veröffentlicht |
 | PX Rack | `/px-rack` | 17 | 39 | 68 |
-| Serverraum | `/serverraum` | 43 | 2 | 78 |
+| Serverraum | `/serverraum` | 44 | 3 | 86 |
 | SideCooler DX | `/sidecooler-dx` | 10 | 4 | keine veröffentlicht |
 | SideCooler Enterprise | `/sidecooler-enterprise` | 16 | 1 | 2 |
 | SideCooler HPC | `/sidecooler-hpc` | 7 | 0 | 2 |

@@ -15,6 +15,7 @@ Zwei Produkte greifen ineinander: Im **IS-1 Rack** plant man den Inhalt eines Sc
 - „Bestückung ändern“ gilt für alle Racks dieses Typs im Raum.
 - Zwei gleich lange Reihen, deren Fronten sich mit 1.000, 1.200 oder 1.800 mm gegenüberstehen, bilden einen Kaltgang und werden eingehaust.
 - Säulen und Raumtüren lassen sich setzen und ziehen. Steht eine Reihe im Weg, erscheint ein Hinweis.
+- In 800 mm breiten Racks sitzen Kabelmanager (vorn) oder Kabelrinnen (hinten), je zwei pro Rack.
 - Auf Wunsch: Stromtrasse zu den USV-Racks, Brandfrüherkennung (ein TITANUS RACK·SENS je fünf Racks, so steht es im Gesamtkatalog S. 158), Überwachung mit einem RMS 842+ je Reihe, Luftführung als Pfeile.
 - Die Stückliste rechnet Racks, Seitenwände je Reihenende, Anreihsätze, Gangdach, Türen, Systemträger, PDUs und Einbauten aus dem Plan.
 
