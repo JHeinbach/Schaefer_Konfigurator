@@ -8,7 +8,7 @@ Eigener Ordner im Stil von `schaefer-configurator/` (Stand Dezember 2026), nur f
 - **Prüfen:** `npm run modelle [-- id]` (baut alle Grundausführungen und Zufallsauswahlen), `npm run paket -- pruefen produkte/<id>`, `npm test`.
 - **IS-1 Rack:** ein Produkt für alle Schrankarten (`werkzeug/pakete/is1.mjs`, `werkzeug/bau/is1.js`, `rack.js`). Nach Änderungen `npm run is1` (alle Kombinationen; `-- --teil=1/6` teilt auf mehrere Prozesse auf). Maße nicht nach Augenmaß ändern, sondern wie in `docs/IS1-VERMESSUNG.md` beschrieben.
 - **Startbilder:** `npm run startbilder` rendert sie aus den Modellen, danach `npm run produkte`.
-- Logo: nur das vollständige SCHÄFER-Werke-Logo, keine Schriftzüge auf den Modellen.
+- Logo: nur das vollständige SCHÄFER-Werke-Logo, keine Schriftzüge auf den Modellen. Ausnahme (Jakob, 22.12.2026): der Aufdruck „SCHÄFER IT-SYSTEMS“ auf dem Türgriff, wie auf den Originalfotos (`griff()` in `werkzeug/bau/is1.js`).
 - **Programm ändern** nur, wenn es für alle Produkte gilt. Nichts Produktspezifisches in `app/`, `server/`, `gemeinsam/`. Kein Build-Schritt. Vertrag zwischen Oberfläche und Paket: `app/konfigurator/produkt.js`; er darf wachsen, aber nie brechen.
 - Datenbank: `server/schema.sql` ist wiederholbar und wird nur ergänzt.
 - Deutsch, einfache Sprache, wenig Text in der Oberfläche. Vor der Übergabe `npm test`.

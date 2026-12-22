@@ -16,7 +16,9 @@ jobs:
         with: { node-version: 24, cache: npm, cache-dependency-path: schaefer-it-konfigurator/package-lock.json }
       - run: npm ci
       - run: npm test
-      - run: npm run paket -- pruefen produkte/is1-serverrack
+      - run: npm run paket -- pruefen produkte/is1-rack
       - run: npm run modelle -- --zufall=8
+      - name: Jede IS-1 Kombination baut fehlerfrei
+        run: for i in 1 2 3 4; do npm run -s is1 -- --teil=$i/4 & p="$p $!"; done; for x in $p; do wait $x || exit 1; done
       - name: Produktordner und Maßregister sind aktuell
         run: npm run produkte && npm run register && git diff --exit-code -- produkte docs/MASSREGISTER.md

@@ -43,6 +43,6 @@ Licht und Farbton der Vergleichsbilder sind vereinfacht, es geht um Form und Lag
 - Lage der Scharniere bei Höhe 1.200, 1.800 und 2.200 (einteilige Tür): nächster Rasterpunkt wie bei den gemessenen Türen
 - Fenster geteilter Türen: aus kleinen Katalogbildern (S. 25), ± 8 mm
 - Kabelkanäle und Luftschottung im Colocationrack, Innenradien, Schweißpunkte: angenommen
-- Aufdruck „SCHÄFER IT-SYSTEMS“ auf dem Griffhebel: weggelassen, weil auf den Modellen keine Schriftzüge stehen sollen (`CLAUDE.md`)
+- Schrift des Zusatzes „IT-SYSTEMS“ auf dem Griff: im Foto nicht lesbar aufgelöst, gesetzt in Open Sans fett; Lage und Größe des Aufdrucks sind eingemessen (± 1)
 
 Alle Werte mit Klasse und Beleg: [`MASSREGISTER.md`](MASSREGISTER.md), Gruppe IS-1.

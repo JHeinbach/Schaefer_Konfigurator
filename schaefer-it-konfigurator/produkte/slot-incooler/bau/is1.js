@@ -97,17 +97,20 @@ export function ebenen(b, { yu, yo, n, x = 0, zv, abstand, traversen = 0, br, t,
 }
 
 /* ---------- Türen ---------- */
-/** Schwenkhebelgriff (Zukaufteil) in der Türebene: Mitte x, y, Fläche z = 0, nach vorn. Bautiefe 18, der Hebel steigt nach unten an, die Zylinderabdeckung schließt unten ab */
-export function griff(b, ziel, x, y, art = 'standard') {
+/** Schwenkhebelgriff (Zukaufteil) in der Türebene: Mitte x, y, Fläche z = 0, nach vorn. Bautiefe 18, der Hebel steigt nach unten an, die Zylinderabdeckung schließt unten ab.
+    aufdruck: SCHÄFER IT-SYSTEMS auf dem Hebel, von unten nach oben zu lesen (wie auf den Produktfotos) */
+export function griff(b, ziel, x, y, art = 'standard', { aufdruck = false } = {}) {
   const [B, H] = art === 'elock' ? [40, 240] : M('griff'), opt = { in: ziel, still: true }, S = (st, h, br, z, t, o = {}) => b.prisma('Griffmulde', st, { o: [x, y + (o.y || 0), z], t, kontur: langloch(0, 0, h, br, true), loecher: o.loch || [], in: ziel, still: !o.haupt });
   if (art === 'elock') { S('schwarz', H, B, 0, 5, { haupt: true }); S('schwarz', H - 3, B - 3, 5, 4, { loch: [langloch(0, 0, H - 24, B - 11, true)] }); b.prisma('Hebel', 'schwarz', { o: [x, y, 5], t: 17, kontur: langloch(0, 0, H - 26, B - 13, true), ...opt }); b.prisma('Hebelauflage', 'eloxal:#A9ADB0', { o: [x, y, 22], t: 1, kontur: feldMitte(0, -18, B - 16, 128, 9), ...opt }); b.zylinder('Leuchtring', 'led:#DFF6FF', 25, 0.8, [x, y + 78, 22], 'z', { innen: 20, ...opt }); b.zylinder('Taster', 'edelstahl', 19, 1, [x, y + 78, 22], 'z', opt); return; }
   S('kunststoff:#26282A', H, B, 0, 2.6, { haupt: true }); S('kunststoff:#26282A', H - 2.2, B - 2.2, 2.6, 1.2); S('kunststoff:#2B2D2F', H - 5, B - 5, 3.8, 0.8, { loch: [langloch(0, 0, H - 13, B - 13, true)] });
   // Griffmulde oben: flache Schräge, darunter Hebel mit ansteigender Fläche und Zylinderabdeckung
   const schraeg = (name, st, y0, z0, grad, t, kontur) => { const w = grad * Math.PI / 180; b.prisma(name, st, { o: [x, y + y0, z0], u: X, v: [0, Math.cos(w), -Math.sin(w)], t, kontur, ...opt }); }, r = 12.8, bogen = (L, R) => vieleck([[-R, 0], [R, 0], [R, L - R, 1], [-R, L - R]]);
-  schraeg('Muldengrund', 'kunststoff:#4A4D50', 40, 3.9, 0, 0.9, bogen(43.5, 14.8));
+  schraeg('Muldengrund', 'kunststoff:#4A4D50', 36, 3.9, 0, 0.9, vieleck([[-12.4, 0], [12.4, 0], [14.8, 14], [14.8, 32.7, 1], [-14.8, 32.7], [-14.8, 14]]));
   schraeg('Schwenkhebel', 'kunststoff:#2B2D2F', -27.5, 5.4, 4, 8.6, bogen(95, r)); schraeg('Schwenkhebel Deckfläche', 'kunststoff:#3E4144', -27, 13.95, 4, 0.6, bogen(93, r - 1.2));
   const unten = (R, L, y1) => vieleck([[-R, y1], [-R, y1 - L + R, 1], [R, y1 - L + R], [R, y1]]);
   b.prisma('Zylinderabdeckung', 'kunststoff:#2B2D2F', { o: [x, y, 4], t: 12.4, kontur: unten(13, 42, -28.4), ...opt }); b.prisma('Zylinderabdeckung', 'kunststoff:#4A4D50', { o: [x, y, 16.4], t: 1.6, kontur: unten(11.8, 34, -29.4), ...opt });
+  b.zylinder('Zylinderabdeckung Mulde', 'kunststoff:#2B2D2F', 12, 0.1, [x, y - 46.5, 17.98], 'z', { innen: 10.4, ...opt });
+  if (aufdruck) { const w = 4 * Math.PI / 180, c = Math.cos(w), q = Math.sin(w), t0 = 1.5, n = 0.66, s0 = 8.6; b.schild('Griffaufdruck', 'griffdruck', { o: [x + s0, y - 27 + t0 * c + n * q, 13.95 - t0 * q + n * c], u: [0, c, -q], v: NX, b: 84, h: 20, in: ziel }); }
 }
 /** Scharnier (Zukaufteil): Türlappen mit zwei Rollen, dazwischen die Rolle des Rahmenteils. s = Bandseite (1 rechts); y über Türunterkante; Türgruppe hat die Drehachse als Nullpunkt */
 function scharnier(b, tuer, fest, s, y, welt) {
@@ -141,7 +144,7 @@ export function tuer(b, ziel, { id, name, art, x0, w, y0, h, z, band = 'rechts',
     for (const a of [xl, xr - ib]) for (const y of [ir, h - ir - ib]) b.kasten('Eckstück', 'schwarz', lx + a - 0.3, lx + a + ib + 0.3, y - 0.3, y + ib + 0.3, fz - 0.6, f - t, { r: 4, achse: 'z', in: g }); }
   // Erdungsbolzen M6 an der Bandseite; bei hohen Türen liegt die Schweißstelle im Lochfeld und ist von vorn sichtbar
   const ex = lx + vomBand(h > 1000 ? 96 : 68, 0); for (const y of [94, h - 94]) if (h > 500) { b.zylinder('Erdungsbolzen M6', 'zink', 6, 16, [ex, y, f - t - 16], 'z', { in: g, still: true }); b.zylinder('Erdungsbolzen Schweißstelle', 'zink', 14, art === 'loch' && !fluegel && h > 1000 ? 2.4 : 0.8, [ex, y, f - t - 0.8], 'z', { in: g, still: true }); }
-  if (mitGriff) { const gg = b.gruppe('Griff', [lx, 0, f], { in: g }); griff(b, gg, gx, gy, griffArt); const xs = lx + vomSchloss(47, 0), rollen = schliessY || [h / 2 - (h > 1400 ? 875 : h / 2 - 90), ...(h > 1400 ? [h / 2 - 250, h / 2 + 250] : []), h / 2 + (h > 1400 ? 875 : h / 2 - 90)];
+  if (mitGriff) { const gg = b.gruppe('Griff', [lx, 0, f], { in: g }); griff(b, gg, gx, gy, griffArt, { aufdruck: true }); const xs = lx + vomSchloss(47, 0), rollen = schliessY || [h / 2 - (h > 1400 ? 875 : h / 2 - 90), ...(h > 1400 ? [h / 2 - 250, h / 2 + 250] : []), h / 2 + (h > 1400 ? 875 : h / 2 - 90)];
     // Stangenverschluss: Flachstange, Führungen, Rollen an den Schließblechen, Schlosskasten hinter dem Griff
     b.kasten('Schließstange', 'zink', xs - 5, xs + 5, 34, h - 34, f - 15, f - 12, { in: g, still: true }); b.kasten('Schlosskasten', 'zink', xs - 9, xs + 9, gy - 78, gy + 78, f - 17, f - 4, { r: 1.5, achse: 'z', in: g, still: true }); b.kasten('Schlosskasten Deckel', 'schwarz', xs - 9.5, xs + 9.5, gy - 34, gy + 34, f - 19, f - 16.5, { r: 1.5, achse: 'z', in: g, still: true });
     for (const y of rollen) { const v = Math.sign(h / 2 - y) || 1; b.kasten('Schließrolle Halter', 'schwarz', xs - 9.5, xs + 9.5, y - 14, y + 14, f - 21, f - 8, { r: 2, achse: 'z', in: g, still: true }); b.zylinder('Schließrolle', 'zink', 9, 4, [xs, y, f - 25], 'z', { in: g, still: true }); b.kasten('Stangenführung', 'zink', xs - 6.5, xs + 6.5, y + v * 40 - 9, y + v * 40 + 9, f - 16.5, f - 9, { r: 1, achse: 'z', in: g, still: true }); } }
