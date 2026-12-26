@@ -1,0 +1,15 @@
+/* PX Rack, NT Box, NT Mini Rack und NT Slimline als ganze Produkte: gewählte Werte → Baugruppe */
+import { Bau } from './kern.js';
+import { schrankPx } from './px.js';
+import { ntBox, slimline } from './nt.js';
+import { bestuecken, bodenmodul, einbauListe } from './einbau.js';
+const ABSTAND = { 600: 347, 800: 547, 1000: 747, 1200: 747 };
+export function pxBauen(w) {
+  const B = +w.breite, H = +w.hoehe, T = +w.tiefe, b = new Bau('PX Rack'), tuer = w.art === 'server' ? 'loch' : 'glas', abstand = w.ebenen === '1' ? 0 : ABSTAND[T];
+  const s = schrankPx(b, { B, H, T, vorn: tuer, hinten: w.rueck === 'wand' ? 'wand' : w.art === 'server' ? 'loch' : 'zu', geteilt: w.rueck === '2', seiten: w.seiten !== 'nein', abstand, luefter: (+w.luefter || 0) * 2, sockel: w.sockel === 'ja' });
+  if (w.boden === 'ja') bodenmodul(b, s.g, { D: s.D, G: T - 109, y: s.y0 + 34, mit: true }); bestuecken(b, s.ebenen, einbauListe(w, abstand), s.stoff);
+  b.masse = { breite: B, hoehe: H + 10 + (w.sockel === 'ja' ? 100 : 0), tiefe: T }; b.ansichten = [{ id: 'hinten', name: 'Rückseite', richtung: [-0.62, 0.22, -1.4] }, { id: 'griff', name: 'Griff', richtung: [-0.35, 0.12, 1], ziel: [-B / 2 + 58, s.y0 + H / 2, T / 2], groesse: 260 }, { id: 'ebene', name: 'Lochung', richtung: [0.35, 0.2, 1], ziel: [B / 2 - 90, s.y0 + 190, T / 2 - 60], groesse: 330, offen: true }, { id: 'dach', name: 'Dach', richtung: [-0.5, 1.3, 1], ziel: [0, s.y0 + H, 0], groesse: B * 1.1 }]; return b;
+}
+export function ntBoxBauen(w) { const b = new Bau('NT Box'); ntBox(b, { he: +w.he, T: w.bauart === 'dreiteilig' ? 500 : +w.tiefe, art: w.bauart, stand: w.stand, schloss: w.schloss, luft: w.luft, flansch: w.luft === 'zu', ebene2: w.ebene2 === 'ja' }); const M = b.masse; b.ansichten = [{ id: 'hinten', name: 'Rückseite', richtung: [-0.7, 0.25, -1.3] }, { id: 'schloss', name: 'Verschluss', richtung: [-0.4, 0.15, 1], ziel: [-M.breite / 2 + 50, M.hoehe / 2, M.tiefe / 2], groesse: 180 }, { id: 'oben', name: 'Kabeleinführung', richtung: [-0.4, 1.2, -0.8], ziel: [0, M.hoehe, -M.tiefe / 4], groesse: 460 }]; return b; }
+export function ntMiniBauen(w) { const b = new Bau('NT Mini Rack'); ntBox(b, { he: 18, hoehe: 870, T: 600, tuer: w.tuer, stand: 'stell', schloss: w.schloss, luft: w.luft, flansch: w.luft === 'zu', ebene2: w.ebene2 === 'ja' }); const M = b.masse; b.ansichten = [{ id: 'hinten', name: 'Rückseite', richtung: [-0.7, 0.25, -1.3] }, { id: 'schloss', name: 'Verschluss', richtung: [-0.4, 0.15, 1], ziel: [-M.breite / 2 + 50, M.hoehe / 2, M.tiefe / 2], groesse: 180 }, { id: 'oben', name: 'Kabeleinführung', richtung: [-0.4, 1.2, -0.8], ziel: [0, M.hoehe, -M.tiefe / 4], groesse: 460 }]; return b; }
+export function slimBauen(w) { const b = new Bau('NT Box Slimline'); slimline(b, { he: +w.he, luefter: w.luefter === 'ja' }); const M = b.masse; b.ansichten = [{ id: 'hinten', name: 'Rückseite', richtung: [-0.7, 0.25, -1.3] }, { id: 'schloss', name: 'Verschluss', richtung: [-0.4, 0.15, 1], ziel: [-M.breite / 2 + 50, M.hoehe / 2, M.tiefe / 2], groesse: 180 }, { id: 'oben', name: 'Kabeleinführung', richtung: [-0.4, 1.2, -0.8], ziel: [0, M.hoehe, -M.tiefe / 4], groesse: 460 }]; return b; }
