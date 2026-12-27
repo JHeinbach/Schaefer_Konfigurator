@@ -50,11 +50,45 @@ export function gangBauen(b, g, o) {
   if (o.reihen === 1) b.kasten('Wandauflagewinkel', 'alu', -len / 2, len / 2, yd - 50, yd, kz + 38, kz + 40, { in: g });
   return { yd, ym, len };
 }
-/** o: { gang, H, T, B, n, farbe, tuer: mech | elek | fluegel, enden: beide | eins, erhoehung, led, reihen: 1 | 2, sockel } */
-export function einhausung(o) {
-  const b = new Bau('Einhausung'), { gang, H, T, B, n, farbe } = o, len = n * B, g = b.gruppe('Einhausung', [0, 0, 0]), racks = b.gruppe('IS-1 Racks (nur Ansicht)', [0, 0, 0]), m = masse({ B, H, T }), yr = I('fuss') + (o.sockel || 0) + m.A + I('dach'), kz = gang / 2; racks.beiwerk = false;
-  for (const s of o.reihen === 1 ? [-1] : [-1, 1]) { const r = b.gruppe('Rackreihe', [0, 0, s * (kz + T / 2)], { dreh: [0, s > 0 ? 180 : 0, 0], in: racks }); for (let i = 0; i < n; i++) schrank(b, { B, H, T, farbe, vorn: 'loch', hinten: 'loch', geteiltH: B >= 800, seiten: n === 1 ? true : i === 0 ? 'links' : i === n - 1 ? 'rechts' : false, sockel: o.sockel, sockelLuft: true, griff: 'standard', id: `r${s > 0 ? 'a' : 'b'}${i}` }, -len / 2 + (i + 0.5) * B, r); }
-  const { yd, ym } = gangBauen(b, g, { ...o, felder: Array(n).fill(B), yr }); void kz;
-  const aus = s => (s < 0 && o.enden === 'eins' ? 36 : o.tuer === 'fluegel' ? 66 : 96); b.masse = { breite: len + aus(1) + aus(-1), hoehe: Math.max(yd, o.tuer === 'elek' ? ym + 176 : 0), tiefe: o.reihen === 1 ? Math.max(T + gang, 2 * gang + 60) : 2 * T + gang }; b.frei = true;
-  b.ansichten = [{ id: 'oben', name: 'Von oben', richtung: [-0.7, 1.3, 1] }, { id: 'tuer', name: 'Tür', richtung: [1, 0.12, 0.25], ziel: [len / 2, H / 2, 0], groesse: 2600 }, { id: 'gang', name: 'Im Gang', richtung: [1, 0.05, 0.02], ziel: [len / 2 - 300, H * 0.55, 0], groesse: 1900, offen: true }]; return b;
+/** Außenmaße ohne Aufbau, auch für den Planer. v = Merkmale des Produkts */
+export function einhausungMasse(v) {
+  const T = +v.tiefe;
+  const gang = +v.gang;
+  const yr = I('fuss') + (+v.sockel || 0) + masse({ B: +v.breite, H: +v.hoehe, T }).A + I('dach');
+  const eh = +v.erhoehung || 0;
+  const yd = yr + 1 + eh + (eh ? 2 : 0);
+  const ende = s => (s < 0 && v.enden === 'eins' ? 36 : v.tuer === 'fluegel' ? 66 : 96);
+  return { breite: +v.racks * +v.breite + ende(1) + ende(-1), hoehe: Math.max(yd, v.tuer === 'elek' ? yr - 40 + 176 : 0), tiefe: +v.reihen === 1 ? Math.max(T + gang, 2 * gang + 60) : 2 * T + gang };
+}
+/** Ganze Einhausung mit Racks. o: { gang, H, T, B, n, farbe, tuer: mech | elek | fluegel, enden: beide | eins, erhoehung, led, reihen: 1 | 2, sockel }.
+    grob: Racks als Bausteine in Fernansicht, tueren: 0 zu bis 1 auf, null = ohne Racktüren */
+export function einhausung(o, { grob = false, tueren = 0 } = {}) {
+  const b = new Bau('Einhausung');
+  b.fern = grob;
+  b.tuerStand = tueren || 0;
+  const { gang, H, T, B, n, farbe } = o;
+  const len = n * B;
+  const g = b.gruppe('Einhausung', [0, 0, 0]);
+  const racks = b.gruppe('IS-1 Racks (nur Ansicht)', [0, 0, 0]);
+  const yr = I('fuss') + (o.sockel || 0) + masse({ B, H, T }).A + I('dach');
+  const tuer = tueren === null ? 'ohne' : 'loch';
+  for (const s of o.reihen === 1 ? [-1] : [-1, 1]) {
+    const r = b.gruppe('Rackreihe', [0, 0, s * (gang / 2 + T / 2)], { dreh: [0, s > 0 ? 180 : 0, 0], in: racks });
+    for (let i = 0; i < n; i++) {
+      const seiten = n === 1 ? true : i === 0 ? 'links' : i === n - 1 ? 'rechts' : false;
+      const rack = { B, H, T, farbe, vorn: tuer, hinten: tuer, geteiltH: B >= 800, seiten, sockel: o.sockel, sockelLuft: true, griff: 'standard' };
+      const x = -len / 2 + (i + 0.5) * B;
+      if (grob) b.baustein(`einhausung|${tuer}|${JSON.stringify(rack)}`, 'IS-1 Rack', q => { schrank(b, { ...rack, ebenen: false }, 0, q); }, { pos: [x, 0, 0], in: r, grob: true });
+      else schrank(b, { ...rack, id: `r${s > 0 ? 'a' : 'b'}${i}` }, x, r);
+    }
+  }
+  gangBauen(b, g, { ...o, felder: Array(n).fill(B), yr });
+  b.masse = einhausungMasse({ tiefe: T, gang, sockel: o.sockel, breite: B, hoehe: H, racks: n, erhoehung: o.erhoehung, enden: o.enden, tuer: o.tuer, reihen: o.reihen });
+  b.frei = true;
+  b.ansichten = [
+    { id: 'oben', name: 'Von oben', richtung: [-0.7, 1.3, 1] },
+    { id: 'tuer', name: 'Tür', richtung: [1, 0.12, 0.25], ziel: [len / 2, H / 2, 0], groesse: 2600 },
+    { id: 'gang', name: 'Im Gang', richtung: [1, 0.05, 0.02], ziel: [len / 2 - 300, H * 0.55, 0], groesse: 1900, offen: true },
+  ];
+  return b;
 }

@@ -21,20 +21,17 @@
   {
    "when": [
     {
-     "c": "hoehe",
+     "c": "busbar",
      "in": [
-      "2000"
+      "nein"
      ]
     }
    ],
    "then": {
-    "c": "kuehlung",
-    "only": [
-     "ohne",
-     "back"
-    ]
+    "c": "powershelf",
+    "max": 0
    },
-   "message": "InRack DLC mit Manifold braucht die Höhe 2.200 mm."
+   "message": "Das Powershelf speist die Stromschiene und braucht sie deshalb."
   },
   {
    "when": [
@@ -46,41 +43,35 @@
     }
    ],
    "then": {
-    "c": "powershelf",
-    "only": [
-     "nein"
-    ]
+    "c": "bbu",
+    "max": 0
    },
-   "message": "Das Powershelf speist die Stromschiene und braucht sie deshalb."
+   "message": "Der Batterieeinschub stützt die Stromschiene und braucht sie deshalb."
   },
   {
    "when": [
     {
      "c": "kuehlung",
      "in": [
-      "dlc",
+      "back",
       "beide"
-     ]
-    },
-    {
-     "c": "art",
-     "in": [
-      "misch"
      ]
     }
    ],
    "then": {
-    "c": "schienen",
-    "max": 6
+    "c": "tuer",
+    "only": [
+     "ohne"
+    ]
    },
-   "message": "Mit InRack DLC und 19-Zoll-Bereich bleiben höchstens 6 Paare."
+   "message": "Der BackCooler ersetzt die Tür auf der Rückseite."
   }
  ],
  "positions": [
   {
    "id": "grund",
    "role": "main",
-   "name": "OCP Rack {art.name}, 800 × {hoehe} × {tiefe} mm, {farbe.name}",
+   "name": "OCP Rack {art.name}, 600 × 2.286 × 1.068 mm, {farbe.name}",
    "group": "Grundartikel",
    "qty": 1,
    "keys": [
@@ -124,16 +115,30 @@
   {
    "id": "powershelf",
    "role": "option",
-   "name": "Powershelf 1 OU",
-   "qty": 1,
+   "name": "Powershelf 1 OU, 6 Netzteile",
+   "qty": "{powershelf}",
    "sap": "",
-   "text": "Powershelf 1 OU",
+   "text": "Powershelf 1 OU, 6 Netzteile",
    "when": [
     {
      "c": "powershelf",
-     "in": [
-      "ja"
-     ]
+     "min": 1
+    }
+   ],
+   "group": "Zubehör",
+   "missing": "ignore"
+  },
+  {
+   "id": "bbu",
+   "role": "option",
+   "name": "Batterieeinschub 1 OU, 6 Module",
+   "qty": "{bbu}",
+   "sap": "",
+   "text": "Batterieeinschub 1 OU, 6 Module",
+   "when": [
+    {
+     "c": "bbu",
+     "min": 1
     }
    ],
    "group": "Zubehör",
@@ -161,10 +166,10 @@
   {
    "id": "back",
    "role": "option",
-   "name": "BackCooler B 800",
+   "name": "BackCooler B 600",
    "qty": 1,
    "sap": "",
-   "text": "BackCooler B 800",
+   "text": "BackCooler B 600",
    "when": [
     {
      "c": "kuehlung",
@@ -198,14 +203,69 @@
   {
    "id": "schienen",
    "role": "option",
-   "name": "Tragschienen 21 Zoll, Paar",
+   "name": "Auflageschienen 21 Zoll, Paar",
    "qty": "{schienen}",
    "sap": "",
-   "text": "Tragschienen 21 Zoll, Paar",
+   "text": "Auflageschienen 21 Zoll, Paar",
    "when": [
     {
      "c": "schienen",
      "min": 1
+    }
+   ],
+   "group": "Zubehör",
+   "missing": "ignore"
+  },
+  {
+   "id": "seiten",
+   "role": "option",
+   "name": "Seitenwand",
+   "qty": 2,
+   "sap": "",
+   "text": "Seitenwand",
+   "when": [
+    {
+     "c": "seiten",
+     "in": [
+      "ja"
+     ]
+    }
+   ],
+   "group": "Zubehör",
+   "missing": "ignore"
+  },
+  {
+   "id": "tuer1",
+   "role": "option",
+   "name": "Tür gelocht, hinten",
+   "qty": 1,
+   "sap": "",
+   "text": "Tür gelocht, hinten",
+   "when": [
+    {
+     "c": "tuer",
+     "in": [
+      "hinten",
+      "beide"
+     ]
+    }
+   ],
+   "group": "Zubehör",
+   "missing": "ignore"
+  },
+  {
+   "id": "tuer2",
+   "role": "option",
+   "name": "Tür gelocht, vorn",
+   "qty": 1,
+   "sap": "",
+   "text": "Tür gelocht, vorn",
+   "when": [
+    {
+     "c": "tuer",
+     "in": [
+      "beide"
+     ]
     }
    ],
    "group": "Zubehör",
@@ -243,44 +303,13 @@
      "id": "rein",
      "name": "21 Zoll",
      "code": "rein",
-     "zusatz": "ganze Höhe in OpenU"
+     "zusatz": "44 OU zu 48 mm"
     },
     {
      "id": "misch",
      "name": "19 und 21 Zoll gemischt",
      "code": "misch",
-     "zusatz": "unten 16 HE, darüber OpenU"
-    }
-   ]
-  },
-  {
-   "id": "hoehe",
-   "name": "Höhe",
-   "group": "typ",
-   "default": "2200",
-   "values": [
-    {
-     "id": "2000",
-     "name": "2.000 mm",
-     "code": "2000"
-    },
-    {
-     "id": "2200",
-     "name": "2.200 mm",
-     "code": "2200"
-    }
-   ]
-  },
-  {
-   "id": "tiefe",
-   "name": "Tiefe",
-   "group": "typ",
-   "default": "1200",
-   "values": [
-    {
-     "id": "1200",
-     "name": "1.200 mm",
-     "code": "1200"
+     "zusatz": "unten 16 HE, darüber 29 OU"
     }
    ]
   },
@@ -332,16 +361,33 @@
      "code": "ohne"
     },
     {
-     "id": "mit",
-     "name": "gelochte Türen",
-     "code": "mit",
-     "zusatz": "86 % freie Fläche"
+     "id": "hinten",
+     "name": "hinten",
+     "code": "hinten",
+     "zusatz": "gelocht, 86 % freie Fläche"
+    },
+    {
+     "id": "beide",
+     "name": "vorn und hinten",
+     "code": "beide",
+     "zusatz": "gelocht, 86 % freie Fläche"
     }
    ]
   },
   {
-   "id": "kabelfeld",
-   "name": "Seitliche Kabelfelder",
+   "id": "schienen",
+   "name": "Auflageschienen, Paare",
+   "group": "typ",
+   "type": "quantity",
+   "min": 0,
+   "max": 44,
+   "step": 1,
+   "default": 17,
+   "unit": "Stück"
+  },
+  {
+   "id": "beispiel",
+   "name": "Beispielgeräte",
    "group": "typ",
    "default": "ja",
    "values": [
@@ -354,20 +400,9 @@
      "id": "ja",
      "name": "mit",
      "code": "ja",
-     "zusatz": "mit Schlitzgruppen"
+     "zusatz": "nur Ansicht"
     }
    ]
-  },
-  {
-   "id": "schienen",
-   "name": "Tragschienen, Paare",
-   "group": "typ",
-   "type": "quantity",
-   "min": 0,
-   "max": 12,
-   "step": 1,
-   "default": 4,
-   "unit": "Stück"
   },
   {
    "id": "busbar",
@@ -389,22 +424,25 @@
   },
   {
    "id": "powershelf",
-   "name": "Powershelf",
+   "name": "Powershelf 1 OU, 15 kW",
    "group": "strom",
-   "default": "ja",
-   "values": [
-    {
-     "id": "nein",
-     "name": "ohne",
-     "code": "nein"
-    },
-    {
-     "id": "ja",
-     "name": "mit",
-     "code": "ja",
-     "zusatz": "1 OU, 6 Netzteile"
-    }
-   ]
+   "type": "quantity",
+   "min": 0,
+   "max": 6,
+   "step": 1,
+   "default": 4,
+   "unit": "Stück"
+  },
+  {
+   "id": "bbu",
+   "name": "Batterieeinschub 1 OU, 15 kW",
+   "group": "strom",
+   "type": "quantity",
+   "min": 0,
+   "max": 6,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück"
   },
   {
    "id": "kuehlung",
@@ -440,7 +478,7 @@
    "id": "leistung",
    "name": "InRack DLC",
    "group": "kuehl",
-   "default": "standard",
+   "default": "extreme",
    "values": [
     {
      "id": "standard",
@@ -520,6 +558,15 @@
     }
    ],
    "neutral": "04"
+  },
+  {
+   "id": "bestueckung",
+   "name": "Bestückung",
+   "type": "text",
+   "default": "",
+   "maxLength": 400,
+   "internal": true,
+   "affectsNumber": true
   }
  ],
  "startseite": [

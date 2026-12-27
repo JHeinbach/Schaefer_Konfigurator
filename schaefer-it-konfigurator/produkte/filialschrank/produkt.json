@@ -17,7 +17,86 @@
   }
  ],
  "start": {},
- "rules": [],
+ "rules": [
+  {
+   "when": [
+    {
+     "c": "hoehe",
+     "in": [
+      "1200"
+     ]
+    }
+   ],
+   "then": {
+    "c": "pdu",
+    "only": [
+     "7860100",
+     "7860204"
+    ]
+   },
+   "message": "In 1.200 mm Höhe passen nur die kurzen PDUs."
+  },
+  {
+   "when": [
+    {
+     "c": "hoehe",
+     "in": [
+      "1200"
+     ]
+    }
+   ],
+   "then": {
+    "c": "rangier",
+    "max": 4
+   },
+   "message": "Mehr passt nicht in 25 Höheneinheiten."
+  },
+  {
+   "when": [
+    {
+     "c": "hoehe",
+     "in": [
+      "1200"
+     ]
+    }
+   ],
+   "then": {
+    "c": "fachboeden",
+    "max": 2
+   },
+   "message": "Mehr passt nicht in 25 Höheneinheiten."
+  },
+  {
+   "when": [
+    {
+     "c": "hoehe",
+     "in": [
+      "1200"
+     ]
+    }
+   ],
+   "then": {
+    "c": "auszugboeden",
+    "max": 2
+   },
+   "message": "Mehr passt nicht in 25 Höheneinheiten."
+  },
+  {
+   "when": [
+    {
+     "c": "hoehe",
+     "in": [
+      "1200"
+     ]
+    }
+   ],
+   "then": {
+    "c": "blenden",
+    "max": 0
+   },
+   "message": "Mehr passt nicht in 25 Höheneinheiten."
+  }
+ ],
  "positions": [
   {
    "id": "grund",
@@ -79,8 +158,7 @@
     {
      "c": "tiefe",
      "in": [
-      "800",
-      "1000"
+      "800"
      ]
     }
    ],
@@ -103,6 +181,7 @@
     {
      "c": "tiefe",
      "in": [
+      "1000",
       "1200"
      ]
     }
@@ -214,6 +293,332 @@
    "when": [
     {
      "c": "monitoring",
+     "in": [
+      "ja"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "pdu",
+   "role": "option",
+   "name": "iFlex Rack PDU {pdu.name}",
+   "qty": "{pdus}",
+   "keys": [
+    "pdu"
+   ],
+   "rows": [
+    {
+     "v": {
+      "pdu": "7860100"
+     },
+     "sap": "7860100",
+     "price": null
+    },
+    {
+     "v": {
+      "pdu": "7860204"
+     },
+     "sap": "7860204",
+     "price": null
+    },
+    {
+     "v": {
+      "pdu": "7860112"
+     },
+     "sap": "7860112",
+     "price": null
+    },
+    {
+     "v": {
+      "pdu": "7860206"
+     },
+     "sap": "7860206",
+     "price": null
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "rangier",
+   "role": "option",
+   "name": "Rangierpanel {rangierart.name}",
+   "qty": "{rangier}",
+   "keys": [
+    "rangierart",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "rangierart": "kunststoff",
+      "farbe": "7035"
+     },
+     "sap": "7970000",
+     "price": null
+    },
+    {
+     "v": {
+      "rangierart": "kunststoff",
+      "farbe": "9005"
+     },
+     "sap": "7970050",
+     "price": null
+    },
+    {
+     "v": {
+      "rangierart": "stahl1",
+      "farbe": "7035"
+     },
+     "sap": "7979100",
+     "price": null
+    },
+    {
+     "v": {
+      "rangierart": "stahl1",
+      "farbe": "9005"
+     },
+     "sap": "7979250",
+     "price": null
+    },
+    {
+     "v": {
+      "rangierart": "chrom75",
+      "farbe": "7035"
+     },
+     "sap": "7979000",
+     "price": null
+    },
+    {
+     "v": {
+      "rangierart": "chrom75",
+      "farbe": "9005"
+     },
+     "sap": "7979050",
+     "price": null
+    },
+    {
+     "v": {
+      "rangierart": "chrom110",
+      "farbe": "7035"
+     },
+     "sap": "7979600",
+     "price": null
+    },
+    {
+     "v": {
+      "rangierart": "chrom110",
+      "farbe": "9005"
+     },
+     "sap": "7979650",
+     "price": null
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "buerste",
+   "role": "option",
+   "name": "Kabeleinführblende SnapIn (VE 2)",
+   "qty": "{buerstenblenden} / 2",
+   "keys": [
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "farbe": "7035"
+     },
+     "sap": "507977600",
+     "price": null
+    },
+    {
+     "v": {
+      "farbe": "9005"
+     },
+     "sap": "507977650",
+     "price": null
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "blende",
+   "role": "option",
+   "name": "Blindblende SnapIn 1 HE (VE 10)",
+   "qty": "{blenden} / 10",
+   "keys": [
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "farbe": "7035"
+     },
+     "sap": "507976000",
+     "price": null
+    },
+    {
+     "v": {
+      "farbe": "9005"
+     },
+     "sap": "507976050",
+     "price": null
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "boeden",
+   "role": "option",
+   "name": "Fachboden fest 1 HE",
+   "qty": "{fachboeden}",
+   "keys": [
+    "tiefe",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "tiefe": "800",
+      "farbe": "7035"
+     },
+     "sap": "6550500",
+     "price": null
+    },
+    {
+     "v": {
+      "tiefe": "800",
+      "farbe": "9005"
+     },
+     "sap": "6550550",
+     "price": null
+    },
+    {
+     "v": {
+      "tiefe": "1000",
+      "farbe": "7035"
+     },
+     "sap": "6550600",
+     "price": null
+    },
+    {
+     "v": {
+      "tiefe": "1000",
+      "farbe": "9005"
+     },
+     "sap": "6550650",
+     "price": null
+    },
+    {
+     "v": {
+      "tiefe": "1200",
+      "farbe": "7035"
+     },
+     "sap": "6550600",
+     "price": null
+    },
+    {
+     "v": {
+      "tiefe": "1200",
+      "farbe": "9005"
+     },
+     "sap": "6550650",
+     "price": null
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "auszug",
+   "role": "option",
+   "name": "Fachboden Vollauszug",
+   "qty": "{auszugboeden}",
+   "keys": [
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "farbe": "7035"
+     },
+     "sap": "6760500",
+     "price": null
+    },
+    {
+     "v": {
+      "farbe": "9005"
+     },
+     "sap": "6760550",
+     "price": null
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "schublade",
+   "role": "option",
+   "name": "Dokumentenschublade {schublade.name}",
+   "qty": 1,
+   "keys": [
+    "schublade",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "schublade": "1",
+      "farbe": "7035"
+     },
+     "sap": "7963500",
+     "price": null
+    },
+    {
+     "v": {
+      "schublade": "1",
+      "farbe": "9005"
+     },
+     "sap": "7963550",
+     "price": null
+    },
+    {
+     "v": {
+      "schublade": "2",
+      "farbe": "7035"
+     },
+     "sap": "7540500",
+     "price": null
+    },
+    {
+     "v": {
+      "schublade": "2",
+      "farbe": "9005"
+     },
+     "sap": "7800015",
+     "price": null
+    }
+   ],
+   "group": "Zubehör",
+   "when": [
+    {
+     "c": "schublade",
+     "notIn": [
+      "ohne"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "leuchte",
+   "role": "option",
+   "name": "Innenleuchte LED",
+   "qty": 1,
+   "sap": "7764200",
+   "text": "Innenleuchte LED",
+   "when": [
+    {
+     "c": "leuchte",
      "in": [
       "ja"
      ]
@@ -344,7 +749,8 @@
     {
      "id": "glas",
      "name": "Glastür",
-     "code": "glas"
+     "code": "glas",
+     "zusatz": "ohne Lüfter"
     }
    ]
   },
@@ -437,7 +843,7 @@
   },
   {
    "id": "usv",
-   "name": "USV, 3 HE",
+   "name": "USV",
    "group": "innen",
    "default": "nein",
    "values": [
@@ -449,7 +855,8 @@
     {
      "id": "ja",
      "name": "mit",
-     "code": "ja"
+     "code": "ja",
+     "zusatz": "3 HE"
     }
    ]
   },
@@ -467,7 +874,222 @@
     {
      "id": "ja",
      "name": "mit",
-     "code": "ja"
+     "code": "ja",
+     "zusatz": "1 HE"
+    }
+   ]
+  },
+  {
+   "id": "pdus",
+   "name": "Rack PDU",
+   "group": "innen",
+   "type": "quantity",
+   "min": 0,
+   "max": 2,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück"
+  },
+  {
+   "id": "pdu",
+   "name": "Ausführung der PDU",
+   "group": "innen",
+   "default": "7860206",
+   "values": [
+    {
+     "id": "7860100",
+     "name": "Basic",
+     "code": "7860100",
+     "zusatz": "24 × C13, 3 × C19, 16 A, 805 mm"
+    },
+    {
+     "id": "7860204",
+     "name": "Smart, Messung am Eingang",
+     "code": "7860204",
+     "zusatz": "24 × C13, 4 × C19, 32 A, 1.045 mm"
+    },
+    {
+     "id": "7860112",
+     "name": "Basic",
+     "code": "7860112",
+     "zusatz": "36 × C13, 6 × C19, 3 × 16 A, 1.250 mm"
+    },
+    {
+     "id": "7860206",
+     "name": "Smart, Messung am Eingang",
+     "code": "7860206",
+     "zusatz": "36 × C13, 6 × C19, 3 × 16 A, 1.380 mm"
+    }
+   ],
+   "showIf": [
+    {
+     "c": "pdus",
+     "min": 1
+    }
+   ]
+  },
+  {
+   "id": "bestueckung",
+   "name": "Bestückung",
+   "type": "text",
+   "default": "",
+   "maxLength": 900,
+   "internal": true,
+   "affectsNumber": true
+  },
+  {
+   "id": "verkabelung",
+   "name": "Beispielkabel",
+   "group": "innen",
+   "default": "nein",
+   "values": [
+    {
+     "id": "nein",
+     "name": "ohne",
+     "code": "nein"
+    },
+    {
+     "id": "ja",
+     "name": "anzeigen",
+     "code": "ja",
+     "zusatz": "nur Ansicht"
+    }
+   ],
+   "showIf": [
+    {
+     "c": "bestueckung",
+     "filled": true
+    }
+   ]
+  },
+  {
+   "id": "rangier",
+   "name": "Rangierpanel 1 HE",
+   "group": "innen",
+   "type": "quantity",
+   "min": 0,
+   "max": 6,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück"
+  },
+  {
+   "id": "rangierart",
+   "name": "Rangierbügel",
+   "group": "innen",
+   "default": "kunststoff",
+   "values": [
+    {
+     "id": "kunststoff",
+     "name": "Kunststoff, 56 mm",
+     "code": "kunststoff"
+    },
+    {
+     "id": "stahl1",
+     "name": "gekantet, 70 mm",
+     "code": "stahl1"
+    },
+    {
+     "id": "chrom75",
+     "name": "Stahl verchromt, 75 mm",
+     "code": "chrom75"
+    },
+    {
+     "id": "chrom110",
+     "name": "Stahl doppelt, 110 mm",
+     "code": "chrom110"
+    }
+   ],
+   "showIf": [
+    {
+     "c": "rangier",
+     "min": 1
+    }
+   ]
+  },
+  {
+   "id": "buerstenblenden",
+   "name": "Kabeleinführblende 1 HE",
+   "group": "innen",
+   "type": "quantity",
+   "min": 0,
+   "max": 2,
+   "step": 2,
+   "default": 0,
+   "unit": "Stück"
+  },
+  {
+   "id": "fachboeden",
+   "name": "Fachboden fest 1 HE",
+   "group": "innen",
+   "type": "quantity",
+   "min": 0,
+   "max": 3,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück"
+  },
+  {
+   "id": "auszugboeden",
+   "name": "Fachboden Vollauszug",
+   "group": "innen",
+   "type": "quantity",
+   "min": 0,
+   "max": 2,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück"
+  },
+  {
+   "id": "schublade",
+   "name": "Dokumentenschublade",
+   "group": "innen",
+   "default": "ohne",
+   "values": [
+    {
+     "id": "ohne",
+     "name": "ohne",
+     "code": "ohne"
+    },
+    {
+     "id": "1",
+     "name": "1 HE",
+     "code": "1"
+    },
+    {
+     "id": "2",
+     "name": "2 HE",
+     "code": "2"
+    }
+   ]
+  },
+  {
+   "id": "blenden",
+   "name": "Blindblende 1 HE",
+   "group": "innen",
+   "type": "quantity",
+   "min": 0,
+   "max": 10,
+   "step": 10,
+   "default": 0,
+   "unit": "Stück"
+  },
+  {
+   "id": "leuchte",
+   "name": "LED-Innenleuchte",
+   "group": "innen",
+   "default": "nein",
+   "values": [
+    {
+     "id": "nein",
+     "name": "ohne",
+     "code": "nein"
+    },
+    {
+     "id": "ja",
+     "name": "mit Leuchte",
+     "code": "ja",
+     "zusatz": "7,2 W, 945 lm"
     }
    ]
   }

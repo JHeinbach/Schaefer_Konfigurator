@@ -74,7 +74,7 @@ function gehaeuse21(b, g, n, { stoff = BLECH, front = DUNKEL, wasser = false, ti
     for (const x of [-190, 190]) gitterHinten(b, g, x, h, tiefe);
   }
   if (wasser) for (const [s, farbe, name] of [[-1, '#2F7FD0', 'Vorlauf'], [1, '#C8372D', 'Rücklauf']]) {
-    const x = s * 95, y = 24;
+    const x = s * 95, y = n < 4 ? 24 : 94;
     if (!b.fern) {
       b.dreh(`Kupplung ${name}`, PORT, [[22, 5], [17, 9]], [x, y, -tiefe], '-z', { in: g, still: true });
       b.zylinder('Kennring', `kunststoff:${farbe}`, 19, 2.5, [x, y, -tiefe - 5], '-z', { in: g, still: true });

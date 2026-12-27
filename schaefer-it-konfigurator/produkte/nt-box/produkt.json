@@ -125,6 +125,94 @@
     ]
    },
    "message": "Bei 400 mm Tiefe bleibt unten die Kabeleinführung frei."
+  },
+  {
+   "when": [
+    {
+     "c": "ebene2",
+     "in": [
+      "nein"
+     ]
+    }
+   ],
+   "then": {
+    "c": "schublade",
+    "only": [
+     "ohne"
+    ]
+   },
+   "message": "Die Schublade braucht zwei 19-Zoll-Ebenen."
+  },
+  {
+   "when": [
+    {
+     "c": "tiefe",
+     "in": [
+      "400"
+     ]
+    }
+   ],
+   "then": {
+    "c": "schublade",
+    "only": [
+     "ohne"
+    ]
+   },
+   "message": "Die Schublade ist 395 mm tief und braucht mindestens 500 mm Tiefe."
+  },
+  {
+   "when": [
+    {
+     "c": "he",
+     "in": [
+      "6",
+      "9",
+      "12",
+      "15"
+     ]
+    }
+   ],
+   "then": {
+    "c": "blenden",
+    "max": 0
+   },
+   "message": "Blindblenden gibt es im Zehnerpack, dafür braucht die Box 18 HE."
+  },
+  {
+   "when": [
+    {
+     "c": "bauart",
+     "in": [
+      "montiert"
+     ]
+    },
+    {
+     "c": "he",
+     "in": [
+      "6"
+     ]
+    }
+   ],
+   "then": {
+    "c": "abfang",
+    "max": 0
+   },
+   "message": "Eine Kabelabfangschiene liegt bei, für eine zweite ist die Box zu niedrig."
+  },
+  {
+   "when": [
+    {
+     "c": "bauart",
+     "in": [
+      "dreiteilig"
+     ]
+    }
+   ],
+   "then": {
+    "c": "abfang",
+    "max": 0
+   },
+   "message": "Die 3-teilige Box hat keine Rückwand für die Schiene."
   }
  ],
  "positions": [
@@ -476,19 +564,8 @@
    "role": "option",
    "name": "Flanschplatte mit 2 Aktivlüftern",
    "qty": 1,
-   "keys": [
-    "luft"
-   ],
-   "rows": [
-    {
-     "v": {
-      "luft": "oben"
-     },
-     "sap": "7100700",
-     "price": null
-    }
-   ],
-   "group": "Zubehör",
+   "sap": "7100700",
+   "text": "Flanschplatte mit 2 Aktivlüftern",
    "when": [
     {
      "c": "luft",
@@ -496,7 +573,8 @@
       "oben"
      ]
     }
-   ]
+   ],
+   "group": "Zubehör"
   },
   {
    "id": "luefter2",
@@ -511,6 +589,70 @@
      "in": [
       "beide"
      ]
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "netzkabel",
+   "role": "option",
+   "name": "Netzkabel Schuko auf C13",
+   "qty": 1,
+   "sap": "6763200",
+   "text": "Netzkabel Schuko auf C13",
+   "when": [
+    {
+     "c": "luft",
+     "in": [
+      "oben",
+      "beide"
+     ]
+    },
+    {
+     "c": "lueftstrom",
+     "in": [
+      "kabel",
+      "thermostat"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "thermostat",
+   "role": "option",
+   "name": "Thermostat",
+   "qty": 1,
+   "sap": "6763000",
+   "text": "Thermostat",
+   "when": [
+    {
+     "c": "luft",
+     "in": [
+      "oben",
+      "beide"
+     ]
+    },
+    {
+     "c": "lueftstrom",
+     "in": [
+      "thermostat"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "seitluefter",
+   "role": "option",
+   "name": "Slimline Lüfter",
+   "qty": "{seitluefter}",
+   "keys": [],
+   "rows": [
+    {
+     "v": {},
+     "sap": "7719400",
+     "price": null
     }
    ],
    "group": "Zubehör"
@@ -576,6 +718,83 @@
      ]
     }
    ]
+  },
+  {
+   "id": "abfang",
+   "role": "option",
+   "name": "Kabelabfangschiene",
+   "qty": "{abfang}",
+   "keys": [],
+   "rows": [
+    {
+     "v": {},
+     "sap": "7110150",
+     "price": null
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "boeden",
+   "role": "option",
+   "name": "Fachboden Frontmontage 1 HE, 445 × 250 mm",
+   "qty": "{fachboeden}",
+   "keys": [],
+   "rows": [
+    {
+     "v": {},
+     "sap": "7750250",
+     "price": null
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "buerste",
+   "role": "option",
+   "name": "Kabeleinführblende SnapIn (VE 2)",
+   "qty": "{buerstenblenden} / 2",
+   "keys": [],
+   "rows": [
+    {
+     "v": {},
+     "sap": "507977600",
+     "price": null
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "schublade",
+   "role": "option",
+   "name": "Dokumentenschublade 2 HE",
+   "qty": 1,
+   "sap": "7540500",
+   "text": "Dokumentenschublade 2 HE",
+   "when": [
+    {
+     "c": "schublade",
+     "in": [
+      "2"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "blende",
+   "role": "option",
+   "name": "Blindblende SnapIn 1 HE (VE 10)",
+   "qty": "{blenden} / 10",
+   "keys": [],
+   "rows": [
+    {
+     "v": {},
+     "sap": "507976000",
+     "price": null
+    }
+   ],
+   "group": "Zubehör"
   }
  ],
  "name": "NT Box",
@@ -588,7 +807,12 @@
   },
   {
    "id": "zub",
-   "name": "Zubehör"
+   "name": "Verschluss und Belüftung"
+  },
+  {
+   "id": "innen",
+   "name": "19-Zoll-Einbau",
+   "ansicht": "open"
   }
  ],
  "characteristics": [
@@ -764,9 +988,53 @@
    ]
   },
   {
+   "id": "lueftstrom",
+   "name": "Anschluss der Lüfter",
+   "group": "zub",
+   "default": "ohne",
+   "values": [
+    {
+     "id": "ohne",
+     "name": "ohne Zubehör",
+     "code": "ohne"
+    },
+    {
+     "id": "kabel",
+     "name": "Netzkabel",
+     "code": "kabel",
+     "zusatz": "Schuko auf C13"
+    },
+    {
+     "id": "thermostat",
+     "name": "Netzkabel und Thermostat",
+     "code": "thermostat"
+    }
+   ],
+   "showIf": [
+    {
+     "c": "luft",
+     "in": [
+      "oben",
+      "beide"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "seitluefter",
+   "name": "Lüfter in der Seitenwand",
+   "group": "zub",
+   "type": "quantity",
+   "min": 0,
+   "max": 2,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück"
+  },
+  {
    "id": "ebene2",
    "name": "Zweite 19-Zoll-Ebene",
-   "group": "zub",
+   "group": "innen",
    "default": "nein",
    "values": [
     {
@@ -780,6 +1048,77 @@
      "code": "ja"
     }
    ]
+  },
+  {
+   "id": "abfang",
+   "name": "Weitere Kabelabfangschiene",
+   "group": "innen",
+   "type": "quantity",
+   "min": 0,
+   "max": 1,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück"
+  },
+  {
+   "id": "fachboeden",
+   "name": "Fachboden Frontmontage 1 HE",
+   "group": "innen",
+   "type": "quantity",
+   "min": 0,
+   "max": 2,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück"
+  },
+  {
+   "id": "buerstenblenden",
+   "name": "Kabeleinführblende 1 HE",
+   "group": "innen",
+   "type": "quantity",
+   "min": 0,
+   "max": 2,
+   "step": 2,
+   "default": 0,
+   "unit": "Stück"
+  },
+  {
+   "id": "schublade",
+   "name": "Dokumentenschublade",
+   "group": "innen",
+   "default": "ohne",
+   "values": [
+    {
+     "id": "ohne",
+     "name": "ohne",
+     "code": "ohne"
+    },
+    {
+     "id": "2",
+     "name": "2 HE",
+     "code": "2"
+    }
+   ]
+  },
+  {
+   "id": "bestueckung",
+   "name": "Bestückung",
+   "type": "text",
+   "default": "",
+   "maxLength": 400,
+   "internal": true,
+   "affectsNumber": true
+  },
+  {
+   "id": "blenden",
+   "name": "Blindblende 1 HE",
+   "group": "innen",
+   "type": "quantity",
+   "min": 0,
+   "max": 10,
+   "step": 10,
+   "default": 0,
+   "unit": "Stück"
   }
  ],
  "numbering": {

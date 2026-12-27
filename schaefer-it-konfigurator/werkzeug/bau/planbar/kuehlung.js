@@ -1,16 +1,118 @@
-/* Planbar: SideCooler, BackCooler, Slot-InCooler, ProtectaCool, Kaltwassersatz, Einhausung (Aufbau eines Eintrags: ../planbar.js) */
-import { sideBauen, backBauen, slotBauen } from '../kuehler-produkt.js';
-import { protectaBauen, kwsBauen } from '../fluessig-produkt.js';
-import { einhausung } from '../einhausung.js';
-import { KUEHLER } from '../auslegung.js';
-const side = (art, name) => ({ name, gruppe: 'kuehlung', reihe: true, masse: v => ({ breite: 300, hoehe: +(v.hoehe || 2200) + (+v.sockel || 0), tiefe: +(v.tiefe || 1200) }), luft: () => ({ vorn: 0.8, hinten: 0.8, seiten: 0, oben: 0, unten: 0, getrennt: true }),
-  kuehlung: v => { const k = KUEHLER[art][v.hoehe] || Object.values(KUEHLER[art])[0]; return { kw: k.kw, art: art === 'dx' ? 'dx' : 'wasser', m3hLuft: null, m3hWasser: k.m3h, watt: k.watt, wo: v.bauform === 'C' ? 'rack' : 'raum' }; }, bauen: v => sideBauen(v, art) });
-const gang = v => einhausung({ gang: +v.gang, H: +v.hoehe, T: +v.tiefe, B: +v.breite, n: +v.racks, farbe: v.farbe, tuer: v.tuer, enden: v.enden, erhoehung: v.erhoehung, led: v.led === 'ja', reihen: +v.reihen, sockel: +v.sockel });
+/* =====================================================================
+   Planbar: SideCooler, BackCooler, Slot-InCooler, ProtectaCool, Kaltwassersatz, Einhausung (Aufbau eines Eintrags: ../planbar.js)
+   ---------------------------------------------------------------------
+   Alle Leistungsdaten kommen aus ../kuehldaten.js. Zusätzlich zum üblichen Eintrag:
+     kuehlung(v).richtung    Seiten, zu denen kalte Luft ausbläst: 'vorn' | 'hinten' | 'links' | 'rechts' (Merkmal blasen: links | rechts | beide)
+     kuehlung(v).ansaug      Seiten, an denen warme Luft ansaugt
+     kuehlung(v).oeffnungen  Rechtecke in Produkt-Koordinaten für die Klimasimulation
+     kaeltemaschine(v)       nur Kaltwassersatz: Kälteleistung, Wasser, Stromaufnahme
+     wartung(v)              { vorn, hinten, seiten } in mm oder null, wenn der Hersteller nichts nennt
+   BackCooler und Slot-InCooler gehören an ein Rack: Der Planer setzt ansicht = 'einzeln', damit das Rack nicht doppelt entsteht.
+   ===================================================================== */
+import { sideBauen, backBauen, slotBauen, sideMasse, backMasse, slotMasse } from '../kuehler-produkt.js';
+import { protectaBauen, kwsBauen, kwsMasse } from '../fluessig-produkt.js';
+import { einhausung, einhausungMasse } from '../einhausung.js';
+import { kuehler, kaltwassersatz } from '../kuehldaten.js';
+
+/** Freie Fläche der Lochtür im Verhältnis zur Schrankfläche: Tür 135 von 300 mm breit gelocht, davon 86 % frei (Rack-Katalog S. 13) */
+const TUER = 0.86 * 135 / 300;
+/** Seitliche Öffnungen des SideCoolers: Ausblasfenster und Ansaugschlitz im Verhältnis zur Seitenfläche */
+const seitenAnteil = k => {
+  const flaeche = k.oeffnungen.filter(o => ['links', 'rechts'].includes(o.seite)).reduce((s, o) => s + o.b * o.h, 0);
+  return flaeche / 2;
+};
+const belegVon = (k, ...namen) => {
+  const zeilen = namen.map(n => k.belege[n]).filter(Boolean).map(([klasse, text]) => `${klasse}: ${text}`);
+  return [...new Set(zeilen)].join(' · ') || null;
+};
+const seiten = (k, art) => [...new Set(k.oeffnungen.filter(o => o.art === art).map(o => o.seite))];
+
+function kuehlungAus(k) {
+  return {
+    kw: k.kw35 ? Math.min(k.kw, k.kw35) : k.kw,
+    art: k.art,
+    m3hLuft: k.m3hLuft,
+    m3hWasser: k.m3h ?? null,
+    watt: k.watt,
+    wo: k.kreis,
+    richtung: seiten(k, 'aus'),
+    ansaug: seiten(k, 'an'),
+    oeffnungen: k.oeffnungen,
+    beleg: belegVon(k, k.kw35 ? 'kw35' : 'kw', 'm3hLuft', 'watt'),
+  };
+}
+const stromAus = (k, v = {}) => (k.watt ? { watt: k.watt, kw: k.volt * k.ampere * (k.phasen === 3 ? Math.sqrt(3) : 1) / 1000, phasen: k.phasen, ampere: k.ampere, wege: v.netz === 'ja' ? 2 : 1 } : null);
+
+const side = (id, art, name) => ({
+  name,
+  gruppe: 'kuehlung',
+  aufstellung: 'boden',
+  reihe: true,
+  masse: sideMasse,
+  luft(v) {
+    const k = kuehler(id, v);
+    const m = sideMasse(v);
+    const auf = v.bauform || 'O';
+    return { vorn: 'OH'.includes(auf) ? TUER : 0, hinten: 'OY'.includes(auf) ? TUER : 0, seiten: Math.min(1, seitenAnteil(k) / (m.hoehe * m.tiefe)), oben: 0, unten: 0, getrennt: true };
+  },
+  kuehlung: v => kuehlungAus(kuehler(id, v)),
+  strom: v => stromAus(kuehler(id, v), v),
+  leergewicht: v => kuehler(id, v).gewicht,
+  bauen: (v, wie) => sideBauen(v, art, wie),
+});
+
 export const KUEHLUNG = {
-  'sidecooler-enterprise': side('enterprise', 'SideCooler Enterprise'), 'sidecooler-hpc': side('hpc', 'SideCooler HPC'), 'sidecooler-dx': side('dx', 'SideCooler DX'),
-  backcooler: { name: 'BackCooler', gruppe: 'kuehlung', aufstellung: 'rack', masse: v => backBauen(v).masse, bauen: v => backBauen(v) },
-  'slot-incooler': { name: 'Slot-InCooler', gruppe: 'kuehlung', aufstellung: 'rack', masse: v => slotBauen(v).masse, bauen: v => slotBauen(v) },
-  protectacool: { name: 'ProtectaCool Rack', gruppe: 'loesung', masse: v => protectaBauen(v).masse, bauen: v => protectaBauen(v) },
-  kaltwassersatz: { name: 'Kaltwassersatz', gruppe: 'wasser', aufstellung: 'aussen', masse: v => kwsBauen(v).masse, bauen: v => kwsBauen(v) },
-  einhausung: { name: 'Einhausung', gruppe: 'einhausung', masse: v => gang(v).masse, bauen: gang },
+  'sidecooler-enterprise': side('sidecooler-enterprise', 'enterprise', 'SideCooler Enterprise'),
+  'sidecooler-hpc': side('sidecooler-hpc', 'hpc', 'SideCooler HPC'),
+  'sidecooler-dx': side('sidecooler-dx', 'dx', 'SideCooler DX'),
+  backcooler: {
+    name: 'BackCooler',
+    gruppe: 'kuehlung',
+    aufstellung: 'rack',
+    masse: backMasse,
+    // Der Wärmeübertrager liegt hinten im ganzen Luftstrom des Racks
+    luft: v => ({ vorn: v.ansicht === 'rack' ? 0.86 : 1, hinten: 0.86, seiten: 0, oben: 0, unten: 0, getrennt: true }),
+    kuehlung: v => kuehlungAus(kuehler('backcooler', v)),
+    strom: v => stromAus(kuehler('backcooler', v)),
+    leergewicht: v => kuehler('backcooler', v).gewicht,
+    bauen: backBauen,
+  },
+  'slot-incooler': {
+    name: 'Slot-InCooler',
+    gruppe: 'kuehlung',
+    aufstellung: 'rack',
+    masse: slotMasse,
+    luft: () => ({ vorn: 0.35, hinten: 0, seiten: 0.05, oben: 0, unten: 0, getrennt: true }),
+    kuehlung: v => kuehlungAus(kuehler('slot-incooler', v)),
+    strom: v => stromAus(kuehler('slot-incooler', v)),
+    leergewicht: v => kuehler('slot-incooler', v).gewicht ?? null,
+    bauen: slotBauen,
+  },
+  protectacool: { name: 'ProtectaCool Rack', gruppe: 'loesung', masse: () => ({ breite: 800, hoehe: 2000, tiefe: 1000 }), bauen: (v, wie) => protectaBauen(v, wie) },
+  kaltwassersatz: {
+    name: 'Kaltwassersatz',
+    gruppe: 'wasser',
+    aufstellung: 'aussen',
+    masse: kwsMasse,
+    kaeltemaschine(v) {
+      const k = kaltwassersatz(v.art === 'inverter' ? v.kwi : v.kw);
+      return { id: k.id, kw: k.kw, wasserEin: k.ein, wasserAus: k.aus, m3hWasser: k.m3h, watt: k.kwEl * 1000, aussen: k.aussen, freieKuehlung: v.art !== 'inverter', beleg: belegVon(k, 'kw', 'kwEl') };
+    },
+    strom(v) {
+      const k = kaltwassersatz(v.art === 'inverter' ? v.kwi : v.kw);
+      return { watt: k.kwEl * 1000, kw: k.volt * k.ampere * (k.phasen === 3 ? Math.sqrt(3) : 1) / 1000, phasen: k.phasen, ampere: k.ampere, wege: 1 };
+    },
+    leergewicht: v => kaltwassersatz(v.art === 'inverter' ? v.kwi : v.kw).gewicht ?? null,
+    // Katalog, Datenblätter und Produktseite nennen keinen Wartungsabstand (geprüft 12/2026)
+    wartung: () => null,
+    bauen: kwsBauen,
+  },
+  einhausung: {
+    name: 'Einhausung',
+    gruppe: 'einhausung',
+    aufstellung: 'boden',
+    masse: einhausungMasse,
+    luft: () => ({ vorn: 0, hinten: 0, seiten: 0, oben: 0, unten: 0, getrennt: true }),
+    bauen: (v, wie) => einhausung({ gang: +v.gang, H: +v.hoehe, T: +v.tiefe, B: +v.breite, n: +v.racks, farbe: v.farbe, tuer: v.tuer, enden: v.enden, erhoehung: v.erhoehung, led: v.led === 'ja', reihen: +v.reihen, sockel: +v.sockel }, wie),
+  },
 };

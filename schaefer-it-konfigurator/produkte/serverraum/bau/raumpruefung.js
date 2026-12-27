@@ -5,7 +5,7 @@
    Eine Prüfung ersetzt keine Fachplanung: Selektivität, Leitungslängen, Statik und Brandschutz gehören zum Projekt.
    Inhalt: wege · zonen · technik · hoeheTechnik
    ===================================================================== */
-import { SAEULE, bodenFuerWasser, breiteVon, brauchtSchott, ecken, gaenge, imRahmen, imRaum, istRack, lesenObjekte, masseReihe, pruefen, rackDaten, rohrnetzDaten, typVon, zaehlen, zusatzGeraete } from './raumplan.js';
+import { bodenFuerWasser, breiteVon, brauchtSchott, ecken, flaecheObjekt, gaenge, hatKuehler, imRahmen, imRaum, istRack, lesenObjekte, masseReihe, pruefen, rackDaten, rohrnetzDaten, typVon, zaehlen, zusatzGeraete } from './raumplan.js';
 import { kuehlerDaten } from './auslegung.js';
 import { mass } from './masse.js';
 
@@ -16,7 +16,7 @@ export const TRAGLAST = 1800;
 /** Welche Rackseiten erreicht man von einer Raumtür auf einem 900 mm breiten Weg? Raster 100 mm. Rückgabe: { tueren, zu: [{ reihe, vorn }] } */
 export function wege(l, w) {
   const B = Number(w.raumbreite), T = Number(w.raumtiefe), nx = Math.round(B / 100), nz = Math.round(T / 100), voll = new Uint8Array(nx * nz), sperren = (x0, x1, z0, z1) => { for (let i = Math.max(0, Math.floor((x0 + B / 2 + 1) / 100)); i < Math.min(nx, Math.ceil((x1 + B / 2 - 1) / 100)); i++) for (let j = Math.max(0, Math.floor((z0 + T / 2 + 1) / 100)); j < Math.min(nz, Math.ceil((z1 + T / 2 - 1) / 100)); j++) voll[j * nx + i] = 1; };
-  for (const r of l) { const e = ecken(r, w); sperren(e.x0, e.x1, e.z0, e.z1); } const dinge = lesenObjekte(w.objekte).map(o => imRahmen(o, w)), s = SAEULE / 2; for (const o of dinge) if (o.art === 'S') sperren(o.a * 100 - s, o.a * 100 + s, o.b * 100 - s, o.b * 100 + s);
+  for (const r of l) { const e = ecken(r, w); sperren(e.x0, e.x1, e.z0, e.z1); } const dinge = lesenObjekte(w.objekte).map(o => imRahmen(o, w)); for (const o of dinge) if (o.art === 'S') { const q = flaecheObjekt(o, w); sperren(q.x0, q.x1, q.z0, q.z1); }
   // Summenfeld: Ein Quadrat von 9 × 9 Feldern um (i, j) ist frei, wenn seine Summe 0 ist
   const S = new Int32Array((nx + 1) * (nz + 1)); for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) S[(j + 1) * (nx + 1) + i + 1] = voll[j * nx + i] + S[j * (nx + 1) + i + 1] + S[(j + 1) * (nx + 1) + i] - S[j * (nx + 1) + i];
   const frei = (i, j) => { const a = i - 4, b = i + 5, c = j - 4, d = j + 5; return a >= 0 && c >= 0 && b <= nx && d <= nz && S[d * (nx + 1) + b] - S[c * (nx + 1) + b] - S[d * (nx + 1) + a] + S[c * (nx + 1) + a] === 0; };
@@ -68,4 +68,4 @@ export function technik(l, w) {
   const oben = hoeheTechnik(w), rh = Number(w.raumhoehe), kabel = Number(w.doppelboden) || (w.trasse !== 'ohne' && w.stromtrasse === 'ja'); dazu('hoehe', oben > rh || !kabel ? 'warnung' : 'ok', 'Kabel und Höhe', oben > rh || !kabel ? '' : `${zahl(rh - oben)} mm Luft bis zur Decke`, [oben > rh ? `Die Technik ist ${zahl(oben)} mm hoch, der Raum nur ${zahl(rh)} mm.` : '', kabel ? '' : 'Ohne Doppelboden laufen Daten und Strom über den Racks, bitte beide Trassen wählen.'].filter(Boolean).join(' ')); return aus;
 }
 /** Oberkante der Technik über dem fertigen Boden: Racks, Dach, Trassen und bei Räumen ohne Doppelboden die Kaltwasserleitungen (mm) */
-export function hoeheTechnik(w) { const rack = Number(w.hoehe) + mass('is1', 'dach') + 2, trasse = w.trasse !== 'ohne' ? 280 : w.stromtrasse === 'ja' ? 200 : 0, wasser = !Number(w.doppelboden) && /K/.test(w.plan || '') ? (w.kuehlerart === 'dx' ? 400 : 520) : 0; return Math.round(rack + Math.max(trasse, wasser, w.einhausung === 'kalt' ? 60 : 0)); }
+export function hoeheTechnik(w) { const rack = Number(w.hoehe) + mass('is1', 'dach') + 2, trasse = w.trasse !== 'ohne' ? 280 : w.stromtrasse === 'ja' ? 200 : 0, wasser = !Number(w.doppelboden) && hatKuehler(w) ? (w.kuehlerart === 'dx' ? 400 : 520) : 0; return Math.round(rack + Math.max(trasse, wasser, w.einhausung === 'kalt' ? 60 : 0)); }

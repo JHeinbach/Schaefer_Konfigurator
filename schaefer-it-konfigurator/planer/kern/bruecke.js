@@ -7,7 +7,7 @@
    freieObjekte(p, raum)         Schränke und Produkte außerhalb der Reihen: [{ objekt, produkt, name, werte, masse, daten }]
    grundflaeche(…)               Rechteck einer gedrehten Grundfläche in Raumkoordinaten
    ===================================================================== */
-import { TECHNIK } from '../../werkzeug/bau/technik.js';
+import { TECHNIK, techVon } from './technik.js';
 import { belegung, schreiben } from '../../werkzeug/bau/belegung.js';
 import { PDU_REIHEN, bedarf, pduFuer, pduPruefen } from '../../werkzeug/bau/auslegung.js';
 import { pduReihe } from '../../werkzeug/bau/raumplan.js';
@@ -17,9 +17,9 @@ import { geraeteAnmelden } from './geraete.js';
 import { merken } from './merken.js';
 
 /** Merkmale, die sich aus der Bestückung ergeben: SCHÄFER-Einbauten sind Artikel und werden im Schrank gezählt */
-export function einbauMerkmale(bestueckung) {
+export function einbauMerkmale(bestueckung, zaehlt = {}) {
   const n = id => bestueckung.filter(e => e.geraet === id).length;
-  return { rangier: n('xr'), buerstenblenden: n('xb'), auszugboeden: n('xa'), fachboeden: n('xf'), schublade: n('xs') ? '1' : 'ohne', leuchte: n('xl') ? 'ja' : 'nein', brand: n('xt') ? '1' : 'ohne', monitoring: n('xm') ? 'ja' : 'nein', blenden: n('x0') };
+  return { rangier: n('xr'), buerstenblenden: n('xb'), auszugboeden: n('xa'), fachboeden: n('xf'), schublade: n('xs') ? '1' : 'ohne', leuchte: n('xl') ? 'ja' : 'nein', brand: n('xt') ? '1' : 'ohne', monitoring: n('xm') ? 'ja' : 'nein', blenden: n('x0'), ...Object.fromEntries(Object.entries(zaehlt).map(([id, merkmal]) => [merkmal, n(id)])) };
 }
 const alsText = bestueckung => schreiben(bestueckung.map(e => ({ he: e.he, id: e.geraet })));
 
@@ -28,12 +28,12 @@ export const felderVon = (produkt, werte) => planbar(produkt)?.felder(werte) || 
 
 /** Belegung samt eigener Angaben je Gerät (Name, Leistung, Gewicht) */
 function belegungMit(schrank, werte) {
-  const b = belegung(werte, felderVon(schrank.produkt, werte));
+  const eintrag = planbar(schrank.produkt), b = eintrag.belegung ? eintrag.belegung(werte, TECHNIK) : belegung(werte, eintrag.felder(werte), eintrag.vorbelegt(werte));
   const je = new Map(schrank.bestueckung.map(e => [`${e.he}|${e.geraet}`, e]));
   return { ...b, plaetze: b.plaetze.map(q => ({ ...q, einbau: je.get(`${q.he}|${q.id}`) || null })) };
 }
-const wattVon = q => q.einbau?.watt ?? TECHNIK[q.id]?.watt ?? 0;
-const kgVon = q => q.einbau?.kg ?? TECHNIK[q.id]?.kg ?? 0;
+const wattVon = q => q.einbau?.watt ?? techVon(q.id)?.watt ?? 0;
+const kgVon = q => q.einbau?.kg ?? techVon(q.id)?.kg ?? 0;
 /** Bedarf an den PDUs mit eigenen Leistungsangaben */
 function bedarfMit(plaetze) {
   const grund = bedarf(plaetze), watt = plaetze.filter(q => TECHNIK[q.id]?.netzteile).reduce((a, q) => a + wattVon(q), 0);
@@ -43,7 +43,7 @@ function bedarfMit(plaetze) {
 /** Werte eines Schranks; geraete = Liste der eigenen Geräte (nur für die Merkregel: ändert sie sich, wird neu gerechnet) */
 const werteGemerkt = merken((schrank, geraete) => {
   void geraete;
-  const v = { ...fertig(schrank.produkt, schrank.werte), ...einbauMerkmale(schrank.bestueckung), bestueckung: alsText(schrank.bestueckung) };
+  const v = { ...fertig(schrank.produkt, schrank.werte), ...einbauMerkmale(schrank.bestueckung, planbar(schrank.produkt)?.zaehlt), bestueckung: alsText(schrank.bestueckung) };
   if (!felderVon(schrank.produkt, v).length) return v;
   const b = belegungMit(schrank, { ...v, blenden: v.blenden }), reihe = v.pdus && v.pdus !== '0' ? pduReihe(v.pduart) : null;
   if (schrank.auto.pdu && reihe) v.pduart = pduFuer(reihe, bedarfMit(b.plaetze)).nr;
@@ -61,7 +61,7 @@ function datenAus(schrank, v) {
   const b = belegungMit(schrank, v), s = { geraete: 0, he: 0, kg: 0, watt: 0, usv: 0 };
   for (const q of b.plaetze) {
     s.he += q.hoehe;
-    const t = TECHNIK[q.id]; if (!t) continue;
+    const t = techVon(q.id); if (!t) continue;
     s.geraete++; s.kg += kgVon(q); s.watt += wattVon(q); s.usv += t.usv || 0;
   }
   const d = bedarfMit(b.plaetze), blenden = b.plaetze.filter(q => q.id === 'x0').length;

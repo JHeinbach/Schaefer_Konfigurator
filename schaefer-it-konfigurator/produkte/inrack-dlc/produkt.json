@@ -207,6 +207,25 @@
    ]
   },
   {
+   "id": "gehaeuse",
+   "name": "Gehäuse",
+   "group": "typ",
+   "default": "zu",
+   "values": [
+    {
+     "id": "zu",
+     "name": "geschlossen",
+     "code": "zu"
+    },
+    {
+     "id": "klar",
+     "name": "durchsichtig",
+     "code": "klar",
+     "zusatz": "Blick auf Pumpen und Wärmeübertrager"
+    }
+   ]
+  },
+  {
    "id": "manifold",
    "name": "Manifold",
    "group": "verteil",

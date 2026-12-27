@@ -106,6 +106,7 @@ function haube(w, stoff, art, zwei) {
   const [hb, hh, ht] = M(art), [lage, y0] = M('haubeLage'), cx = w * lage, cy = y0 + hh / 2, ob = hb - 50, oh = hh - 50;
   return { loch: feldMitte(cx, cy, ob, oh, 3), bauen: (b, tg, lx, f) => {
     const g = b.gruppe('Lüfterhaube', [lx + cx, cy, f + ht], { in: tg }), kante = [ht - 0.5], gb = hb - 24, gh = hh - 24;
+    g.beiwerk = true; // Anbauteil vor der Tür, zählt nicht zur Schranktiefe aus dem Datenblatt
     b.wanne('Lüfterhaube', stoff, { o: [-hb / 2, -hh / 2, 0], b: hb, h: hh, t: 1.5, r: 2, kanten: { links: kante, rechts: kante, oben: kante, unten: kante }, loecher: [feldMitte(hb / 2, hh / 2, gb - 14, gh - 14, 2)], in: g });
     lamellengitter(b, b.gruppe('Gitter', [0, 0, 0], { in: g }), gb, gh, { n: zwei ? 24 : 22 });
     for (const x of [-1, 1]) for (const y of [-1, 1]) b.schraube([x * (hb / 2 - 7), y * (hh / 2 - 7), 0], 'z', { d: 7, kopf: 2, stoff: 'schwarz', in: g });
@@ -132,6 +133,8 @@ function innenraum(b, s, { y = 0, vorn, hinten }) {
   const auf = Object.fromEntries([['v0', 'vorn', vorn], ['h0', 'hinten', hinten], ['h0l', 'hinten', hinten], ['h0r', 'hinten', hinten]].filter(q => q[2] !== 'ohne').map(([k, a]) => [s.id + k, a]));
   b.innen = { b: s.C / 2 + 3, t: s.F / 2 + 4, y0: y + s.y0, y1: y + s.oben + 2, vorn: vorn === 'kurz' ? 0.5 : LICHT[vorn] ?? 1, hinten: LICHT[hinten] ?? 1, seiten: 0, boden: 0, tueren: auf };
 }
+/** PDU der Auswahl. Ältere Planungen und Links ohne dieses Merkmal bekommen die Vorgabe, in 1.200 mm Höhe die kurze Bauart */
+const pduArt = w => PDU_ARTEN[w.pdu] || PDU_ARTEN[+w.hoehe === 1200 ? '7860100' : '7860206'];
 /** Lage der senkrechten PDUs hinter der hinteren Ebene: Abstand von der Mitte und Tiefe. eng: Platz wie im 600 mm breiten Rack, D = lichte Breite dort */
 function pduOrt({ B, H, T, vorn = I('vorn') }, { eng, D }) {
   const m = masse({ B, H, T }), zh = m.F / 2 - vorn - I('ebene')[T];
@@ -188,7 +191,7 @@ export function filialeBauen(w, { grob = false, tueren = 0 } = {}) {
   innenraum(b, { ...s, id: '' }, { y: yp, vorn: offen ? 'ohne' : aktiv ? 'zu' : 'glas', hinten: offen ? 'ohne' : 'zu' });
   if (matten) for (const k of [-1, 1]) b.kasten('Akustikmatte 20 mm', 'schaum', k > 0 ? s.D / 2 - 22 : -s.D / 2 + 2, k > 0 ? s.D / 2 - 2 : -s.D / 2 + 22, yi + 10, yi + s.BH - 420, -s.G / 2 + 10, s.G / 2 - 60, { in: s.g });
   festeGeraete(b, s, P.liste);
-  const pdus = pduPaar(b, s, PDU_ARTEN[w.pdu], ort, { kopf: 'unten', zahl });
+  const pdus = pduPaar(b, s, pduArt(w), ort, { kopf: 'unten', zahl });
   for (const p of pdus) bodenZuleitung(b, s, p);
   const plan = planVon(w, P.felder, P.vorbelegt, P.einbautiefe);
   planHinweise(b, plan);
@@ -274,7 +277,7 @@ export function edgeBauen(w, art, { grob = false, tueren = 0 } = {}) {
   const b = new Bau(art === 'mini' ? 'Mini DC' : 'Micro DC'), P = edgePlan(w, art), { S, H, teile, breiten, sockel } = P, T = +w.tiefe, B = M('mdcMass')[0], stoff = 'lack:' + w.farbe, offen = tueren === null, slot = S.kuehlung === 'slot', dlc = S.kuehlung === 'dlc', luft = S.kuehlung === 'luft', letzte = teile.length - 1;
   b.fern = grob;
   b.tuerStand = tueren || 0;
-  const wurzel = b.gruppe('Lage', [0, P.gestell, 0]), racks = [], pdu = PDU_ARTEN[w.pdu], plan = planVon(w, P.felder, P.vorbelegt, P.einbautiefe);
+  const wurzel = b.gruppe('Lage', [0, P.gestell, 0]), racks = [], pdu = pduArt(w), plan = planVon(w, P.felder, P.vorbelegt, P.einbautiefe);
   planHinweise(b, plan);
   let x = -P.masse.breite / 2;
   teile.forEach((t, i) => {

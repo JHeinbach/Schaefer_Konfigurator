@@ -17,7 +17,136 @@
   }
  ],
  "start": {},
- "rules": [],
+ "rules": [
+  {
+   "when": [
+    {
+     "c": "leistung",
+     "in": [
+      "2",
+      "6"
+     ]
+    }
+   ],
+   "then": {
+    "c": "pdu",
+    "only": [
+     "7860116",
+     "7860204",
+     "7860214"
+    ]
+   },
+   "message": "Bis 6 kW ist die Einspeisung einphasig."
+  },
+  {
+   "when": [
+    {
+     "c": "leistung",
+     "in": [
+      "10",
+      "50"
+     ]
+    }
+   ],
+   "then": {
+    "c": "pdu",
+    "only": [
+     "7860112",
+     "7860206",
+     "7860216",
+     "7860208",
+     "7860226"
+    ]
+   },
+   "message": "Ab 10 kW ist die Einspeisung dreiphasig."
+  },
+  {
+   "when": [
+    {
+     "c": "leistung",
+     "in": [
+      "2"
+     ]
+    }
+   ],
+   "then": {
+    "c": "brand",
+    "only": [
+     "ohne"
+    ]
+   },
+   "message": "Beim Micro DC 2 kW gibt es keine Brandfrüherkennung."
+  },
+  {
+   "when": [
+    {
+     "c": "leistung",
+     "in": [
+      "2"
+     ]
+    }
+   ],
+   "then": {
+    "c": "monitoring",
+    "only": [
+     "nein"
+    ]
+   },
+   "message": "Beim Micro DC 2 kW ist keine Höheneinheit für das RMS vorgesehen."
+  },
+  {
+   "when": [
+    {
+     "c": "leistung",
+     "in": [
+      "2"
+     ]
+    }
+   ],
+   "then": {
+    "c": "aussen",
+    "only": [
+     "nein"
+    ]
+   },
+   "message": "Der Micro DC 2 kW wird mit Raumluft gekühlt."
+  },
+  {
+   "when": [
+    {
+     "c": "leistung",
+     "in": [
+      "2"
+     ]
+    }
+   ],
+   "then": {
+    "c": "wasser",
+    "only": [
+     "nein"
+    ]
+   },
+   "message": "Der Micro DC 2 kW hat keinen Wasserkreis."
+  },
+  {
+   "when": [
+    {
+     "c": "leistung",
+     "in": [
+      "2",
+      "50"
+     ]
+    }
+   ],
+   "then": {
+    "c": "hinten",
+    "only": [
+     "zu"
+    ]
+   },
+   "message": "Bei 2 kW und 50 kW ist die Rücktür einflügelig."
+  }
+ ],
  "positions": [
   {
    "id": "grund",
@@ -46,6 +175,102 @@
    ]
   },
   {
+   "id": "usv2",
+   "role": "option",
+   "name": "USV 3 kVA, 6 min",
+   "qty": 1,
+   "sap": "",
+   "text": "USV 3 kVA, 6 min",
+   "when": [
+    {
+     "c": "usv",
+     "in": [
+      "ja"
+     ]
+    },
+    {
+     "c": "leistung",
+     "in": [
+      "2"
+     ]
+    }
+   ],
+   "group": "Zubehör",
+   "missing": "ignore"
+  },
+  {
+   "id": "usv6",
+   "role": "option",
+   "name": "USV 6 kVA, 12 min",
+   "qty": 1,
+   "sap": "",
+   "text": "USV 6 kVA, 12 min",
+   "when": [
+    {
+     "c": "usv",
+     "in": [
+      "ja"
+     ]
+    },
+    {
+     "c": "leistung",
+     "in": [
+      "6"
+     ]
+    }
+   ],
+   "group": "Zubehör",
+   "missing": "ignore"
+  },
+  {
+   "id": "usv10",
+   "role": "option",
+   "name": "USV 10 kVA, 15 min",
+   "qty": 1,
+   "sap": "",
+   "text": "USV 10 kVA, 15 min",
+   "when": [
+    {
+     "c": "usv",
+     "in": [
+      "ja"
+     ]
+    },
+    {
+     "c": "leistung",
+     "in": [
+      "10"
+     ]
+    }
+   ],
+   "group": "Zubehör",
+   "missing": "ignore"
+  },
+  {
+   "id": "usv50",
+   "role": "option",
+   "name": "USV 50 kVA, 8 min, Standgerät",
+   "qty": 1,
+   "sap": "",
+   "text": "USV 50 kVA, 8 min, Standgerät",
+   "when": [
+    {
+     "c": "usv",
+     "in": [
+      "ja"
+     ]
+    },
+    {
+     "c": "leistung",
+     "in": [
+      "50"
+     ]
+    }
+   ],
+   "group": "Zubehör",
+   "missing": "ignore"
+  },
+  {
    "id": "pdu1",
    "role": "option",
    "name": "iFlex Rack PDU {pdu.name}",
@@ -56,9 +281,44 @@
    "rows": [
     {
      "v": {
+      "pdu": "7860116"
+     },
+     "sap": "7860116",
+     "price": null
+    },
+    {
+     "v": {
+      "pdu": "7860204"
+     },
+     "sap": "7860204",
+     "price": null
+    },
+    {
+     "v": {
+      "pdu": "7860214"
+     },
+     "sap": "7860214",
+     "price": null
+    },
+    {
+     "v": {
+      "pdu": "7860112"
+     },
+     "sap": "7860112",
+     "price": null
+    },
+    {
+     "v": {
       "pdu": "7860206"
      },
      "sap": "7860206",
+     "price": null
+    },
+    {
+     "v": {
+      "pdu": "7860216"
+     },
+     "sap": "7860216",
      "price": null
     },
     {
@@ -73,13 +333,6 @@
       "pdu": "7860226"
      },
      "sap": "7860226",
-     "price": null
-    },
-    {
-     "v": {
-      "pdu": "7860112"
-     },
-     "sap": "7860112",
      "price": null
     }
    ],
@@ -196,24 +449,415 @@
      ]
     }
    ]
+  },
+  {
+   "id": "sockel",
+   "role": "option",
+   "name": "Sockel {sockel.name}",
+   "qty": 1,
+   "sap": "",
+   "text": "Sockel {sockel.name}",
+   "when": [
+    {
+     "c": "sockel",
+     "notIn": [
+      "0"
+     ]
+    }
+   ],
+   "group": "Zubehör",
+   "missing": "ignore"
+  },
+  {
+   "id": "kws60",
+   "role": "option",
+   "name": "Kaltwassersatz 11 kW mit freier Kühlung",
+   "qty": 1,
+   "sap": "B7802700",
+   "text": "Kaltwassersatz 11 kW mit freier Kühlung",
+   "when": [
+    {
+     "c": "aussen",
+     "in": [
+      "ja"
+     ]
+    },
+    {
+     "c": "leistung",
+     "in": [
+      "6"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "kws100",
+   "role": "option",
+   "name": "Kaltwassersatz 11 kW mit freier Kühlung",
+   "qty": 1,
+   "sap": "B7802700",
+   "text": "Kaltwassersatz 11 kW mit freier Kühlung",
+   "when": [
+    {
+     "c": "aussen",
+     "in": [
+      "ja"
+     ]
+    },
+    {
+     "c": "leistung",
+     "in": [
+      "10"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "kws500",
+   "role": "option",
+   "name": "Kaltwassersatz 27 kW mit freier Kühlung, Master",
+   "qty": 1,
+   "sap": "B7802760",
+   "text": "Kaltwassersatz 27 kW mit freier Kühlung, Master",
+   "when": [
+    {
+     "c": "aussen",
+     "in": [
+      "ja"
+     ]
+    },
+    {
+     "c": "leistung",
+     "in": [
+      "50"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "kws501",
+   "role": "option",
+   "name": "Kaltwassersatz 27 kW mit freier Kühlung, Slave",
+   "qty": 1,
+   "sap": "B7802720",
+   "text": "Kaltwassersatz 27 kW mit freier Kühlung, Slave",
+   "when": [
+    {
+     "c": "aussen",
+     "in": [
+      "ja"
+     ]
+    },
+    {
+     "c": "leistung",
+     "in": [
+      "50"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "wasser",
+   "role": "option",
+   "name": "Wasseraufbereitung",
+   "qty": 1,
+   "sap": "",
+   "text": "Wasseraufbereitung",
+   "when": [
+    {
+     "c": "wasser",
+     "in": [
+      "ja"
+     ]
+    }
+   ],
+   "group": "Zubehör",
+   "missing": "ignore"
+  },
+  {
+   "id": "rangier",
+   "role": "option",
+   "name": "Rangierpanel {rangierart.name}",
+   "qty": "{rangier}",
+   "keys": [
+    "rangierart",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "rangierart": "kunststoff",
+      "farbe": "7035"
+     },
+     "sap": "7970000",
+     "price": null
+    },
+    {
+     "v": {
+      "rangierart": "kunststoff",
+      "farbe": "9005"
+     },
+     "sap": "7970050",
+     "price": null
+    },
+    {
+     "v": {
+      "rangierart": "stahl1",
+      "farbe": "7035"
+     },
+     "sap": "7979100",
+     "price": null
+    },
+    {
+     "v": {
+      "rangierart": "stahl1",
+      "farbe": "9005"
+     },
+     "sap": "7979250",
+     "price": null
+    },
+    {
+     "v": {
+      "rangierart": "chrom75",
+      "farbe": "7035"
+     },
+     "sap": "7979000",
+     "price": null
+    },
+    {
+     "v": {
+      "rangierart": "chrom75",
+      "farbe": "9005"
+     },
+     "sap": "7979050",
+     "price": null
+    },
+    {
+     "v": {
+      "rangierart": "chrom110",
+      "farbe": "7035"
+     },
+     "sap": "7979600",
+     "price": null
+    },
+    {
+     "v": {
+      "rangierart": "chrom110",
+      "farbe": "9005"
+     },
+     "sap": "7979650",
+     "price": null
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "buerste",
+   "role": "option",
+   "name": "Kabeleinführblende SnapIn (VE 2)",
+   "qty": "{buerstenblenden} / 2",
+   "keys": [
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "farbe": "7035"
+     },
+     "sap": "507977600",
+     "price": null
+    },
+    {
+     "v": {
+      "farbe": "9005"
+     },
+     "sap": "507977650",
+     "price": null
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "blende",
+   "role": "option",
+   "name": "Blindblende SnapIn 1 HE (VE 10)",
+   "qty": "{blenden} / 10",
+   "keys": [
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "farbe": "7035"
+     },
+     "sap": "507976000",
+     "price": null
+    },
+    {
+     "v": {
+      "farbe": "9005"
+     },
+     "sap": "507976050",
+     "price": null
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "boeden",
+   "role": "option",
+   "name": "Fachboden fest 1 HE",
+   "qty": "{fachboeden}",
+   "keys": [
+    "tiefe",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "tiefe": "1200",
+      "farbe": "7035"
+     },
+     "sap": "6550600",
+     "price": null
+    },
+    {
+     "v": {
+      "tiefe": "1200",
+      "farbe": "9005"
+     },
+     "sap": "6550650",
+     "price": null
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "auszug",
+   "role": "option",
+   "name": "Fachboden Vollauszug",
+   "qty": "{auszugboeden}",
+   "keys": [
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "farbe": "7035"
+     },
+     "sap": "6760500",
+     "price": null
+    },
+    {
+     "v": {
+      "farbe": "9005"
+     },
+     "sap": "6760550",
+     "price": null
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "schublade",
+   "role": "option",
+   "name": "Dokumentenschublade {schublade.name}",
+   "qty": 1,
+   "keys": [
+    "schublade",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "schublade": "1",
+      "farbe": "7035"
+     },
+     "sap": "7963500",
+     "price": null
+    },
+    {
+     "v": {
+      "schublade": "1",
+      "farbe": "9005"
+     },
+     "sap": "7963550",
+     "price": null
+    },
+    {
+     "v": {
+      "schublade": "2",
+      "farbe": "7035"
+     },
+     "sap": "7540500",
+     "price": null
+    },
+    {
+     "v": {
+      "schublade": "2",
+      "farbe": "9005"
+     },
+     "sap": "7800015",
+     "price": null
+    }
+   ],
+   "group": "Zubehör",
+   "when": [
+    {
+     "c": "schublade",
+     "notIn": [
+      "ohne"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "leuchte",
+   "role": "option",
+   "name": "Innenleuchte LED",
+   "qty": 1,
+   "sap": "7764200",
+   "text": "Innenleuchte LED",
+   "when": [
+    {
+     "c": "leuchte",
+     "in": [
+      "ja"
+     ]
+    }
+   ],
+   "group": "Zubehör"
   }
  ],
  "name": "Micro DC",
  "category": "Edge",
  "tagline": "Rechenzentrum in einem Schrank, 2 bis 50 kW",
+ "numbering": {
+  "prefix": "MDC"
+ },
  "groups": [
   {
    "id": "typ",
    "name": "Rechenzentrum"
   },
   {
+   "id": "schrank",
+   "name": "Schrank"
+  },
+  {
    "id": "innen",
    "name": "Strom und Sicherheit"
+  },
+  {
+   "id": "einbau",
+   "name": "Einbauten",
+   "ansicht": "open"
   }
  ],
- "numbering": {
-  "prefix": "MDC"
- },
  "characteristics": [
   {
    "id": "leistung",
@@ -225,7 +869,7 @@
      "id": "2",
      "name": "2 kW",
      "code": "2",
-     "zusatz": "34 HE frei, Filterlüfter"
+     "zusatz": "45 HE frei, Luftkühlung"
     },
     {
      "id": "6",
@@ -248,9 +892,86 @@
    ]
   },
   {
+   "id": "usv",
+   "name": "USV",
+   "group": "typ",
+   "default": "ja",
+   "values": [
+    {
+     "id": "nein",
+     "name": "ohne",
+     "code": "nein"
+    },
+    {
+     "id": "ja",
+     "name": "mit",
+     "code": "ja",
+     "zusatz": "Leistung wie das System"
+    }
+   ]
+  },
+  {
+   "id": "aussen",
+   "name": "Außeneinheit",
+   "group": "typ",
+   "default": "nein",
+   "values": [
+    {
+     "id": "nein",
+     "name": "ohne",
+     "code": "nein"
+    },
+    {
+     "id": "ja",
+     "name": "mit",
+     "code": "ja",
+     "zusatz": "Kaltwassersatz mit freier Kühlung"
+    }
+   ]
+  },
+  {
+   "id": "wasser",
+   "name": "Wasseraufbereitung",
+   "group": "typ",
+   "default": "nein",
+   "values": [
+    {
+     "id": "nein",
+     "name": "ohne",
+     "code": "nein"
+    },
+    {
+     "id": "ja",
+     "name": "mit",
+     "code": "ja",
+     "zusatz": "für den Kühlkreis"
+    }
+   ]
+  },
+  {
+   "id": "hoehe",
+   "name": "Höhe",
+   "group": "schrank",
+   "default": "2200",
+   "values": [
+    {
+     "id": "2000",
+     "name": "2.000 mm",
+     "code": "2000",
+     "zusatz": "43 HE je Rack"
+    },
+    {
+     "id": "2200",
+     "name": "2.200 mm",
+     "code": "2200",
+     "zusatz": "47 HE je Rack"
+    }
+   ]
+  },
+  {
    "id": "tiefe",
    "name": "Tiefe",
-   "group": "typ",
+   "group": "schrank",
    "default": "1200",
    "values": [
     {
@@ -263,7 +984,7 @@
   {
    "id": "farbe",
    "name": "Farbe",
-   "group": "typ",
+   "group": "schrank",
    "default": "7035",
    "values": [
     {
@@ -279,10 +1000,89 @@
    ]
   },
   {
+   "id": "vorn",
+   "name": "Fronttür",
+   "group": "schrank",
+   "default": "glas",
+   "values": [
+    {
+     "id": "glas",
+     "name": "Sichttür",
+     "code": "glas"
+    },
+    {
+     "id": "zu",
+     "name": "geschlossen",
+     "code": "zu"
+    }
+   ]
+  },
+  {
+   "id": "hinten",
+   "name": "Rücktür",
+   "group": "schrank",
+   "default": "zu",
+   "values": [
+    {
+     "id": "zu",
+     "name": "einflügelig",
+     "code": "zu"
+    },
+    {
+     "id": "zu2",
+     "name": "zweiflügelig",
+     "code": "zu2"
+    }
+   ]
+  },
+  {
+   "id": "sockel",
+   "name": "Sockel",
+   "group": "schrank",
+   "default": "0",
+   "values": [
+    {
+     "id": "0",
+     "name": "ohne",
+     "code": "0"
+    },
+    {
+     "id": "100",
+     "name": "100 mm",
+     "code": "100"
+    },
+    {
+     "id": "200",
+     "name": "200 mm",
+     "code": "200"
+    },
+    {
+     "id": "g300",
+     "name": "Sockelgestell 300 mm",
+     "code": "g300"
+    },
+    {
+     "id": "g400",
+     "name": "Sockelgestell 400 mm",
+     "code": "g400"
+    },
+    {
+     "id": "g500",
+     "name": "Sockelgestell 500 mm",
+     "code": "g500"
+    },
+    {
+     "id": "g600",
+     "name": "Sockelgestell 600 mm",
+     "code": "g600"
+    }
+   ]
+  },
+  {
    "id": "schloss",
    "name": "Griff",
-   "group": "innen",
-   "default": "griff",
+   "group": "schrank",
+   "default": "allein",
    "values": [
     {
      "id": "griff",
@@ -316,10 +1116,40 @@
    "default": "7860206",
    "values": [
     {
+     "id": "7860116",
+     "name": "Basic",
+     "code": "7860116",
+     "zusatz": "24 × C13, 4 × C19, 32 A, 910 mm"
+    },
+    {
+     "id": "7860204",
+     "name": "Smart, Messung am Eingang",
+     "code": "7860204",
+     "zusatz": "24 × C13, 4 × C19, 32 A, 1.045 mm"
+    },
+    {
+     "id": "7860214",
+     "name": "Smart, schaltbar",
+     "code": "7860214",
+     "zusatz": "20 × C13, 4 × C19, 32 A, 1.335 mm"
+    },
+    {
+     "id": "7860112",
+     "name": "Basic",
+     "code": "7860112",
+     "zusatz": "36 × C13, 6 × C19, 3 × 16 A, 1.250 mm"
+    },
+    {
      "id": "7860206",
      "name": "Smart, Messung am Eingang",
      "code": "7860206",
      "zusatz": "36 × C13, 6 × C19, 3 × 16 A, 1.380 mm"
+    },
+    {
+     "id": "7860216",
+     "name": "Smart, schaltbar",
+     "code": "7860216",
+     "zusatz": "24 × C13, 6 × C19, 3 × 16 A, 1.565 mm"
     },
     {
      "id": "7860208",
@@ -332,12 +1162,6 @@
      "name": "Smart, Messung und schaltbar",
      "code": "7860226",
      "zusatz": "24 × C13, 6 × C19, 3 × 16 A, 1.565 mm"
-    },
-    {
-     "id": "7860112",
-     "name": "Basic",
-     "code": "7860112",
-     "zusatz": "36 × C13, 6 × C19, 3 × 16 A, 1.250 mm"
     }
    ]
   },
@@ -355,7 +1179,8 @@
     {
      "id": "ja",
      "name": "mit",
-     "code": "ja"
+     "code": "ja",
+     "zusatz": "1 HE"
     }
    ]
   },
@@ -363,7 +1188,7 @@
    "id": "brand",
    "name": "Brandfrüherkennung",
    "group": "innen",
-   "default": "1",
+   "default": "2",
    "values": [
     {
      "id": "ohne",
@@ -373,13 +1198,179 @@
     {
      "id": "1",
      "name": "TITANUS RACK·SENS 1 HE",
-     "code": "1"
+     "code": "1",
+     "zusatz": "nur Früherkennung"
     },
     {
      "id": "2",
      "name": "TITANUS RACK·SENS 2 HE",
      "code": "2",
      "zusatz": "mit Löscheinheit"
+    }
+   ]
+  },
+  {
+   "id": "bestueckung",
+   "name": "Bestückung",
+   "type": "text",
+   "default": "",
+   "maxLength": 900,
+   "internal": true,
+   "affectsNumber": true
+  },
+  {
+   "id": "verkabelung",
+   "name": "Beispielkabel",
+   "group": "einbau",
+   "default": "nein",
+   "values": [
+    {
+     "id": "nein",
+     "name": "ohne",
+     "code": "nein"
+    },
+    {
+     "id": "ja",
+     "name": "anzeigen",
+     "code": "ja",
+     "zusatz": "nur Ansicht"
+    }
+   ],
+   "showIf": [
+    {
+     "c": "bestueckung",
+     "filled": true
+    }
+   ]
+  },
+  {
+   "id": "rangier",
+   "name": "Rangierpanel 1 HE",
+   "group": "einbau",
+   "type": "quantity",
+   "min": 0,
+   "max": 6,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück"
+  },
+  {
+   "id": "rangierart",
+   "name": "Rangierbügel",
+   "group": "einbau",
+   "default": "kunststoff",
+   "values": [
+    {
+     "id": "kunststoff",
+     "name": "Kunststoff, 56 mm",
+     "code": "kunststoff"
+    },
+    {
+     "id": "stahl1",
+     "name": "gekantet, 70 mm",
+     "code": "stahl1"
+    },
+    {
+     "id": "chrom75",
+     "name": "Stahl verchromt, 75 mm",
+     "code": "chrom75"
+    },
+    {
+     "id": "chrom110",
+     "name": "Stahl doppelt, 110 mm",
+     "code": "chrom110"
+    }
+   ],
+   "showIf": [
+    {
+     "c": "rangier",
+     "min": 1
+    }
+   ]
+  },
+  {
+   "id": "buerstenblenden",
+   "name": "Kabeleinführblende 1 HE",
+   "group": "einbau",
+   "type": "quantity",
+   "min": 0,
+   "max": 2,
+   "step": 2,
+   "default": 0,
+   "unit": "Stück"
+  },
+  {
+   "id": "fachboeden",
+   "name": "Fachboden fest 1 HE",
+   "group": "einbau",
+   "type": "quantity",
+   "min": 0,
+   "max": 3,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück"
+  },
+  {
+   "id": "auszugboeden",
+   "name": "Fachboden Vollauszug",
+   "group": "einbau",
+   "type": "quantity",
+   "min": 0,
+   "max": 2,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück"
+  },
+  {
+   "id": "schublade",
+   "name": "Dokumentenschublade",
+   "group": "einbau",
+   "default": "ohne",
+   "values": [
+    {
+     "id": "ohne",
+     "name": "ohne",
+     "code": "ohne"
+    },
+    {
+     "id": "1",
+     "name": "1 HE",
+     "code": "1"
+    },
+    {
+     "id": "2",
+     "name": "2 HE",
+     "code": "2"
+    }
+   ]
+  },
+  {
+   "id": "blenden",
+   "name": "Blindblende 1 HE",
+   "group": "einbau",
+   "type": "quantity",
+   "min": 0,
+   "max": 10,
+   "step": 10,
+   "default": 0,
+   "unit": "Stück"
+  },
+  {
+   "id": "leuchte",
+   "name": "LED-Innenleuchte",
+   "group": "einbau",
+   "default": "nein",
+   "values": [
+    {
+     "id": "nein",
+     "name": "ohne",
+     "code": "nein"
+    },
+    {
+     "id": "ja",
+     "name": "mit Leuchte",
+     "code": "ja",
+     "zusatz": "7,2 W, 945 lm"
     }
    ]
   }

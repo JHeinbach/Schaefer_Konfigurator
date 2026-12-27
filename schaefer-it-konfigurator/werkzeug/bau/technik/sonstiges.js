@@ -21,7 +21,7 @@ const konsole = {
   hinten(bl) {
     if (bl.flach) rueckwand(bl, 1, S.dunkel, 0);
     if (!bl.fern) {
-      vga(bl, 0, 20);
+      vga(bl, 0, 20, -3.2);
       usb(bl, -34, 20);
       schlitze(bl, 100, 190, 12, 32, 0, 4);
     }
@@ -86,8 +86,8 @@ const fachboden = {
     }
     const netz = [rj45(a, 60, 26), rj45(a, 40, 26)];
     // Steckdose am hinteren Rand: hier endet das Netzkabel
-    bl.platte('Kabelhalter', S.taste, -182, -146, 3, 26, -14, -1.4);
-    return { netz, strom: [geraetestecker(bl, -164, 16, -1.4)] };
+    bl.platte('Kabelhalter', S.taste, 128, 164, 3, 30, -14, -1.4);
+    return { netz, strom: [geraetestecker(bl, 146, 16, -1.4)] };
   },
 };
 const industriePc = {
@@ -158,7 +158,7 @@ const einplatinen = {
   hinten(bl) {
     rueckwand(bl, 1, S.dunkel, 1);
     schlitze(bl, -190, 120, 14, 32, 1, 4);
-    return { strom: [geraetestecker(bl, 176, HE / 2, 1)] };
+    return { strom: [geraetestecker(bl, 146, HE / 2, 1)] };
   },
 };
 /** Telefonanlage: Steuerteil und Baugruppen mit RJ45 */
@@ -194,7 +194,7 @@ const telefonanlage = {
     const a = bl.ebene(1);
     lueftereinschub(a, -200, 26, 160, 80, 0, S.dunkel, 2);
     schlitze(a, 0, 110, 40, 92, 0, 6);
-    return { strom: [netzteilFest(a, 172, 30)] };
+    return { strom: [netzteilFest(a, 146, 30)] };
   },
 };
 /** Eingebautes Netzteil: Gerätestecker und Schalter untereinander */
@@ -231,7 +231,7 @@ const zeitserver = {
       a.platte('Klemmleiste', 'kunststoff:#3C8C4A', -112, -58, 14, 28, 0, 9, 1);
       usb(a, 10, HE / 2);
     }
-    return { netz, strom: [geraetestecker(a, 176, HE / 2)] };
+    return { netz, strom: [geraetestecker(a, 146, HE / 2)] };
   },
 };
 /** Kühleinschub: Ausblasgitter vorn, Ansaugung und Rohranschlüsse hinten */
@@ -259,12 +259,12 @@ const kuehlung = {
     const a = bl.ebene(1);
     lueftereinschub(a, -206, 60, 300, 150, 0, S.dunkel, 2);
     for (const [x, d] of [[126, 22], [170, 30]]) {
-      a.scheibe('Kältemittelanschluss', S.gold, x, h - 50, 0, [[d + 8, 6], [d, 14]]);
-      if (!a.fern) a.scheibe('Rohröffnung', S.tief, x, h - 50, 14 + 6, [[d * 0.55, 0.1]]);
+      a.scheibe('Kältemittelanschluss', S.gold, x, h - 50, 0, [[d + 8, 5], [d, 13]]);
+      if (!a.fern) a.scheibe('Rohröffnung', S.tief, x, h - 50, 18, [[d * 0.55, 0.1]]);
     }
     a.scheibe('Kondensatablauf', S.taste, 126, 80, 0, [[22, 4], [16, 12]]);
     if (!a.fern) schlitze(a, -206, 94, 16, 44, 0, 4);
-    return { strom: [geraetestecker(a, 170, 36)] };
+    return { strom: [geraetestecker(a, 146, 36)] };
   },
 };
 

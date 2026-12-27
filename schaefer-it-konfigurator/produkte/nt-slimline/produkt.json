@@ -73,7 +73,7 @@
   },
   {
    "id": "zub",
-   "name": "Zubehör"
+   "name": "Verschluss und Belüftung"
   }
  ],
  "characteristics": [
@@ -114,6 +114,15 @@
      "code": "ja"
     }
    ]
+  },
+  {
+   "id": "bestueckung",
+   "name": "Bestückung",
+   "type": "text",
+   "default": "",
+   "maxLength": 400,
+   "internal": true,
+   "affectsNumber": true
   }
  ],
  "numbering": {

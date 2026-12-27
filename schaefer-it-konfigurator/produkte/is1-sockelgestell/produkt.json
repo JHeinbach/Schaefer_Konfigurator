@@ -102,6 +102,12 @@
    "default": "800",
    "values": [
     {
+     "id": "300",
+     "name": "300 mm",
+     "code": "300",
+     "zusatz": "für SideCooler"
+    },
+    {
      "id": "600",
      "name": "600 mm",
      "code": "600"

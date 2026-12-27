@@ -470,6 +470,34 @@
     }
    ],
    "neutral": "nein"
+  },
+  {
+   "id": "ansicht",
+   "name": "Darstellung",
+   "group": "typ",
+   "default": "zu",
+   "values": [
+    {
+     "id": "zu",
+     "name": "geschlossen",
+     "code": "zu"
+    },
+    {
+     "id": "technik",
+     "name": "Technik sichtbar",
+     "code": "technik",
+     "zusatz": "linke Bleche abgenommen"
+    }
+   ],
+   "showIf": [
+    {
+     "c": "art",
+     "in": [
+      "frei"
+     ]
+    }
+   ],
+   "neutral": "zu"
   }
  ],
  "startseite": [

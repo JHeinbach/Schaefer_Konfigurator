@@ -8,11 +8,48 @@ const jn = (id, name, group, start, zusatz = '', rest = {}) => wahl(id, name, gr
 const griffe = group => wahl('schloss', 'Griff', group, 'griff', [['griff', 'Schwenkhebelgriff'], ['funk', 'e-lock Griff, Funk', 'RFID im Griff'], ['kabel', 'e-lock Griff, verkabelt', 'RFID im Griff'], ['allein', 'e-lock Griff, stand-alone', 'RFID im Griff']]);
 const griffPos = qty => position('griffe', 'e-lock Griff, {schloss.name}', ['schloss'], [['funk', '7809010'], ['kabel', '7809000'], ['allein', '7809020']].map(([s, sap]) => ({ v: { schloss: s }, sap })), { group: 'Zubehör', qty, when: [{ c: 'schloss', notIn: ['griff'] }] });
 const g = 'Zubehör', RMS = einzel('rms', 'iQdata RMS 842+', '7808020', [{ c: 'monitoring', in: ['ja'] }], { group: g }), UQD = ['02', '04', '06', '08'];
-export const ocp = () => kopf({ name: 'OCP Rack', category: 'Racks', tagline: '21-Zoll-Rack nach Open Rack V3 mit Stromschiene und Flüssigkeitskühlung', groups: [{ id: 'typ', name: 'Rack' }, { id: 'strom', name: 'Strom' }, { id: 'kuehl', name: 'Kühlung' }], numbering: { prefix: 'OCP' },
-  characteristics: [wahl('art', 'Einbauraum', 'typ', 'rein', [['rein', '21 Zoll', 'ganze Höhe in OpenU'], ['misch', '19 und 21 Zoll gemischt', 'unten 16 HE, darüber OpenU']]), wahl('hoehe', 'Höhe', 'typ', '2200', [['2000', '2.000 mm'], ['2200', '2.200 mm']]), wahl('tiefe', 'Tiefe', 'typ', '1200', [['1200', '1.200 mm']]), farbe('9005', 'typ'), jn('seiten', 'Seitenwände', 'typ', 'nein'), wahl('tuer', 'Türen', 'typ', 'ohne', [['ohne', 'ohne'], ['mit', 'gelochte Türen', '86 % freie Fläche']]), jn('kabelfeld', 'Seitliche Kabelfelder', 'typ', 'ja', 'mit Schlitzgruppen'), menge('schienen', 'Tragschienen, Paare', 'typ', 12, 4),
-    jn('busbar', '48-V-Stromschiene', 'strom', 'ja'), jn('powershelf', 'Powershelf', 'strom', 'ja', '1 OU, 6 Netzteile'), wahl('kuehlung', 'Kühlung', 'kuehl', 'dlc', [['ohne', 'ohne'], ['dlc', 'InRack DLC', 'Direktwasserkühlung'], ['back', 'BackCooler', 'Kühltür'], ['beide', 'InRack DLC und BackCooler']]), wahl('leistung', 'InRack DLC', 'kuehl', 'standard', [['standard', 'Standard', 'bis 50 kW'], ['extreme', 'Extreme', 'bis 150 kW']], { showIf: [{ c: 'kuehlung', in: ['dlc', 'beide'] }], neutral: 'standard' }), jn('manifold', 'Manifolds, 2 Stück', 'kuehl', 'ja'), wahl('uqd', 'Kupplung', 'kuehl', '04', UQD.map(u => [u, `UQD${u}`]), { showIf: [{ c: 'manifold', in: ['ja'] }], neutral: '04' })],
-  rules: [{ when: [{ c: 'hoehe', in: ['2000'] }], then: { c: 'kuehlung', only: ['ohne', 'back'] }, message: 'InRack DLC mit Manifold braucht die Höhe 2.200 mm.' }, { when: [{ c: 'busbar', in: ['nein'] }], then: { c: 'powershelf', only: ['nein'] }, message: 'Das Powershelf speist die Stromschiene und braucht sie deshalb.' }, { when: [{ c: 'kuehlung', in: ['dlc', 'beide'] }, { c: 'art', in: ['misch'] }], then: { c: 'schienen', max: 6 }, message: 'Mit InRack DLC und 19-Zoll-Bereich bleiben höchstens 6 Paare.' }],
-  positions: [ohneNr('OCP Rack {art.name}, 800 × {hoehe} × {tiefe} mm, {farbe.name}', ['farbe'], [{ farbe: '7035' }, { farbe: '9005' }]), ...[['busbar', '48-V-Stromschiene', 'ja'], ['powershelf', 'Powershelf 1 OU', 'ja']].map(([c, n, v]) => einzel(c, n, '', [{ c, in: [v] }], { group: g, missing: 'ignore' })), einzel('dlc', 'InRack DLC {leistung.name}', '', [{ c: 'kuehlung', in: ['dlc', 'beide'] }], { group: g, missing: 'ignore' }), einzel('back', 'BackCooler B 800', '', [{ c: 'kuehlung', in: ['back', 'beide'] }], { group: g, missing: 'ignore' }), einzel('manifold', 'Manifold {uqd.name}', '', [{ c: 'manifold', in: ['ja'] }], { group: g, qty: 2, missing: 'ignore' }), einzel('schienen', 'Tragschienen 21 Zoll, Paar', '', [{ c: 'schienen', min: 1 }], { group: g, qty: '{schienen}', missing: 'ignore' })] });
+/* ---------- OCP Rack (Produktseite SCHÄFER; Maße nach Open Rack V3, siehe masse.js, Gruppe ocp) ---------- */
+export const ocp = () => {
+  const ja = c => [{ c, in: ['ja'] }], zubehoer = (id, name, when, qty = 1) => einzel(id, name, '', when, { group: g, qty, missing: 'ignore' });
+  return kopf({
+    name: 'OCP Rack', category: 'Racks', tagline: '21-Zoll-Rack nach Open Rack V3 mit Stromschiene und Flüssigkeitskühlung',
+    groups: [{ id: 'typ', name: 'Rack' }, { id: 'strom', name: 'Strom' }, { id: 'kuehl', name: 'Kühlung' }], numbering: { prefix: 'OCP' },
+    characteristics: [
+      wahl('art', 'Einbauraum', 'typ', 'rein', [['rein', '21 Zoll', '44 OU zu 48 mm'], ['misch', '19 und 21 Zoll gemischt', 'unten 16 HE, darüber 29 OU']]),
+      farbe('9005', 'typ'),
+      jn('seiten', 'Seitenwände', 'typ', 'nein'),
+      wahl('tuer', 'Türen', 'typ', 'ohne', [['ohne', 'ohne'], ['hinten', 'hinten', 'gelocht, 86 % freie Fläche'], ['beide', 'vorn und hinten', 'gelocht, 86 % freie Fläche']]),
+      menge('schienen', 'Auflageschienen, Paare', 'typ', 44, 17),
+      jn('beispiel', 'Beispielgeräte', 'typ', 'ja', 'nur Ansicht'),
+      jn('busbar', '48-V-Stromschiene', 'strom', 'ja'),
+      menge('powershelf', 'Powershelf 1 OU, 15 kW', 'strom', 6, 4),
+      menge('bbu', 'Batterieeinschub 1 OU, 15 kW', 'strom', 6, 0),
+      wahl('kuehlung', 'Kühlung', 'kuehl', 'dlc', [['ohne', 'ohne'], ['dlc', 'InRack DLC', 'Direktwasserkühlung'], ['back', 'BackCooler', 'Kühltür'], ['beide', 'InRack DLC und BackCooler']]),
+      wahl('leistung', 'InRack DLC', 'kuehl', 'extreme', [['standard', 'Standard', 'bis 50 kW'], ['extreme', 'Extreme', 'bis 150 kW']], { showIf: [{ c: 'kuehlung', in: ['dlc', 'beide'] }], neutral: 'standard' }),
+      jn('manifold', 'Manifolds, 2 Stück', 'kuehl', 'ja'),
+      wahl('uqd', 'Kupplung', 'kuehl', '04', UQD.map(u => [u, `UQD${u}`]), { showIf: [{ c: 'manifold', in: ['ja'] }], neutral: '04' }),
+      { id: 'bestueckung', name: 'Bestückung', type: 'text', default: '', maxLength: 400, internal: true, affectsNumber: true },
+    ],
+    rules: [
+      { when: [{ c: 'busbar', in: ['nein'] }], then: { c: 'powershelf', max: 0 }, message: 'Das Powershelf speist die Stromschiene und braucht sie deshalb.' },
+      { when: [{ c: 'busbar', in: ['nein'] }], then: { c: 'bbu', max: 0 }, message: 'Der Batterieeinschub stützt die Stromschiene und braucht sie deshalb.' },
+      { when: [{ c: 'kuehlung', in: ['back', 'beide'] }], then: { c: 'tuer', only: ['ohne'] }, message: 'Der BackCooler ersetzt die Tür auf der Rückseite.' },
+    ],
+    positions: [
+      ohneNr('OCP Rack {art.name}, 600 × 2.286 × 1.068 mm, {farbe.name}', ['farbe'], [{ farbe: '7035' }, { farbe: '9005' }]),
+      zubehoer('busbar', '48-V-Stromschiene', ja('busbar')),
+      zubehoer('powershelf', 'Powershelf 1 OU, 6 Netzteile', [{ c: 'powershelf', min: 1 }], '{powershelf}'),
+      zubehoer('bbu', 'Batterieeinschub 1 OU, 6 Module', [{ c: 'bbu', min: 1 }], '{bbu}'),
+      zubehoer('dlc', 'InRack DLC {leistung.name}', [{ c: 'kuehlung', in: ['dlc', 'beide'] }]),
+      zubehoer('back', 'BackCooler B 600', [{ c: 'kuehlung', in: ['back', 'beide'] }]),
+      zubehoer('manifold', 'Manifold {uqd.name}', ja('manifold'), 2),
+      zubehoer('schienen', 'Auflageschienen 21 Zoll, Paar', [{ c: 'schienen', min: 1 }], '{schienen}'),
+      zubehoer('seiten', 'Seitenwand', ja('seiten'), 2),
+      zubehoer('tuer1', 'Tür gelocht, hinten', [{ c: 'tuer', in: ['hinten', 'beide'] }]),
+      zubehoer('tuer2', 'Tür gelocht, vorn', [{ c: 'tuer', in: ['beide'] }]),
+    ],
+  });
+};
 /* ---------- IS-1 Sockelgestell (Flyer 0244/06.26) ---------- */
 export const gestell = () => kopf({
   name: 'IS-1 Sockelgestell', category: 'Racks', tagline: 'Aufbauhöhe 200 bis 600 mm für Kabel und Rohre unter dem Rack, bis 2.000 kg',

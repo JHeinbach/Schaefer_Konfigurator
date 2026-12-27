@@ -20,7 +20,6 @@ import { gehaeuse, grund, ohren } from './technik/teile.js';
 import { ansichtFuer } from './technik/allgemein.js';
 import { ANSICHTEN } from './technik/ansichten.js';
 import { EINBAU_ANSICHTEN } from './technik/einbauten.js';
-import { BESTAND } from './technik/bestand.js';
 
 export { GRUPPEN };
 
@@ -53,9 +52,10 @@ const ansichtVon = (id, t) => ANSICHTEN[id] || ansichtFuer({ ...t, front: t.fron
 
 /** Vollständiger Eintrag aus den Angaben der Liste */
 function eintrag(id, t) {
-  const [richtung, dT] = t.luft, e = { ...t, wattMax: t.wattMax ?? t.watt };
-  e.luft = { richtung, m3h: richtung === 'ohne' ? 0 : luftmenge(waermeInLuft(t), dT) };
-  e.bauen = BESTAND[id] && !ANSICHTEN[id] ? BESTAND[id] : (b, g) => bauplan(t, ansichtVon(id, t))(b, g);
+  const [richtung, dT] = t.luft, e = { ...t, wattMax: t.wattMax ?? t.watt, netzteile: t.netzteile || 0, ports: t.ports || 0 };
+  // Kühleinschub: die Luft trägt die Kühlleistung, nicht den eigenen Verbrauch
+  e.luft = { richtung, m3h: richtung === 'ohne' ? 0 : luftmenge(t.kuehlt ? t.kuehlt * 1000 : waermeInLuft(t), dT) };
+  e.bauen = bauplan(e, ansichtVon(id, e));
   return e;
 }
 export const TECHNIK = Object.fromEntries(Object.entries(LISTE).map(([id, t]) => [id, eintrag(id, t)]));

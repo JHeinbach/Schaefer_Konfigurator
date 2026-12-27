@@ -19,11 +19,11 @@ function rueckZwei(bl, stecker = 'c14', farbe = S.dunkel) {
 /** Festes Netzteil: Gerätestecker, zwei kleine Lüfter, Erdungsschraube */
 function rueckFest(bl) {
   rueckwand(bl, 1, 'zink', 1);
-  const a = bl.ebene(1), strom = [geraetestecker(a, 176, HE / 2, 0)];
+  const a = bl.ebene(1), strom = [geraetestecker(a, 146, HE / 2, 0)];
   for (const x of [-170, -126]) a.luefter(x, HE / 2, 36, 0);
   schlitze(a, -60, 60, 13, 31, 0, 4);
   if (!a.fern) {
-    a.scheibe('Erdungsschraube', S.gold, 130, HE / 2, 0, [[9, 1], [6, 3]]);
+    a.scheibe('Erdungsschraube', S.gold, 196, HE / 2, 0, [[9, 1], [6, 3]]);
     a.platte('Typenschild', S.weiss, 78, 116, 12, 32, 0, 0.2);
   }
   return { strom };
@@ -32,7 +32,7 @@ function rueckFest(bl) {
 /* ---------- Fronten mit 1 HE ---------- */
 /** Leuchten und Verwaltungsbuchse links neben einem Portfeld, das nach rechts versetzt ist */
 function verwaltung(bl, y0 = 0, x = -199) {
-  if (bl.fern) return [];
+  if (bl.fern) return [rj45(bl, x, y0 + 26, 2)];
   bl.platte('Statusleuchte', S.gruen, x - 8, x - 5.6, y0 + 36, y0 + 38.4, 2, 2.4);
   bl.platte('Statusleuchte', S.blau, x - 2, x + 0.4, y0 + 36, y0 + 38.4, 2, 2.4);
   const p = rj45(bl, x, y0 + 26, 2);
@@ -181,9 +181,8 @@ const router = {
       bl.scheibe('Rändelschraube', S.port, 200, y + 9, 3, [[6, 4]]);
       bl.scheibe('Rändelschraube', S.port, 86, y + 9, 3, [[6, 4]]);
     }
-    const mgmt = [];
+    const mgmt = [rj45(bl, -196, 12, 2), rj45(bl, -178, 12, 2)];
     if (!bl.fern) {
-      mgmt.push(rj45(bl, -196, 12, 2), rj45(bl, -178, 12, 2));
       usb(bl, -156, 12, 2);
       bl.leds('zeile|6', -204, 30, 66, 6, 2);
       schlitze(bl, -132, -72, 9, 35, 2, 6);
@@ -227,10 +226,10 @@ const kvm = {
   },
   hinten(bl) {
     rueckwand(bl, 1, S.dunkel, 1);
-    const a = bl.ebene(1), netz = [], strom = [geraetestecker(a, 194, 30, 0), geraetestecker(a, 158, 30, 0)];
+    const a = bl.ebene(1), netz = [], strom = [geraetestecker(a, 190, HE / 2, 0), geraetestecker(a, -190, HE / 2, 0)];
     for (let i = 0; i < 16; i++) for (const j of [1, 0]) { const x = -112 + i * 15.6; if (!a.fern) rj45(a, x, 13 + j * 17.5); }
     if (a.fern) for (const j of [1, 0]) a.platte('Ports', S.tief, -118, 128, 8 + j * 17.5, 18 + j * 17.5, 0, 0.2);
-    vga(a, -188, 30);
+    vga(a, 152, HE / 2);
     usb(a, -160, 30);
     usb(a, -160, 14);
     netz.push(rj45(a, -140, 14));

@@ -1,10 +1,11 @@
 /* Planbar: Filialschrank, Micro DC, Mini DC (Aufbau eines Eintrags: ../planbar.js).
    Maße und feste Belegung kommen aus filialPlan() und edgePlan() in ../edge.js, ohne ein 3D-Modell zu rechnen.
-   Zusätzlich zu den Feldern in planbar.js: schutzart(v), schall(v) in dB(A), hinweis(v) (was neben dem Schrank steht) */
+   Zusätzlich zu den Feldern in planbar.js: schutzart(v), schall(v) in dB(A), hinweis(v) (was neben oder vor dem Schrank steht) */
 import { filialeBauen, filialPlan, edgeBauen, edgePlan, STUFEN, AUSSEN } from '../edge.js';
 import { PDU_ARTEN } from '../pdu-arten.js';
 import { platzTiefe } from '../belegung.js';
 import { KUEHLER } from '../auslegung.js';
+import { mass } from '../masse.js';
 
 const ANLEITUNG = 'Bedienungsanleitung Edge Rack/Row (21.12.2023) S. 13–23', SEITEN = 'Produktseiten SCHÄFER IT-Systems';
 /** Kühlung je Bauart; der Kühler steht im Gehäuse, die Wärme geht über Wasser nach außen oder (Luft) in den Raum */
@@ -18,6 +19,9 @@ const KUEHLUNG = {
 const GEWICHT = { micro: { 6: 498 }, mini: { 10: 878, 30: 1374 } };
 /** Vorsicherung je Aufbau in Ampere (Anleitung) */
 const VORSICHERUNG = { micro: { 6: 40, 10: 63 }, mini: { 10: 63, 15: 63, 20: 63, 30: 80 } };
+
+/** Die Haube zählt nicht zur Schranktiefe */
+const ueberstand = haube => `Die Lüfterhaube steht ${mass('edge', haube)[2]} mm vor der Fronttür.`;
 
 const edgeEintrag = (art, name) => {
   const stufe = v => STUFEN[art][v.leistung];
@@ -47,7 +51,10 @@ const edgeEintrag = (art, name) => {
     },
     schutzart: v => (stufe(v).kuehlung === 'luft' ? null : 'IP54'),   // Datenblatt 0090/03.24; beim Micro DC 2 mit Lüftermodulen nicht genannt
     schall: v => (art === 'mini' && v.leistung === '30' ? 70 : 82),   // Anleitung: höchstens 82 dB(A), vier Racks höchstens 70 dB(A)
-    hinweis: v => (stufe(v).kuehlung === 'dlc' && v.usv !== 'nein' ? 'Die USV mit 50 kVA steht als eigenes Gerät neben dem Schrank.' : ''),
+    hinweis(v) {
+      if (stufe(v).kuehlung === 'luft') return ueberstand('haube');
+      return stufe(v).kuehlung === 'dlc' && v.usv !== 'nein' ? 'Die USV mit 50 kVA steht als eigenes Gerät neben dem Schrank.' : '';
+    },
     // Außeneinheit und USV-Standgerät gehören nicht zur Grundfläche und werden im Raum nicht mitgezeichnet
     bauen: (v, { grob = false, tueren = 0 } = {}) => edgeBauen({ ...v, aussen: 'nein', nurSystem: true }, art, { grob, tueren }),
   };
@@ -64,9 +71,10 @@ export const EDGE = {
     luft: v => (v.tuer === 'glas' ? { vorn: 0, hinten: 0, seiten: 0, oben: 0, unten: 0, getrennt: false } : { vorn: 0.03, hinten: 0, seiten: 0.06, oben: 0, unten: 0, getrennt: false }),
     // Produktseite: bis 1,5 kW ohne Kühlgerät. Filterlüfter 7680500: 250 m³/h, 45 W, 52 dB(A) (Cooling-Katalog)
     kuehlung: v => ({ kw: 1.5, art: 'luft', m3hLuft: v.tuer === 'glas' ? null : 250, m3hWasser: null, watt: v.tuer === 'glas' ? 0 : 45, wo: 'raum', beleg: 'Produktseite IT-Schrank für Filialen: bis 1,5 kW passiv; Filterlüfter 7680500' }),
-    strom: v => ({ watt: v.tuer === 'glas' ? 0 : 45, kw: null, phasen: +v.pdus ? (PDU_ARTEN[v.pdu].phasen3 ? 3 : 1) : 1, ampere: null, wege: +v.pdus || 1, pdu: +v.pdus ? v.pdu : null }),
+    strom: v => ({ watt: v.tuer === 'glas' ? 0 : 45, kw: null, phasen: +v.pdus ? (PDU_ARTEN[v.pdu]?.phasen3 ? 3 : 1) : 1, ampere: null, wege: +v.pdus || 1, pdu: +v.pdus ? v.pdu : null }),
     schutzart: v => (v.schutzart === '54' ? 'IP54' : 'IP20'),
     schall: v => (v.tuer === 'glas' ? null : 52),
+    hinweis: v => (v.tuer === 'glas' ? '' : ueberstand('haubeKlein')),
     // Die Palette steht vorn über: für die Planung mittig um den Nullpunkt gerückt
     bauen(v, { grob = false, tueren = 0 } = {}) {
       const b = filialeBauen(v, { grob, tueren }), vor = filialPlan(v).vor / 2;

@@ -5,7 +5,7 @@
    (fremde oder alte Felder fallen weg, Zahlen werden begrenzt). finde…() sucht über Kennungen.
    Maße in mm, Nullpunkt Raummitte, x nach rechts, z nach vorn, dreh in Grad gegen den Uhrzeigersinn (von oben).
    ===================================================================== */
-import { TECHNIK } from '../../werkzeug/bau/technik.js';
+import { techVon } from './technik.js';
 import { EINBAU } from '../../werkzeug/bau/belegung.js';
 import { PLANBAR } from '../../werkzeug/bau/planbar.js';
 import { ladeFelder, neueFelder, PROJEKT_FELDER, RAUM_FELDER } from './moduldaten.js';
@@ -158,4 +158,4 @@ export const buchstabe = i => (i < 26 ? '' : String.fromCharCode(64 + Math.floor
 /** Bezeichnung eines Platzes: eigener Name oder Reihe und Nummer („A03“) */
 export const platzName = (raum, reihe, platz) => platz.name || `${buchstabe(raum.reihen.indexOf(reihe))}${String(reihe.plaetze.indexOf(platz) + 1).padStart(2, '0')}`;
 /** Gerät einer Bestückung: neutrale Bibliothek, SCHÄFER-Einbau oder eigenes Gerät */
-export const geraetVon = (p, id) => p?.geraete?.find(g => g.id === id) || TECHNIK[id] || EINBAU[id] || null;
+export const geraetVon = (p, id) => p?.geraete?.find(g => g.id === id) || techVon(id) || EINBAU[id] || null;

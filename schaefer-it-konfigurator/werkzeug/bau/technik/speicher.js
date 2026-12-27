@@ -36,9 +36,9 @@ function rueckSpeicherHoch(bl, he, { n = 4, stecker = 'c14' } = {}) {
     else lueftereinschub(a, -214 + i * 107, 3, 104, 40, 0, S.dunkel, 2);
   }
   bl.platte('Steuereinheit', 'alu', -214, 214, 45, 2 * HE - 2 + 20, 0.6, 1.2);
-  const mgmt = [rj45(a, -130, 56)], netz = [0, 1].map(i => sfp(a, -96 + i * 19, 56));
+  const mgmt = [rj45(a, -74, 56)], netz = [0, 1].map(i => sfp(a, -40 + i * 19, 56));
   for (let i = 0; i < 6; i++) sfp(a, 20 + i * 24, 56, 0, 18);
-  if (!a.fern) { usb(a, -160, 56); schlitze(a, 20, 170, 72, 98, 0, 5); schlitze(a, -200, -60, 72, 98, 0, 5); }
+  if (!a.fern) { usb(a, -104, 56); schlitze(a, 20, 170, 72, 98, 0, 5); schlitze(a, -200, -60, 72, 98, 0, 5); }
   const y0 = 112, reihe = h - y0 - 3;
   for (let i = 0; i < 4; i++) lueftereinschub(a, -213 + i * 107, y0, 105, Math.min(reihe, 105), 0, S.dunkel, 1);
   if (reihe > 112) a.gitter('Abluftgitter', 'zink', -213, 213, y0 + 107, h - 3, 0, 1, { rand: 5, loch: 4.6, teilung: 5.6 });
@@ -170,10 +170,11 @@ function rueckFlash(bl) {
     strom.push(netzteil(a, 126, y0 + 10, 86, 40));
     a.platte('Steuereinheit', 'alu', -214, 122, y0, y0 + 63, 0, 1.6, 1);
     const k = a.ebene(1.6);
-    if (!j) mgmt.push(rj45(k, -190, y0 + 14)); else rj45(k, -190, y0 + 14);
-    for (let i = 0; i < 4; i++) { const p = sfp(k, -160 + i * 19, y0 + 14); if (!j && i < 2) netz.push(p); }
+    const v = rj45(k, -74, y0 + 14);
+    if (!j) mgmt.push(v);
+    for (let i = 0; i < 4; i++) { const p = sfp(k, -40 + i * 19, y0 + 14); if (!j && i < 2) netz.push(p); }
     for (let i = 0; i < 4; i++) { k.platte('Slotblech', S.port, -200 + i * 72, -134 + i * 72, y0 + 32, y0 + 48, 0, 0.8); for (const q of [0, 1]) sfp(k, -184 + i * 72 + q * 30, y0 + 40, 0.8, 18); }
-    schlitze(k, -70, 80, y0 + 6, y0 + 24, 0, 4);
+    schlitze(k, -200, -96, y0 + 6, y0 + 24, 0, 4);
     if (!k.fern) k.platte('Einschubhebel', S.hebel, 98, 104, y0 + 8, y0 + 54, 0, 9, 1);
   }
   return { strom, netz, mgmt };

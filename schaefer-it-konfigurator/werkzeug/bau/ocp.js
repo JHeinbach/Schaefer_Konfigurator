@@ -32,7 +32,7 @@ function staender(b, g, name, stoff, { s, y0, y1, punkte, t = T2, r = 1.5, loech
 /* ---------- Rahmen ---------- */
 /** Schlitzgruppen im Kabelfeld; x = Abstand von der Vorderkante des Felds, y = Höhe im Blech ab yu */
 function schlitze(yu, h) {
-  const l = [], unten = FUSS - yu, ok = (y, m) => y - m > 12 && y + m < h - 12, x4 = [36, 49, 76, 90].map(x => x);
+  const l = [], unten = FUSS - yu, ok = (y, m) => y - m > 12 && y + m < h - 12, x4 = [36, 49, 76, 90];
   for (const o of M('schlitzA')) { const y = o - 21 + unten; if (ok(y, 21)) for (const x of x4) l.push(langloch(x, y, 42, 7, true)); }
   for (const o of M('schlitzB')) { const y = o - 31 + unten; if (!ok(y, 31)) continue; for (const x of [39, 87]) for (const q of [-16, 16]) l.push(langloch(x, y + q, 24, 7, true)); for (const q of [-26, 0]) l.push(langloch(63, y + q, 22, 6)); }
   return l;
@@ -111,20 +111,19 @@ function tueren(b, ziel, w, stoff, rueck) {
 /** 19-Zoll-Ebenen zwischen den Innenprofilen: Lochwinkel vorn und hinten, n Höheneinheiten ab y */
 function reduktion(b, ziel, { y, n, zv, zh }) {
   const g = b.gruppe('19-Zoll-Ebenen', [0, 0, 0], { in: ziel }), l = n * N.he + 8, a0 = N.oeffnung / 2, br = INNEN - 3 - a0;
-  const loch = reihe(n, 4, 0, N.he, 0, (x, _, i) => [N.loch1, N.loch1 + N.loch2, N.loch1 + 2 * N.loch2].map(q => feldMitte(x + q, N.lochbreite / 2 - a0, N.vierkant, N.vierkant)).map(k => (void i, k))).flat();
+  const loch = reihe(n, 4, 0, N.he, 0, x => [N.loch1, N.loch1 + N.loch2, N.loch1 + 2 * N.loch2].map(q => feldMitte(x + q, N.lochbreite / 2 - a0, N.vierkant, N.vierkant))).flat();
   for (const s of [-1, 1]) for (const [z, blick] of [[zv, 1], [zh, -1]]) {
     // Querschnitt: Vorderschenkel mit Vierkantlochung, Seitenschenkel am Innenprofil
-    const d = VORN - z, tief = blick > 0 ? 52 : -52, pk = blick > 0 ? [[d + tief, INNEN - 5], [d, INNEN - 5], [d, a0]] : [[d, a0], [d, INNEN - 5], [d + tief, INNEN - 5]];
+    const d = VORN - z, tief = blick > 0 ? 96 : -45, pk = blick > 0 ? [[d + tief, INNEN - 5], [d, INNEN - 5], [d, a0]] : [[d, a0], [d, INNEN - 5], [d + tief, INNEN - 5]];
     staender(b, g, '19-Zoll-Lochwinkel', 'zink', { s, y0: y - 4, y1: y - 4 + l, punkte: pk, loecher: b.fern ? [] : blick > 0 ? [null, loch.map(k => k.map(p => ({ ...p, y: br - 2 - p.y, b: -p.b })))] : [loch, null] });
   }
   return g;
 }
 /** 48-V-Stromschiene: Erdungsgehäuse als U, zwei vernickelte Leiter mit Isolator, Halter oben, unten und an der Querstrebe */
 function stromschiene(b, ziel, { y0, y1, halter }) {
-  const { breite: B, tiefe: T, spalt, steg, isolator, erde: [ev, el] } = M('schiene'), dP = M('datum') + M('schieneP'), g = b.gruppe('48-V-Stromschiene', [0, y0, zu(dP)], { in: ziel }), h = y1 - y0, hin = -(T - isolator), leiter = 'pulver:#B9BCC0', le = B / 2 - spalt / 2;
+  const { breite: B, tiefe: T, spalt, steg, isolator, erde: [ev, el] } = M('schiene'), dP = M('datum') + M('schieneP'), g = b.gruppe('48-V-Stromschiene', [0, y0, zu(dP)], { in: ziel }), h = y1 - y0, hin = -(T - isolator), leiter = 'pulver:#B9BCC0';
   b.kant('Schienengehäuse', 'schwarz', { o: [0, h, 0], u: X, v: Z, laenge: h, punkte: [[-B / 2, ev - el + 3], [-B / 2, hin], [B / 2, hin], [B / 2, ev - el + 3]], t: 2, r: 1.5, in: g });
   for (const s of [-1, 1]) b.kasten('Erdungsschenkel', leiter, s > 0 ? spalt / 2 : -B / 2, s > 0 ? B / 2 : -spalt / 2, 0, h, ev - el, ev, { r: 2, achse: 'y', in: g });
-  void le;
   b.kasten('Leiter 48 V', 'kupfer', 0.3, steg / 2, 6, h - 6, hin + 8, 0, { in: g });
   b.kasten('Leiter Rückleitung', leiter, -steg / 2, -0.3, 6, h - 6, hin + 8, -1.5, { in: g });
   b.kasten('Isolator', 'kunststoff:#C9423A', -steg / 2, steg / 2, 4, h - 4, 0.05, isolator, { r: 1.4, achse: 'y', in: g });
@@ -160,8 +159,8 @@ export function ocpIn(b, ziel, w, { weitere = {}, geraet19 = null } = {}) {
   const g = b.gruppe('OCP Rack', [0, 0, 0], { in: ziel }), stoff = 'lack:' + (w.farbe || 9005), misch = w.art === 'misch', dlc = w.kuehlung === 'dlc' || w.kuehlung === 'beide', back = w.kuehlung === 'back' || w.kuehlung === 'beide', mani = w.manifold === 'ja';
   const plan = belegungOcp(w, weitere), felder = felderOcp(w), strebe = M('strebe'), anschluesse = [];
   rahmen(b, g, w, stoff); tueren(b, g, w, stoff, back); querstrebe(b, g, strebe, stoff);
-  // 19-Zoll-Bereich unten: für den InRack DLC oder im gemischten Rack
-  const zv = VORN - mass('kuehl', 'dlcVorn'), zh = zv - 747, n19 = misch ? MISCH_HE : dlc ? 6 : 0, y19 = BASIS + 4;
+  // 19-Zoll-Bereich unten: für den InRack DLC oder im gemischten Rack; die Haube des Einschubs (110) schließt vorn mit dem Rahmen ab
+  const zv = VORN - 112, zh = zu(925), n19 = misch ? MISCH_HE : dlc ? 6 : 0, y19 = BASIS + 4;
   if (n19) reduktion(b, g, { y: y19, n: n19, zv, zh });
   if (misch) b.wanne('Trennboden', 'zink', { o: [-INNEN + 2, ouY(MISCH_OU + 1) - 1, zu(970)], u: Z, v: X, b: 760, h: M('innen') - 4, t: T15, r: 1.5, kanten: { links: [12], rechts: [12] }, in: g });
   if (w.busbar === 'ja') { const yu = misch ? ouY(MISCH_OU + 1) + 6 : dlc ? ouY(7) - 4 : BASIS + 4; stromschiene(b, g, { y0: yu, y1: HOEHE - M('kopf') - 6, halter: [yu + 40, ouY(strebe) + 24, HOEHE - M('kopf') - 40] }); }
@@ -179,15 +178,16 @@ export function ocpIn(b, ziel, w, { weitere = {}, geraet19 = null } = {}) {
   const belegt = he => he === strebe || (dlc && !misch && he <= 6) || (misch && he <= MISCH_OU) || plan.plaetze.some(p => { const q = misch ? p.he - MISCH_HE + MISCH_OU : p.he; return p.feld === felder.length - 1 && he >= q && he < q + p.hoehe; });
   for (const schritt of [2, 1]) for (let he = 1; he <= M('anzahl') && frei > 0; he += schritt) if (!belegt(he) && !schienen.has(he)) { auflageschiene(b, g, he); schienen.add(he); frei--; }
   // Flüssigkeitskühlung: Einschub unten, Manifolds hinten beidseits, Schläuche zu den Geräten
-  let kuehl = null; if (dlc) { kuehl = inRackDlc(b, g, { art: w.leistung, y: BASIS + 2, z: zv }); dlcAuflage(b, g); }
+  let kuehl = null; if (dlc) { kuehl = inRackDlc(b, g, { art: w.leistung, y: BASIS + 4, z: zv }); dlcAuflage(b, g); }
   const wasser = { dlc: kuehl, manifold: [] };
   if (mani) for (const s of [-1, 1]) {
-    const m = manifold(b, g, { typ: 1800, uqd: w.uqd, x: s * M('verteilerX'), y: BASIS + 62, z: zu(M('datum') + M('verteilerZ')) - 25, kreis: s < 0 ? 'vor' : 'rueck', seite: -s, halter: false }), belegtK = new Set(); wasser.manifold.push(m);
+    const m = manifold(b, g, { typ: 1800, uqd: w.uqd, x: s * M('verteilerX'), y: BASIS + 200, z: zu(M('datum') + M('verteilerZ')) - 25, kreis: s < 0 ? 'vor' : 'rueck', seite: -s }), belegtK = new Set(); wasser.manifold.push(m);
     if (!b.fern) for (const a of kopf) {
       const p = a.wasser[s < 0 ? 0 : 1], i = m.kupplungen.map((k, j) => [Math.abs(k[1] - p[1] - 4), j]).filter(([, j]) => !belegtK.has(j)).sort((x, y) => x[0] - y[0])[0]?.[1]; if (i === undefined) continue; belegtK.add(i);
       schlauch(b, g, { von: p, nach: m.kupplungen[i], s, kreis: s < 0 ? 'vor' : 'rueck', uqd: w.uqd });
     }
-    if (kuehl) { const a = kuehl.L.find(l => l.name === (s < 0 ? 'Sekundär Vorlauf' : 'Sekundär Rücklauf')), [mx, my, mz] = m.anschluss; b.rohr(`Verbindungsschlauch ${a.name}`, 'gummi', 40, [[a.x, a.y, a.z + 4], [a.x, a.y, Math.max(mz, a.z - 62)], [(a.x + mx) / 2, (a.y + my) / 2, mz], [mx, my, mz]], { ecke: 48, in: g }); }
+    if (kuehl) { const a = kuehl.L.find(l => l.name === (s < 0 ? 'Sekundär Vorlauf' : 'Sekundär Rücklauf')), [mx, my, mz] = m.anschluss; const xk = Math.abs(a.x) < 100 ? a.x : s * 85;
+      b.rohr(`Verbindungsschlauch ${a.name}`, 'gummi', 38, [[a.x, a.y, a.z + 4], [a.x, a.y, mz], ...(xk === a.x ? [] : [[xk, a.y + 40, mz]]), [xk, my, mz], [mx, my, mz]], { ecke: 46, in: g }); }
   }
   if (back) { const r = b.gruppe('Rückseite', [0, 0, -VORN - 2], { dreh: [0, 180, 0], in: g }); backCooler(b, r, { B: BREITE, H: HOEHE - FUSS, farbe: String(w.farbe || 9005), anschlag: 'links', oben: false }, FUSS + 2); }
   return { gruppe: g, plan, anschluesse, wasser, felder, schienen: schienen.size };
@@ -199,12 +199,12 @@ function dlcAuflage(b, g) {
 }
 export function ocpBauen(w, { grob = false, tueren: auf = 0, weitere, geraet19 } = {}) {
   const b = new Bau('OCP Rack'); b.fern = grob; b.tuerStand = auf || 0;
-  const v = auf === null ? { ...w, tuer: 'ohne' } : w, r = ocpIn(b, b.wurzel, v, { weitere, geraet19 }), back = w.kuehlung === 'back' || w.kuehlung === 'beide', t = v.tuer || 'ohne';
+  const v = auf === null ? { ...w, tuer: 'ohne' } : w, r = ocpIn(b, b.wurzel, v, { weitere, geraet19 });
   b.plan = r.plan; b.anschluesse = r.anschluesse; b.masse = ocpMasse(v);
   b.ansichten = [{ id: 'hinten', name: 'Rückseite', richtung: [-0.6, 0.25, -1.3], offen: true }, { id: 'ps', name: 'Stromversorgung', richtung: [-0.45, 0.35, 1], ziel: [0, ouY(20), VORN - 100], groesse: 800, offen: true }, { id: 'raster', name: 'Lochung im OU-Raster', richtung: [-0.9, 0.2, 0.6], ziel: [INNEN, ouY(24), zu(330)], groesse: 420, offen: true }];
   if (w.busbar === 'ja') b.ansichten.push({ id: 'schiene', name: 'Stromschiene und Manifold', richtung: [-0.35, 0.25, -1], ziel: [0, ouY(23), zu(1000)], groesse: 620, offen: true });
   if (r.wasser.dlc) b.ansichten.push({ id: 'dlc', name: 'InRack DLC', richtung: [-0.5, 0.4, 1], ziel: [0, BASIS + 140, VORN], groesse: 760, offen: true });
-  void back; void t; return b;
+  return b;
 }
 /** Außenmaß mit Türen und Kühltür, mittig um den Rahmen */
 export function ocpMasse(w) { const back = w.kuehlung === 'back' || w.kuehlung === 'beide', hinten = back ? mass('kuehl', 'back') + 2 : w.tuer && w.tuer !== 'ohne' ? OCP_TUER : 0, vorn = w.tuer === 'beide' ? OCP_TUER : 0; return { breite: BREITE, hoehe: HOEHE, tiefe: TIEFE + vorn + hinten }; }

@@ -12,12 +12,14 @@ import { mass, N } from './masse.js';
 import { TECHNIK } from './technik.js';
 import { belegung, hindernis, nameVon } from './belegung.js';
 import { einsetzen } from './rack.js';
-import { bodenmodul, TEILE } from './einbau.js';
+import { bodenmodul, bodenTiefe, TEILE } from './einbau.js';
 import { schrankPx, PX_HE } from './px.js';
 import { ntBox, slimline } from './nt.js';
 
 /** Abstand der beiden 19-Zoll-Ebenen im PX Rack je Tiefe (Rack-Katalog S. 55 bis 59) */
 const ABSTAND = { 600: 347, 800: 547, 1000: 747, 1200: 747 };
+/** Ausnahme laut S. 55: Netzwerkrack mit zweiflügliger Rücktür und Tiefe 1.000 hat 547 */
+const abstandVon = w => (w.ebenen === '1' ? 0 : w.art === 'netzwerk' && w.rueck === '2' ? 547 : ABSTAND[w.tiefe]);
 /** Platz für Stecker und Kabel hinter einem Gerät, wie beim IS-1 Rack */
 const STECKER = 60;
 const P = n => mass('px', n), T = n => mass('nt', n);
@@ -40,9 +42,24 @@ const beginnen = (name, { grob = false, tueren = 0 }) => {
   b.tuerStand = tueren || 0;
   return b;
 };
-/** Technik und SCHÄFER-Einbauten in die 19-Zoll-Ebene setzen, auf Wunsch verkabeln */
-function einrichten(b, s, w, { platz, felder, last, grob, frontboden = false }) {
-  const v = { ...w, platzTiefe: platz }, plan = belegung(v, felder);
+/** Tiefe der Dokumentenschublade mit 1 und 2 HE (Rack-Katalog, 19-Zoll-Zubehör) */
+const SCHUBLADE = { 1: 485, 2: 395 };
+/** SCHÄFER-Einbauten, die in diesem Schrank nicht gehen, herausnehmen und melden. abstand 0 = nur eine 19-Zoll-Ebene */
+function einbautenPruefen(b, w, { abstand, innen, frontboden, rangier }) {
+  const v = { ...w }, weg = (k, leer, grund) => { b.hinweise.push(grund); v[k] = leer; };
+  if (!rangier && +v.rangier) weg('rangier', 0, 'Rangierpanel: vor der 19-Zoll-Ebene ist bis zur Tür zu wenig Platz.');
+  if (v.schublade && v.schublade !== 'ohne') {
+    if (!abstand) weg('schublade', 'ohne', 'Dokumentenschublade: braucht zwei 19-Zoll-Ebenen.');
+    else if (SCHUBLADE[v.schublade] > innen) weg('schublade', 'ohne', `Dokumentenschublade: ${SCHUBLADE[v.schublade]} mm tief, Platz sind ${innen} mm.`);
+  }
+  if (+v.auszugboeden && !bodenTiefe(abstand, true)) weg('auszugboeden', 0, 'Fachboden Vollauszug: passt nicht zum Abstand der 19-Zoll-Ebenen.');
+  if (+v.fachboeden && !frontboden && !bodenTiefe(abstand, false)) weg('fachboeden', 0, 'Fachboden: passt nicht zum Abstand der 19-Zoll-Ebenen.');
+  return v;
+}
+/** Technik und SCHÄFER-Einbauten in die 19-Zoll-Ebene setzen, auf Wunsch verkabeln. rangier: vor der Ebene ist Platz für Rangierbügel */
+function einrichten(b, s, w, { platz, felder, last, grob, frontboden = false, rangier = true }) {
+  const abstand = s.ebenen[0].zv - s.ebenen[0].zh;
+  const v = { ...einbautenPruefen(b, w, { abstand, innen: platz + STECKER, frontboden, rangier }), platzTiefe: platz }, plan = belegung(v, felder);
   b.plan = plan;
   for (const id of new Set(plan.kein)) if (TECHNIK[id]) b.hinweise.push(`${nameVon(id)}: ${hindernis(id, v) || 'kein Platz mehr'}`);
   // Fachböden mit Frontbefestigung (NT, nur eine Ebene) setzt einsetzen() nicht: dort hängen Fachböden an zwei Ebenen
@@ -55,7 +72,7 @@ function einrichten(b, s, w, { platz, felder, last, grob, frontboden = false }) 
 
 /* ---------- PX Rack ---------- */
 export function pxBauen(w, o = {}) {
-  const B = +w.breite, H = +w.hoehe, Ti = +w.tiefe, b = beginnen('PX Rack', o), sockel = w.sockel === 'ja', offen = o.tueren === null, abstand = w.ebenen === '1' ? 0 : ABSTAND[Ti];
+  const B = +w.breite, H = +w.hoehe, Ti = +w.tiefe, b = beginnen('PX Rack', o), sockel = w.sockel === 'ja', offen = o.tueren === null, abstand = abstandVon(w);
   const vorn = w.art === 'server' ? 'loch' : 'glas', hinten = w.rueck === 'wand' ? 'wand' : w.art === 'server' ? 'loch' : 'zu';
   const s = schrankPx(b, { B, H, T: Ti, vorn: offen ? 'ohne' : vorn, hinten: offen && hinten !== 'wand' ? 'ohne' : hinten, geteilt: w.rueck === '2', seiten: w.seiten !== 'nein', abstand, luefter: (+w.luefter || 0) * 2, sockel, streben: +w.streben || 0, cschienen: +w.cschienen || 0, erdung: w.erdung === 'ja' });
   if (w.boden === 'ja') bodenmodul(b, s.g, { D: 500, G: Ti - 2 * P('stufe') - 6, y: s.yBoden - 15, mit: true });
@@ -86,14 +103,14 @@ export function ntBoxBauen(w, o = {}) {
   const b = beginnen('NT Box', o), he = +w.he, drei = w.bauart === 'dreiteilig';
   // Eine Kabelabfangschiene liegt der vormontierten Box bei
   const s = ntBox(b, { ...ntGemeinsam(w), he, T: drei ? 500 : +w.tiefe, art: w.bauart, stand: w.stand, tuer: o.tueren === null ? 'ohne' : 'glas', abfang: (w.bauart === 'montiert' ? 1 : 0) + (+w.abfang || 0) });
-  einrichten(b, s, { ...w, verkabelung: 'nein' }, { platz: PLATZ.box(w), felder: [he], last: LAST.box(w), grob: !!o.grob, frontboden: true });
+  einrichten(b, s, { ...w, verkabelung: 'nein' }, { platz: PLATZ.box(w), felder: [he], last: LAST.box(w), grob: !!o.grob, frontboden: true, rangier: false });
   b.ansichten = ntAnsichten(b.masse);
   return b;
 }
 export function ntMiniBauen(w, o = {}) {
   const b = beginnen('NT Mini Rack', o), loch = w.tuer === 'loch', schild = 'schwarz';
   const s = ntBox(b, { ...ntGemeinsam(w), he: 18, hoehe: T('miniHoehe')[1], T: 600, tuer: o.tueren === null ? 'ohne' : w.tuer, stand: 'stell', schild, abfang: +w.abfang || 0 });
-  einrichten(b, s, { ...w, verkabelung: 'nein' }, { platz: PLATZ.mini(), felder: [18], last: LAST.mini(), grob: !!o.grob, frontboden: true });
+  einrichten(b, s, { ...w, verkabelung: 'nein' }, { platz: PLATZ.mini(), felder: [18], last: LAST.mini(), grob: !!o.grob, frontboden: true, rangier: false });
   b.ansichten = ntAnsichten(b.masse, loch ? T('breite') / 2 - T('schloss') : undefined);
   return b;
 }

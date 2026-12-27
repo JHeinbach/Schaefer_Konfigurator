@@ -143,3 +143,120 @@ test('Betriebsgrenzen und Taupunkt', () => {
   assert.equal(K.grenzenPruefen(k, { wasserEin: 8, feuchte: 8 }).length, 1);
   assert.ok(Math.abs(K.taupunkt(8) - 10.7) < 0.2);
 });
+
+/* ---------- Modelle und Planbar-Einträge ---------- */
+const { registerHooks } = await import('node:module');
+registerHooks({ resolve: (s, c, n) => (s === './anzeige.js' ? { url: 'data:text/javascript,export const anzeigen=(k,b)=>b;', shortCircuit: true } : n(s, c)) });
+const { ROOT } = await import('./hilfen.mjs');
+const { ausOrdner } = await import('../werkzeug/koerper-datei.mjs');
+const pfad = await import('node:path');
+await (await import('../werkzeug/bau/koerper.js')).koerperLaden(ausOrdner(pfad.join(ROOT, 'werkzeug', 'bau')));
+const { jedesTeil, lochFehler, umfang, anwenden } = await import('../werkzeug/bau/kern.js');
+const { planbar } = await import('../werkzeug/bau/planbar.js');
+const { anschlussLage } = await import('../werkzeug/bau/kuehler.js');
+const { filterBauen } = await import('../werkzeug/bau/fluessig-produkt.js');
+
+/** Alle Kombinationen der Merkmale: { a: [1, 2], b: [3] } → [{ a: 1, b: 3 }, { a: 2, b: 3 }] */
+const kombinationen = merkmale => Object.entries(merkmale).reduce((liste, [name, werte]) => liste.flatMap(v => werte.map(w => ({ ...v, [name]: w }))), [{}]);
+const SIDE = { hoehe: ['2000', '2200'], tiefe: ['1000', '1200'], farbe: ['9005'], bauform: ['O', 'C', 'H', 'Y'], sockel: ['0', '200'], module: ['3', '5'], anschluss: ['U', 'O'], pumpe: ['ja'], zaehler: ['ja'], ansicht: ['zu', 'technik'] };
+const VARIANTEN = {
+  'sidecooler-enterprise': kombinationen(SIDE),
+  'sidecooler-hpc': kombinationen({ ...SIDE, hoehe: ['2200'], tiefe: ['1200'] }),
+  'sidecooler-dx': kombinationen({ ...SIDE, kw: ['4.5', '25'], bauform: ['O', 'C'], aussen: ['ja'] }),
+  backcooler: kombinationen({ breite: ['600', '700', '800'], hoehe: ['2000', '2200'], farbe: ['9005'], anschlag: ['links', 'rechts'], anschluss: ['oben', 'unten'], ivu: ['nein', 'ja'], ansicht: ['einzeln', 'rack'] }),
+  'slot-incooler': kombinationen({ hoehe: ['2000', '2200'], tiefe: ['1000', '1200'], seite: ['links', 'rechts'], anschluss: ['oben', 'unten'], ansicht: ['einzeln', 'rack'] }),
+  kaltwassersatz: [...kombinationen({ art: ['frei'], kw: ['11', '15', '27', '47'], version: ['master'], ansicht: ['zu', 'technik'] }), ...kombinationen({ art: ['inverter'], kwi: ['5', '8', '13', '18', '22', '26'] })],
+  einhausung: kombinationen({ gang: ['1000', '1800'], hoehe: ['2000'], tiefe: ['1200'], breite: ['800'], racks: ['2', '3'], farbe: ['7035'], tuer: ['mech', 'elek', 'ein', 'fluegel'], enden: ['beide', 'eins'], erhoehung: ['0', '100'], led: ['ja'], reihen: ['1', '2'], sockel: ['0'] }),
+};
+const spanne = k => {
+  const u = umfang(k);
+  return [u.x1 - u.x0, u.y1 - u.y0];
+};
+/** Dreiecke ungefähr wie in anzeige.js; in der Fernansicht entfallen dort Teile unter 26 mm und Löcher unter 34 mm */
+function dreiecke(bau, fern) {
+  let zahl = 0;
+  const ecken = k => k.reduce((s, p) => s + (p.b ? 12 : 1), 0);
+  jedesTeil(bau, t => {
+    for (const p of t.prismen) {
+      if (fern && Math.max(p.t, ...spanne(p.kontur)) < 26) continue;
+      zahl += 4 * [p.kontur, ...p.loecher.filter(l => !fern || Math.min(...spanne(l)) >= 34)].reduce((s, k) => s + ecken(k), 0);
+    }
+    if (t.rohr) zahl += t.rohr.punkte.length * (fern ? 30 : 60);
+  });
+  return zahl;
+}
+
+/** Die acht Ecken des Hüllquaders eines Prismas */
+function prismaEcken(p) {
+  const f = umfang(p.kontur);
+  const w = [p.u[1] * p.v[2] - p.u[2] * p.v[1], p.u[2] * p.v[0] - p.u[0] * p.v[2], p.u[0] * p.v[1] - p.u[1] * p.v[0]];
+  const ecken = [];
+  for (const x of [f.x0, f.x1]) for (const y of [f.y0, f.y1]) for (const z of [0, p.t]) {
+    ecken.push([0, 1, 2].map((i) => p.o[i] + p.u[i] * x + p.v[i] * y + w[i] * z));
+  }
+  return ecken;
+}
+
+for (const [id, varianten] of Object.entries(VARIANTEN)) {
+  test(`${id}: alle Ausführungen bauen, Maße stimmen, keine Löcher neben dem Blech`, () => {
+    const eintrag = planbar(id);
+    for (const v of varianten) {
+      const name = JSON.stringify(v);
+      const bau = eintrag.bauen(v, { grob: false, tueren: 0 });
+      assert.deepEqual(eintrag.masse(v), bau.masse, name);
+      assert.deepEqual(lochFehler(bau), [], name);
+      let unten = 0;
+      jedesTeil(bau, (t, m) => {
+        for (const p of t.prismen) {
+          for (const ecke of prismaEcken(p)) {
+            const punkt = anwenden(m, ecke);
+            assert.ok(punkt.every(Number.isFinite), `${t.name} ${name}`);
+            unten = Math.min(unten, punkt[1]);
+          }
+        }
+      });
+      assert.ok(unten > -0.6, `unter dem Boden: ${unten} ${name}`);
+    }
+  });
+  test(`${id}: Fernansicht hat deutlich weniger Dreiecke`, () => {
+    const eintrag = planbar(id);
+    const v = varianten[0];
+    const nah = dreiecke(eintrag.bauen(v, { grob: false, tueren: 0 }), false);
+    const fern = dreiecke(eintrag.bauen(v, { grob: true, tueren: 0 }), true);
+    assert.ok(fern < nah * 0.4, `nah ${nah}, fern ${fern}`);
+    assert.ok(eintrag.bauen(v, { grob: true, tueren: null }).wurzel.kinder.length > 0);
+  });
+}
+test('Planbar: Kühlung mit Ausblasrichtung, Luftmenge, Strom und Beleg', () => {
+  const e = planbar('sidecooler-enterprise');
+  const offen = e.kuehlung({ hoehe: '2200', tiefe: '1200', bauform: 'O' });
+  assert.deepEqual([offen.richtung, offen.ansaug, offen.wo], [['vorn'], ['hinten'], 'raum']);
+  const zu = e.kuehlung({ hoehe: '2200', tiefe: '1200', bauform: 'C', blasen: 'links' });
+  assert.deepEqual([zu.richtung, zu.ansaug, zu.wo], [['links'], ['links'], 'rack']);
+  assert.deepEqual(e.kuehlung({ hoehe: '2200', bauform: 'Y' }).richtung, ['links', 'rechts']);
+  for (const [id, varianten] of Object.entries(VARIANTEN)) {
+    const eintrag = planbar(id);
+    if (eintrag.gruppe !== 'kuehlung') continue;
+    for (const v of varianten) {
+      const k = eintrag.kuehlung(v);
+      assert.ok(k.kw > 0 && k.m3hLuft > 0 && k.watt >= 0 && k.beleg?.startsWith('K: ') && k.oeffnungen.length >= 2, id);
+      const l = eintrag.luft(v);
+      for (const f of ['vorn', 'hinten', 'seiten', 'oben', 'unten']) assert.ok(l[f] >= 0 && l[f] <= 1, `${id} ${f}`);
+    }
+  }
+  assert.equal(e.strom({ hoehe: '2200', netz: 'ja' }).wege, 2);
+  assert.equal(planbar('backcooler').strom({ breite: '800', hoehe: '2000', ivu: 'nein' }), null);
+  assert.ok(e.leergewicht({ hoehe: '2200', tiefe: '1200' }) > 100);
+  const kws = planbar('kaltwassersatz');
+  assert.equal(kws.kaeltemaschine({ art: 'frei', kw: '27' }).kw, 26.9);
+  assert.equal(kws.wartung({}), null);
+});
+test('Anschlüsse: Rohrbaugruppe nach Anleitung, im Serverraum dort, wo die Rohre ansetzen', () => {
+  const [vor, rueck] = anschlussLage({ H: 2200, T: 1200, anschluss: 'O' });
+  assert.equal(vor.pos[1] - rueck.pos[1], 150);
+  assert.ok(Math.abs(1200 / 2 - 1.5 - 755.1 - vor.pos[2]) < 1, `Abgang bei ${vor.pos[2]}`);
+  assert.deepEqual(anschlussLage({ H: 2000, T: 1200, anschluss: 'S', raum: true }).map(r => r.pos[0]), [-48, 48]);
+});
+test('Filterlüfter: alle Ausführungen bauen', () => {
+  for (const v of kombinationen({ art: ['luefter', 'austritt'], groesse: ['klein', 'gross'] })) assert.deepEqual(lochFehler(filterBauen(v)), []);
+});

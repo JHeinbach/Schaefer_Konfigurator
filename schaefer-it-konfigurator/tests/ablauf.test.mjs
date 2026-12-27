@@ -154,6 +154,7 @@ test('Abwehr: kaputte Pakete werden erklärt und nie übernommen', async () => {
   await mit(m => m.delete('bilder/fluegeltuerschrank.webp'), /fehlt im Paket/);
   await mit(m => m.set('modelle/schrank.glb', Buffer.from('ISO-10303-21; STEP-Datei')), /Keine GLB-Datei/);
   await mit(code("\nimport x from 'https://boese.example/x.js';"), /nicht möglich|Internet/);
+  await mit(code('\nconst x = "http://www.w3.org.boese.example/x.js", svg = "http://www.w3.org/2000/svg";'), /Internet/);
   await mit(code("\nfetch('/api/admin/team');"), /Netzwerkzugriffe/);
   await mit(code("\nimport './fehlt.js';"), /fehlt im Paket/);
 });

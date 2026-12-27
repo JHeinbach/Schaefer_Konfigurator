@@ -563,7 +563,7 @@ const KUEHLSAISON = [205, 227, 225, 225, 216, 215, 218, 197, 178, 158, 137, 109,
     kws      Größe des Kaltwassersatzes ('11' … '26') oder Objekt aus kaltwassersatz()
     anzahl   laufende Geräte, Vorgabe: so viele, dass sie den Bedarf am heißesten Tag decken. Die Last verteilt sich gleichmäßig
     vorlauf, ruecklauf  Wassertemperaturen in °C · ort: Schlüssel aus ORTE · nebenWatt: Ventilatoren der Kühler in W (laufen das ganze Jahr)
-    Rückgabe { kwh, kwhVerdichterbetrieb, kwhFrei, kwhNeben, waerme, eer, stundenFrei, stundenMisch, stundenVerdichter, freiAb, anzahl, fehltKwh, fehltStunden, anteilFrei, klassen } */
+    Rückgabe { kwh, kwhVerdichterbetrieb, kwhFreiBetrieb, kwhNeben, waerme, eer, stundenFrei, stundenMisch, stundenVerdichter, freiAb, anzahl, fehltKwh, fehltStunden, anteilFrei, klassen } */
 export function jahresenergie({ kw, kws, vorlauf = 18, ruecklauf = vorlauf + 6, ort = 'deutschland', anzahl, nebenWatt = 0 }) {
   const k = alsKws(kws);
   const klima = ORTE[ort];

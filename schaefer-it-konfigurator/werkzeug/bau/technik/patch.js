@@ -39,7 +39,7 @@ const platte = (bl, loecher, stoff = S.dunkel) => bl.blech('Patchfeld Front', st
 function rueck(reihen, art) {
   return function hinten(bl) {
     if (bl.fern) return {};
-    const a = bl.ebene(this.tiefe - RUMPF);
+    const a = bl.ebene(RUMPF - this.tiefe);
     if (bl.flach) rueckwand(a, 1, 'zink', 0.4);
     for (const { xs, y } of reihen) for (const x of xs) {
       if (art === 'lc') a.platte('LC-Kupplung', S.tuerkis, -x - 6.2, -x + 6.2, y - 4.6, y + 4.6, 0, 2);

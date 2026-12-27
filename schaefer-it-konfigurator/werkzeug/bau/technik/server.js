@@ -22,7 +22,7 @@ function rueckFlach(bl, he, { stecker = 'c14', karten = [] } = {}) {
   }
   return { strom, netz, mgmt };
 }
-/** Netzwerk, Verwaltung, Bildschirm und USB der Hauptplatine; Lage wie die Kabel sie erwarten */
+/** Netzwerk, Verwaltung, Bildschirm und USB der Hauptplatine. Rechts von x = −80 (von hinten gesehen) bleiben sie, damit die Glasfaser im Schrank ihre Spur behält */
 function anschluesse(a, xn, yn) {
   const mgmt = [rj45(a, xn - 34, yn)], netz = [0, 1].map(i => sfp(a, xn + i * 19, yn));
   vga(a, xn - 71, yn);
@@ -38,7 +38,7 @@ function rueckHoch(bl, he, { stecker = 'c14', n = 4, karten = [], gitter = true 
     if (i >= 4 - n) strom.push(netzteil(a, x, 3, 104, 40, stecker));
     else a.platte('Blindeinschub', S.dunkel, x, x + 104, 3, 43, 0, 2);
   }
-  const { netz, mgmt } = anschluesse(a, -96, 56);
+  const { netz, mgmt } = anschluesse(a, -40, 56);
   for (let i = 0; i < 10; i++) {
     const x = -200 + i * 40;
     slot(a, x, h - 108, 20, 98, 0, 'leer');
@@ -56,12 +56,13 @@ function rueckKi(bl, he) {
   const y0 = 2 * HE + 2;
   a.platte('Netzwerkeinschub', S.dunkel, -213, 213, y0, y0 + HE - 3, 0, 2, 1);
   const n = a.ebene(2);
-  mgmt.push(rj45(n, -196, y0 + 20));
-  rj45(n, -178, y0 + 20);
-  usb(n, -158, y0 + 15); usb(n, -158, y0 + 25);
-  vga(n, -130, y0 + 20);
-  for (const x of [-98, -76]) netz.push(sfp(n, x, y0 + 20, 0, 18));
-  for (let i = 0; i < 8; i++) sfp(n, -34 + i * 31, y0 + 20, 0, 21);
+  usb(n, -192, y0 + 15);
+  usb(n, -192, y0 + 25);
+  vga(n, -162, y0 + 20);
+  rj45(n, -92, y0 + 20);
+  mgmt.push(rj45(n, -74, y0 + 20));
+  for (const x of [-46, -24]) netz.push(sfp(n, x, y0 + 20, 0, 18));
+  for (let i = 0; i < 8; i++) sfp(n, 6 + i * 26, y0 + 20, 0, 21);
   for (const s of [-1, 1]) a.platte('Einschubhebel', S.hebel, s * 206 - 3, s * 206 + 3, y0 + 6, y0 + 34, 2, 8, 1);
   const ya = 3 * HE + 2, reihen = Math.max(1, Math.round((h - ya) / 90)), hoch = (h - ya - 2) / reihen;
   for (let j = 0; j < reihen; j++) for (let i = 0; i < 5; i++) lueftereinschub(a, -213 + i * 85.4, ya + j * hoch, 83.6, hoch - 2);
@@ -149,13 +150,17 @@ function mehrknoten(bl) {
 }
 function rueckKnoten(bl) {
   rueckwand(bl, 2);
-  const a = bl.ebene(1.2), strom = [netzteil(a, -43, 2, 86, 40, 'c20'), netzteil(a, -43, 45, 86, 40, 'c20')], netz = [], mgmt = [];
+  const a = bl.ebene(1.2), strom = [netzteil(a, 126, 2, 86, 40, 'c20'), netzteil(a, 126, 45, 86, 40, 'c20')], netz = [], mgmt = [];
   for (const s of [-1, 1]) for (const j of [0, 1]) {
-    const x0 = s < 0 ? -214 : 46, y0 = 2 + j * 43;
+    const x0 = s < 0 ? -214 : -45, y0 = 2 + j * 43;
     a.platte('Knoten', 'alu', x0, x0 + 168, y0, y0 + 40, 0, 1.5);
     const k = a.ebene(1.5);
-    mgmt.push(rj45(k, x0 + 14, y0 + 12));
-    for (const i of [0, 1]) netz.push(sfp(k, x0 + 36 + i * 18, y0 + 12));
+    const v = rj45(k, x0 + 14, y0 + 12), n = [0, 1].map(i => sfp(k, x0 + 36 + i * 18, y0 + 12));
+    // Im Schrank gezeichnet werden die Kabel eines Knotens; die der anderen lägen auf denselben Spuren
+    if (!j && s > 0) {
+      mgmt.push(v);
+      netz.push(...n);
+    }
     vga(k, x0 + 86, y0 + 12);
     slot(k, x0 + 6, y0 + 22, 66, 14);
     slot(k, x0 + 76, y0 + 22, 66, 14);
@@ -170,9 +175,13 @@ function blades(he, n, reihen) {
     for (let j = 0; j < reihen; j++) for (let i = 0; i < n; i++) {
       const x = -212 + i * dx, y = unten + j * dy, w = dx - 2, hoch = dy - 3;
       bl.platte('Blade', S.rahmen, x, x + w, y, y + hoch, -1, 3, 1);
+      if (bl.fern) {
+        bl.platte('Laufwerksrahmen', S.taste, x + 6, x + w - 6, y + hoch * 0.82, y + hoch * 0.86, 3, 4);
+        bl.platte('Lüftungsschlitze', S.tief, x + 5, x + w - 5, y + 16, y + hoch * 0.39, 3, 3.2);
+        continue;
+      }
       const quer = w > 34 ? 2 : 1, wl = Math.min(20, (w - 5) / quer - 1.5);
       for (let q = 0; q < quer; q++) laufwerke(bl, { x0: x + 3 + q * (wl + 2), y0: y + hoch * 0.42, nx: 1, ny: 1, dx: wl + 1.4, dy: Math.min(78, hoch * 0.44), hoch: true, dz: 3 });
-      if (bl.fern) continue;
       schlitze(bl, x + 5, x + w / 2 - 1.5, y + 16, y + hoch * 0.39, 3, Math.round(hoch / 16));
       schlitze(bl, x + w / 2 + 1.5, x + w - 5, y + 16, y + hoch * 0.39, 3, Math.round(hoch / 16));
       bl.platte('Auswurfhebel', S.taste, x + w / 2 - 5, x + w / 2 + 5, y + 2, y + 11, 3, 10, 1.5);
@@ -192,8 +201,12 @@ function rueckBlades(he) {
     for (let i = 0; i < 2; i++) {
       a.platte('Netzwerkmodul', S.dunkel, -213, 213, y1 + i * HE, y1 + (i + 1) * HE - 2, 0, 2, 1);
       const k = a.ebene(2), y = y1 + i * HE + 20;
-      for (let j = 0; j < 12; j++) { const p = sfp(k, -150 + j * 21, y, 0, 18); if (j < 4) netz.push(p); }
-      mgmt.push(rj45(k, 150, y));
+      [-164, -143, -122, -101, -44, -23, -2, 19, 40, 61, 82, 103].forEach((x, j) => {
+        const p = sfp(k, x, y, 0, 18);
+        if (!i && (j === 4 || j === 5)) netz.push(p);
+      });
+      const v = rj45(k, -74, y);
+      if (!i) mgmt.push(v);
       if (!k.fern) k.platte('Entriegelung', S.hebel, 196, 202, y - 12, y + 12, 0, 7, 1);
     }
     const ya = y1 + 2 * HE, reihen = he > 7 ? 2 : 1, hoch = (h - ya - 2) / reihen;
@@ -235,8 +248,8 @@ function rueckFluessig(bl) {
   const r = rueckHoch(bl, 4, { stecker: 'c20', karten: [0, 1, 2, 3], gitter: false }), a = bl.ebene(1.2);
   // Vor- und Rücklauf mit tropffreien Kupplungen, Kennring blau und rot
   for (const [x, farbe] of [[70, 'kunststoff:#1565C0'], [130, S.rot]]) {
-    a.scheibe('Kühlmittelkupplung', S.port, x, 56, 0, [[27, 6], [22, 12], [17, 16]]);
-    a.scheibe('Kennring', farbe, x, 56, 6, [[25, 5]]);
+    a.scheibe('Kühlmittelkupplung', S.port, x, 56, 0, [[27, 4], [22, 7], [17, 8]]);
+    a.scheibe('Kennring', farbe, x, 56, 4, [[25, 4]]);
   }
   return r;
 }
@@ -281,7 +294,9 @@ function rueckKi2(bl) {
   rueckwand(bl, 2);
   const a = bl.ebene(1.2), strom = [];
   for (const x of [-214, 128]) for (const y of [2, 45]) strom.push(netzteil(a, x, y, 86, 40));
-  const { netz, mgmt } = anschluesse(a, 34, 12);
+  const mgmt = [rj45(a, -74, 12)], netz = [0, 1].map(i => sfp(a, -40 + i * 19, 12));
+  vga(a, 16, 12);
+  for (const i of [0, 1]) usb(a, 48, 8.6 + i * 7);
   for (let i = 0; i < 4; i++) slot(a, -122 + i * 62, 26, 58, 15, 0, i ? 'leer' : 'qsfp');
   a.gitter('Abluftgitter', 'zink', -124, 124, 46, H(2) - 3, 0, 1, { rand: 4, loch: 5.4, teilung: 6.6 });
   return { strom, netz, mgmt };

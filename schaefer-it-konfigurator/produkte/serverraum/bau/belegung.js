@@ -20,17 +20,19 @@ export const HE_ZAHL = { 1200: 25, 1800: 38, 2000: 43, 2200: 47 }, HE_JE_FACH = 
 export const heFelder = w => { const k = { colo2: 2, colo3: 3 }[w.art] || 1; return k > 1 ? Array(k).fill(HE_JE_FACH[k][w.breite]?.[w.hoehe] || 13) : [HE_ZAHL[w.hoehe] || 43]; };
 export const heVon = (id, w = {}) => TECHNIK[id]?.he ?? (id === 'xr' && w.rangierart === 'stahl2' ? 2 : id === 'xs' ? Number(w.schublade) || 1 : id === 'xt' ? Number(w.brand) || 1 : 1);
 export const nameVon = id => (TECHNIK[id] || EINBAU[id])?.name || id;
-export const lesen = t => String(t || '').split('.').map(x => /^(\d{1,2})([a-z][a-z0-9])$/.exec(x)).filter(m => m && (TECHNIK[m[2]] || EINBAU[m[2]])).map(m => ({ he: +m[1], id: m[2] }));
+export const lesen = t => String(t || '').split('.').map(x => /^(\d{1,3})([a-z][a-z0-9])$/.exec(x)).filter(m => m && (TECHNIK[m[2]] || EINBAU[m[2]])).map(m => ({ he: +m[1], id: m[2] }));
 export const schreiben = l => [...l].sort((a, b) => a.he - b.he).map(x => `${x.he}${x.id}`).join('.');
-/** Größte Einbautiefe ab der vorderen 19-Zoll-Ebene; 60 mm bleiben hinten für Stecker und Kabel */
-export const platzTiefe = w => Number(w.tiefe) - 3 - (w.art?.startsWith('colo') && w.breite === '600' && w.tiefe === '1200' ? 162 : 112) - 60;
+/** Größte Einbautiefe ab der vorderen 19-Zoll-Ebene; 60 mm bleiben hinten für Stecker und Kabel. Andere Schränke als das IS-1 geben ihren Wert als w.platzTiefe mit (planbar.js: platzTiefe(v)) */
+export const platzTiefe = w => Number(w.platzTiefe) || Number(w.tiefe) - 3 - (w.art?.startsWith('colo') && w.breite === '600' && w.tiefe === '1200' ? 162 : 112) - 60;
 /** Warum ein Gerät nicht in dieses Rack passt, sonst '' */
 export function hindernis(id, w) { const t = TECHNIK[id]; if (!t) return ''; const p = platzTiefe(w); if (t.tiefe <= p) return ''; const n = ['800', '900', '1000', '1200'].find(T => t.tiefe <= platzTiefe({ ...w, tiefe: T })); return `${t.tiefe} mm tief, dafür braucht das Rack ${n ? `${Number(n).toLocaleString('de-DE')} mm` : 'mehr'} Tiefe.`; }
 const anzahl = w => { const n = k => Number(w[k]) || 0; return { xl: w.leuchte === 'ja' ? 1 : 0, xt: w.brand && w.brand !== 'ohne' ? 1 : 0, xm: w.monitoring === 'ja' ? 1 : 0, xr: n('rangier'), xb: n('buerstenblenden'), xs: w.schublade && w.schublade !== 'ohne' ? 1 : 0, xa: n('auszugboeden'), xf: n('fachboeden'), x0: n('blenden') }; };
 
-/** Plan und Merkmale → { plaetze: [{ he, id, hoehe, feld, unten, fest }], frei, kein: [Kennung …], n }. fest = Lage steht im Plan, kein = passt nicht */
-export function belegung(w, felder = heFelder(w)) {
+/** Plan und Merkmale → { plaetze: [{ he, id, hoehe, feld, unten, fest }], frei, kein: [Kennung …], n }. fest = Lage steht im Plan, kein = passt nicht.
+    gesperrt: fest belegte Höheneinheiten [{ he, hoehe }], z. B. USV und Verteiler im Micro DC (vorbelegt in planbar.js) */
+export function belegung(w, felder = heFelder(w), gesperrt = []) {
   const n = felder.reduce((a, x) => a + x, 0), start = felder.map((_, i) => felder.slice(0, i).reduce((a, x) => a + x, 0) + 1), voll = Array(n + 2).fill(false), plaetze = [], kein = [], rest = anzahl(w);
+  for (const q of gesperrt) for (let i = q.he; i < q.he + q.hoehe; i++) voll[i] = true;
   const feldVon = he => { let i = felder.length - 1; while (i > 0 && start[i] > he) i--; return i; }, passt = (he, h) => { if (he < 1 || he + h - 1 > n || feldVon(he) !== feldVon(he + h - 1)) return false; for (let i = he; i < he + h; i++) if (voll[i]) return false; return true; };
   const setzen = (he, id, fest) => { const h = heVon(id, w), f = feldVon(he); for (let i = he; i < he + h; i++) voll[i] = true; plaetze.push({ he, id, hoehe: h, feld: f, unten: he - start[f], fest }); };
   for (const { he, id } of lesen(w.bestueckung)) { if (TECHNIK[id]) { if (!hindernis(id, w) && passt(he, heVon(id, w))) setzen(he, id, true); else kein.push(id); } else if (rest[id] > 0 && passt(he, heVon(id, w))) { setzen(he, id, true); rest[id]--; } }

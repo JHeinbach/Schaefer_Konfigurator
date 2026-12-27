@@ -12,7 +12,7 @@ const SCHWARZ = S.dunkel;
 const waben = (bl, he, x0 = -214, x1 = 214) => bl.gitter('Frontgitter', SCHWARZ, x0, x1, 1, H(he), 0, 5, { rand: [12, he === 1 ? 7 : 11], loch: 7, teilung: 8.6, r: 2 });
 /** Bedienfeld einer USV: Anzeige, vier Tasten, Leuchten */
 function bedienfeld(bl, he, x0, x1) {
-  const h = H(he), hoch = Math.min(h - 16, 62), y = h - 9 - hoch;
+  const h = H(he), hoch = Math.min(h - 16, he === 2 ? 54 : 62), y = h - 9 - hoch;
   bl.platte('Bedienfeld', S.graphit, x0, x1, 1, h, 0, 5, 2);
   display(bl, 'tafel|Online|100 %', x0 + 12, y, x1 - x0 - 44, hoch, 5, he === 1 ? 2 : 4);
   if (bl.fern) return;
@@ -90,7 +90,7 @@ export const STROM = {
     vorn(bl) {
       waben(bl, 3, -214, 60);
       bedienfeld(bl, 3, 60, 214);
-      griff(bl, -196, 34, -196, H(3) - 34, 5, 24);
+      griff(bl, -196, 34, -196, H(3) - 34, 5, 20);
       return {};
     },
     hinten(bl) {
@@ -113,8 +113,8 @@ export const STROM = {
       rueckwand(bl, 3, SCHWARZ, 1);
       if (!bl.fern) {
         bl.platte('Typenschild', S.weiss, -170, -90, 40, 96, 1, 1.2);
-        bl.platte('Sicherungsschalter', S.mittel, 40, 84, 36, 100, 1, 14, 2);
-        bl.platte('Schalthebel', S.tief, 54, 70, 66, 86, 14, 22, 1);
+        bl.platte('Sicherungsschalter', S.mittel, 40, 84, 36, 100, 1, 9, 2);
+        bl.platte('Schalthebel', S.tief, 54, 70, 66, 86, 9, 15, 1);
       }
       return { bat: [batterie(bl, 150, 100), batterie(bl, 150, 34)] };
     },
@@ -214,9 +214,9 @@ export const STROM = {
     },
     hinten(bl) {
       rueckwand(bl, 2, SCHWARZ, 1);
-      const l = klemmkasten(bl, -90, 44, 3, 25);
-      lueftereinschub(bl, 60, 6, 148, 74, 1, S.graphit, 2);
-      if (!bl.fern) rj45(bl, 30, 30, 1);
+      const l = klemmkasten(bl, 118, 44, 3, 25);
+      lueftereinschub(bl, -208, 6, 148, 74, 1, S.graphit, 2);
+      if (!bl.fern) rj45(bl, -30, 30, 1);
       return { ein: [l[0], l[1]], aus: [l[2]] };
     },
   },
@@ -239,10 +239,10 @@ export const STROM = {
     },
     hinten(bl) {
       rueckwand(bl, 1, SCHWARZ, 1);
-      const a = bl.ebene(1), strom = [190, 150].map(x => geraetestecker(a, x, HE / 2, 0, 'c20'));
-      for (let i = 0; i < 8; i++) dose(a, 112 - i * 29, HE / 2, 0, 'c13');
-      dose(a, -128, HE / 2, 0, 'c19');
-      if (!a.fern) for (const x of [-186, -166]) a.platte('Sicherung', S.tief, x - 7, x + 7, 10, 34, 0, 5, 1);
+      const a = bl.ebene(1), strom = [190, -190].map(x => geraetestecker(a, x, HE / 2, 0, 'c20'));
+      for (let i = 0; i < 8; i++) dose(a, 104 - i * 29, HE / 2, 0, 'c13');
+      dose(a, -136, HE / 2, 0, 'c19');
+      if (!a.fern) for (const x of [136, 154]) a.platte('Sicherung', S.tief, x - 7, x + 7, 10, 34, 0, 5, 1);
       return { strom };
     },
   },
@@ -251,7 +251,7 @@ export const STROM = {
     stoff: SCHWARZ,
     rahmen: false,
     vorn(bl) {
-      bl.platte('Frontplatte', SCHWARZ, -214, 214, 1, H(1), 0, 3, 1);
+      bl.platte('Frontplatte', S.mittel, -214, 214, 1, H(1), 0, 3, 1);
       for (let i = 0; i < 8; i++) dose(bl, -150 + i * 31, HE / 2, 3, 'c13');
       for (let i = 0; i < 2; i++) dose(bl, 104 + i * 36, HE / 2, 3, 'c19');
       if (bl.fern) { bl.platte('Dosen', S.tief, -163, 156, 12, 32, 3, 3.2); return {}; }
@@ -294,8 +294,8 @@ export const STROM = {
     },
     hinten(bl) {
       rueckwand(bl, 2, S.hell, 1);
-      const a = bl.ebene(1), strom = [184, 140].map(x => geraetestecker(a, x, 24, 0, 'c20'));
-      for (let i = 0; i < 5; i++) schlitze(a, -200 + i * 58, -152 + i * 58, 14, 74, 0, 7);
+      const a = bl.ebene(1), strom = [188, -188].map(x => geraetestecker(a, x, 24, 0, 'c20'));
+      for (let i = 0; i < 5; i++) schlitze(a, -140 + i * 58, -92 + i * 58, 14, 74, 0, 7);
       return { strom };
     },
   },

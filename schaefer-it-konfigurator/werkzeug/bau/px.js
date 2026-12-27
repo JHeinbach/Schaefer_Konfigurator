@@ -20,6 +20,17 @@ export const PX_HE = { 1200: 25, 1600: 34, 2000: 43 };
 /** Außenkante des 19-Zoll-Lochwinkels ab Mitte: 225 + 26 */
 const WINKEL_AUSSEN = N.oeffnung / 2 + mass('is1', 'winkel').front;
 
+/** Fernansicht der 19-Zoll-Ebenen: Lochwinkel als glatte Winkel ohne Lochung, Rückgabe wie ebenen() in is1.js */
+function ebenenFern(b, { yu, yo, n, zv, abstand, in: ziel }) {
+  const g = b.gruppe('19-Zoll-Ebenen', [0, 0, 0], { in: ziel }), zh = zv - abstand, innen = N.oeffnung / 2, t = mass('is1', 'profil19'), tief = mass('is1', 'winkel').seite;
+  for (const [z, blick] of abstand ? [[zv, 1], [zh, -1]] : [[zv, 1]]) for (const s of [-1, 1]) {
+    const x0 = Math.min(s * innen, s * WINKEL_AUSSEN), x1 = Math.max(s * innen, s * WINKEL_AUSSEN), xs = s > 0 ? x1 - t : x0;
+    b.kasten('19-Zoll-Lochwinkel', 'zink', x0, x1, yu, yo, Math.min(z, z - blick * t), Math.max(z, z - blick * t), { in: g });
+    b.kasten('19-Zoll-Lochwinkel', 'zink', xs, xs + t, yu, yo, Math.min(z - blick * t, z - blick * tief), Math.max(z - blick * t, z - blick * tief), { in: g });
+  }
+  return { zv, zh, y: yu + Math.max(0.2, (yo - yu - n * N.he) / 2), n, x: 0, gruppe: g };
+}
+
 export function schrankPx(b, o) {
   const { B, T, H } = o, g = b.gruppe('PX Rack', [0, 0, 0]);
   const fuss = M('fuss'), y0 = fuss + (o.sockel ? 100 : 0), P = M('profil'), K = M('kopf');
@@ -35,7 +46,7 @@ export function schrankPx(b, o) {
   tuerenUndWaende(b, m, o);
 
   const nh = M('nutz')[PX_HE[H]], yu = y0 + K, zv = T / 2 - M('vorn');
-  const e = ebenen(b, { yu, yo: yu + nh, n: PX_HE[H], zv, abstand: o.abstand || 0, in: g });
+  const lage = { yu, yo: yu + nh, n: PX_HE[H], zv, abstand: o.abstand || 0, in: g }, e = b.fern ? ebenenFern(b, lage) : ebenen(b, lage);
   for (const [z, blick] of o.abstand ? [[e.zv, 1], [e.zh, -1]] : [[e.zv, 1]]) befestigungswinkel(b, m, z, blick, yu, yu + nh);
 
   if (o.streben) systemstreben(b, m, o.streben);

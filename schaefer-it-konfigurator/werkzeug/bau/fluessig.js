@@ -21,7 +21,7 @@ function schlitzfeld(x, y, b, h) {
     Rückgabe: L = Anschlüsse in Schranklage [{ x, y, z, name }], z = Ende des Stutzens */
 export function inRackDlc(b, ziel, { art, x = 0, y, z, klar = false, innen = true }) {
   const [B, H, T] = M('dlc'), ex = art === 'extreme', g = b.gruppe(`InRack DLC ${ex ? 'Extreme' : 'Standard'}`, [x, y, z], { in: ziel }), fern = b.fern;
-  const zf = 110, zr = zf - T, [st, sx, hs] = M('dlcStufe'), tiefer = ex ? sx : st, F = M('dlcFront'), A = B / 2, haut = klar ? 'acryl:#AEB9C4' : 'lack:9005';
+  const zf = 110, zr = zf - T, [st, sx, hSt, hEx] = M('dlcStufe'), tiefer = ex ? sx : st, hs = ex ? hEx : hSt, F = M('dlcFront'), A = B / 2, haut = klar ? 'acryl:#AEB9C4' : 'lack:9005';
   const aus = anschluesse(ex).map(a => ({ ...a, z: a.y > hs ? zr : zr + tiefer, lang: ex && a.y > hs ? 38 : 24.5 }));
   gehaeuse(b, g, { B, H, A, zr, tiefer, hs, haut, ex, fern });
   haube(b, g, { B, H, A, zf, F, haut, ex, fern });
@@ -126,7 +126,7 @@ function innenleben(b, g, { A, zr, ex, aus, klar }) {
     leitung('Sekundär Vorlauf', [[sv.x, sv.y, z0 + 96], [sv.x, sv.y, -200], [-150, sv.y, -200], [-150, 150, -200]], 40);
     leitung('Sekundär Rücklauf', [[sr.x, sr.y, z0 + 96], [sr.x, sr.y, -760], [20, sr.y, -720], [-40, 100, -560], [-40, 100, -240], [-26, 150, -200]], 50);
     for (const [px, py, pz, a] of [[pr.x, pr.y - 8, -760, 'z'], [pr.x, pr.y - 8, -700, 'z'], [-40, pr.y - 8, -640, 'x'], [pv.x, pv.y, -600, 'z'], [pv.x, pv.y, -420, 'z'], [-34, pv.y, -330, 'x'], [sv.x, sv.y, -520, 'z']]) fitting([px, py, pz], a);
-    for (const [px, py, pz] of [[pv.x + 30, pv.y + 28, -470], [-70, pr.y + 20, -640]]) { b.dreh('Drucksensor', 'edelstahl', [[20, 12], [26, 26], [16, 14]], [px, py, pz], 'y', { in: g }); b.rohr('Sensorkabel', 'kabel:#17181A', 5, Array.from({ length: 26 }, (_, i) => [px + 30 + Math.cos(i * 0.7) * 17, py + 6 + i * 0.7, pz + Math.sin(i * 0.7) * 17]), { ecke: 4, in: g, still: true }); }
+    for (const [px, py, pz] of [[pv.x + 26, pv.y, -470], [-70, pr.y - 8, -668]]) { b.dreh('Drucksensor', 'edelstahl', [[20, 12], [26, 26], [16, 14]], [px, py, pz], pz < -600 ? '-z' : 'x', { in: g }); b.rohr('Sensorkabel', 'kabel:#17181A', 5, Array.from({ length: 26 }, (_, i) => [px + (pz < -600 ? 0 : 66) + Math.cos(i * 0.7) * 17, Math.min(py + 34, 232) + i * 0.7, pz - (pz < -600 ? 66 : 0) + Math.sin(i * 0.7) * 17]), { ecke: 4, in: g, still: true }); }
     b.kasten('Kabelkanal', 'grau', -A + 6, -A + 26, 196, 226, -640, -240, { in: g });
     if (klar) b.rohr('Spiralkabel', 'kabel:#1C1E21', 4, Array.from({ length: 300 }, (_, i) => [-A + 40 + Math.cos(i * 0.9) * 9, 236 + Math.sin(i * 0.9) * 9, -200 - i * 1.4]), { ecke: 2, in: g, still: true });
   } else {
@@ -153,7 +153,7 @@ export function manifold(b, ziel, { typ, uqd, x, y, z, kreis: kr = 'vor', anschl
   for (const u of [1, -1]) {
     const y0 = u > 0 ? hh + L0 : hh, pk = [[47, 9], [47, hh], [4, hh], [-h, 16], [-h, 0.2]].map(([a, c]) => [a * s, c * u]), um = s * u < 0;
     b.kant('Halter', 'zink', { o: [0, y0, -h], u: X, v: Y, laenge: 2 * h, punkte: um ? pk.reverse() : pk, t: 3, r: 3, in: g });
-    b.prisma('Halter Lasche', 'zink', { o: [0, y0, h - 3], t: 3, kontur: vieleck([[-h + 3.2, 0.2], [43.8, 9], [43.8, hh - 3.2], [5, hh - 3.2], [-h + 3.2, 15]].map(([a, c]) => [a * s, c * u])), loecher: fern ? [] : [16, 33].map(a => langloch(a * s, u * (hh - 20), 20, 7, true)), in: g });
+    b.prisma('Halter Lasche', 'zink', { o: [0, y0, h - 3], t: 3, kontur: vieleck([[-h + 3.2, 0.2], [h, 0.2], [43.8, 9], [43.8, hh - 3.2], [5, hh - 3.2], [-h + 3.2, 15]].map(([a, c]) => [a * s, c * u])), loecher: fern ? [] : [16, 33].map(a => langloch(a * s, u * (hh - 20), 20, 7, true)), in: g });
   }
   // Kupplungen
   for (const v of hoehen) b.baustein(`uqd|${uqd}|${kr}|${fern ? 1 : 0}`, `UQD${uqd} Kupplung`, q => kupplung(b, q, { d: uq, l: tip, farbe }), { pos: [s * h, v, 0], dreh: [0, s > 0 ? 0 : 180, 0], in: g, grob: fern });
@@ -168,21 +168,21 @@ export function manifold(b, ziel, { typ, uqd, x, y, z, kreis: kr = 'vor', anschl
   return { g, kupplungen: hoehen.map(v => wo([s * (h + tip), v, 0])), anschluss: wo([s * (h + 36), yt, 0]), richtung: wo([s * (h + 37), yt, 0]).map((v, i) => v - wo([s * (h + 36), yt, 0])[i]) };
 }
 /** Unterhalb des unteren Halters steht die Entleerung so weit vor */
-export const MANIFOLD_UNTEN = 34;
+export const MANIFOLD_UNTEN = 12;
 /** Kupplungsdose UQD, Achse +x: Schaft aus Messing, Kopf aus Edelstahl, farbiger Ring für Vor- und Rücklauf */
 function kupplung(b, g, { d, l, farbe }) {
   if (b.fern) { b.zylinder('Kupplung', 'edelstahl', d * 0.8, l, [0, 0, 0], 'x', { in: g, still: true }); return; }
-  b.dreh('Kupplungsschaft', 'messing', [[d * 0.92, 4], [d * 0.62, l * 0.34]], [0, 0, 0], 'x', { in: g }); const q = 4 + l * 0.34;
-  b.dreh('Kupplungskopf', 'edelstahl', [[d, l * 0.22], [d * 0.9, 1.5], [d, l - q - l * 0.22 - 1.5, d * 0.62]], [q, 0, 0], 'x', { in: g });
-  b.zylinder('Kennring', `kunststoff:${farbe}`, d * 0.96, 1.4, [q + l * 0.22, 0, 0], 'x', { in: g, still: true });
-  b.zylinder('Ventilkegel', 'schwarz', d * 0.6, 1, [l - 5, 0, 0], 'x', { in: g, still: true });
+  b.dreh('Kupplungsschaft', 'messing', [[d * 0.78, 4], [d * 0.5, l * 0.34]], [0, 0, 0], 'x', { in: g }); const q = 4 + l * 0.34;
+  b.dreh('Kupplungskopf', 'edelstahl', [[d * 0.84, l * 0.22], [d * 0.74, 1.5], [d * 0.84, l - q - l * 0.22 - 1.5, d * 0.54]], [q, 0, 0], 'x', { in: g });
+  b.zylinder('Kennring', `kunststoff:${farbe}`, d * 0.82, 1.4, [q + l * 0.22, 0, 0], 'x', { in: g, still: true });
+  b.zylinder('Ventilkegel', 'schwarz', d * 0.52, 1, [l - 5, 0, 0], 'x', { in: g, still: true });
 }
 /** Außendurchmesser der Geräteschläuche je Kupplungsgröße (Annahme: Nennweite der Kupplung in Achtelzoll und 3 mm Wand) */
 const SCHLAUCH = { '02': 12, '04': 16, '06': 19, '08': 25 };
 /** Schlauch von einem Gerät (Stutzen nach hinten) zu einer Kupplung (Achse quer, s = Seite des Manifolds) mit Stecker und Kennring */
 export function schlauch(b, g, { von, nach, s, kreis: kr, uqd }) {
   const d = SCHLAUCH[uqd], [x0, y0, z0] = von, [x1, y1, z1] = nach, sl = 26, farbe = kr === 'vor' ? VOR : RUECK, xe = x1 - s * sl, xm = (x0 + xe) / 2;
-  b.dreh('Stecker UQD', 'edelstahl', [[d * 0.8, 6], [d + 3, sl - 6]], [x1 + s * 4, y1, z1], s > 0 ? '-x' : 'x', { in: g }); b.zylinder('Kennring', `kunststoff:${farbe}`, d + 4, 3, [x1 - s * 12, y1, z1], s > 0 ? '-x' : 'x', { in: g, still: true });
+  b.dreh('Stecker UQD', 'edelstahl', [[d * 0.6, 6], [d + 3, sl - 6]], [x1 + s * 4, y1, z1], s > 0 ? '-x' : 'x', { in: g }); b.zylinder('Kennring', `kunststoff:${farbe}`, d + 4, 3, [x1 - s * 12, y1, z1], s > 0 ? '-x' : 'x', { in: g, still: true });
   b.rohr(kr === 'vor' ? 'Schlauch Vorlauf' : 'Schlauch Rücklauf', 'gummi:#1D1F22', d, [[x0, y0, z0 + 4], [x0, y0, z1], [xm, y0, z1], [xm + s * 8, y1, z1], [xe + s * 2, y1, z1]], { ecke: Math.min(24, Math.abs(z1 - z0)), in: g });
 }
 /** Zwei Manifolds seitlich im IS-1 Rack, Kupplungen nach hinten, mit Wellschläuchen an die Sekundärseite des InRack DLC angeschlossen (wie im Produktbild); w: { manifold, uqd, y } */
@@ -270,14 +270,13 @@ function entgaser(b, g, { gelb, fern }) {
   // Gelbes Gehäuse als gekantetes Blech, rechte Seite mit Serviceausschnitt und Anschlüssen
   const seite = rechteck(0, 0, 330, h - 20), loch = [feldMitte(262, 640, 46, 250, 8), kreis(132, 320, 46), kreis(132, 210, 46), kreis(60, 150, 26), kreis(100, 120, 26)];
   b.prisma('Entgasergehäuse Seite', gelb, { o: [x1 + 1.5, 20, zm], u: NZ, v: Y, t: 1.5, kontur: seite, loecher: fern ? [] : loch, blech: true, in: g }); b.prisma('Entgasergehäuse Seite', gelb, { o: [x0, 20, zm - 330], u: Z, v: Y, t: 1.5, kontur: seite, blech: true, in: g });
-  b.kasten('Entgasergehäuse Rückwand', gelb, x0 + 0.2, x1 - 0.2, 20, h, zm - 330, zm - 328.5, { in: g }); b.kasten('Entgasergehäuse Deckel', gelb, x0 + 0.2, x1 - 0.2, h - 1.5, h, zm - 328, zm, { loecher: [kreis(-0 + 328 - 128 - 0, 165, 292)].slice(0, 0), in: g });
+  b.kasten('Entgasergehäuse Rückwand', gelb, x0 + 0.2, x1 - 0.2, 20, h, zm - 330, zm - 328.5, { in: g }); b.kasten('Entgasergehäuse Deckel', gelb, x0 + 0.2, x1 - 0.2, h - 1.5, h, zm - 328, zm, { in: g });
   b.schild('Typenschild', 'text|Vakuumentgaser|#33373B|#D9DDE0', { o: [x1 + 1.8, 900, zm - 190], u: NZ, b: 78, h: 116, in: g });
   // Schwarze Haube: Querschnitt von oben gerundet, Oberseite schräg nach vorn
-  const q = Math.tan(Math.PI / 8), haube = d => vieleck([[x0 + d, 0], [x1 - d, 0], [x1 - d, 190 - d, q], [x1 - 96, 278 - d], [x0 + 96, 278 - d, q], [x0 + d, 190 - d]]);
-  b.prisma('Entgaserhaube', 'schwarz', { o: [0, 20, zm + 1], u: X, v: Z, t: 0.1, kontur: haube(4), in: g });
-  b.prisma('Entgaserhaube', 'pulver:#25272B', { o: [0, 940, zm + 1], u: X, v: Z, t: 920, kontur: haube(0), in: g });
+  const q = Math.tan(Math.PI / 8), haube = vieleck([[x0, 0], [x1, 0], [x1, 190, q], [x1 - 96, 278], [x0 + 96, 278, q], [x0, 190]]);
+  b.prisma('Entgaserhaube', 'pulver:#25272B', { o: [0, 940, zm + 1], u: X, v: Z, t: 920, kontur: haube, in: g });
   // schräge Kappe: Keil über die Breite, Bedienfläche mit Bildschirm
-  b.prisma('Entgaserhaube Kappe', 'pulver:#25272B', { o: [x0, 940, zm + 1], u: Z, v: Y, t: x1 - x0, kontur: vieleck([[0, 0], [276, 0], [262, 44, 0.2], [226, 74], [30, 126, 0.12], [0, 128]]), in: g });
+  b.prisma('Entgaserhaube Kappe', 'pulver:#25272B', { o: [x1, 940, zm + 1], u: Z, v: Y, t: x1 - x0, kontur: vieleck([[0, 0], [276, 0], [262, 44, 0.2], [226, 74], [30, 126, 0.12], [0, 128]]), in: g });
   const l = Math.hypot(196, 52), v = [0, 52 / l, -196 / l]; b.schild('Bedienbildschirm', 'bildschirm', { o: [-62, 940 + 74 + 14, zm + 1 + 226 - 50], u: X, v, b: 150, h: 104, in: g });
   if (!fern) for (const py of [150, 930]) b.kasten('Haubenverschluss', 'schwarz', x1, x1 + 8, py, py + 26, zm - 24, zm + 26, { r: 3, achse: 'x', in: g });
   // Behälter: Zylinder mit gewölbter Schulter, Flanschdeckel mit acht Schrauben, Drucksensor

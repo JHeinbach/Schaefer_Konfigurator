@@ -21,7 +21,8 @@ const rahmenX = () => HALB + M('winkel')[0] + 1.5;
 const sortiert = (a, c) => [Math.min(a, c), Math.max(a, c)];
 
 /** Kantprofil mit vorgegebener Längsrichtung; Querschnitt in u/v, Material links der Laufrichtung (wie profil() in is1.js) */
-function profil(b, name, stoff, { o, u, v, lang, laenge, punkte, loecher = [], ...rest }) {
+function profil(b, name, stoff, { o, u, v, lang, laenge, punkte, loecher: vorgabe, ...rest }) {
+  const loecher = vorgabe || [];
   const L = kreuz(u, v);
   if (L[0] * lang[0] + L[1] * lang[1] + L[2] * lang[2] > 0) return b.kant(name, stoff, { o, u, v, laenge, punkte, loecher, ...rest });
   const n = punkte.length - 1, len = i => Math.hypot(punkte[i + 1][0] - punkte[i][0], punkte[i + 1][1] - punkte[i][1]);
@@ -274,7 +275,7 @@ export function slimline(b, o) {
 /** Winkeltür: hinteres Stück der linken Seite und Rückseite in einem Teil, Band an der senkrechten Fuge, Schloss hinten neben der Wandseite */
 function winkeltuer(b, g, { B, T, h, y, fest, o }) {
   const t = M('korpus'), zf = T / 2 - fest - 1, w = T - fest - 1, bh = B - 3, [sl, sb, st, n] = M('slimSchlitz');
-  const d = b.gruppe('Winkeltür', [-B / 2, y, zf], { in: g, bewegung: { art: 'tuer', id: 'winkel', name: 'Winkeltür', winkel: 110 } });
+  const d = b.gruppe('Winkeltür', [-B / 2, y, zf], { in: g, bewegung: { art: 'tuer', id: 'winkel', name: 'Winkeltür', winkel: -110 } });
   const seite = b.gruppe('Seite', [0, 0, -w], { dreh: [0, -90, 0], in: d }), hinten = b.gruppe('Rückseite', [bh, 0, -w], { dreh: [0, 180, 0], in: d });
   // Die Ecke ist gekantet: das Seitenblech trägt die Biegung, die Rückseite schließt stumpf an
   const loch = b.fern ? [] : reihe(n, bh - 36, h / 2 - (n - 1) * st / 2, 0, st, (a, c) => langloch(a, c, sl, sb)), xs = 34, ym = h / 2;

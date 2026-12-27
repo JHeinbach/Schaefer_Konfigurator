@@ -787,14 +787,19 @@
    "then": {
     "c": "luefter",
     "not": [
-     "3",
-     "2"
+     "3"
     ]
    },
-   "message": "Bei 600 mm Tiefe sind höchstens 2 der vorbereiteten Felder für Lüftermodule nutzbar."
+   "message": "Bei 600 mm Tiefe sind höchstens 4 Lüfter vorgesehen."
   },
   {
    "when": [
+    {
+     "c": "breite",
+     "in": [
+      "600"
+     ]
+    },
     {
      "c": "hoehe",
      "in": [
@@ -808,7 +813,7 @@
      "3"
     ]
    },
-   "message": "Bei 34 HE sind höchstens 4 Lüfter vorgesehen."
+   "message": "Bei 600 mm Breite und 34 HE sind höchstens 4 Lüfter vorgesehen."
   },
   {
    "when": [
@@ -822,71 +827,10 @@
    "then": {
     "c": "schublade",
     "only": [
-     "ohne",
-     "2"
+     "ohne"
     ]
    },
-   "message": "Diese Schublade braucht zwei 19-Zoll-Ebenen."
-  },
-  {
-   "when": [
-    {
-     "c": "ebenen",
-     "in": [
-      "1"
-     ]
-    }
-   ],
-   "then": {
-    "c": "fachboeden",
-    "max": 0
-   },
-   "message": "Dieser Fachboden braucht zwei 19-Zoll-Ebenen."
-  },
-  {
-   "when": [
-    {
-     "c": "tiefe",
-     "in": [
-      "600"
-     ]
-    }
-   ],
-   "then": {
-    "c": "fachboeden",
-    "max": 0
-   },
-   "message": "Der Ebenenabstand von 347 mm ist für diesen Fachboden zu klein."
-  },
-  {
-   "when": [
-    {
-     "c": "ebenen",
-     "in": [
-      "1"
-     ]
-    }
-   ],
-   "then": {
-    "c": "auszugboeden",
-    "max": 0
-   },
-   "message": "Dieser Fachboden braucht zwei 19-Zoll-Ebenen."
-  },
-  {
-   "when": [
-    {
-     "c": "tiefe",
-     "in": [
-      "600"
-     ]
-    }
-   ],
-   "then": {
-    "c": "auszugboeden",
-    "max": 0
-   },
-   "message": "Der Ebenenabstand von 347 mm ist für diesen Fachboden zu klein."
+   "message": "Die Schublade braucht zwei 19-Zoll-Ebenen."
   },
   {
    "when": [
@@ -909,6 +853,66 @@
   {
    "when": [
     {
+     "c": "ebenen",
+     "in": [
+      "1"
+     ]
+    }
+   ],
+   "then": {
+    "c": "fachboeden",
+    "max": 0
+   },
+   "message": "Dieser Fachboden braucht zwei 19-Zoll-Ebenen."
+  },
+  {
+   "when": [
+    {
+     "c": "tiefe",
+     "in": [
+      "600"
+     ]
+    }
+   ],
+   "then": {
+    "c": "fachboeden",
+    "max": 0
+   },
+   "message": "Der Ebenenabstand von 347 mm ist für diesen Fachboden zu klein."
+  },
+  {
+   "when": [
+    {
+     "c": "ebenen",
+     "in": [
+      "1"
+     ]
+    }
+   ],
+   "then": {
+    "c": "auszugboeden",
+    "max": 0
+   },
+   "message": "Dieser Fachboden braucht zwei 19-Zoll-Ebenen."
+  },
+  {
+   "when": [
+    {
+     "c": "tiefe",
+     "in": [
+      "600"
+     ]
+    }
+   ],
+   "then": {
+    "c": "auszugboeden",
+    "max": 0
+   },
+   "message": "Der Ebenenabstand von 347 mm ist für diesen Fachboden zu klein."
+  },
+  {
+   "when": [
+    {
      "c": "hoehe",
      "in": [
       "1200"
@@ -917,7 +921,7 @@
    ],
    "then": {
     "c": "rangier",
-    "max": 4
+    "max": 3
    },
    "message": "Mehr passt nicht in 25 Höheneinheiten."
   },
@@ -1796,15 +1800,116 @@
    "group": "Zubehör"
   },
   {
-   "id": "rangier",
+   "id": "streben",
    "role": "option",
-   "name": "Rangierpanel 1 HE, Kunststoffbügel",
-   "qty": "{rangier}",
-   "keys": [],
+   "name": "Systemstreben 75 mm (2 Stück)",
+   "qty": "{streben}",
+   "keys": [
+    "tiefe"
+   ],
    "rows": [
     {
-     "v": {},
+     "v": {
+      "tiefe": "600"
+     },
+     "sap": "705750600",
+     "price": null
+    },
+    {
+     "v": {
+      "tiefe": "800"
+     },
+     "sap": "705750800",
+     "price": null
+    },
+    {
+     "v": {
+      "tiefe": "1000"
+     },
+     "sap": "705751000",
+     "price": null
+    },
+    {
+     "v": {
+      "tiefe": "1200"
+     },
+     "sap": "705751200",
+     "price": null
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "cschienen",
+   "role": "option",
+   "name": "C-Profilschienen (2 Stück)",
+   "qty": "{cschienen}",
+   "keys": [
+    "breite"
+   ],
+   "rows": [
+    {
+     "v": {
+      "breite": "600"
+     },
+     "sap": "705350600",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800"
+     },
+     "sap": "705350800",
+     "price": null
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "erdung",
+   "role": "option",
+   "name": "Erdungsset",
+   "qty": 1,
+   "sap": "7290000",
+   "text": "Erdungsset",
+   "when": [
+    {
+     "c": "erdung",
+     "in": [
+      "ja"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "rangier",
+   "role": "option",
+   "name": "Rangierpanel {rangierart.name}",
+   "qty": "{rangier}",
+   "keys": [
+    "rangierart"
+   ],
+   "rows": [
+    {
+     "v": {
+      "rangierart": "kunststoff"
+     },
      "sap": "7970000",
+     "price": null
+    },
+    {
+     "v": {
+      "rangierart": "stahl1"
+     },
+     "sap": "7979100",
+     "price": null
+    },
+    {
+     "v": {
+      "rangierart": "chrom75"
+     },
+     "sap": "7979000",
      "price": null
     }
    ],
@@ -1846,11 +1951,15 @@
    "name": "Fachboden fest 1 HE",
    "qty": "{fachboeden}",
    "keys": [
+    "art",
+    "rueck",
     "tiefe"
    ],
    "rows": [
     {
      "v": {
+      "art": "netzwerk",
+      "rueck": "1",
       "tiefe": "800"
      },
      "sap": "6550500",
@@ -1858,6 +1967,8 @@
     },
     {
      "v": {
+      "art": "netzwerk",
+      "rueck": "1",
       "tiefe": "1000"
      },
      "sap": "6550600",
@@ -1865,6 +1976,224 @@
     },
     {
      "v": {
+      "art": "netzwerk",
+      "rueck": "1",
+      "tiefe": "1200"
+     },
+     "sap": "6550600",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "netzwerk",
+      "rueck": "2",
+      "tiefe": "800"
+     },
+     "sap": "6550500",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "netzwerk",
+      "rueck": "2",
+      "tiefe": "1000"
+     },
+     "sap": "6550500",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "netzwerk",
+      "rueck": "2",
+      "tiefe": "1200"
+     },
+     "sap": "6550500",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "netzwerk",
+      "rueck": "wand",
+      "tiefe": "800"
+     },
+     "sap": "6550500",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "netzwerk",
+      "rueck": "wand",
+      "tiefe": "1000"
+     },
+     "sap": "6550600",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "netzwerk",
+      "rueck": "wand",
+      "tiefe": "1200"
+     },
+     "sap": "6550600",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "server",
+      "rueck": "1",
+      "tiefe": "800"
+     },
+     "sap": "6550500",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "server",
+      "rueck": "1",
+      "tiefe": "1000"
+     },
+     "sap": "6550600",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "server",
+      "rueck": "1",
+      "tiefe": "1200"
+     },
+     "sap": "6550600",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "server",
+      "rueck": "2",
+      "tiefe": "800"
+     },
+     "sap": "6550500",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "server",
+      "rueck": "2",
+      "tiefe": "1000"
+     },
+     "sap": "6550600",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "server",
+      "rueck": "2",
+      "tiefe": "1200"
+     },
+     "sap": "6550600",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "server",
+      "rueck": "wand",
+      "tiefe": "800"
+     },
+     "sap": "6550500",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "server",
+      "rueck": "wand",
+      "tiefe": "1000"
+     },
+     "sap": "6550600",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "server",
+      "rueck": "wand",
+      "tiefe": "1200"
+     },
+     "sap": "6550600",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "wand",
+      "rueck": "1",
+      "tiefe": "800"
+     },
+     "sap": "6550500",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "wand",
+      "rueck": "1",
+      "tiefe": "1000"
+     },
+     "sap": "6550600",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "wand",
+      "rueck": "1",
+      "tiefe": "1200"
+     },
+     "sap": "6550600",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "wand",
+      "rueck": "2",
+      "tiefe": "800"
+     },
+     "sap": "6550500",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "wand",
+      "rueck": "2",
+      "tiefe": "1000"
+     },
+     "sap": "6550600",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "wand",
+      "rueck": "2",
+      "tiefe": "1200"
+     },
+     "sap": "6550600",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "wand",
+      "rueck": "wand",
+      "tiefe": "800"
+     },
+     "sap": "6550500",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "wand",
+      "rueck": "wand",
+      "tiefe": "1000"
+     },
+     "sap": "6550600",
+     "price": null
+    },
+    {
+     "v": {
+      "art": "wand",
+      "rueck": "wand",
       "tiefe": "1200"
      },
      "sap": "6550600",
@@ -1938,6 +2267,57 @@
     }
    ],
    "group": "Zubehör"
+  },
+  {
+   "id": "brand",
+   "role": "option",
+   "name": "TITANUS RACK·SENS {brand.zusatz}",
+   "qty": 1,
+   "keys": [
+    "brand"
+   ],
+   "rows": [
+    {
+     "v": {
+      "brand": "1"
+     },
+     "sap": "7809400",
+     "price": null
+    },
+    {
+     "v": {
+      "brand": "2"
+     },
+     "sap": "7809410",
+     "price": null
+    }
+   ],
+   "group": "Sicherheit",
+   "when": [
+    {
+     "c": "brand",
+     "notIn": [
+      "ohne"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "monitoring",
+   "role": "option",
+   "name": "iQdata RMS 842+",
+   "qty": 1,
+   "sap": "7808020",
+   "text": "iQdata RMS 842+",
+   "when": [
+    {
+     "c": "monitoring",
+     "in": [
+      "ja"
+     ]
+    }
+   ],
+   "group": "Sicherheit"
   }
  ],
  "name": "PX Rack",
@@ -1959,6 +2339,11 @@
   {
    "id": "boden",
    "name": "Boden und Dach"
+  },
+  {
+   "id": "ausbau",
+   "name": "Ausbau",
+   "ansicht": "open"
   },
   {
    "id": "innen",
@@ -2191,6 +2576,81 @@
    ]
   },
   {
+   "id": "streben",
+   "name": "Systemstreben 75 mm",
+   "group": "ausbau",
+   "type": "quantity",
+   "min": 0,
+   "max": 3,
+   "step": 1,
+   "default": 0,
+   "unit": "Paar"
+  },
+  {
+   "id": "cschienen",
+   "name": "C-Profilschienen",
+   "group": "ausbau",
+   "type": "quantity",
+   "min": 0,
+   "max": 3,
+   "step": 1,
+   "default": 0,
+   "unit": "Paar"
+  },
+  {
+   "id": "erdung",
+   "name": "Erdungsset",
+   "group": "ausbau",
+   "default": "nein",
+   "values": [
+    {
+     "id": "nein",
+     "name": "ohne",
+     "code": "nein"
+    },
+    {
+     "id": "ja",
+     "name": "mit Erdungsset",
+     "code": "ja",
+     "zusatz": "4 Leitungen 6 mm²"
+    }
+   ]
+  },
+  {
+   "id": "bestueckung",
+   "name": "Bestückung",
+   "type": "text",
+   "default": "",
+   "maxLength": 400,
+   "internal": true,
+   "affectsNumber": true
+  },
+  {
+   "id": "verkabelung",
+   "name": "Beispielkabel",
+   "group": "innen",
+   "default": "nein",
+   "values": [
+    {
+     "id": "nein",
+     "name": "ohne",
+     "code": "nein"
+    },
+    {
+     "id": "ja",
+     "name": "anzeigen",
+     "code": "ja",
+     "zusatz": "nur Ansicht"
+    }
+   ],
+   "showIf": [
+    {
+     "c": "bestueckung",
+     "filled": true
+    }
+   ]
+  },
+  {
    "id": "rangier",
    "name": "Rangierpanel 1 HE",
    "group": "innen",
@@ -2202,12 +2662,41 @@
    "unit": "Stück"
   },
   {
+   "id": "rangierart",
+   "name": "Rangierbügel",
+   "group": "innen",
+   "default": "kunststoff",
+   "values": [
+    {
+     "id": "kunststoff",
+     "name": "Kunststoff, 56 mm",
+     "code": "kunststoff"
+    },
+    {
+     "id": "stahl1",
+     "name": "gekantet, 70 mm",
+     "code": "stahl1"
+    },
+    {
+     "id": "chrom75",
+     "name": "Stahl verchromt, 75 mm",
+     "code": "chrom75"
+    }
+   ],
+   "showIf": [
+    {
+     "c": "rangier",
+     "min": 1
+    }
+   ]
+  },
+  {
    "id": "buerstenblenden",
    "name": "Kabeleinführblende 1 HE",
    "group": "innen",
    "type": "quantity",
    "min": 0,
-   "max": 6,
+   "max": 4,
    "step": 2,
    "default": 0,
    "unit": "Stück"
@@ -2284,6 +2773,50 @@
      "name": "mit Leuchte",
      "code": "ja",
      "zusatz": "7,2 W, 945 lm"
+    }
+   ]
+  },
+  {
+   "id": "brand",
+   "name": "Brandfrüherkennung",
+   "group": "innen",
+   "default": "ohne",
+   "values": [
+    {
+     "id": "ohne",
+     "name": "ohne",
+     "code": "ohne"
+    },
+    {
+     "id": "1",
+     "name": "TITANUS RACK·SENS",
+     "code": "1",
+     "zusatz": "1 HE"
+    },
+    {
+     "id": "2",
+     "name": "TITANUS RACK·SENS",
+     "code": "2",
+     "zusatz": "2 HE, mit Löschung"
+    }
+   ]
+  },
+  {
+   "id": "monitoring",
+   "name": "Überwachung",
+   "group": "innen",
+   "default": "nein",
+   "values": [
+    {
+     "id": "nein",
+     "name": "ohne",
+     "code": "nein"
+    },
+    {
+     "id": "ja",
+     "name": "iQdata RMS 842+",
+     "code": "ja",
+     "zusatz": "1 HE, 8 Sensoren"
     }
    ]
   }

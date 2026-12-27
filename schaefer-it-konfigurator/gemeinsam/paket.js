@@ -107,7 +107,9 @@ function codePruefen(pfad, code, dateien, fehler) {
     if (z.startsWith('.')) { const ziel = new URL(z, 'http://p/' + pfad).pathname.slice(1); if (!dateien.has(ziel)) fehler(`Verweis auf „${z}“ – die Datei „${ziel}“ fehlt im Paket.`); }
     else if (!IMPORT_FREI.test(z)) fehler(`Verweis auf „${z}“ ist nicht möglich. Erlaubt: eigene Dateien (./…), three, three/addons/…, konfigurator/kit, konfigurator/farben.`);
   }
-  if (/['"`](https?:)?\/\/[a-z0-9]/i.test(ohne)) fehler('Adressen im Internet sind nicht erlaubt – alle Dateien gehören ins Paket.');
+  // Namensräume wie xmlns="http://www.w3.org/2000/svg" sind Kennungen, keine Adressen: nichts wird geladen
+  const ohneNamensraum = ohne.replace(/(['"`])http:\/\/www\.w3\.org\/(2000\/svg|1999\/xlink|1999\/xhtml)\1/g, '$1$1');
+  if (/['"`](https?:)?\/\/[a-z0-9]/i.test(ohneNamensraum)) fehler('Adressen im Internet sind nicht erlaubt – alle Dateien gehören ins Paket.');
   for (const [re, was] of [[/\b(fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon)\b/, 'Netzwerkzugriffe'], [/\beval\s*\(|\bnew\s+Function\b/, 'eval / new Function'], [/\b(localStorage|sessionStorage|indexedDB)\b|document\s*\.\s*cookie/, 'Zugriff auf Browser-Speicher']]) if (re.test(ohne)) fehler(`${was} gehören nicht in ein Produktpaket. Modelle lädt k.modell(…).`);
 }
 // Alte Pakete haben nur eine Namensliste. Die Position im GLB bleibt auch bei gleichen Namen eindeutig.

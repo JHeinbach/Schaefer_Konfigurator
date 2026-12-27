@@ -140,7 +140,7 @@ export function netzteilHoch(bl, x0, y0, w = 70, h = 85, stecker = 'c20') {
 /** Lüftereinschub: Platte, Gitter, Griffmulde, Leuchte */
 export function lueftereinschub(bl, x0, y0, w, h, z = 0, stoff = S.dunkel, n = 1) {
   bl.platte('Lüftereinschub', stoff, x0, x0 + w, y0, y0 + h, z, z + 3, 1);
-  const quer = w >= h * n * 0.9, d = quer ? Math.min(h - 6, w / n - 4) : w - 6;
+  const dq = Math.min(h - 6, w / n - 4), dh = Math.min(w - 6, h / n - 4), quer = dq >= dh, d = quer ? dq : dh;
   for (let i = 0; i < n; i++) bl.luefter(quer ? x0 + ((i + 0.5) * w) / n : x0 + w / 2, quer ? y0 + h / 2 : y0 + ((i + 0.5) * h) / n, d, z + 3);
   if (bl.fern) return;
   bl.platte('Entriegelung', S.hebel, x0 + 1.5, x0 + 4.5, y0 + 3, y0 + 13, z + 3, z + 6, 1);
@@ -173,6 +173,17 @@ export function laufwerk(bl, x, y, w, h, { hoch = false, stoff = S.rahmen, taste
 /** Feld aus nx × ny Laufwerken mit Statusleuchten */
 export function laufwerke(bl, { x0, y0, nx, ny, dx, dy, hoch = false, stoff, taste, dz = 0 }) {
   const f = dz ? bl.ebene(dz) : bl;
+  if (f.fern && hoch && nx > 6) {
+    // Fernansicht: ein Feld je Reihe, Hebelband oben, wenige Fugen
+    const b = nx * dx - 1.4;
+    for (let j = 0; j < ny; j++) {
+      const y = y0 + j * dy, h = dy - 1.6;
+      f.platte('Laufwerksrahmen', stoff || S.rahmen, x0, x0 + b, y, y + h, -1, 3.4);
+      f.platte('Entriegelung', taste || S.taste, x0, x0 + b, y + h - 13, y + h - 3, 3.4, 4);
+      for (let i = 2; i < nx; i += 2) f.platte('Fuge', S.tief, x0 + i * dx - 2, x0 + i * dx, y, y + h, 3.4, 4.1);
+    }
+    return;
+  }
   for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
     const x = x0 + i * dx, y = y0 + j * dy;
     laufwerk(f, x, y, dx - 1.4, dy - 1.6, { hoch, stoff, taste });
@@ -210,6 +221,10 @@ export function display(bl, art, x0, y0, b, h, z = 0, tasten = 0) {
 }
 /** Steckverbinder der Batterien: rot und schwarz nebeneinander */
 export function batterie(bl, x, y) {
+  if (bl.fern) {
+    bl.platte('Batteriestecker', S.tief, x - 24, x + 24, y - 9, y + 9, 0, 16);
+    return [x, y, bl.dz + 16];
+  }
   bl.platte('Batteriestecker', S.rot, x - 24, x - 1, y - 9, y + 9, 0, 16, 2);
   bl.platte('Batteriestecker', S.tief, x + 1, x + 24, y - 9, y + 9, 0, 16, 2);
   return [x, y, bl.dz + 16];

@@ -1,7 +1,7 @@
 /* Was in den Unterlagen fehlt oder sich widerspricht; erscheint in docs/MASSREGISTER.md */
 export const FEHLT = [
   'Artikelnummern sind nicht veröffentlicht für: SideCooler Enterprise, HPC und DX (Grundgeräte), InRack DLC, ProtectaCool Rack, OCP Rack, IS-1 Sockelgestell, Filialschrank, Micro DC, Mini DC, xFlex PDU (Nummer je nach Bestückung). Diese Zeilen stehen ohne Nummer in der Anfrage.',
-  'Außenmaße sind nicht veröffentlicht für: OCP Rack, Micro DC, Mini DC, Filialschrank mit Rammschutzpalette. Sie sind auf den nachgewiesenen IS-1 Rahmen gebaut.',
+  'Außenmaße sind nicht veröffentlicht für: Micro DC, Mini DC, Filialschrank mit Rammschutzpalette. Sie sind auf den nachgewiesenen IS-1 Rahmen gebaut.',
   'Innere Belegung der Micro und Mini DC: Die freien Höheneinheiten stimmen mit der Produktseite überein, die Aufteilung auf USV, Verteiler und Batterien ist angenommen.',
   'Wärmeübertragerstation (Heat Exchanger, bis 300 kW): Die Website nennt keine Abmessungen und keine Bauform, deshalb gibt es dafür kein Modell.',
   'Freikühler: Die Produktseite gibt es nicht mehr, deshalb nicht aufgenommen.',
@@ -9,7 +9,7 @@ export const FEHLT = [
   'IS-1 Rack: Zeichnungen und CAD-Daten der Konstruktion liegen nicht vor. Nicht im Foto zu sehen und deshalb angenommen: Teilung der Colocation-Türen außer bei H 2.200 dreifach, Lage der Scharniere bei H 1.200 und 1.800, Kabelkanäle und Luftschottung im Colocationrack, innere Biegeradien.',
   'IS-1 Rack auf Anfrage, nicht im Konfigurator: Breiten 300, 1.000 und 1.200 mm, Tiefe 1.400 mm, 34, 52 und 56 HE, Sonderfarben.',
   'IS-1 Rack, Höhe 1.800 mm: in der Nummernsystematik und bei den Seitenwänden geführt, eigene Türnummern stehen nicht im Katalog.',
-  'OCP Rack: Lage und Lochung der 21-Zoll-Profile folgen dem Raster von Open Rack V3 (48 mm). Das genaue Lochbild von SCHÄFER ist nicht veröffentlicht.',
+  'OCP Rack: SCHÄFER nennt keine Maße. Gebaut nach Open Rack V3 (600 × 2.286 × 1.068 mm, Raster 48 mm). Maße, Lochbild und Traglast muss die Konstruktion freigeben.',
 ];
 export const WIDERSPRUECHE = [
   'IS-1 mit Höhe 2.200 mm und Tiefe 1.200 mm: An einer Stelle stehen 43 HE, sonst 47 HE. Gebaut mit 47 HE.',

@@ -17,7 +17,9 @@ export function portplatte(bl, y0, stoff, felder, { x0 = -214, x1 = 214, rahmen 
   bl.blech('Portfeld', stoff, x0, x1, y0 + 1, y0 + h - 0.4, 0, 2, { r: 1, loecher: bl.flach ? [] : l });
   buchsenrahmen(bl, l.filter(f => f[2] < 13), 2, rahmen);
   buchsenrahmen(bl, l.filter(f => f[2] >= 13), 2, rahmen === S.gold ? S.port : rahmen);
-  if (bl.fern) for (const [a, c] of gruppen) for (const j of REIHEN) bl.platte('Ports', S.tief, a, c, y0 + yVon(j) - 6.4, y0 + yVon(j) + 4.4, 2, 2.2);
+  // Fernansicht: je Reihe ein Streifen für die Ports und einer für die Uplinks
+  const fern = gruppen.length > 3 ? [[gruppen[0][0], gruppen.at(-2)[1]], gruppen.at(-1)] : gruppen;
+  if (bl.fern) for (const [a, c] of fern) for (const j of REIHEN) bl.platte('Ports', S.tief, a, c, y0 + yVon(j) - 6.4, y0 + yVon(j) + 4.4, 2, 2.2);
   else if (!bl.flach) for (const f of felder) if (f.b < 13) bl.platte('RJ45 Kontakte', S.gold, f.x - 4, f.x + 4, y0 + f.y + 2.6, y0 + f.y + 3.8, 0, 0.5);
 }
 /** 48 oder 24 × RJ45 und bis zu 6 Uplinks. Rückgabe { vorn, uplink } */
