@@ -10,8 +10,13 @@
 import { PROJEKT_BEFEHLE } from './befehle/projekt.js';
 import { RAUM_BEFEHLE } from './befehle/raum.js';
 import { SCHRANK_BEFEHLE } from './befehle/schrank.js';
+import { PLAN_BEFEHLE } from './befehle/plan.js';
+import { KLIMA_BEFEHLE } from './befehle/klima.js';
+import { STROM_BEFEHLE } from './befehle/strom.js';
+import { ANGEBOT_BEFEHLE } from './befehle/angebot.js';
+import { ZEIGEN_BEFEHLE } from './befehle/zeigen.js';
 
-export const BEFEHLE = { ...PROJEKT_BEFEHLE, ...RAUM_BEFEHLE, ...SCHRANK_BEFEHLE };
+export const BEFEHLE = { ...PROJEKT_BEFEHLE, ...RAUM_BEFEHLE, ...SCHRANK_BEFEHLE, ...PLAN_BEFEHLE, ...KLIMA_BEFEHLE, ...STROM_BEFEHLE, ...ANGEBOT_BEFEHLE, ...ZEIGEN_BEFEHLE };
 
 /** Struktur teilen: Gleiches aus alt weiterverwenden, damit === erkennt, was sich nicht geändert hat */
 export function teilen(alt, neu) {

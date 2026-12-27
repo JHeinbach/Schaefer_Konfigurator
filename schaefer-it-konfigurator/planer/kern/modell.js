@@ -8,6 +8,7 @@
 import { TECHNIK } from '../../werkzeug/bau/technik.js';
 import { EINBAU } from '../../werkzeug/bau/belegung.js';
 import { PLANBAR } from '../../werkzeug/bau/planbar.js';
+import { ladeFelder, neueFelder, PROJEKT_FELDER, RAUM_FELDER } from './moduldaten.js';
 
 export const FORMAT = 1;
 export const GRENZEN = { raeume: 40, reihen: 40, plaetze: 60, objekte: 400, schraenke: 200, geraete: 200, einbauten: 80, positionen: 300, breite: 60000, tiefe: 60000 };
@@ -49,11 +50,11 @@ export const FARBEN = ['#33475B', '#0F6E8C', '#7A5C1E', '#5A4E77', '#3F6B52', '#
 const jetzt = () => new Date().toISOString();
 export const neuesProjekt = (o = {}) => ({
   format: FORMAT, id: neueId('p'), name: 'Neues Projekt', kunde: '', ort: '', status: 'entwurf', notiz: '', angelegt: jetzt(), geaendert: jetzt(),
-  annahmen: {}, schraenke: [], geraete: [], raeume: [], positionen: [], ...o,
+  annahmen: {}, schraenke: [], geraete: [], raeume: [], positionen: [], ...neueFelder(PROJEKT_FELDER), ...o,
 });
 export const neuerRaum = (o = {}) => ({
   id: neueId('r'), name: 'Raum', notiz: '', imAngebot: true, varianteVon: null, breite: 8400, tiefe: 6000, hoehe: 3000, doppelboden: 400,
-  reihen: [], objekte: [], ...o, w: { ...RAUM_W, ...o.w },
+  reihen: [], objekte: [], ...neueFelder(RAUM_FELDER), ...o, w: { ...RAUM_W, ...o.w },
 });
 /** Ein IS-1 Rack im Raum: Lochtüren, zum Anreihen, wie in raumplan.js rackWerte() */
 export const RACK_IM_RAUM = { art: 'server', breite: '800', hoehe: '2000', tiefe: '1200', farbe: '9005', vorn: 'loch', hinten: 'loch2', seiten: 'nein', schloss: 'griff', dach: 'zwei', luefter: '0', boden: 'ohne', sockel: '0', stand: 'fuesse', schottung: 'ja', kabel: 'manager', pdus: '2', pduart: '7860206' };
@@ -118,6 +119,7 @@ const ladeRaum = (r, schraenke) => ({
   breite: Math.round(zahl(r.breite, 1500, GRENZEN.breite, 8400)), tiefe: Math.round(zahl(r.tiefe, 1500, GRENZEN.tiefe, 6000)), hoehe: Math.round(zahl(r.hoehe, 2000, 8000, 3000)), doppelboden: [0, 200, 300, 400, 500, 600].includes(Number(r.doppelboden)) ? Number(r.doppelboden) : 400,
   w: Object.fromEntries(Object.entries(RAUM_W).map(([k, v]) => [k, RAUM_W_WERTE[k].includes(String(r.w?.[k])) ? String(r.w[k]) : v])),
   reihen: liste(r.reihen, GRENZEN.reihen).map(q => ladeReihe(q, schraenke)).filter(Boolean), objekte: liste(r.objekte, GRENZEN.objekte).map(o => ladeObjekt(o, schraenke)).filter(Boolean),
+  ...ladeFelder(RAUM_FELDER, r),
 });
 const ladePosition = p => ({ id: kennung(p.id, 'v'), name: text(p.name, 200), sap: text(p.sap, 40), menge: zahl(p.menge, 0, 100000, 1), einheit: text(p.einheit, 20) || 'Stück', gruppe: text(p.gruppe, 60), preis: p.preis == null ? null : zahl(p.preis, 0, 1e8, 0), optional: !!p.optional });
 
@@ -132,6 +134,7 @@ export function laden(j) {
     angelegt: text(p.angelegt, 40) || jetzt(), geaendert: text(p.geaendert, 40) || jetzt(),
     annahmen: Object.fromEntries(Object.entries(ANNAHMEN).filter(([k]) => p.annahmen?.[k] != null).map(([k, a]) => [k, zahl(p.annahmen[k], a.min, a.max, a.wert)])),
     schraenke, geraete: liste(p.geraete, GRENZEN.geraete).map(ladeGeraet).filter(Boolean), raeume: liste(p.raeume, GRENZEN.raeume).map(r => ladeRaum(r, ids)), positionen: liste(p.positionen, GRENZEN.positionen).map(ladePosition),
+    ...ladeFelder(PROJEKT_FELDER, p),
   };
 }
 

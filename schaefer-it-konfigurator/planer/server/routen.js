@@ -11,6 +11,10 @@ import { serveStatic, sendJson, fail } from '../../server/http.js';
 import { einstellungen as E, ROOT } from '../../server/einstellungen.js';
 import { katalog, produktFuer } from '../../server/produkte.js';
 import * as konten from '../../server/konten.js';
+import { projekteRouten } from './projekte.js';
+import { preiseRouten } from './preise.js';
+import { freigabeRouten } from './freigabe.js';
+import { kiRouten } from './ki.js';
 
 const ORDNER = [['/planer/', path.join(ROOT, 'planer')], ['/werkzeug/bau/', path.join(ROOT, 'werkzeug', 'bau')]];
 /** Nur Dateien der Oberfläche: Servermodule, HTML und alles außerhalb bleiben unsichtbar. Rückgabe: true, wenn beantwortet */
@@ -35,5 +39,6 @@ export function planerRouten(r, hilfe) {
     sendJson(res, 200, { produkte: produkte.filter(p => p.bereich === 'it') });
   });
   angemeldet(null)('get', '/ich', ({ ich }) => ({ konto: konten.oeffentlich(ich) }));
-  void hilfe;
+  const h = { ...hilfe, angemeldet };
+  projekteRouten(r, h); preiseRouten(r, h); freigabeRouten(r, h); kiRouten(r, h);
 }

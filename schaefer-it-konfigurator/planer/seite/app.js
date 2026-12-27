@@ -13,6 +13,7 @@ import { Suche } from './suche.js';
 import { TastenDialog } from './tasten.js';
 import * as speicher from './projekt/speicher.js';
 import { produkteSetzen } from '../kern/produkte.js';
+import '../kern/regeln.js';
 import { koerperLaden } from '../../werkzeug/bau/koerper.js';
 import { api, schluessel } from './api.js';
 
