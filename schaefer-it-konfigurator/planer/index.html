@@ -1,0 +1,23 @@
+<!doctype html>
+<!-- IT-Planer: eine Seite, Aufbau in seite/app.js. /planer/ansicht/<schlüssel> zeigt dieselbe Seite als Kundenansicht (seite/zeigen/). -->
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>IT-Planer – SCHÄFER Werke</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" sizes="32x32" href="/app/bilder/schaefer-zeichen-32.png">
+<link rel="apple-touch-icon" href="/app/bilder/schaefer-zeichen-180.png">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="preload" href="/app/vendor/fonts/open-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/app/vendor/fonts/open-sans.css">
+<link rel="stylesheet" href="/planer/seite/stil.css">
+<!-- Importmap wie im Konfigurator: der Server erlaubt genau diesen Inhalt per Prüfsumme (server/start.js) -->
+<script type="importmap">{ "imports": { "three": "/app/vendor/three/build/three.module.js", "three/addons/": "/app/vendor/three/examples/jsm/", "konfigurator/kit": "/app/buehne/kit.js", "konfigurator/farben": "/gemeinsam/farben.js" } }</script>
+<script type="module" src="/planer/seite/app.js"></script>
+</head>
+<body>
+<div id="app"><div class="start-laden" role="status"><img src="/app/bilder/schaefer-werke-logo.png" alt="SCHÄFER Werke" height="44"><p>IT-Planer wird geladen</p><div class="lauf"><i></i></div></div></div>
+<noscript>Der IT-Planer braucht JavaScript.</noscript>
+</body>
+</html>

@@ -31,6 +31,7 @@ import { q } from './db.js';
 import { evaluate } from '../gemeinsam/engine.js';
 import { MAX } from '../gemeinsam/paket.js';
 import { kiAnleitung } from './ki-anleitung.js';
+import { planerRouten } from '../planer/server/routen.js';
 
 // Router aus http.js: r.get/post/put/del(pfad, handler); :name im Pfad wird zu p.name
 const r = createRouter();
@@ -138,6 +139,9 @@ team('post', '/mail/test', async ({ ich, wer }) => { await konten.drossel('mail:
 team('put', '/vorschaupasswort', async ({ req, res, wer }) => zugangAendern((await readJson(req, 4096)).passwort, wer, res));
 admin('post', '/zweifaktor', ({ ich }) => konten.zweiFaktorNeu(ich));
 admin('put', '/zweifaktor', async ({ req, ich }) => konten.zweiFaktorBestaetigen(ich, (await readJson(req, 8192)).code));
+
+// IT-Planer (planer/): eigene Schnittstellen unter /api/planer/…
+planerRouten(r, { netz });
 
 /* ---------- 3. Beantworten ---------- */
 /**

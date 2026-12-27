@@ -2,7 +2,7 @@
    SCHÄFER Konfigurator – Server
    ---------------------------------------------------------------------
    Inhalt
-     1. Seiten: / und /produkte (Auswahl), /admin, /<adresse> (Konfigurator), sonst 404
+     1. Seiten: / und /produkte (Auswahl), /planer (IT-Planer), /admin, /<adresse> (Konfigurator), sonst 404
      2. Dateien: /app/… (Oberfläche), /gemeinsam/… (Engine), /pakete/<produkt>/<stand>/… (Produktpakete);
         beantworten(): Vorschauschutz, dann Schnittstellen (api.js), Dateien oder Seiten
      3. vorbereiten(): Datenbank und mitgelieferte Produkte (auch Vercel, api/index.js)
@@ -25,9 +25,10 @@ import { erstbefuellen, produktFuer, paketDatei } from './produkte.js';
 import { ersterZugang, entwurfErlaubt } from './konten.js';
 import { inhalt, pfadVon } from './ablage.js';
 import { ARTEN } from '../gemeinsam/paket.js';
+import { planerDatei } from '../planer/server/routen.js';
 
 // Ordner, aus denen /app/… und /gemeinsam/… ausgeliefert werden (nur lesend, keine Liste der Dateien)
-const APP = path.join(ROOT, 'app'), GEMEINSAM = path.join(ROOT, 'gemeinsam');
+const APP = path.join(ROOT, 'app'), GEMEINSAM = path.join(ROOT, 'gemeinsam'), PLANER = path.join(ROOT, 'planer');
 
 /* ---------- 1. Seiten ---------- */
 /**
@@ -35,10 +36,11 @@ const APP = path.join(ROOT, 'app'), GEMEINSAM = path.join(ROOT, 'gemeinsam');
  * Die Importmap im <script type="importmap"> wird gehasht und in der Content-Security-Policy erlaubt;
  * ändert sich die Importmap, passt sich der Hash beim nächsten Aufruf von selbst an.
  * @param {string} name Dateiname in app/ (z. B. 'start.html')
+ * @param {string} [ordner] anderer Ordner als app/ (planer/)
  * @param {number} [status] HTTP-Status (401 Zugangsseite, 404 nicht gefunden); alles außer 200 wird nicht indexiert
  */
-function seite(req, res, name, status = 200) {
-  const html = fs.readFileSync(path.join(APP, name), 'utf8'), map = /<script type="importmap">([\s\S]*?)<\/script>/.exec(html);
+function seite(req, res, name, status = 200, ordner = APP) {
+  const html = fs.readFileSync(path.join(ordner, name), 'utf8'), map = /<script type="importmap">([\s\S]*?)<\/script>/.exec(html);
   securityHeaders(res, { html: true, hash: map ? `'sha256-${crypto.createHash('sha256').update(map[1]).digest('base64')}'` : '', dateien: E.blob ? 'https://*.public.blob.vercel-storage.com' : '', secure: E.sicher, noindex: !!E.zugang || name === 'admin.html' || status !== 200, admin: name === 'admin.html' });
   res.writeHead(status, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' }); res.end(req.method === 'HEAD' ? undefined : html);
 }
@@ -71,7 +73,7 @@ export async function beantworten(req, res) {
   let url, pfad; try { url = new URL(req.url, 'http://x'); pfad = decodeURIComponent(url.pathname); } catch { res.writeHead(400); res.end(); return; }
   // Vorschauschutz: ohne Passwort nur die Zugangsseite (unter der aufgerufenen Adresse) und die Oberfläche selbst, keine Produkte und Daten
   if (!['/api/status', '/api/zugang', '/favicon.ico'].includes(pfad) && !pfad.startsWith('/app/') && !(await zugangOffen(req))) {
-    if (['GET', 'HEAD'].includes(req.method) && !/^\/(api|pakete|gemeinsam)\//.test(pfad)) { seite(req, res, 'zugang.html', 401); return; }
+    if (['GET', 'HEAD'].includes(req.method) && !/^\/(api|pakete|gemeinsam|werkzeug)\/|^\/planer\/.+\.\w+$/.test(pfad)) { seite(req, res, 'zugang.html', 401); return; }
     securityHeaders(res, { secure: E.sicher, noindex: true }); sendJson(res, 401, { fehler: 'Der Zugang ist abgelaufen.', hinweis: 'Bitte die Seite neu laden.', code: 'zugang' }); return;
   }
   if (pfad.startsWith('/api/')) { await apiBeantworten(req, res, url); return; }
@@ -80,6 +82,8 @@ export async function beantworten(req, res) {
   if (pfad.startsWith('/pakete/') && await paket(req, res, pfad.slice(8).split('/'))) return;
   if (pfad.startsWith('/app/') && !pfad.endsWith('.html') && serveStatic(req, res, APP, pfad.slice(4), opt)) return;
   if (pfad.startsWith('/gemeinsam/') && serveStatic(req, res, GEMEINSAM, pfad.slice(10), opt)) return;
+  if ((pfad.startsWith('/planer/') || pfad.startsWith('/werkzeug/')) && planerDatei(req, res, pfad)) return;
+  if (pfad === '/planer' || pfad === '/planer/' || /^\/planer\/ansicht\/[\w-]{16,80}$/.test(pfad)) { seite(req, res, 'index.html', 200, PLANER); return; }
   if (pfad === '/favicon.ico') { serveStatic(req, res, APP, '/bilder/schaefer-zeichen-32.png', opt); return; }
   if (pfad === '/' || pfad === '/produkte') { seite(req, res, 'start.html'); return; }
   if (pfad === '/admin' || pfad === '/admin/') { seite(req, res, 'admin.html'); return; }

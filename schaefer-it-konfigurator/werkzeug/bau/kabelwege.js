@@ -12,7 +12,7 @@ import { masse } from './is1.js';
 import { belegung } from './belegung.js';
 import { DM, KABEL, stammPlatz, stammZahl } from './verkabelung.js';
 import { endkappe, einlauf, gitterrinne, kanal, kreuzung } from './trassen.js';
-import { imRaum, istRack, masseReihe, rackWerte } from './raumplan.js';
+import { imRaum, inFlucht, istRack, masseReihe, rackWerte } from './raumplan.js';
 const LUFT = 0.6, max = l => Math.max(...l), min = l => Math.min(...l), summe = l => l.reduce((a, x) => a + x, 0);
 
 /** Kabelrinnen im Doppelboden: Daten hinten unter den Kabelausgängen, Strom davor (bei flachen Racks vor der mittleren Stütze des Sockelgestells), dazwischen die CEE-Kupplungen. Ohne Trasse über den Racks liegt auch die Glasfaser im Boden, dann ist die Rinne breiter. z in Racklage, y über dem Rohboden */
@@ -24,7 +24,7 @@ export function flurLage(w) {
 const geraeteVon = (typ, w) => belegung(rackWerte(typ, w)).plaetze.map(p => p.id);
 /** Verbindungen der Glasfaser: liste = [{ von: [i, j], nach: [i, j] | null (Wand) }]; stamm(i, j) = Zahl der Stammkabel am Rack */
 export function verbinden(plan, w) {
-  const merk = {}, racks = plan.flatMap((r, i) => { const { orte } = masseReihe(r, w); return r.plaetze.flatMap((p, j) => { if (!istRack(p) || p === 'l' || p === 'u') return []; const ids = merk[p] ??= geraeteVon(p, w), n = stammZahl(ids); return n ? [{ i, j, u: orte[j], n, netz: !ids.some(x => /^(s|d)/.test(x)), platz: stammPlatz(ids), belegt: 0 }] : []; }); });
+  const merk = {}, racks = plan.flatMap((r, i) => { const { orte } = masseReihe(r, w); return r.plaetze.flatMap((p, j) => { if (!istRack(p) || p === 'l' || p === 'u' || !inFlucht(p, w)) return []; const ids = merk[p] ??= geraeteVon(p, w), n = stammZahl(ids); return n ? [{ i, j, u: orte[j], n, netz: !ids.some(x => /^(s|d)/.test(x)), platz: stammPlatz(ids), belegt: 0 }] : []; }); });
   const netze = racks.filter(r => r.netz), kopf = plan.map(r => masseReihe(r, w).len / 2), weg = (a, c) => (a.i === c.i ? Math.abs(a.u - c.u) : kopf[a.i] - a.u + kopf[c.i] - c.u + 2000 * Math.abs(a.i - c.i)), liste = [];
   // Netzwerkracks untereinander: jedes mit dem nächsten in der Reihenfolge des Plans, zwei Kabel
   for (let k = 1; k < netze.length; k++) for (let n = 0; n < 2; n++) if (netze[k].belegt < netze[k].platz && netze[k - 1].belegt < netze[k - 1].platz) { netze[k].belegt++; netze[k - 1].belegt++; liste.push({ von: netze[k - 1], nach: netze[k] }); }

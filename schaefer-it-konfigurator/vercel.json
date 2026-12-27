@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "npm ci --omit=dev",
-  "buildCommand": "rm -rf oeffentlich && mkdir oeffentlich && cp -R app gemeinsam oeffentlich/ && rm oeffentlich/app/*.html",
+  "buildCommand": "rm -rf oeffentlich && mkdir -p oeffentlich/werkzeug && cp -R app gemeinsam planer oeffentlich/ && cp -R werkzeug/bau oeffentlich/werkzeug/ && rm -rf oeffentlich/app/*.html oeffentlich/planer/index.html oeffentlich/planer/server",
   "outputDirectory": "oeffentlich",
   "regions": [
     "dub1"
@@ -10,7 +10,7 @@
   "functions": {
     "api/index.js": {
       "maxDuration": 300,
-      "includeFiles": "{app/*.html,app/bilder/**,app/konfigurator/produkt.js,beispiele/**,docs/**,gemeinsam/**,produkte/**,server/**}"
+      "includeFiles": "{app/*.html,app/bilder/**,app/konfigurator/produkt.js,beispiele/**,docs/**,gemeinsam/**,planer/**,produkte/**,server/**,werkzeug/bau/**}"
     }
   },
   "redirects": [
@@ -59,7 +59,7 @@
   ],
   "headers": [
     {
-      "source": "/(app|gemeinsam)/(.*)",
+      "source": "/(app|gemeinsam|planer|werkzeug)/(.*)",
       "headers": [
         {
           "key": "X-Content-Type-Options",

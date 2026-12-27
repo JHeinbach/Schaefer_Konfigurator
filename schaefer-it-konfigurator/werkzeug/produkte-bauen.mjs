@@ -13,13 +13,18 @@ async function gebraucht(z, d, proben = []) {
   const auswahl = [start, ...proben.map(p => ({ ...start, ...p })), ...werte(c0).flatMap(v0 => cs.flatMap(c => werte(c).map(v => ({ ...start, ...(c0.values?.find(x => x.id === v0)?.vorgaben || {}), [c0.id]: v0, [c.id]: v })))), ...Array.from({ length: 150 }, () => Object.fromEntries(d.characteristics.map(c => { const x = werte(c); return [c.id, x[wuerfel(x.length)]]; })))];
   for (const a of auswahl) { w = evaluate(d, a).values; jedesTeil(pk.aufbauen(null, w), t => { if (t.cad) l.add(t.cad.id); }); } return ALLE.filter(n => l.has(n));
 }
+/** Nicht mehr gebrauchte Bauteildateien löschen, auch in Unterordnern; leere Unterordner entfallen. bau/koerper/ hat eigene Regeln */
+function aufraeumen(ordner, gebrauchte, rel = '') {
+  for (const e of fs.readdirSync(path.join(ordner, rel), { withFileTypes: true })) { const n = rel ? `${rel}/${e.name}` : e.name; if (n === 'koerper') continue;
+    if (!e.isDirectory()) { if (!gebrauchte.has(n)) fs.rmSync(path.join(ordner, n)); continue; } aufraeumen(ordner, gebrauchte, n); if (!fs.readdirSync(path.join(ordner, n)).length) fs.rmdirSync(path.join(ordner, n)); }
+}
 for (const id of fs.readdirSync(path.join(W, 'pakete')).filter(n => fs.existsSync(path.join(W, 'pakete', n, 'def.mjs')) && (!nur.length || nur.includes(n)))) {
   const q = path.join(W, 'pakete', id), z = path.join(P, id), { default: d, proben } = await import(pathToFileURL(path.join(q, 'def.mjs')).href);
   fs.mkdirSync(path.join(z, 'bau'), { recursive: true }); fs.mkdirSync(path.join(z, 'modelle'), { recursive: true });
   // Nur gebrauchte Bauteile beilegen: Verweise ab aufbau.js verfolgen
-  const code = fs.readFileSync(path.join(q, 'aufbau.js'), 'utf8'), gesehen = new Set(), folgen = (t, ort) => { for (const [, f] of t.matchAll(/from '\.\/([^']+)'/g)) { const n = ort === '' ? f.replace(/^bau\//, '') : f; if (gesehen.has(n)) continue; gesehen.add(n); folgen(fs.readFileSync(path.join(W, 'bau', n), 'utf8'), 'bau'); } }; folgen(code, '');
-  for (const n of fs.readdirSync(path.join(z, 'bau'))) if (n !== 'koerper' && !gesehen.has(n)) fs.rmSync(path.join(z, 'bau', n)); fs.mkdirSync(path.join(z, 'bau', 'koerper'), { recursive: true });
-  for (const n of gesehen) fs.copyFileSync(path.join(W, 'bau', n), path.join(z, 'bau', n)); fs.writeFileSync(path.join(z, 'aufbau.js'), code); fs.copyFileSync(path.join(W, 'pakete', 'rechenzentrum.glb'), path.join(z, 'modelle', 'rechenzentrum.glb'));
+  const code = fs.readFileSync(path.join(q, 'aufbau.js'), 'utf8'), gesehen = new Set(), folgen = (t, ort) => { for (const [, f] of t.matchAll(/from '(\.\.?\/[^']+)'/g)) { const n = path.posix.join(ort, f).replace(/^bau\//, ''); if (gesehen.has(n)) continue; gesehen.add(n); folgen(fs.readFileSync(path.join(W, 'bau', n), 'utf8'), path.posix.join('bau', path.posix.dirname(n))); } }; folgen(code, ''); // Verweise gelten ab dem Ordner der Datei (bau/, bau/technik/, bau/planbar/ …)
+  aufraeumen(path.join(z, 'bau'), gesehen); fs.mkdirSync(path.join(z, 'bau', 'koerper'), { recursive: true });
+  for (const n of gesehen) { fs.mkdirSync(path.dirname(path.join(z, 'bau', n)), { recursive: true }); fs.copyFileSync(path.join(W, 'bau', n), path.join(z, 'bau', n)); } fs.writeFileSync(path.join(z, 'aufbau.js'), code); fs.copyFileSync(path.join(W, 'pakete', 'rechenzentrum.glb'), path.join(z, 'modelle', 'rechenzentrum.glb'));
   const bilder = path.join(z, 'bilder'), da = new Set(fs.existsSync(bilder) ? fs.readdirSync(bilder).map(n => 'bilder/' + n) : []), def = { id, adresse: id, ...d };
   def.startseite = (STARTBILDER[id] || []).map(([n, text, werte]) => ({ bild: `bilder/start-${n}.webp`, text, werte })).filter(s => da.has(s.bild)); fs.writeFileSync(path.join(z, 'produkt.json'), JSON.stringify(def, null, 1) + '\n');
   const kp = await gebraucht(z, def, proben), soll = new Set(['liste.js', ...kp.flatMap(n => [`${n}.json`, `${n}-step.json`])]), kz = path.join(z, 'bau', 'koerper'); for (const n of fs.readdirSync(kz)) if (!soll.has(n)) fs.rmSync(path.join(kz, n)); for (const n of soll) if (n !== 'liste.js') fs.copyFileSync(path.join(W, 'bau', 'koerper', n), path.join(kz, n)); fs.writeFileSync(path.join(kz, 'liste.js'), liste(kp));
