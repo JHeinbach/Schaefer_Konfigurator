@@ -2,7 +2,7 @@
    Kleingeräte: Zutrittskontrolle (e-lock), TITANUS RACK·SENS, Monitoring RMS mit Sensoren, 19-Zoll-USV
    Alles Zukaufteile; Außenmaße: masse.js (Gruppe sicher). Geräte stehen mit der Unterkante auf y = 0, Front bei z = 0
    ===================================================================== */
-import { X, Y, rechteck, feldMitte, kreis, langloch, reihe, NY } from './kern.js';
+import { X, Y, rechteck, feldMitte, kreis, langloch, reihe, vieleck, NY } from './kern.js';
 import { mass, N } from './masse.js';
 import { griff } from './is1.js';
 const M = n => mass('sicher', n);
@@ -59,13 +59,97 @@ export function sensor(b, ziel, art, [x, y, z]) {
 }
 
 /* ---------- 19-Zoll-USV (Zukaufteil): Modul 3 HE oder 2 HE mit Wabengitter ---------- */
-export function usvModul(b, g, { he = 3, anzeige = false, T = 680 }) {
+/** art: ohne = neutrales Modul der IT-Technik; in den Edge-Schränken wie auf den Produktfotos:
+    'haupt' (Wabengitter links, glatte Platte mit Anzeige), 'modul' (dasselbe ohne Anzeige), 'lamellen' (2 HE, Micro DC 2), 'mitte' (Anzeige zwischen zwei Gittern),
+    'anschluss' (Anschluss- und Bypass-Einheit mit Schaltern), 'batterie' (Gitter über die ganze Breite) */
+export function usvModul(b, g, { he = 3, anzeige = false, T = 680, art = '' }) {
+  if (art) return usvEdge(b, g, { he, T, art });
   const H = he * N.he - 0.8, st = 'matt'; b.kasten('USV-Gehäuse', 'schwarz', -219, 219, 1, H - 1, -T, -1, { in: g }); b.wanne('USV-Front', st, { o: [-241.3, 0, 26], b: 482.6, h: H, t: 2, r: 3, kanten: { links: [24], rechts: [24], oben: [24], unten: [24] }, feld: { form: 'sechseck', loch: 8, teilung: 9.5, x: anzeige ? 170 : 241.3, y: H / 2, b: anzeige ? 280 : 420, h: H - 26 }, in: g });
   if (anzeige) { b.kasten('Anzeigefeld', 'schwarz', 92, 214, 12, H - 12, 26, 28, { r: 4, achse: 'z', in: g }); b.schild('Anzeige', 'text|100 %|#D9ECFF|#1B4FA8', { o: [112, H / 2 - 6, 28.1], b: 56, h: 30, in: g }); b.zylinder('Taster', 'led:#5BE04B', 9, 1.5, [190, H / 2 + 8, 28], 'z', { in: g }); } else for (const s of [-1, 1]) b.kasten('Griff', 'matt', s * 226 - 6, s * 226 + 6, H / 2 - 34, H / 2 + 34, 26, 44, { r: 5, achse: 'y', in: g });
   for (const s of [-1, 1]) for (const y of [8, H - 8]) b.schraube([s * 233, y, 26], 'z', { d: 10, kopf: 3, in: g }); return he;
 }
-/** Bedien- und Meldefeld 2 HE oben im Edge-Schrank */
-export function meldefeld(b, g, farben) { const H = 2 * N.he - 0.8; b.prisma('Meldefeld', 'schwarz', { o: [-241.3, 0, 0], t: 2, kontur: rechteck(0, 0, 482.6, H, 1), in: g }); b.zylinder('Betriebsleuchte', 'led:#5BE04B', 18, 5, [-190, H / 2 + 10, 2], 'z', { in: g }); farben.forEach((f, i) => b.dreh('Leuchttaster', `led:${f}`, [[26, 3], [20, 7]], [70 + i * 46, H / 2, 2], 'z', { in: g })); for (let i = 0; i < 6; i++) b.kasten('Beschriftungsfeld', 'weiss', -160 + i * 28, -138 + i * 28, H / 2 - 24, H / 2 - 8, 2, 2.4, { in: g, still: true }); return 2; }
-/** Bypass- und Verteilfeld mit Hauptschalter, 4 HE */
-export function verteilfeld(b, g) { const H = 4 * N.he - 0.8; b.prisma('Verteilerfront', 'schwarz', { o: [-241.3, 0, 0], t: 2, kontur: rechteck(0, 0, 482.6, H, 1), loecher: [feldMitte(190, H * 0.42, 300, 48, 2)], in: g }); b.kasten('Verteilergehäuse', 'zink', -215, 215, 2, H - 2, -180, -1, { in: g }); for (let i = 0; i < 16; i++) { b.kasten('Leitungsschutzschalter', 'weiss', -197 + i * 17.8, -180 + i * 17.8, H * 0.42 - 22, H * 0.42 + 22, -3, 6, { r: 1, achse: 'z', in: g }); b.kasten('Schaltknebel', 'schwarz', -194 + i * 17.8, -183 + i * 17.8, H * 0.42 - 4, H * 0.42 + 6, 6, 14, { r: 1, achse: 'z', in: g, still: true }); } b.kasten('Schalterplatte', 'kunststoff:#F2C21A', 160, 214, H * 0.42 - 27, H * 0.42 + 27, 2, 4, { r: 4, achse: 'z', in: g }); b.dreh('Bypass-Schalter', 'kunststoff:#D8401F', [[40, 7], [28, 18]], [187, H * 0.42, 4], 'z', { in: g }); return 4; }
-void X; void Y; void kreis; void reihe;
+const waben = (x, y, b, h) => ({ form: 'sechseck', loch: 7, teilung: 8.6, x, y, b, h });
+const usvAnzeige = (b, g, x, y, z, br, h, rahmen) => {
+  b.kasten('Anzeigerahmen', rahmen, x - br / 2 - 7, x + br / 2 + 7, y - h / 2 - 7, y + h / 2 + 7, z, z + 2, { r: 4, achse: 'z', in: g });
+  b.schild('Anzeige', 'text|100 %|#D9ECFF|#1B4FA8', { o: [x - br / 2, y - h / 2, z + 2.1], b: br, h, in: g });
+};
+/** Bügelgriff an der Frontplatte, senkrecht */
+const buegel = (b, g, x, y0, y1, z) => b.rohr('Bügelgriff', 'schwarz', 8, [[x, y0, z], [x, y0, z + 30], [x, y1, z + 30], [x, y1, z]], { ecke: 11, in: g });
+function usvEdge(b, g, { he, T, art }) {
+  const H = he * N.he - 0.8, B = N.front, L = -B / 2, zf = 26, waben2 = ['haupt', 'modul'].includes(art);
+  b.kasten('USV-Gehäuse', 'schwarz', -218, 218, 1, H - 1, -T, 0, { in: g });
+  const kante = { links: [24], rechts: [24], oben: [24], unten: [24] };
+  const front = (rest = {}, st = 'matt') => b.wanne('USV-Front', st, { o: [L, 0, zf], b: B, h: H, t: 1.5, r: 2, kanten: kante, in: g, ...rest });
+  if (waben2) {
+    // Linke Hälfte Gitter mit drei geschwungenen Stegen, rechte Hälfte glatte Platte mit zwei Griffmulden
+    front({ feld: waben(B / 4 + 2, H / 2, B / 2 - 20, H - 16) }, 'kunststoff:#3B3F43');
+    for (const q of [0, 1, 2]) b.rohr('Ziersteg', 'kunststoff:#6A6F73', 3.4, Array.from({ length: 9 }, (_, i) => [-188 + q * 62 + 16 * Math.sin(i / 8 * Math.PI), 8 + i * (H - 16) / 8, zf + 1.2]), { ecke: 6, in: g, still: true });
+    const m = (H - 10) / 2, q = B / 2 - 16, mulde = [[0, 0], [q, 0], [q, m - 17, -1], [q, m + 17], [q, H - 10], [0, H - 10], [0, m + 17, -1], [0, m - 17]];
+    b.prisma('Frontplatte glatt', 'matt', { o: [8, 5, zf], t: 5, kontur: vieleck(mulde), in: g });
+    if (art === 'haupt') {
+      usvAnzeige(b, g, 88, H - 42, zf + 5, 44, 40, 'schwarz');
+      for (const [i, f] of ['#5BE04B', '#5B9BE0'].entries()) b.zylinder('Status-LED', `led:${f}`, 4, 0.8, [150 + i * 16, H - 34, zf + 5], 'z', { in: g, still: true });
+      // Rotes Übersichtsschema: Netz, Wandler, Last
+      for (const [x0, x1, y0, y1] of [[40, 66, 38, 40], [66, 98, 31, 33], [66, 98, 45, 47], [66, 68, 33, 45], [96, 98, 33, 45], [98, 124, 38, 40]]) b.kasten('Schema', 'kunststoff:#D8231F', x0, x1, y0, y1, zf + 5, zf + 5.3, { in: g, still: true });
+    }
+  } else if (art === 'lamellen') {
+    front({ loecher: reihe(9, B * 0.38, 12, 0, (H - 24) / 8, (x, y) => langloch(x, y, B * 0.62, 3.6)) });
+    b.kasten('Anzeigefeld', 'schwarz', 104, 210, 6, H - 6, zf, zf + 4, { r: 4, achse: 'z', in: g });
+    usvAnzeige(b, g, 157, H / 2 + 6, zf + 4, 62, 40, 'alu');
+    for (let i = 0; i < 5; i++) b.kasten('Taste', 'grau', 122 + i * 15, 133 + i * 15, 10, 15, zf + 4, zf + 5, { r: 1, achse: 'z', in: g, still: true });
+  } else if (art === 'anschluss') {
+    front();
+    let x = -122;
+    for (const n of [3, 1, 2]) {
+      for (let i = 0; i < n; i++, x += 17.8) leitungsschutz(b, g, x, H / 2 - 4, zf);
+      x += 34;
+    }
+    b.kasten('Abdeckung Wartungsschalter', 'schwarz', 26, 74, H / 2 - 14, H / 2 + 34, zf, zf + 14, { r: 3, achse: 'z', in: g });
+  } else {
+    front({ feld: waben(B / 2, H / 2, B - 96, H - 18) }, 'kunststoff:#34383C');
+    if (art === 'mitte') { b.kasten('Anzeigefeld', 'alu', -46, 46, 9, H - 9, zf, zf + 5, { r: 6, achse: 'z', in: g }); usvAnzeige(b, g, -8, H / 2, zf + 5, 48, 38, 'schwarz'); }
+  }
+  if (!waben2 && art !== 'lamellen') for (const s of [-1, 1]) buegel(b, g, s * 214, H / 2 - 32, H / 2 + 32, zf);
+  for (const s of [-1, 1]) for (const y of [8, H - 8]) b.schraube([s * 233, y, zf], 'z', { d: 10, kopf: 3, in: g });
+  return he;
+}
+/** Leitungsschutzschalter auf Hutschiene, Mitte unten bei x, y; Front bei z */
+function leitungsschutz(b, g, x, y, z) {
+  b.kasten('Leitungsschutzschalter', 'weiss', x - 8.6, x + 8.6, y - 22, y + 22, z - 4, z + 4, { r: 1, achse: 'z', in: g });
+  b.kasten('Schaltknebel', 'schwarz', x - 4, x + 4, y - 4, y + 7, z + 4, z + 12, { r: 1, achse: 'z', in: g, still: true });
+}
+/** Brandfrüherkennung und -löschung im Edge-Schrank, 2 HE (nur Früherkennung: 1 HE): links Alarmleuchte, rechts zwei Taster und der Schlüsselschalter mit Leuchtring.
+    farben: Farbe der drei Leuchtringe */
+export function meldefeld(b, g, farben = ['#5BE04B', '#5BE04B', '#5BE04B'], { he = 2, T = 420 } = {}) {
+  const H = he * N.he - 0.8, st = 'kunststoff:#2D3136', y = H / 2, loecher = [-1, 1].flatMap(s => [6.35, H - 6.35].map(v => langloch(N.front / 2 + s * N.lochbreite / 2, v, 10, 6.8)));
+  b.wanne('Meldefeld Frontplatte RAL 7021', st, { o: [-N.front / 2, 0, 2], b: N.front, h: H, t: 2, r: 1, loecher, in: g });
+  b.wanne('Meldefeld Gehäuse', 'zink', { o: [-219, 0.6, 0], b: 438, h: H - 1.2, t: 1, r: 1, kanten: { links: [T], rechts: [T], oben: [T], unten: [T] }, in: g });
+  b.kasten('Rückwand', 'zink', -217.5, 217.5, 2, H - 2, -T, -T + 1, { in: g });
+  b.dreh('Alarmleuchte', 'kunststoff:#C3202A', [[24, 2], [20, 5], [14, 2]], [-130, y, 2], 'z', { in: g });
+  farben.forEach((f, i) => {
+    const x = 60 + i * 40;
+    b.dreh('Leuchtring', `led:${f}`, [[26, 1.6, 20]], [x, y, 2], 'z', { in: g });
+    b.dreh(i === 2 ? 'Schlüsselschalter' : 'Taster', i === 2 ? 'chrom' : 'schwarz', [[19, 3], [16, 2]], [x, y, 2], 'z', { in: g });
+    if (i === 2) b.kasten('Schlüsselschlitz', 'schwarz', x - 1, x + 1, y - 5, y + 5, 7, 7.1, { in: g, still: true });
+  });
+  for (let i = 0; i < 6; i++) b.zylinder('Statusanzeige', i ? 'grau' : 'led:#5BE04B', 3.4, 0.6, [-76 + i * 16, y, 2], 'z', { in: g, still: true });
+  if (he > 1) for (const s of [-1, 1]) buegel(b, g, s * 212, y - 26, y + 26, 2);
+  return he;
+}
+/** Powerbox (Unterverteilung mit Festanschluss und Umgehungsschalter): schwarze Front, in der Mitte ein versenktes Band mit Leitungsschutzschaltern, rechts der gelb-rote Hauptschalter */
+export function verteilfeld(b, g, { he = 5, T = 300 } = {}) {
+  const H = he * N.he - 0.8, B = N.front, ym = H * 0.5, band = 58, x0 = 24, x1 = 372;
+  b.wanne('Powerbox Front', 'matt', { o: [-B / 2, 0, 4], b: B, h: H, t: 2, r: 2, kanten: { oben: [12], unten: [12] }, loecher: [rechteck(x0, ym - band / 2, x1, ym + band / 2, 2), ...[-1, 1].flatMap(s => [8, H - 8].map(v => langloch(B / 2 + s * N.lochbreite / 2, v, 10, 6.8)))], in: g });
+  b.kasten('Powerbox Gehäuse', 'zink', -215, 215, 2, H - 2, -T, -36, { in: g });
+  b.kant('Bandeinfassung', 'schwarz', { o: [x0 - B / 2, ym, 1.8], u: [0, 1, 0], v: [0, 0, 1], laenge: x1 - x0, punkte: [[-band / 2 - 8, 0], [-band / 2, 0], [-band / 2, -34], [band / 2, -34], [band / 2, 0], [band / 2 + 8, 0]].map(([p, q]) => [-p, q]), t: 1, r: 1, in: g });
+  b.kasten('Hutschiene', 'zink', x0 - B / 2 + 4, x1 - B / 2 - 4, ym - 17.5, ym + 17.5, -32, -26, { in: g });
+  const n = Math.floor((x1 - x0 - 12) / 17.8);
+  for (let i = 0; i < n; i++) leitungsschutz(b, g, x0 - B / 2 + 14 + i * 17.8, ym, -20);
+  b.kasten('Schalterplatte', 'kunststoff:#F2B21A', 142, 206, ym - 32, ym + 32, 4, 7, { r: 4, achse: 'z', in: g });
+  b.dreh('Hauptschalter', 'kunststoff:#D8301F', [[44, 6], [30, 14]], [174, ym, 7], 'z', { in: g });
+  b.kasten('Schaltergriff', 'kunststoff:#D8301F', 154, 194, ym - 6, ym + 6, 27, 37, { r: 5, achse: 'z', in: g });
+  const r = b.gruppe('Rückseite', [0, 0, -T], { dreh: [0, 180, 0], in: g });
+  for (const x of [-150, -75, 0, 75, 150]) b.dreh('Kabelverschraubung', 'schwarz', [[34, 6], [30, 14], [22, 8]], [x, H * 0.5, 0], 'z', { in: r });
+  return he;
+}
+void X; void Y;

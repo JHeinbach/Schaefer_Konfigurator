@@ -3,7 +3,7 @@ import { FARBEN, GERAET_FRONTEN, GRENZEN, RACK_IM_RAUM, einbauVon, geraetVon, ne
 import { SCHRANK_VORLAGEN, alsEinbauten, schrankAusVorlage, usvBestueckung } from '../vorlagen.js';
 import { felderVon } from '../bruecke.js';
 import { bewertung } from '../produkte.js';
-import { TECHNIK, feldlage, passtInFeld, techVon, weiteVon } from '../technik.js';
+import { TECHNIK, feldlage, grundGegen, passtInFeld, techVon, weiteVon } from '../technik.js';
 import { PLANBAR, SCHRANKARTEN, planbar } from '../../../werkzeug/bau/planbar.js';
 import { VORLAGEN, heVon, schreiben, vorlage } from '../../../werkzeug/bau/belegung.js';
 import { O, T, N, I, B, W, L, FREI, muss, setzen } from './schema.js';
@@ -17,9 +17,9 @@ function belegt(p, s, ohne = []) {
   for (const e of s.bestueckung) if (!ohne.includes(e.id)) for (let i = e.he; i < e.he + heDes(p, e.geraet); i++) voll[i] = true;
   /** Passt ein Gerät mit h Höheneinheiten ab he? Es muss frei sein, in einem Feld liegen und zur Einbauweite passen */
   const passt = (he, h, id) => { const f = felder.find(x => he >= x.start && he + h <= x.start + x.n); if (!f || !passtInFeld(eintrag, f, id)) return false; for (let i = he; i < he + h; i++) if (voll[i]) return false; return true; };
-  /** Gibt es überhaupt ein Feld mit der Einbauweite des Geräts? */
-  const nimmt = id => felder.some(f => passtInFeld(eintrag, f, id));
-  return { n, voll, passt, nimmt };
+  /** Warum das Gerät hier grundsätzlich nicht geht, sonst '' */
+  const grund = id => grundGegen(eintrag, v, id);
+  return { n, voll, passt, grund };
 }
 /** Merkmale übernehmen und nach den Regeln des Produkts bereinigen. Rückgabe: Hinweise der Engine */
 function werteSetzen(s, neu) {
@@ -42,7 +42,7 @@ function angleichen(s, nur = null) {
 /** Nach dem Umbau: Geräte, die nicht mehr passen, rücken nach unten oder fallen heraus */
 function nachziehen(p, s) {
   const alle = [...s.bestueckung].sort((a, b) => a.he - b.he), raus = []; s.bestueckung = [];
-  for (const e of alle) { const h = heDes(p, e.geraet), f = belegt(p, s); let he = e.he; if (!f.passt(he, h, e.geraet)) { he = 0; for (let i = f.n - h + 1; i >= 1; i--) if (f.passt(i, h, e.geraet)) { he = i; break; } } if (he) s.bestueckung.push({ ...e, he }); else raus.push(e); }
+  for (const e of alle) { const h = heDes(p, e.geraet), f = belegt(p, s); let he = e.he; if (f.grund(e.geraet)) { raus.push(e); continue; } if (!f.passt(he, h, e.geraet)) { he = 0; for (let i = f.n - h + 1; i >= 1; i--) if (f.passt(i, h, e.geraet)) { he = i; break; } } if (he) s.bestueckung.push({ ...e, he }); else raus.push(e); }
   return raus;
 }
 
@@ -81,7 +81,7 @@ export const SCHRANK_BEFEHLE = {
     parameter: O({ schrank: SCHRANK, geraet: GERAET, he: I('Unterste Höheneinheit', { minimum: 1 }), anzahl: I('Anzahl übereinander', { minimum: 1, maximum: 48 }), vonOben: B('Freien Platz von oben suchen'), name: T('Bezeichnung, z. B. „ESX 01“'), watt: N('Eigene Leistungsangabe in W', { minimum: 0 }), kg: N('Eigenes Gewicht in kg', { minimum: 0 }) }, ['schrank', 'geraet']),
     tun(p, a) {
       const s = muss(schrankVon(p, a.schrank), 'Den Schrank'), g = muss(geraetVon(p, a.geraet), 'Das Gerät'), h = heDes(p, a.geraet), n = a.anzahl || 1; let erste = null, he = a.he;
-      for (let i = 0; i < n; i++) { const f = belegt(p, s); if (!f.n) throw new Error('Dieses Produkt lässt sich nicht bestücken.'); if (!f.nimmt(a.geraet)) throw new Error(`${g.name} passt nicht in diesen Schrank${weiteVon(a.geraet) === 21 ? ': 21 Zoll gibt es nur im OCP Rack' : ''}.`); if (he == null) { for (let u = 1; u <= f.n; u++) { const v = a.vonOben ? f.n - h + 2 - u : u; if (f.passt(v, h, a.geraet)) { he = v; break; } } if (he == null) throw new Error(`Für ${g.name} ist kein Platz mehr frei.`); } if (!f.passt(he, h, a.geraet)) throw new Error(`HE ${he}${h > 1 ? ` bis ${he + h - 1}` : ''} ist nicht frei.`);
+      for (let i = 0; i < n; i++) { const f = belegt(p, s); const warum = f.grund(a.geraet); if (warum) throw new Error(`${g.name} passt nicht: ${warum}`); if (he == null) { for (let u = 1; u <= f.n; u++) { const v = a.vonOben ? f.n - h + 2 - u : u; if (f.passt(v, h, a.geraet)) { he = v; break; } } if (he == null) throw new Error(`Für ${g.name} ist kein Platz mehr frei.`); } if (!f.passt(he, h, a.geraet)) throw new Error(`HE ${he}${h > 1 ? ` bis ${he + h - 1}` : ''} ist nicht frei.`);
         const e = neuerEinbau(a.geraet, he, { name: a.name ? (n > 1 ? `${a.name} ${i + 1}` : a.name) : '', ...(a.watt != null ? { watt: a.watt } : {}), ...(a.kg != null ? { kg: a.kg } : {}) }); s.bestueckung.push(e); erste ||= e.id; he = a.he == null ? null : he + h; }
       s.bestueckung.sort((x, y) => x.he - y.he); return erste;
     },
@@ -91,13 +91,13 @@ export const SCHRANK_BEFEHLE = {
     parameter: O({ einbau: T('Kennung des Einbaus'), he: I('Unterste Höheneinheit', { minimum: 1 }), schrank: T('In diesen Schrank umsetzen'), name: T('Bezeichnung'), watt: { type: ['number', 'null'], description: 'Leistung in W' }, kg: { type: ['number', 'null'], description: 'Gewicht in kg' }, notiz: T('Notiz') }, ['einbau']),
     tun(p, a) {
       const { schrank, einbau } = muss(einbauVon(p, a.einbau), 'Das Gerät'), ziel = a.schrank ? muss(schrankVon(p, a.schrank), 'Den Schrank') : schrank, h = heDes(p, einbau.geraet);
-      if (a.he != null || ziel !== schrank) { const he = a.he ?? einbau.he, f = belegt(p, ziel, [einbau.id]); if (!f.passt(he, h, einbau.geraet)) throw new Error(`HE ${he}${h > 1 ? ` bis ${he + h - 1}` : ''} ist nicht frei.`); einbau.he = he; if (ziel !== schrank) { schrank.bestueckung = schrank.bestueckung.filter(e => e !== einbau); ziel.bestueckung.push(einbau); } ziel.bestueckung.sort((x, y) => x.he - y.he); }
+      if (a.he != null || ziel !== schrank) { const he = a.he ?? einbau.he, f = belegt(p, ziel, [einbau.id]), warum = f.grund(einbau.geraet); if (warum) throw new Error(warum); if (!f.passt(he, h, einbau.geraet)) throw new Error(`HE ${he}${h > 1 ? ` bis ${he + h - 1}` : ''} ist nicht frei.`); einbau.he = he; if (ziel !== schrank) { schrank.bestueckung = schrank.bestueckung.filter(e => e !== einbau); ziel.bestueckung.push(einbau); } ziel.bestueckung.sort((x, y) => x.he - y.he); }
       setzen(einbau, a, ['name', 'notiz']); for (const k of ['watt', 'kg']) if (k in a) { if (a[k] == null) delete einbau[k]; else einbau[k] = a[k]; }
     },
   },
   'einbau.tauschen': {
     titel: 'Geräte getauscht', beschreibung: 'Gerät gegen ein anderes mit höchstens gleicher Höhe tauschen, oder zwei eingebaute Geräte gleicher Höhe die Plätze wechseln lassen', parameter: O({ einbau: T('Kennung des Einbaus'), geraet: T('Neues Gerät'), mit: T('Anderer Einbau') }, ['einbau']),
-    tun(p, a) { const { schrank, einbau } = muss(einbauVon(p, a.einbau), 'Das Gerät'); if (a.mit) { const b = muss(einbauVon(p, a.mit), 'Das Gerät'); if (heDes(p, einbau.geraet) !== heDes(p, b.einbau.geraet)) throw new Error('Die Geräte sind verschieden hoch.'); if (weiteVon(einbau.geraet) !== weiteVon(b.einbau.geraet)) throw new Error('Die Geräte sind verschieden breit.'); [einbau.he, b.einbau.he] = [b.einbau.he, einbau.he]; if (b.schrank !== schrank) { schrank.bestueckung = [...schrank.bestueckung.filter(e => e !== einbau), b.einbau]; b.schrank.bestueckung = [...b.schrank.bestueckung.filter(e => e !== b.einbau), einbau]; } return; } muss(geraetVon(p, a.geraet), 'Das neue Gerät'); const f = belegt(p, schrank, [einbau.id]); if (!f.passt(einbau.he, heDes(p, a.geraet), a.geraet)) throw new Error('Dafür ist an dieser Stelle zu wenig Platz.'); einbau.geraet = a.geraet; delete einbau.watt; delete einbau.kg; },
+    tun(p, a) { const { schrank, einbau } = muss(einbauVon(p, a.einbau), 'Das Gerät'); if (a.mit) { const b = muss(einbauVon(p, a.mit), 'Das Gerät'); if (heDes(p, einbau.geraet) !== heDes(p, b.einbau.geraet)) throw new Error('Die Geräte sind verschieden hoch.'); if (weiteVon(einbau.geraet) !== weiteVon(b.einbau.geraet)) throw new Error('Die Geräte sind verschieden breit.'); [einbau.he, b.einbau.he] = [b.einbau.he, einbau.he]; if (b.schrank !== schrank) { schrank.bestueckung = [...schrank.bestueckung.filter(e => e !== einbau), b.einbau]; b.schrank.bestueckung = [...b.schrank.bestueckung.filter(e => e !== b.einbau), einbau]; } return; } muss(geraetVon(p, a.geraet), 'Das neue Gerät'); const f = belegt(p, schrank, [einbau.id]), warum = f.grund(a.geraet); if (warum) throw new Error(warum); if (!f.passt(einbau.he, heDes(p, a.geraet), a.geraet)) throw new Error('Dafür ist an dieser Stelle zu wenig Platz.'); einbau.geraet = a.geraet; delete einbau.watt; delete einbau.kg; },
   },
   'einbau.entfernen': { titel: 'Gerät entfernt', beschreibung: 'Geräte aus Schränken entfernen', parameter: O({ einbauten: L('Kennungen der Einbauten', T('Einbau')) }, ['einbauten']), tun(p, a) { for (const id of a.einbauten) { const { schrank } = muss(einbauVon(p, id), 'Das Gerät'); schrank.bestueckung = schrank.bestueckung.filter(e => e.id !== id); } } },
   'einbau.vorlage': {

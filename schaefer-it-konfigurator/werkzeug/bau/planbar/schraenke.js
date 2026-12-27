@@ -20,6 +20,12 @@ const LUEFTER_KLEIN = 88;
 const kreis = d => Math.PI * d * d / 4;
 const anteil = (offen, breite, laenge) => Math.min(1, Math.round(offen / (breite * laenge) * 1000) / 1000);
 
+/** Gründe wie in einbautenPruefen() in ../schrank-produkt.js */
+const KEIN_RANGIER = { xr: 'Vor der 19-Zoll-Ebene ist bis zur Tür zu wenig Platz.' };
+const KEIN_AUSZUG = { xa: 'Passt nicht zum Abstand der 19-Zoll-Ebenen.' };
+const KEINE_LADE = { xs: 'Braucht zwei 19-Zoll-Ebenen und 485 mm Platz.' };
+const KEIN_BODEN = { xf: 'Passt nicht zum Abstand der 19-Zoll-Ebenen.' };
+
 /* ---------- PX Rack ---------- */
 const pxHoehe = v => Number(v.hoehe) + P('fuss') + (v.sockel === 'ja' ? 100 : 0);
 
@@ -100,6 +106,7 @@ export const SCHRAENKE = {
     aufstellung: 'boden',
     masse: v => ({ breite: Number(v.breite), hoehe: pxHoehe(v), tiefe: Number(v.tiefe) }),
     felder: v => [PX_HE[v.hoehe] || 43],
+    ohne: v => (v.tiefe === '600' ? { ...KEINE_LADE, ...KEIN_AUSZUG, ...KEIN_BODEN } : {}),
     platzTiefe: PLATZ.px,
     traglast: LAST.px,
     luft: pxLuft,
@@ -111,6 +118,7 @@ export const SCHRAENKE = {
     aufstellung: 'wand',
     masse: boxMasse,
     felder: v => [Number(v.he)],
+    ohne: () => ({ ...KEIN_RANGIER, ...KEINE_LADE, ...KEIN_AUSZUG }),
     platzTiefe: PLATZ.box,
     traglast: LAST.box,
     luft: v => ntLuft(v, boxTiefe(v), T('hoehe')[v.he]),
@@ -123,6 +131,7 @@ export const SCHRAENKE = {
     aufstellung: 'boden',
     masse: () => ({ breite: T('breite'), hoehe: T('miniHoehe')[0], tiefe: 600 }),
     felder: () => [18],
+    ohne: v => ({ ...KEIN_RANGIER, ...(v.ebene2 === 'ja' ? {} : KEINE_LADE), ...KEIN_AUSZUG }),
     platzTiefe: PLATZ.mini,
     traglast: LAST.mini,
     luft: v => ntLuft(v, 600, T('miniHoehe')[1], v.tuer === 'loch' ? miniTuer() : 0),
@@ -135,6 +144,7 @@ export const SCHRAENKE = {
     aufstellung: 'wand',
     masse: v => ({ breite: T('slim')[v.he], hoehe: 600, tiefe: 600 }),
     felder: v => [Number(v.he)],
+    ohne: () => ({ ...KEINE_LADE, ...KEIN_AUSZUG }),
     platzTiefe: PLATZ.slim,
     traglast: LAST.slim,
     luft: slimLuft,

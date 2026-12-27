@@ -77,19 +77,19 @@ export function zielVon(p, raum, ding, x, zz, { frei = false } = {}) {
   return { art: 'frei', ...lage, dreh, linien: f.linien, kasten: drehKasten(lage.x, lage.z, m.breite, m.tiefe, dreh) };
 }
 /** Vorschau an der Maus */
-export function zielZeigen(p, raum, ding, ziel, zeiger) {
+export function zielZeigen(p, raum, ding, ziel, zeiger, zieht = true) {
   const m = dingMasse(p, raum, ding);
   if (ziel.art === 'tuer') {
     const l = tuerLage(raum, ziel);
-    aendern({ geister: [{ ...l, breite: m.breite, tiefe: 220, front: false }], fuge: null, linien: [], zeiger, zieht: true });
+    aendern({ geister: [{ ...l, breite: m.breite, tiefe: 220, front: false }], fuge: null, linien: [], zeiger, zieht });
     return;
   }
   if (ziel.art === 'reihe') {
-    aendern({ geister: [{ x: zeiger.x, z: zeiger.z, ...m, dreh: ziel.reihe.r * 90 }], fuge: { reihe: ziel.reihe, laengs: ziel.laengs }, linien: [], zeiger, zieht: true });
+    aendern({ geister: [{ x: zeiger.x, z: zeiger.z, ...m, dreh: ziel.reihe.r * 90 }], fuge: { reihe: ziel.reihe, laengs: ziel.laengs }, linien: [], zeiger, zieht });
     return;
   }
   const schlecht = !['text'].includes(ding.art) && hindernisse(p, raum).some(h => schneiden(h.kasten, ziel.kasten, 1));
-  aendern({ geister: [{ x: ziel.x, z: ziel.z, ...m, dreh: ziel.dreh, schlecht, front: !['saeule', 'block', 'text'].includes(ding.art) }], fuge: null, linien: ziel.linien, zeiger, zieht: true });
+  aendern({ geister: [{ x: ziel.x, z: ziel.z, ...m, dreh: ziel.dreh, schlecht, front: !['saeule', 'block', 'text'].includes(ding.art) }], fuge: null, linien: ziel.linien, zeiger, zieht });
 }
 
 /** Schranktyp zu einem Ding: vorhandenen nehmen oder anlegen. Rückgabe: Kennung */

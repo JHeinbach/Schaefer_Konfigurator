@@ -153,8 +153,8 @@ Wichtig: Kataloge enthalten keine Fertigungszeichnungen. Biegeradien, Innenteile
 ## Fehlende Angaben
 
 - Artikelnummern sind nicht veröffentlicht für: SideCooler Enterprise, HPC und DX (Grundgeräte), InRack DLC, ProtectaCool Rack, OCP Rack, IS-1 Sockelgestell, Filialschrank, Micro DC, Mini DC, xFlex PDU (Nummer je nach Bestückung). Diese Zeilen stehen ohne Nummer in der Anfrage.
-- Außenmaße sind nicht veröffentlicht für: Micro DC, Mini DC, Filialschrank mit Rammschutzpalette. Sie sind auf den nachgewiesenen IS-1 Rahmen gebaut.
-- Innere Belegung der Micro und Mini DC: Die freien Höheneinheiten stimmen mit der Produktseite überein, die Aufteilung auf USV, Verteiler und Batterien ist angenommen.
+- Mini DC mit 15 und 20 kW: Die Breiten 1.900 und 2.700 mm sind aus dem Aufbau abgeleitet, die übrigen Breiten stehen in der Bedienungsanleitung. Filialschrank mit Rammschutzpalette: Außenmaße nicht veröffentlicht, gebaut auf dem IS-1 Rahmen.
+- Micro und Mini DC: Die freien Höheneinheiten stimmen mit der Produktseite überein. Angenommen sind die Löscheinheit mit 2 + 1 HE bei 20 und 30 kW, das Austrittsgitter in der Rücktür mit 2 kW, die Tiefe der Verteilung und die Maße des USV-Standgeräts. Gewicht ist nur für 6, 10 und 30 kW belegt.
 - Wärmeübertragerstation (Heat Exchanger, bis 300 kW): Die Website nennt keine Abmessungen und keine Bauform, deshalb gibt es dafür kein Modell.
 - Freikühler: Die Produktseite gibt es nicht mehr, deshalb nicht aufgenommen.
 - AirTube und AirDuct sind Sonderteile je Switch „auf Anfrage“ ohne Maße, deshalb nicht aufgenommen.

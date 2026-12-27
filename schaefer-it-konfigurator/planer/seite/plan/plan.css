@@ -1,1 +1,47 @@
-/* Gestaltung des Moduls plan */
+/* Modul Raum: Grundriss, Bibliothek, Eigenschaften (Vorsilbe plan-) */
+.plan { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr); background: var(--grund); }
+.plan-tisch, .plan-szene { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+.plan-tisch { container: plantisch / inline-size; outline: none; touch-action: none; user-select: none; -webkit-user-select: none; }
+.plan-tisch > canvas { position: absolute; inset: 0; display: block; }
+.plan-szene > .szene { position: absolute; inset: 0; }
+.plan-teiler { position: relative; z-index: 6; background: var(--linie); cursor: col-resize; touch-action: none; }
+.plan-teiler::after { content: ''; position: absolute; top: 50%; left: 2px; width: 2px; height: 28px; margin-top: -14px; border-radius: 1px; background: var(--text-4); }
+.plan-teiler:hover { background: var(--marke); }
+
+/* Leisten */
+.plan-oben { top: 34px; left: 34px; }
+.plan[data-blick="plan"] .plan-blick, .plan-blick { top: 34px; right: 12px; }
+.plan[data-blick="3d"] .plan-blick { top: 12px; }
+.plan-zoom { right: 12px; bottom: 14px; flex-direction: column; }
+.plan-mitte { position: absolute; z-index: 5; bottom: 14px; left: 0; right: 0; display: grid; justify-items: center; gap: 8px; pointer-events: none; }
+.plan-mitte > * { pointer-events: auto; }
+.plan-werkzeuge { position: static; }
+.plan-tipp { display: flex; align-items: center; gap: 12px; max-width: calc(100% - 120px); padding: 7px 8px 7px 14px; border-radius: var(--r); background: var(--text); color: var(--flaeche); font-size: var(--g-s); box-shadow: var(--schatten-2); }
+.plan-tipp button { padding: 3px 8px; border-radius: var(--r-s); color: inherit; font-weight: 600; white-space: nowrap; }
+.plan-tipp button:hover { background: color-mix(in srgb, var(--flaeche) 18%, transparent); }
+.plan-tipp kbd { margin-left: 4px; opacity: .7; font: inherit; font-size: var(--g-xs); }
+.plan-unten { position: absolute; z-index: 5; left: 34px; bottom: 16px; display: grid; gap: 10px; justify-items: start; pointer-events: none; }
+.plan-massstab { display: grid; gap: 2px; color: var(--text-2); font-size: var(--g-xs); font-variant-numeric: tabular-nums; }
+.plan-massstab i { display: block; height: 5px; border: 1.5px solid currentColor; border-top: 0; }
+.plan-legende { position: static; display: grid; gap: 4px; padding: 10px 12px; font-size: var(--g-s); pointer-events: auto; }
+.plan-legende span { display: flex; align-items: center; gap: 8px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.plan-legende i { width: 14px; height: 14px; border-radius: 3px; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .12); }
+@container plantisch (max-width: 640px) { .plan-unten { bottom: 70px; } }
+@container plantisch (max-width: 430px) { .plan-faerben { display: none; } .plan-oben { top: 78px; } }
+
+/* An der Auswahl */
+.plan-auswahl { top: 0; left: 0; z-index: 7; white-space: nowrap; }
+.plan-eingabe { position: absolute; z-index: 9; display: grid; gap: 6px; width: 148px; padding: 8px; transform: translate(-50%, -50%); border-radius: var(--r); background: var(--flaeche); box-shadow: var(--schatten-3); }
+.plan-masstitel { color: var(--text-2); font-size: var(--g-xs); font-weight: 600; }
+.plan-textfeld { width: 100%; height: 32px; padding: 0 8px; border: 1px solid var(--marke); border-radius: var(--r-s); background: var(--flaeche); color: var(--text); font: inherit; }
+.plan-schnell { flex: 1; height: 26px; border-radius: var(--r-s); background: var(--flaeche-3); font-size: var(--g-xs); font-weight: 600; font-variant-numeric: tabular-nums; }
+.plan-schnell:hover, .plan-schnell.an { background: var(--marke-zart); color: var(--marke-text); }
+.plan-leer { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+.plan-leer > div { display: grid; gap: 10px; width: 300px; padding: 22px; border-radius: var(--r-l); background: var(--flaeche); box-shadow: var(--schatten-2); pointer-events: auto; }
+.plan-leer b { font-size: var(--g-l); }
+
+/* Vorlage */
+.plan-vorlage-leer { display: grid; gap: 10px; }
+.plan-ebenen { display: grid; gap: 2px; max-height: 180px; overflow: auto; }
+.plan-ebenen label { display: flex; align-items: center; gap: 8px; min-height: 28px; font-size: var(--g-s); }
+.plan-ebenen input { accent-color: var(--marke-text); }

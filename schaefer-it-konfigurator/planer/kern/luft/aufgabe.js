@@ -4,65 +4,33 @@
    aufgabe(p, raum, fall) → { raum, racks, kuehler, umluft, platten, gaenge, klotz, kreise, fall, meldungen }
    Alle Längen in m, Nullpunkt in Raummitte auf dem fertigen Boden (wie die 3D-Ansicht). Temperaturen °C, Luftmengen m³/s, Leistung W.
    r 0–3 = Richtung der Front wie bei den Reihen (0 vorn +z, 1 rechts +x, 2 hinten −z, 3 links −x). Das Ergebnis lässt sich an den Worker schicken.
-
-   Lastfall (FALL): Was-wäre-wenn, ändert die Planung nicht. null heißt „wie geplant“
    ===================================================================== */
-import { TECHNIK, waermeInLuft } from '../../../werkzeug/bau/technik.js';
+import { waermeInLuft } from '../../../werkzeug/bau/technik.js';
 import { gaenge } from '../../../werkzeug/bau/raumplan.js';
 import { grundflaeche, freieObjekte, raumWerte, schrankDaten } from '../bruecke.js';
 import { eckenReihe, platzMitte, reihenMasse } from '../geometrie.js';
+import { feldlage, techVon } from '../technik.js';
 import { annahmenVon, platzName, schrankVon } from '../modell.js';
 import { ANNAHME as A } from './annahmen.js';
+import { fallLaden } from './fall.js';
 
-export const FALL = {
-  last: 100,            // % der typischen Last
-  lastJe: {},           // Platz-ID → % (statt last)
-  zuluft: null,         // °C, null = Annahme des Projekts
-  wasser: 18,           // Vorlauf Kaltwasser °C
-  aussen: 35,           // Außenluft °C (nur DX)
-  regel: 'zuluft',      // Kühler regeln auf 'zuluft' oder 'rueckluft'
-  luefter: 0,           // Drehzahl der Kühler in %, 0 = automatisch
-  einhausung: null,     // 'ohne' | 'kalt' | 'warm'
-  schottung: null,      // 'ja' | 'nein': Blindblenden und Schottsets
-  platten: 25,          // freier Querschnitt der Lochplatten in %
-  ausfall: null,        // null | { art: 'kuehler', ids } | { art: 'strom' } | { art: 'wasser' }
-};
-const zahl = (v, min, max, sonst) => (v !== null && v !== '' && Number.isFinite(Number(v)) ? Math.min(max, Math.max(min, Number(v))) : sonst);
-const eins = (v, werte, sonst) => (werte.includes(v) ? v : sonst);
-
-/** Lastfall prüfen und auffüllen */
-export function fallLaden(f = {}) {
-  const a = f?.ausfall;
-  const kennung = /^[a-z][a-z0-9-]{1,60}$/i;
-  return {
-    last: zahl(f?.last, 0, 200, FALL.last),
-    lastJe: Object.fromEntries(Object.entries(f?.lastJe || {}).filter(([k, v]) => kennung.test(k) && Number.isFinite(Number(v))).slice(0, 2000).map(([k, v]) => [k, zahl(v, 0, 400, 100)])),
-    zuluft: zahl(f?.zuluft, 10, 35, null),
-    wasser: zahl(f?.wasser, 4, 30, FALL.wasser),
-    aussen: zahl(f?.aussen, -20, 45, FALL.aussen),
-    regel: eins(f?.regel, ['zuluft', 'rueckluft'], 'zuluft'),
-    luefter: zahl(f?.luefter, 0, 100, 0),
-    einhausung: eins(f?.einhausung, ['ohne', 'kalt', 'warm'], null),
-    schottung: eins(f?.schottung, ['ja', 'nein'], null),
-    platten: zahl(f?.platten, 5, 80, FALL.platten),
-    ausfall: a?.art === 'kuehler' && Array.isArray(a.ids) ? { art: 'kuehler', ids: a.ids.filter(x => typeof x === 'string' && kennung.test(x)).slice(0, 200) } : ['strom', 'wasser'].includes(a?.art) ? { art: a.art } : null,
-  };
-}
+export { FALL, fallLaden } from './fall.js';
 
 const m = v => v / 1000;
 const dreh90 = grad => ((Math.round((Number(grad) || 0) / 90) % 4) + 4) % 4;
 
 /** Höheneinheiten eines Schranks: Luft, Wärme und Undichtheit je HE. faktor = Last, dicht = Blindblenden und Schottung vorhanden (null = wie geplant) */
 function schichten(d, h, faktor, dicht) {
-  const e = m(d.einheit || 44.45);
-  const n = d.felder.reduce((a, b) => a + b, 0);
-  const y0 = Math.max(0.03, (h - n * e) / 2);
-  const he = Array.from({ length: n }, (_, i) => ({ y0: y0 + i * e, y1: y0 + (i + 1) * e, v: 0, w: 0, hinten: 0, vorn: 0, leck: 0, zu: false, kg: 0 }));
+  const felder = feldlage(d.eintrag, d.v).map(f => ({ n: f.n, e: m(f.einheit || 44.45) }));
+  const hoehen = felder.flatMap(f => Array(f.n).fill(f.e));
+  const n = hoehen.length;
+  let y = Math.max(0.03, (h - hoehen.reduce((a, b) => a + b, 0)) / 2);
+  const he = hoehen.map(e => ({ y0: y, y1: (y += e), v: 0, w: 0, hinten: 0, vorn: 0, leck: 0, zu: false, kg: 0 }));
   const geplant = d.v.schottung === 'ja' || d.v.schottung === undefined;
   const schott = dicht ?? geplant;
   const luft = A.luftMin + (1 - A.luftMin) * faktor;
   for (const q of d.b.plaetze) {
-    const t = TECHNIK[q.id];
+    const t = techVon(q.id);
     const zeilen = he.slice(q.he - 1, q.he - 1 + q.hoehe);
     if (!zeilen.length) continue;
     if (q.id === 'x0' && dicht === false) continue;

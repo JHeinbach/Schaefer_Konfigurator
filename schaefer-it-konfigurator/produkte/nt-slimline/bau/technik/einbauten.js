@@ -72,6 +72,7 @@ export const EINBAU_ANSICHTEN = {
         const m = (n * HE) / 2, stahl = art.startsWith('stahl'), hoch = art === 'stahl2' ? 80 : 40, farbe = stahl ? stoff : art.startsWith('chrom') ? 'chrom' : S.tief, b = stahl ? 12.5 : 14;
         for (const x of [-180, -90, 0, 90, 180]) {
           if (stahl) {
+            bl.platte('Schattenfuge', S.taste, x - b - 1.2, x + b + 1.2, m - hoch / 2 - 1.2, m + hoch / 2 + 1.2, 1.5, 60, 2);
             bl.platte('Rangierbügel', farbe, x - b, x + b, m - hoch / 2, m + hoch / 2, 1.5, 70, 2);
             continue;
           }

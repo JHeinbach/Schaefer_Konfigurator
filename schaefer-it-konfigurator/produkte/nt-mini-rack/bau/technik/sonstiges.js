@@ -259,12 +259,12 @@ const kuehlung = {
     const a = bl.ebene(1);
     lueftereinschub(a, -206, 60, 300, 150, 0, S.dunkel, 2);
     for (const [x, d] of [[126, 22], [170, 30]]) {
-      a.scheibe('Kältemittelanschluss', S.gold, x, h - 50, 0, [[d + 8, 6], [d, 14]]);
-      if (!a.fern) a.scheibe('Rohröffnung', S.tief, x, h - 50, 14 + 6, [[d * 0.55, 0.1]]);
+      a.scheibe('Kältemittelanschluss', S.gold, x, h - 50, 0, [[d + 8, 5], [d, 13]]);
+      if (!a.fern) a.scheibe('Rohröffnung', S.tief, x, h - 50, 18, [[d * 0.55, 0.1]]);
     }
     a.scheibe('Kondensatablauf', S.taste, 126, 80, 0, [[22, 4], [16, 12]]);
     if (!a.fern) schlitze(a, -206, 94, 16, 44, 0, 4);
-    return { strom: [geraetestecker(a, 170, 36)] };
+    return { strom: [geraetestecker(a, 146, 36)] };
   },
 };
 

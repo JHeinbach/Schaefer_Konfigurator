@@ -8,7 +8,7 @@
    Der Ausschnitt hängt an der Raumecke: Wird der Raum größer, bleibt der Plan stehen.
    ===================================================================== */
 import { useEffect, useReducer, useRef } from '../ui.js';
-import { ansichtVon, flachGleich, raumJetzt, z } from '../zustand.js';
+import { ansichtVon, beiAenderung, flachGleich, raumJetzt, z } from '../zustand.js';
 import { EBENEN_VORGABE } from './zeichnung.js';
 
 export const VORGABEN = { blick: 'plan', faerben: 'farbe', ebenen: EBENEN_VORGABE, fang: true, raster: 100, versteckt: [], reiter: 'bibliothek', teilung: 0.5, lineale: true };
@@ -137,6 +137,14 @@ export function raumWechsel(alt, neu) {
     return;
   }
 }
+let letzter = null;
+beiAenderung(() => {
+  const neu = raumJetzt();
+  if (neu === letzter) return;
+  if (!s.zieht) raumWechsel(letzter, neu);
+  if (letzter?.id !== neu?.id && s.eingabe) s.eingabe = null;
+  letzter = neu;
+});
 export const versteckt = () => new Set(ansicht().versteckt);
 export const fangSchritt = () => (ansicht().fang ? Number(ansicht().raster) : 0);
 /** Kennungen der Auswahl im Plan */

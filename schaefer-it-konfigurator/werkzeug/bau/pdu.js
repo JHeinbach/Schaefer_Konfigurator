@@ -17,7 +17,7 @@ function kalt(b, g, cx, gross, stoff = 'schwarz', rahmen = null) {
   b.prisma('Einsatz', stoff, { o: [0, 0, -19], t: 1.5, kontur: feldMitte(cx, 0, B - 3, H - 3), in: g, still: true });
   const q = gross ? 1.8 : 1.8; b.prisma('Einsatzwand', stoff, { o: [0, 0, -17.5], t: 17.5, kontur: feldMitte(cx, 0, B - 3, H - 3, 1), loecher: [kaltOeffnung(cx, l, h, gross ? 0.6 : 4.5)], in: g, still: true });
   const s = gross ? [[-5, -7.6, 2.4, 8.2], [-5, 7.6, 2.4, 8.2], [5, 0, 2.4, 8.2]] : [[-2, -7, 5.4, 2.3], [-2, 7, 5.4, 2.3], [3.2, 0, 5.4, 2.3]]; void q;
-  b.prisma('Steckkern', 'matt', { o: [0, 0, -17.5], t: 15.5, kontur: kaltOeffnung(cx, l - 5, h - 5, gross ? 0.5 : 3.4), loecher: s.map(([a, c, w, v]) => feldMitte(cx + a, c, w, v)), in: g, still: true });
+  b.prisma('Steckkern', 'kunststoff:#34373B', { o: [0, 0, -17.5], t: 15.5, kontur: kaltOeffnung(cx, l - 5, h - 5, gross ? 0.5 : 3.4), loecher: s.map(([a, c, w, v]) => feldMitte(cx + a, c, w, v)), in: g, still: true });
 }
 /** Schutzkontaktsteckdose CEE 7/3, Mitte cx, winkel = Lage der Kontakte in Grad */
 function schuko(b, g, cx, { stoff = 'schwarz', winkel = 0, breite = M('schuko'), hoehe = 45 } = {}) {
@@ -48,31 +48,57 @@ export function ceePaar(b, ziel, { gross, p, achse = 'y' }) {
 }
 const verschraubung = (b, g, L, d, y, z) => { b.dreh('Kabelverschraubung', 'schwarz', [[d + 13, 5], [d + 11, 3]], [L, y, z], 'x', { in: g }); b.prisma('Kabelverschraubung Sechskant', 'schwarz', { o: [L + 8, y, z], u: Y, v: Z, t: 9, kontur: sechseck(0, 0, d + 13), in: g }); b.dreh('Hutmutter', 'schwarz', [[d + 12, 9], [d + 9, 3], [d + 5, 2]], [L + 17, y, z], 'x', { in: g }); };
 
+/* Typen mit Technik je Ausgang sind länger als die Typen, die nur am Eingang messen. Aus der Artikeltabelle (Power-Katalog S. 24 und 25):
+   Messen je Ausgang +8,5 mm je Dose, dazu Schalten +8,5 mm je Dose. Probe: Danach bleiben bei allen Arten 71 bis 101 mm für Einspeisung und Aufdruck.
+   Die 19-Zoll-Typen (440 mm) sind in allen Arten gleich lang, dort bleibt die enge Teilung. */
+const TECHNIK_JE_DOSE = { ausgang: 8.5, schalten: 17, alles: 17 };
+const QUER = { u: [0, -1, 0], v: X }; // Aufdruck quer zum Profil, lesbar bei Einspeisung oben
+/** Kennbuchstabe der Speisung (A oder B), Breite 38 quer zum Profil, Höhe 32 in Längsrichtung; Unterkante bei x */
+function speisungZeichnen(b, g, x, zeichen) {
+  const formen = {
+    A: [[[-19, 0], [-10.5, 0], [-7.8, 7], [7.8, 7], [10.5, 0], [19, 0], [5.4, 32], [-5.4, 32]], [[[-5.2, 13], [5.2, 13], [0, 26]]]],
+    B: [[[-15, 0], [8, 0], [14, 3], [16, 9], [14, 14.5], [9, 17], [13, 20], [14, 24.5], [12, 29.5], [7, 32], [-15, 32]], [[[-7.5, 6], [6, 6], [8, 10], [6, 13.6], [-7.5, 13.6]], [[-7.5, 19.4], [5, 19.4], [6.6, 23], [5, 26.4], [-7.5, 26.4]]]],
+  };
+  const [kontur, loecher] = formen[zeichen];
+  b.prisma('Kennbuchstabe Speisung', 'weiss', { o: [x, 0, 0], ...QUER, t: 0.05, kontur: vieleck(kontur), loecher: loecher.map(vieleck), in: g, still: true });
+}
 /** Anzahl je Gruppe gleichmäßig verteilen */
 const teilen = (n, k) => Array.from({ length: k }, (_, i) => Math.floor(n / k) + (i < n % k ? 1 : 0));
-/** iFlex/xFlex: { L, c13, c19, schuko, gruppen, sicherung, art (basic | smart), rcm, doppelt, farbe (#hex), eingang, usv (Überspannungsschutz), modul (xFlex: insight) } */
+/** iFlex/xFlex: { L, c13, c19, schuko, gruppen, sicherung, art (basic | smart), rcm, doppelt, farbe (#hex), eingang, usv (Überspannungsschutz), modul (xFlex: insight), speisung ('A' | 'B', Kennbuchstabe bei Typen mit RCM) } */
 export function pdu(b, ziel, o) {
   const [B, T0] = M('iflex'), t = M('wand'), T = o.doppelt ? 105 : T0, L = o.L, el = 'eloxal:' + (o.farbe || '#1B1C1F'), g = b.gruppe('Rack PDU', [0, 0, 0], { in: ziel }), smart = o.art !== 'basic';
-  const p13 = M('teilung13'), p19 = M('teilung19'), pS = M('teilungS'), k = Math.max(1, o.gruppen || 1), a = teilen(o.c13 || 0, k), c = teilen(o.c19 || 0, k), s = teilen(o.schuko || 0, k), fuse = o.sicherung ? 26 : 0;
-  const lang = a.map((n, i) => n * p13 + c[i] * p19 + s[i] * pS), steuer = o.modul ? 146 : smart ? 104 : 0, rest = L - lang.reduce((x, y) => x + y, 0) - k * fuse, rand = 9, luft = Math.max(0, rest - steuer - (o.usv ? 58 : 0) - 2 * rand), l = Math.min(16, luft / (k + 1)), loecher = [], n = b.gruppe('Steckdosen', [0, 0, 0], { in: g }), dosen = g.dosen = [];
+  const je = !o.modul && o.L > 500 ? TECHNIK_JE_DOSE[o.art] || 0 : 0, p13 = M('teilung13') + je, p19 = M('teilung19') + je, pS = M('teilungS') + je, k = Math.max(1, o.gruppen || 1), a = teilen(o.c13 || 0, k), c = teilen(o.c19 || 0, k), s = teilen(o.schuko || 0, k), fuse = o.sicherung ? 26 : 0;
+  const lang = a.map((n, i) => n * p13 + c[i] * p19 + s[i] * pS), steuer = o.modul ? 146 : smart ? 104 : 0, rest = L - lang.reduce((x, y) => x + y, 0) - k * fuse, rand = 9, luft = Math.max(0, rest - steuer - (o.usv ? 58 : 0) - 2 * rand), frei = o.rcm && o.speisung && luft - 62 >= (k + 1) * 3 ? luft - 62 : luft, l = Math.min(16, frei / (k + 1)), loecher = [], n = b.gruppe('Steckdosen', [0, 0, 0], { in: g }), dosen = g.dosen = [];
   let x = rand + (luft > 80 ? 6 : 0); const phase = o.phasen3 ? i => 1 + Math.floor(i * 3 / k) : () => 1;
   for (let i = 0; i < k; i++) {
     const x0 = x; for (let j = 0; j < s[i]; j++, x += pS) { schuko(b, n, x + pS / 2); loecher.push(feldMitte(x + pS / 2, 0, 43, 43)); } for (let j = 0; j < c[i]; j++, x += p19) { kalt(b, n, x + p19 / 2, true); dosen.push([x + p19 / 2, 'c19', i, phase(i)]); loecher.push(feldMitte(x + p19 / 2, 0, 30.4, 38)); }
     for (let j = 0; j < a[i]; j++, x += p13) { kalt(b, n, x + p13 / 2, false); dosen.push([x + p13 / 2, 'c13', i, phase(i)]); loecher.push(feldMitte(x + p13 / 2, 0, 25, 35)); }
-    b.prisma('Gravur', 'weiss', { o: [0, 0, 0], t: 0.05, kontur: feldMitte((x0 + x) / 2, 0, x - x0 + 5, B - 14, 4), loecher: [feldMitte((x0 + x) / 2, 0, x - x0 + 4, B - 15, 3.6)], in: g, still: true });
-    if (fuse) { b.prisma('Überlastschalter', 'schwarz', { o: [0, 0, 0], t: 3, kontur: sechseck(x + fuse / 2 + 1, 0, 17), in: g }); b.dreh('Rückstelltaste', 'weiss', [[9, 5]], [x + fuse / 2 + 1, 0, 3], 'z', { in: g, still: true }); loecher.push(kreis(x + fuse / 2 + 1, 0, 11)); b.schild('Beschriftung', `text|B${i + 1} L${phase(i)}`, { o: [x + fuse / 2 - 11, 15, 0.08], b: 24, h: 4.5, in: g }); x += fuse; }
+    const eng = fuse ? 2.5 : Math.min(2.5, Math.max(0.6, l / 2 - 0.4)), kopf = l > 14 && !fuse && !o.modul ? 11 : eng, f0 = x0 - eng, f1 = x + kopf; // Rahmen der Gruppe, auf der Seite der Einspeisung mit Platz für die Phase
+    b.prisma('Gravur', 'weiss', { o: [0, 0, 0], t: 0.05, kontur: feldMitte((f0 + f1) / 2, 0, f1 - f0, B - 14, 4), loecher: [feldMitte((f0 + f1) / 2, 0, f1 - f0 - 1, B - 15, 3.6)], in: g, still: true });
+    if (kopf > 3) b.schild('Beschriftung', `text|L${phase(i)}`, { o: [x + 3.5, 14, 0.08], ...QUER, b: 28, h: 5.2, in: g });
+    if (je) {
+      const mitten = [...Array(s[i]).fill([pS, 44.6, 45]), ...Array(c[i]).fill([p19, 32.4, 40]), ...Array(a[i]).fill([p13, 27, 37])], felder = []; let q = x0;
+      for (const [p, w0, h0] of mitten) { felder.push([q + p / 2, w0, h0]); q += p; if (o.art !== 'ausgang') b.zylinder('Schaltanzeige', 'led:#E8402A', 3.4, 0.5, [q - 2.4 - je / 4, 0, 1.8], 'z', { in: n, still: true }); }
+      b.prisma('Dosenträger', 'schwarz', { o: [0, 0, 0], t: 1.8, kontur: rechteck(x0, -18.5, x, 18.5), loecher: felder.filter(e => e[2] <= 37).map(([m, w0, h0]) => feldMitte(m, 0, w0 - 0.4, h0 - 0.4, 2)), in: n, still: true });
+    }
+    if (fuse) { b.prisma('Überlastschalter', 'schwarz', { o: [0, 0, 0], t: 3, kontur: sechseck(x + fuse / 2 + 1, 0, 17), in: g }); b.dreh('Rückstelltaste', 'weiss', [[9, 5]], [x + fuse / 2 + 1, 0, 3], 'z', { in: g, still: true }); loecher.push(kreis(x + fuse / 2 + 1, 0, 11)); b.schild('Beschriftung', `text|B${i + 1} L${phase(i)}`, { o: [x + fuse / 2 + 13, -15, 0.08], u: [-1, 0, 0], v: [0, -1, 0], b: 24, h: 4.5, in: g }); x += fuse; }
     x += l; }
   // Bedienfeld am Einspeiseende
-  const x1 = L - rand - steuer - (o.usv ? 58 : 0) + (luft > 60 ? -Math.min(30, luft / 4) : 0);
+  const platz = L - rand - steuer - (o.usv ? 58 : 0) - x, kopf = o.modul ? 0 : Math.min(platz - 4, o.rcm ? 72 : 20), aufdruck = kopf >= 12 ? kopf : 0; // Aufdruck zwischen Einspeisung und Bedienfeld
+  const x1 = L - rand - steuer - (o.usv ? 58 : 0) - aufdruck, buchstabe = aufdruck >= 58 && o.speisung;
+  if (aufdruck) b.schild('SCHÄFER IT-Systems', 'griffdruck', { o: [L - rand - 11, 23, 0.08], ...QUER, b: 46, h: 11, in: g });
+  if (buchstabe) speisungZeichnen(b, g, L - rand - 58, o.speisung);
   if (smart && !o.modul) { const m = x1, sch = 'schwarz'; loecher.push(feldMitte(m + 40, 0, 50, 34, 1)); b.prisma('Gravur Bedienfeld', 'weiss', { o: [0, 0, 0], t: 0.05, kontur: feldMitte(m + steuer / 2, 0, steuer, B - 12, 4), loecher: [feldMitte(m + steuer / 2, 0, steuer - 1, B - 13, 3.6)], in: g, still: true });
-    b.kasten('Anzeige', sch, m + 14, m + 66, -18, 18, -4, 0.6, { r: 1.5, achse: 'z', in: g }); b.schild('Anzeige', 'pdu|16,0', { o: [m + 16, -16, 0.65], b: 48, h: 32, in: g }); for (const y of [-9, 9]) b.kasten('Taste', el, m + 4, m + 11, y - 4, y + 4, 0, 0.9, { r: 1, achse: 'z', in: g, still: true });
+    b.kasten('Anzeige', sch, m + 14, m + 66, -18, 18, -4, 0.6, { r: 1.5, achse: 'z', in: g }); b.kasten('Anzeigefeld', 'led:#BFE4F4', m + 17, m + 63, -15, 15, 0.6, 0.65, { achse: 'z', in: g });
+    for (const [i, zeile] of ['L1  16,0 A   230 V', 'L2  16,0 A   230 V', 'L3  16,0 A   230 V'].slice(0, o.phasen3 ? 3 : 1).entries()) b.schild('Anzeige', `text|${zeile}|#17567E`, { o: [m + 62, -5.6 + i * 9, 0.7], u: [-1, 0, 0], v: [0, -1, 0], b: 44, h: 8.2, in: g }); for (const y of [-9, 9]) b.kasten('Taste', 'kunststoff:#74787C', m + 4, m + 11, y - 4, y + 4, 0, 0.9, { r: 1, achse: 'z', in: g, still: true });
     for (let i = 0; i < 3; i++) netz(b, g, m + 76, -17 + i * 16.5, loecher); netz(b, g, m + 92, 8, loecher, true); b.kasten('USB-Buchse', 'edelstahl', m + 86, m + 98, -14, -8, -6, 0.4, { achse: 'z', in: g, still: true }); b.kasten('USB-Buchse innen', 'schwarz', m + 87, m + 97, -13.2, -8.8, 0.4, 0.45, { achse: 'z', in: g, still: true }); b.zylinder('Status-LED', 'led:#7BE07B', 2.4, 0.5, [m + 84, 20, 0], 'z', { in: g, still: true }); }
   if (o.modul) { const m = Math.max(rand, L - rand - 145 - (o.versatzModul || 0)), mx = m + 67.5; // Kommunikationsmodul 25 × 55 × 135 mit Leuchtring, über den Dosen liegend nur im freien Bereich
     b.prisma('Kommunikationsmodul', 'schwarz', { o: [0, 0, 0], t: 25, kontur: feldMitte(mx, 0, 135, 55, 7), in: g }); b.prisma('Leuchtring', 'led:#5BE04B', { o: [0, 0, 22], t: 2, kontur: feldMitte(mx, 0, 136, 56, 7.5), loecher: [feldMitte(mx, 0, 134.6, 54.6, 7)], in: g, still: true });
     for (const [dx, y] of [[32, 12], [32, -12], [6, 12]]) { b.kasten('RJ45-Buchse', 'edelstahl', mx + dx - 7, mx + dx + 7, y - 8, y + 8, 24.5, 25.3, { r: 0.8, achse: 'z', in: g, still: true }); b.kasten('RJ45 innen', 'schwarz', mx + dx - 5, mx + dx + 5, y - 6, y + 6, 25.3, 25.35, { achse: 'z', in: g, still: true }); }
     for (const y of [-8, -17]) b.kasten('USB-Buchse', 'edelstahl', mx - 1, mx + 12, y - 2.8, y + 2.8, 24.5, 25.3, { achse: 'z', in: g, still: true }); b.prisma('NFC-Feld', 'weiss', { o: [0, 0, 25], t: 0.05, kontur: feldMitte(mx - 40, 0, 44, 40, 3), loecher: [feldMitte(mx - 40, 0, 43, 39, 2.6)], in: g, still: true }); for (const r of [8, 14, 20]) b.prisma('NFC-Zeichen', 'weiss', { o: [0, 0, 25], t: 0.05, kontur: kreis(mx - 40, 0, r), loecher: [kreis(mx - 40, 0, r - 1.6)], in: g, still: true }); }
-  if (o.usv) { const m = L - rand - 50; b.kasten('Überspannungsschutz Typ 3', 'kunststoff:#C3272B', m, m + 40, -12, 12, 0, 20, { r: 1.5, achse: 'z', in: g }); b.kasten('Schutzmodul', 'weiss', m + 6, m + 34, -11, 11, 20, 24, { r: 1, achse: 'z', in: g }); }
-  if (o.rcm) { const m = Math.min(x1 - 30, L - rand - 20) > x ? x1 - 22 : Math.max(x, x1 - 10); b.zylinder('RCM-Anzeige', 'led:#7BE07B', 3, 0.6, [m, -24, 0], 'z', { in: g, still: true }); b.schild('Beschriftung RCM', 'text|RCM', { o: [m - 9, -21, 0.08], b: 18, h: 3.6, in: g }); }
+  if (o.usv) { const m = L - rand - aufdruck - 50; b.kasten('Überspannungsschutz Typ 3', 'kunststoff:#C3272B', m, m + 40, -12, 12, 0, 20, { r: 1.5, achse: 'z', in: g }); b.kasten('Schutzmodul', 'weiss', m + 6, m + 34, -11, 11, 20, 24, { r: 1, achse: 'z', in: g }); }
+  if (o.rcm && aufdruck >= 30) b.schild('Beschriftung RCM', 'text|Residual Current Sensor', { o: [L - rand - 21, 22, 0.08], ...QUER, b: 44, h: 8.2, in: g });
+  else if (o.rcm) { const m = Math.min(x1 - 30, L - rand - 20) > x ? x1 - 22 : Math.max(x, x1 - 10); b.zylinder('RCM-Anzeige', 'led:#7BE07B', 3, 0.6, [m, -24, 0], 'z', { in: g, still: true }); b.schild('Beschriftung RCM', 'text|RCM', { o: [m - 9, -21, 0.08], b: 18, h: 3.6, in: g }); }
   // Gehäuse: Strangpressprofil 1,5 mm, vorn offen, mit Frontplatte
   const w = B / 2; b.prisma('Frontprofil', el, { o: [0, 0, -t], t, kontur: rechteck(0, -w, L, w), loecher, in: g, blech: true });
   b.prisma('Gehäuseprofil', el, { o: [0, 0, 0], u: Y, v: Z, t: L, kontur: vieleck([[-w, -t], [-w, -T], [w, -T], [w, -t], [w - t, -t], [w - t, -T + t], [-w + t, -T + t], [-w + t, -t]]), in: g });

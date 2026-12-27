@@ -226,10 +226,10 @@ const kvm = {
   },
   hinten(bl) {
     rueckwand(bl, 1, S.dunkel, 1);
-    const a = bl.ebene(1), netz = [], strom = [geraetestecker(a, 190, 30, 0), geraetestecker(a, 147, 30, 0)];
+    const a = bl.ebene(1), netz = [], strom = [geraetestecker(a, 190, HE / 2, 0), geraetestecker(a, -190, HE / 2, 0)];
     for (let i = 0; i < 16; i++) for (const j of [1, 0]) { const x = -112 + i * 15.6; if (!a.fern) rj45(a, x, 13 + j * 17.5); }
     if (a.fern) for (const j of [1, 0]) a.platte('Ports', S.tief, -118, 128, 8 + j * 17.5, 18 + j * 17.5, 0, 0.2);
-    vga(a, -188, 30);
+    vga(a, 152, HE / 2);
     usb(a, -160, 30);
     usb(a, -160, 14);
     netz.push(rj45(a, -140, 14));

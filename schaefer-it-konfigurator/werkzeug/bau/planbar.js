@@ -10,6 +10,7 @@
      felder(v)   Höheneinheiten je Abteil von unten, [] = nicht bestückbar · einheit 44.45 oder 48 mm · weite 19 oder 21 Zoll
      vorbelegt(v)  fest belegte Höheneinheiten [{ he, hoehe, name }], z. B. USV und Verteiler im Micro DC
      platzTiefe(v) größte Einbautiefe ab der vorderen Ebene in mm
+     ohne(v)     SCHÄFER-Einbauten, die hier nicht gehen: { Kennung: Grund }
      traglast(v) statisch in kg oder null, wenn nicht veröffentlicht · leergewicht(v) in kg oder null
      luft(v)     freier Querschnitt 0–1 der Flächen: { vorn, hinten, seiten, oben, unten }, getrennt = kalt und warm im Schrank getrennt (für die Simulation)
      kuehlung(v) null oder { kw, art: 'wasser' | 'dx' | 'aktiv' | 'luft', m3hLuft, m3hWasser, watt, wo: 'raum' | 'rack', beleg }
@@ -24,7 +25,7 @@ import { EDGE } from './planbar/edge.js';
 import { KUEHLUNG } from './planbar/kuehlung.js';
 import { ZUBEHOER } from './planbar/zubehoer.js';
 
-const VORGABE = { gruppe: 'zubehoer', aufstellung: 'boden', reihe: false, einheit: 44.45, weite: 19, felder: () => [], vorbelegt: () => [], platzTiefe: () => 0, traglast: () => null, leergewicht: () => null, luft: () => ({ vorn: 0, hinten: 0, seiten: 0, oben: 0, unten: 0, getrennt: false }), kuehlung: () => null, strom: () => null };
+const VORGABE = { gruppe: 'zubehoer', aufstellung: 'boden', reihe: false, einheit: 44.45, weite: 19, felder: () => [], vorbelegt: () => [], ohne: () => ({}), platzTiefe: () => 0, traglast: () => null, leergewicht: () => null, luft: () => ({ vorn: 0, hinten: 0, seiten: 0, oben: 0, unten: 0, getrennt: false }), kuehlung: () => null, strom: () => null };
 export const PLANBAR = Object.fromEntries(Object.entries({ ...IS1, ...SCHRAENKE, ...OCP, ...EDGE, ...KUEHLUNG, ...ZUBEHOER }).map(([id, e]) => [id, { ...VORGABE, ...e, id }]));
 export const planbar = id => PLANBAR[id] || null;
 /** Bestückbare Schränke (Rack-Editor) */

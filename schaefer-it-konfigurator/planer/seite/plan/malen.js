@@ -7,6 +7,8 @@
 const SCHRIFT = "'Open Sans', system-ui, sans-serif";
 const RAD = Math.PI / 180;
 const breiten = new Map();
+/** Nach dem Laden der Schrift neu messen */
+export const schriftNeu = () => breiten.clear();
 /** Text auf eine Breite in Bildpunkten kürzen; gemerkt, denn Messen ist teuer */
 function kuerzen(ctx, text, font, breit) {
   const key = `${font}|${text}|${Math.round(breit)}`;

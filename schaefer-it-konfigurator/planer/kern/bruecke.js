@@ -28,7 +28,7 @@ export const felderVon = (produkt, werte) => planbar(produkt)?.felder(werte) || 
 
 /** Belegung samt eigener Angaben je Gerät (Name, Leistung, Gewicht) */
 function belegungMit(schrank, werte) {
-  const eintrag = planbar(schrank.produkt), b = eintrag.belegung ? eintrag.belegung(werte, TECHNIK) : belegung(werte, eintrag.felder(werte), eintrag.vorbelegt(werte));
+  const eintrag = planbar(schrank.produkt), b = eintrag.belegung ? eintrag.belegung(werte, TECHNIK) : belegung({ ...werte, platzTiefe: eintrag.platzTiefe(werte) }, eintrag.felder(werte), eintrag.vorbelegt(werte));
   const je = new Map(schrank.bestueckung.map(e => [`${e.he}|${e.geraet}`, e]));
   return { ...b, plaetze: b.plaetze.map(q => ({ ...q, einbau: je.get(`${q.he}|${q.id}`) || null })) };
 }

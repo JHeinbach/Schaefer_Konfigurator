@@ -15,7 +15,7 @@ test('21-Zoll-Geräte passen nur ins OCP Rack und zählen in den Summen', () => 
   assert.equal(d.s.geraete, 3);
   assert.equal(d.b.kein.length, 0);
   assert.ok(d.s.watt > 20400 && d.s.watt < 21500, String(d.s.watt));
-  assert.throws(() => s.tun('einbau.setzen', { schrank: id, geraet: 'sa' }), /passt nicht in diesen Schrank/);
+  assert.throws(() => s.tun('einbau.setzen', { schrank: id, geraet: 'sa' }), /Einbauweite|nur Geräte/);
   assert.throws(() => s.tun('einbau.vorlage', { schrank: id, vorlage: 'server' }), /19 Zoll/);
   const is1 = s.tun('schrank.neu', { vorlage: 'leer' });
   assert.throws(() => s.tun('einbau.setzen', { schrank: is1, geraet: 'o1' }), /nur im OCP Rack/);

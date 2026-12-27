@@ -11,7 +11,8 @@ import { istGewaehlt, melden, raumJetzt, tun, waehlen, z } from '../zustand.js';
 import { abstaende, drehKasten, einfuegestelle, formVon, hindernisse, imRechteck, kastenVon, masseVon, punkt as reihenPunkt, raumKasten, reihenBild, schneiden, vereinen } from './geo.js';
 import { einrasten, punktEinrasten } from './einrasten.js';
 import { tuerPos, wandBei } from './einsetzen.js';
-import { aendern, fangSchritt, kamera, kameraSetzen, ruhe, s, schieben, versteckt, werkzeugSetzen } from './stand.js';
+import { vorlageFang } from './vorlage.js';
+import { aendern, einpassen, fangSchritt, kamera, kameraSetzen, ruhe, s, schieben, versteckt, werkzeugSetzen } from './stand.js';
 
 const frei = e => e.metaKey || e.ctrlKey;
 const tol = raum => 8 / kamera(raum).s;
@@ -257,6 +258,8 @@ export const gerade = (a, b, e) => (!e.shiftKey ? b : Math.abs(b.x - a.x) > Math
 export const fang = (q, e, ohne = null) => {
   const raum = raumJetzt();
   if (frei(e)) return { ...q, x: Math.round(q.x), z: Math.round(q.z) };
+  const ecke = vorlageFang(raum, q.x, q.z, 1.4 * tol(raum));
+  if (ecke) return { ...q, ...ecke };
   return { ...q, ...punktEinrasten({ ...q, andere: hindernisse(z.projekt, raum, ohne), raum, raster: 10, tol: tol(raum) }) };
 };
 export function masspunktGeste(g) {
@@ -295,6 +298,13 @@ export function messGeste(p0, e0, { fertig }) {
   };
 }
 
+/** Aus zwei Punkten eine bleibende Maßlinie machen */
+export function massGeste(a, b) {
+  const id = tun('objekt.neu', { raum: raumJetzt().id, art: 'mass', x: Math.round(a.x), z: Math.round(a.z), x2: Math.round(b.x), z2: Math.round(b.z) });
+  werkzeugSetzen('wahl');
+  if (id) waehlen({ art: 'objekt', id });
+}
+
 /* ---------- Rechteck: gesperrte Fläche oder Ecke abziehen ---------- */
 /** Ecke des Raums, die einem Punkt am nächsten liegt: { ecke, a } */
 export function naechsteEcke(raum, q) {
@@ -304,7 +314,7 @@ export function naechsteEcke(raum, q) {
 export function rechteckGeste(p0, e0, art) {
   const p = z.projekt;
   const raum = raumJetzt();
-  const raster = q => (frei(e0) ? q : { ...q, ...punktEinrasten({ ...q, andere: hindernisse(p, raum), raum, raster: fangSchritt(), tol: tol(raum) }) });
+  const raster = q => (frei(e0) ? q : art === 'zuschnitt' ? fang(q, e0) : { ...q, ...punktEinrasten({ ...q, andere: hindernisse(p, raum), raum, raster: fangSchritt(), tol: tol(raum) }) });
   const a = raster(p0);
   const fertig = id => { if (id) { waehlen({ art: 'objekt', id }); werkzeugSetzen('wahl'); } };
   return {
@@ -320,8 +330,10 @@ export function rechteckGeste(p0, e0, art) {
         return;
       }
       const k = { x0: Math.min(a.x, b.x), x1: Math.max(a.x, b.x), z0: Math.min(a.z, b.z), z1: Math.max(a.z, b.z) };
+      if (!gezogen && art === 'zuschnitt') return;
       if (!gezogen) { fertig(tun('objekt.neu', { raum: raum.id, art: 'block', x: a.x, z: a.z, hoehe: raum.hoehe })); return; }
       if (k.x1 - k.x0 < 100 || k.z1 - k.z0 < 100) return;
+      if (art === 'zuschnitt') { tun('plan.zuschneiden', { raum: raum.id, ...k }); werkzeugSetzen('wahl'); einpassen(); return; }
       if (art === 'ecke') {
         const w = raumKasten(raum);
         for (const c of ['x0', 'z0']) k[c] = Math.max(k[c], w[c]);

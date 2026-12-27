@@ -23,6 +23,9 @@ const VORSICHERUNG = { micro: { 6: 40, 10: 63 }, mini: { 10: 63, 15: 63, 20: 63,
 /** Die Haube zählt nicht zur Schranktiefe */
 const ueberstand = haube => `Die Lüfterhaube steht ${mass('edge', haube)[2]} mm vor der Fronttür.`;
 
+/** Brandfrüherkennung und Überwachung bringt das System selbst mit */
+const OHNE = { xt: 'Für diese Lösung nicht vorgesehen.', xm: 'Für diese Lösung nicht vorgesehen.' };
+
 const edgeEintrag = (art, name) => {
   const stufe = v => STUFEN[art][v.leistung];
   return {
@@ -30,6 +33,7 @@ const edgeEintrag = (art, name) => {
     masse: v => edgePlan(v, art).masse,
     felder: v => edgePlan(v, art).felder,
     vorbelegt: v => edgePlan(v, art).vorbelegt,
+    ohne: () => OHNE,
     platzTiefe: v => platzTiefe({ tiefe: edgePlan(v, art).einbautiefe }),
     traglast: v => 1800 * edgePlan(v, art).racks,   // Datenblatt iQdata Edge Computing 0090/03.24: 1.800 kg je Rack
     leergewicht: v => GEWICHT[art][v.leistung] ?? null,
@@ -66,6 +70,7 @@ export const EDGE = {
     masse: v => filialPlan(v).masse,
     felder: v => filialPlan(v).felder,
     vorbelegt: v => filialPlan(v).vorbelegt,
+    ohne: () => OHNE,
     platzTiefe: v => platzTiefe(v),
     traglast: () => 1800,   // IS-1 Rahmen, Rack-Katalog S. 16
     luft: v => (v.tuer === 'glas' ? { vorn: 0, hinten: 0, seiten: 0, oben: 0, unten: 0, getrennt: false } : { vorn: 0.03, hinten: 0, seiten: 0.06, oben: 0, unten: 0, getrennt: false }),

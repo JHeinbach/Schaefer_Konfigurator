@@ -1,6 +1,3 @@
-/* Modul Raum: Platzhalter mit 3D-Ansicht, wird vom zuständigen Auftrag ausgebaut */
-import { html, Leer } from '../ui.js';
-import { useRaum } from '../zustand.js';
-import { Szene } from '../szene/szene.js';
-function Flaeche() { const raum = useRaum(); return raum ? html`<${Szene} raum=${raum} />` : html`<${Leer} symbol="raum" titel="Kein Raum" />`; }
+/* Modul Raum: Bibliothek und Struktur links, Grundriss und 3D in der Mitte, Eigenschaften rechts */
+import { Flaeche } from './flaeche.js';
 export default { Flaeche };

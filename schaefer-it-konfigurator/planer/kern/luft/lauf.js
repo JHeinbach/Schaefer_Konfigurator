@@ -13,7 +13,7 @@ import { netz, zellgroesse } from './netz.js';
 /** Rechenstufen: Zellgröße in m, höchstens so viele Zellen, höchstens so viele Runden */
 export const STUFEN = {
   grob: { h: 0.2, zellen: 40000, runden: 480, name: 'grob' },
-  fein: { h: 0.125, zellen: 260000, runden: 480, name: 'fein' },
+  fein: { h: 0.11, zellen: 220000, runden: 400, name: 'fein' },
   sehrfein: { h: 0.1, zellen: 1200000, runden: 600, name: 'sehr fein' },
 };
 const RUNDE = { traegheit: 3, traegheitT: 30 };

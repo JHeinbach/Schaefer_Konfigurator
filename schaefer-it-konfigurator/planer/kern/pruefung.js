@@ -27,7 +27,7 @@ const gemerkt = merken((raum, schraenke, geraete, p) => {
   for (const s of schraenke) {
     if (!imRaum.has(s.id)) continue;
     const d = schrankDaten(p, s), draussen = s.bestueckung.filter(e => !d.b.plaetze.some(q => q.einbau === e));
-    if (draussen.length) aus.push({ id: `einbau-${s.id}`, bereich: 'platz', art: 'fehler', titel: s.name, wert: '', text: hindernis(draussen[0].geraet, d.v) || `${draussen.length} Geräte passen nicht in den Schrank.`, ziel: { art: 'schrank', id: s.id }, vorschlag: null, quelle: '' });
+    if (draussen.length) aus.push({ id: `einbau-${s.id}`, bereich: 'platz', art: 'fehler', titel: s.name, wert: '', text: hindernis(draussen[0].geraet, { ...d.v, platzTiefe: d.platzTiefe }) || `${draussen.length} Geräte passen nicht in den Schrank.`, ziel: { art: 'schrank', id: s.id }, vorschlag: null, quelle: '' });
   }
   for (const f of REGELN) aus.push(...f(p, raum).map(x => ({ wert: '', text: '', ziel: null, vorschlag: null, quelle: '', ...x })));
   return aus;
