@@ -78,7 +78,7 @@ test('Eingehauster Kaltgang: gleichmäßiger Eintritt, Masse und Energie gehen a
   assert.equal(l.ort.length, l.anzahl * 64 * 4);
   assert.ok(!l.ort.some(Number.isNaN) && !l.zeit.some(Number.isNaN));
   const f = flaecheBei(r, 30);
-  assert.ok(f.index.length > 300 && Math.max(...f.index) < f.ort.length / 3);
+  assert.ok(f.index.length > 300 && f.index.reduce((x, y) => Math.max(x, y), 0) < f.ort.length / 3);
 });
 test('Ohne Einhausung wird es oben wärmer, mehr Kühlluft hilft', () => {
   const { s, raum } = raumAus('klein');

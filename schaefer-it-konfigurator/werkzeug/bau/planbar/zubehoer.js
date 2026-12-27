@@ -47,6 +47,7 @@ const anzahl = v => Math.max(0, Number(v) || 0);
 export const ZUBEHOER = {
   filterluefter: teil('Filterlüfter', filterBauen, {
     masse: filterMasse,
+    bauen: (v, { grob = false } = {}) => filterBauen(v, { grob }),
     strom: v => (v.art === 'luefter' && FILTER_WATT[v.groesse] ? klein(FILTER_WATT[v.groesse], 'K: Produktdatenblatt Filterlüfter (2019), 50 Hz') : null),
   }),
   'zubehoer-19-zoll': teil('19-Zoll-Zubehör', zubehoerBauen, {
