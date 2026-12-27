@@ -55,7 +55,7 @@ kbd { display: inline-flex; align-items: center; min-width: 18px; height: 18px; 
 #app { height: 100%; }
 .huelle { display: grid; height: 100%; grid-template: var(--kopf) minmax(0, 1fr) var(--fuss) / var(--leiste) minmax(0, 1fr); grid-template-areas: 'kopf kopf' 'leiste mitte' 'leiste fuss'; }
 .kopf { grid-area: kopf; display: flex; align-items: center; gap: 8px; padding: 0 12px 0 16px; background: var(--flaeche); border-bottom: 1px solid var(--linie); z-index: 20; }
-.kopf-logo { display: flex; align-items: center; gap: 12px; padding-right: 12px; margin-right: 4px; border-right: 1px solid var(--linie); height: 28px; }
+.kopf-logo { color: inherit; text-decoration: none; display: flex; align-items: center; gap: 12px; padding-right: 12px; margin-right: 4px; border-right: 1px solid var(--linie); height: 28px; }
 .kopf-logo img { height: 26px; width: auto; }
 .kopf-logo b { font-weight: 600; font-size: var(--g-m); letter-spacing: .01em; white-space: nowrap; }
 :root[data-thema="dunkel"] .kopf-logo img { content: url('/app/bilder/schaefer-werke-logo-weiss.png'); }
@@ -241,3 +241,32 @@ button.zeile:hover, .zeile.klickbar:hover { background: var(--flaeche-2); }
   .spalte.links, .spalte.rechts { position: absolute; z-index: 12; inset: 0 auto 0 0; box-shadow: var(--schatten-3); } .spalte.rechts { inset: 0 0 0 auto; }
   .spalte[data-zu="ja"] { display: none; }
 }
+
+/* ---------- 8. Ergänzungen zu ui.js ---------- */
+.info-punkt { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; color: var(--text-4); cursor: help; }
+.info-punkt:hover { color: var(--marke-text); }
+[data-tipp-breit]:hover::after, [data-tipp-breit]:focus-visible::after { width: max-content; max-width: 260px; white-space: normal; text-align: left; font-weight: 400; font-size: var(--g-s); padding: 7px 10px; }
+.knopf.haupt.rot { background: var(--fehler); } .knopf.haupt.rot:hover { background: #8E1D13; }
+:root[data-thema="dunkel"] .knopf.haupt.rot { background: #C93A2B; color: #fff; }
+.zeile-knopf { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; text-align: left; }
+button.zeile { text-align: left; }
+.tabelle tr.klickbar { cursor: pointer; } .tabelle tr.klickbar:hover td { background: var(--flaeche-2); } .tabelle tr.an td { background: var(--marke-zart); }
+.register { display: flex; gap: 2px; padding: 0 10px; border-bottom: 1px solid var(--linie); overflow-x: auto; scrollbar-width: none; }
+.register button { position: relative; display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 8px; color: var(--text-3); font-weight: 600; font-size: var(--g-s); white-space: nowrap; }
+.register.voll button { flex: 1; justify-content: center; }
+.register button .sym { width: 16px; height: 16px; }
+.register button small { min-width: 17px; padding: 0 4px; border-radius: 9px; background: var(--flaeche-3); font-size: 10.5px; line-height: 17px; text-align: center; font-variant-numeric: tabular-nums; }
+.register button:hover { color: var(--text); }
+.register button[aria-selected="true"] { color: var(--marke-text); }
+.register button[aria-selected="true"]::after { content: ''; position: absolute; left: 6px; right: 6px; bottom: -1px; height: 2px; border-radius: 2px 2px 0 0; background: var(--marke); }
+.spalte-fuss { padding: 10px 16px; border-top: 1px solid var(--linie); }
+.suche-knopf { display: flex; align-items: center; gap: 8px; width: clamp(150px, 22vw, 300px); height: var(--h); padding: 0 6px 0 10px; border-radius: var(--r-s); background: var(--grund); color: var(--text-3); }
+.suche-knopf:hover { background: var(--flaeche-3); color: var(--text-2); }
+.suche-knopf .sym { width: 16px; height: 16px; } .suche-knopf span { flex: 1; text-align: left; }
+.assistent { width: 372px; border-left: 1px solid var(--linie); background: var(--flaeche); min-height: 0; display: flex; flex-direction: column; }
+@media (max-width: 860px) { .suche-knopf { width: var(--h); padding: 0 8px; } .suche-knopf span, .suche-knopf kbd { display: none; } .assistent { position: absolute; z-index: 13; inset: 0 0 0 auto; width: min(100%, 420px); box-shadow: var(--schatten-3); } }
+.arbeit { grid-area: mitte; display: flex; min-height: 0; min-width: 0; } .arbeit > .mitte { flex: 1; min-width: 0; }
+.huelle.start { grid-template: var(--kopf) minmax(0, 1fr) / minmax(0, 1fr); grid-template-areas: 'kopf' 'start'; }
+.startflaeche { grid-area: start; min-height: 0; overflow: auto; }
+.fuss-wert.fehler b, .fuss-wert.ampel.fehler { color: var(--fehler); } .fuss-wert.ampel.warnung { color: var(--warn); } .fuss-wert.ampel.ok { color: var(--ok); } .fuss-wert.ampel b { color: inherit; } .fuss-wert.ampel { border-right: 0; border-left: 1px solid var(--linie); }
+.meldung.fehler .knopf { color: #FFD9D4; }

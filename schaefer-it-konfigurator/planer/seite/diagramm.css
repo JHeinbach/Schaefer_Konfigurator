@@ -1,0 +1,27 @@
+/* Diagramme (diagramm.js). Farben --d1 bis --d7 sind auf Farbfehlsichtigkeit geprüft, Reihenfolge nicht ändern */
+:root { --d1: #0084C4; --d2: #F47230; --d3: #00A888; --d4: #F2A600; --d5: #6A4CE2; --d6: #EE7FAC; --d7: #008A17; }
+:root[data-thema="dunkel"] { --d1: #1E96D6; --d2: #E76624; --d3: #00A888; --d4: #D28E05; --d5: #9887EF; --d6: #E24D8B; --d7: #0AAC23; }
+.dg { margin: 0; min-width: 0; }
+.dg-kopf { display: flex; align-items: center; gap: 6px 14px; flex-wrap: wrap; min-height: 28px; margin-bottom: 4px; }
+.dg-kopf > b { font-weight: 600; }
+.dg-rest { flex: 1; }
+.dg-legende { display: flex; flex-wrap: wrap; gap: 4px 12px; color: var(--text-2); font-size: var(--g-s); }
+.dg-legende > span { display: inline-flex; align-items: center; gap: 5px; }
+.dg-legende i, .dg-tipp i { width: 9px; height: 9px; border-radius: 3px; flex: none; }
+.dg-bild { position: relative; }
+.dg-bild svg { display: block; overflow: visible; }
+.dg-bild text { fill: var(--text-3); font: 400 11px/1 var(--schrift); font-variant-numeric: tabular-nums; }
+.dg-gitter { stroke: var(--linie); stroke-width: 1; shape-rendering: crispEdges; }
+.dg-faden { stroke: var(--text-4); stroke-width: 1; shape-rendering: crispEdges; }
+.dg-grenze { stroke: var(--text-2); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.dg-bild .dg-grenztext { fill: var(--text-2); font-weight: 600; paint-order: stroke; stroke: var(--flaeche); stroke-width: 3px; }
+.dg-punkt { stroke: var(--flaeche); stroke-width: 2; }
+.dg-tipp { position: absolute; z-index: 5; display: grid; gap: 3px; min-width: 120px; padding: 8px 10px; border-radius: var(--r-s); background: var(--flaeche); box-shadow: var(--schatten-2); font-size: var(--g-s); pointer-events: none; white-space: nowrap; }
+.dg-tipp > span { display: flex; align-items: center; gap: 6px; } .dg-tipp > span > span { flex: 1; color: var(--text-2); } .dg-tipp > span > b { margin-left: 12px; font-weight: 600; }
+.dg-tabelle { max-height: 260px; }
+.dg-liste { display: grid; gap: 2px; }
+.dg-zeile { display: grid; grid-template-columns: minmax(70px, 30%) minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 28px; padding: 0 4px; border-radius: 4px; text-align: left; }
+button.dg-zeile:hover { background: var(--flaeche-2); }
+.dg-zeile > b { font-weight: 600; min-width: 62px; text-align: right; }
+.dg-spur { height: 10px; } .dg-spur i { display: block; height: 100%; min-width: 2px; border-radius: 0 4px 4px 0; background: var(--d1); transition: width var(--t3) var(--kurve); }
+.dg-spur i.warnung { background: var(--warn-stark); } .dg-spur i.fehler { background: var(--fehler); } .dg-spur i.ok { background: var(--ok); }

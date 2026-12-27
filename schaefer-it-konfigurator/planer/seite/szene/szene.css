@@ -1,0 +1,3 @@
+/* 3D-Ansicht */
+.szene { position: absolute; inset: 0; overflow: hidden; }
+.szene-bild { display: block; width: 100% !important; height: 100% !important; outline: none; touch-action: none; }
