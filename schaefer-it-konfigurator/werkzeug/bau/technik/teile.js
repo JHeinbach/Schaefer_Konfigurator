@@ -39,18 +39,18 @@ export const rueckwand = (bl, he, stoff = 'zink', t = 1.2, y0 = 0.6, y1 = H(he))
 
 /* ---------- Buchsen ---------- */
 export function rj45(bl, x, y, z = 0) {
-  if (bl.fern) return [x, y, z + 0.9];
+  if (bl.fern) return [x, y, z + bl.dz + 0.9];
   bl.platte('RJ45-Buchse', S.port, x - 7.6, x + 7.6, y - 6.6, y + 6.6, z, z + 0.8);
   bl.platte('RJ45 innen', S.tief, x - 5.9, x + 5.9, y - 4.9, y + 4.6, z + 0.8, z + 0.9);
   if (!bl.flach) bl.platte('RJ45 Kontakte', S.gold, x - 4, x + 4, y + 2.6, y + 3.8, z + 0.9, z + 0.93);
   bl.platte('RJ45 Rastnase', S.port, x - 1.6, x + 1.6, y - 4.9, y - 3.4, z + 0.9, z + 0.94);
-  return [x, y, z + 0.9];
+  return [x, y, z + bl.dz + 0.9];
 }
 export function sfp(bl, x, y, z = 0, breit = 14) {
-  if (bl.fern) return [x, y, z + 1.1];
+  if (bl.fern) return [x, y, z + bl.dz + 1.1];
   bl.platte('SFP-Käfig', S.port, x - breit / 2 - 0.8, x + breit / 2 + 0.8, y - 5.6, y + 5.6, z, z + 1);
   bl.platte('SFP innen', S.tief, x - breit / 2, x + breit / 2, y - 4.6, y + 4.6, z + 1, z + 1.1);
-  return [x, y, z + 1.1];
+  return [x, y, z + bl.dz + 1.1];
 }
 export function usb(bl, x, y, z = 0, hoch = false) {
   if (bl.fern) return;
@@ -69,18 +69,18 @@ export function vga(bl, x, y, z = 0) {
 export function geraetestecker(bl, x, y, z = 0, art = 'c14', hochkant = false) {
   const [b, h] = (hochkant ? [[22, 28], [26, 34]] : [[28, 22], [34, 26]])[art === 'c20' ? 1 : 0];
   bl.platte(art === 'c20' ? 'C20-Stecker' : 'C14-Stecker', S.tief, x - b / 2, x + b / 2, y - h / 2, y + h / 2, z, z + 1.4, 2);
-  if (bl.fern) return [x, y, z + 1.4];
+  if (bl.fern) return [x, y, z + bl.dz + 1.4];
   bl.platte('Steckermulde', S.rahmenHell, x - b / 2 + 3, x + b / 2 - 3, y - h / 2 + 3, y + h / 2 - 3, z + 1.4, z + 1.45, 1.5);
   for (const [dx, dy] of [[-7, -1.5], [0, 3], [7, -1.5]]) bl.platte('Kontakt', S.port, x + dx * (hochkant ? 0.75 : 1) - 0.9, x + dx * (hochkant ? 0.75 : 1) + 0.9, y + dy - 2.2, y + dy + 2.2, z + 1.45, z + 1.5);
-  return [x, y, z + 1.4];
+  return [x, y, z + bl.dz + 1.4];
 }
 /** Dose C13 oder C19 */
 export function dose(bl, x, y, z = 0, art = 'c13') {
   const [b, h] = art === 'c19' ? [30, 24] : [25, 19];
   bl.platte(art === 'c19' ? 'C19-Dose' : 'C13-Dose', S.rahmen, x - b / 2, x + b / 2, y - h / 2, y + h / 2, z, z + 1.6, 3);
-  if (bl.fern) return [x, y, z + 1.6];
+  if (bl.fern) return [x, y, z + bl.dz + 1.6];
   for (const [dx, dy] of [[-6.5, -2], [0, 3.4], [6.5, -2]]) bl.platte('Schlitz', S.tief, x + dx - (art === 'c19' && dx ? 2.6 : 1), x + dx + (art === 'c19' && dx ? 2.6 : 1), y + dy - (art === 'c19' ? 1 : 2.4), y + dy + (art === 'c19' ? 1 : 2.4), z + 1.6, z + 1.65);
-  return [x, y, z + 1.6];
+  return [x, y, z + bl.dz + 1.6];
 }
 /** Doppelkupplung LC, Glasfaser */
 export function lcDuplex(bl, x, y, z, { stoff = S.tuerkis, tief = 12.4 } = {}) {
@@ -108,9 +108,15 @@ export function buchsenrahmen(bl, l, z, stoff = S.port) {
 /* ---------- Netzteile, Lüfter, Karten ---------- */
 /** Netzteil im Einschub: Gerätestecker links, Lüfter rechts, Bügelgriff, Entriegelung, Leuchte. Rückgabe: Mitte des Steckers */
 export function netzteil(bl, x0, y0, w = 86, h = 40, stecker = 'c14') {
-  const ym = y0 + h / 2;
+  const ym = y0 + h / 2, schmal = w < 78;
   bl.platte('Netzteil', 'zink', x0, x0 + w, y0, y0 + h, 0, 3);
-  const p = geraetestecker(bl, x0 + 20, ym, 3, stecker);
+  const p = geraetestecker(bl, schmal ? x0 + w / 2 - 4 : x0 + 20, ym, 3, stecker);
+  if (schmal) {
+    if (bl.fern) return p;
+    bl.platte('Griff', S.taste, x0 + w - 5, x0 + w - 1.5, y0 + 6, y0 + h - 6, 3, 13);
+    bl.platte('Statusleuchte', S.gruen, x0 + 2, x0 + 5, y0 + h - 6, y0 + h - 3, 3, 3.4);
+    return p;
+  }
   bl.luefter(x0 + w - 25, ym, 34, 3);
   if (bl.fern) { bl.platte('Lüfter', S.tief, x0 + w - 42, x0 + w - 8, ym - 17, ym + 17, 3, 3.3); return p; }
   bl.platte('Griff', S.taste, x0 + w - 5, x0 + w - 1.5, y0 + 6, y0 + h - 6, 3, 13);
@@ -167,8 +173,19 @@ export function laufwerk(bl, x, y, w, h, { hoch = false, stoff = S.rahmen, taste
 /** Feld aus nx × ny Laufwerken mit Statusleuchten */
 export function laufwerke(bl, { x0, y0, nx, ny, dx, dy, hoch = false, stoff, taste, dz = 0 }) {
   const f = dz ? bl.ebene(dz) : bl;
-  for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) laufwerk(f, x0 + i * dx, y0 + j * dy, dx - 1.4, dy - 1.6, { hoch, stoff, taste });
-  f.leds(`laufwerk|${nx}|${ny}`, x0, y0, nx * dx, ny * dy, 5);
+  for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
+    const x = x0 + i * dx, y = y0 + j * dy;
+    laufwerk(f, x, y, dx - 1.4, dy - 1.6, { hoch, stoff, taste });
+    if (f.fern) continue;
+    f.platte('Statusleuchte', S.gruen, x + 2.2, x + 3.9, y + 3.6, y + 5, 3.45, 3.8);
+    if ((i * 5 + j * 3) % 7) f.platte('Statusleuchte', S.blau, x + 5.4, x + 7.1, y + 3.6, y + 5, 3.45, 3.8);
+  }
+}
+/** Waagerechte Lüftungsschlitze in n Reihen */
+export function schlitze(bl, x0, x1, y0, y1, z, n) {
+  if (bl.fern) return bl.platte('Lüftungsschlitze', S.tief, x0, x1, y0, y1, z, z + 0.1);
+  const p = (y1 - y0) / n;
+  for (let i = 0; i < n; i++) bl.platte('Lüftungsschlitz', S.tief, x0, x1, y0 + i * p, y0 + i * p + p * 0.62, z, z + 0.05);
 }
 
 /* ---------- Bedienung ---------- */
@@ -195,7 +212,7 @@ export function display(bl, art, x0, y0, b, h, z = 0, tasten = 0) {
 export function batterie(bl, x, y) {
   bl.platte('Batteriestecker', S.rot, x - 24, x - 1, y - 9, y + 9, 0, 16, 2);
   bl.platte('Batteriestecker', S.tief, x + 1, x + 24, y - 9, y + 9, 0, 16, 2);
-  return [x, y, 16];
+  return [x, y, bl.dz + 16];
 }
 /** Klemmkasten mit n Verschraubungen für festen Anschluss. Rückgabe: Mitten der Verschraubungen */
 export function klemmkasten(bl, x, y, n, d = 30) {
@@ -205,6 +222,6 @@ export function klemmkasten(bl, x, y, n, d = 30) {
     const xx = x + (i - (n - 1) / 2) * (d + 18);
     bl.scheibe('Kabelverschraubung', 'messing', xx, y, 46, [[d + 6, 7], [d, 12]]);
     if (bl.flach) bl.scheibe('Kabelöffnung', S.tief, xx, y, 65, [[d * 0.7, 0.1]]);
-    return [xx, y, 65];
+    return [xx, y, bl.dz + 65];
   });
 }

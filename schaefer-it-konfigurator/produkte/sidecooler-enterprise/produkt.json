@@ -552,6 +552,25 @@
      "code": "1"
     }
    ]
+  },
+  {
+   "id": "ansicht",
+   "name": "Darstellung",
+   "group": "typ",
+   "default": "zu",
+   "values": [
+    {
+     "id": "zu",
+     "name": "geschlossen",
+     "code": "zu"
+    },
+    {
+     "id": "technik",
+     "name": "Technik sichtbar",
+     "code": "technik",
+     "zusatz": "linkes Seitenblech abgenommen"
+    }
+   ]
   }
  ],
  "numbering": {

@@ -4,7 +4,7 @@ import { schrank } from './is1.js';
 import { mass } from './masse.js';
 import { inRackDlc, manifold, protecta, dlcVerteilung } from './fluessig.js';
 import { kaltwassersatz, filterluefter } from './kaltwasser.js';
-import { aussengeraet } from './kuehler.js';
+import { invertergehaeuse } from './kuehler.js';
 const M = n => mass('kuehl', n);
 export function dlcBauen(w) {
   const b = new Bau('InRack DLC'), [, HD, TD] = M('dlc'); let hoehe = HD, breite = 482.6, tiefe = TD;
@@ -22,7 +22,7 @@ export function protectaBauen(w) {
   b.masse = { breite: 800, hoehe: H, tiefe: T }; b.ansichten = [{ id: 'seite', name: 'Innenansicht', richtung: [-1.3, 0.2, 0.45], offen: true }, { id: 'rohr', name: 'Verrohrung', richtung: [-1, 0.25, 0.4], ziel: [120, H * 0.55, -180], groesse: 800, offen: true }]; return b;
 }
 export function kwsBauen(w) {
-  const b = new Bau('Kaltwassersatz'); if (w.art === 'inverter') { const [L, B, H] = M('inv')[w.kwi]; aussengeraet(b, b.wurzel, [L, B, H], 'Kaltwassersatz Inverter'); b.masse = { breite: L, hoehe: H, tiefe: B }; } else { const [L, B, H] = M('kws')[w.kw]; kaltwassersatz(b, b.wurzel, { kw: +w.kw, master: w.version === 'master' }); b.masse = { breite: B, hoehe: H, tiefe: L }; }
+  const b = new Bau('Kaltwassersatz'); if (w.art === 'inverter') { const [L, B, H] = M('inv')[w.kwi]; invertergehaeuse(b, b.wurzel, [L, B, H]); b.masse = { breite: L, hoehe: H, tiefe: B }; } else { const [L, B, H] = M('kws')[w.kw]; kaltwassersatz(b, b.wurzel, { kw: +w.kw, master: w.version === 'master' }); b.masse = { breite: B, hoehe: H, tiefe: L }; }
   const m = b.masse; b.ansichten = [{ id: 'hinten', name: 'Rückseite', richtung: [-1, 0.25, -1.2] }, { id: 'oben', name: 'Ventilatoren', richtung: [0.6, 1, 0.8], ziel: [0, m.hoehe, 0], groesse: m.tiefe }]; return b;
 }
 export function filterBauen(w) {

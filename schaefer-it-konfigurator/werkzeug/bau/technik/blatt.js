@@ -10,7 +10,7 @@
    Bausteine (in beiden Blättern gleich):
      platte(name, stoff, x0, x1, y0, y1, z0, z1, r)            Quader
      blech(name, stoff, x0, x1, y0, y1, z, t, { r, loecher })  Blech mit Ausschnitten [[Mitte x, Mitte y, Breite, Höhe, Radius?] …]
-     gitter(name, stoff, x0, x1, y0, y1, z, t, { rand, loch, teilung, form, r })  Lochblech, rand = Rahmen ringsum
+     gitter(name, stoff, x0, x1, y0, y1, z, t, { rand, loch, teilung, form, r, offen })  Lochblech, rand = Rahmen ringsum, offen = ohne dunklen Grund dahinter
      scheibe(name, stoff, x, y, z, [[Durchmesser, Dicke] …])   Drehteil zum Betrachter hin
      stab(name, stoff, d, [[x, y, z] …], ecke)                 Griff aus Rundstab
      luefter(x, y, d, z)                                       Lüftergitter
@@ -73,13 +73,14 @@ export class Blatt3D {
     const l = this.fern ? [] : loecher.map(([x, y, b, h, q = 0]) => feldMitte(x - x0, y - y0, b, h, q));
     this.b.prisma(name, stoff, { o: [x0, y0, z + this.dz], t, kontur: rechteck(0, 0, x1 - x0, y1 - y0, this.fern ? 0 : r), loecher: l, in: this.g, still: true });
   }
-  gitter(name, stoff, x0, x1, y0, y1, z, t, { rand = 8, loch = 5.5, teilung = 6.6, form = 'sechseck', r = 0 } = {}) {
+  gitter(name, stoff, x0, x1, y0, y1, z, t, { rand = 8, loch = 5.5, teilung = 6.6, form = 'sechseck', r = 0, offen = false } = {}) {
     const [w, h] = [x1 - x0, y1 - y0], [rx, ry] = Array.isArray(rand) ? rand : [rand, rand];
     if (this.fern) {
       this.platte(name, stoff, x0, x1, y0, y1, z, z + t);
       this.platte(name, S.tief, x0 + rx, x1 - rx, y0 + ry, y1 - ry, z + t, z + t + 0.4);
       return;
     }
+    if (!offen) this.platte('Hinter dem Gitter', S.tief, x0 + rx, x1 - rx, y0 + ry, y1 - ry, z + 0.01, z + 0.05);
     this.b.prisma(name, stoff, { o: [x0, y0, z + this.dz], t, kontur: rechteck(0, 0, w, h, r), feld: { form, loch, teilung, x: w / 2, y: h / 2, b: w - 2 * rx, h: h - 2 * ry }, in: this.g, still: true });
   }
   scheibe(name, stoff, x, y, z, stufen) {
