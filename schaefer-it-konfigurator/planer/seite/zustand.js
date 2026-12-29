@@ -35,7 +35,7 @@ export const z = {
   modul: 'raum',
   auswahl: [],
   schrankId: null, // geöffneter Schrank im Modul „Schränke“
-  ansicht: ansichtLesen(), // { <modul>: {…}, allgemein: { thema, … } }
+  ansicht: ansichtLesen(), // { <modul>: {…}, allgemein: { design, … } }
   konto: null, // { name, email, rolle } nach der Anmeldung
   assistent: false,
   suche: false,

@@ -14,6 +14,7 @@ import { einfachStellen, hinstellen, zielVon, zielZeigen } from './einsetzen.js'
 import { punktVon } from './tisch.js';
 import { aendern, ansicht, ruhe, werkzeugSetzen } from './stand.js';
 import { Struktur } from './struktur.js';
+import { MiniRack } from '../minirack.js';
 
 const GRUPPEN = [['schrank', 'Racks'], ['wand', 'Wandgehäuse'], ['loesung', 'Lösungen'], ['kuehlung', 'Kühlung'], ['zubehoer', 'Zubehör']];
 const gruppeVon = e => ({ wasser: 'kuehlung', einhausung: 'zubehoer' }[e.gruppe] || e.gruppe);
@@ -66,11 +67,10 @@ const zugriff = (ding, name) => ({
 });
 
 /* ---------- Kacheln ---------- */
-/** Kleine Draufsicht: Farbe, Front unten */
-const Sinnbild = ({ farbe, typ }) => (typ === 'K' ? html`<svg class="plan-sinnbild" viewBox="0 0 20 28" aria-hidden="true"><rect x="5" y="1" width="10" height="26" rx="1" fill="#D9ECFA" stroke="#2B7FB8" /><circle cx="10" cy="8" r="2.600" fill="none" stroke="#2B7FB8" /><circle cx="10" cy="19" r="2.600" fill="none" stroke="#2B7FB8" /></svg>`
-  : typ === 'L' ? html`<svg class="plan-sinnbild" viewBox="0 0 20 28" aria-hidden="true"><rect x="2" y="1" width="16" height="26" rx="1" fill="none" stroke="currentColor" stroke-dasharray="3 2" /></svg>`
-    : html`<svg class="plan-sinnbild" viewBox="0 0 20 28" aria-hidden="true"><rect x="1" y="1" width="18" height="26" rx="1" fill=${farbe} fill-opacity=".22" stroke=${farbe} /><rect x="1" y="23" width="18" height="4" fill=${farbe} /></svg>`);
-const Stueck = ({ ding, name, text, farbe, typ, rechts }) => html`<div class="plan-stueck"><button type="button" class="plan-stueck-knopf" ...${zugriff(ding, name)} aria-label=${`${name} in den Raum stellen`}><${Sinnbild} farbe=${farbe} typ=${typ} /><span class="zeile-text"><b>${name}</b>${text && html`<span>${text}</span>`}</span></button>${rechts}</div>`;
+/** Kühler und Lücke als Ansicht von vorn, Schränke zeigt MiniRack mit ihrer Bestückung */
+const Sinnbild = ({ typ }) => (typ === 'K' ? html`<svg class="plan-sinnbild" viewBox="0 0 26 50" aria-hidden="true"><rect x="7.250" y=".25" width="11.500" height="49.500" rx="1.800" fill="#2B2E31" stroke="rgb(0 0 0 / .25)" stroke-width=".5" />${[7, 16, 25, 34, 43].map(y => html`<circle cx="13" cy=${y} r="3.300" fill="none" stroke="#58B7C9" stroke-width="1.100" />`)}</svg>`
+  : html`<svg class="plan-sinnbild" viewBox="0 0 26 50" aria-hidden="true"><rect x="1" y="1" width="24" height="48" rx="2" fill="none" stroke="currentColor" stroke-dasharray="3 2.500" /></svg>`);
+const Stueck = ({ ding, name, text, bild, typ, rechts }) => html`<div class="plan-stueck"><button type="button" class="plan-stueck-knopf" ...${zugriff(ding, name)} aria-label=${`${name} in den Raum stellen`}>${bild || html`<${Sinnbild} typ=${typ} />`}<span class="zeile-text"><b>${name}</b>${text && html`<span>${text}</span>`}</span></button>${rechts}</div>`;
 function Kachel({ e }) {
   const def = produkt(e.id);
   const bild = def?.startseite?.[0]?.bild;
@@ -116,8 +116,8 @@ function Bibliothek() {
   const nichts = !eigene.length && !vorlagen.length && !reihe.length && !teile.length && !gruppen.length;
   return html`<div class="plan-suche"><${TextFeld} wert=${suche} sofort symbol="suche" platzhalter="Schränke und Produkte suchen" onWert=${setzeSuche} aria-label="Bibliothek durchsuchen" /></div>
     ${nichts && html`<${Leer} symbol="suche" titel="Nichts gefunden" text="Versuchen Sie es mit einem anderen Wort." />`}
-    ${eigene.length > 0 && Teil({ id: 'eigene', titel: 'Schränke im Projekt', children: html`<div class="plan-stuecke">${eigene.map(s => html`<${Stueck} key=${s.id} ding=${{ art: 'typ', id: s.id }} name=${s.name} farbe=${s.farbe} text=${`${kwText(schrankDaten(projekt, s).s.watt / 1000)}${hier.get(s.id) ? `, ${zahl(hier.get(s.id))} im Raum` : ''}`} rechts=${html`<${Knopf} art="still" klein symbol="bearbeiten" tipp="Bestücken" tippLage="links" onKlick=${() => setzen({ schrankId: s.id, modul: 'schrank' })} />`} />`)}</div>` })}
-    ${vorlagen.length > 0 && Teil({ id: 'vorlagen', titel: 'Vorlagen', children: html`<div class="plan-stuecke">${vorlagen.map(v => html`<${Stueck} key=${v.id} ding=${{ art: 'vorlage', id: v.id }} name=${v.name} text=${v.text} farbe=${v.farbe} />`)}</div>` })}
+    ${eigene.length > 0 && Teil({ id: 'eigene', titel: 'Schränke im Projekt', children: html`<div class="plan-stuecke">${eigene.map(s => html`<${Stueck} key=${s.id} ding=${{ art: 'typ', id: s.id }} name=${s.name} bild=${html`<${MiniRack} projekt=${projekt} schrank=${s} />`} text=${`${kwText(schrankDaten(projekt, s).s.watt / 1000)}${hier.get(s.id) ? `, ${zahl(hier.get(s.id))} im Raum` : ''}`} rechts=${html`<${Knopf} art="still" klein symbol="bearbeiten" tipp="Bestücken" tippLage="links" onKlick=${() => setzen({ schrankId: s.id, modul: 'schrank' })} />`} />`)}</div>` })}
+    ${vorlagen.length > 0 && Teil({ id: 'vorlagen', titel: 'Vorlagen', children: html`<div class="plan-stuecke">${vorlagen.map(v => html`<${Stueck} key=${v.id} ding=${{ art: 'vorlage', id: v.id }} name=${v.name} text=${v.text} bild=${html`<${MiniRack} vorlage=${v.id} />`} />`)}</div>` })}
     ${reihe.length > 0 && Teil({ id: 'reihe', titel: 'Für die Reihe', children: html`<div class="plan-stuecke">${reihe.map(([id, name, text]) => html`<${Stueck} key=${id} ding=${{ art: id }} name=${name} text=${text} typ=${id} />`)}</div>` })}
     ${teile.length > 0 && Teil({ id: 'raum', titel: 'Raum', children: html`<div class="plan-teile">${teile.map(([id, name, symbol]) => (['ecke', 'mass'].includes(id) ? html`<button type="button" key=${id} onClick=${() => { if (ansicht().blick === '3d') ansichtSetzen('plan', { blick: 'geteilt' }); werkzeugSetzen(id); }}><${Symbol} name=${symbol} /><span>${name}</span></button>` : html`<button type="button" key=${id} ...${zugriff({ art: id }, name)}><${Symbol} name=${symbol} /><span>${name}</span></button>`))}</div>` })}
     ${gruppen.map(([id, name, l]) => Teil({ id: `g-${id}`, titel: name, auf: id === 'schrank' || id === 'loesung', children: html`<div class="plan-kacheln">${l.map(e => html`<${Kachel} key=${e.id} e=${e} />`)}</div>` }))}`;

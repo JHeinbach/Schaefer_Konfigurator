@@ -1,7 +1,7 @@
 /* Befehlssuche (⌘K): Module, Räume, Schränke und alle angemeldeten Aktionen */
 import { html, Symbol, klassen, tasteText, useEffect, useMemo, useRef, useState } from './ui.js';
 import { aktionen, setzen, useZ, waehlen, z } from './zustand.js';
-import { MODULE } from './module.js';
+import { FERTIG } from './module.js';
 
 const glatt = t => t.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/ß/g, 'ss');
 /** Punkte für einen Treffer; 0 = passt nicht. Alle Wörter müssen vorkommen */
@@ -11,7 +11,7 @@ function punkte(e, worte) {
   return p;
 }
 function eintraege() {
-  const l = MODULE.map(m => ({ id: `modul-${m.id}`, titel: m.name, text: m.text, symbol: m.symbol, gruppe: 'Gehe zu', tun: () => setzen({ modul: m.id }) }));
+  const l = FERTIG.map(m => ({ id: `modul-${m.id}`, titel: m.name, text: m.text, symbol: m.symbol, gruppe: 'Gehe zu', tun: () => setzen({ modul: m.id }) }));
   const p = z.projekt;
   if (p) {
     for (const r of p.raeume) l.push({ id: r.id, titel: r.name, text: 'Raum öffnen', symbol: 'raum', gruppe: 'Räume', tun: () => setzen({ raumId: r.id, modul: 'raum', auswahl: [] }) });

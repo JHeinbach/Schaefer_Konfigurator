@@ -22,7 +22,7 @@ export function waermeplan(ctx, { aufgabe: a, raster: r, auswertung: w, skala, h
   const [ox, oz] = [(breite - B * m) / 2, (hoehePx - T * m) / 2];
   const px = x => ox + (x - raum.x0) * m;
   const pz = z => oz + (z - raum.z0) * m;
-  const grund = dunkel ? '#14191D' : '#FFFFFF';
+  const grund = dunkel ? '#2A2E31' : '#FFFFFF';
   ctx.save();
   ctx.fillStyle = grund;
   ctx.fillRect(0, 0, breite, hoehePx);

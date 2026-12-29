@@ -22,7 +22,7 @@ const TECHNIK = 0.22;       // Deckkraft der Technik im 3D-Bild
 const ACHSEN = { x: 'Schnitt quer', y: 'Schnitt waagerecht', z: 'Schnitt längs' };
 const RICHTUNG = [[0, 1], [1, 0], [0, -1], [-1, 0]];
 const klemme = (v, a, b) => Math.min(b, Math.max(a, v));
-const useDunkel = () => useZ(s => (s.ansicht.allgemein?.thema || 'auto') && document.documentElement.dataset.thema === 'dunkel');
+const useDunkel = () => useZ(s => (s.ansicht.allgemein?.design || 'hell') && document.documentElement.dataset.thema === 'dunkel');
 const uhr = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 /** Text am Mauszeiger */
@@ -52,22 +52,15 @@ function Raumbild({ l, bild, werkzeug }) {
     b3.current = b;
     const blass = () => neu.deckkraft(TECHNIK);
     const ab = neu.beiNeuemModell(blass);
-    const hintergrund = neu.scene.background;
     blass();
     setzeApi(neu);
     return () => {
       ab();
       b.weg();
       b3.current = null;
-      neu.scene.background = hintergrund;
       neu.deckkraft(1);
     };
   }, []);
-  useEffect(() => {
-    if (!api) return;
-    api.scene.background = new api.THREE.Color(dunkel ? '#1A2026' : '#EEF1F3');
-    api.neuZeichnen();
-  }, [api, dunkel]);
   useEffect(() => {
     if (!api) return;
     if (bild) b3.current.zeigen({ ...bild, boden });

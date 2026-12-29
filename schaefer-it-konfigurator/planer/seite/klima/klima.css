@@ -8,35 +8,35 @@
 .klima.alt .klima-raum > .szene, .klima.alt .klima-plan > canvas { filter: saturate(.35); }
 
 /* Leisten */
-.klima-oben { position: absolute; z-index: 6; top: 12px; left: 12px; right: 112px; display: flex; flex-wrap: wrap; gap: 8px; pointer-events: none; }
+.klima-oben { position: absolute; z-index: 6; top: 16px; left: 16px; right: 136px; display: flex; flex-wrap: wrap; gap: 8px; pointer-events: none; }
 .klima-oben > * { position: static; pointer-events: auto; }
-.klima-regler { gap: 10px; padding: 4px 12px; font-size: var(--g-s); }
-.klima-regler > span { color: var(--text-2); font-weight: 600; }
+.klima-regler { gap: 10px; min-height: 46px; padding: 4px 18px; }
+.klima-regler > span { color: var(--text-2); }
 .klima-regler > input { width: 132px; }
 .klima-regler > b { min-width: 48px; font-weight: 600; text-align: right; }
-.klima-vergleich { gap: 8px; padding: 4px 12px; background: var(--marke-zart); color: var(--marke-text); font-size: var(--g-s); font-weight: 600; }
+.klima-vergleich { gap: 8px; min-height: 46px; padding: 4px 18px; background: var(--marke-zart); color: var(--marke-text); }
 .klima-vergleich .sym { width: 16px; height: 16px; }
-.klima-blick { top: 12px; right: 12px; z-index: 6; }
-.klima-rechts-unten { right: 12px; bottom: 14px; flex-direction: column; }
-.klima-farben { left: 12px; bottom: 14px; display: grid; justify-items: start; gap: 10px; width: 118px; padding: 10px 12px 14px; pointer-events: none; }
-.klima-farben > b { color: var(--text-2); font-size: var(--g-s); font-weight: 600; }
-.klima-farbbalken { position: relative; width: 14px; height: 168px; border-radius: 4px; }
+.klima-blick { top: 16px; right: 16px; z-index: 6; }
+.klima-rechts-unten { right: 16px; bottom: 18px; flex-direction: column; }
+.klima-farben { left: 16px; bottom: 18px; display: grid; justify-items: start; gap: 12px; width: 132px; padding: 14px 16px 18px; border-radius: var(--r-l); pointer-events: none; }
+.klima-farben > b { font-weight: 600; }
+.klima-farbbalken { position: relative; width: 14px; height: 168px; border-radius: 7px; }
 .klima-farbbalken > span { position: absolute; left: 20px; display: flex; align-items: baseline; gap: 5px; transform: translateY(50%); color: var(--text-2); font-size: var(--g-s); line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .klima-farbbalken > span::before { content: ''; position: absolute; left: -20px; top: 50%; width: 14px; border-top: 1px solid rgb(0 0 0 / .45); }
 .klima-farbbalken > .grenze { color: var(--text); font-weight: 600; }
 .klima-farbbalken small { color: var(--text-3); font-size: 10.5px; font-weight: 400; }
 
 /* Rechenstand und Zeitleiste */
-.klima-unten { position: absolute; z-index: 6; left: 142px; right: 60px; bottom: 14px; display: grid; justify-items: center; gap: 8px; pointer-events: none; }
+.klima-unten { position: absolute; z-index: 6; left: 164px; right: 70px; bottom: 18px; display: grid; justify-items: center; gap: 8px; pointer-events: none; }
 .klima-unten > * { pointer-events: auto; }
-.klima-stand { display: flex; align-items: center; gap: 10px; max-width: 100%; min-height: 36px; padding: 5px 8px 5px 14px; border-radius: var(--r); background: var(--flaeche); box-shadow: var(--schatten-2); font-size: var(--g-s); }
+.klima-stand { display: flex; align-items: center; gap: 10px; max-width: 100%; min-height: 46px; padding: 6px 8px 6px 20px; border-radius: 23px; background: var(--flaeche); box-shadow: var(--schatten-2); }
 .klima-stand > .balken { width: 96px; }
 .klima-stand > .dreher { width: 14px; height: 14px; }
 .klima-stand > .sym { width: 16px; height: 16px; flex: none; }
 .klima-stand > span:last-child { padding-right: 6px; }
 .klima-stand.warnung { background: var(--warn-zart); color: var(--warn); }
 .klima-stand.fehler { background: var(--fehler-zart); color: var(--fehler); }
-.klima-zeit { display: flex; align-items: center; gap: 10px; width: min(620px, 100%); padding: 5px 16px 5px 6px; border-radius: var(--r); background: var(--flaeche); box-shadow: var(--schatten-2); }
+.klima-zeit { display: flex; align-items: center; gap: 10px; width: min(620px, 100%); padding: 5px 20px 5px 6px; border-radius: 23px; background: var(--flaeche); box-shadow: var(--schatten-2); }
 .klima-zeit > b { min-width: 34px; font-weight: 600; text-align: right; }
 .klima-zeit > .leise { font-size: var(--g-s); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .klima-spur { position: relative; flex: 1; min-width: 60px; height: 20px; }
@@ -54,7 +54,7 @@
 .klima-griff:hover { background: var(--marke-zart); }
 .klima-griff:active { cursor: grabbing; }
 .klima-griff .sym { width: 17px; height: 17px; }
-.klima-tipp { position: absolute; z-index: 7; transform: translate(14px, 14px); padding: 4px 8px; border-radius: 5px; background: #1C2227; color: #fff; font-size: var(--g-s); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; }
+.klima-tipp { position: absolute; z-index: 7; transform: translate(14px, 14px); padding: 5px 10px; border-radius: 7px; background: #1F2328; color: #fff; font-size: var(--g-s); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; }
 
 /* ---------- Links: Lastfall ---------- */
 .klima-klein { font-size: var(--g-s); }
@@ -62,32 +62,32 @@
 .klima-fall { display: flex; align-items: center; border-radius: var(--r-s); }
 .klima-fall:hover { background: var(--flaeche-2); }
 .klima-fall.an { background: var(--marke-zart); }
-.klima-fall > button:first-child { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; min-height: 34px; padding: 0 8px; text-align: left; }
+.klima-fall > button:first-child { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; min-height: 40px; padding: 0 8px; text-align: left; }
 .klima-fall > button:first-child > span { flex: 1; }
 .klima-fall.an > button:first-child { color: var(--marke-text); font-weight: 600; }
 .klima-fall b { font-weight: 600; }
 .klima-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.klima-chip { min-height: 30px; padding: 0 11px; border-radius: var(--r-pille); box-shadow: inset 0 0 0 1px var(--linie-2); font-size: var(--g-s); font-weight: 600; transition: background var(--t1); }
+.klima-chip { min-height: 34px; padding: 0 14px; border-radius: var(--r-pille); box-shadow: inset 0 0 0 1px var(--linie-2); transition: background var(--t1); }
 .klima-chip:hover { background: var(--flaeche-2); }
 .klima-chip[aria-pressed="true"] { background: var(--fehler-zart); color: var(--fehler); box-shadow: inset 0 0 0 1px currentColor; }
 .klima-geraet { display: grid; gap: 8px; padding-bottom: 12px; border-bottom: 1px solid var(--linie); }
 .klima-geraet > .zeile { padding: 0; min-height: 32px; }
 
 /* ---------- Rechts: Ergebnis ---------- */
-.klima-urteil { display: grid; gap: 3px; padding: 14px 16px; border-bottom: 1px solid var(--linie); color: var(--text-2); }
+.klima-urteil { display: grid; gap: 4px; margin: 4px var(--rand) 16px; padding: 16px 18px; border-radius: var(--r-l); background: var(--flaeche-2); color: var(--text-2); }
 .klima-urteil > b { font-size: var(--g-l); font-weight: 600; line-height: 1.35; }
 .klima-urteil > span { font-size: var(--g-s); }
 .klima-urteil.ok { background: var(--ok-zart); } .klima-urteil.ok > b { color: var(--ok); }
 .klima-urteil.warnung { background: var(--warn-zart); } .klima-urteil.warnung > b { color: var(--warn); }
 .klima-urteil.fehler { background: var(--fehler-zart); } .klima-urteil.fehler > b { color: var(--fehler); }
-.klima-hinweis { display: flex; align-items: flex-start; gap: 8px; padding: 10px 16px; border-bottom: 1px solid var(--linie); color: var(--text-2); font-size: var(--g-s); }
+.klima-hinweis { display: flex; align-items: flex-start; gap: 10px; margin: 0 var(--rand); padding: 0 0 16px; color: var(--text-2); font-size: var(--g-s); }
 .klima-hinweis .sym { width: 15px; height: 15px; margin-top: 1px; color: var(--text-3); }
-.klima-zahlen { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 14px 16px; border-bottom: 1px solid var(--linie); }
-.klima-ausfall { display: grid; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--linie); }
+.klima-zahlen { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 var(--rand); padding: 0 0 24px; border-bottom: 1px solid var(--linie); }
+.klima-ausfall { display: grid; gap: 12px; margin: 0 var(--rand); padding: 18px 0 22px; border-bottom: 1px solid var(--linie); }
 .klima-ausfall > b { font-weight: 600; }
 .klima-ausfall > .fehler, .klima-frist.fehler { color: var(--fehler); }
 .klima-frist { font-weight: 600; } .klima-frist.ok { color: var(--ok); }
-.klima-vorschlag { display: grid; gap: 6px; padding: 10px 12px; border-radius: var(--r); background: var(--flaeche-2); font-size: var(--g-s); }
+.klima-vorschlag { display: grid; gap: 8px; padding: 14px 16px; border-radius: var(--r); background: var(--flaeche-2); font-size: var(--g-s); }
 .klima-vorschlag b { font-size: var(--g-m); font-weight: 600; }
 .klima-wirkung { color: var(--text-2); font-weight: 600; white-space: nowrap; }
 .klima-rang { display: grid; gap: 1px; margin: 0 -8px; }
@@ -102,7 +102,7 @@
 .klima-rack-bild { display: grid; gap: 1px; width: 14px; height: 30px; flex: none; padding: 1px; border-radius: 3px; background: var(--text-3); }
 .klima-kuehler { display: grid; gap: 5px; }
 .klima-kuehler small { font-size: var(--g-xs); }
-.klima-wert { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: var(--g-s); }
+.klima-wert { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .klima-wert > span { display: inline-flex; align-items: center; gap: 4px; color: var(--text-2); }
 .klima-wert > b { font-weight: 600; }
 

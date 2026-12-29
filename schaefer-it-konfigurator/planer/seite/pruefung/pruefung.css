@@ -1,1 +1,11 @@
-/* Gestaltung des Moduls pruefung */
+/* Prüfung: Liste der Hinweise (Fußzeile) */
+.pruef-dialog { width: min(660px, 100%); }
+.pruef-liste { display: grid; }
+.pruef-liste li { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; align-items: start; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--linie); }
+.pruef-liste li:last-child { border: 0; }
+.pruef-liste .sym { width: 20px; height: 20px; margin-top: 1px; color: var(--text-4); }
+.pruef-liste .ok > .sym { color: var(--ok); } .pruef-liste .warnung > .sym { color: var(--warn-stark); } .pruef-liste .fehler > .sym { color: var(--fehler); }
+.pruef-liste b { font-weight: 600; } .pruef-liste b span { margin-left: 6px; color: var(--text-3); font-weight: 400; }
+.pruef-liste p { margin-top: 2px; color: var(--text-2); }
+.pruef-liste .knopf .sym { width: 16px; height: 16px; margin: 0; }
+.pruef-knoepfe { display: grid; gap: 6px; justify-items: stretch; }

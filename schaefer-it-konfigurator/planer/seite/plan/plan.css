@@ -9,23 +9,23 @@
 .plan-teiler:hover { background: var(--marke); }
 
 /* Leisten */
-.plan-oben { top: 34px; left: 34px; }
-.plan[data-blick="plan"] .plan-blick, .plan-blick { top: 34px; right: 12px; }
-.plan[data-blick="3d"] .plan-blick { top: 12px; }
-.plan-zoom { right: 12px; bottom: 14px; flex-direction: column; }
-.plan-mitte { position: absolute; z-index: 5; bottom: 14px; left: 0; right: 0; display: grid; justify-items: center; gap: 8px; pointer-events: none; }
+.plan-oben { top: 40px; left: 40px; }
+.plan[data-blick="plan"] .plan-blick, .plan-blick { top: 40px; right: 16px; }
+.plan[data-blick="3d"] .plan-blick { top: 16px; }
+.plan-zoom { right: 16px; bottom: 18px; flex-direction: column; }
+.plan-mitte { position: absolute; z-index: 5; bottom: 18px; left: 0; right: 0; display: grid; justify-items: center; gap: 8px; pointer-events: none; }
 .plan-mitte > * { pointer-events: auto; }
 .plan-werkzeuge { position: static; }
-.plan-tipp { display: flex; align-items: center; gap: 12px; max-width: calc(100% - 120px); padding: 7px 8px 7px 14px; border-radius: var(--r); background: var(--text); color: var(--flaeche); font-size: var(--g-s); box-shadow: var(--schatten-2); }
-.plan-tipp button { padding: 3px 8px; border-radius: var(--r-s); color: inherit; font-weight: 600; white-space: nowrap; }
+.plan-tipp { display: flex; align-items: center; gap: 12px; max-width: calc(100% - 120px); padding: 8px 10px 8px 18px; border-radius: 20px; background: var(--text); color: var(--flaeche); font-size: var(--g-s); box-shadow: var(--schatten-2); }
+.plan-tipp button { padding: 3px 10px; border-radius: var(--r-pille); color: inherit; font-weight: 600; white-space: nowrap; }
 .plan-tipp button:hover { background: color-mix(in srgb, var(--flaeche) 18%, transparent); }
 .plan-tipp kbd { margin-left: 4px; opacity: .7; font: inherit; font-size: var(--g-xs); }
-.plan-unten { position: absolute; z-index: 5; left: 34px; bottom: 16px; display: grid; gap: 10px; justify-items: start; pointer-events: none; }
+.plan-unten { position: absolute; z-index: 5; left: 40px; bottom: 20px; display: grid; gap: 10px; justify-items: start; pointer-events: none; }
 .plan-massstab { display: grid; gap: 2px; color: var(--text-2); font-size: var(--g-xs); font-variant-numeric: tabular-nums; }
 .plan-massstab i { display: block; height: 5px; border: 1.5px solid currentColor; border-top: 0; }
-.plan-legende { position: static; display: grid; gap: 4px; padding: 10px 12px; font-size: var(--g-s); pointer-events: auto; }
+.plan-legende { position: static; display: grid; gap: 5px; padding: 12px 16px; border-radius: var(--r-l); font-size: var(--g-s); pointer-events: auto; }
 .plan-legende span { display: flex; align-items: center; gap: 8px; color: var(--text-2); font-variant-numeric: tabular-nums; }
-.plan-legende i { width: 14px; height: 14px; border-radius: 3px; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .12); }
+.plan-legende i { width: 14px; height: 14px; border-radius: 4px; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .12); }
 @container plantisch (max-width: 640px) { .plan-unten { bottom: 70px; } }
 @container plantisch (max-width: 430px) { .plan-faerben { display: none; } .plan-oben { top: 78px; } }
 
@@ -38,7 +38,7 @@
 .plan-schnell:hover, .plan-schnell.an { background: var(--marke-zart); color: var(--marke-text); }
 .plan-leer { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
 .plan-leer > div { display: grid; gap: 10px; width: 300px; padding: 22px; border-radius: var(--r-l); background: var(--flaeche); box-shadow: var(--schatten-2); pointer-events: auto; }
-.plan-leer b { font-size: var(--g-l); }
+.plan-leer b { font-size: var(--g-xl); font-weight: 300; }
 
 /* Vorlage */
 .plan-vorlage-leer { display: grid; gap: 10px; }
@@ -47,34 +47,34 @@
 .plan-ebenen input { accent-color: var(--marke-text); }
 
 /* Bibliothek */
-.plan-suche { position: sticky; top: 0; z-index: 2; padding: 12px 12px 8px; background: var(--flaeche); }
-.plan-treffer { display: grid; gap: 8px; padding: 8px 12px 12px; }
+.plan-suche { position: sticky; top: 0; z-index: 2; padding: 8px var(--rand) 8px; background: var(--flaeche); }
+.plan-treffer { display: grid; gap: 8px; padding: 8px var(--rand) 12px; }
 .plan-stuecke { display: grid; gap: 2px; margin: 0 -8px; }
 .plan-stueck { display: flex; align-items: center; border-radius: var(--r-s); }
 .plan-stueck:hover, .plan-stueck:focus-within { background: var(--flaeche-2); }
 .plan-stueck > .knopf { visibility: hidden; }
 .plan-stueck:hover > .knopf, .plan-stueck:focus-within > .knopf { visibility: visible; }
-.plan-stueck-knopf { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; min-height: 44px; padding: 5px 8px; text-align: left; cursor: grab; }
-.plan-sinnbild { width: 20px; height: 28px; flex: none; color: var(--text-4); }
-.plan-teile { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-.plan-teile button { display: grid; justify-items: center; align-content: center; gap: 6px; min-height: 66px; padding: 8px 4px; border-radius: var(--r); background: var(--flaeche-2); color: var(--text-2); font-size: var(--g-xs); line-height: 1.25; text-align: center; cursor: grab; }
+.plan-stueck-knopf { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; min-height: 60px; padding: 5px 8px; text-align: left; cursor: grab; }
+.plan-sinnbild { width: 26px; height: 50px; flex: none; color: var(--text-4); }
+.plan-teile { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.plan-teile button { display: grid; justify-items: center; align-content: center; gap: 6px; min-height: 78px; padding: 8px 4px; border-radius: var(--r); background: var(--flaeche-2); color: var(--text); font-size: var(--g-s); line-height: 1.25; text-align: center; cursor: grab; }
 .plan-teile button:hover { background: var(--flaeche-3); color: var(--text); }
-.plan-kacheln { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.plan-kacheln { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 12px; }
 .plan-kachel { display: grid; gap: 2px; align-content: start; min-width: 0; padding: 0 0 8px; border-radius: var(--r); text-align: left; cursor: grab; }
 .plan-kachel.im-rack { cursor: pointer; }
-.plan-kachel-bild { display: grid; place-items: center; height: 92px; margin-bottom: 4px; border-radius: var(--r); background: var(--flaeche-2); overflow: hidden; }
+.plan-kachel-bild { display: grid; place-items: center; height: 116px; margin-bottom: 6px; border-radius: var(--r); background: var(--flaeche-2); overflow: hidden; }
 .plan-kachel:hover .plan-kachel-bild { background: var(--flaeche-3); }
-.plan-kachel img { width: 100%; height: 100%; object-fit: contain; }
-.plan-kachel b { overflow: hidden; font-size: var(--g-s); font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
-.plan-kachel > span:last-child { color: var(--text-3); font-size: var(--g-xs); font-variant-numeric: tabular-nums; }
+.plan-kachel img { width: 100%; height: 100%; padding: 8px; object-fit: contain; }
+.plan-kachel b { overflow: hidden; font-size: var(--g-m); font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.plan-kachel > span:last-child { color: var(--text-3); font-size: var(--g-s); font-variant-numeric: tabular-nums; }
 .plan-schild { position: fixed; z-index: 90; top: 0; left: 0; padding: 5px 10px; border-radius: var(--r-s); background: var(--text); color: var(--flaeche); font-size: var(--g-s); font-weight: 600; pointer-events: none; }
 .plan-zieht, .plan-zieht * { cursor: grabbing !important; }
 
 /* Struktur */
-.plan-baum { padding: 6px 8px 16px; }
-.plan-baum-kopf { display: flex; align-items: center; min-height: 32px; padding: 0 4px 0 8px; color: var(--text-3); font-size: var(--g-xs); font-weight: 600; }
+.plan-baum { padding: 6px calc(var(--rand) - 8px) 16px; }
+.plan-baum-kopf { display: flex; align-items: center; min-height: 36px; padding: 0 4px 0 8px; color: var(--text-3); font-size: var(--g-s); }
 .plan-baum-kopf > span { flex: 1; }
-.plan-ast { display: flex; align-items: center; gap: 8px; min-height: 32px; padding-right: 2px; border-radius: var(--r-s); }
+.plan-ast { display: flex; align-items: center; gap: 8px; min-height: 36px; padding-right: 2px; border-radius: var(--r-s); }
 .plan-ast:hover { background: var(--flaeche-2); }
 .plan-ast.an { background: var(--marke-zart); }
 .plan-ast.aus { opacity: .5; }
@@ -90,10 +90,10 @@
 .plan-umbenennen { flex: 1; min-width: 0; height: 26px; padding: 0 6px; border: 1px solid var(--marke); border-radius: var(--r-s); background: var(--flaeche); color: var(--text); font: inherit; }
 
 /* Eigenschaften */
-.plan-gruppe { display: grid; gap: 12px; padding: 14px 16px 16px; border-bottom: 1px solid var(--linie); }
-.plan-zahlen { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.plan-gruppe { display: grid; gap: 14px; margin: 0 var(--rand); padding: 8px 0 24px; border-bottom: 1px solid var(--linie); }
+.plan-zahlen { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 10px; }
 .plan-typ { justify-content: space-between; width: 100%; font-weight: 400; }
-.plan-hinweis { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: var(--r-s); background: var(--flaeche-2); color: var(--text-2); font-size: var(--g-s); }
+.plan-hinweis { display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-radius: var(--r-s); background: var(--flaeche-2); color: var(--text-2); font-size: var(--g-s); }
 .plan-hinweis > span { flex: 1; }
 .plan-hinweis.warn { background: var(--warn-zart); color: var(--warn); }
 

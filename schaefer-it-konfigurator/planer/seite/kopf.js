@@ -1,9 +1,10 @@
-/* Kopfzeile: Projekt und Raum wählen, Suche, Speicherstand, Rückgängig, Assistent, Konto. Eigentümer: Modul Projekt */
-import { eingeben, fragen, html, Knopf, Symbol, tasteText } from './ui.js';
+/* Kopfzeile: links Marke, Projekt und Raum, in der Mitte die Bereiche, rechts Speicherstand, Rückgängig, Suche und Darstellung */
+import { eingeben, fragen, html, klassen, Knopf, Symbol, tasteText } from './ui.js';
 import { ansichtSetzen, dialog, menue, projektOeffnen, rueck, setzen, tun, useZ, vor, z } from './zustand.js';
 import { vorZeit } from './format.js';
 import { RAUM_VORLAGEN } from '../kern/vorlagen.js';
 import { TastenDialog } from './tasten.js';
+import { FERTIG } from './module.js';
 
 const raumNeu = async vorlage => { const r = tun('raum.neu', { vorlage }); if (r) setzen({ raumId: r, modul: 'raum', auswahl: [] }); };
 export const raumEintraege = () => {
@@ -18,30 +19,34 @@ export const raumEintraege = () => {
   ];
 };
 const projektEintraege = () => [
-  { titel: 'Übersicht', symbol: 'projekt', tun: () => setzen({ modul: 'projekt' }) },
   { titel: 'Umbenennen', symbol: 'bearbeiten', tun: async () => { const name = await eingeben({ titel: 'Projekt umbenennen', wert: z.projekt.name }); if (name) tun('projekt.aendern', { name }); } },
   'linie', { titel: 'Alle Projekte', symbol: 'kacheln', tun: () => projektOeffnen(null) },
 ];
-const thema = () => z.ansicht.allgemein?.thema || 'auto';
+const thema = () => z.ansicht.allgemein?.design || 'hell';
 const kontoEintraege = () => [
-  { gruppe: 'Darstellung' }, ...[['auto', 'Wie im System', 'geraet'], ['hell', 'Hell', 'sonne'], ['dunkel', 'Dunkel', 'mond']].map(([w, titel, symbol]) => ({ titel, symbol, an: thema() === w || undefined, tun: () => ansichtSetzen('allgemein', { thema: w }) })),
+  { gruppe: 'Darstellung' }, ...[['hell', 'Hell', 'sonne'], ['dunkel', 'Dunkel', 'mond'], ['auto', 'Wie im System', 'geraet']].map(([w, titel, symbol]) => ({ titel, symbol, an: thema() === w || undefined, tun: () => ansichtSetzen('allgemein', { design: w }) })),
   'linie', { titel: 'Tastenkürzel', symbol: 'tastatur', taste: '?', tun: () => dialog(TastenDialog) },
 ];
 const STAND = { ruhig: ['haken', 'Gespeichert'], aendert: ['uhr', 'Wird gespeichert'], speichert: ['uhr', 'Wird gespeichert'], fehler: ['warnung', 'Nicht gespeichert'] };
 
+function Bereiche() {
+  const modul = useZ(s => s.modul);
+  return html`<nav class="bereiche" aria-label="Bereiche">${FERTIG.map(m => html`<button type="button" aria-current=${m.id === modul ? 'page' : undefined} onClick=${() => setzen({ modul: m.id })}>${m.name}</button>`)}</nav>`;
+}
 export function Kopf() {
-  const { name, raum, speicher, schritte, assistent } = useZ(s => ({ name: s.projekt?.name, raum: s.projekt?.raeume.find(r => r.id === s.raumId)?.name, speicher: s.speicher, schritte: s.schritte, assistent: s.assistent }));
+  const { name, raum, speicher, schritte } = useZ(s => ({ name: s.projekt?.name, raum: s.projekt?.raeume.find(r => r.id === s.raumId)?.name, speicher: s.speicher, schritte: s.schritte }));
   const [symbol, text] = STAND[speicher.stand];
+  const offen = name != null;
   return html`<header class="kopf">
-    <a class="kopf-logo" href="/planer" onClick=${e => { if (!e.metaKey && !e.ctrlKey) { e.preventDefault(); projektOeffnen(null); } }}><img src="/app/bilder/schaefer-werke-logo.png" alt="SCHÄFER Werke" /><b>IT-Planer</b></a>
-    ${name != null && html`<nav class="pfad" aria-label="Projekt und Raum"><button type="button" class="pfad-knopf" aria-haspopup="menu" onClick=${e => menue(e, projektEintraege())}><span class="kuerzen">${name}</span><${Symbol} name="pfeilunten" /></button>
-      <${Symbol} name="pfeilrechts" /><button type="button" class="pfad-knopf" aria-haspopup="menu" onClick=${e => menue(e, raumEintraege())}><span class="kuerzen">${raum || 'Kein Raum'}</span><${Symbol} name="pfeilunten" /></button></nav>
-      <span class="speicherstand" data-tipp=${speicher.zeit ? `Gespeichert ${vorZeit(speicher.zeit)}` : undefined}><${Symbol} name=${symbol} /><span>${text}</span></span>`}
-    <span class="kopf-mitte" />
-    <button type="button" class="suche-knopf" onClick=${() => setzen({ suche: true })} aria-label="Suchen oder Befehl"><${Symbol} name="suche" /><span>Suchen oder Befehl</span><kbd>${tasteText('mod+k')}</kbd></button>
-    ${name != null && html`<${Knopf} art="still" symbol="rueck" tipp=${schritte.titelZurueck ? `Rückgängig: ${schritte.titelZurueck}` : 'Rückgängig'} aus=${!schritte.zurueck} onKlick=${rueck} />
-      <${Knopf} art="still" symbol="vor" tipp=${schritte.titelVor ? `Wiederholen: ${schritte.titelVor}` : 'Wiederholen'} aus=${!schritte.vor} onKlick=${vor} />
-      <${Knopf} art="still" symbol="funke" an=${assistent} tipp="Assistent" tippLage="links" onKlick=${() => setzen({ assistent: !assistent })} />`}
-    <${Knopf} art="still" symbol="person" tipp="Konto und Darstellung" tippLage="links" onKlick=${e => menue(e, kontoEintraege(), { breite: 240 })} />
+    <div class="kopf-links"><a class="kopf-logo" href="/planer" aria-label="SCHÄFER Werke, IT-Planer, alle Projekte" onClick=${e => { if (!e.metaKey && !e.ctrlKey) { e.preventDefault(); projektOeffnen(null); } }}><img src="/app/bilder/schaefer-werke-logo.png" alt="" />${!offen && html`<b>IT-Planer</b>`}</a>
+      ${offen && html`<nav class="pfad" aria-label="Projekt und Raum"><button type="button" class="pfad-knopf" aria-haspopup="menu" onClick=${e => menue(e, projektEintraege())}><span class="kuerzen">${name}</span><${Symbol} name="pfeilunten" /></button>
+        <${Symbol} name="pfeilrechts" /><button type="button" class="pfad-knopf" aria-haspopup="menu" onClick=${e => menue(e, raumEintraege())}><span class="kuerzen">${raum || 'Kein Raum'}</span><${Symbol} name="pfeilunten" /></button></nav>`}</div>
+    ${offen ? html`<${Bereiche} />` : html`<span />`}
+    <div class="kopf-rechts">
+      ${offen && html`<span class=${klassen('speicherstand', speicher.stand)} data-tipp=${speicher.zeit ? `Gespeichert ${vorZeit(speicher.zeit)}` : undefined} data-tipp-lage="unten"><${Symbol} name=${symbol} /><span>${text}</span></span>
+        <${Knopf} art="still" symbol="rueck" tipp=${schritte.titelZurueck ? `Rückgängig: ${schritte.titelZurueck}` : 'Rückgängig'} aus=${!schritte.zurueck} onKlick=${rueck} />
+        <${Knopf} art="still" symbol="vor" tipp=${schritte.titelVor ? `Wiederholen: ${schritte.titelVor}` : 'Wiederholen'} aus=${!schritte.vor} onKlick=${vor} />`}
+      <${Knopf} art="still" symbol="suche" tipp=${`Suchen  ${tasteText('mod+k')}`} tippLage="links" onKlick=${() => setzen({ suche: true })} />
+      <${Knopf} art="still" symbol="einstellungen" tipp="Darstellung" tippLage="links" onKlick=${e => menue(e, kontoEintraege(), { breite: 230 })} /></div>
   </header>`;
 }
