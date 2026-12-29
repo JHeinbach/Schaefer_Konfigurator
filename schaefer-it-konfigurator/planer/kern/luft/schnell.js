@@ -38,7 +38,9 @@ function vermischung(a, vRacks, vKuehler) {
   const dicht = a.gaenge.length ? summe(a.racks.filter(q => a.gaenge.some(g => g.reihen.includes(q.reihe))), q => q.v) / vRacks : 0;
   const offen = klemme(0.05 + 0.5 * Math.max(0, bilanz - 0.5), 0.05, 0.75);
   const zu = klemme(0.007 + 0.5 * Math.max(0, bilanz - 0.96), 0, 0.9);
-  return dicht * zu + (1 - dicht) * offen;
+  // Offene Höheneinheiten und fehlende Schottung lassen Abluft nach vorn
+  const spalt = summe(a.racks, q => q.v * ((q.schott ? 0 : 0.03) + 0.011 * q.offen)) / vRacks;
+  return klemme(dicht * zu + (1 - dicht) * offen + spalt, 0, 0.8);
 }
 
 export function schnellRechnen(a) {

@@ -195,3 +195,44 @@ test('Ergebnis gilt nur für die gleiche Planung', () => {
   s.tun('raum.aendern', { raum: id, w: { einhausung: 'ohne' } });
   assert.ok(!istAktuell(s.projekt, raum(), ergebnisVon(id)));
 });
+
+/* ---------- Anzeige ---------- */
+test('Arbeiter: jede Antwort trägt die Nummer des Auftrags, das Ende ist gemeldet', async () => {
+  const post = [];
+  globalThis.self = { postMessage: x => post.push(x) };
+  await import('../planer/kern/luft/arbeiter.js');
+  const { s, raum } = raumAus('klein');
+  const a = aufgabe(s.projekt, raum(), {});
+  self.onmessage({ data: { nr: 7, art: 'rechnen', aufgabe: a, stufen: ['grob'] } });
+  assert.ok(post.length > 3 && post.every(x => x.nr === 7), 'fremde Nummer: Fortschritt käme nie an');
+  assert.ok(post.some(x => x.art === 'weg' && x.anteil > 0));
+  const ende = post.at(-1);
+  assert.ok(ende.art === 'stand' && ende.fertig && ende.raster.T.length === ende.raster.nx * ende.raster.ny * ende.raster.nz && ende.linien.anzahl > 100);
+
+  post.length = 0;
+  self.onmessage({ data: { nr: 8, art: 'verlauf', aufgabe: a, ausfall: { art: 'strom' }, dauer: 60 } });
+  assert.ok(post.every(x => x.nr === 8) && post.at(-1).art === 'ende');
+  const bilder = post.filter(x => x.art === 'bild');
+  assert.deepEqual(bilder.map(b => b.t), [0, 10, 20, 30, 40, 50, 60]);
+  for (const b of bilder) assert.deepEqual(b.racks, post.at(-1).zeiten.find(z => z.t === b.t).racks);
+
+  // Zwischenbilder: genau auf den gerechneten Zeiten, dazwischen gemischt, Bahnen vom letzten Bild mit Bahnen
+  const { bildBei } = await import('../planer/seite/klima/zeitbild.js');
+  assert.equal(bildBei(bilder, 0).raster, bilder[0].raster);
+  assert.equal(bildBei(bilder, 999).raster, bilder.at(-1).raster);
+  const mitte = bildBei(bilder, 35);
+  assert.equal(mitte.linien, bilder[2].linien);
+  assert.ok(Math.abs(mitte.racks[0].max - (bilder[3].racks[0].max + bilder[4].racks[0].max) / 2) < 1e-9);
+  assert.ok(Math.abs(mitte.raster.T[500] - (bilder[3].raster.T[500] + bilder[4].raster.T[500]) / 2) < 1e-4);
+  delete globalThis.self;
+});
+test('Farben: 27 °C ist gelb, Grenzen stehen in der Farbleiste, Unterschied ist um null gleich verteilt', async () => {
+  const { palette, skala } = await import('../planer/seite/klima/farben.js');
+  const s = skala('T', { zuluft: 24, klasse: 'A2' }, { racks: [{ aus: 41 }], raum: { max: 30 } });
+  assert.deepEqual(s.farbe(27).map(Math.round), [0xf4, 0xe3, 0x6b]);
+  assert.ok(s.von <= 18 && s.bis >= 41);
+  assert.deepEqual(s.marken.filter(m => m.grenze).map(m => [m.wert, m.grenze]), [[27, 'empfohlen'], [35, 'erlaubt A2']]);
+  const d = skala('d', null, 6.2);
+  assert.deepEqual([d.von, d.bis, d.marken.map(m => m.text).join(' ')], [-7, 7, '−7 −3,5 0 +3,5 +7']);
+  assert.equal(palette(s, 64).length, 256);
+});

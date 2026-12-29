@@ -140,7 +140,12 @@ button.fuss-wert:hover { background: var(--flaeche-2); }
 .schalter::after { content: ''; position: absolute; left: 2px; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: transform var(--t2) var(--kurve); }
 .schalter[aria-checked="true"] { background: var(--marke); }
 .schalter[aria-checked="true"]::after { transform: translateX(14px); }
-.regler { width: 100%; height: 20px; accent-color: var(--marke); }
+.regler { width: 100%; height: 20px; margin: 0; appearance: none; background: none; cursor: pointer; --spur: linear-gradient(var(--marke), var(--marke)) 0 / var(--voll, 0%) 100% no-repeat, var(--linie-2); }
+.regler::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: var(--spur); }
+.regler::-moz-range-track { height: 4px; border-radius: 2px; background: var(--spur); }
+.regler::-webkit-slider-thumb { appearance: none; width: 16px; height: 16px; margin-top: -6px; border-radius: 50%; background: var(--marke); box-shadow: 0 0 0 2px var(--flaeche); }
+.regler::-moz-range-thumb { width: 16px; height: 16px; border: 0; border-radius: 50%; background: var(--marke); box-shadow: 0 0 0 2px var(--flaeche); }
+.regler:disabled { opacity: .45; cursor: default; }
 .farbfeld { display: flex; gap: 6px; flex-wrap: wrap; }
 .farbfeld button { width: 22px; height: 22px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); }
 .farbfeld button[aria-checked="true"] { outline: 2px solid var(--marke); outline-offset: 2px; }
@@ -152,6 +157,10 @@ button.fuss-wert:hover { background: var(--flaeche-2); }
 .abschnitt { border-bottom: 1px solid var(--linie); }
 .abschnitt-kopf { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 40px; padding: 0 12px 0 16px; font-weight: 600; }
 button.abschnitt-kopf:hover { background: var(--flaeche-2); }
+.abschnitt-leiste { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.abschnitt-leiste > .abschnitt-kopf { grid-area: 1 / 1 / 2 / 3; }
+.abschnitt-rechts { grid-area: 1 / 2; display: flex; margin-right: 34px; z-index: 1; pointer-events: none; } .abschnitt-rechts > button { pointer-events: auto; }
+.abschnitt-kopf:has(+ .abschnitt-rechts) > .kuerzen { max-width: calc(100% - 96px); }
 .abschnitt-kopf .pfeil { width: 14px; height: 14px; margin-left: auto; color: var(--text-4); transition: transform var(--t2) var(--kurve); }
 .abschnitt[data-offen="ja"] .pfeil { transform: rotate(180deg); }
 .abschnitt-inhalt { display: grid; gap: 12px; padding: 4px 16px 16px; }

@@ -3,7 +3,7 @@
    ---------------------------------------------------------------------
    Auftrag   { nr, art: 'rechnen', aufgabe, stufen }  oder  { nr, art: 'verlauf', aufgabe, ausfall, dauer }
    Antworten { nr, art: 'weg', anteil, stufe }  ·  { nr, art: 'stand', stufe, fertig, auswertung, raster, linien, fehler, … }
-             { nr, art: 'bild', t, T }  ·  { nr, art: 'ende', zeiten, kritisch, … }  ·  { nr, art: 'fehler', text }
+             { nr, art: 'bild', t, racks, raster, linien | null }  ·  { nr, art: 'ende', zeiten, kritisch, … }  ·  { nr, art: 'fehler', text }
    ===================================================================== */
 import { auswerten } from './auswertung.js';
 import { linien, raster } from './feld.js';
@@ -14,7 +14,7 @@ const senden = (nachricht, inhalt = []) => self.postMessage(nachricht, inhalt);
 function rechnen({ nr, aufgabe: a, stufen }) {
   for (const e of stationaer(a, { stufen })) {
     if (e.art === 'weg') {
-      senden({ nr, ...e });
+      senden({ ...e, nr });   // e.nr ist die Nummer der Rechenstufe, gebraucht wird die des Auftrags
       continue;
     }
     const r = raster(e.N, e.T, e.fluss);
@@ -28,9 +28,11 @@ function rechnen({ nr, aufgabe: a, stufen }) {
 function verlaufen({ nr, aufgabe: a, ausfall, dauer = 600 }) {
   for (const e of verlauf(a, ausfall, { dauer })) {
     if (e.art === 'bild') {
-      const r = raster(e.N, e.N.S.T, e.N.S.fluss, { schritt: 0.2, hoechstens: 60000 });
-      senden({ nr, art: 'bild', t: e.t, raster: { nx: r.nx, ny: r.ny, nz: r.nz, von: r.von, bis: r.bis, T: r.T, tempo: r.tempo, maske: r.maske } }, [r.T.buffer, r.tempo.buffer, r.maske.buffer]);
-    } else senden({ nr, ...e });
+      const r = raster(e.N, e.N.S.T, e.N.S.fluss, { schritt: 0.15, hoechstens: 90000 });
+      // Neue Strömungsbahnen einmal am Anfang, nach 20 s und dann jede Minute
+      const l = e.t === 0 || e.t === 20 || e.t % 60 === 0 ? linien(e.N, e.N.S.T, e.N.S.fluss, r, { anzahl: 600, punkte: 96 }) : null;
+      senden({ nr, art: 'bild', t: e.t, racks: e.racks, raster: r, linien: l }, [r.T.buffer, r.tempo.buffer, r.maske.buffer, ...(l ? [l.ort.buffer, l.zeit.buffer, l.dauer.buffer] : [])]);
+    } else senden({ ...e, nr });
   }
 }
 self.onmessage = ({ data }) => {

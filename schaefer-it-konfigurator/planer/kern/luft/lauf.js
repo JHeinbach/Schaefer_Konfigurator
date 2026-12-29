@@ -3,7 +3,7 @@
    ---------------------------------------------------------------------
    stationaer(a, { stufen })          Generator: Dauerzustand, erst grob, dann fein. Liefert
                                       { art: 'weg', anteil, stufe } und je Stufe { art: 'stand', stufe, fertig, N, mess, fehler }
-   verlauf(a, ausfall, { … })         Generator: Ausfall im Zeitverlauf. Liefert { art: 'weg' }, { art: 'bild', t, N } und am Ende { art: 'ende', zeiten, … }
+   verlauf(a, ausfall, { … })         Generator: Ausfall im Zeitverlauf. Liefert { art: 'weg' }, { art: 'bild', t, N, racks } und am Ende { art: 'ende', zeiten, … }
    Der Aufrufer hört auf zu fragen, wenn abgebrochen wird.
    ===================================================================== */
 import { ANNAHME as A, KRITISCH } from './annahmen.js';
@@ -138,7 +138,7 @@ export function* verlauf(a, ausfall, { dauer = 600, dt = 1, bild = 10, zellen = 
     return { t, racks: m.racks.map(r => ({ id: r.id, ein: r.ein, max: Math.max(...(r.profil.some(q => q.v > 0) ? r.profil.filter(q => q.v > 0) : r.profil).map(q => q.T)) })), kuehlung: m.kuehlung };
   };
   const zeiten = [punkt(0)];
-  yield { art: 'bild', t: 0, N };
+  yield { art: 'bild', t: 0, N, racks: zeiten[0].racks };
   N.ausfallen(ausfall);
   const innen = 2;
   let ende = false;
@@ -155,7 +155,7 @@ export function* verlauf(a, ausfall, { dauer = 600, dt = 1, bild = 10, zellen = 
       ende = Math.min(...jetzt) > 50 || (t >= 300 && vor && Math.max(...jetzt.map((v, i) => Math.abs(v - vor[i]))) < 0.3);
       yield { art: 'weg', stufe: 'verlauf', t, anteil: 0.3 + 0.7 * t / dauer };
     }
-    if (Math.abs(t / bild - Math.round(t / bild)) < 1e-6) yield { art: 'bild', t, N };
+    if (Math.abs(t / bild - Math.round(t / bild)) < 1e-6) yield { art: 'bild', t, N, racks: (voll ? zeiten.at(-1) : punkt(t)).racks };
   }
   yield { art: 'ende', zeiten, dauer: t, ms: performance.now() - beginn, zellen: N.G.zellen, dt, kritisch: kritischeZeiten(zeiten) };
 }

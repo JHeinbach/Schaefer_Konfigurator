@@ -124,8 +124,10 @@ function baueMotor() {
   /** Technik durchscheinend zeichnen (0 bis 1), damit Luft und Kabel sichtbar bleiben */
   const blass = new Map();
   function deckkraft(d) {
-    for (const [m, alt] of blass) Object.assign(m, alt); blass.clear();
-    if (d < 1 && aktuell.w) aktuell.w.traverse(o => { if (!o.isMesh) return; for (const m of [].concat(o.material)) if (!blass.has(m)) { blass.set(m, { transparent: m.transparent, opacity: m.opacity, depthWrite: m.depthWrite }); m.transparent = true; m.opacity = m.opacity * d; m.depthWrite = false; } });
+    // Wechselt „transparent“, muss der Werkstoff neu übersetzt werden, sonst zeichnet three.js ihn weiter deckend
+    const setze = (m, werte) => { if (m.transparent !== werte.transparent) m.needsUpdate = true; Object.assign(m, werte); };
+    for (const [m, alt] of blass) setze(m, alt); blass.clear();
+    if (d < 1 && aktuell.w) aktuell.w.traverse(o => { if (!o.isMesh) return; for (const m of [].concat(o.material)) if (!blass.has(m)) { blass.set(m, { transparent: m.transparent, opacity: m.opacity, depthWrite: m.depthWrite }); setze(m, { transparent: true, opacity: m.opacity * d, depthWrite: false }); } });
     neuZeichnen();
   }
   /** Bild in beliebiger Größe → Blob (PNG oder JPEG). hintergrund: Farbe oder null für durchsichtig */

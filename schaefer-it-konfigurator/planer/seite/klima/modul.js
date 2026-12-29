@@ -1,4 +1,6 @@
-/* Modul klima: Platzhalter, wird vom zuständigen Auftrag ausgebaut (docs/PLANER-ARCHITEKTUR.md) */
-import { html, Leer } from '../ui.js';
-const Flaeche = () => html`<${Leer} titel="Im Aufbau" />`;
-export default { Flaeche };
+/* Modul Klima: Lastfall links, Luft und Temperatur in 3D oder im Grundriss, Ergebnis rechts (Rechenkern: ../../kern/luft/) */
+import { Flaeche } from './flaeche.js';
+import { Links } from './links.js';
+import { Rechts } from './rechts.js';
+
+export default { Links, Flaeche, Rechts };

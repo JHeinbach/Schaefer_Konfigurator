@@ -95,10 +95,12 @@ export function Schalter({ name, an, onWert, hinweis, tipp, aus }) {
   const s = html`<button type="button" id=${id} class="schalter" role="switch" aria-checked=${String(!!an)} aria-label=${name ? undefined : tipp} disabled=${aus} onClick=${() => onWert?.(!an)} />`;
   return name ? html`<${Feld} name=${name} hinweis=${hinweis} tipp=${tipp} quer fuer=${id}>${s}</${Feld}>` : s;
 }
+/** Füllung eines Schiebereglers bis zum Knopf (stil.css, .regler) */
+export const reglerFuellung = (wert, min, max) => `--voll:${100 * Math.min(1, Math.max(0, (wert - min) / (max - min || 1)))}%`;
 export function Regler({ name, wert, min = 0, max = 100, schritt = 1, onWert, anzeige, hinweis, tipp, aus }) {
   const id = useKennung('r');
   return html`<div class="feld"><div class="reihe"><label class="feld-name dehnen" for=${id}><span>${name}</span>${tipp && html`<${Info} text=${tipp} />`}</label><b class="zahl">${anzeige ? anzeige(wert) : zahl(wert)}</b></div>
-    <input id=${id} class="regler" type="range" min=${min} max=${max} step=${schritt} value=${wert} disabled=${aus} onInput=${e => onWert?.(Number(e.currentTarget.value))} />${hinweis && html`<span class="feld-hinweis">${hinweis}</span>`}</div>`;
+    <input id=${id} class="regler" style=${reglerFuellung(wert, min, max)} type="range" min=${min} max=${max} step=${schritt} value=${wert} disabled=${aus} onInput=${e => onWert?.(Number(e.currentTarget.value))} />${hinweis && html`<span class="feld-hinweis">${hinweis}</span>`}</div>`;
 }
 export function Farbwahl({ name = 'Farbe', wert, farben, onWert }) {
   return html`<${Feld} name=${name}><div class="farbfeld" role="radiogroup" aria-label=${name}>${farben.map(f => html`<button type="button" role="radio" aria-checked=${String(f === wert)} aria-label=${f} style=${`background:${f}`} onClick=${() => onWert?.(f)} />`)}</div></${Feld}>`;
@@ -106,10 +108,10 @@ export function Farbwahl({ name = 'Farbe', wert, farben, onWert }) {
 
 /* ---------- 3. Karten, Listen, Kennzahlen ---------- */
 export const Karte = ({ titel, rechts, klasse, children }) => html`<section class=${klassen('karte', klasse)}>${titel && html`<header class="karte-kopf"><h3 class="kuerzen">${titel}</h3><span style="flex:1" />${rechts}</header>`}<div class="karte-inhalt">${children}</div></section>`;
-/** Aufklappbarer Abschnitt; merkt sich den Zustand unter id */
+/** Aufklappbarer Abschnitt; merkt sich den Zustand unter id. rechts (Knöpfe) liegt neben dem Aufklappknopf, nicht darin */
 export function Abschnitt({ id, titel, offen = true, rechts, children }) {
   const auf = useZ(s => s.ansicht.abschnitte?.[id] ?? offen);
-  return html`<section class="abschnitt" data-offen=${auf ? 'ja' : 'nein'}><button type="button" class="abschnitt-kopf" aria-expanded=${String(auf)} onClick=${() => ansichtSetzen('abschnitte', { [id]: !auf })}><span class="kuerzen">${titel}</span>${rechts}<${Symbol} name="pfeilunten" klasse="pfeil" /></button>
+  return html`<section class="abschnitt" data-offen=${auf ? 'ja' : 'nein'}><div class="abschnitt-leiste"><button type="button" class="abschnitt-kopf" aria-expanded=${String(auf)} onClick=${() => ansichtSetzen('abschnitte', { [id]: !auf })}><span class="kuerzen">${titel}</span><${Symbol} name="pfeilunten" klasse="pfeil" /></button>${rechts && html`<span class="abschnitt-rechts">${rechts}</span>`}</div>
     ${auf && html`<div class="abschnitt-inhalt">${children}</div>`}</section>`;
 }
 /** Listeneintrag; mit onKlick ein Knopf */

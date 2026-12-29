@@ -74,7 +74,7 @@ api.deckkraft(0–1) (Technik durchscheinend, z. B. für die Luftansicht), api.t
 | Projekt | `seite/projekt/`, `server/projekte.js` | Projektliste, Vorlagen, Assistent „Neues Projekt“, Kundendaten, Varianten vergleichen, Speichern lokal und im Team |
 | Raum | `seite/plan/`, `seite/szene/` | Grundriss (2D) und 3D-Ansicht, Bibliothek zum Hineinziehen, Eigenschaften |
 | Schränke | `seite/schrank/`, `kern/einfuhr.js` | Rack-Editor je HE, Gerätebibliothek, eigene Geräte, Import |
-| Klima | `seite/klima/`, `kern/luft/` | Luft- und Temperatursimulation im Raum, Kühlleistung, Ausfall |
+| Klima | `seite/klima/`, `kern/luft/` | Luft- und Temperatursimulation im Raum, Kühlleistung, Ausfall. Genauigkeit und Grenzen: [`SIMULATION.md`](SIMULATION.md) |
 | Strom | `seite/strom/`, `kern/strom/`, `kern/verkabelung.js` | Einspeisungen, Phasen, USV, Schema, Energie und PUE, Kabelliste |
 | Prüfung | `kern/pruefung.js`, `seite/pruefung/` | alle Hinweise an einer Stelle, mit Sprung und Vorschlag |
 | Angebot | `seite/angebot/`, `kern/stueckliste.js`, `server/preise.js` | Stückliste mit Artikelnummern, Preise (nur angemeldet), Ausgabe |
