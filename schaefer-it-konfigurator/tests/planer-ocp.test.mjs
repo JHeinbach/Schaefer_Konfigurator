@@ -31,7 +31,7 @@ test('Gemischtes Rack: 19 Zoll unten, 21 Zoll oben, beides im 3D-Modell', () => 
   assert.equal(oben.id, 'o2');
   assert.ok(oben.he > 16);
   assert.ok(unten.length === 3 && unten.every(q => q.he <= 16));
-  assert.throws(() => s.tun('einbau.setzen', { schrank: id, geraet: 'o1', he: 10 }), /nicht frei/);
+  assert.throws(() => s.tun('einbau.setzen', { schrank: id, geraet: 'o1', he: 10 }), /19 Zoll breit/);
   const namen = [], sammeln = g => { namen.push(g.name); g.kinder.forEach(sammeln); };
   sammeln(PLANBAR['ocp-rack'].bauen(d.v, { grob: true, tueren: 0 }).wurzel);
   assert.equal(namen.filter(n => /^Server/.test(n)).length, 4, namen.join(', '));

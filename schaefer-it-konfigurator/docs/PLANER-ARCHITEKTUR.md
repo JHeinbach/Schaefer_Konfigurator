@@ -62,6 +62,7 @@ Preact mit `htm` (`planer/vendor/preact.js`): `import { html, useState … } fro
 
 ```
 api.THREE, api.scene, api.camera, api.canvas
+api.raumZeigen(projekt, raum, ansicht) · api.schrankZeigen(projekt, schrank, { tueren: 'zu' | 'auf' | 'ohne' }) (ein Schrank in voller Genauigkeit)
 api.gruppe(name) → THREE.Group in Metern, Nullpunkt Raummitte auf dem Rohboden (Technik steht auf doppelboden/1000)
 api.neuZeichnen(), api.jedesBild(fn(dt)) → abmelden(), api.kamera({ von, nach, dauer }), api.foto({ breite, hoehe, hintergrund }) → Promise<Blob>
 api.deckkraft(0–1) (Technik durchscheinend, z. B. für die Luftansicht), api.treffer(event) → { art, id, punkt } | null
@@ -73,7 +74,7 @@ api.deckkraft(0–1) (Technik durchscheinend, z. B. für die Luftansicht), api.t
 |---|---|---|
 | Projekt | `seite/projekt/`, `server/projekte.js` | Projektliste, Vorlagen, Assistent „Neues Projekt“, Kundendaten, Varianten vergleichen, Speichern lokal und im Team |
 | Raum | `seite/plan/`, `seite/szene/` | Grundriss (2D) und 3D-Ansicht, Bibliothek zum Hineinziehen, Eigenschaften |
-| Schränke | `seite/schrank/`, `kern/einfuhr.js` | Rack-Editor je HE, Gerätebibliothek, eigene Geräte, Import |
+| Schränke | `seite/schrank/`, `kern/schrankplan.js`, `kern/schrankwerte.js`, `kern/einfuhr.js` | Rack-Editor je HE, Gerätebibliothek, eigene Geräte, Import aus Excel und CSV. `schrankplan.js` entscheidet allein über Platz: Vorschau beim Ziehen und Befehl `einbau.ablegen` rechnen dasselbe. Maße der Einbaufelder liest es aus dem 3D-Modell. `schrankwerte.js`: Auslastung und Hinweise |
 | Klima | `seite/klima/`, `kern/luft/` | Luft- und Temperatursimulation im Raum, Kühlleistung, Ausfall. Genauigkeit und Grenzen: [`SIMULATION.md`](SIMULATION.md) |
 | Strom | `seite/strom/`, `kern/strom/`, `kern/verkabelung.js` | Einspeisungen, Phasen, USV, Schema, Energie und PUE, Kabelliste |
 | Prüfung | `kern/pruefung.js`, `seite/pruefung/` | alle Hinweise an einer Stelle, mit Sprung und Vorschlag |

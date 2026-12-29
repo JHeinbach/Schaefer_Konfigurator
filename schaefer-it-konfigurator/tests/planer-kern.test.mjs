@@ -39,7 +39,7 @@ test('Alle Schrankarten lassen sich anlegen, frei aufstellen und bauen', () => {
 test('Bestücken: freie Stelle, Überlappung, eigenes Gerät, eigene Leistung', () => {
   const s = planer(), k = s.tun('schrank.neu', { vorlage: 'leer', name: 'Test' }), schrank = () => modell.schrankVon(s.projekt, k);
   const a = s.tun('einbau.setzen', { schrank: k, geraet: 'sb', name: 'ESX' }); assert.equal(modell.einbauVon(s.projekt, a).einbau.he, 1); s.tun('einbau.setzen', { schrank: k, geraet: 'sa', anzahl: 3 }); assert.deepEqual(schrank().bestueckung.map(e => e.he), [1, 3, 4, 5]);
-  assert.throws(() => s.tun('einbau.setzen', { schrank: k, geraet: 'sa', he: 2 }), /nicht frei/); s.tun('einbau.aendern', { einbau: a, watt: 900 }); const d = schrankDaten(s.projekt, schrank()), d2 = schrankDaten(s.projekt, schrank()); assert.equal(d, d2, 'gemerkt'); assert.equal(d.b.plaetze.find(q => q.einbau?.id === a).einbau.watt, 900);
+  assert.throws(() => s.tun('einbau.setzen', { schrank: k, geraet: 'sa', he: 2 }), /HE 2 ist belegt: ESX/); s.tun('einbau.aendern', { einbau: a, watt: 900 }); const d = schrankDaten(s.projekt, schrank()), d2 = schrankDaten(s.projekt, schrank()); assert.equal(d, d2, 'gemerkt'); assert.equal(d.b.plaetze.find(q => q.einbau?.id === a).einbau.watt, 900);
   s.tun('einbau.aendern', { einbau: a, he: 20 }); assert.equal(modell.einbauVon(s.projekt, a).einbau.he, 20); s.tun('schrank.aendern', { schrank: k, werte: { hoehe: '1200' } }); assert.ok(schrank().bestueckung.every(e => e.he <= 25));
 });
 test('Sondermaß in der Reihe: anderer Schrank und OCP Rack neben IS-1', () => {

@@ -1,1 +1,114 @@
-/* Gestaltung des Moduls schrank */
+/* Modul Schränke: Schrankbild, Gerätebibliothek, Eigenschaften (Vorsilbe schrank-) */
+
+/* ---------- Mitte ---------- */
+.schrank-mitte { position: absolute; inset: 0; container: schrankmitte / inline-size; background: var(--grund); }
+.schrank-oben { position: absolute; z-index: 6; top: 12px; left: 12px; right: 12px; display: flex; flex-wrap: wrap; gap: 8px; pointer-events: none; }
+.schrank-oben > * { position: static; pointer-events: auto; }
+.schrank-wechsel { max-width: 220px; height: 28px; font-size: var(--g-m); }
+.schrank-wechsel > span { display: flex; align-items: center; gap: 8px; overflow: hidden; text-overflow: ellipsis; }
+.schrank-blick { margin-left: auto; }
+.schrank-zoom { right: 12px; bottom: 14px; flex-direction: column; }
+.schrank-unten { position: absolute; z-index: 6; left: 12px; right: 12px; bottom: 14px; display: grid; justify-items: center; pointer-events: none; }
+.schrank-tipp { display: flex; align-items: center; gap: 12px; padding: 6px 8px 6px 14px; border-radius: var(--r); background: var(--flaeche); box-shadow: var(--schatten-2); font-size: var(--g-s); pointer-events: auto; }
+.schrank-buehne { position: absolute; inset: 0; overflow: auto; scrollbar-width: thin; scrollbar-color: var(--linie-2) transparent; }
+.schrank-reihe { display: flex; align-items: flex-end; justify-content: center; gap: 28px; min-width: 100%; width: max-content; min-height: 100%; padding: 64px 30px 54px; }
+.schrank-buehne.einer > .schrank-reihe { align-items: center; }
+.schrank-quer { position: absolute; left: 0; right: 0; bottom: 20px; font-size: var(--g-s); text-align: center; }
+.schrank-reihe figure { margin: 0; }
+.schrank-reihe figcaption { margin-top: 12px; color: var(--text-3); font-size: var(--g-s); text-align: center; }
+.schrank-buehne.alle .schrank-reihe { justify-content: safe center; }
+.schrank-buehne.alle figcaption { display: grid; gap: 1px; min-height: 58px; }
+.schrank-buehne.alle figcaption > b { display: flex; align-items: center; justify-content: center; gap: 6px; color: var(--text); font-weight: 600; }
+.schrank-buehne.alle figcaption .sym { width: 14px; height: 14px; } .schrank-buehne.alle .sym.fehler { color: var(--fehler); } .schrank-buehne.alle .sym.warnung { color: var(--warn); }
+.schrank-buehne.alle figure.an .schrank-rahmen { box-shadow: 0 0 0 2px var(--marke), 0 0 0 6px var(--marke-ring); }
+.schrank-neu { display: grid; justify-items: center; align-content: center; gap: 8px; width: 130px; height: 200px; margin-bottom: 70px; border: 1.5px dashed var(--linie-2); border-radius: var(--r-l); color: var(--text-3); font-size: var(--g-s); font-weight: 600; }
+.schrank-neu:hover { border-color: var(--marke); color: var(--marke-text); }
+
+/* ---------- Schrankbild ---------- */
+.schrank-bild { position: relative; user-select: none; -webkit-user-select: none; }
+.schrank-rahmen { position: absolute; inset: 0; border-radius: 4px; }
+.schrank-bild[data-farbe="grau"] > .schrank-rahmen { background: linear-gradient(90deg, #C3C7C4, #D7DAD7 6%, #CDD0CD 50%, #D7DAD7 94%, #BCC0BD); box-shadow: 0 0 0 1px rgb(0 0 0 / .18), var(--schatten-2); }
+.schrank-bild[data-farbe="schwarz"] > .schrank-rahmen { background: linear-gradient(90deg, #26282B, #36393D 6%, #2D3034 50%, #36393D 94%, #232528); box-shadow: 0 0 0 1px rgb(255 255 255 / .08), var(--schatten-2); }
+.schrank-feld { position: absolute; background: repeating-linear-gradient(0deg, rgb(255 255 255 / .13) 0 1px, transparent 1px var(--he)) #15181B; box-shadow: 0 0 0 1px rgb(0 0 0 / .55), inset 0 0 18px rgb(0 0 0 / .7); cursor: cell; }
+.schrank-skala { position: absolute; top: 0; bottom: 0; width: 22px; color: #6E7673; font-size: 9px; font-weight: 600; font-variant-numeric: tabular-nums; pointer-events: none; }
+.schrank-skala.links { right: calc(100% + 3px); text-align: right; } .schrank-skala.rechts { left: calc(100% + 3px); }
+.schrank-skala i { position: absolute; left: 0; right: 0; transform: translateY(50%); font-style: normal; line-height: 1; }
+.schrank-bild[data-farbe="schwarz"] .schrank-skala { color: #8B949B; }
+.schrank-skala i.an { color: var(--marke); font-weight: 700; }
+.schrank-geraet { position: absolute; left: 0; right: 0; display: block; width: 100%; cursor: grab; touch-action: none; }
+.schrank-bild.bewegt .schrank-geraet, .schrank-bild.bewegt .schrank-name { transition: bottom .16s var(--kurve); }
+.schrank-geraet img, .schrank-auto img, .schrank-front img, .schrank-vorschau img { display: block; width: 100%; height: 100%; }
+.schrank-geraet:hover::after { content: ''; position: absolute; inset: 0; box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / .55); }
+.schrank-geraet.an { z-index: 3; } .schrank-geraet.an::after { content: ''; position: absolute; inset: 0; background: rgb(0 159 227 / .14); box-shadow: inset 0 0 0 2px var(--marke), 0 0 0 1px var(--marke); }
+.schrank-geraet:focus-visible { outline: 2px solid #fff; outline-offset: -1px; z-index: 4; }
+.schrank-geraet.weg { opacity: .28; }
+.schrank-chip { position: absolute; z-index: 1; left: 50%; top: 50%; max-width: 78%; padding: 0 6px; transform: translate(-50%, -50%); overflow: hidden; border-radius: 3px; background: rgb(12 15 18 / .84); color: #fff; font-size: 10px; font-weight: 600; line-height: 13px; text-overflow: ellipsis; white-space: nowrap; opacity: 0; pointer-events: none; }
+.schrank-chip.fest, .schrank-geraet:hover > .schrank-chip, .schrank-geraet.an > .schrank-chip { opacity: 1; }
+.schrank-geraet.zieht { z-index: 5; } .schrank-geraet.zieht::after { content: ''; position: absolute; inset: 0; background: rgb(0 159 227 / .2); box-shadow: inset 0 0 0 2px var(--marke); }
+.schrank-auto { position: absolute; left: 0; right: 0; opacity: .42; pointer-events: none; }
+.schrank-fest { position: absolute; left: 0; right: 0; display: grid; place-items: center; padding: 0 8px; background: repeating-linear-gradient(135deg, #3A4148 0 6px, #31373D 6px 12px); color: #D3D9DE; font-size: 10px; font-weight: 600; cursor: default; }
+.schrank-fest > span { max-width: 100%; }
+.schrank-ziel { position: absolute; left: 0; right: 0; background: rgb(0 159 227 / .26); box-shadow: inset 0 0 0 1.5px var(--marke); pointer-events: none; }
+.schrank-nein { position: absolute; z-index: 5; left: 0; right: 0; background: rgb(201 58 43 / .32); box-shadow: inset 0 0 0 2px #E5604F; pointer-events: none; }
+.schrank-namen { position: absolute; top: 0; bottom: 0; width: 206px; }
+.schrank-name { position: absolute; left: 0; right: 0; display: flex; align-items: center; gap: 8px; height: 16px; padding: 0 6px; border-radius: 4px; color: var(--text-2); font-size: var(--g-xs); line-height: 1; text-align: left; }
+.schrank-name::before { content: ''; position: absolute; left: -10px; top: 50%; width: 10px; border-top: 1px solid var(--linie-2); }
+.schrank-name > span { flex: 1; line-height: 16px; } .schrank-name small { color: var(--text-3); font-size: 10.5px; }
+.schrank-name:hover { background: var(--flaeche-3); } .schrank-name.an { background: var(--marke-zart); color: var(--marke-text); font-weight: 600; }
+.schrank-ohne { position: absolute; inset: 0; display: grid; place-items: center; padding: 20px; color: var(--text-2); text-align: center; }
+
+/* Beim Ziehen */
+.schrank-zieht, .schrank-zieht * { cursor: grabbing !important; }
+.schrank-schild { position: fixed; z-index: 90; top: 0; left: 0; display: grid; gap: 4px; max-width: 280px; padding: 5px; border-radius: var(--r-s); background: #1C2227; color: #fff; box-shadow: var(--schatten-3); font-size: var(--g-s); font-weight: 600; pointer-events: none; }
+.schrank-schild img { width: 150px; height: auto; border-radius: 2px; } .schrank-schild span { padding: 0 4px 1px; }
+.schrank-schild.nein { background: #8E1D13; } .schrank-schild.nein img { opacity: .5; }
+.schrank-links.faengt { box-shadow: inset 0 0 0 2px var(--linie-2); } .schrank-links.raus { box-shadow: inset 0 0 0 2px var(--fehler); } .schrank-links.raus .spalte-inhalt { opacity: .4; }
+
+/* ---------- Links ---------- */
+.schrank-klein { font-size: var(--g-s); }
+.schrank-suche { position: sticky; top: 0; z-index: 2; padding: 12px 12px 8px; background: var(--flaeche); }
+.schrank-treffer { display: grid; gap: 8px; padding: 8px 16px 12px; }
+.schrank-stuecke { display: grid; gap: 2px; margin: 0 -8px; }
+.schrank-stueck { display: flex; align-items: center; border-radius: var(--r-s); }
+.schrank-stueck:hover, .schrank-stueck:focus-within { background: var(--flaeche-2); }
+.schrank-stueck-knopf { display: grid; gap: 5px; flex: 1; min-width: 0; padding: 7px 8px; text-align: left; cursor: grab; }
+.schrank-front { display: block; width: 100%; max-height: 92px; overflow: hidden; border-radius: 2px; background: #15181B; }
+.schrank-front img { height: auto; }
+.schrank-stueck-text { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.schrank-stueck-text b { flex: 1; overflow: hidden; font-size: var(--g-s); font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.schrank-stueck-text small { color: var(--text-3); font-size: var(--g-xs); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.schrank-stueck.zu .schrank-stueck-knopf { cursor: not-allowed; opacity: .42; }
+.schrank-fussnote { padding: 14px 16px 20px; }
+.schrank-liste { display: grid; gap: 2px; padding: 8px; }
+.schrank-ampel { width: 16px; height: 16px; } .schrank-ampel.fehler { color: var(--fehler); } .schrank-ampel.warnung { color: var(--warn); }
+.schrank-breit { width: 100%; }
+
+/* ---------- Rechts ---------- */
+.schrank-gruppe { display: grid; gap: 12px; padding: 14px 16px 16px; border-bottom: 1px solid var(--linie); }
+.schrank-vorschau { display: block; width: 100%; max-height: 180px; overflow: hidden; border-radius: 3px; background: #15181B; }
+.schrank-vorschau img { height: auto; }
+.schrank-knoepfe { display: flex; flex-wrap: wrap; gap: 6px; }
+.schrank-hoch .sym { transform: rotate(180deg); }
+.schrank-wert { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: var(--g-s); }
+.schrank-wert > span { display: inline-flex; align-items: center; gap: 4px; color: var(--text-2); } .schrank-wert > b { font-weight: 600; text-align: right; }
+.schrank-last { display: grid; gap: 5px; font-size: var(--g-s); }
+.schrank-last .dehnen { display: inline-flex; align-items: center; gap: 4px; color: var(--text-2); } .schrank-last b { font-weight: 600; }
+.schrank-last b.warnung { color: var(--warn); } .schrank-last b.fehler { color: var(--fehler); }
+.schrank-hinweise { display: grid; gap: 6px; padding: 12px 16px; border-bottom: 1px solid var(--linie); }
+.schrank-hinweise > * { display: flex; align-items: flex-start; gap: 9px; width: 100%; padding: 9px 11px; border-radius: var(--r-s); background: var(--flaeche-2); color: var(--text-2); font-size: var(--g-s); text-align: left; }
+.schrank-hinweise b { display: block; font-weight: 600; } .schrank-hinweise .sym { width: 16px; height: 16px; margin-top: 1px; }
+.schrank-hinweise > .fehler { background: var(--fehler-zart); color: var(--fehler); } .schrank-hinweise > .warnung { background: var(--warn-zart); color: var(--warn); }
+.schrank-hinweise > button:hover { filter: brightness(1.06); }
+
+/* ---------- Dialoge ---------- */
+.schrank-dialog .dialog-inhalt { display: grid; gap: 14px; align-content: start; }
+.schrank-dialog-bild { display: grid; place-items: center; min-height: 90px; padding: 16px; border-radius: var(--r); background: var(--flaeche-2); }
+.schrank-dialog-bild img { width: auto; height: auto; max-width: min(100%, 560px); max-height: 220px; min-width: 180px; }
+.schrank-dialog-felder { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.schrank-dialog-summe { margin-right: auto; align-self: center; }
+.schrank-dialog-hinweis { padding: 8px 12px; border-radius: var(--r-s); background: var(--warn-zart); color: var(--warn); font-size: var(--g-s); }
+.schrank-einfuegen { width: 100%; height: 260px; padding: 12px; border: 1px solid var(--linie-2); border-radius: var(--r); background: var(--flaeche-2); color: var(--text); font: 12px/1.6 ui-monospace, Menlo, Consolas, monospace; white-space: pre; resize: vertical; tab-size: 14; }
+.schrank-spalten { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.schrank-tabelle { max-height: 38vh; border: 1px solid var(--linie); border-radius: var(--r); }
+@media (max-width: 860px) { .schrank-dialog-felder, .schrank-spalten { grid-template-columns: 1fr; } }
+@container schrankmitte (max-width: 560px) { .schrank-oben { gap: 6px; } .schrank-oben .wahl button { padding: 0 7px; } .schrank-wechsel { max-width: 128px; } }

@@ -2,7 +2,7 @@
    Rechte Spalte des Moduls Raum: Eigenschaften der Auswahl, ohne Auswahl die des Raums
    ===================================================================== */
 import { buchstabe, FARBEN, platzName } from '../../kern/modell.js';
-import { schrankDaten, freieObjekte } from '../../kern/bruecke.js';
+import { einbauMerkmale, schrankDaten, freieObjekte } from '../../kern/bruecke.js';
 import { raumKennzahlen } from '../../kern/kennzahlen.js';
 import { planbar } from '../../../werkzeug/bau/planbar.js';
 import { Abschnitt, Auswahl, Farbwahl, html, Kennzahl, Knopf, Schalter, Spalte, TextFeld, Wahl, ZahlFeld, Zeile } from '../ui.js';
@@ -92,7 +92,7 @@ function SchrankFelder({ projekt, schrank, platz }) {
       <${Farbwahl} name="Farbe im Plan" wert=${schrank.farbe} farben=${FARBEN} onWert=${farbe => setze({ farbe })} />
       ${anzahl > 1 && html`<div class="plan-hinweis"><span>${anzahl} Mal im Projekt. Änderungen gelten für alle.</span>${platz && html`<${Knopf} klein onKlick=${() => tun('schrank.kopieren', { schrank: schrank.id, platz: platz.id, name: `${schrank.name} ${projekt.schraenke.filter(s => s.name.startsWith(schrank.name)).length + 1}`.slice(0, 60) })}>Nur diesen</${Knopf}>`}</div>`}
     </${Abschnitt}>
-    <${Merkmale} produkt=${schrank.produkt} werte=${schrank.werte} id=${`s-${schrank.produkt}`} offen=${0} onWerte=${werte => setze({ werte })} />`;
+    <${Merkmale} produkt=${schrank.produkt} werte=${schrank.werte} id=${`s-${schrank.produkt}`} offen=${0} ausser=${Object.keys(einbauMerkmale([], d.eintrag.zaehlt))} onWerte=${werte => setze({ werte })} />`;
 }
 
 /* ---------- Plätze ---------- */
