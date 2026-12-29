@@ -107,8 +107,9 @@ function freieMasse(ctx, raum, n, palette, aus) {
   for (const o of raum.objekte) {
     if (o.art !== 'mass' || aus.has(o.id)) continue;
     const [x0, y0, x1, y1] = [n.ox + o.x * n.s, n.oz + o.z * n.s, n.ox + o.x2 * n.s, n.oz + o.z2 * n.s];
-    ctx.strokeStyle = palette.text;
-    ctx.lineWidth = 1.2;
+    const gewaehlt = z.auswahl.some(e => e.id === o.id);
+    ctx.strokeStyle = gewaehlt ? palette.marke : palette.text;
+    ctx.lineWidth = gewaehlt ? 2 : 1.2;
     ctx.beginPath();
     ctx.moveTo(x0, y0);
     ctx.lineTo(x1, y1);
@@ -136,7 +137,7 @@ function auswahl(ctx, p, raum, n, palette) {
   ctx.strokeStyle = palette.marke;
   for (const e of z.auswahl) {
     const u = umriss(p, raum, n, e, e.art === 'reihe' ? 4 : 1.5);
-    if (!u) continue;
+    if (!u || u.length < 3) continue;
     ctx.lineWidth = 2;
     vieleck(ctx, u);
     ctx.stroke();
@@ -291,7 +292,7 @@ function lineale(ctx, p, raum, n, palette) {
   ctx.font = `400 10px ${SCHRIFT}`;
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  const text = v => (v >= 1000 || v === 0 ? zahl(v / 1000, v % 1000 ? 1 : 0) : `${v}`);
+  const text = v => zahl(v / 1000, v % 1000 ? 1 : 0);
   for (let i = Math.floor((LINEAL - x0) / n.s / fein); x0 + i * fein * n.s < B; i++) {
     const x = x0 + i * fein * n.s;
     if (x < LINEAL) continue;

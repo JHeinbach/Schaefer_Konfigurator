@@ -45,3 +45,63 @@
 .plan-ebenen { display: grid; gap: 2px; max-height: 180px; overflow: auto; }
 .plan-ebenen label { display: flex; align-items: center; gap: 8px; min-height: 28px; font-size: var(--g-s); }
 .plan-ebenen input { accent-color: var(--marke-text); }
+
+/* Bibliothek */
+.plan-suche { position: sticky; top: 0; z-index: 2; padding: 12px 12px 8px; background: var(--flaeche); }
+.plan-treffer { display: grid; gap: 8px; padding: 8px 12px 12px; }
+.plan-stuecke { display: grid; gap: 2px; margin: 0 -8px; }
+.plan-stueck { display: flex; align-items: center; border-radius: var(--r-s); }
+.plan-stueck:hover, .plan-stueck:focus-within { background: var(--flaeche-2); }
+.plan-stueck > .knopf { visibility: hidden; }
+.plan-stueck:hover > .knopf, .plan-stueck:focus-within > .knopf { visibility: visible; }
+.plan-stueck-knopf { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; min-height: 44px; padding: 5px 8px; text-align: left; cursor: grab; }
+.plan-sinnbild { width: 20px; height: 28px; flex: none; color: var(--text-4); }
+.plan-teile { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.plan-teile button { display: grid; justify-items: center; align-content: center; gap: 6px; min-height: 66px; padding: 8px 4px; border-radius: var(--r); background: var(--flaeche-2); color: var(--text-2); font-size: var(--g-xs); line-height: 1.25; text-align: center; cursor: grab; }
+.plan-teile button:hover { background: var(--flaeche-3); color: var(--text); }
+.plan-kacheln { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.plan-kachel { display: grid; gap: 2px; align-content: start; min-width: 0; padding: 0 0 8px; border-radius: var(--r); text-align: left; cursor: grab; }
+.plan-kachel.im-rack { cursor: pointer; }
+.plan-kachel-bild { display: grid; place-items: center; height: 92px; margin-bottom: 4px; border-radius: var(--r); background: var(--flaeche-2); overflow: hidden; }
+.plan-kachel:hover .plan-kachel-bild { background: var(--flaeche-3); }
+.plan-kachel img { width: 100%; height: 100%; object-fit: contain; }
+.plan-kachel b { overflow: hidden; font-size: var(--g-s); font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.plan-kachel > span:last-child { color: var(--text-3); font-size: var(--g-xs); font-variant-numeric: tabular-nums; }
+.plan-schild { position: fixed; z-index: 90; top: 0; left: 0; padding: 5px 10px; border-radius: var(--r-s); background: var(--text); color: var(--flaeche); font-size: var(--g-s); font-weight: 600; pointer-events: none; }
+.plan-zieht, .plan-zieht * { cursor: grabbing !important; }
+
+/* Struktur */
+.plan-baum { padding: 6px 8px 16px; }
+.plan-baum-kopf { display: flex; align-items: center; min-height: 32px; padding: 0 4px 0 8px; color: var(--text-3); font-size: var(--g-xs); font-weight: 600; }
+.plan-baum-kopf > span { flex: 1; }
+.plan-ast { display: flex; align-items: center; gap: 8px; min-height: 32px; padding-right: 2px; border-radius: var(--r-s); }
+.plan-ast:hover { background: var(--flaeche-2); }
+.plan-ast.an { background: var(--marke-zart); }
+.plan-ast.aus { opacity: .5; }
+.plan-ast > .sym { width: 15px; height: 15px; flex: none; color: var(--text-3); }
+.plan-auf { display: grid; place-items: center; width: 16px; height: 24px; flex: none; margin-right: -4px; }
+.plan-auf .sym { width: 11px; height: 11px; color: var(--text-4); transition: transform var(--t1); }
+.plan-auf.offen .sym { transform: rotate(90deg); }
+.plan-ast-name { display: flex; align-items: baseline; gap: 8px; flex: 1; min-width: 0; min-height: 30px; align-items: center; text-align: left; }
+.plan-ast-name span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.plan-ast-name small { flex: none; color: var(--text-3); font-size: var(--g-xs); }
+.plan-ast .plan-auge { visibility: hidden; }
+.plan-ast:hover .plan-auge, .plan-ast:focus-within .plan-auge, .plan-ast.aus .plan-auge { visibility: visible; }
+.plan-umbenennen { flex: 1; min-width: 0; height: 26px; padding: 0 6px; border: 1px solid var(--marke); border-radius: var(--r-s); background: var(--flaeche); color: var(--text); font: inherit; }
+
+/* Eigenschaften */
+.plan-gruppe { display: grid; gap: 12px; padding: 14px 16px 16px; border-bottom: 1px solid var(--linie); }
+.plan-zahlen { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.plan-typ { justify-content: space-between; width: 100%; font-weight: 400; }
+.plan-hinweis { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: var(--r-s); background: var(--flaeche-2); color: var(--text-2); font-size: var(--g-s); }
+.plan-hinweis > span { flex: 1; }
+.plan-hinweis.warn { background: var(--warn-zart); color: var(--warn); }
+
+/* Ausgabe */
+.plan-ausgabe { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 24px; align-items: start; }
+.plan-ausgabe-wahl { display: grid; gap: 14px; }
+.plan-ausgabe-ebenen { display: grid; gap: 8px; padding-top: 4px; }
+.plan-ausgabe-bild { width: 100%; max-height: 66vh; background: #fff; box-shadow: 0 0 0 1px var(--linie), var(--schatten-1); }
+.plan-ausgabe-bild svg { display: block; width: 100%; height: 100%; }
+.plan-druck { display: none; }
+@media print { .plan-druck { display: block; } .plan-druck svg { display: block; width: 100%; height: auto; } }

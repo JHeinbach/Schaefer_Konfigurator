@@ -106,19 +106,24 @@ function Auswahlleiste() {
   </div>`;
 }
 /** Maß oder Text direkt im Plan eintippen */
-function Eingabe() {
-  const e = usePlan(st => st.eingabe);
+function EingabeKarte({ e }) {
+  const el = useRef();
+  useLayoutEffect(() => { const i = el.current.querySelector('input'); i.focus(); i.select(); }, []);
   usePlan(() => kameraStand());
-  if (!e) return null;
   const [x, y] = zuBild(raumGezeigt(), e.x, e.z);
   const zu = () => aendern({ eingabe: null });
   const geben = v => { zu(); if (v != null && v !== e.wert) e.tun(v); };
-  const taste = ev => { if (ev.key === 'Escape') { ev.stopPropagation(); zu(); } };
-  return html`<div class="plan-eingabe" data-ui style=${`left:${x + e.versatz[0]}px;top:${y + e.versatz[1]}px`} onKeyDown=${taste}>
-    ${e.text != null ? html`<input class="plan-textfeld" value=${e.text} maxLength="200" aria-label="Text" ref=${n => { if (n && !n.dataset.da) { n.dataset.da = '1'; n.focus(); n.select(); } }} onKeyDown=${ev => { if (ev.key === 'Enter') { zu(); e.tun(ev.currentTarget.value); } }} onBlur=${ev => { if (s.eingabe === e) { zu(); e.tun(ev.currentTarget.value); } }} />`
-    : html`<span class="plan-masstitel">${e.titel}</span><span ref=${n => { const i = n?.querySelector('input'); if (i && !i.dataset.da) { i.dataset.da = '1'; i.focus(); i.select(); } }}><${ZahlFeld} wert=${e.wert} einheit="mm" min=${e.min} max=${60000} onWert=${geben} tipp=${e.titel} /></span>
+  const taste = ev => { if (ev.key === 'Escape') { ev.stopPropagation(); zu(); } if (ev.key === 'Enter') setTimeout(() => { if (s.eingabe === e) zu(); }); };
+  const text = ev => { if (s.eingabe !== e) return; const t = ev.currentTarget.value; zu(); e.tun(t); };
+  return html`<div ref=${el} class="plan-eingabe" data-ui style=${`left:${x + e.versatz[0]}px;top:${y + e.versatz[1]}px`} onKeyDown=${taste}>
+    ${e.text != null ? html`<input class="plan-textfeld" value=${e.text} maxlength="200" aria-label="Text" onKeyDown=${ev => { if (ev.key === 'Enter') text(ev); }} onBlur=${text} />`
+    : html`<span class="plan-masstitel">${e.titel}</span><${ZahlFeld} wert=${e.wert} einheit="mm" min=${e.min} max=${60000} onWert=${geben} />
       ${e.schnell && html`<div class="reihe" style="gap:4px">${e.schnell.map(v => html`<button type="button" class=${klassen('plan-schnell', v === e.wert && 'an')} onPointerDown=${ev => ev.preventDefault()} onClick=${() => geben(v)}>${zahl(v)}</button>`)}</div>`}`}
   </div>`;
+}
+function Eingabe() {
+  const e = usePlan(st => st.eingabe);
+  return e && html`<${EingabeKarte} key=${`${e.id}${e.wert ?? ''}`} e=${e} />`;
 }
 
 /* ---------- Leerer Raum ---------- */

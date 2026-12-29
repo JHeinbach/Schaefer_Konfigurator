@@ -63,8 +63,9 @@ export async function zaehlen(schluessel, max, minuten = 15) {
   const r = await q.eine(`INSERT INTO drossel(schluessel, anzahl, bis) VALUES($1, 1, now() + make_interval(mins => $2)) ON CONFLICT (schluessel) DO UPDATE SET anzahl = CASE WHEN drossel.bis < now() THEN 1 ELSE drossel.anzahl + 1 END, bis = CASE WHEN drossel.bis < now() THEN now() + make_interval(mins => $2) ELSE drossel.bis END RETURNING anzahl`, String(schluessel).slice(0, 300), minuten);
   return r.anzahl <= max;
 }
-/** Rolle → Rechte. produkte: hochladen, bearbeiten, veröffentlichen · anfragen: ansehen, bearbeiten · team: Konten, Geschäftsbereiche, E-Mail */
-export const ROLLEN = { admin: ['produkte', 'anfragen', 'team'], produkte: ['produkte', 'anfragen'], anfragen: ['anfragen'] };
+/** Rolle → Rechte. produkte: hochladen, bearbeiten, veröffentlichen · anfragen: ansehen, bearbeiten · team: Konten, Geschäftsbereiche, E-Mail ·
+    planung: IT-Planer mit Team-Projekten und Preisen (planer/server/). Die Rolle „planung“ darf im Admin-Bereich nur das eigene Konto sehen. */
+export const ROLLEN = { admin: ['produkte', 'anfragen', 'team', 'planung'], produkte: ['produkte', 'anfragen', 'planung'], anfragen: ['anfragen', 'planung'], planung: ['planung'] };
 export const darf = (k, recht) => !!k && (ROLLEN[k.rolle] || []).includes(recht);
 
 /* ---------- 2. Einladung ---------- */
@@ -170,8 +171,9 @@ export async function wer(req, { tab = false } = {}) {
   return q.eine(`WITH s AS (UPDATE sitzungen SET bis = LEAST(angelegt + interval '${TAGE} days', now() + interval '${LEERLAUF_STUNDEN} hours') WHERE hash = $1 AND bis > now() AND angelegt > now() - interval '${TAGE} days' RETURNING konto)
     SELECT k.* FROM s JOIN konten k ON k.id = s.konto`, sha(t));
 }
-/** Für Entwürfe (Produktdaten, Paketdateien): angemeldet und mit Zwei-Faktor; ohne X-Admin, weil der Konfigurator sie per Cookie lädt */
-export const entwurfErlaubt = async req => !!(await wer(req))?.totp;
+/** Für Entwürfe (Produktdaten, Paketdateien): angemeldet und mit Zwei-Faktor; ohne X-Admin, weil der Konfigurator sie per Cookie lädt.
+    Konten, die nur planen, sehen nur Veröffentlichtes */
+export const entwurfErlaubt = async req => { const k = await wer(req); return !!k?.totp && (darf(k, 'produkte') || darf(k, 'anfragen')); };
 // Löscht die Sitzung in der Datenbank und das Cookie (Max-Age=0)
 export async function abmelden(req, res) { const t = ausCookie(req); if (t) await q.tun('DELETE FROM sitzungen WHERE hash = $1', sha(t)); res.setHeader('Set-Cookie', cookie('', 0)); }
 export { oeffentlich };

@@ -14,7 +14,7 @@ import { bestuecken, einfuegeMenue, kontextMenue, massEingeben } from './aktione
 import { fang, gerade, groesseGeste, massGeste, masspunktGeste, messGeste, naechsteEcke, rahmenGeste, rechteckGeste, reihenendeGeste, schiebenGeste, vorlageGeste, wandGeste, ziehenAn } from './gesten.js';
 import { hinstellen, zielVon, zielZeigen } from './einsetzen.js';
 import { SkalaDialog } from './vorlage.js';
-import { aendern, ansicht, beiPlan, fangSchritt, kameraStand, LINEAL, nullpunkt, raumGezeigt, ruhe, s, schieben, versteckt, werkzeugSetzen, zoomen, zuRaum } from './stand.js';
+import { aendern, ansicht, beiPlan, fangSchritt, kameraStand, LINEAL, neueGroesse, nullpunkt, raumGezeigt, ruhe, s, schieben, versteckt, werkzeugSetzen, zoomen, zuRaum } from './stand.js';
 import { punktEinrasten } from './einrasten.js';
 
 const SETZT = ['saeule', 'tuer', 'text'];
@@ -286,7 +286,7 @@ export function tischStarten(el) {
   /* ---------- An- und abmelden ---------- */
   const messen = () => {
     const r = el.getBoundingClientRect();
-    if (r.width && r.height) { s.breite = 0; aendern({ breite: r.width, hoehe: r.height }); neu(); }
+    if (r.width && r.height) { neueGroesse(r.width, r.height); neu(); }
   };
   const groesse = new ResizeObserver(messen);
   groesse.observe(el);

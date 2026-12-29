@@ -7,6 +7,7 @@
 import { N } from '../masse.js';
 import { HE, HALB, H, S } from './blatt.js';
 import { rj45 } from './teile.js';
+import { titanusFront } from './titanus.js';
 
 const LB = N.lochbreite / 2;
 const lackVon = werte => (String(werte.farbe || '').includes('9005') ? 'lack:9005' : 'lack:7035');
@@ -132,19 +133,10 @@ export const EINBAU_ANSICHTEN = {
       he: n,
       key: String(n),
       vorn(bl) {
-        const h = H(n), m = h / 2, st = 'kunststoff:#2D3136';
-        bl.platte('Frontplatte RAL 7021', st, -HALB, HALB, 0.4, h, 0, 2, 2);
+        const h = H(n);
+        bl.platte('Frontplatte', 'kunststoff:#1E2124', -HALB, HALB, 0.4, h, 0, 2, 2);
         for (const s of [-1, 1]) for (const y of [6, h - 6]) bl.scheibe('Schraube M6', 'edelstahl', s * LB, y, 2, [[10, 3]]);
-        ['Betrieb', 'Service', 'Frei', 'Voralarm', 'Alarm', 'Störung'].forEach((t, i) => {
-          bl.scheibe('Statusanzeige', i ? S.taste : S.gruen, -190 + i * 34, 27, 2, [[5, 1]]);
-          bl.text(t, -206 + i * 34, 13, 32, 6, 2);
-        });
-        bl.text('TITANUS RACK·SENS', 32, h - 12, 74, 8, 2);
-        for (let i = 0; i < 6; i++) bl.platte('Lufteinlass', S.tief, 120 + i * 13, 127 + i * 13, m - 8, m + 8, 2, 2.1, 1);
-        if (n < 2) return;
-        bl.scheibe('Löschdüse', S.gold, 180, h - 18, 2, [[22, 6], [14, 8]]);
-        bl.scheibe('Schlüsselschalter', 'chrom', -150, h - 22, 2, [[20, 4], [14, 3]]);
-        bl.scheibe('Handauslösung', 'kunststoff:#F2C21A', -100, h - 22, 2, [[26, 4], [18, 5]]);
+        titanusFront(bl, h);
       },
       hinten: rueckBlech(n, 'zink'),
     };

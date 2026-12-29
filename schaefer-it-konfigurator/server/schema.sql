@@ -59,3 +59,29 @@ ALTER TABLE sitzungen ADD COLUMN IF NOT EXISTS angelegt timestamptz NOT NULL DEF
 ALTER TABLE konten ADD COLUMN IF NOT EXISTS rolle text NOT NULL DEFAULT 'admin' CHECK (rolle IN ('admin', 'produkte', 'anfragen'));
 -- Gemerkte Geräte: nach einer Anmeldung mit Zwei-Faktor-Code fragt die Anmeldung auf diesem Browser bis „bis“ nur das Passwort (Cookie nur als Hash)
 CREATE TABLE IF NOT EXISTS geraete (hash text PRIMARY KEY, konto uuid NOT NULL REFERENCES konten(id) ON DELETE CASCADE, bis timestamptz NOT NULL);
+
+-- ============ IT-Planer (planer/server/) ============
+-- Rolle planung: nur der IT-Planer, kein Zugriff auf Produkte, Anfragen und Team (konten.js, ROLLEN)
+ALTER TABLE konten DROP CONSTRAINT IF EXISTS konten_rolle_check;
+ALTER TABLE konten ADD CONSTRAINT konten_rolle_check CHECK (rolle IN ('admin', 'produkte', 'anfragen', 'planung'));
+-- Projekte: daten = geprüfte Projektdatei als JSON-Text (kern/modell.js laden()), kopf = Angaben für die Liste (Räume, Schränke, kW, Skizze).
+-- version zählt jede Speicherung; gespeichert wird nur auf der Grundlage der letzten Version. zugriff: ich (nur Besitzer) oder team (alle mit Recht planung)
+CREATE TABLE IF NOT EXISTS planer_projekte (
+  id text PRIMARY KEY, besitzer uuid REFERENCES konten(id) ON DELETE SET NULL,
+  zugriff text NOT NULL DEFAULT 'ich' CHECK (zugriff IN ('ich', 'team')), version integer NOT NULL DEFAULT 1,
+  name text NOT NULL, kunde text NOT NULL DEFAULT '', ort text NOT NULL DEFAULT '', status text NOT NULL DEFAULT 'entwurf',
+  daten text NOT NULL, kopf jsonb NOT NULL DEFAULT '{}', pruefsumme text NOT NULL, von uuid REFERENCES konten(id) ON DELETE SET NULL, von_name text NOT NULL DEFAULT '',
+  angelegt timestamptz NOT NULL DEFAULT now(), geaendert timestamptz NOT NULL DEFAULT now(), geloescht timestamptz
+);
+CREATE INDEX IF NOT EXISTS planer_projekte_liste ON planer_projekte (geaendert DESC);
+-- Ältere Stände: Speicherungen derselben Person kurz hintereinander werden zu einem Stand (beginn = Anfang dieses Abschnitts); benannte bleiben immer
+CREATE TABLE IF NOT EXISTS planer_versionen (
+  projekt text NOT NULL REFERENCES planer_projekte(id) ON DELETE CASCADE, nr integer NOT NULL, name text NOT NULL DEFAULT '',
+  daten text NOT NULL, kopf jsonb NOT NULL DEFAULT '{}', von uuid REFERENCES konten(id) ON DELETE SET NULL, von_name text NOT NULL DEFAULT '',
+  beginn timestamptz NOT NULL DEFAULT now(), am timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (projekt, nr)
+);
+-- Schrankvorlagen fürs Team: daten = kleine Projektdatei mit einem Schrank und seinen eigenen Geräten
+CREATE TABLE IF NOT EXISTS planer_vorlagen (
+  id text PRIMARY KEY, name text NOT NULL, notiz text NOT NULL DEFAULT '', daten text NOT NULL,
+  besitzer uuid REFERENCES konten(id) ON DELETE SET NULL, besitzer_name text NOT NULL DEFAULT '', angelegt timestamptz NOT NULL DEFAULT now()
+);

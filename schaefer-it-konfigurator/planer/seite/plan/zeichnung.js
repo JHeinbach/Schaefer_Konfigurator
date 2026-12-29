@@ -104,7 +104,7 @@ const reihenFormen = merken((plaetze, schraenke, w, faerben, tueren, namen, zeil
     if (!namen) return;
     const nr = t.name || `${zeile}${String(i + 1).padStart(2, '0')}`;
     const mitte = (hinten + vorn - 70) / 2;
-    const breit = (r % 2 ? tiefen[i] : breiten[i]) - 60;
+    const breit = (r % 2 ? tiefen[i] : breiten[i]) - 24;
     const farbe = f.text || 'text';
     const zweite = f.wert || s.name;
     l.push({ t: 't', x: orte[i], z: mitte, um: -0.62, text: nr, h: 210, min: 7, max: 15, f: farbe, fett: true, breit }, { t: 't', x: orte[i], z: mitte, um: 0.62, text: zweite, h: 150, min: 7.5, max: 12, f: f.text || 'text2', breit });

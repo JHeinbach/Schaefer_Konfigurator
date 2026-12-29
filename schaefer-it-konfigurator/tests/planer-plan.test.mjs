@@ -156,3 +156,16 @@ test('Zeichnung und Legende für alle Einfärbungen und Ebenen', () => {
   }
   assert.equal(zeichnung(p.projekt, r(), { versteckt: new Set(r().reihen.map(q => q.id)) }).filter(g => g.ebene === 'reihen').length, 0);
 });
+
+test('Planbild: gültiges SVG im Normmaßstab, für jede Größe', async () => {
+  const { planSvg, massstabFuer } = await import('../planer/seite/plan/planbild.js');
+  const { p, r, id } = raum();
+  p.tun('objekt.neu', { raum: id, art: 'text', x: 3000, z: 3000, text: '<b>&"' });
+  const svg = planSvg(p.projekt, r(), { breite: 420, hoehe: 297 });
+  assert.match(svg, /^<svg [^>]*viewBox="0 0 420 297"/);
+  assert.ok(svg.includes(`1:${massstabFuer(r(), 420, 297)}`));
+  assert.ok(!svg.includes('<b>') && !/NaN|undefined|Infinity/.test(svg));
+  assert.equal((svg.match(/<g[ >]/g) || []).length, (svg.match(/<\/g>/g) || []).length);
+  assert.ok(massstabFuer(r(), 420, 297) < massstabFuer(r(), 210, 148));
+  assert.ok(planSvg(p.projekt, r(), { breite: 180, hoehe: 120, massstab: 100, schriftfeld: false, legende: false, faerben: 'leistung' }).length > 1000);
+});

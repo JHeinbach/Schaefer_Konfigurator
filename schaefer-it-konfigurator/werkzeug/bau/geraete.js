@@ -5,6 +5,8 @@
 import { X, Y, rechteck, feldMitte, kreis, langloch, reihe, vieleck, NY } from './kern.js';
 import { mass, N } from './masse.js';
 import { griff } from './is1.js';
+import { Blatt3D } from './technik/blatt.js';
+import { titanusFront } from './technik/titanus.js';
 const M = n => mass('sicher', n);
 const klemme = (b, g, x, y, n, z = 0, p = 3.81) => { b.kasten('Klemmenblock', 'kunststoff:#2E8B4A', x, x + n * p + 2, y, y + 8, z, z + 7, { r: 0.6, achse: 'z', in: g }); for (let i = 0; i < n; i++) b.zylinder('Klemme', 'schwarz', 2.4, 0.2, [x + 1 + (i + 0.5) * p, y + 4.6, z + 7], 'z', { in: g, still: true }); };
 const rj = (b, g, x, y, z = 0, rahmen = 'grau') => { b.kasten('RJ-Buchse', rahmen, x - 7.8, x + 7.8, y - 6.8, y + 6.8, z, z + 0.8, { r: 0.6, achse: 'z', in: g }); b.kasten('RJ-Buchse Öffnung', 'schwarz', x - 5.9, x + 5.9, y - 3.6, y + 4.6, z + 0.8, z + 1, { r: 0.3, achse: 'z', in: g, still: true }); };
@@ -28,10 +30,13 @@ export function elockTastatur(b, ziel, [x, y, z]) { const [B, H, T] = M('tastatu
 
 /* ---------- TITANUS RACK·SENS ---------- */
 export function titanus(b, g, { he = 1 } = {}) {
-  const [B, H0, T] = M('titanus'), H = he === 1 ? H0 : 2 * N.he - 0.8, st = 'kunststoff:#2D3136';
-  b.wanne('Frontplatte RAL 7021', st, { o: [-B / 2, 0, 2], b: B, h: H, t: 2, r: 2, loecher: [-1, 1].flatMap(s => (he === 1 ? [6, H - 6] : [6, H - 6]).map(y => langloch(B / 2 + s * N.lochbreite / 2, y, 10, 6.8))).concat([feldMitte(B / 2 + 120, H / 2, 84, 20, 2)]), in: g }); b.wanne('Gehäuse', 'zink', { o: [-219, 0.6, 0], b: 438, h: H - 1.2, t: 1, r: 1, kanten: { links: [T], rechts: [T], oben: [T], unten: [T] }, in: g }); b.kasten('Rückwand', 'zink', -217.5, 217.5, 2, H - 2, -T, -T + 1, { in: g });
-  ['Betrieb', 'Service', 'Released', 'Voralarm', 'Alarm', 'Störung'].forEach((t, i) => { const x = -190 + i * 34; b.zylinder('Statusanzeige', i ? 'grau' : 'led:#5BE04B', 5, 1, [x, H0 / 2 + 5, 2], 'z', { in: g, still: true }); text(b, g, t, x - 16, H0 / 2 - 9, 32, 6, 2.06); }); text(b, g, 'TITANUS RACK·SENS', 32, H - 12, 74, 8, 2.06); for (let i = 0; i < 6; i++) b.kasten('Lufteinlass', 'schwarz', 80 + i * 13, 87 + i * 13, H / 2 - 8, H / 2 + 8, -2, 0.4, { r: 1, achse: 'z', in: g, still: true });
-  if (he === 2) { b.dreh('Löschmittelbehälter', 'kunststoff:#B5221F', [[60, 14], [72, 20], [72, 190], [60, 14]], [110, H / 2, -T + 22], 'z', { in: g }); b.dreh('Löschdüse', 'messing', [[22, 6], [14, 8]], [180, H - 26, 2], 'z', { in: g }); b.dreh('Schlüsselschalter', 'chrom', [[20, 4], [14, 3]], [-150, H - 24, 2], 'z', { in: g }); b.dreh('Handauslösung', 'kunststoff:#F2C21A', [[26, 4], [18, 5]], [-100, H - 24, 2], 'z', { in: g }); }
+  const [B, H0, T] = M('titanus'), H = he === 1 ? H0 : 2 * N.he - 0.8, st = 'kunststoff:#1E2124';
+  b.wanne('Frontplatte', st, { o: [-B / 2, 0, 2], b: B, h: H, t: 2, r: 2, loecher: [-1, 1].flatMap(s => [6, H - 6].map(y => langloch(B / 2 + s * N.lochbreite / 2, y, 10, 6.8))), in: g });
+  b.wanne('Gehäuse', 'zink', { o: [-219, 0.6, 0], b: 438, h: H - 1.2, t: 1, r: 1, kanten: { links: [T], rechts: [T], oben: [T], unten: [T] }, in: g });
+  b.kasten('Rückwand', 'zink', -217.5, 217.5, 2, H - 2, -T, -T + 1, { in: g });
+  titanusFront(new Blatt3D(b, g), H);
+  // 2 HE: Löschmittelbehälter im Gehäuse (Katalog S. 24)
+  if (he === 2) b.dreh('Löschmittelbehälter', 'kunststoff:#B5221F', [[60, 14], [72, 20], [72, 190], [60, 14]], [110, H / 2, -T + 22], 'z', { in: g });
   const r = b.gruppe('Rückseite', [0, 0, -T], { dreh: [0, 180, 0], in: g }); for (let i = 0; i < 5; i++) b.dreh('Ansaugstutzen', 'schwarz', [[26, 4, 19], [22, 14, 19]], [-190 + i * 30, H0 / 2, 0], 'z', { in: r }); klemme(b, r, 20, 10, 14, 0, 5); rj(b, r, 130, H0 / 2); return he;
 }
 

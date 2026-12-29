@@ -24,7 +24,7 @@ function schuko(b, g, cx, { stoff = 'schwarz', winkel = 0, breite = M('schuko'),
   const w = winkel * Math.PI / 180, p = (r, a) => [cx + r * Math.cos(w + a), r * Math.sin(w + a)];
   b.prisma('Steckdose CEE 7/3', stoff, { o: [0, 0, 0], t: 2, kontur: feldMitte(cx, 0, breite - 0.4, hoehe, 1.5), loecher: [kreis(cx, 0, 39)], in: g });
   b.zylinder('Steckdosentopf', stoff, 42, 17, [cx, 0, -17], 'z', { innen: 39, in: g, still: true }); b.prisma('Steckdosenboden', stoff, { o: [0, 0, -19], t: 2, kontur: kreis(cx, 0, 42), loecher: [kreis(...p(9.5, 0), 5.6), kreis(...p(9.5, Math.PI), 5.6)], in: g, still: true });
-  for (const a of [0, Math.PI]) b.zylinder('Kontaktbuchse', 'messing', 5.6, 4, [...p(9.5, a), -24], 'z', { innen: 4.8, in: g, still: true });
+  for (const a of [0, Math.PI]) b.zylinder('Kontaktbuchse', 'messing', 5.6, 5, [...p(9.5, a), -22.6], 'z', { innen: 3.4, in: g, still: true });
   for (const a of [Math.PI / 2, -Math.PI / 2]) { const [x0, y0] = p(18.2, a), c = Math.cos(w + a), s = Math.sin(w + a); b.prisma('Schutzkontakt', 'edelstahl', { o: [x0, y0, -15], u: [-s, c, 0], v: Z, t: 1, kontur: feldMitte(0, 7, 4.2, 14, 0.6), in: g, still: true }); b.prisma('Führungssteg', stoff, { o: [x0 - s * 0, y0, -17], u: [-s, c, 0], v: [-c, -s, 0], t: 13, kontur: rechteck(-7, -1, -4, 3), in: g, still: true }); b.prisma('Führungssteg', stoff, { o: [x0, y0, -17], u: [-s, c, 0], v: [-c, -s, 0], t: 13, kontur: rechteck(4, -1, 7, 3), in: g, still: true }); }
 }
 /** Leitung mit Stecker. ab = Austritt (Gruppe b.wurzel-Koordinaten der Gruppe g), weg = Punkte */

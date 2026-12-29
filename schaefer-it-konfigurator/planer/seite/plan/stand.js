@@ -71,7 +71,7 @@ export function kamera(raum) {
   let k = kameras.get(raum.id);
   if (!k) {
     if (!s.breite) return { s: 0.05, px: 100, pz: 100 };
-    k = passend(raum, null);
+    k = { ...passend(raum, null), ganz: true };
     kameras.set(raum.id, k);
   }
   return k;
@@ -89,11 +89,20 @@ function passend(raum, kasten) {
 export function einpassen(kasten = null) {
   const raum = raumGezeigt();
   if (!raum || !s.breite) return;
-  kameras.set(raum.id, passend(raum, kasten));
+  kameras.set(raum.id, { ...passend(raum, kasten), ganz: !kasten });
+  melde();
+}
+/** Fläche ist anders groß: Wer alles sah, sieht wieder alles */
+export function neueGroesse(breite, hoehe) {
+  if (s.breite === breite && s.hoehe === hoehe) return;
+  s.breite = breite;
+  s.hoehe = hoehe;
+  const raum = raumGezeigt();
+  if (raum && kameras.get(raum.id)?.ganz !== false) kameras.set(raum.id, { ...passend(raum, null), ganz: true });
   melde();
 }
 export function kameraSetzen(raum, patch) {
-  kameras.set(raum.id, { ...kamera(raum), ...patch });
+  kameras.set(raum.id, { ...kamera(raum), ganz: false, ...patch });
   melde();
 }
 export function schieben(dx, dy) {

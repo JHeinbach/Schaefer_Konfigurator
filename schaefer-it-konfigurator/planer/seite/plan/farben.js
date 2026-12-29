@@ -20,7 +20,7 @@ export const FAERBUNGEN = {
   farbe: { name: 'Planfarbe' },
   leistung: { name: 'Leistung', einheit: 'kW', stellen: 1, wert: d => d.s.watt / 1000, grenzen: [2, 5, 10, 20], farben: ['#FFF1DF', '#FFD19A', '#FBA04F', '#E8662A', '#A83A12'] },
   frei: { name: 'Freie HE', einheit: 'HE', stellen: 0, wert: d => d.frei, grenzen: [5, 10, 20, 30], farben: ['#E4F3EA', '#B5DFC5', '#79C296', '#3D9A66', '#1B6A41'] },
-  gewicht: { name: 'Gewicht', einheit: 'kg', stellen: 0, wert: d => d.s.kg, grenzen: [250, 500, 750, 1000], farben: ['#EDEAF8', '#CFC7EE', '#A89ADD', '#7C69C2', '#4F3D94'] },
+  gewicht: { name: 'Gewicht der Geräte', einheit: 'kg', stellen: 0, wert: d => d.s.kg, grenzen: [250, 500, 750, 1000], farben: ['#EDEAF8', '#CFC7EE', '#A89ADD', '#7C69C2', '#4F3D94'] },
 };
 const hell = h => { const [r, g, b] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
 export const schriftAuf = h => (hell(h) > 0.5 ? '#16191C' : '#FFFFFF');

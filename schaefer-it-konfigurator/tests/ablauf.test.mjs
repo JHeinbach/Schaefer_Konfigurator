@@ -121,7 +121,7 @@ test('Anfrage: zwei Produkte in einer Anfrage, Bestätigung und Vertriebsmail mi
 test('Rollen: nur Anfragen, Produkte & Anfragen, Alles', async () => {
   const { link } = (await admin.post('/api/admin/team', { name: 'Vertrieb', email: 'vertrieb-konto@example.org', rolle: 'anfragen' })).j;
   const v = browser(s.basis), konto = (await v.post('/api/admin/einladung', { token: link.split('einladung=')[1], passwort: PW })).j.konto;
-  assert.equal(konto.rolle, 'anfragen'); assert.deepEqual(konto.rechte, ['anfragen']);
+  assert.equal(konto.rolle, 'anfragen'); assert.deepEqual(konto.rechte, ['anfragen', 'planung']);
   // Zwei-Faktor ist Pflicht; ohne sie gäbe es überall „zweifaktor_noetig“ statt der Prüfung der Rolle
   const { geheimnis: g } = (await v.post('/api/admin/zweifaktor', {})).j; assert.equal((await v.put('/api/admin/zweifaktor', { code: totp(g) })).status, 200);
   assert.equal((await v.get('/api/admin/anfragen')).status, 200);
