@@ -91,7 +91,7 @@ export const geraeteStand = (ids = [...eigene.keys()]) => ids.filter(id => eigen
 /** Gerät als gemeinsamer Baustein einsetzen; Rückgabe: Anschlüsse in der Lage der Gruppe „ziel“ */
 export function geraet(b, ziel, id, [x, y, z]) {
   const t = TECHNIK[id], fern = !!b.fern, key = `technik|${id}${eigene.has(id) ? eigene.get(id) : ''}${fern ? '|fern' : ''}`;
-  const q = b.baustein(key, t.name, g => t.bauen(b, g) || {}, { pos: [x, y, z], in: ziel, grob: fern });
+  const q = b.baustein(key, t.name, (g, b) => t.bauen(b, g) || {}, { pos: [x, y, z], in: ziel, grob: fern });
   const aus = { id, gruppe: KABEL_ART[t.eigen ? t.front : t.gruppe] || t.gruppe, x, y, z, he: t.he };
   for (const k of PUNKTE) aus[k] = (q[k] || []).map(p => [p[0] + x, p[1] + y, p[2] + z]);
   return aus;

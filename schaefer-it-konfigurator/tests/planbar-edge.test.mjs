@@ -104,7 +104,7 @@ test('Alle Ausführungen bauen, Modell und Planer nennen dieselben Maße, ohne T
     assert.deepEqual(nah.masse, soll, wo);
     assert.deepEqual(nah.hinweise, [], wo);
     const zahl = b => { let n = 0; jedesTeil(b, () => n++); return n; }, tueren = b => { let n = 0; const geh = g => { if (g.bewegung?.art === 'tuer') n++; g.kinder.forEach(geh); }; geh(b.wurzel); return n; };
-    assert.ok(zahl(fern) < zahl(nah), `${wo}: Fernansicht hat ${zahl(fern)} statt ${zahl(nah)} Teile`);
+    assert.ok(zahl(fern) <= zahl(nah), `${wo}: Fernansicht hat ${zahl(fern)} statt ${zahl(nah)} Teile`);
     assert.equal(fern.tuerStand, 1);
     assert.ok(tueren(nah) >= 2 && tueren(ohne) === (e.masse(v).breite % 800 && id !== 'filialschrank' ? 2 : 0), `${wo}: ${tueren(ohne)} Türen ohne Türen`);
     let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;

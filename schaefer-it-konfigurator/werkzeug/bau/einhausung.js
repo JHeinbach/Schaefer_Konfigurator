@@ -78,7 +78,7 @@ export function einhausung(o, { grob = false, tueren = 0 } = {}) {
       const seiten = n === 1 ? true : i === 0 ? 'links' : i === n - 1 ? 'rechts' : false;
       const rack = { B, H, T, farbe, vorn: tuer, hinten: tuer, geteiltH: B >= 800, seiten, sockel: o.sockel, sockelLuft: true, griff: 'standard' };
       const x = -len / 2 + (i + 0.5) * B;
-      if (grob) b.baustein(`einhausung|${tuer}|${JSON.stringify(rack)}`, 'IS-1 Rack', q => { schrank(b, { ...rack, ebenen: false }, 0, q); }, { pos: [x, 0, 0], in: r, grob: true });
+      if (grob) b.baustein(`einhausung|${tuer}|${JSON.stringify(rack)}`, 'IS-1 Rack', (q, b) => { schrank(b, { ...rack, ebenen: false }, 0, q); }, { pos: [x, 0, 0], in: r, grob: true });
       else schrank(b, { ...rack, id: `r${s > 0 ? 'a' : 'b'}${i}` }, x, r);
     }
   }

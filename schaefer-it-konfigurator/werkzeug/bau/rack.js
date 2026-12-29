@@ -17,9 +17,9 @@ const TEILE = { ...EINBAUTEILE, titanus: (b, g, { he }) => titanus(b, g, { he })
 /** Türwert (Ziffer der Artikelnummer) → Bauart und Flügelzahl */
 const TUER = { loch: ['loch', 0], glas: ['glas', 0], zu: ['zu', 0], loch2: ['loch', 1], glas2: ['glas', 1], zu2: ['zu', 1], wand: ['wand', 0], ohne: ['ohne', 0] };
 export { HE_JE_FACH };
-/** Rack in eine Gruppe bauen. grob: vereinfachte Kabel für die Raumansicht · oben: Lage der Datentrasse über dem Rack (trassenLage) · strom: Trasse über dem Rack · flur: Kabelwege im Doppelboden (flurLage)
+/** Rack in eine Gruppe bauen. grob: vereinfachte Kabel für die Fernansicht · imRaum: Teil eines Raums, Trassen und Bodenöffnung kommen von dort · oben: Lage der Datentrasse über dem Rack (trassenLage) · strom: Trasse über dem Rack · flur: Kabelwege im Doppelboden (flurLage)
     stamm: Zahl der Glasfaser-Stammkabel, die der Raum an diesem Rack braucht · ansaug: Rohr der Brandfrüherkennung { y, z }. Rückgabe: Maße und Ebenen aus schrank(), dazu ausgaenge: Kabelenden, an denen der Raum weiterverlegt */
-export function rackIn(b, ziel, w, { grob = false, oben = null, strom = null, flur = null, ansaug = null, stamm } = {}) {
+export function rackIn(b, ziel, w, { grob = false, imRaum = grob, oben = null, strom = null, flur = null, ansaug = null, stamm } = {}) {
   const B = +w.breite, T = +w.tiefe, H = +w.hoehe, sockel = (w.sockel || '0').split('-'), k = { colo2: 2, colo3: 3 }[w.art] || 1, ip = w.art === 'ip54', [vorn, gV] = TUER[w.vorn], [hinten, gH] = TUER[w.hinten];
   const o = { B, H, T, farbe: w.farbe, vorn, hinten, geteiltV: !!gV, geteiltH: !!gH, seiten: w.seiten !== 'nein', sockel: +sockel[0], sockelLuft: sockel[1] !== 'zu', luefter: w.dach === 'zu' ? 0 : (+w.luefter || 0) * 2 + (w.art === 'netzluft' ? 2 : 0), dachZu: w.dach === 'zu', wand54: ip, faecher: k, kanal: k > 1 ? KANAL(B) : null, heJeFach: k > 1 ? Array(k).fill(HE_JE_FACH[k][B][H]) : null, griff: !w.schloss || w.schloss === 'griff' ? 'standard' : w.schloss, rollen: w.stand === 'rollen' && w.sockel === '0', gestell: !!flur, bodenblech: ip || k > 1, rahmenVorn: k > 1 && B === 600 && T === 1200 ? 162 : undefined };
   const s = schrank(b, o, 0, ziel), { g, D, G, C, BH, p, y0, stoff } = s, F = s.F, e0 = s.ebenen[0], yi = y0 + p;
@@ -30,9 +30,9 @@ export function rackIn(b, ziel, w, { grob = false, oben = null, strom = null, fl
   if (w.kabel === 'rinne') for (const q of [-1, 1]) kabelrinne(b, g, { x: q * (D / 2 - 51), y: yi, z: -F / 2 + p + 4, h: BH, stoff });
   // Lange PDUs rücken von der Seite mit der Einspeisung weg, damit die Zuleitung Platz für ihren Bogen hat
   // Die PDU steht mit der Einspeisung dort, wo die Zuleitung den Schrank verlässt: unten am offenen Boden, sonst oben
-  const offen = k === 1 && !ip && w.boden !== 'zu' && (!grob || !!flur), pdus = []; if (+w.pdus && k === 1) { const a = PDU_ARTEN[w.pduart], kopf = !strom && offen ? 'unten' : 'oben', eng = B < 800; for (let i = 0; i < +w.pdus; i++) { const q = i ? 1 : -1;
+  const offen = k === 1 && !ip && w.boden !== 'zu' && (!imRaum || !!flur), pdus = []; if (+w.pdus && k === 1) { const a = PDU_ARTEN[w.pduart], kopf = !strom && offen ? 'unten' : 'oben', eng = B < 800; for (let i = 0; i < +w.pdus; i++) { const q = i ? 1 : -1;
     const pg = pduSenkrecht(b, g, { x: q * (eng ? D / 2 - 36 : (D / 2 + 254) / 2), y: yi + (kopf === 'unten' ? Math.min(BH - a.L - 5, Math.max((BH - a.L) / 2, 190)) : strom ? Math.max(10, Math.min((BH - a.L) / 2, BH - a.L - 190)) : Math.max(10, (BH - a.L) / 2)), z: eng ? Math.min(e0.zh - 64, -F / 2 + 95) : e0.zh + 14, kopf, art: { ...a, farbe: w.pdufarbe || a.farbe, leitung: null } }), m = lageVon(pg); pdus.push({ dosen: pg.dosen.map(([x, art, gruppe, phase]) => Object.assign(anwenden(m, [x, 0, 1]), { art, gruppe, phase })), ende: anwenden(m, [a.L + 20, 0, -26]), kopf }); } }
-  const plan = belegung(w, s.ebenen.map(e => e.n)); b.plan = plan; const trasse = grob ? null : trasseUeberRack(b, g, s, w), ausgaenge = einsetzen(b, g, s, w, plan, { pdus, trasse, grob, oben, strom, flur, ansaug, stamm, offen, gross: PDU_ARTEN[w.pduart]?.eingang.endsWith('gross') }) || []; return { ...s, vorn, gV, sockel: +sockel[0], ausgaenge };
+  const plan = belegung(w, s.ebenen.map(e => e.n)); b.plan = plan; const trasse = imRaum ? null : trasseUeberRack(b, g, s, w), ausgaenge = einsetzen(b, g, s, w, plan, { pdus, trasse, grob, oben, strom, flur, ansaug, stamm, offen, gross: PDU_ARTEN[w.pduart]?.eingang.endsWith('gross') }) || []; return { ...s, vorn, gV, sockel: +sockel[0], ausgaenge };
 }
 export function rackBauen(w) {
   const b = new Bau('IS-1 Rack'), s = rackIn(b, b.wurzel, w), { C, F, y0, vorn, gV } = s, B = +w.breite, T = +w.tiefe, H = +w.hoehe, k = s.ebenen.length;

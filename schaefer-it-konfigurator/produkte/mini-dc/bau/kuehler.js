@@ -25,10 +25,6 @@ const LAMELLEN = { blau: ['#5582C6', '#7CC2F2'], schwarz: ['#2A2D31', '#3F444A']
 export function tauscher(b, ziel, { b: br, h, t, farbe = 'alu', reihen = 2, linien = true, boegen = true, rand = true }) {
   const [lamelle, linie] = LAMELLEN[farbe] || LAMELLEN.alu;
   const p = 25;
-  if (b.fern) {
-    b.kasten('Lamellenpaket', `lamellen:${lamelle}`, 0, br, 0, h, 0, t, { in: ziel });
-    return;
-  }
   b.kasten('Lamellenpaket', `lamellen:${lamelle}`, 14, br - 14, 12, h - 12, 0, t, { in: ziel });
   if (rand) {
     for (const x of [0, br - 14]) b.kasten('Endblech', 'zink', x, x + 1.5, 0, h, -2, t + 2, { in: ziel });
@@ -145,10 +141,6 @@ function pyramide(b, ziel, [x, y, z], { unten, oben, h, t = 1.2, stoff = 'zink',
 /** Bedieneinheit in der Fronttür: außen Anzeige mit hellem Rahmen, innen der Regler mit drei Kabelverschraubungen (Fotos Katalog S. 38 und 40). z = Vorderseite der Tür */
 function bedieneinheit(b, ziel, x, y, z, bild) {
   b.kasten('Bediengerät', 'kunststoff:#E4E7E8', x - 70, x + 70, y - 55, y + 55, z, z + 7, { r: 4, achse: 'z', in: ziel });
-  if (b.fern) {
-    b.kasten('Anzeige', 'kunststoff:#3F8FC4', x - 50, x + 50, y - 34, y + 30, z + 7, z + 7.5, { achse: 'z', in: ziel });
-    return;
-  }
   b.schild('Anzeige', bild, { o: [x - 50, y - 36, z + 7.1], b: 100, h: 64, in: ziel });
   b.kasten('Halteblech', EINBAU, x - 73, x + 73, y - 58, y + 58, z - 6, z - 4.5, { achse: 'z', in: ziel });
   b.kasten('Regler', EINBAU, x - 56, x + 56, y - 46, y + 46, z - 46, z - 6, { r: 2, achse: 'z', in: ziel });
@@ -291,10 +283,6 @@ function sideElektronik(b, k) {
   const w = D - 6;
   const zf = F / 2 - p - 14;
   const zr = -G / 2 + 6;
-  if (b.fern) {
-    b.kasten('Elektronikeinheit', EINBAU, -w / 2, w / 2, yE, yE + h, zr, zf, { achse: 'y', in: g });
-    return;
-  }
   const e = b.gruppe('Elektronikeinheit', [0, yE, zf], { in: g });
   const l = zf - zr;
   b.kant('Elektronikgehäuse', EINBAU, { o: [-w / 2, 0, -l], laenge: l - 1.6, punkte: [[0, h], [0, 0], [w, 0], [w, h]], t: 1.5, in: e });
@@ -366,10 +354,6 @@ function sideRegister(b, k) {
     const lage = (a, c) => (s > 0 ? [-c, -a] : [a, c]);
     const [s0, s1] = lage(0, schutz);
     const [c0, c1] = lage(schutz, schutz + dicke);
-    if (b.fern) {
-      b.kasten('Lamellenpaket', `lamellen:${LAMELLEN[farbe][0]}`, 0, lt, 0, h, Math.min(s0, c0), Math.max(s1, c1), { in: t });
-      continue;
-    }
     for (const y of [0, halb + 24]) {
       // Spritzschutz: gerahmtes Drahtgewebe vor dem Paket
       b.prisma('Spritzschutz Rahmen', 'zink', { o: [0, y, s0 + 2], t: schutz - 4, kontur: rechteck(0, 0, lt, halb), loecher: [rechteck(8, 8, lt - 8, halb - 8)], in: t });

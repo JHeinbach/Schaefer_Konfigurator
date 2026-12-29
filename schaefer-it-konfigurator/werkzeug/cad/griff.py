@@ -2,7 +2,7 @@
 Quellen: EMKA-Zeichnung und Ansichten 1325-U1-01 / U2-01; auf den SCHÄFER-Fotos an Umriss, Höhe und Abdeckung mit Dreieck wiedererkannt.
 Nullpunkt: Mitte Tür = Mitte des Lochbilds 25 × 150, z = 0 Außenseite des Türblechs. Drehachse bei y = 50."""
 from basis import *
-MULDE, HEBEL = 'kunststoff:#3C3D3F', 'kunststoff:#49494B'
+MULDE, HEBEL = 'kunststoff:#242527', 'kunststoff:#313234'
 OBEN, UNTEN, YA = 87.3, -91.6, 50
 # Rand der Mulde in der Seitenansicht (y, z), aus der Zeichnung abgelesen (± 0,3)
 RAND = [(-96, 5.2), (-91.4, 6.6), (-89, 8.1), (-81.5, 10.3), (-76.2, 13.6), (-70, 17.4), (-62, 19.0), (-46, 19.25), (-29.6, 19.1), (0, 18.2), (32, 16.4), (63.3, 14.2), (78.9, 12.3), (92, 10.6)]

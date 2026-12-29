@@ -1,7 +1,7 @@
 """iQdata e-lock 1150 Basic (7809040 / 7809030): EMKA Programm 1150 mit Elektromagnet, 170 × 36 × 18.
 Quellen: Produktdatenblatt iQdata e-lock 1150 (Zeichnung), Rack-Katalog S. 46. Nullpunkt: Mitte Tür, Drehachse bei y = 50; Griff von y = −90 bis 80."""
 from basis import *
-S1, S2 = 'kunststoff:#424345', 'kunststoff:#4B4C4E'
+S1, S2 = 'kunststoff:#242527', 'kunststoff:#313234'
 def bauen():
     rand = platte(rechteck(-18, -90, 18, 80, 1.2), 3); pyr = loft([rechteck(-18, -90, 18, 80, 1.2, 3), rechteck(-13.2, -84, 13.2, 68, 8.5, 15)], True); mulde = rand.fuse(pyr).removeSplitter()
     mulde = mulde.cut(platte(stadion(23.4, -87, 63.6, 6), 20)).cut(quader(-12.3, 12.3, -75, 75, -1, 2)); boden = quader(-12.3, 12.3, -74.9, 74.9, -2, 2)

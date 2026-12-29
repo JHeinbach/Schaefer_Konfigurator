@@ -248,7 +248,7 @@ export const OCP_GERAETE = Object.keys(OCP_TECHNIK);
 /** Gerät als gemeinsamer Baustein einsetzen; Rückgabe: Anschlüsse in der Lage der Gruppe „ziel“ (wasser: [Vorlauf, Rücklauf]) */
 export function geraet21(b, ziel, id, [x, y, z]) {
   const t = OCP_TECHNIK[id], fern = !!b.fern;
-  const q = b.baustein(`ocp|${id}${fern ? '|fern' : ''}`, t.name, g => t.bauen(b, g) || {}, { pos: [x, y, z], in: ziel, grob: fern });
+  const q = b.baustein(`ocp|${id}${fern ? '|fern' : ''}`, t.name, (g, b) => t.bauen(b, g) || {}, { pos: [x, y, z], in: ziel, grob: fern });
   return lage(q, id, t, [x, y, z]);
 }
 /** Anschlüsse aus Gerätelage in die Lage des Racks */

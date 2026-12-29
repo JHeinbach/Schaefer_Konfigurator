@@ -88,7 +88,7 @@ export const REGISTER = {
     tuerRand: [[17, 2.5], 'F', 'Produktfoto NT Boxen entzerrt: Glastür bis Außenkante der Box und Spalt zu Dach und Boden (± 1,5)'],
     schloss: [58.5, 'F', 'Produktfoto NT Boxen entzerrt: Schlossmitte bis Außenkante der Box, auf halber Höhe (± 2,5)'],
     schild: [[28, 50, 33], 'F', `${R} S. 62: Schild am Schloss, Breite, Höhe, Oberkante über Schlossmitte (± 2)`],
-    band: [[42, 14], 'F', 'Produktfoto NT Boxen entzerrt: Scharnierblock Breite und Höhe (± 2)'],
+    band: [[42, 14], 'F', 'Produktfoto NT Boxen entzerrt: Klemmscharnier Breite und Höhe (± 2)'], bandKappe: [2.8, 'F', 'Produktfoto NT Boxen: Endkappe des Klemmscharniers (± 1)'], bandStift: [9, 'F', 'Produktfoto NT Boxen: Drehstift ab Türkante (± 2)'],
     puffer: [[26, 118], 'F', 'Produktfoto NT Boxen: Türpuffer ab Außenkante und ab Ober- und Unterkante (± 5)'],
     strebe: [[24, 20], 'A', 'Vertikalstrebe hinter der Seitenwand: Breite und Tiefe'],
     winkel: [[20, 26], 'F', 'Produktfoto NT Boxen: Lochwinkel Breite vorn und Tiefe (± 3)'],

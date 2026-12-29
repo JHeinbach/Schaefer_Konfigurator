@@ -15,6 +15,7 @@
     "produkte": "node werkzeug/produkte-bauen.mjs",
     "modelle": "node werkzeug/modelle-pruefen.mjs",
     "startbilder": "node werkzeug/startbilder.mjs",
+    "vorlagenbilder": "node werkzeug/vorlagenbilder.mjs",
     "register": "node werkzeug/register.mjs",
     "cad": "node werkzeug/cad.mjs",
     "is1": "node werkzeug/is1-pruefen.mjs",

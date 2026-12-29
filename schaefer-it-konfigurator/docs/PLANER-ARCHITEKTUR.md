@@ -66,7 +66,14 @@ api.raumZeigen(projekt, raum, ansicht) · api.schrankZeigen(projekt, schrank, { 
 api.gruppe(name) → THREE.Group in Metern, Nullpunkt Raummitte auf dem Rohboden (Technik steht auf doppelboden/1000)
 api.neuZeichnen(), api.jedesBild(fn(dt)) → abmelden(), api.kamera({ von, nach, dauer }), api.foto({ breite, hoehe, hintergrund }) → Promise<Blob>
 api.deckkraft(0–1) (Technik durchscheinend, z. B. für die Luftansicht), api.treffer(event) → { art, id, punkt } | null
+api.frontbild(projekt, schrank, 'vorn' | 'hinten') → Promise<Bildadresse>: leerer Schrank ohne Türen, maßstäblich; darüber legt die 2D-Ansicht die Geräte
 ```
+
+Genauigkeit: Der Raum steht in der Fernansicht (`grob`): ohne Schrauben und kleine Löcher, aber immer mit den echten Formen. Ersatzquader für Zukaufteile gibt es nicht. Was näher als 5 m ist, tauscht `nah.js` gegen dasselbe Modell wie im Produktkonfigurator (`Bau.genau`, `genaueNetze`). Damit das geht, nimmt jede `bauen`-Funktion eines Bausteins den Bau als zweiten Wert und liest `b.fern`: `b.baustein(key, name, (g, b) => …)`.
+
+### Gestaltung
+
+„SCHÄFER-Linie“ wie im Konfigurator, Werte in `seite/stil.css`: weiße Fläche, Überschriften in Open Sans 300, Hauptknöpfe als blaue Pillen, Auswahl mit 9 px Rundung und blauem Rahmen, graue Bühne mit schwebenden weißen Leisten (`.werkzeug`). Hell ist Standard, dunkel wählbar. Unter 980 px werden die Spalten zu Schubladen, die Knöpfe dafür stehen in der Fußzeile. In der Kopfzeile stehen nur Bereiche mit `fertig: true` (`seite/module.js`). Bilder der Vorlagen: `npm run vorlagenbilder`.
 
 ## Module und Besitz der Dateien
 

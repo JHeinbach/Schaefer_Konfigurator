@@ -111,8 +111,6 @@ export function griff(b, ziel, x, y, art = 'standard', { aufdruck = false } = {}
 }
 /** Scharnier (Zukaufteil, CAD-Körper): Türlappen mit zwei Rollen, dazwischen die Rolle des Rahmenteils. s = Bandseite (1 rechts); y über Türunterkante; Türgruppe hat die Drehachse als Nullpunkt */
 function scharnier(b, tuer, fest, s, y, [px, py, pz]) {
-  // In der Raumansicht ohne die Rolle, die 4 mm über die Rackbreite steht: sonst überlappen sich die Scharniere zweier Racks nebeneinander
-  if (b.fern) { b.kasten('Scharnier Türlappen', 'kunststoff:#4C4D4E', s > 0 ? -31.2 : -0.6, s > 0 ? 0.6 : 31.2, y - 30, y + 30, -7, 7, { r: 1.5, achse: 'y', in: tuer, still: true }); return; }
   const lage = s > 0 ? { u: X, v: Y } : { u: NX, v: NY }; b.zukauf('scharnier', { o: [0, y, 0], ...lage, in: tuer, still: true });
   b.zukauf('scharnier-rahmen', { ...lage, in: b.gruppe('Scharnier Rahmenteil', [px, py + y, pz], { in: fest }), still: true });
 }

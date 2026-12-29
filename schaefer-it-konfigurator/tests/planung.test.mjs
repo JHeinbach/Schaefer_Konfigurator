@@ -85,9 +85,19 @@ test('Zuleitungen: zwei je Rack und drei je USV, alle bis zur Wand', () => {
     jedesTeil(b, (q, mm) => { if (q.name === 'USV-Zuleitung') usv++; else if (q.name === 'Zuleitung') n++; else return; const [x, , z] = anwenden(mm, q.rohr.punkte.at(-1)); assert.ok(Math.abs(Math.abs(x) - w.raumbreite / 2) < 5 || Math.abs(Math.abs(z) - w.raumtiefe / 2) < 5, `${name}: endet bei ${x.toFixed(0)}, ${z.toFixed(0)}`); });
     assert.equal(n, 2 * p.filter(q => raum.istRack(q) && !['u', 'l'].includes(q)).length, name); assert.equal(usv, 3 * p.filter(q => q === 'u').length, name); }
 });
-test('Scharniere und Türen fluchten: Nachbarn überlappen nicht, Racks und SideCooler haben dieselben Höhen', () => {
-  const w = raumWerte('kaltgang', { verkabelung: 'nein' }), l = []; jedesTeil(raumBauen(w), (t, m) => { if (t.name !== 'Scharnier Türlappen') return; const p = t.prismen[0], e = [[0, 0], [p.kontur.reduce((a, q) => Math.max(a, q.x), 0), p.kontur.reduce((a, q) => Math.max(a, q.y), 0)]].flatMap(([a, c]) => [0, p.t].map(d => anwenden(m, [0, 1, 2].map(i => p.o[i] + p.u[i] * a + p.v[i] * c + [p.u[1] * p.v[2] - p.u[2] * p.v[1], p.u[2] * p.v[0] - p.u[0] * p.v[2], p.u[0] * p.v[1] - p.u[1] * p.v[0]][i] * d)))), k = i => [Math.min(...e.map(q => q[i])), Math.max(...e.map(q => q[i]))]; l.push([k(0), k(1), k(2)]); });
-  assert.ok(l.length > 60); const hoehen = new Set(l.map(q => Math.round(q[1][0]))); assert.equal(hoehen.size, 3, [...hoehen].join()); for (let i = 0; i < l.length; i++) for (let j = i + 1; j < l.length; j++) assert.ok([0, 1, 2].some(k => l[i][k][0] >= l[j][k][1] - 0.01 || l[j][k][0] >= l[i][k][1] - 0.01), `${l[i]} und ${l[j]}`);
+test('Scharniere und Türen fluchten: echte Teile in jeder Entfernung, dieselben Höhen an Racks und SideCoolern, die Platten der Nachbarn überlappen nicht', () => {
+  const w = raumWerte('kaltgang', { verkabelung: 'nein' }), l = [];
+  jedesTeil(raumBauen(w), (t, m) => {
+    if (t.name !== 'Scharnier Türlappen') return;
+    assert.equal(t.cad?.id, 'scharnier', 'kein Ersatzquader');
+    // Platte des Lappens: 31,25 bis 13,25 neben der Achse, 60 hoch (werkzeug/cad/scharnier.py)
+    const { o, u, v } = t.cad, e = [[-31.25, -30], [-13.25, 30]].map(([a, c]) => anwenden(m, [0, 1, 2].map(i => o[i] + u[i] * a + v[i] * c)));
+    l.push([0, 1, 2].map(i => [Math.min(e[0][i], e[1][i]) - 0.01, Math.max(e[0][i], e[1][i]) + 0.01]));
+  });
+  assert.ok(l.length > 60);
+  const hoehen = new Set(l.map(q => Math.round(q[1][0])));
+  assert.equal(hoehen.size, 3, [...hoehen].join());
+  for (let i = 0; i < l.length; i++) for (let j = i + 1; j < l.length; j++) assert.ok([0, 1, 2].some(k => l[i][k][0] >= l[j][k][1] - 0.05 || l[j][k][0] >= l[i][k][1] - 0.05), `${l[i]} und ${l[j]}`);
 });
 test('Serverraum-Paket enthält die CAD-Körper jedes Griffs und jedes Einbaus', async () => {
   const { KOERPER } = await import('../produkte/serverraum/bau/koerper/liste.js'), fehlt = new Set(), { proben } = await import('../werkzeug/pakete/serverraum/def.mjs'); for (const p of proben) jedesTeil(raumBauen({ ...raumWerte('kaltgang'), ...p }), t => { if (t.cad && !KOERPER.includes(t.cad.id)) fehlt.add(t.cad.id); }); assert.deepEqual([...fehlt], []); for (const n of ['elock', 'elock1150', 'griff', 'leuchte']) assert.ok(KOERPER.includes(n), n);

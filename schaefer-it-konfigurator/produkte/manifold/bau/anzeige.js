@@ -2,10 +2,10 @@
    IT-Bauteile – Darstellung: baut aus den Maßen (kern.js) die 3D-Ansicht
    ---------------------------------------------------------------------
    anzeigen(k, bau, o)   Baugruppe → Produkt für die Bühne (k.bau() aus dem Baukasten), Türen und Auszüge beweglich
-     o.bausteine = fn(liste)   feste Bausteine nicht zeichnen, sondern als [{ key, g, lagen: [Matrix4] }] melden (IT-Planer: planer/seite/szene/felder.js)
      o.platz = 'a'             eigene Werkstoffe für den Innenraum: mehrere Modelle mit verschiedenem Innenraum in einer Szene
-   bausteinNetz(k, teil, stufe)   Netze eines so gemeldeten Bausteins: 0 wie im Konfigurator, 1 Fernansicht (ein Netz, Farbe und Glanz je Punkt)
-   bausteineRaeumen(behalten)     Netze freigeben, deren Schlüssel nicht in der Menge steht
+     userData.exemplare        feste Bausteine der Fernansicht: [{ key, g, lage: Matrix4, netze: [{ m, i }] }], damit die Nahansicht sie austauschen kann (planer/seite/szene/nah.js)
+   genaueNetze(k, g, tuerStand)   Baustein in voller Genauigkeit: [{ geo, mat, stoff, name, schatten, lagen, eigen }]; innenWerte(g, tuerStand) stellt dazu den Innenraum ein
+   Zwei Stufen, beide mit echten Formen: Nahansicht = alles, Fernansicht (Bausteine mit grob) = ohne Schrauben und kleine Löcher. Ersatzkörper gibt es nicht.
    Teile gleichen Werkstoffs werden je Gruppe zu einem Netz zusammengefasst. Lochfelder (über 20.000 Löcher je Tür) rechnet der
    Shader je Bildpunkt aus Lochgröße, Teilung und Blechdicke: maßhaltig, mit sichtbarer Lochwand und ohne Flimmern.
    Bausteine (mehrfach verwendete Baugruppen, g.muster) werden einmal gebaut und als InstancedMesh gezeichnet; ihre Netze bleiben über Umbauten hinweg im Speicher.
@@ -102,18 +102,16 @@ function lochWerkstoff(k, stoff, { form = 'sechseck', loch, teilung }, t, lokal)
 
 /* ---------- Geometrie ---------- */
 const formen = new Map();
-/** Stufe 2 (IT-Planer, ganze Räume): nur Teile, die aus einigen Metern noch auffallen */
-const zuKleinWeit = p => { const [a, b, c] = [p.t, ...spanne(p.kontur)].sort((q, w) => w - q); void c; return a < 90 || b < 9; }, weit = p => (p.loecher.length ? { ...p, loecher: p.loecher.filter(l => Math.min(...spanne(l)) >= 130) } : p);
 /** Fernansicht: Teile unter 26 mm entfallen, Löcher unter 34 mm bleiben geschlossen */
-const spanne = k => { const u = umfang(k); return [u.x1 - u.x0, u.y1 - u.y0]; }, ALS_QUADER = /^(Scharnier|Anlauf|Hutmutter|Schließblech|Stangenführung|Schlossgehäuse|Zahnscheibe|Kabelfinger|Eckverbinder|Einbauwinkel|Schnellverschluss)/, zuKlein = p => Math.max(p.t, ...spanne(p.kontur)) < 26, fern = p => (p.loecher.length ? { ...p, loecher: p.loecher.filter(l => Math.min(...spanne(l)) >= 34) } : p);
+const spanne = k => { const u = umfang(k); return [u.x1 - u.x0, u.y1 - u.y0]; }, zuKlein = p => Math.max(p.t, ...spanne(p.kontur)) < 26, fern = p => (p.loecher.length ? { ...p, loecher: p.loecher.filter(l => Math.min(...spanne(l)) >= 34) } : p);
 /** Prisma in eigener Lage: Punkte, Normalen, Dreiecke (mm) */
-function form(p, wenig = false) {
-  const key = (wenig ? 'w' : '') + p.t.toFixed(3) + '|' + [p.kontur, ...p.loecher].map(k => k.map(q => `${q.x.toFixed(3)},${q.y.toFixed(3)},${q.b.toFixed(4)}`).join(' ')).join('/'); let f = formen.get(key); if (f) return f;
+function form(p) {
+  const key = p.t.toFixed(3) + '|' + [p.kontur, ...p.loecher].map(k => k.map(q => `${q.x.toFixed(3)},${q.y.toFixed(3)},${q.b.toFixed(4)}`).join(' ')).join('/'); let f = formen.get(key); if (f) return f;
   const pos = [], nor = [], idx = [], ringe = [];
   for (const k of [p.kontur, ...p.loecher]) { const ring = [], n = k.length;
     for (let i = 0; i < n; i++) { const a = k[i], b = k[(i + 1) % n], pts = [[a.x, a.y]], nn = [];
       if (a.b) { const w = 4 * Math.atan(a.b), dx = b.x - a.x, dy = b.y - a.y, l = Math.hypot(dx, dy), r = l / 2 / Math.sin(Math.abs(w) / 2), h = r * Math.cos(Math.abs(w) / 2), s = a.b > 0 ? 1 : -1, mx = (a.x + b.x) / 2 - dy / l * h * s, my = (a.y + b.y) / 2 + dx / l * h * s;
-        const st = wenig ? Math.max(Math.abs(w) > 2.5 ? 3 : 1, Math.ceil(Math.abs(w) / (r < 20 ? 1.7 : 0.6))) : Math.max(2, Math.ceil(Math.abs(w) / (r < 1.6 ? 1.05 : r < 4 ? 0.6 : r < 15 ? 0.36 : 0.2))), w0 = Math.atan2(a.y - my, a.x - mx); for (let j = 0; j <= st; j++) { const q = w0 + w * j / st; if (j && j < st) pts.push([mx + r * Math.cos(q), my + r * Math.sin(q)]); nn.push([Math.cos(q) * s, Math.sin(q) * s]); } }
+        const st = Math.max(2, Math.ceil(Math.abs(w) / (r < 1.6 ? 1.05 : r < 4 ? 0.6 : r < 15 ? 0.36 : 0.2))), w0 = Math.atan2(a.y - my, a.x - mx); for (let j = 0; j <= st; j++) { const q = w0 + w * j / st; if (j && j < st) pts.push([mx + r * Math.cos(q), my + r * Math.sin(q)]); nn.push([Math.cos(q) * s, Math.sin(q) * s]); } }
       else { const l = Math.hypot(b.x - a.x, b.y - a.y); nn.push([(b.y - a.y) / l, -(b.x - a.x) / l]); }
       pts.push([b.x, b.y]);
       for (let j = 0; j < pts.length - 1; j++) { const A = pts[j], B = pts[j + 1], na = nn[Math.min(j, nn.length - 1)], nb = nn[Math.min(j + 1, nn.length - 1)], v = pos.length / 3; pos.push(A[0], A[1], 0, B[0], B[1], 0, B[0], B[1], p.t, A[0], A[1], p.t); nor.push(na[0], na[1], 0, nb[0], nb[1], 0, nb[0], nb[1], 0, na[0], na[1], 0); idx.push(v, v + 1, v + 2, v, v + 2, v + 3); ring.push(new THREE.Vector2(A[0], A[1])); } }
@@ -124,15 +122,13 @@ function form(p, wenig = false) {
 }
 class Sammler {
   constructor() { this.pos = []; this.nor = []; this.idx = []; this.n = 0; }
-  prisma(p, wenig) { const f = form(p, wenig), w = kreuz(p.u, p.v), { o, u, v } = p, P = new Float32Array(f.pos.length), N = new Float32Array(f.pos.length);
+  prisma(p) { const f = form(p), w = kreuz(p.u, p.v), { o, u, v } = p, P = new Float32Array(f.pos.length), N = new Float32Array(f.pos.length);
     for (let i = 0; i < f.pos.length; i += 3) { const a = f.pos[i], b = f.pos[i + 1], c = f.pos[i + 2], d = f.nor[i], e = f.nor[i + 1], g = f.nor[i + 2]; for (let j = 0; j < 3; j++) { P[i + j] = (o[j] + u[j] * a + v[j] * b + w[j] * c) / 1000; N[i + j] = u[j] * d + v[j] * e + w[j] * g; } }
     this.dazu(P, N, f.idx); }
   /** CAD-Körper: Netz in die Lage { o, u, v } drehen */
   cad({ id, i, o, u, v }) { const k = koerper(id)?.[i]; if (!k) throw new Error(`CAD-Körper „${id}“ ist nicht geladen`); const w = kreuz(u, v), n = k.pos.length, P = new Float32Array(n), N = new Float32Array(n);
     for (let a = 0; a < n; a += 3) for (let j = 0; j < 3; j++) { P[a + j] = (o[j] + u[j] * k.pos[a] + v[j] * k.pos[a + 1] + w[j] * k.pos[a + 2]) / 1000; N[a + j] = u[j] * k.nor[a] + v[j] * k.nor[a + 1] + w[j] * k.nor[a + 2]; }
     this.dazu(P, N, k.idx); }
-  /** Fernansicht: Hülle des CAD-Körpers */
-  quader({ o, u, v, huelle: h }) { this.prisma({ o: [0, 1, 2].map(i => o[i] + u[i] * h[0] + v[i] * h[1] + kreuz(u, v)[i] * h[2]), u, v, t: h[5] - h[2], kontur: [[h[0], h[1]], [h[3], h[1]], [h[3], h[4]], [h[0], h[4]]].map(([x, y]) => ({ x: x - h[0], y: y - h[1], b: 0 })), loecher: [] }); }
   dazu(P, N, idx) { this.pos.push(P); this.nor.push(N); this.idx.push([idx, this.n]); this.n += P.length / 3; }
   fertig() { const g = new THREE.BufferGeometry(), P = new Float32Array(this.n * 3), N = new Float32Array(this.n * 3), I = new Uint32Array(this.idx.reduce((s, [l]) => s + l.length, 0)); let a = 0, b = 0; for (const p of this.pos) { P.set(p, a); a += p.length; } a = 0; for (const p of this.nor) { N.set(p, a); a += p.length; } for (const [l, v] of this.idx) for (let i = 0; i < l.length; i++) I[b++] = l[i] + v;
     g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setIndex(new THREE.BufferAttribute(I, 1)); return g; }
@@ -159,69 +155,73 @@ const bausteinNetze = new Map();
 /** Netze eines Bausteins: je Werkstoff eines, Untergruppen eingerechnet. [{ geo, mat, name, schatten }] */
 function netzeAus(quelle) {
   quelle.updateMatrixWorld(true); const nach = new Map(), l = [];
-  quelle.traverse(o => { if (!o.isMesh) return; const g = o.geometry.applyMatrix4(o.matrixWorld); g.attributes.achseU?.applyNormalMatrix(new THREE.Matrix3().getNormalMatrix(o.matrixWorld)); const einfach = !g.attributes.feld && !g.attributes.uv; if (!einfach) { l.push({ geo: g, mat: o.material, name: o.name, schatten: o.castShadow }); return; } if (!nach.has(o.material)) nach.set(o.material, []); nach.get(o.material).push(o); });
+  quelle.traverse(o => { if (!o.isMesh) return; const g = o.geometry.applyMatrix4(o.matrixWorld); g.attributes.achseU?.applyNormalMatrix(new THREE.Matrix3().getNormalMatrix(o.matrixWorld)); const einfach = !g.attributes.feld && !g.attributes.uv; if (!einfach) { l.push({ geo: g, mat: o.material, stoff: o.userData.stoff, name: o.name, schatten: o.castShadow }); return; } if (!nach.has(o.material)) nach.set(o.material, []); nach.get(o.material).push(o); });
   for (const [mat, os] of nach) { const n = os.reduce((s, o) => s + o.geometry.attributes.position.count, 0), i = os.reduce((s, o) => s + o.geometry.index.count, 0), P = new Float32Array(n * 3), N = new Float32Array(n * 3), I = new Uint32Array(i); let v = 0, k = 0;
     for (const o of os) { const g = o.geometry; P.set(g.attributes.position.array, v * 3); N.set(g.attributes.normal.array, v * 3); for (let q = 0; q < g.index.count; q++) I[k++] = g.index.array[q] + v; v += g.attributes.position.count; }
-    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(N, 3)); geo.setIndex(new THREE.BufferAttribute(I, 1)); l.push({ geo, mat, name: os[0].name, schatten: os[0].castShadow }); }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(N, 3)); geo.setIndex(new THREE.BufferAttribute(I, 1)); l.push({ geo, mat, stoff: os[0].userData.stoff, name: os[0].name, schatten: os[0].castShadow }); }
   for (const q of l) { q.geo.userData.shared = true; q.geo.computeBoundingSphere(); q.geo.computeBoundingBox(); } return l;
 }
 const bausteinKey = (g, tuerStand) => `${g.muster}${g.grob ? '|fern' : ''}|${tuerStand}`;
-/** teil = { key, g, tuerStand } aus o.bausteine */
-export function bausteinNetz(k, { key, g, tuerStand = 0, eigen = null }, stufe = 0) {
-  const name = [key, stufe, eigen?.key || ''].join('||'), da = bausteinNetze.get(name); if (da) return da.netze;
-  const q = new THREE.Group(), lokal = g.innen ? lokalInnen(g.innen, tuerStand) : eigen; zeichner(k, { tuerStand }).inhalt(g, q, null, { grob: stufe ? 2 : g.grob, lokal });
-  const netze = stufe ? zusammenfassen(netzeAus(q), lokal) : netzeAus(q); bausteinNetze.set(name, { key, netze }); return netze;
+/** teil = { key, g, tuerStand }; eigen: Werte für den Innenraum des Schranks, in dem der Baustein steckt (nur die Werkstoffe unterscheiden sich, die Geometrie ist gemeinsam) */
+function bausteinNetz(k, { key, g, tuerStand = 0, eigen = null }) {
+  if (eigen && !g.innen) return memoNetze([key, eigen.key].join('||'), () => bausteinNetz(k, { key, g, tuerStand }).map(q => (q.stoff ? { ...q, mat: q.stoff(eigen) } : q)));
+  return memoNetze(key, () => { const q = new THREE.Group(); zeichner(k, { tuerStand }).inhalt(g, q, null, { grob: g.grob, lokal: g.innen ? lokalInnen(g.innen, tuerStand) : null }); return netzeAus(q); });
 }
-export function bausteineRaeumen(behalten) { let n = 0; for (const [name, { key, netze }] of bausteinNetze) if (!behalten.has(key)) { for (const q of netze) q.geo.dispose(); bausteinNetze.delete(name); n++; } return n; }
-/** Vor dem Zeichnen von Netzen ohne eigenen Innenraum: gemeinsame Werte abschalten (mesh.onBeforeRender) */
-export const innenAus = () => { INNEN.uInAn.value = 0; };
-/** Werkstoff der Fernansicht: Farbe je Punkt, Rauheit und Metall im Merkmal „glanz“ */
-const fernWerkstoff = lokal => memo('fern' + (lokal?.key || ''), () => { const g = new THREE.MeshStandardMaterial({ name: 'Fernansicht', vertexColors: true, envMapIntensity: 1.1 });
-  g.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 glanz; varying vec2 vGlanz;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvGlanz = glanz;'); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vGlanz;').replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vGlanz.x;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vGlanz.y;'); }; g.customProgramCacheKey = () => 'fern'; return verschatten(g, lokal); });
-/** Undurchsichtige Netze ohne Bild zu einem Netz */
-function zusammenfassen(l, lokal) {
-  const dicht = l.filter(q => !q.mat.transparent && !q.mat.map && !q.geo.attributes.feld), rest = l.filter(q => !dicht.includes(q)); if (!dicht.length) return rest;
-  const n = dicht.reduce((s, q) => s + q.geo.attributes.position.count, 0), P = new Float32Array(n * 3), N = new Float32Array(n * 3), C = new Float32Array(n * 3), G = new Float32Array(n * 2), I = new Uint32Array(dicht.reduce((s, q) => s + q.geo.index.count, 0)); let v = 0, i = 0;
-  for (const { geo, mat } of dicht) { const c = mat.color, m = geo.attributes.position.count; P.set(geo.attributes.position.array, v * 3); N.set(geo.attributes.normal.array, v * 3); for (let j = v; j < v + m; j++) { C[j * 3] = c.r; C[j * 3 + 1] = c.g; C[j * 3 + 2] = c.b; G[j * 2] = mat.roughness; G[j * 2 + 1] = mat.metalness; } for (let j = 0; j < geo.index.count; j++) I[i++] = geo.index.array[j] + v; v += m; geo.dispose(); }
-  const geo = new THREE.BufferGeometry(); for (const [name, a, g] of [['position', P, 3], ['normal', N, 3], ['color', C, 3], ['glanz', G, 2]]) geo.setAttribute(name, new THREE.BufferAttribute(a, g)); geo.setIndex(new THREE.BufferAttribute(I, 1)); geo.userData.shared = true; geo.computeBoundingSphere(); geo.computeBoundingBox();
-  return [{ geo, mat: fernWerkstoff(lokal), name: dicht[0].name, schatten: true }, ...rest];
+/** Netze freigeben, deren Baustein nicht mehr gebraucht wird: passt(key) → behalten? */
+export function bausteineRaeumen(passt) { for (const [name, l] of bausteinNetze) if (!passt(name.split('||')[0])) { if (!name.includes('||')) for (const q of l) q.geo.dispose(); bausteinNetze.delete(name); } }
+const memoNetze = (name, f) => { if (!bausteinNetze.has(name)) bausteinNetze.set(name, f()); return bausteinNetze.get(name); };
+/** Baustein in voller Genauigkeit als Liste fertiger Netze in seiner eigenen Lage. g: Gruppe aus Bau.genau(); tuerStand 0 zu bis 1 auf. Gemeinsame Teile (Geräte) kommen aus dem Speicher der Bausteine,
+    die übrigen (eigen = true) gibt der Aufrufer mit geo.dispose() frei. lagen: Orte innerhalb des Bausteins */
+export function genaueNetze(k, g, tuerStand = 0) {
+  const q = new THREE.Group(), halt = { obj: q, muster: new Map() }, { inhalt, teile } = zeichner(k, { tuerStand }, k.bau(), []), eins = new THREE.Matrix4();
+  inhalt(g, q, halt, { fest: true }); q.updateMatrixWorld(true); const l = [];
+  for (const [key, orte] of halt.muster) { const lagen = orte.map(o => o.matrixWorld.clone()); for (const o of orte) o.removeFromParent(); for (const n of bausteinNetz(k, { key, g: teile.get(key), tuerStand })) l.push({ ...n, lagen }); }
+  for (const n of netzeAus(q)) l.push({ ...n, lagen: [eins], eigen: true });
+  return l;
 }
-export function anzeigen(k, bau, { bausteine = null, platz = '' } = {}) {
+/** Eigener Satz Werte für den Innenraum eines Modells in der Nahansicht; stellen(g, tuerStand, lage): Schrank und sein Ort in der Welt */
+export function innenPlatz(name) {
+  const e = eigenInnen(name), u = e.uniforms;
+  return { eigen: e, stellen(g, tuerStand, lage) { const i = g.innen; u.uInAn.value = i ? 1 : 0; if (!i) return; const v = lokalInnen(i, tuerStand).uniforms; u.uInMass.value.copy(v.uInMass.value); u.uInAuf.value.copy(v.uInAuf.value); u.uInLage.value.copy(lage).invert(); } };
+}
+export function anzeigen(k, bau, { platz = '' } = {}) {
   const eigen = platz ? eigenInnen(platz) : null, traeger = [], b = k.bau(), { gruppe, teile } = zeichner(k, bau, b, traeger);
   const boden = { obj: b.wurzel, muster: new Map() }; traeger.push(boden); gruppe(bau.wurzel, b.wurzel, boden, { lokal: eigen });
-  if (bausteine) { b.wurzel.updateMatrixWorld(true); const inv = b.wurzel.matrixWorld.clone().invert(); bausteine([...boden.muster].map(([key, orte]) => ({ key, g: teile.get(key), tuerStand: bau.tuerStand || 0, lagen: orte.map(o => inv.clone().multiply(o.matrixWorld)) }))); for (const orte of boden.muster.values()) for (const o of orte) o.removeFromParent(); boden.muster.clear(); }
-  bausteineSetzen(k, b, traeger, key => ({ key, g: teile.get(key), tuerStand: bau.tuerStand || 0, eigen })); const w = b.fertig({ masse: bau.masse, ansichten: bau.ansichten }); w.userData.bau = bau; innenraum(w, bau, eigen ? eigen.uniforms : INNEN); return w;
+  const exemplare = bausteineSetzen(k, b, traeger, key => ({ key, g: teile.get(key), tuerStand: bau.tuerStand || 0, eigen })); const w = b.fertig({ masse: bau.masse, ansichten: bau.ansichten }); w.userData.bau = bau; w.userData.exemplare = exemplare; innenraum(w, bau, eigen ? eigen.uniforms : INNEN); return w;
 }
 function zeichner(k, bau, b = k.bau(), traeger = []) {
   const RAD = Math.PI / 180, teile = new Map();
   const stelle = (g, ziel) => { const h = b.gruppe(g.name, ...g.pos, { in: ziel }); h.rotation.set(...g.dreh.map(w => w * RAD)); return h; };
+  // art.fest: Türen und Auszüge stehen fest (Nahansicht), die Bausteine darin gehören zum selben Träger
   const gruppe = (g, ziel, halt, art = {}) => {
-    let hier = ziel; if (g !== bau.wurzel) { hier = stelle(g, ziel); if (g.bewegung && halt) { halt = { obj: hier, muster: new Map() }; traeger.push(halt); } if (g.bewegung?.art === 'tuer' && g.dreh.some(Boolean)) { const h = b.gruppe(g.name + ' beweglich', 0, 0, 0, { in: hier }); hier = h; if (halt) halt.obj = h; } }
+    let hier = ziel; const lose = halt && !art.fest; if (g !== bau.wurzel) { hier = stelle(g, ziel); if (g.bewegung && lose) { halt = { obj: hier, muster: new Map() }; traeger.push(halt); } if (g.bewegung?.art === 'tuer' && g.dreh.some(Boolean)) { const h = b.gruppe(g.name + ' beweglich', 0, 0, 0, { in: hier }); hier = h; if (halt && lose) halt.obj = h; } }
     if (g.muster && halt) { const key = bausteinKey(g, bau.tuerStand || 0); teile.set(key, g); if (!halt.muster.has(key)) halt.muster.set(key, []); halt.muster.get(key).push(hier); return hier; }
-    if (g.bewegung && !halt) { if (g.bewegung.art === 'tuer') hier.rotation.y -= g.bewegung.winkel * RAD * (bau.tuerStand || 0); inhalt(g, hier, null, art); return hier; }
+    if (g.bewegung && !lose) { if (g.bewegung.art === 'tuer') hier.rotation.y -= g.bewegung.winkel * RAD * (bau.tuerStand || 0); inhalt(g, hier, halt, art); return hier; }
     inhalt(g, hier, halt, art); if (g.bewegung) { const { art: wie, ...o } = g.bewegung; b[wie](hier, o); } return hier;
   };
-  const inhalt = (g, hier, halt, { grob = false, lokal = null } = {}) => {
+  const inhalt = (g, hier, halt, { grob = false, lokal = null, fest = false } = {}) => {
     const nach = new Map();
     for (const t of g.teile) {
-      const s = t.stoff, w2 = grob === 2; if (grob && (t.naht || (t.cad?.huelle && Math.max(...[0, 1, 2].map(i => t.cad.huelle[i + 3] - t.cad.huelle[i])) < (w2 ? 110 : 34)) || (t.schild && Math.max(t.schild.b, t.schild.h) < (w2 ? 260 : 40)))) continue; if (w2 && (t.rohr?.d < 5 || (t.schild && Math.min(t.schild.b, t.schild.h) < 90) || (t.cad && !t.cad.huelle))) continue; if (t.schild) { const { bild } = t.schild, geo = schildGeometrie(t.schild); const m = new THREE.Mesh(geo, bildWerkstoff(bild)); m.name = t.name; m.receiveShadow = true; hier.add(m); continue; }
-      if (!nach.has(s)) nach.set(s, new Sammler()); const S = nach.get(s); if (t.rohr) { S.dazu(...rohrGeometrie(w2 ? { ...t.rohr, seiten: t.rohr.d < 40 ? 3 : 6, teile: 1 } : t.rohr, grob)); continue; } if (t.cad) { if (grob && t.cad.huelle && (w2 || ALS_QUADER.test(t.name))) S.quader(t.cad); else S.cad(t.cad); continue; }
-      for (let p of t.prismen) { if (w2) { if (zuKleinWeit(p)) continue; p = weit(p); } else if (grob) { if (zuKlein(p)) continue; p = fern(p); } const f = p.feld; if (!f) { S.prisma(p, w2); continue; }
-        const x0 = f.x - f.b / 2, x1 = f.x + f.b / 2, y0 = f.y - f.h / 2, y1 = f.y + f.h / 2; S.prisma({ ...p, loecher: [...p.loecher, [{ x: x0, y: y0, b: 0 }, { x: x0, y: y1, b: 0 }, { x: x1, y: y1, b: 0 }, { x: x1, y: y0, b: 0 }]] }, w2);
+      const s = t.stoff; if (grob && (t.naht || (t.cad?.huelle && Math.max(...[0, 1, 2].map(i => t.cad.huelle[i + 3] - t.cad.huelle[i])) < 18) || (t.schild && Math.max(t.schild.b, t.schild.h) < 40))) continue; if (t.schild) { const { bild } = t.schild, geo = schildGeometrie(t.schild); const m = new THREE.Mesh(geo, bildWerkstoff(bild)); m.name = t.name; m.receiveShadow = true; hier.add(m); continue; }
+      if (!nach.has(s)) nach.set(s, new Sammler()); const S = nach.get(s); if (t.rohr) { S.dazu(...rohrGeometrie(t.rohr, grob)); continue; } if (t.cad) { S.cad(t.cad); continue; }
+      for (let p of t.prismen) { if (grob) { if (zuKlein(p)) continue; p = fern(p); } const f = p.feld; if (!f) { S.prisma(p); continue; }
+        const x0 = f.x - f.b / 2, x1 = f.x + f.b / 2, y0 = f.y - f.h / 2, y1 = f.y + f.h / 2; S.prisma({ ...p, loecher: [...p.loecher, [{ x: x0, y: y0, b: 0 }, { x: x0, y: y1, b: 0 }, { x: x1, y: y1, b: 0 }, { x: x1, y: y0, b: 0 }]] });
         const n = kreuz(p.u, p.v), geo = new THREE.BufferGeometry(), at = (x, y) => [0, 1, 2].map(i => (p.o[i] + p.u[i] * x + p.v[i] * y + n[i] * p.t) / 1000); geo.setAttribute('position', new THREE.Float32BufferAttribute([...at(x0, y0), ...at(x1, y0), ...at(x1, y1), ...at(x0, y1)], 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute([...n, ...n, ...n, ...n], 3)); geo.setAttribute('achseU', new THREE.Float32BufferAttribute([...p.u, ...p.u, ...p.u, ...p.u], 3));
-        const B = f.b / 2, H = f.h / 2; geo.setAttribute('feld', new THREE.Float32BufferAttribute([-B, -H, B, H, B, -H, B, H, B, H, B, H, -B, H, B, H], 4)); geo.setIndex([0, 1, 2, 0, 2, 3]); const m = new THREE.Mesh(geo, lochWerkstoff(k, s, f, p.t, lokal)); m.name = 'Lochfeld ' + t.name; hier.add(m); }
+        const B = f.b / 2, H = f.h / 2; geo.setAttribute('feld', new THREE.Float32BufferAttribute([-B, -H, B, H, B, -H, B, H, B, H, B, H, -B, H, B, H], 4)); geo.setIndex([0, 1, 2, 0, 2, 3]); const stoff = q => lochWerkstoff(k, s, f, p.t, q), m = new THREE.Mesh(geo, stoff(lokal)); m.userData.stoff = stoff; m.name = 'Lochfeld ' + t.name; hier.add(m); }
     }
-    for (const [s, S] of nach) if (S.n) { const mat = werkstoff(k, s, lokal), m = new THREE.Mesh(S.fertig(), mat); m.name = `${g.name} · ${s}`; m.castShadow = !mat.transparent; m.receiveShadow = true; hier.add(m); }
-    for (const c of g.kinder) gruppe(c, hier, halt, { grob, lokal });
+    for (const [s, S] of nach) if (S.n) { const stoff = q => werkstoff(k, s, q), mat = stoff(lokal), m = new THREE.Mesh(S.fertig(), mat); m.userData.stoff = stoff; m.name = `${g.name} · ${s}`; m.castShadow = !mat.transparent; m.receiveShadow = true; hier.add(m); }
+    for (const c of g.kinder) gruppe(c, hier, halt, { grob, lokal, fest });
   };
   return { gruppe, inhalt, teile };
 }
-/** Exemplare gleicher Bausteine am selben beweglichen Teil zu einem InstancedMesh je Werkstoff zusammenfassen */
+/** Exemplare gleicher Bausteine am selben beweglichen Teil zu einem InstancedMesh je Werkstoff zusammenfassen. Rückgabe: feste Exemplare der Fernansicht */
 function bausteineSetzen(k, b, traeger, teil) {
-  b.wurzel.updateMatrixWorld(true);
+  const exemplare = []; b.wurzel.updateMatrixWorld(true); const zurWurzel = b.wurzel.matrixWorld.clone().invert();
   for (const { obj, muster } of traeger) { const inv = obj.matrixWorld.clone().invert();
-    for (const [key, orte] of muster) for (const { geo, mat, name, schatten } of bausteinNetz(k, teil(key))) {
-      const m = orte.length > 1 ? new THREE.InstancedMesh(geo, mat, orte.length) : new THREE.Mesh(geo, mat); m.name = name; m.castShadow = schatten; m.receiveShadow = true;
-      orte.forEach((o, i) => { const l = inv.clone().multiply(o.matrixWorld); if (orte.length > 1) m.setMatrixAt(i, l); else l.decompose(m.position, m.quaternion, m.scale); }); if (orte.length > 1) { m.instanceMatrix.needsUpdate = true; m.computeBoundingSphere(); m.computeBoundingBox(); } obj.add(m); }
+    for (const [key, orte] of muster) { const t = teil(key), hier = obj === b.wurzel && t.g.grob ? orte.map(o => ({ key: t.g.muster, g: t.g, lage: zurWurzel.clone().multiply(o.matrixWorld), netze: [] })) : null; if (hier) exemplare.push(...hier);
+      for (const { geo, mat, name, schatten } of bausteinNetz(k, t)) {
+        const m = orte.length > 1 ? new THREE.InstancedMesh(geo, mat, orte.length) : new THREE.Mesh(geo, mat); m.name = name; m.castShadow = schatten; m.receiveShadow = true;
+        orte.forEach((o, i) => { const l = inv.clone().multiply(o.matrixWorld); if (orte.length > 1) m.setMatrixAt(i, l); else l.decompose(m.position, m.quaternion, m.scale); hier?.[i].netze.push({ m, i }); }); if (orte.length > 1) { m.instanceMatrix.needsUpdate = true; m.computeBoundingSphere(); m.computeBoundingBox(); } obj.add(m); } }
     for (const orte of muster.values()) for (const o of orte) o.removeFromParent(); }
+  return exemplare;
 }

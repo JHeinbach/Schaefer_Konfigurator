@@ -46,3 +46,4 @@ Klasse F: Das Foto wird über vier bekannte Punkte einer ebenen Fläche entzerrt
 - Durchlass der Bürstenleisten: 10 % der Öffnung angenommen.
 - Leistung des PX-Lüftermoduls 7719300: nicht gefunden.
 - Traglast NT Box 30 N je HE stammt vom Datenblatt der Flat-Pack-Box und gilt hier auch für die vormontierte Box, die 3-teilige Box und das Mini Rack.
+- Klemmscharnier der NT-Glastür: Breite, Höhe, Endkappe, Klemmschrauben und Lagerblech aus dem Produktfoto (± 2), Lage des Drehstifts 9 mm ab Türkante (± 2), Innenseite angenommen.

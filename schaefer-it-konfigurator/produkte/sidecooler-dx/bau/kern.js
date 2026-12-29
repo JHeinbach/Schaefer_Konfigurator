@@ -53,16 +53,23 @@ export const biegeLaenge = (winkel, r, t) => { const k = Math.min(1, 0.65 + 0.5 
 
 /* ---------- 2. Baugruppe ---------- */
 let nummer = 0;
+const musterGruppe = (name, beiwerk) => ({ name, pos: [0, 0, 0], dreh: [0, 0, 0], bewegung: null, kinder: [], teile: [], beiwerk, baustein: true });
 export class Bau {
   constructor(name) { this.name = name; this.wurzel = { name, pos: [0, 0, 0], dreh: [0, 0, 0], kinder: [], teile: [] }; this.masse = null; this.ansichten = []; this.hinweise = []; }
   /** Gruppe mit eigenem Nullpunkt (= Drehpunkt). bewegung: { art: 'tuer' | 'auszug', id, name, winkel | weg, hinter } */
   gruppe(name, pos = [0, 0, 0], { dreh = [0, 0, 0], in: ziel = this.wurzel, bewegung = null } = {}) { const g = { name, pos, dreh, bewegung, kinder: [], teile: [], beiwerk: ziel.beiwerk }; ziel.kinder.push(g); return g; }
-  /** Mehrfach verwendete Baugruppe (Server, Rack im Raum …): bauen(gruppe) läuft je Schlüssel nur einmal, alle Exemplare teilen sich Teile und Geometrie. Der Schlüssel muss alles nennen,
+  /** Mehrfach verwendete Baugruppe (Server, Rack im Raum …): bauen(gruppe, bau) läuft je Schlüssel nur einmal, alle Exemplare teilen sich Teile und Geometrie. Der Schlüssel muss alles nennen,
       was die Form oder den Werkstoff bestimmt. Türen und Auszüge im Baustein stehen fest (b.tuerStand 0 zu bis 1 auf). grob: Fernansicht ohne Schrauben und kleine Löcher.
       Setzt bauen() g.innen, wird der Innenraum abgedunkelt wie bei einem einzelnen Schrank. Rückgabe: Ergebnis von bauen(); die Gruppe des Exemplars steht in b.letzte */
   baustein(key, name, bauen, { pos = [0, 0, 0], dreh = [0, 0, 0], in: ziel = this.wurzel, grob = false } = {}) {
-    this.bausteine ||= new Map(); let m = this.bausteine.get(key); if (!m) { const g = { name, pos: [0, 0, 0], dreh: [0, 0, 0], bewegung: null, kinder: [], teile: [], beiwerk: ziel.beiwerk, baustein: true }, vor = this.fern; this.fern = grob; try { m = { g, wert: bauen(g) }; } finally { this.fern = vor; } this.bausteine.set(key, m); }
+    this.bausteine ||= new Map(); let m = this.bausteine.get(key); if (!m) { const g = musterGruppe(name, ziel.beiwerk), vor = this.fern; this.fern = grob; try { m = { g, bauen, wert: bauen(g, this) }; } finally { this.fern = vor; } this.bausteine.set(key, m); }
     ziel.kinder.push(this.letzte = { name, pos, dreh, bewegung: null, beiwerk: ziel.beiwerk, muster: key, grob, innen: m.g.innen, kinder: m.g.kinder, teile: m.g.teile }); return m.wert;
+  }
+  /** Derselbe Baustein in voller Genauigkeit (Nahansicht im IT-Planer): entsteht beim ersten Aufruf. bauen() bekommt dafür diesen Bau als zweiten Wert und liest b.fern; Hinweise und Pläne bleiben unverändert */
+  genau(key) {
+    const m = this.bausteine?.get(key); if (!m) return null; if (m.genau) return m.genau;
+    const { fern, plan, kabelzahl, letzte, tuerStand } = this, hinweise = this.hinweise; this.hinweise = []; this.fern = false; const g = musterGruppe(m.g.name, m.g.beiwerk);
+    try { m.bauen(g, this); m.genau = g; } finally { Object.assign(this, { fern, plan, kabelzahl, letzte, tuerStand, hinweise }); } return m.genau;
   }
   teil(name, stoff, prismen, { in: ziel = this.wurzel, abw = null, still = false, naht = false, sach = '' } = {}) { const t = { nr: ++nummer, name, stoff, prismen, abw, still, naht, sach }; ziel.teile.push(t); return t; }
   /** Ebenes Teil: Nullpunkt o, Achsen u und v der Kontur; die Dicke t liegt in Richtung u × v */

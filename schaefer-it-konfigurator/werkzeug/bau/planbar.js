@@ -34,5 +34,5 @@ export const SCHRANKARTEN = Object.values(PLANBAR).filter(e => ['schrank', 'wand
 /** Ein ganzes Produkt als Baustein (Geometrie entsteht je Schlüssel nur einmal). Rückgabe: { masse, hinweise } */
 export function einbetten(b, id, v, { pos = [0, 0, 0], dreh = 0, in: ziel = b.wurzel, grob = true, tueren = 0 } = {}) {
   const e = PLANBAR[id]; if (!e) throw new Error(`Unbekanntes Produkt: ${id}`);
-  return b.baustein(`produkt|${id}|${grob ? 1 : 0}|${tueren}|${JSON.stringify(v)}`, e.name, g => { const q = e.bauen(v, { grob, tueren }); g.kinder.push(...q.wurzel.kinder); g.teile.push(...q.wurzel.teile); if (q.innen) g.innen = q.innen; return { masse: q.masse, hinweise: q.hinweise }; }, { pos, dreh: [0, dreh, 0], in: ziel, grob });
+  return b.baustein(`produkt|${id}|${grob ? 1 : 0}|${tueren}|${JSON.stringify(v)}`, e.name, (g, bau) => { const q = e.bauen(v, { grob: bau.fern, tueren }); g.kinder.push(...q.wurzel.kinder); g.teile.push(...q.wurzel.teile); if (q.innen) g.innen = q.innen; return { masse: q.masse, hinweise: q.hinweise }; }, { pos, dreh: [0, dreh, 0], in: ziel, grob });
 }

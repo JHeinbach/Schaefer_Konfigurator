@@ -2,7 +2,7 @@
 Quellen: Produktdatenblatt e-lock Stand Alone (Zeichnung mit Lochbild), EMKA 3000-U911-41 (Zeichnung und Ansichten), Rack-Katalog S. 44–46.
 Nullpunkt: Mitte Tür = Mitte des Lochbilds, z = 0 Außenseite des Türblechs. Mitte des Griffs liegt 15 höher, Drehachse des Hebels bei y = 50."""
 from basis import *
-SCHWARZ, WEISSALU, KLAR = 'kunststoff:#47484A', 'pulver:#D9DBDD', 'klar:#EAF6F7'
+SCHWARZ, WEISSALU, KLAR = 'kunststoff:#242527', 'pulver:#D9DBDD', 'klar:#EAF6F7'
 YA, YL, OBEN, UNTEN = 50, 100.4, 135, -105                      # Drehachse, Leuchtring, Enden
 # Frontlinie in der Seitenansicht (y, z), aus der Zeichnung abgelesen (± 0,3)
 FRONT = [(-112, 20.6), (-100, 21.8), (-70.6, 23.6), (-44, 25.0), (0, 26.0), (30, 25.95), (50, 25.6), (72, 25.0), (92, 24.1), (112, 22.3), (130.7, 19.9), (142, 17.9)]
@@ -47,6 +47,6 @@ def bauen():
     # Rückseite im Türausschnitt: Bund um die Schlosswelle, Vierkant mit Schraube, Befestigungsbrücke unten
     bund = rolle(20, 4, (0, YA, -4)); welle = quader(-4, 4, YA - 4, YA + 4, -21, -4); bruecke = fase(quader(-18, 18, -62.5, -33, -7.4, -2.1), 2.4, lambda e, m: m.z < -7.3).cut(rolle(8, 3, (0, -47.7, -7.5))); schraube = dreh([(0, 0), (3.4, 0), (3.4, 1.4), (2.2, 2.4), (0, 2.6)], (0, -47.7, -4.7), (0, 0, -1)).cut(quader(-0.5, 0.5, -50, -45, -7.5, -6.2)).cut(quader(-2.3, 2.3, -48.2, -47.2, -7.5, -6.2))
     sockel = quader(-12, 12, -74.5, -30, -2.1, 0).fuse(quader(-12, 12, 28, 74.5, -2.1, 0)).removeSplitter()
-    ausgeben('elock', [('Unterteil', SCHWARZ, unterteil), ('Gehäuse', SCHWARZ, haube), ('Lichtband', KLAR, streifen), ('Leuchtring', KLAR, ring), ('Taster', 'kunststoff:#38393B', taster), ('Ein-Symbol', 'kunststoff:#1A1B1C', zeichen), ('Schwenkhebel', WEISSALU, hebel), ('Drehscheibe', WEISSALU, scheibe), ('Hebelsteg', 'kunststoff:#38393B', steg), ('Zentrierung', SCHWARZ, sockel), ('Lagerbund', SCHWARZ, bund), ('Schlosswelle', 'zink', welle), ('Befestigungsbrücke', SCHWARZ, bruecke), ('Schraube', 'zink', schraube)],
+    ausgeben('elock', [('Unterteil', SCHWARZ, unterteil), ('Gehäuse', SCHWARZ, haube), ('Lichtband', KLAR, streifen), ('Leuchtring', KLAR, ring), ('Taster', 'kunststoff:#18191A', taster), ('Ein-Symbol', 'kunststoff:#1A1B1C', zeichen), ('Schwenkhebel', WEISSALU, hebel), ('Drehscheibe', WEISSALU, scheibe), ('Hebelsteg', 'kunststoff:#18191A', steg), ('Zentrierung', SCHWARZ, sockel), ('Lagerbund', SCHWARZ, bund), ('Schlosswelle', 'zink', welle), ('Befestigungsbrücke', SCHWARZ, bruecke), ('Schraube', 'zink', schraube)],
         'iQdata e-lock Griff (EMKA Agent E), 240 × 40 × 26 mm')
 if __name__ == '__main__': bauen()

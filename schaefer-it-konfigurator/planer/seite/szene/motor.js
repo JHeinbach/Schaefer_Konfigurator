@@ -4,6 +4,7 @@
    Der Motor lebt außerhalb der Komponenten: Beim Wechsel zwischen Raum, Klima und Präsentation bleibt das Modell stehen, nur die Zeichenfläche
    wandert ins neue Fenster (einhaengen). Gezeichnet wird nur bei Bedarf (neuZeichnen) oder solange jemand mitläuft (jedesBild).
    raumZeigen(projekt, raum, ansicht) baut das Modell neu, wenn sich etwas geändert hat; gleiche Bausteine bleiben im Speicher (anzeige.js).
+   Was nah an der Kamera steht, zeigt nah.js in voller Genauigkeit.
    schrankZeigen(projekt, schrank, { tueren }) zeigt stattdessen einen einzelnen Schrank in voller Genauigkeit.
    Schnittstelle für andere Module: api (siehe docs/PLANER-ARCHITEKTUR.md, Abschnitt 3D).
    ===================================================================== */
@@ -11,13 +12,17 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { initKit } from 'konfigurator/kit';
 import { createBaukasten } from '/app/konfigurator/baukasten.js';
-import { anzeigen } from '../../../werkzeug/bau/anzeige.js';
+import { anzeigen, bausteineRaeumen } from '../../../werkzeug/bau/anzeige.js';
+import { baueNah } from './nah.js';
 import { raumModell, hoeheVon, schrankModell } from '../../kern/bau.js';
-import { freieObjekte, schrankDaten } from '../../kern/bruecke.js';
+import { freieObjekte, schrankDaten, schrankWerteVon } from '../../kern/bruecke.js';
+import { planbar } from '../../../werkzeug/bau/planbar.js';
 import { schrankmasse } from '../../kern/schrankplan.js';
 import { platzMasse, platzMitte } from '../../kern/geometrie.js';
 import { techVon } from '../../kern/technik.js';
 
+/** Rand der Frontbilder in mm (frontbild) */
+export const FRONTRAND = 14;
 let motor = null;
 export const holeMotor = () => (motor ||= baueMotor());
 
@@ -34,18 +39,38 @@ function studio(renderer) {
   return rt.texture;
 }
 
+/** Bühne: weicher Verlauf wie im Konfigurator, Farben aus stil.css (--buehne-oben, --buehne-unten) */
+function verlauf(alt) {
+  const st = getComputedStyle(document.documentElement), c = document.createElement('canvas'); c.width = 128; c.height = 512;
+  const x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, 512); g.addColorStop(0, st.getPropertyValue('--buehne-oben').trim() || '#F4F5F6'); g.addColorStop(1, st.getPropertyValue('--buehne-unten').trim() || '#E2E4E6'); x.fillStyle = g; x.fillRect(0, 0, 128, 512);
+  // Feines Korn, sonst zeigen die wenigen Helligkeitsstufen Streifen
+  const p = x.getImageData(0, 0, 128, 512), d = p.data; for (let i = 0; i < d.length; i += 4) { const r = Math.random() * 2.4 - 1.2; d[i] += r; d[i + 1] += r; d[i + 2] += r; } x.putImageData(p, 0, 0);
+  alt?.dispose(); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
 function baueMotor() {
-  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: false });
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance', preserveDrawingBuffer: false });
   renderer.toneMapping = THREE.NeutralToneMapping;
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
   renderer.setPixelRatio(Math.min(2, devicePixelRatio)); initKit(renderer);
   const canvas = renderer.domElement; canvas.className = 'szene-bild'; canvas.tabIndex = 0; canvas.setAttribute('aria-label', '3D-Ansicht des Raums');
-  const scene = new THREE.Scene(); scene.background = new THREE.Color('#EEF1F3'); scene.environment = studio(renderer); scene.environmentIntensity = 0.8;
+  const scene = new THREE.Scene(); scene.background = verlauf(); scene.environment = studio(renderer); scene.environmentIntensity = 0.8;
   const camera = new THREE.PerspectiveCamera(38, 1, 0.05, 200); camera.position.set(6, 5, 9);
   const lenkung = new OrbitControls(camera, canvas); lenkung.enableDamping = true; lenkung.dampingFactor = 0.12; lenkung.maxPolarAngle = Math.PI * 0.497; lenkung.minDistance = 0.4; lenkung.maxDistance = 90; lenkung.zoomToCursor = true;
   const himmel = new THREE.HemisphereLight('#ffffff', '#b8bcc2', 0.34), sonne = new THREE.DirectionalLight('#ffffff', 1.8), kante = new THREE.DirectionalLight('#eef3ff', 0.5), fuell = new THREE.DirectionalLight('#f2f5fa', 0.4);
-  kante.position.set(-4, 3, -4); fuell.position.set(5, 2.2, 1.5); sonne.castShadow = true; sonne.shadow.mapSize.set(4096, 4096); sonne.shadow.bias = -0.0003; sonne.shadow.normalBias = 0.02; sonne.shadow.radius = 4;
+  kante.position.set(-4, 3, -4); fuell.position.set(5, 2.2, 1.5); sonne.castShadow = true; sonne.shadow.mapSize.set(4096, 4096); sonne.shadow.bias = -0.0003; sonne.shadow.normalBias = 0.02; sonne.shadow.radius = 7;
   scene.add(himmel, sonne, sonne.target, kante, fuell);
+  // Aufheller ohne Schatten, geht mit der Kamera mit: Fronten und Einbauten bleiben aus jeder Richtung lesbar, das Schwarz bleibt schwarz
+  const aufheller = new THREE.DirectionalLight('#ffffff', 0.8), blickrichtung = new THREE.Vector3(), seitlich = new THREE.Vector3(); scene.add(aufheller, aufheller.target);
+  const aufhellen = () => { blickrichtung.subVectors(camera.position, lenkung.target).normalize(); seitlich.set(0, 1, 0).cross(blickrichtung).normalize(); aufheller.position.copy(blickrichtung).multiplyScalar(5).addScaledVector(seitlich, -2.2); aufheller.position.y += 1.4; };
+  // Boden der Bühne: unsichtbar, fängt nur den Schatten. Unter einem Raum liegt darüber die Betonplatte, auf der Stützen und Wände stehen
+  const schattenboden = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShadowMaterial({ color: '#10161C', opacity: 0.14 })), platte = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ name: 'Rohboden', color: '#D3D6D8', roughness: 0.92, envMapIntensity: 0.9 }));
+  schattenboden.rotation.x = -Math.PI / 2; schattenboden.receiveShadow = platte.receiveShadow = platte.castShadow = true; scene.add(schattenboden, platte);
+  function boden(raum) {
+    const d = 0.09; aufheller.intensity = raum ? 0.6 : 0.8; platte.visible = !!raum; if (raum) { platte.scale.set(raum.breite / 1000 + 0.36, d, raum.tiefe / 1000 + 0.36); platte.position.y = -d / 2 - 0.002; }
+    schattenboden.position.y = raum ? -d - 0.004 : -0.001; schattenboden.scale.setScalar(raum ? Math.max(raum.breite, raum.tiefe) / 1000 * 4 : 14);
+  }
+  new MutationObserver(() => { scene.background = verlauf(scene.background); neuZeichnen(); }).observe(document.documentElement, { attributeFilter: ['data-thema'] });
 
   /* ---------- Zeichnen ---------- */
   let dreckig = true, laeuft = 0, zuletzt = 0, fahrt = null; const mit = new Set();
@@ -57,8 +82,20 @@ function baueMotor() {
     if (lenkung.update()) dreckig = true;
     for (const f of [...mit]) f(dt);
     if (mit.size) dreckig = true;
-    if (dreckig) { dreckig = false; renderer.render(scene, camera); anwerfen(); }
+    if (dreckig) { dreckig = false; aufhellen(); renderer.render(scene, camera); tempo(dt); anwerfen(); nahSpaeter(); }
   }
+  /* Nahansicht nachziehen: beim Bewegen nur, was fertig ist, im Stillstand den Rest bauen */
+  let nahUhr = 0, langsam = 0, letzteLage = '', ruht = 0;
+  const lageText = () => camera.matrixWorld.elements.map(v => v.toFixed(3)).join() + camera.projectionMatrix.elements[0].toFixed(4);
+  const nahSpaeter = (nach = 90) => { if (!nahUhr) nahUhr = setTimeout(nahPflegen, nach); };
+  function nahPflegen() {
+    nahUhr = 0; if (!canvas.isConnected || !aktuell.raum) return;
+    const lage = lageText(), steht = lage === letzteLage; letzteLage = lage; ruht = steht ? ruht + 1 : 0;
+    const { anders, offen } = nah.pflegen(camera, { bauen: ruht > 0 });
+    if (anders) neuZeichnen(); else if (offen || !steht) nahSpaeter(steht ? 10 : 90);
+  }
+  /** Fünfzehn langsame Bilder hintereinander: weniger Schränke in voller Genauigkeit */
+  function tempo(dt) { langsam = dt > 0.034 && dt < 0.1 ? langsam + 1 : 0; if (langsam > 15) { langsam = 0; nah.bremsen(); } }
   lenkung.addEventListener('change', () => neuZeichnen());
   lenkung.addEventListener('start', () => { fahrt = null; });
   canvas.addEventListener('webglcontextrestored', () => { scene.environment = studio(renderer); neuZeichnen(true); });
@@ -76,29 +113,38 @@ function baueMotor() {
     fahrt = { t: 0, dauer, vonP: camera.position.clone(), vonZ: lenkung.target.clone(), von: v, nach: n, fertig }; neuZeichnen();
   });
   /** Ganzer Raum oder ein Kasten { x0, x1, y0, y1, z0, z1 } in Metern im Bild; richtung = Blick von dort */
-  function einpassen(kasten, { richtung = [0.55, 0.62, 1], dauer = 0.7, luft = 1.12 } = {}) {
+  function einpassen(kasten, { richtung = [0.55, 0.62, 1], dauer = 0.7, luft = 1.1 } = {}) {
     const k = kasten || aktuell.kasten; if (!k) return Promise.resolve();
-    const m = [(k.x0 + k.x1) / 2, (k.y0 + k.y1) / 2, (k.z0 + k.z1) / 2], r = Math.hypot(k.x1 - k.x0, k.y1 - k.y0, k.z1 - k.z0) / 2, h = camera.fov * Math.PI / 360, w = Math.atan(Math.tan(h) * camera.aspect), d = r * luft / Math.sin(Math.min(h, w)), q = new THREE.Vector3(...richtung).normalize().multiplyScalar(d);
+    // Kleinster Abstand, bei dem alle acht Ecken im Bild liegen; luft = Rand als Faktor
+    const m = [(k.x0 + k.x1) / 2, (k.y0 + k.y1) / 2, (k.z0 + k.z1) / 2], q = new THREE.Vector3(...richtung).normalize(), rechts = new THREE.Vector3(0, 1, 0).cross(q).normalize(), hoch = q.clone().cross(rechts), th = Math.tan(camera.fov * Math.PI / 360), tw = th * camera.aspect, e = new THREE.Vector3(); let d = 0.3;
+    for (const x of [k.x0, k.x1]) for (const y of [k.y0, k.y1]) for (const zz of [k.z0, k.z1]) { e.set(x - m[0], y - m[1], zz - m[2]); d = Math.max(d, luft * Math.max(Math.abs(e.dot(rechts)) / tw, Math.abs(e.dot(hoch)) / th) + e.dot(q)); }
+    q.multiplyScalar(d);
     return kamera({ von: [m[0] + q.x, m[1] + q.y, m[2] + q.z], nach: m, dauer });
   }
 
   /* ---------- Modell ---------- */
-  const modell = new THREE.Group(), zusatz = new THREE.Group(); modell.name = 'Raum'; zusatz.name = 'Zusatz'; scene.add(modell, zusatz);
+  const modell = new THREE.Group(), zusatz = new THREE.Group(); modell.name = 'Raum'; zusatz.name = 'Zusatz';
   const aktuell = { projekt: null, raum: null, schrank: null, ansicht: '', w: null, treffer: [], kasten: null, dauer: 0 }, baukasten = createBaukasten({ basis: '/', name: 'Raum' }), beiNeu = new Set();
+  const nah = baueNah(baukasten); scene.add(modell, nah.gruppe, zusatz);
   const wegwerfen = w => w.traverse(o => { if (o.isMesh && !o.geometry.userData.shared) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); });
   function raumZeigen(projekt, raum, ansicht = {}) {
     const a = JSON.stringify(ansicht);
     if (aktuell.raum === raum && aktuell.schraenke === projekt.schraenke && aktuell.geraete === projekt.geraete && aktuell.ansicht === a) return aktuell;
     const t0 = performance.now(), neuerRaum = aktuell.raum?.id !== raum.id, w = anzeigen(baukasten, raumModell(projekt, raum, ansicht));
     einsetzen(w, { projekt, raum, schrank: null, schraenke: projekt.schraenke, geraete: projekt.geraete, ansicht: a, treffer: trefferKaesten(projekt, raum), kasten: { x0: -raum.breite / 2000, x1: raum.breite / 2000, y0: 0, y1: raum.hoehe / 1000, z0: -raum.tiefe / 2000, z1: raum.tiefe / 2000 } }, t0);
-    licht(Math.max(raum.breite, raum.tiefe) / 1000 * 0.75 + 2);
+    licht(Math.max(raum.breite, raum.tiefe) / 1000 * 0.75 + 2); boden(raum);
     if (neuerRaum) einpassen(null, { dauer: 0 });
     for (const f of beiNeu) f(aktuell);
     neuZeichnen(true); return aktuell;
   }
   function einsetzen(w, daten, t0) {
     if (aktuell.w) { modell.remove(aktuell.w); wegwerfen(aktuell.w); }
-    modell.add(w); w.updateMatrixWorld(true); Object.assign(aktuell, daten, { w, dauer: performance.now() - t0 });
+    // Eigene Geräte geändert: gemerkte Fassungen passen nicht mehr
+    if (aktuell.geraete !== daten.geraete || !daten.raum) nah.leeren();
+    // Bodenplatten in hellem Grau: so stehen Racks und Wände klar davor
+    w.traverse(o => { if (o.material?.name?.startsWith('Bild boden|')) o.material.color.set('#C6CBCF'); });
+    modell.add(w); w.updateMatrixWorld(true); if (daten.raum) nah.setzen(w); Object.assign(aktuell, daten, { w, dauer: performance.now() - t0 });
+    const da = new Set(); w.userData.bau.bausteine?.forEach((_, key) => da.add(key)); bausteineRaeumen(key => key.startsWith('technik|') || key.startsWith('ocp|') || da.has(key.replace(/(\|fern)?\|[\d.]+$/, '')));
   }
   /** Sonne und Schattenfeld für ein Modell mit s Metern Halbmesser */
   function licht(s) { const c = sonne.shadow.camera; sonne.position.set(s * 0.45, s * 1.3, s * 0.65); sonne.target.position.set(0, 0, 0); Object.assign(c, { left: -s, right: s, top: s, bottom: -s, near: 0.1, far: s * 4 }); c.updateProjectionMatrix(); }
@@ -112,7 +158,7 @@ function baueMotor() {
     const t0 = performance.now(), neu = aktuell.schrank?.id !== schrank.id, w = anzeigen(baukasten, schrankModell(projekt, schrank, tueren)), d = schrankDaten(projekt, schrank), m = schrankmasse(d.eintrag, d.v), { breite: B, hoehe: H, tiefe: T } = d.masse;
     const treffer = m.senkrecht ? [] : d.b.plaetze.filter(q => q.einbau).flatMap(q => { const f = m.felder.find(x => q.he >= x.start && q.he < x.start + x.n), t = (techVon(q.id)?.tiefe || 120) / 1000; return f ? [{ art: 'einbau', id: q.einbau.id, x: f.x / 1000, y: (f.y + (q.he - f.start) * f.einheit) / 1000, z: f.vorn / 1000 - t / 2, dreh: 0, b: (f.weite === 21 ? 0.537 : 0.4826), h: q.hoehe * f.einheit / 1000, t }] : []; });
     einsetzen(w, { projekt, raum: null, schrank, schraenke: projekt.schraenke, geraete: projekt.geraete, ansicht: tueren, treffer, kasten: { x0: -B / 2000, x1: B / 2000, y0: 0, y1: H / 1000, z0: -T / 2000, z1: T / 2000 } }, t0);
-    licht(2.6); tuerenStellen(tueren); if (neu) einpassen(null, { dauer: 0, richtung: [0.42, 0.22, 1], luft: 0.94 }); neuZeichnen(true); return aktuell;
+    licht(2.6); boden(null); tuerenStellen(tueren); if (neu) einpassen(null, { dauer: 0, richtung: [0.42, 0.22, 1], luft: 1.16 }); neuZeichnen(true); return aktuell;
   }
   /** Kästen zum Anklicken: Plätze der Reihen und freie Objekte, in Metern mit Drehung */
   function trefferKaesten(p, raum) {
@@ -145,7 +191,7 @@ function baueMotor() {
   function deckkraft(d) {
     // Wechselt „transparent“, muss der Werkstoff neu übersetzt werden, sonst zeichnet three.js ihn weiter deckend
     const setze = (m, werte) => { if (m.transparent !== werte.transparent) m.needsUpdate = true; Object.assign(m, werte); };
-    for (const [m, alt] of blass) setze(m, alt); blass.clear();
+    for (const [m, alt] of blass) setze(m, alt); blass.clear(); nah.aus(d < 1);
     if (d < 1 && aktuell.w) aktuell.w.traverse(o => { if (!o.isMesh) return; for (const m of [].concat(o.material)) if (!blass.has(m)) { blass.set(m, { transparent: m.transparent, opacity: m.opacity, depthWrite: m.depthWrite }); setze(m, { transparent: true, opacity: m.opacity * d, depthWrite: false }); } });
     neuZeichnen();
   }
@@ -153,11 +199,27 @@ function baueMotor() {
   async function foto({ breite = 1920, hoehe = 1080, hintergrund = '#ffffff', typ = 'image/png', guete = 0.92 } = {}) {
     const alt = renderer.getSize(new THREE.Vector2()), pr = renderer.getPixelRatio(), as = camera.aspect, bg = scene.background;
     scene.background = hintergrund ? new THREE.Color(hintergrund) : null; renderer.setPixelRatio(1); renderer.setSize(breite, hoehe, false); camera.aspect = breite / hoehe; camera.updateProjectionMatrix();
-    try { renderer.render(scene, camera); return await new Promise(ja => canvas.toBlob(ja, typ, guete)); } finally { scene.background = bg; renderer.setPixelRatio(pr); renderer.setSize(alt.x, alt.y, false); camera.aspect = as; camera.updateProjectionMatrix(); neuZeichnen(); }
+    try { aufhellen(); renderer.render(scene, camera); return await new Promise(ja => canvas.toBlob(ja, typ, guete)); } finally { scene.background = bg; renderer.setPixelRatio(pr); renderer.setSize(alt.x, alt.y, false); camera.aspect = as; camera.updateProjectionMatrix(); neuZeichnen(); }
+  }
+  /** Leerer Schrank ohne Türen, genau von vorn oder hinten gesehen, als Bildadresse (Promise). Das Bild ist so groß wie der Schrank, dazu links, rechts und oben FRONTRAND mm für Dach und Schrauben. So kann die 2D-Ansicht die Geräte maßstäblich darüberlegen */
+  const fronten = new Map(); let reihe = Promise.resolve();
+  function frontbild(projekt, schrank, seite = 'vorn') {
+    const e = planbar(schrank.produkt), v = { ...schrankWerteVon(projekt, { ...schrank, bestueckung: [] }), bestueckung: '', verkabelung: 'nein', blenden: '0' }, key = `${schrank.produkt}|${seite}|${JSON.stringify(v)}`;
+    if (!fronten.has(key)) { if (fronten.size > 40) { const [alt, bild] = fronten.entries().next().value; fronten.delete(alt); bild.then(URL.revokeObjectURL, () => {}); } fronten.set(key, reihe = reihe.catch(() => {}).then(() => frontRechnen(e, v, seite))); }
+    return fronten.get(key);
+  }
+  async function frontRechnen(e, v, seite) {
+    const { breite, hoehe, tiefe } = e.masse(v), [b, h, t] = [breite / 1000, hoehe / 1000, tiefe / 1000], r = FRONTRAND / 1000, s = seite === 'hinten' ? -1 : 1, w = anzeigen(baukasten, e.bauen(v, { grob: false, tueren: null }), { platz: 'front' }), szene = new THREE.Scene();
+    szene.environment = scene.environment; szene.environmentIntensity = 0.95; const von = (x, y, zz, st) => { const l = new THREE.DirectionalLight('#ffffff', st); l.position.set(x * s, y, zz * s); szene.add(l); }; von(-1.2, 1.4, 2.4, 1.5); von(1.6, 0.4, 2, 0.8); szene.add(new THREE.HemisphereLight('#ffffff', '#b8bcc2', 0.4));
+    // Dunkler Grund hinter dem Innenraum, sonst scheint die Seite durch
+    const grund = new THREE.Mesh(new THREE.PlaneGeometry(b - 0.05, h - 0.09), new THREE.MeshBasicMaterial({ color: '#141618', side: THREE.DoubleSide })); grund.position.set(0, h / 2 + 0.015, -s * (t / 2 - 0.03)); szene.add(w, grund);
+    const kam = new THREE.OrthographicCamera(-b / 2 - r, b / 2 + r, h / 2 + r, -h / 2, 0.01, t + 2); kam.position.set(0, h / 2, s * (t / 2 + 1)); kam.lookAt(0, h / 2, 0); szene.updateMatrixWorld(true);
+    const alt = renderer.getSize(new THREE.Vector2()), pr = renderer.getPixelRatio(), dicht = Math.min(1300, 3600 / Math.max(b, h));
+    try { renderer.setPixelRatio(1); renderer.setSize(Math.round((b + 2 * r) * dicht), Math.round((h + r) * dicht), false); renderer.render(szene, kam); return URL.createObjectURL(await new Promise(ja => canvas.toBlob(ja, 'image/webp', 0.9))); } finally { renderer.setPixelRatio(pr); renderer.setSize(alt.x, alt.y, false); wegwerfen(w); grund.geometry.dispose(); neuZeichnen(); }
   }
   function groesse(b, h) { if (!b || !h) return; renderer.setSize(b, h, false); camera.aspect = b / h; camera.updateProjectionMatrix(); neuZeichnen(); }
   const jedesBild = f => { mit.add(f); anwerfen(); return () => mit.delete(f); };
-  const api = { THREE, scene, camera, canvas, renderer, lenkung, aktuell, gruppe, gruppeLeeren, neuZeichnen, jedesBild, kamera, einpassen, foto, deckkraft, treffer, bodenpunkt, raumZeigen, schrankZeigen, beiNeuemModell: f => { beiNeu.add(f); return () => beiNeu.delete(f); } };
+  const api = { THREE, nah, scene, camera, canvas, renderer, lenkung, aktuell, gruppe, gruppeLeeren, neuZeichnen, jedesBild, kamera, einpassen, foto, frontbild, deckkraft, treffer, bodenpunkt, raumZeigen, schrankZeigen, beiNeuemModell: f => { beiNeu.add(f); return () => beiNeu.delete(f); } };
   return {
     api, groesse,
     /** Zeichenfläche in ein Element setzen → aushängen */

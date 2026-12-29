@@ -173,17 +173,32 @@ function lochwinkelEbenen(b, { H, T, k, zv, g, o }) {
 }
 
 /* ---------- Türen ---------- */
-/** Rahmenlose Glastür zwischen den Seitenflanschen, Band rechts: Klemmblöcke oben und unten, Schloss links auf halber Höhe */
-function glastuer(b, g, { B, H, k, zv, schloss, schild = 'hell', name = 'Tür' }) {
-  const [rand, spalt] = M('tuerRand'), w = B - 2 * rand, h = H - 2 * k - 2 * spalt, t = M('glas'), za = 2, xs = M('schloss') - rand, ym = h / 2;
-  const d = b.gruppe(name, [B / 2 - rand, k + spalt, zv - 0.5 - za], { in: g, bewegung: { art: 'tuer', id: 'tuer', name, winkel: -110 } });
-  b.kasten('Glastür ESG 4 mm', 'glas', -w, 0, 0, h, za - t, za, { r: 4, achse: 'z', loecher: [kreis(xs, ym, 22)], in: d });
-  const [bw, bh] = M('band');
-  for (const y of [0, h - bh]) {
-    b.kasten('Scharnierblock', 'schwarz', -bw, 0, y - 0.5, y + bh + 0.5, za + 0.05, za + 3, { r: 2, achse: 'z', in: d });
-    b.kasten('Scharnierblock', 'schwarz', -bw, 0, y - 0.5, y + bh + 0.5, za - t - 7, za - t - 0.05, { r: 2, achse: 'z', in: d });
+/** Klemmscharnier der Glastür: U-förmiges Klemmstück mit Endkappe, Klemmschraube und Drehstift (Produktfoto NT Boxen). y = Glaskante, s = Richtung nach außen, Bandseite bei x = 0 */
+function klemmscharnier(b, d, { y, s, za, t, ax, az }) {
+  const [bw, bh] = M('band'), kappe = M('bandKappe'), steg = 0.9, spanne = (a, c) => [Math.min(y + s * a, y + s * c), Math.max(y + s * a, y + s * c)];
+  for (const [name, x0, x1, vor] of b.fern ? [['Klemmscharnier', -bw, 0, 0]] : [['Klemmscharnier', -bw + kappe, 0, 0], ['Klemmscharnier Endkappe', -bw, -bw + kappe, 0.5]]) {
+    const [y0, y1] = spanne(-bh - vor, steg + vor / 2), rand = { r: vor ? 0.4 : 1, achse: 'z', in: d };
+    b.kasten(name, 'schwarz', x0, x1, y0, y1, za + 0.05, za + 3 + vor, rand);
+    b.kasten(name, 'schwarz', x0, x1, y0, y1, za - t - 7 - vor, za - t - 0.05, rand);
+    b.kasten(name, 'schwarz', x0, x1, ...spanne(0.05, steg + vor / 2), za - t - 0.05, za + 0.05, { in: d, still: true });
   }
-  b.dreh('Sicherungsring', 'kunststoff:#C3272B', [[9, 2]], [-7, h + 0.4, za - t - 3], 'y', { in: d, still: true });
+  if (b.fern) return;
+  const achse = s > 0 ? 'y' : '-y', oben = y + s * steg;
+  b.dreh('Klemmschraube', 'schwarz', [[4.6, 0.5], [3.4, 0.5]], [-bw + 6.5, oben, az], achse, { in: d, still: true });
+  b.dreh('Klemmschraube', 'schwarz', [[4.6, 0.5], [3.4, 0.5]], [-18, oben, az], achse, { in: d, still: true });
+  b.dreh('Drehstift', 'stahl', [[9, 0.4], [5, 1]], [-ax, oben, az], achse, { in: d, still: true });
+}
+/** Rahmenlose Glastür zwischen den Seitenflanschen, Band rechts: Klemmscharniere oben und unten, Schloss links auf halber Höhe. Drehachse ist der Stift der Scharniere */
+function glastuer(b, g, { B, H, k, zv, schloss, schild = 'hell', name = 'Tür' }) {
+  const [rand, spalt] = M('tuerRand'), w = B - 2 * rand, h = H - 2 * k - 2 * spalt, t = M('glas'), za = 2, xs = M('schloss') - rand, ym = h / 2, [ax, az] = [M('bandStift'), za - t - 3.5];
+  const dreh = b.gruppe(name, [B / 2 - rand - ax, k + spalt, zv - 0.5 - za + az], { in: g, bewegung: { art: 'tuer', id: 'tuer', name, winkel: -110 } }), d = b.gruppe('Türblatt', [ax, 0, -az], { in: dreh });
+  b.kasten('Glastür ESG 4 mm', 'glas', -w, 0, 0, h, za - t, za, { r: 4, achse: 'z', loecher: [kreis(xs, ym, 22)], in: d });
+  for (const s of [1, -1]) {
+    klemmscharnier(b, d, { y: s > 0 ? h : 0, s, za, t, ax, az });
+    // Lagerblech am Korpus, der Stift steht darin
+    const l = b.gruppe('Lagerblech', [B / 2 - rand, s > 0 ? H - k : k, zv - 0.5 - za], { in: g });
+    b.kasten('Lagerblech', 'schwarz', -21, 4, Math.min(0, -s * 1), Math.max(0, -s * 1), az - 6, za + 1, { r: 1.5, achse: 'y', in: l, still: true });
+  }
   // Klare Türpuffer am Korpus auf der Schlossseite
   const [px, py] = M('puffer');
   for (const y of [py, H - py]) b.dreh('Türpuffer', KLAR, [[11, 1.6], [8, 1.6]], [-B / 2 + px, y, zv - 8], 'z', { in: g, still: true });

@@ -1,13 +1,14 @@
 """Scharnier der IS-1 Türen (Zinkdruckguss schwarz): Türlappen mit zwei Rollen, Rahmenteil mit Mittelrolle, Stift und helle Anlaufscheiben.
-Aus den Produktfotos eingemessen: Lappen 60 × 30,5, Rollen Ø 14, Achse 0,75 neben der Türkante und 7 vor der Türfläche, Rollenteilung 17 / 26 / 17 mit Scheiben 1,2.
+Aus den Produktfotos eingemessen: Lappen 60 × 30,5, davon Platte 18 und Nut 5,8 (Colocationrack in RAL 9005 und Serverrack, ± 1), Rollen Ø 14, Achse 0,75 neben der Türkante und 7 vor der Türfläche, Rollenteilung 17 / 26 / 17 mit Scheiben 1,2.
 Nullpunkt: Mitte der Achse; Band rechts (Lappen nach −x). Für Band links um z drehen (oben und unten gleich)."""
 from basis import *
-SW, AX, AZ, D = 'kunststoff:#4C4D4E', 0.75, 7, 14
+SW, AX, AZ, D, PLATTE = 'pulver:#212224', 0.75, 7, 14, 18
 def bauen():
     r = D / 2; h = 30
-    # Türlappen: Platte 5,2 dick auf der Türfläche, Hohlkehle zur Rolle, Außenkanten gerundet
-    platte_ = quader(-(30.5 + AX), -4, -h, h, -AZ, -AZ + 5.2); platte_ = rund(platte_, 1.4, lambda e, m: m.x < -31 and abs(m.y) < 1 and m.z > -2 or abs(abs(m.y) - h) < 0.01 and m.z > -2 and abs(m.x) > 5); hals = Part.Face(zug([(-9.5, 0, -AZ), (-9.5, 0, -AZ + 5.2), (-6.4, 0, 2.6), (0, 0, 5), (0, 0, -AZ)])).extrude(V(0, 2 * h, 0)); hals.translate(V(0, -h, 0))
-    lappen = platte_.fuse(hals).fuse(rolle(D, 2 * h, (0, -h, 0), (0, 1, 0))).cut(quader(-7.7, 9, -13, 13, -20, 20)).removeSplitter()
+    # Türlappen: erhabene Platte 18 breit und 5,2 dick mit gerundeten Kanten, dann die Nut (am Grund ein Steg von 1,8 auf der Türfläche), dann die Rolle
+    kante = -(30.5 + AX); platte_ = quader(kante, kante + PLATTE, -h, h, -AZ, -AZ + 5.2); platte_ = rund(platte_, 1.4, lambda e, m: m.z > -AZ + 5)
+    steg = quader(kante + PLATTE - 3, -2, -h, h, -AZ, -AZ + 1.8)
+    lappen = platte_.fuse(steg).fuse(rolle(D, 2 * h, (0, -h, 0), (0, 1, 0))).cut(quader(-7.7, 9, -13, 13, -AZ + 1.85, 20)).cut(quader(-4.9, 9, -13, 13, -20, 20)).removeSplitter() # der Steg läuft hinter der Mittelrolle durch
     lappen = lappen.cut(rolle(6.1, 70, (0, -35, 0), (0, 1, 0)))
     scheiben = Part.makeCompound([rolle(12.6, 1.2, (0, y, 0), (0, 1, 0)).cut(rolle(6.1, 3, (0, y - 1, 0), (0, 1, 0))) for y in (-13, 11.8)]); stift = fase(rolle(6, 2 * h - 0.6, (0, -h + 0.3, 0), (0, 1, 0)), 0.5, lambda e, m: abs(abs(m.y) - h) < 1)
     # Rahmenteil: Mittelrolle, Arm um die Türkante, Platte auf der Lochfläche des Rahmens (20 hinter der Außenfläche, Tür 6 davor)

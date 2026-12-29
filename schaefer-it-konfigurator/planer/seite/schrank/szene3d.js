@@ -10,7 +10,7 @@ export function Schrankszene({ schrank, tueren, werkzeug }) {
   const auswahl = useZ(s => s.auswahl);
   useEffect(() => {
     const ab = holeMotor().einhaengen(el.current);
-    werkzeug.current = { einpassen: () => api.einpassen(null, { richtung: [0.42, 0.22, 1], luft: 0.94 }), hinten: () => api.einpassen(null, { richtung: [-0.42, 0.22, -1], luft: 0.94 }) };
+    werkzeug.current = { einpassen: () => api.einpassen(null, { richtung: [0.42, 0.22, 1], luft: 1.16 }), hinten: () => api.einpassen(null, { richtung: [-0.42, 0.22, -1], luft: 1.16 }) };
     return () => {
       werkzeug.current = null;
       api.gruppeLeeren('schrankwahl');

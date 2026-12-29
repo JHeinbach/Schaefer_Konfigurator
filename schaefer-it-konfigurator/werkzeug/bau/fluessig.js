@@ -156,7 +156,7 @@ export function manifold(b, ziel, { typ, uqd, x, y, z, kreis: kr = 'vor', anschl
     b.prisma('Halter Lasche', 'zink', { o: [0, y0, h - 3], t: 3, kontur: vieleck([[-h + 3.2, 0.2], [h, 0.2], [43.8, 9], [43.8, hh - 3.2], [5, hh - 3.2], [-h + 3.2, 15]].map(([a, c]) => [a * s, c * u])), loecher: fern ? [] : [16, 33].map(a => langloch(a * s, u * (hh - 20), 20, 7, true)), in: g });
   }
   // Kupplungen
-  for (const v of hoehen) b.baustein(`uqd|${uqd}|${kr}|${fern ? 1 : 0}`, `UQD${uqd} Kupplung`, q => kupplung(b, q, { d: uq, l: tip, farbe }), { pos: [s * h, v, 0], dreh: [0, s > 0 ? 0 : 180, 0], in: g, grob: fern });
+  for (const v of hoehen) b.baustein(`uqd|${uqd}|${kr}|${fern ? 1 : 0}`, `UQD${uqd} Kupplung`, (q, b) => kupplung(b, q, { d: uq, l: tip, farbe }), { pos: [s * h, v, 0], dreh: [0, s > 0 ? 0 : 180, 0], in: g, grob: fern });
   // Wasseranschluss Tri-Clamp, Kugelhahn mit Entleerung unten, Entlüftung oben
   const yt = ab(M('manifoldTri')), rx = s > 0 ? 'x' : '-x';
   b.dreh('Tri-Clamp-Stutzen', st, [[c1, 20, 38], [c2, 5, 38]], [s * h, yt, 0], rx, { in: g }); b.dreh('Klemmring', 'schwarz', [[c2 + 3, 3], [c2 + 15, 13], [c2 + 3, 3]], [s * (h + 17), yt, 0], rx, { in: g });

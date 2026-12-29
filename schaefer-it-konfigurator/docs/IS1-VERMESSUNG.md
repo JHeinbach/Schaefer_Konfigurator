@@ -20,7 +20,7 @@ Zeichnungen oder CAD-Daten der Konstruktion lagen nicht vor. Das Modell ist desh
 | Türinnenrahmen | umlaufend 54 ab Rahmenaußenkante | Server und Netzwerk offen |
 | Schließstange | Kröpfung 24 × 5 am Schließpunkt, Führung 37,5 daneben | Server und Netzwerk offen |
 | Dach | Lüfterausbrüche achteckig 118, Abstand 280,5 × 199,5; Trennfuge läuft durch die Bürstenöffnung | Katalog S. 16 und 24, entzerrt |
-| Scharnier | 60 hoch, 30,5 breit, Achse 7 vor der Tür | alle vier |
+| Scharnier | 60 hoch, 30,5 breit, Achse 7 vor der Tür; Platte 18 breit, Nut 5,8, dann die Rolle Ø 14 | alle vier, Nut an Colocation (RAL 9005) und Server |
 | Rahmenprofil | Lochfläche 20 hinter dem Außenmaß, Dichtkante 40,5 bis 43,5 | Zeichnung S. 14, Server offen |
 | Lochwinkel | Front 26, Tiefe 56,5, seitlich Langlöcher im 25-mm-Raster | Netzwerk offen, Katalog S. 29 |
 | Querträger | 23 hoch, bündig mit der Rahmeninnenkante, 7,5 vor der Ebene | Server offen |
@@ -45,6 +45,8 @@ Griffe, Verschluss, Scharniere, Füße und Kleinteile sind einzeln als Volumenk�
 | Schließblech, Scharnier, Eckverbinder, Krallen | nur Produktfotos, eingemessen | ± 1,5 |
 | Füße, Rollen, Rangierbügel, Schlösser, Leuchte, Kabelfinger, Lüfter | Hauptmaße aus dem Katalog, Form nach Katalogfoto | Einzelheiten ± 2 |
 
+Das Scharnier ist im EMKA-Programm nicht zu finden (139 Artikel für aufliegende Türen durchgesehen, 29.12.2026). Am nächsten kommen 1110-U140 und 1110-U142 (Maß 25, am Rahmen mit Senkschraube M6), sie haben aber eine schmalere Platte und ragen nur 3,5 über die Türkante. Form und Farbe folgen deshalb den Fotos; das Bild oben zeigt das Scharnier noch ohne Nut.
+
 Welcher EMKA-Artikel genau verbaut ist, steht in keinem SCHÄFER-Dokument. Die Zuordnung stützt sich auf Umriss, Höhe, Lochbild und das Zeichen auf der Zylinderabdeckung.
 
 ## Vergleich, links Foto, rechts Modell
@@ -64,6 +66,7 @@ Licht und Farbton der Vergleichsbilder sind vereinfacht, es geht um Form und Lag
 - Lage der Scharniere bei Höhe 1.200, 1.800 und 2.200 (einteilige Tür): nächster Rasterpunkt wie bei den gemessenen Türen
 - Fenster geteilter Türen: aus kleinen Katalogbildern (S. 25), ± 8 mm
 - Schließpunkte bei Höhe 1.800: ± 750 statt ± 875, weil der Rasterpunkt sonst 24 mm neben der Türkante läge
+- Scharniere geteilter Türen in einer Reihe: Mit den eingemessenen Werten ragt die Rolle 4 mm über das Rastermaß, bei zwei geteilten Türen nebeneinander überdecken sich die Rollen um 8 mm. Das echte Teil muss dort anders sitzen, dafür fehlt eine Zeichnung
 - Leitung der verkabelten e-locks: Verlauf in der Tür und Austritt am unteren Scharnier angenommen
 - Dicke und Rand der Türdichtung ± 3, Form unter der Zylinderabdeckung und Innenseite der Griffe nur nach den Ansichten des Herstellers
 - Hintere 19-Zoll-Ebene: Auf dem Foto steht sie bei etwa 675 mm, im Katalog bei 747 mm. Im Modell gilt der Katalog, die Ebene ist verstellbar
