@@ -17,14 +17,14 @@ Stand: Dezember 2026. Für die externe Prüfung und den Betrieb. Jede Maßnahme 
 | Admin-Seite einrahmen oder fernsteuern | `frame-ancestors 'none'`, `X-Frame-Options: DENY`, `Cross-Origin-Opener-Policy: noopener-allow-popups`. | `http.js` |
 | Einladungslinks erraten | 30 Versuche je Netz in 15 Minuten; 256-Bit-Zufall. | `api.js` |
 
-Alle Admin-Konten sind gleichberechtigt (keine Rollen). Jede Änderung steht im Protokoll (Team & Einstellungen).
+Jedes Konto hat eine Rolle (`ROLLEN` in `konten.js`): `admin` darf alles, `produkte` pflegt Produkte und Anfragen, `anfragen` nur Anfragen, `planung` nur den IT-Planer (im Admin-Bereich sieht diese Rolle nur das eigene Konto). Jede Änderung steht im Protokoll (Team & Einstellungen).
 
 ## 2. Daten abgreifen
 
 - **Anfragen, CSV, PDF, Team, E-Mail-Zugang, Produktversionen, ZIP-Inhalte, Teile-Varianten:** nur über `/api/admin/…`, also mit Sitzung, Zwei-Faktor und Admin-Schlüssel. Ein Test ruft jede Admin-Route ohne Anmeldung auf (401).
 - **SMTP-Passwort:** verschlüsselt in der Datenbank, verlässt den Server nie (auch nicht an Admins), geht nie an einen anderen Server oder Login.
 - **Entwürfe:** `/api/produkt/…?entwurf=1` und `/pakete/<produkt>/<stand>/…` einer nicht veröffentlichten Version nur mit Anmeldung und Zwei-Faktor; sonst 404. Öffentlich ist nur die veröffentlichte Version eines sichtbaren Produkts und ältere. Entwürfe tragen `Cache-Control: private, no-store` (kein CDN).
-- **Preise** verlassen den Server nie.
+- **Preise** verlassen den Server nie über den öffentlichen Konfigurator. Nur der IT-Planer bekommt sie, und nur nach Anmeldung mit Zwei-Faktor und dem Recht `planung` (`/api/planer/preise`).
 - **Vercel Blob** (nur beim Betrieb auf Vercel) ist öffentlich lesbar. Dort liegen nur Dateien von Produktpaketen (Modelle, Bilder, Texte) unter ihrer SHA-256-Prüfsumme – nicht zu erraten, aber kein Geheimnis. Kundendaten liegen nie dort. Auf dem eigenen Server gibt es das nicht: Dateien kommen nur über `/pakete/…` mit der Prüfung oben.
 
 ## 3. Produkte verändern

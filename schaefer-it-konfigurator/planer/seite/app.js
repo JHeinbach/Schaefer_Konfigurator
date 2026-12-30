@@ -75,7 +75,7 @@ async function adresseLesen() {
     if (!p) { if (z.projekt) projektOeffnen(null); return; }
     if (z.projekt?.id !== p) {
       const projekt = await speicher.holen(p).catch(() => null);
-      if (!projekt) { melden('Dieses Projekt liegt nicht in diesem Browser.', { art: 'fehler' }); if (z.projekt) projektOeffnen(null); history.replaceState(null, '', '#/'); return; }
+      if (!projekt) { /* die Startseite zeigt dazu ihren eigenen Hinweis */ if (z.projekt) projektOeffnen(null); history.replaceState(null, '', '#/'); return; }
       projektOeffnen(projekt, { raumId: r, modul: m && modulVon(m).id });
     } else setzen({ ...(m ? { modul: modulVon(m).id } : {}), ...(r ? { raumId: r } : {}) });
   } finally { ausAdresse = false; }
@@ -96,7 +96,7 @@ async function start() {
     koerperLaden(name => fetch(`/werkzeug/bau/koerper/${name}`).then(r => r.json())),
   ]);
   produkteSetzen(produkte.produkte || produkte);
-  if (schluessel()) api('/planer/ich').then(konto => setzen({ konto }), () => {});
+  if (schluessel()) api('/planer/ich').then(a => setzen({ konto: a.konto || null }), () => {});
   const kunde = location.pathname.match(/^\/planer\/ansicht\/([\w-]+)/);
   const el = document.getElementById('app');
   if (kunde) { const { kundenansicht } = await import('./zeigen/kunde.js'); el.replaceChildren(); kundenansicht(el, kunde[1]); return; }

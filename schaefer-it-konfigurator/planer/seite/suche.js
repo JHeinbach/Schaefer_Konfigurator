@@ -1,5 +1,5 @@
 /* Befehlssuche (⌘K): Module, Räume, Schränke und alle angemeldeten Aktionen */
-import { html, Symbol, klassen, tasteText, useEffect, useMemo, useRef, useState } from './ui.js';
+import { html, Symbol, klassen, tasteText, useEffect, useLayoutEffect, useMemo, useRef, useState } from './ui.js';
 import { aktionen, setzen, useZ, waehlen, z } from './zustand.js';
 import { FERTIG } from './module.js';
 
@@ -29,7 +29,7 @@ function Fenster() {
   const treffer = useMemo(() => alle.map(e => ({ e, p: punkte(e, worte) })).filter(x => x.p).sort((a, b) => b.p - a.p).slice(0, 60).map(x => x.e), [t]);
   const gruppen = [...new Set(treffer.map(e => e.gruppe))].map(g => ({ g, l: treffer.filter(e => e.gruppe === g) })), flach = gruppen.flatMap(x => x.l);
   const zu = () => setzen({ suche: false }), los = e => { zu(); e?.tun(); };
-  useEffect(() => { feld.current.focus(); }, []);
+  useLayoutEffect(() => { feld.current.focus(); }, []); // vor dem Zeichnen, sonst gehen schnell getippte Buchstaben verloren
   useEffect(() => { liste.current?.querySelector('.an')?.scrollIntoView({ block: 'nearest' }); }, [i, t]);
   const taste = e => {
     if (e.key === 'ArrowDown') setzeI((i + 1) % Math.max(1, flach.length)); else if (e.key === 'ArrowUp') setzeI((i - 1 + flach.length) % Math.max(1, flach.length));
