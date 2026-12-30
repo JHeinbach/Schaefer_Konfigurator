@@ -78,7 +78,7 @@
 .projekt-kopf h1:hover .knopf, .projekt-kopf h1 .knopf:focus-visible { opacity: 1; }
 .projekt-kopf p { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; min-height: 28px; margin-top: 4px; color: var(--text-2); font-size: var(--g-l); }
 .projekt-kopf .knopf.neben { margin-top: 6px; } .projekt-kopf > .knopf.still { margin-top: 6px; }
-.projekt-zahlen { display: grid; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); margin: 0; padding: 20px 6px; border-radius: var(--r-l); background: var(--flaeche); }
+.projekt-zahlen { display: grid; grid-template-columns: repeat(6, auto); gap: 18px 0; margin: 0; padding: 20px 6px; border-radius: var(--r-l); background: var(--flaeche); }
 .projekt-zahlen > div { display: grid; align-content: start; gap: 1px; padding: 0 20px; }
 .projekt-zahlen > div + div { box-shadow: -1px 0 0 var(--linie); }
 .projekt-zahlen dt, .projekt-zahlen span { color: var(--text-3); font-size: var(--g-s); }
@@ -148,7 +148,7 @@
 .konto-felder { gap: 16px; } .konto-fehler { padding: 10px 14px; border-radius: var(--r); background: var(--fehler-zart); color: var(--fehler); }
 .konto-qr { justify-self: center; width: 200px; padding: 12px; border-radius: var(--r); background: #fff; } .konto-qr svg { width: 100%; height: auto; }
 .neu-felder { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 16px; }
-.neu-vorlagen { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+.neu-vorlagen { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 14px; }
 .neu-vorlage { display: grid; gap: 10px; padding-bottom: 12px; border-radius: var(--r-l); box-shadow: inset 0 0 0 1px var(--linie-2); overflow: hidden; } .neu-vorlage .zeile-text { padding: 0 14px; } .neu-vorlage:hover { box-shadow: inset 0 0 0 1px var(--text-3); }
 .neu-vorlage.an { background: var(--flaeche-2); box-shadow: 0 0 0 1.5px var(--marke); } .neu-vorlage .zeile-text > span { white-space: normal; }
 .uebernehmen .register { margin: -6px 0 12px; padding: 0; } .uebernehmen .dialog-fuss .dehnen { flex: 1; } .uebernehmen .dialog-inhalt { min-height: 380px; }
@@ -164,10 +164,13 @@
 .konto-knopf { display: grid; place-items: center; flex: none; width: var(--h); height: var(--h); margin-left: 4px; border-radius: 50%; color: var(--text-2); font-size: var(--g-s); font-weight: 600; letter-spacing: .02em; } .konto-knopf:hover, .konto-knopf[aria-expanded="true"] { background: var(--flaeche-3); }
 .konto-knopf.an { background: var(--marke-zart); color: var(--marke-text); }
 
+@media (max-width: 1240px) { .projekt-zahlen { grid-template-columns: repeat(3, minmax(0, 1fr)); } .projekt-zahlen > div:nth-child(4) { box-shadow: none; } }
+@media (max-width: 560px) { .projekt-zahlen { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
 /* ---------- 6. Fußzeile, schmale Fenster ---------- */
 /* In der Übersicht stehen die Zahlen des ganzen Projekts in der Mitte; die des offenen Raums wären dort doppelt */
 .huelle:has(.mitte[data-modul="projekt"]) .fuss > :is(.fuss-werte, .ampel) { visibility: hidden; }
 @media (min-width: 981px) { .huelle:has(.mitte[data-modul="projekt"]) { grid-template-rows: var(--kopf) minmax(0, 1fr) var(--rand); } .huelle:has(.mitte[data-modul="projekt"]) .fuss > * { display: none; } }
 @media (max-width: 1140px) { .speicherstand { padding: 0 9px; } .speicherstand:is(.warnung, .fehler) span { display: inline; } }
 @media (max-width: 1240px) { .startseite .start-vorlagen { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 860px) { .startseite .start-vorlagen { grid-template-columns: repeat(2, minmax(0, 1fr)); } .beispiele { grid-template-columns: minmax(0, 1fr); } .startseite { gap: 40px; } .start-held { padding: 28px 24px; } .start-held img { opacity: .35; width: 100%; mask-image: none; } .start-leiste .register { width: 100%; padding: 0; order: 3; } .start-suche, .start-filter { flex: 1 1 150px; width: auto; } .neu-felder { grid-template-columns: 1fr; } .projekt-kopf { flex-wrap: wrap; } }
+@media (max-width: 860px) { .startseite .start-vorlagen { grid-template-columns: repeat(2, minmax(0, 1fr)); } .beispiele { grid-template-columns: minmax(0, 1fr); } .startseite { gap: 40px; } .start-held { padding: 28px 24px 236px; } .start-held img { top: auto; bottom: 0; height: 220px; width: 100%; mask-image: none; } .start-leiste .register { width: 100%; padding: 0; order: 3; } .start-suche, .start-filter { flex: 1 1 150px; width: auto; } .neu-felder { grid-template-columns: 1fr; } .projekt-kopf { flex-wrap: wrap; } }

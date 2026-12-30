@@ -7848,7 +7848,7 @@
   {
    "id": "kabelmanager",
    "role": "option",
-   "name": "Kabelmanager vertikal",
+   "name": "Kabelmanager vertikal, vordere 19-Zoll-Ebene auf 162 mm versetzt",
    "qty": "{breite} / 100 - 6",
    "keys": [
     "breite",
@@ -7938,24 +7938,6 @@
      ]
     }
    ]
-  },
-  {
-   "id": "rangierraum",
-   "role": "option",
-   "name": "Vordere 19-Zoll-Ebene 162 mm hinter der Vorderkante einbauen (Kabelmanager)",
-   "qty": 1,
-   "sap": "",
-   "text": "Vordere 19-Zoll-Ebene 162 mm hinter der Vorderkante einbauen (Kabelmanager)",
-   "when": [
-    {
-     "c": "kabel",
-     "in": [
-      "manager"
-     ]
-    }
-   ],
-   "group": "Zubehör",
-   "missing": "ignore"
   },
   {
    "id": "systemtraeger",

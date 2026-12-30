@@ -207,8 +207,9 @@ const variantenGemerkt = merken((raum, schraenke, geraete, annahmen, p) => {
     const ohne = schnell(p, raum, { einhausung: 'ohne' });
     if (mit.dauer && ohne.dauer) {
       const k = klemme(ohne.raum.max - mit.raum.max, 0, 10);
-      if (w.einhausung === 'kalt' && k > 0.2) dazu('ohne-einhausung', 'Ohne Einhausung', `Warme Luft mischt sich bei. Für den gleichen Lufteintritt muss das Wasser ${zahlDe(k)} K kälter sein.`, { vorlauf: Math.max(6, e0.vorlauf - k) }, { vergleich: true });
-      if (w.einhausung !== 'kalt' && k > 0.2) dazu('einhausung', 'Kaltgang einhausen', `Kalt und warm bleiben getrennt. Das Wasser darf ${zahlDe(k)} K wärmer sein.`, { vorlauf: Math.min(28, e0.vorlauf + k) }, { tun: [{ name: 'raum.aendern', args: { raum: raum.id, w: { einhausung: 'kalt' } } }, { name: 'strom.energie', args: { raum: raum.id, vorlauf: Math.round(Math.min(28, e0.vorlauf + k)) } }] });
+      const kText = `${k >= 10 ? 'mindestens ' : ''}${zahlDe(k)} K`;
+      if (w.einhausung === 'kalt' && k > 0.2) dazu('ohne-einhausung', 'Ohne Einhausung', `Warme Luft mischt sich bei. Für den gleichen Lufteintritt muss das Wasser ${kText} kälter sein.`, { vorlauf: Math.max(6, e0.vorlauf - k) }, { vergleich: true });
+      if (w.einhausung !== 'kalt' && k > 0.2) dazu('einhausung', 'Kaltgang einhausen', `Kalt und warm bleiben getrennt. Das Wasser darf ${kText} wärmer sein.`, { vorlauf: Math.min(28, e0.vorlauf + k) }, { tun: [{ name: 'raum.aendern', args: { raum: raum.id, w: { einhausung: 'kalt' } } }, { name: 'strom.energie', args: { raum: raum.id, vorlauf: Math.round(Math.min(28, e0.vorlauf + k)) } }] });
     }
   }
   if (nass) for (const k of [2, 4]) if (e0.vorlauf + k <= 26) dazu(`wasser-${k}`, `Kaltwasser ${zahlDe(e0.vorlauf + k)} °C`, `${k} K wärmer als geplant. Die freie Kühlung läuft öfter.`, { vorlauf: e0.vorlauf + k }, { tun: [{ name: 'strom.energie', args: { raum: raum.id, vorlauf: e0.vorlauf + k } }] });

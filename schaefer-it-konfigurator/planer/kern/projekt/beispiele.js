@@ -76,7 +76,7 @@ function technikraum() {
 
 /* ---------- 2. Rechenzentrum mit zwei Kaltgängen ---------- */
 function rechenzentrum() {
-  const w = werkbank({ name: 'Beispiel: Rechenzentrum mit zwei Kaltgängen', kunde: 'Musterstadt IT-Dienste', ort: 'Musterstadt', notiz: 'Neubau mit zwei Brandabschnitten. Der zweite Kaltgang wird später belegt.' });
+  const w = werkbank({ name: 'Beispiel: Rechenzentrum mit zwei Kaltgängen', kunde: 'Musterstadt IT-Dienste', ort: 'Musterstadt', notiz: 'Neubau mit zwei Kaltgängen. Offen ist nur noch die Bauart der Kühler.' });
   const masse = { breite: 11400, tiefe: 11400, hoehe: 3200, doppelboden: 600 };
   const raum = w.raum('Rechenzentrum', masse, { einhausung: 'kalt', kuehlerart: 'enterprise' });
   const t = w.schraenke({ s: 'server', n: 'netz', c: 'core', d: 'speicher', u: { vorlage: 'usv', lastKw: 120 } });

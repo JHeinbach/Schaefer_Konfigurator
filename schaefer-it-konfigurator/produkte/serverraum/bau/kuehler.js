@@ -683,7 +683,7 @@ export function ivu(b, ziel, { B, H, x, y }) {
   const breit = Math.max(wf, d + 30);
   const f = (w - breit) / 2;
   const oeffnungen = ys.map(v => kreis(v, f > 6 ? breit / 2 : w / 2, d + 1));
-  b.kant('Gehäuse IVU', lack, { o: [w / 2, 0, 2], u: NX, v: Z, laenge: h, punkte: f > 6 ? [[0, 0], [0, T - 40], [f, T - 3.5], [w - f, T - 3.5], [w, T - 40], [w, 0]].reverse() : [[0, 0], [0, T - 3.5], [w, T - 3.5], [w, 0]].reverse(), t: 1.5, r: 2, loecher: f > 6 ? [null, null, oeffnungen] : [null, oeffnungen], in: g });
+  b.kant('Gehäuse IVU', lack, { o: [w / 2, 0, 2], u: NX, v: Z, laenge: h, punkte: f > 6 ? [[0, 0], [0, T - 42], [f, T - 5.1], [w - f, T - 5.1], [w, T - 42], [w, 0]].reverse() : [[0, 0], [0, T - 5.1], [w, T - 5.1], [w, 0]].reverse(), t: 1.5, r: 2, loecher: f > 6 ? [null, null, oeffnungen] : [null, oeffnungen], in: g });
   for (const yy of [0, h - 1.5]) b.kasten('Stirnblech', lack, -w / 2 + 2, w / 2 - 2, yy, yy + 1.5, 2, T - 42, { in: g });
   const bleche = [[0, feld], [feld, feld + mitte], [feld + mitte, h]];
   bleche.forEach(([a, e], i) => {
@@ -742,7 +742,7 @@ export function slotIn(b, ziel, { T, seite, oben, x0, y }) {
     b.wanne(innen ? 'Seitenblech innen' : 'Seitenblech außen', 'zink', { b: l, h: yb - ya, t: 1, r: 1, kanten: { oben: [B / 2 - 2], unten: [B / 2 - 2] }, kantLoecher: { oben: durch(oben ? rohre : [], true), unten: durch(oben ? [ablauf] : [...rohre, ablauf], false) }, loecher, in: m });
   }
   b.kasten('Rückblech', 'zink', -B / 2 + 1.2, B / 2 - 1.2, ya + 2.2, yb - 2.2, -zv, -zv + 1, { in: g });
-  for (const v of ys) axialluefter(b, g, [-s * (B / 2 - 5.2), v, -zv + 130], { d: d - 20, dreh: [0, -s * 90, 0], fluegel: 7, ringe: 6, tiefe: 56, ring: 'zink', name: 'Ventilator' });
+  for (const v of ys) axialluefter(b, g, [-s * (B / 2 - 13), v, -zv + 130], { d: d - 20, dreh: [0, -s * 90, 0], fluegel: 7, ringe: 6, tiefe: 56, ring: 'zink', name: 'Ventilator' });
   // Wärmeübertrager hinter den Gittern, blau beschichtet
   const lc = L - 370;
   const c = b.gruppe('Wärmeübertrager', [-32, ya + 10, zg - 26], { dreh: [0, 90, 0], in: g });

@@ -12,6 +12,9 @@ import { adresse, mappe } from './xlsx.js';
 const STATUS = { dabei: 'enthalten', optional: 'optional', bauseits: 'stellt der Kunde' };
 const tag = iso => { const d = iso ? new Date(`${iso}T12:00:00`) : new Date(); return d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }); };
 
+/** Summe, die ohne jeden Preis „auf Anfrage“ zeigt statt 0 €. Trägt jemand in Excel einen Preis ein, rechnet sie von selbst */
+const oderAnfrage = (f, cent, offen) => (offen ? { f: `IF(${f}=0,"auf Anfrage",${f})`, v: cent ? cent / 100 : 'auf Anfrage' } : { f, v: cent / 100 });
+
 /** Blatt „Angebot“: Positionen mit Formeln, darunter die Summen */
 function angebotBlatt(p, k, mitPreis) {
   const a = p.angebot;
@@ -44,29 +47,32 @@ function angebotBlatt(p, k, mitPreis) {
       const n = zeilen.length + 1;
       const [von, bis] = [n + 1, n + g.zeilen.length];
       zeilen.push([{ v: g.nr, s: 'gruppe' }, { v: g.titel + (g.unter ? `, ${g.unter}` : ''), s: 'gruppe' }, { v: '', s: 'gruppe' }, { v: '', s: 'gruppe' }, { v: '', s: 'gruppe' }, { v: '', s: 'gruppe' }, { v: '', s: 'gruppe' },
-        ...(mitPreis ? [{ v: '', s: 'gruppe' }, { v: '', s: 'gruppe' }, { v: '', s: 'gruppe' }, { f: `SUMIF(${adresse(G, von)}:${adresse(G, bis)},"${fest || STATUS.dabei}",${adresse(K, von)}:${adresse(K, bis)})`, v: g.summe / 100, s: 'euroGross' }] : [])]);
+        ...(mitPreis ? [{ v: '', s: 'gruppe' }, { v: '', s: 'gruppe' }, { v: '', s: 'gruppe' }, { ...oderAnfrage(`SUMIF(${adresse(G, von)}:${adresse(G, bis)},"${fest || STATUS.dabei}",${adresse(K, von)}:${adresse(K, bis)})`, g.summe, g.offen > 0), s: 'euroGross' }] : [])]);
       for (const z of g.zeilen) zeile(z, fest && z.status === 'dabei' ? fest : undefined);
     }
   };
   gruppen(k.gruppen);
   const ende = zeilen.length;
+  const s = k.summen;
   if (mitPreis) {
-    const s = k.summen;
     const bereich = (sp, von = kopf + 1) => `${adresse(sp, von)}:${adresse(sp, Math.max(ende, von))}`;
     // Überschriften der Abschnitte haben keinen Status und zählen deshalb nicht doppelt
     const summe = (name, f, v, stil = 'euro', davor = null) => { zeilen.push([null, null, { v: name, s: stil === 'euro' ? 'text' : 'fettLinie' }, ...Array(5).fill(stil === 'euro' ? null : { v: '', s: 'fettLinie' }), davor ?? (stil === 'euro' ? null : { v: '', s: 'fettLinie' }), stil === 'euro' ? null : { v: '', s: 'fettLinie' }, { f, v, s: stil }]); return zeilen.length; };
+    const alles = `SUMIF(${bereich(G)},"${STATUS.dabei}",${bereich(K)})`;
     zeilen.push([]);
-    const pos = summe('Summe der Positionen', `SUMIF(${bereich(G)},"${STATUS.dabei}",${bereich(K)})`, s.zeilen / 100);
-    let letzte = adresse(K, pos);
-    const auf = a.aufschlag > 0 ? summe(a.aufschlagName, `ROUND(${letzte}*${adresse(I, zeilen.length + 1)},2)`, s.aufschlag / 100, 'euro', { v: a.aufschlag / 100, s: 'prozent' }) : 0;
-    const basis = auf ? `(${letzte}+${adresse(K, auf)})` : letzte;
-    const rab = a.rabatt > 0 ? summe('Rabatt', `-ROUND(${basis}*${adresse(I, zeilen.length + 1)},2)`, -s.rabatt / 100, 'euro', { v: a.rabatt / 100, s: 'prozent' }) : 0;
-    letzte = [adresse(K, pos), auf && adresse(K, auf), rab && adresse(K, rab)].filter(Boolean).join('+');
-    const netto = summe('Netto', letzte, s.netto / 100, 'euroFett');
-    const mwst = summe('Mehrwertsteuer', `ROUND(${adresse(K, netto)}*${adresse(I, zeilen.length + 1)},2)`, s.mwst / 100, 'euro', { v: a.mwst / 100, s: 'prozent' });
-    summe('Brutto', `${adresse(K, netto)}+${adresse(K, mwst)}`, s.brutto / 100, 'euroFett');
+    if (s.mitPreis) {
+      const pos = summe('Summe der Positionen', alles, s.zeilen / 100);
+      let letzte = adresse(K, pos);
+      const auf = a.aufschlag > 0 ? summe(a.aufschlagName, `ROUND(${letzte}*${adresse(I, zeilen.length + 1)},2)`, s.aufschlag / 100, 'euro', { v: a.aufschlag / 100, s: 'prozent' }) : 0;
+      const basis = auf ? `(${letzte}+${adresse(K, auf)})` : letzte;
+      const rab = a.rabatt > 0 ? summe('Rabatt', `-ROUND(${basis}*${adresse(I, zeilen.length + 1)},2)`, -s.rabatt / 100, 'euro', { v: a.rabatt / 100, s: 'prozent' }) : 0;
+      letzte = [adresse(K, pos), auf && adresse(K, auf), rab && adresse(K, rab)].filter(Boolean).join('+');
+      const netto = summe('Netto', letzte, s.netto / 100, 'euroFett');
+      const mwst = summe('Mehrwertsteuer', `ROUND(${adresse(K, netto)}*${adresse(I, zeilen.length + 1)},2)`, s.mwst / 100, 'euro', { v: a.mwst / 100, s: 'prozent' });
+      summe('Brutto', `${adresse(K, netto)}+${adresse(K, mwst)}`, s.brutto / 100, 'euroFett');
+    } else { const x = oderAnfrage(alles, 0, true); summe('Netto', x.f, x.v, 'euroFett'); }
     if (s.offen) zeilen.push([null, null, { v: `${s.offen} Artikel auf Anfrage, nicht in der Summe`, s: 'leise' }]);
-    if (s.optionalArtikel) summe('Optional, nicht enthalten', `SUMIF(${bereich(G)},"${STATUS.optional}",${bereich(K)})`, s.optional / 100);
+    if (s.optionalArtikel) { const x = oderAnfrage(`SUMIF(${bereich(G)},"${STATUS.optional}",${bereich(K)})`, s.optional, s.optionalOffen > 0); summe('Optional, nicht enthalten', x.f, x.v); }
   }
   for (const x of k.alternativen) {
     zeilen.push([], [{ v: `Alternative: ${x.raum.name} statt ${x.statt.name}, nicht in der Summe`, s: 'fett', ueber: 4 }]);

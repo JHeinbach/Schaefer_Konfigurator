@@ -19,9 +19,9 @@ function Summen({ p, k }) {
     ${s.offen > 0 && html`<p class="angebot-offen">${s.mitPreis ? offenText(s.offen) : `${zahl(s.offen)} Artikel ohne Preis`}</p>`}
     ${s.mitPreis && html`<dl>
       ${(s.aufschlag > 0 || s.rabatt > 0) && reihe('Positionen', betrag(s.zeilen))}
-      ${s.aufschlag > 0 && reihe(`${a.aufschlagName} ${zahl(a.aufschlag, 1)} %`, `+ ${betrag(s.aufschlag)}`)}
-      ${s.rabatt > 0 && reihe(`Rabatt ${zahl(a.rabatt, 1)} %`, `− ${betrag(s.rabatt)}`)}
-      ${reihe(`Mehrwertsteuer ${zahl(a.mwst, 1)} %`, betrag(s.mwst))}
+      ${s.aufschlag > 0 && reihe(`${a.aufschlagName} ${zahl(a.aufschlag, null)} %`, `+ ${betrag(s.aufschlag)}`)}
+      ${s.rabatt > 0 && reihe(`Rabatt ${zahl(a.rabatt, null)} %`, `− ${betrag(s.rabatt)}`)}
+      ${reihe(`Mehrwertsteuer ${zahl(a.mwst, null)} %`, betrag(s.mwst))}
       ${reihe('Brutto', betrag(s.brutto), 'fett')}
       ${s.optionalArtikel > 0 && reihe('Optional, nicht enthalten', s.optionalOffen === s.optionalArtikel ? 'auf Anfrage' : betrag(s.optional))}
     </dl>`}</div>`;

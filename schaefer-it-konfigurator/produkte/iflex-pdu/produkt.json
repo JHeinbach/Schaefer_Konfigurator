@@ -376,7 +376,7 @@
      "nein"
     ]
    },
-   "message": "In der 19-Zoll-Länge ist kein Platz für das Schutzmodul."
+   "message": "Mit Schutzmodul gibt es für die waagerechte PDU keine veröffentlichte Länge. Bitte anfragen."
   }
  ],
  "positions": [
@@ -1011,6 +1011,42 @@
      ]
     }
    ]
+  },
+  {
+   "id": "sonderfarbe",
+   "role": "option",
+   "name": "Sonderausführung auf Anfrage: Gehäuse {farbe.name}",
+   "qty": 1,
+   "sap": "",
+   "text": "Sonderausführung auf Anfrage: Gehäuse {farbe.name}",
+   "when": [
+    {
+     "c": "farbe",
+     "notIn": [
+      "schwarz"
+     ]
+    }
+   ],
+   "group": "Sonderausführung",
+   "missing": "ignore"
+  },
+  {
+   "id": "sonderschutz",
+   "role": "option",
+   "name": "Sonderausführung auf Anfrage: Überspannungsschutz Typ 3 eingebaut, Gehäuse wird länger",
+   "qty": 1,
+   "sap": "",
+   "text": "Sonderausführung auf Anfrage: Überspannungsschutz Typ 3 eingebaut, Gehäuse wird länger",
+   "when": [
+    {
+     "c": "ueberspannung",
+     "in": [
+      "ja"
+     ]
+    }
+   ],
+   "group": "Sonderausführung",
+   "missing": "ignore"
   },
   {
    "id": "sensor",

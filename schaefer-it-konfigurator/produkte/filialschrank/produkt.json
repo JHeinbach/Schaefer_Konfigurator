@@ -21,6 +21,28 @@
   {
    "when": [
     {
+     "c": "tiefe",
+     "in": [
+      "1000",
+      "1200"
+     ]
+    },
+    {
+     "c": "schublade",
+     "in": [
+      "1"
+     ]
+    }
+   ],
+   "then": {
+    "c": "schublade",
+    "set": "2"
+   },
+   "message": "Die Schublade mit 1 HE passt nur bis 640 mm Abstand der 19-Zoll-Ebenen, das sind Schränke bis 800 mm Tiefe."
+  },
+  {
+   "when": [
+    {
      "c": "hoehe",
      "in": [
       "1200"
@@ -227,7 +249,7 @@
   {
    "id": "griffe",
    "role": "option",
-   "name": "e-lock Griff, {schloss.name}",
+   "name": "{schloss.name}",
    "qty": 2,
    "keys": [
     "schloss"
@@ -266,6 +288,144 @@
    ]
   },
   {
+   "id": "steuer-funk-funk",
+   "role": "option",
+   "name": "Access Wireless EU",
+   "qty": 1,
+   "sap": "7809120",
+   "text": "Access Wireless EU",
+   "when": [
+    {
+     "c": "schloss",
+     "in": [
+      "funk"
+     ]
+    },
+    {
+     "c": "steuer",
+     "in": [
+      "mit"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "steuer-funk-control",
+   "role": "option",
+   "name": "Control Unit",
+   "qty": 1,
+   "sap": "7809130",
+   "text": "Control Unit",
+   "when": [
+    {
+     "c": "schloss",
+     "in": [
+      "funk"
+     ]
+    },
+    {
+     "c": "steuer",
+     "in": [
+      "mit"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "steuer-funk-netzteil",
+   "role": "option",
+   "name": "Netzteil 12 V DC",
+   "qty": 1,
+   "sap": "7809350",
+   "text": "Netzteil 12 V DC",
+   "when": [
+    {
+     "c": "schloss",
+     "in": [
+      "funk"
+     ]
+    },
+    {
+     "c": "steuer",
+     "in": [
+      "mit"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "steuer-kabel-access",
+   "role": "option",
+   "name": "Access Unit HID",
+   "qty": 1,
+   "sap": "7809100",
+   "text": "Access Unit HID",
+   "when": [
+    {
+     "c": "schloss",
+     "in": [
+      "kabel"
+     ]
+    },
+    {
+     "c": "steuer",
+     "in": [
+      "mit"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "steuer-kabel-control",
+   "role": "option",
+   "name": "Control Unit",
+   "qty": 1,
+   "sap": "7809130",
+   "text": "Control Unit",
+   "when": [
+    {
+     "c": "schloss",
+     "in": [
+      "kabel"
+     ]
+    },
+    {
+     "c": "steuer",
+     "in": [
+      "mit"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "steuer-kabel-netzteil",
+   "role": "option",
+   "name": "Netzteil 12 V DC",
+   "qty": 1,
+   "sap": "7809350",
+   "text": "Netzteil 12 V DC",
+   "when": [
+    {
+     "c": "schloss",
+     "in": [
+      "kabel"
+     ]
+    },
+    {
+     "c": "steuer",
+     "in": [
+      "mit"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
    "id": "usv",
    "role": "option",
    "name": "USV 3 HE",
@@ -299,6 +459,24 @@
     }
    ],
    "group": "Zubehör"
+  },
+  {
+   "id": "sensoren",
+   "role": "option",
+   "name": "Sensoren zum RMS nach Planung: Temperatur, Feuchte, Türen",
+   "qty": 1,
+   "sap": "",
+   "text": "Sensoren zum RMS nach Planung: Temperatur, Feuchte, Türen",
+   "when": [
+    {
+     "c": "monitoring",
+     "in": [
+      "ja"
+     ]
+    }
+   ],
+   "group": "Zubehör",
+   "missing": "ignore"
   },
   {
    "id": "pdu",
@@ -336,6 +514,21 @@
      },
      "sap": "7860206",
      "price": null
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "pduwinkel",
+   "role": "option",
+   "name": "IS-1 Montageset Smart PDU 1",
+   "qty": "{pdus}",
+   "sap": "7782740",
+   "text": "IS-1 Montageset Smart PDU 1",
+   "when": [
+    {
+     "c": "pdus",
+     "min": 1
     }
    ],
    "group": "Zubehör"
@@ -750,7 +943,7 @@
      "id": "glas",
      "name": "Glastür",
      "code": "glas",
-     "zusatz": "ohne Lüfter"
+     "zusatz": "ohne Lüfter, Kühlung auf Anfrage"
     }
    ]
   },
@@ -837,9 +1030,38 @@
      "id": "allein",
      "name": "e-lock Griff, stand-alone",
      "code": "allein",
-     "zusatz": "RFID im Griff"
+     "zusatz": "RFID im Griff, ohne Steuergerät"
     }
    ]
+  },
+  {
+   "id": "steuer",
+   "name": "Steuergeräte zum e-lock",
+   "group": "schutz",
+   "default": "mit",
+   "values": [
+    {
+     "id": "mit",
+     "name": "mit",
+     "code": "mit",
+     "zusatz": "RFID-Karten extra"
+    },
+    {
+     "id": "da",
+     "name": "schon vorhanden",
+     "code": "da"
+    }
+   ],
+   "showIf": [
+    {
+     "c": "schloss",
+     "in": [
+      "funk",
+      "kabel"
+     ]
+    }
+   ],
+   "neutral": "mit"
   },
   {
    "id": "usv",

@@ -7,7 +7,7 @@
    ===================================================================== */
 import { X, Z, rechteck, feldMitte, kreis, vieleck } from './kern.js';
 import { mass } from './masse.js';
-import { axialluefter, tauscher } from './kuehler.js';
+import { axialluefter, fluegelForm, tauscher } from './kuehler.js';
 
 const M = n => mass('kuehl', n);
 const LACK = 'lack:7035';
@@ -74,16 +74,16 @@ function kwsVentilatoren(b, k) {
       const a = q * 2 * Math.PI / 5;
       const c = Math.cos(a);
       const s = Math.sin(a);
-      b.prisma('Flügel', 'schwarz', { o: [c * 90, 70, s * 90], u: [c, 0, s], v: [-s * 0.87, 0.49, c * 0.87], t: 4, kontur: vieleck([[0, -60], [d / 2 - 116, -112], [d / 2 - 104, 84], [0, 60]]), in: f, still: true });
+      b.prisma('Flügel', 'schwarz', { o: [c * 95, 70, s * 95], u: [c, 0, s], v: [-s * 0.87, 0.49, c * 0.87], t: 4, kontur: fluegelForm(95, d / 2 - 10, [-60, 60], [-112, 84]), in: f, still: true });
     }
     for (let q = 1; q <= 8; q++) {
-      const r = d * 0.06 + q * d * 0.058;
+      const r = d * 0.06 + q * (d * 0.44 + 8) / 8;
       b.rohr('Schutzgitter', 'zink', 3.5, Array.from({ length: 49 }, (_, j) => [Math.cos(j / 24 * Math.PI) * r, haube - 4, Math.sin(j / 24 * Math.PI) * r]), { ecke: 0.1, seiten: 5, in: f, still: true });
     }
     for (let q = 0; q < 4; q++) {
       const a = q * Math.PI / 4;
       const r = d * 0.51;
-      b.rohr('Schutzgitter', 'zink', 5, [[-Math.cos(a) * r, haube - 7, -Math.sin(a) * r], [Math.cos(a) * r, haube - 7, Math.sin(a) * r]], { in: f, still: true });
+      b.rohr('Schutzgitter', 'zink', 5, [[-Math.cos(a) * r, haube - 8.2, -Math.sin(a) * r], [Math.cos(a) * r, haube - 8.2, Math.sin(a) * r]], { in: f, still: true });
     }
   }
 }
@@ -185,36 +185,39 @@ function kwsTechnik(b, k) {
   const z0 = -L / 2 + 30;
   const l = z1 - z0;
   b.kasten('Trennwand Schaltschrank', 'zink', -B / 2 + 24, B / 2 - 24, 0, hg - 6, z1 + 2, z1 + 3.5, { in: t });
-  b.kasten('Wand rechts innen', 'zink', B / 2 - 60, B / 2 - 58.5, 0, ym - 4, z0, z1, { in: t });
-  b.prisma('Tropfblech', 'edelstahl', { o: [-B / 2 + 40, ym - 10, z0], u: Z, v: [0.985, -0.17, 0], t: 1.5, kontur: rechteck(0, 0, l, B - 110), in: t });
+  // Wand und Tropfblech liegen innerhalb der Rahmenpfosten
+  b.kasten('Wand rechts innen', 'zink', B / 2 - 69, B / 2 - 67.5, 0, ym - 4, z0 + 18, z1, { in: t });
+  b.prisma('Tropfblech', 'edelstahl', { o: [-B / 2 + 70, ym - 10, z0 + 18], u: Z, v: [0.985, -0.17, 0], t: 1.5, kontur: rechteck(0, 0, l - 18, B - 145), in: t });
   // Liegender Pufferspeicher mit gewölbten Böden
   const d = Math.min(560, ym - 260);
   const ls = Math.min(980, l * 0.62);
   const zs = z0 + l * 0.18;
   const ys = 120 + d / 2;
   b.dreh('Pufferspeicher', 'edelstahl', [[d * 0.55, 8], [d * 0.78, 18], [d * 0.93, 28], [d, ls - 108], [d * 0.93, 28], [d * 0.78, 18], [d * 0.55, 8]], [80, ys, zs], 'z', { in: t });
-  for (const z of [zs + 160, zs + ls - 200]) b.kasten('Speicherfuß', 'zink', 80 - d * 0.3, 80 + d * 0.3, 0, 130, z, z + 40, { in: t });
-  b.dreh('Ausdehnungsgefäß', 'edelstahl', [[150, 14], [250, 26], [270, 120], [250, 26], [150, 14]], [130, ys + d / 2 - 30, zs + ls * 0.55], 'y', { in: t });
+  // Sattel mit der Rundung des Speichers
+  for (const z of [zs + 160, zs + ls - 200]) b.prisma('Speicherfuß', 'zink', { o: [80, 0, z], t: 40, kontur: vieleck([[-d * 0.3, 0], [d * 0.3, 0], [d * 0.3, ys - d * 0.4, -1 / 3], [-d * 0.3, ys - d * 0.4]]), in: t });
+  b.dreh('Ausdehnungsgefäß', 'edelstahl', [[40, 14], [150, 14], [250, 26], [270, 120], [250, 26], [150, 14]], [80, ys + d / 2, zs + ls * 0.55], 'y', { in: t });
   // Plattenwärmeübertrager, Pumpe, Verdichter
   const zp = z0 + l * 0.3;
   b.kasten('Plattenwärmeübertrager', 'edelstahl', -B / 2 + 90, -B / 2 + 200, 90, 90 + ym * 0.42, zp, zp + 130, { r: 10, achse: 'y', in: t });
-  b.kasten('Dämmung', DAEMM, -B / 2 + 84, -B / 2 + 206, 110, 70 + ym * 0.42, zp + 90, zp + 160, { r: 8, achse: 'y', in: t });
-  b.dreh('Umwälzpumpe', 'schwarz', [[150, 60], [110, 40], [160, 150], [130, 20]], [-B / 2 + 150, 130, z0 + 130], 'z', { in: t });
+  const dl = ym * 0.42 - 40;
+  b.prisma('Dämmung', DAEMM, { o: [-B / 2 + 145, 110, zp + 90], u: Z, v: X, t: dl, kontur: vieleck([[0, -61], [54, -61], [54, 61], [0, 61], [0, 55.4], [40.4, 55.4], [40.4, -55.4], [0, -55.4]]), in: t });
+  b.dreh('Umwälzpumpe', 'schwarz', [[150, 60], [110, 40], [160, 150], [130, 20]], [-B / 2 + 150, 130, z0 + 40], 'z', { in: t });
   const zv = z1 - 200;
-  b.dreh('Verdichter', 'guss', [[230, 16], [300, 90], [250, 30], [280, 120], [240, 20]], [-B / 2 + 60, 190, zv], 'x', { in: t });
+  b.dreh('Verdichter', 'guss', [[230, 16], [300, 90], [250, 30], [280, 120], [240, 20]], [-B / 2 + 68, 165, zv], 'x', { in: t });
   for (let i = 0; i < 8; i++) {
     const a = i * Math.PI / 4;
-    b.zylinder('Schraube', 'stahl', 14, 8, [-B / 2 + 52, 190 + Math.sin(a) * 100, zv + Math.cos(a) * 100], 'x', { in: t, still: true });
+    b.zylinder('Schraube', 'stahl', 14, 8, [-B / 2 + 60, 165 + Math.sin(a) * 100, zv + Math.cos(a) * 100], 'x', { in: t, still: true });
   }
   // Gedämmte Rohre mit Messingventilen
   const xr = -B / 2 + 150;
   const rohr = (name, punkte, dm = 44) => b.rohr(name, DAEMM, dm, punkte, { ecke: 60, in: t });
-  rohr('Kaltwasser Vorlauf', [[xr, 190, z0 + 200], [xr, ym * 0.62, z0 + 200], [xr, ym * 0.62, zp + 60], [xr, ym * 0.6, z1 - 40]]);
-  rohr('Kaltwasser Rücklauf', [[xr, ym * 0.3, zp + 150], [xr - 20, ym * 0.32, z1 - 300], [xr, ym * 0.38, z1 - 60]]);
-  rohr('Sauggas', [[xr - 10, 170, zp + 150], [xr - 10, 100, zp + 260], [xr, 90, zv - 60], [xr + 30, 150, zv - 30]], 34);
+  rohr('Kaltwasser Vorlauf', [[xr, 211, z0 + 200], [xr, ym * 0.62, z0 + 200], [xr, ym * 0.62, zp + 60], [xr, ym * 0.6, z1]]);
+  rohr('Kaltwasser Rücklauf', [[xr, ym * 0.3, zp + 145], [xr, ym * 0.3, zp + 200], [xr, ym * 0.43, zp + 280], [xr, ym * 0.43, z1]]); // über den Verdichter hinweg
+  rohr('Sauggas', [[xr - 10, 130, zp + 145], [xr - 10, 130, zp + 200], [xr - 10, 165, zp + 260], [xr - 10, 165, zv - 150.5]], 34);
   for (const [y, z] of [[ym * 0.44, z0 + 200], [ym * 0.36, z0 + 200]]) b.dreh('Kugelhahn', 'messing', [[56, 16], [70, 44], [56, 16]], [xr, y, z], 'y', { in: t });
-  b.dreh('Strangregulierventil', 'messing', [[48, 14], [62, 40], [40, 40]], [xr, 60, zp + 230], 'y', { in: t });
-  b.dreh('Füllventil', 'messing', [[40, 20], [54, 30], [30, 30]], [xr, 110, z0 + 60], 'z', { in: t });
+  b.dreh('Strangregulierventil', 'messing', [[48, 14], [62, 40], [40, 40]], [xr, ym * 0.43, zp + 350], 'z', { in: t });
+  b.dreh('Füllventil', 'messing', [[40, 20], [54, 30], [30, 30]], [xr + 22, ym * 0.55, z0 + 200], 'x', { in: t });
 }
 
 /** Lamellengitter eines Filterlüfters, Mitte im Nullpunkt, Blick +z */
@@ -229,7 +232,7 @@ export function filtergitter(b, g, a, farbe = '#C9CBC8', matte = true) {
   b.prisma('Filterrahmen', stoff, { o: [0, 0, 0], t: 6, kontur: rechteck(-h, -h, h, h, a * 0.04), loecher: [feldMitte(0, 0, a - 26, a - 26, 4)], in: g });
   const n = Math.round((a - 30) / 10);
   for (let i = 0; i < n; i++) {
-    const y = -h + 21 + i * (a - 37) / (n - 1);
+    const y = -h + 24 + i * (a - 43) / (n - 1);
     b.prisma('Lamelle', stoff, { o: [-h + 13.2, y, 0], u: X, v: [0, -0.77, 0.64], t: 1.6, kontur: rechteck(0, 0, a - 26.4, 9), in: g, still: true });
   }
   if (matte) b.kasten('Filtermatte', 'gummi:#D9DBD8', -h + 14, h - 14, -h + 14, h - 14, -7, -5, { in: g, still: true });
@@ -249,8 +252,8 @@ export function filterluefter(b, ziel, { groesse, art }) {
   // Lüfter hinten, Blick nach hinten
   const d = groesse === 'gross' ? 172 : 119;
   const tl = T - vor - 22;
-  b.kasten('Lüftergehäuse', 'schwarz', -d / 2, d / 2, -d / 2, d / 2, -22 - tl, -22, { r: d * 0.06, achse: 'z', loecher: [kreis(d / 2, d / 2, d * 0.94)], in: g });
-  axialluefter(b, g, [0, 0, -23 - tl + 8], { d: d * 0.9, dreh: [0, 180, 0], fluegel: 7, ringe: 4, tiefe: tl - 14, gitter: 'stahl', name: 'Lüfter' });
+  b.kasten('Lüftergehäuse', 'schwarz', -d / 2, d / 2, -d / 2, d / 2, -10 - tl, -22, { r: d * 0.06, achse: 'z', loecher: [kreis(d / 2, d / 2, d * 0.94)], in: g });
+  axialluefter(b, g, [0, 0, -10 - tl], { d: d * 0.84, dreh: [0, 180, 0], fluegel: 7, ringe: 4, tiefe: tl - 14, gitter: 'stahl', name: 'Lüfter' });
   b.kasten('Klemmenblock', 'grau', d / 2, d / 2 + 14, -12, 12, -20 - tl, -40, { in: g });
   return T;
 }

@@ -1,19 +1,22 @@
 /* 3D-Bilder für Angebot und Anfrage. Die Szene gibt es nur einmal: nach dem Foto steht die Kamera wieder, wo sie war.
    raumFoto(p, raum, { breite, hoehe, hintergrund, guete }) → Blob (JPEG)   rahmenBild(p, schrank) → { url, rand } | null   alsDatenUrl(blob) */
+/** Bleibt ein Bild aus, geht es ohne weiter: die Seiten sind wichtiger */
+const mitFrist = (bild, ms = 15000) => Promise.race([bild, new Promise((_, nein) => { setTimeout(() => nein(new Error('Das Bild kam nicht rechtzeitig.')), ms); })]);
+
 async function motor() {
   return import('../szene/motor.js');
 }
 
-export async function raumFoto(p, raum, { breite = 1600, hoehe = 1000, hintergrund = '#F4F5F6', guete = 0.9, richtung = [0.62, 0.55, 1], luft = 1.02 } = {}) {
+export async function raumFoto(p, raum, { breite = 1600, hoehe = 1000, hintergrund = '#F4F5F6', guete = 0.9, richtung = [0.5, 0.5, 1], luft = 1.06 } = {}) {
   const { api } = (await motor()).holeMotor();
   const vorher = { ort: api.camera.position.clone(), ziel: api.lenkung.target.clone(), ansicht: api.camera.aspect };
   api.raumZeigen(p, raum, {});
-  const kasten = { ...api.aktuell.kasten, y1: Math.min(api.aktuell.kasten.y1, (raum.doppelboden + 2300) / 1000) };
+  const kasten = { ...api.aktuell.kasten, y0: -0.25, y1: Math.min(api.aktuell.kasten.y1, (raum.doppelboden + 2300) / 1000) };
   api.camera.aspect = breite / hoehe;
   api.camera.updateProjectionMatrix();
   api.einpassen(kasten, { dauer: 0, richtung, luft });
   try {
-    return await api.foto({ breite, hoehe, hintergrund, typ: 'image/jpeg', guete });
+    return await mitFrist(api.foto({ breite, hoehe, hintergrund, typ: 'image/jpeg', guete }));
   } finally {
     api.camera.aspect = vorher.ansicht;
     api.camera.updateProjectionMatrix();
@@ -26,7 +29,7 @@ export async function raumFoto(p, raum, { breite = 1600, hoehe = 1000, hintergru
 export async function rahmenBild(p, schrank) {
   try {
     const m = await motor();
-    return { url: await m.holeMotor().api.frontbild(p, schrank, 'vorn'), rand: m.FRONTRAND };
+    return { url: await mitFrist(m.holeMotor().api.frontbild(p, schrank, 'vorn')), rand: m.FRONTRAND };
   } catch (e) {
     console.warn('Schrankbild fehlt', e);
     return null;

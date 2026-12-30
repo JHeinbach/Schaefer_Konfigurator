@@ -38,16 +38,17 @@ export function raumZahlen(p, raum) {
   };
 }
 
+/** wenigerBesser: ab diesem Abstand zum nächsten Wert ist der kleinste wirklich günstiger */
 const ZEILEN = [
   { id: 'kw', name: 'IT-Last', art: 'kw' },
   { id: 'racks', name: 'Schränke', art: 'zahl' },
   { id: 'heFrei', name: 'Frei', art: 'he' },
   { id: 'kuehlung', name: 'Kühlung', art: 'kw' },
   { id: 'reserve', name: 'Reserve der Kühlung', art: 'kw' },
-  { id: 'eintritt', name: 'Wärmster Eintritt', art: 'grad', wenigerBesser: true },
-  { id: 'kuehlerWatt', name: 'Strom der Kühler', art: 'watt', wenigerBesser: true },
+  { id: 'eintritt', name: 'Wärmster Eintritt', art: 'grad', wenigerBesser: 1 },
+  { id: 'kuehlerWatt', name: 'Strom der Kühler', art: 'watt', wenigerBesser: 200 },
   { id: 'kg', name: 'Gewicht der Geräte', art: 'kg' },
-  { id: 'flaeche', name: 'Raumfläche', art: 'm2', wenigerBesser: true },
+  { id: 'flaeche', name: 'Raumfläche', art: 'm2', wenigerBesser: 1 },
   { id: 'hinweise', name: 'Prüfung', art: 'hinweise' },
 ];
 
@@ -94,8 +95,8 @@ export function vergleich(p, raeume) {
     const anders = !gleich(roh);
     let bester = null;
     if (z.wenigerBesser && anders && werte.every(v => v != null)) {
-      const min = Math.min(...roh);
-      if (roh.filter(v => v === min).length === 1) bester = roh.indexOf(min);
+      const [min, zweiter] = [...roh].sort((a, b) => a - b);
+      if (zweiter - min >= z.wenigerBesser) bester = roh.indexOf(min);
     }
     return { ...z, werte, anders, bester };
   });

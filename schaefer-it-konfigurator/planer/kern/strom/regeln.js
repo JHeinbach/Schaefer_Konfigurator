@@ -21,7 +21,7 @@ import { SCHIEFLAST_MAX } from './werte.js';
 
 const de = (v, s = 0) => v.toLocaleString('de-DE', { maximumFractionDigits: s });
 const mehr = (n, eins, viele) => `${n} ${n === 1 ? eins : viele}`;
-const namen = l => `${l.slice(0, 3).join(', ')}${l.length > 3 ? ` und ${l.length - 3} weitere` : ''}`;
+const namen = l => `${l.slice(0, 3).join(', ')}${l.length > 3 ? ` und ${l.length === 4 ? 'eine' : l.length - 3} weitere` : ''}`;
 /** Technik, deren Ausfall auffällt: ohne Konsolen und Kleingeräte */
 const WICHTIG = ['server', 'ki', 'speicher', 'netz'];
 
@@ -85,7 +85,7 @@ export function kabelRegeln(p, raum) {
     const strom = voll[0].art === 'strom';
     const vorschlag = strom && w.stromtrasse !== 'ja' && Number(raum.hoehe) >= Number(w.hoehe) + 400 ? { titel: 'Strom über die Schränke', befehl: 'raum.aendern', args: { raum: raum.id, w: { stromtrasse: 'ja' } } }
       : !strom && w.trasse !== 'ohne' && w.trassenbreite !== '300' ? { titel: 'Trasse 300 mm', befehl: 'raum.aendern', args: { raum: raum.id, w: { trassenbreite: '300' } } } : null;
-    aus.push({ id: 'kabel-trasse', bereich: 'kabel', art: 'warnung', titel: 'Kabelweg zu voll', wert: `${de(100 * voll[0].anteil)} %`, text: `${namen(voll.map(t => t.name))}: Mit 30 % Reserve passen nicht alle Kabel hinein.`, vorschlag, quelle: 'Platzbedarf d² je Kabel, 30 % Reserve (OBO Leitfaden Kabeltragsysteme)' });
+    aus.push({ id: 'kabel-trasse', bereich: 'kabel', art: 'warnung', titel: 'Kabelweg zu voll', wert: `${de(100 * voll[0].anteil)} %`, text: `${namen(voll.map(t => t.name))}. Mit 30 % Reserve passen nicht alle Kabel hinein.`, vorschlag, quelle: 'Platzbedarf d² je Kabel, 30 % Reserve (OBO Leitfaden Kabeltragsysteme)' });
   }
   const offen = k.offen.filter(t => /ohne/.test(t));
   if (offen.length) aus.push({ id: 'kabel-ports', bereich: 'kabel', art: 'info', titel: 'Datenanschlüsse', wert: '', text: offen.join(' ') });

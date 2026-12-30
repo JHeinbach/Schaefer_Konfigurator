@@ -227,7 +227,7 @@ let bereich = 'Geschäftsbereiche';
 /* Seite „Team & Einstellungen“: Geschäftsbereiche, E-Mail-Versand (Ports 587/465/2525 wie PORTS in server/mail.js),
    Entwicklerpasswort (nur mit ZUGANG_PASSWORT), Konten und Einladungen, Protokoll (letzte 60 Einträge, server/api.js). */
 /** Was ein Konto darf; die Rechte selbst prüft der Server (konten.js, ROLLEN) */
-const ROLLEN = { admin: 'Alles', produkte: 'Produkte & Anfragen', anfragen: 'Nur Anfragen' };
+const ROLLEN = { admin: 'Alles', produkte: 'Produkte & Anfragen', anfragen: 'Nur Anfragen', planung: 'Nur IT-Planer' };
 const rollenwahl = (wert, attr = '') => `<select ${attr}>${Object.entries(ROLLEN).map(([v, t]) => `<option value="${v}"${v === wert ? ' selected' : ''}>${t}</option>`).join('')}</select>`;
 const kontoText = k => `${esc(k.email)} · ${k.aktiv ? (k.zuletzt ? `zuletzt ${datum(k.zuletzt)}` : 'aktiv') : 'eingeladen'}${k.zweiFaktor ? ' · Zwei-Faktor an' : ''}`;
 async function team() {
@@ -236,7 +236,7 @@ async function team() {
   if (!ich.rechte.includes('team')) {
     const k = r.team[0];
     ort.innerHTML = `<div class="titelzeile"><h1>Mein Konto</h1></div><section class="block"><ul class="versionen"><li><div><b>${esc(k.name)}</b><span>${kontoText(k)}</span></div>${k.zweiFaktor ? '' : '<button class="btn" type="button" data-2fa>Zwei-Faktor einrichten</button>'}</li></ul>
-      <p class="leise">Zugriff: ${ROLLEN[ich.rolle]}. Mehr Rechte vergibt jemand mit vollem Zugriff.</p></section>`;
+      <p class="leise">Zugriff: ${ROLLEN[ich.rolle]}. Mehr Rechte vergibt jemand mit vollem Zugriff.</p>${ich.rolle === 'planung' ? '<div class="knoepfe links"><a class="btn voll" href="/planer">IT-Planer öffnen</a></div>' : ''}</section>`;
     ort.onclick = e => { const b = e.target.closest('[data-2fa]'); if (b) arbeitet(b, zweiFaktor); };
     return;
   }
@@ -250,7 +250,7 @@ async function team() {
         <label class="feld">Server <input name="host" value="${esc(r.mail.host || 'smtp-relay.brevo.com')}" required></label><label class="feld">Port <select name="port">${[587, 465, 2525].map(p => `<option${p === r.mail.port ? ' selected' : ''}>${p}</option>`).join('')}</select></label></div>
         <p class="formfehler" role="alert" hidden></p><div class="knoepfe links"><button class="btn voll" type="submit">Prüfen und speichern</button><button class="btn" type="button" id="mt"${r.mail.bereit ? '' : ' disabled'}>Testmail an mich</button></div></form></section>
     ${r.vorschau ? '<section class="block"><h2>Entwicklerpasswort</h2><form id="vp" class="zeile"><label class="feld">Neues Passwort für die Zugangsseite <input name="passwort" type="text" minlength="8" autocomplete="off" spellcheck="false" required></label><button class="btn" type="submit">Ändern</button></form><p class="leise">Gilt sofort. Alle anderen Geräte müssen es neu eingeben.</p></section>' : ''}
-    <section class="block"><h2>Konten</h2><p class="leise">Alles: auch Team und Einstellungen. Produkte &amp; Anfragen: hochladen, bearbeiten, veröffentlichen. Nur Anfragen: Anfragen ansehen und bearbeiten.</p>
+    <section class="block"><h2>Konten</h2><p class="leise">Alles: auch Team und Einstellungen. Produkte &amp; Anfragen: hochladen, bearbeiten, veröffentlichen. Nur Anfragen: Anfragen ansehen und bearbeiten. Nur IT-Planer: Projekte im IT-Planer, sonst nichts. Den IT-Planer dürfen alle Konten benutzen.</p>
       <ul class="versionen konten">${r.team.map(k => `<li><div><b>${esc(k.name)}</b><span>${kontoText(k)}</span></div>${k.id === ich.id ? `<span class="leise">${ROLLEN[k.rolle]} · du</span>${k.zweiFaktor ? '' : '<button class="btn" type="button" data-2fa>Zwei-Faktor einrichten</button>'}` : `<label class="rolle"><span class="unsichtbar">Zugriff für ${esc(k.name)}</span>${rollenwahl(k.rolle, `data-rolle="${esc(k.id)}" data-name="${esc(k.name)}"`)}</label><button class="btn" type="button" data-neu="${esc(k.email)}" data-name="${esc(k.name)}">Neuer Link</button><button class="btn gefahr" type="button" data-weg="${esc(k.id)}" data-name="${esc(k.name)}">Entfernen</button>`}</li>`).join('')}</ul>
       <form id="ein" class="zeile"><label class="feld">Name <input name="name" required></label><label class="feld">E-Mail <input name="email" type="email" required></label><label class="feld">Zugriff ${rollenwahl('anfragen', 'name="rolle"')}</label><button class="btn" type="submit">Einladen</button></form></section>
     <section class="block"><h2>Protokoll</h2><ul class="protokoll">${r.protokoll.map(p => `<li><time>${datum(p.am)}</time><span>${esc(p.was)}${p.objekt ? `: ${esc(p.objekt)}` : ''}</span><small>${esc(p.wer)}</small></li>`).join('')}</ul></section>`;
@@ -298,15 +298,17 @@ async function zweiFaktor() {
 // Seite → [nötiges Recht, Aufbau]; #anfragen/A26-00012 ist die Einzelansicht einer Anfrage
 const SEITEN = { produkte: ['produkte', produkte], anfragen: ['anfragen', anfragen], team: [null, team] };
 const darf = s => !SEITEN[s][0] || !!ich?.rechte?.includes(SEITEN[s][0]);
-function seite() { const s = location.hash.slice(1).split('/')[0]; return Object.hasOwn(SEITEN, s) && darf(s) ? s : darf('produkte') ? 'produkte' : 'anfragen'; }
+/** Erste Seite, die dieses Konto sehen darf; „Mein Konto“ (team) steht allen offen */
+const startseite = () => ['produkte', 'anfragen', 'team'].find(darf);
+function seite() { const s = location.hash.slice(1).split('/')[0]; return Object.hasOwn(SEITEN, s) && darf(s) ? s : startseite(); }
 // Aktuelle Seite zeigen; ohne Zwei-Faktor nur deren Einrichtung
 async function zeigen() {
   if (!ich) return;
   if (!ich.zweiFaktor) { $$('dialog[open]').forEach(d => d.close()); await zweiFaktorPflicht().catch(meldeFehler); return; }
   const s = seite();
   $('#kopf').hidden = false; ort.className = ''; ort.onclick = null; ort.onchange = null;
-  const [zuProdukte, , zuTeam] = $$('#kopf nav a');
-  zuProdukte.hidden = !darf('produkte'); $('#kopf .logo').hash = darf('produkte') ? 'produkte' : 'anfragen';
+  const [zuProdukte, zuAnfragen, zuTeam] = $$('#kopf nav a');
+  zuProdukte.hidden = !darf('produkte'); zuAnfragen.hidden = !darf('anfragen'); $('#kopf .logo').hash = startseite();
   zuTeam.lastChild.textContent = ich.rechte.includes('team') ? 'Team & Einstellungen' : 'Mein Konto';
   $$('#kopf nav a').forEach(a => (a.hash === '#' + s ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
   try { await SEITEN[s][1](); } catch (e) { if (ich && seite() === s && e.code !== 'anmelden') ort.innerHTML = `<p class="leer">${esc(e.message)} ${esc(e.hinweis)}</p>`; }

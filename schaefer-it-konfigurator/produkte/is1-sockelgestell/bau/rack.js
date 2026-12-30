@@ -26,7 +26,7 @@ export function rackIn(b, ziel, w, { grob = false, imRaum = grob, oben = null, s
   if (w.boden && w.boden !== 'ohne' && !o.bodenblech) bodenmodul(b, g, { D, G, y: yi - 14, mit: w.boden === 'kabel' });
   if (k > 1) coloAusbau(b, g, s, { B, T, k });
   if (w.schottung === 'ja') schottung(b, g, { D, y: yi, h: BH, z: e0.zv, zVorn: F / 2, x: e0.x, stoff, manager: w.kabel === 'manager' ? (B === 700 ? [-1] : [-1, 1]) : [] });
-  if (w.kabel === 'manager') for (const q of B === 700 ? [-1] : [-1, 1]) kabelmanager(b, g, { x: q * (D / 2 - 47), y: yi, z: e0.zv, h: BH, he: { 1200: 25, 2000: 41, 2200: 45 }[H] || 41, stoff });
+  if (w.kabel === 'manager') for (const q of B === 700 ? [-1] : [-1, 1]) kabelmanager(b, g, { x: q * (D / 2 - 48.5), y: yi, z: e0.zv, h: BH, he: { 1200: 25, 2000: 41, 2200: 45 }[H] || 41, stoff });
   if (w.kabel === 'rinne') for (const q of [-1, 1]) kabelrinne(b, g, { x: q * (D / 2 - 51), y: yi, z: -F / 2 + p + 4, h: BH, stoff });
   // Lange PDUs rücken von der Seite mit der Einspeisung weg, damit die Zuleitung Platz für ihren Bogen hat
   // Die PDU steht mit der Einspeisung dort, wo die Zuleitung den Schrank verlässt: unten am offenen Boden, sonst oben

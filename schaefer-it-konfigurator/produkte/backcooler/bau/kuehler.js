@@ -37,7 +37,7 @@ export function tauscher(b, ziel, { b: br, h, t, farbe = 'alu', reihen = 2, lini
       const z = t * (r + 0.5) / reihen;
       for (let i = 0; i + 1 < n; i += 2) {
         const y = 24 + i * p;
-        b.rohr('Rohrbogen', 'kupfer', 9.5, [[br - 13, y, z], [br + 12, y, z], [br + 12, y + p, z], [br - 13, y + p, z]], { ecke: 11, seiten: 8, in: ziel, still: true });
+        b.rohr('Rohrbogen', 'kupfer', 9.5, [[br - 12.5, y, z], [br + 12, y, z], [br + 12, y + p, z], [br - 12.5, y + p, z]], { ecke: 11, seiten: 8, in: ziel, still: true });
       }
     }
   }
@@ -77,7 +77,8 @@ export function ventilatormodul(b, ziel, pos, { breite, hoehe, tiefe }) {
     const a = i * Math.PI / 3;
     b.zylinder('Schraube', 'stahl', 5.5, 2.5, [Math.cos(a) * r * 0.24, Math.sin(a) * r * 0.24, platte + 26], 'z', { in: g, still: true });
   }
-  b.rohr('Motorleitung', 'schwarz', 8, [[-r * 0.1, r * 0.06, platte + 28], [-r * 0.45, r * 0.36, platte + 26], [-r * 0.78, r * 0.62, platte + 10], [-r * 0.9, r * 0.72, platte - 12]], { ecke: 18, in: g, still: true });
+  // Leitung seitlich aus dem Motor, vor der Platte zur Haubenwand
+  b.rohr('Motorleitung', 'schwarz', 8, [[-r * 0.38, 0, platte + 13], [-r * 0.56, r * 0.04, platte + 13], [-r * 0.84, r * 0.4, platte + 5], [-r + 3, r * 0.4, platte + 5]], { ecke: 18, in: g, still: true });
   // Laufrad hinter der Platte: saugt axial durch die Einlaufdüse der Trennwand an
   const d = breite * 0.8;
   const z0 = -tiefe + 6;
@@ -92,6 +93,13 @@ export function ventilatormodul(b, ziel, pos, { breite, hoehe, tiefe }) {
     b.prisma('Schaufel', rad, { o: [c * d * 0.31, s * d * 0.31, z0 + 2], u: Z, v: [c * 0.55 - s * 0.835, s * 0.55 + c * 0.835, 0], t: 2, kontur: rechteck(0, 0, l - 2, d * 0.2), in: g, still: true });
   }
   return g;
+}
+/** Umriss eines Lüfterflügels ab dem Nabenrand: Der Fuß folgt der runden Nabe, die Spitze dem Gehäuse. kurz = Anteil der Flügelbreite in Drehrichtung (Anstellwinkel) */
+export function fluegelForm(nabe, aussen, [f0, f1], [s0, s1], kurz = 0.88) {
+  const x = (y, r) => Math.sqrt(r * r - (y * kurz) ** 2) - nabe;
+  const n = nabe + 0.6;
+  const pfeil = 2 * (0.6 - (x(f0, n) + x(f1, n)) / 2) / (f1 - f0);
+  return vieleck([[x(f0, n), f0], [x(s0, aussen), s0], [x(s1, aussen), s1], [x(f1, n), f1, -pfeil]]);
 }
 /** Axialventilator mit Flügeln und Schutzgitter. Nullpunkt: Mitte der Vorderfläche, Blick auf +z */
 export function axialluefter(b, ziel, pos, { d, dreh = [0, 0, 0], fluegel = 5, farbe = 'schwarz', ring = 'schwarz', gitter = 'schwarz', ringe = 9, tiefe = 60, name = 'Ventilator' }) {
@@ -111,7 +119,7 @@ export function axialluefter(b, ziel, pos, { d, dreh = [0, 0, 0], fluegel = 5, f
     const c = Math.cos(a);
     const s = Math.sin(a);
     const l = d / 2 - nabe - 3;
-    b.prisma('Flügel', farbe, { o: [c * nabe * 0.97, s * nabe * 0.97, -tiefe * 0.55], u: [c, s, 0], v: [-s * 0.88, c * 0.88, 0.47], t: 2.5, kontur: vieleck([[0, -nabe * 0.62], [l * 0.95, -l * 0.5], [l, l * 0.34], [0, nabe * 0.55]]), in: g, still: true });
+    b.prisma('Flügel', farbe, { o: [c * nabe, s * nabe, -tiefe * 0.55], u: [c, s, 0], v: [-s * 0.88, c * 0.88, 0.47], t: 2.5, kontur: fluegelForm(nabe, d / 2 - 3, [-nabe * 0.62, nabe * 0.55], [-l * 0.5, l * 0.34]), in: g, still: true });
   }
   for (let q = 1; q <= ringe; q++) {
     const r = nabe * 0.6 + (d / 2 - nabe * 0.6) * q / ringe;
@@ -119,7 +127,7 @@ export function axialluefter(b, ziel, pos, { d, dreh = [0, 0, 0], fluegel = 5, f
   }
   for (let q = 0; q < 4; q++) {
     const a = q * Math.PI / 2 + Math.PI / 4;
-    b.rohr('Schutzgitter', gitter, 3.2, [[Math.cos(a) * nabe * 0.5, Math.sin(a) * nabe * 0.5, 8.5], [Math.cos(a) * d * 0.52, Math.sin(a) * d * 0.52, 8.5]], { in: g, still: true });
+    b.rohr('Schutzgitter', gitter, 3.2, [[Math.cos(a) * nabe * 0.5, Math.sin(a) * nabe * 0.5, 9.7], [Math.cos(a) * d * 0.52, Math.sin(a) * d * 0.52, 9.7]], { in: g, still: true });
   }
   return g;
 }
@@ -144,7 +152,7 @@ function bedieneinheit(b, ziel, x, y, z, bild) {
   b.schild('Anzeige', bild, { o: [x - 50, y - 36, z + 7.1], b: 100, h: 64, in: ziel });
   b.kasten('Halteblech', EINBAU, x - 73, x + 73, y - 58, y + 58, z - 6, z - 4.5, { achse: 'z', in: ziel });
   b.kasten('Regler', EINBAU, x - 56, x + 56, y - 46, y + 46, z - 46, z - 6, { r: 2, achse: 'z', in: ziel });
-  for (const q of [-18, 0, 18]) b.dreh('Kabelverschraubung M16', 'schwarz', [[20, 5], [17, 8], [10, 5]], [x + q, y + 46, z - 26], 'y', { in: ziel, still: true });
+  for (const q of [-23, 0, 23]) b.dreh('Kabelverschraubung M16', 'schwarz', [[20, 5], [17, 8], [10, 5]], [x + q, y + 46, z - 26], 'y', { in: ziel, still: true });
   for (const q of [14, -20]) b.kasten('Buchse', 'schwarz', x + 22, x + 40, y + q - 8, y + q + 8, z - 46.6, z - 46, { achse: 'z', in: ziel, still: true });
 }
 
@@ -232,7 +240,7 @@ function sideDach(b, k) {
   const y = y0 + A + hd;
   const [ab, laenge, breite] = k.R.dach;
   const mitte = F / 2 + vor - ab - laenge / 2;
-  const raumrohre = k.raum && k.oben ? anschlussLage({ ...k.o, sockel: k.o.sockel, raum: true }) : [];
+  const raumrohre = (k.raum || k.dx) && k.oben ? anschlussLage({ ...k.o, sockel: k.o.sockel, raum: true }) : [];
   const loecher = [feldMitte(mitte + f / 2, C / 2, laenge, breite, 3), ...raumrohre.map(r => kreis(r.pos[2] + f / 2, C / 2 + r.pos[0], r.d + 20))];
   b.wanne('Dach', stoff, { o: [-C / 2, y, -f / 2], u: Z, v: X, b: f, h: C, t: I('dachBlech'), r: 1.5, kanten: { links: [hd + 12], rechts: [hd + 12] }, loecher, in: g });
   const durch = k.oben && !k.raum && !k.dx;
@@ -289,9 +297,11 @@ function sideElektronik(b, k) {
   const zr = -G / 2 + 6;
   const e = b.gruppe('Elektronikeinheit', [0, yE, zf], { in: g });
   const l = zf - zr;
-  b.kant('Elektronikgehäuse', EINBAU, { o: [-w / 2, 0, -l], laenge: l - 18.5, punkte: [[0, h], [0, 0], [w, 0], [w, h]], t: 1.5, in: e });
+  // Bei Anschluss oben gehen die Rohre durch den Kasten nach oben
+  const durch = k.oben && !k.dx && !k.raum ? [kreis(F / 2 - k.R.achse - zr, w / 2, k.R.rohr[0] + 8)] : [];
+  b.kant('Elektronikgehäuse', EINBAU, { o: [-w / 2, 0, -l], laenge: l - 18.5, punkte: [[0, h], [0, 0], [w, 0], [w, h]], t: 1.5, loecher: [null, durch], in: e });
   const schlitze = [0, 1, 2].flatMap(i => [0, 1, 2].map(j => langloch(42 + i * 28, h - 26 - j * 11, 22, 4)));
-  b.wanne('Gerätefront', 'lack:9007', { o: [-w / 2, 0, 0], b: w, h, t: 1.5, r: 1.5, kanten: { links: [18], rechts: [18], oben: [18], unten: [18] }, loecher: [...schlitze, kreis(w - 38, h - 38, 34), feldMitte(74, 104, 96, 48, 1), feldMitte(w - 34, 96, 29, 86, 2)], in: e });
+  b.wanne('Gerätefront', 'lack:9007', { o: [-w / 2, 0, 0], b: w, h, t: 1.5, r: 1.5, kanten: { links: [18], rechts: [18], oben: [18], unten: [18] }, loecher: [...schlitze, kreis(w - 38, h - 38, 34), feldMitte(74, 104, 96, 48, 1), feldMitte(w - 34, 96, 31, 89, 2.5)], in: e });
   // Fünf Schutzschalter, daneben drei Steckverbinder
   for (let i = 0; i < 5; i++) {
     const x = -w / 2 + 28 + i * 18;
@@ -331,7 +341,7 @@ function sideVentilatoren(b, k) {
   ys.forEach((y, i) => {
     if (i < n) {
       ventilatormodul(b, g, [0, y, zv], { breite, hoehe, tiefe });
-      if (!b.fern) b.dreh('Einlaufdüse', 'schwarz', [[176, 2, 150], [156, 20, 148]], [0, y, zw], 'z', { in: g });
+      if (!b.fern) b.dreh('Einlaufdüse', 'schwarz', [[176, 2, 150], [156, 5, 148]], [0, y, zw], 'z', { in: g });
     } else {
       b.wanne('Blindplatte', EINBAU, { o: [-breite / 2, y - modul / 2 + 3, zv - 60], b: breite, h: modul - 6, t: 1, r: 1, kanten: { links: [15], rechts: [15], oben: [15], unten: [15] }, in: g });
     }
@@ -341,6 +351,9 @@ function sideVentilatoren(b, k) {
   });
 }
 
+/** Höhen der Querrohre für Rücklauf und Vorlauf über dem Rahmen (bei Anschluss oben ab der Elektronik nach unten) und der hinteren Abgänge über dem Register */
+const ROHRHOEHEN = [245, 395];
+const hintenAn = h => [h * 0.1, h * 0.86];
 /** Zwei Wärmeübertrager in V-Form: vorn an den Seitenwänden, hinten zusammen. Von außen nach innen: Spritzschutz, Lamellenpaket (Schnitt Anleitung S. 19) */
 function sideRegister(b, k) {
   const { g, zt, lt, yu, yE, innen, dx, o } = k;
@@ -365,14 +378,16 @@ function sideRegister(b, k) {
       b.prisma('Spritzschutz Gewebe', dx ? `lamellen:${LAMELLEN.blau[0]}` : 'kunststoff:#33507E', { o: [8, y + 8, (s0 + s1) / 2 - 0.5], t: 1, kontur: rechteck(0, 0, lt - 16, halb - 16), feld: { form: 'sechseck', loch: 5, teilung: 6.5, x: (lt - 16) / 2, y: (halb - 16) / 2, b: lt - 20, h: halb - 20 }, in: t });
       const paket = b.gruppe('Lamellenpaket', [rand, y, c0], { in: t });
       tauscher(b, paket, { b: lt - 2 * rand, h: halb, t: dicke, farbe, reihen: 2, linien: !!o.technik, boegen: !!o.technik });
-      for (const [x0, x1] of [[0, rand - 1], [lt - rand + 1, lt]]) b.kasten('Randblech', EINBAU, x0, x1, y, y + halb, s > 0 ? c1 - 1.5 : c0, s > 0 ? c1 : c0 + 1.5, { achse: 'z', in: t });
+      for (const [x0, x1] of [[0, rand - 1], [lt - rand + 1, lt]]) b.kasten('Randblech', EINBAU, x0, x1, y, y + halb, s > 0 ? c1 - 1.5 : c0, s > 0 ? c1 : c0 + 1.5, { achse: 'z', in: t }); // zur Wand hin, der Sammler steht davor
     }
-    // Sammler vorn und hinten, je Paket ein Abgang nach innen
+    // Sammler vorn und hinten. Die Abgänge treffen vorn die Querrohre der Rohrbaugruppe, hinten treffen sich beide Seiten in der Mitte
     const zm = (c0 + c1) / 2;
-    const d = dx ? 16 : 28;
+    const d = dx ? 16 : 24;
+    const rad = winkel * Math.PI / 180;
+    const mitte = x => (innen - 1 - Math.sin(rad) * x) / Math.cos(rad) - Math.abs(zm);
     for (const x of [36, lt - 36]) {
       b.rohr('Sammler', 'kupfer', d, [[x, 24, zm], [x, h - 24, zm]], { in: t });
-      for (const y of [h * 0.1, h * 0.86]) b.rohr('Abgang', 'kupfer', d * 0.85, [[x, y, zm], [x, y, zm - s * 44]], { in: t, still: true });
+      for (const y of x < 40 && !dx ? ROHRHOEHEN.map(v => (k.oben ? yE - v : yu + v) - yu - 30) : hintenAn(h)) b.rohr('Abgang', 'kupfer', d * 0.85, [[x, y, zm], [x, y, zm - s * (x < 40 ? 44 : mitte(x))]], { in: t, still: true });
     }
   }
 }
@@ -392,19 +407,19 @@ function sideWasser(b, k) {
   const cu = 'kupfer';
   // Bei Anschluss oben steht die Baugruppe auf dem Kopf
   const y = v => (oben ? yE - v : yu + v);
-  const senkrecht = (name, d, v0, v1) => b.rohr(name, cu, d, [[0, y(v0), 0], [0, y(v1), 0]], { in: w });
+  const senkrecht = (name, d, v0, v1, innen = 0) => b.rohr(name, cu, d, [[0, y(v0), 0], [0, y(v1), 0]], { innen, in: w });
   const muffe = (d, v, l) => b.zylinder('Lötfitting', cu, d + 5, l, [0, Math.min(y(v - l / 2), y(v + l / 2)), 0], 'y', { in: w });
   const unten = raum ? 20 : oben ? 0 : 14 - yu;
-  senkrecht('Rücklauf', d1, unten, 285);
+  senkrecht('Rücklauf', d1, unten, 285, d1 - 4);
   if (!oben) senkrecht('Vorlauf', d2, unten - 6, unten + 2);
   senkrecht('Vorlauf', d2, 285, 720);
   muffe(d1, 245, 74);
-  muffe(d1, 292, 22);
+  muffe(d1, 293, 21);
   muffe(d2, 395, 62);
   // Abgänge nach vorn zu den vorderen Sammlern
   const zv = zt - 36 - zA;
   const xs = innen - M('spritzschutz') - M('tauscher')[1] - 30;
-  for (const [name, v, d] of [['Rücklauf', 245, Math.max(42.4, d2)], ['Vorlauf', 395, d2]]) {
+  for (const [name, v, d] of [['Rücklauf', ROHRHOEHEN[0], Math.max(42.4, d2)], ['Vorlauf', ROHRHOEHEN[1], d2]]) {
     b.rohr(name, cu, d, [[0, y(v), 0], [0, y(v), zv]], { in: w });
     b.dreh('Verschraubung', 'messing', [[d + 14, 14], [d + 8, 12]], [0, y(v), 96], 'z', { in: w });
     b.rohr(name, cu, 28, [[-xs, y(v), zv], [xs, y(v), zv]], { in: w });
@@ -413,22 +428,27 @@ function sideWasser(b, k) {
   b.dreh('Regelventil', 'messing', [[58, 16], [70, 40], [58, 16]], [0, y(245), 136], 'z', { in: w });
   const va = y(245) - 0;
   b.kasten('Stellantrieb', 'kunststoff:#3A3D40', -42, 42, va + 38, va + 118, 104, 232, { r: 6, achse: 'x', in: w });
-  b.zylinder('Ventilspindel', 'zink', 16, 10, [0, va + 30, 164], 'y', { in: w });
+  b.zylinder('Ventilspindel', 'zink', 16, 3.2, [0, va + 34.6, 164], 'y', { in: w });
   // Absperrung und Entlüftung über dem Vorlauf, flexible Leitungen zu den hinteren Sammlern
   const zr = zt - lt + 36 - zA;
   for (const [i, v] of [[0, 560], [1, 645]]) {
     const s = i ? 1 : -1;
     b.dreh('Kugelhahn', 'messing', [[34, 14], [44, 24], [34, 12]], [0, y(v), 14], 'z', { in: w });
-    b.rohr('Anschlussschlauch', 'schwarz', 26, [[0, y(v), 60], [s * 22, y(v), 84], [s * 24, y(v) + (oben ? 90 : -90), 40], [s * 22, y(v) + (oben ? 130 : -130), -60], [s * 24, y(v) + (oben ? 130 : -130), zr + 40]], { ecke: 40, in: w, still: true });
+    // Neben dem Vorlauf nach hinten, dort in der Mitte zwischen den Registern zu den Abgängen
+    const seit = s * (d2 / 2 + 12);
+    const tief = y(v) + (oben ? 100 : -100);
+    const ziel = yu + 30 + hintenAn(yE - yu - 46)[(i + (oben ? 1 : 0)) % 2];
+    b.rohr('Anschlussschlauch', 'schwarz', 20, [[0, y(v), 64], [0, y(v), 84], [seit, y(v), 84], [seit, tief, 60], [seit, tief, -40], [0, tief, -110], [0, tief, zr + 45], [0, ziel, zr + 45], [0, ziel, zr + 8]], { ecke: 30, in: w, still: true });
   }
-  b.dreh('Entlüftungsventil', 'messing', [[30, 14], [22, 20]], [0, oben ? y(720) - 34 : y(720), 0], 'y', { in: w });
-  b.kasten('Hebel', 'schwarz', -5, 5, oben ? y(812) : y(750), oben ? y(750) : y(812), -7, 7, { r: 2, in: w, still: true });
+  b.dreh('Entlüftungsventil', 'messing', [[30, 14], [22, 20]], [0, y(720), 0], oben ? '-y' : 'y', { in: w });
+  b.kasten('Hebel', 'schwarz', -5, 5, oben ? y(812) : y(754), oben ? y(754) : y(812), -7, 7, { r: 2, in: w, still: true });
   // Halter der Baugruppe
-  for (const v of [150, 480]) b.kasten('Rohrhalter', EINBAU, -46, 46, y(v) - 10, y(v) + 10, -d1 / 2 - 8, d1 / 2 + 4, { r: 4, achse: 'y', loecher: [kreis(d1 / 2 + 8, 46, v < 285 ? d1 + 0.6 : d2 + 0.6)], in: w });
+  for (const v of o.zaehler ? [690] : [150, 690]) b.kasten('Rohrhalter', EINBAU, -46, 46, y(v) - 10, y(v) + 10, -d1 / 2 - 8, d1 / 2 + 4, { r: 4, achse: 'y', loecher: [kreis(d1 / 2 + 8, 46, v < 285 ? d1 + 0.6 : d2 + 0.6)], in: w });
   if (o.zaehler) {
-    b.kasten('Wärmemengenzähler', 'weiss', -40, 40, y(480) + 30, y(480) + 110, -96, -46, { r: 5, achse: 'z', in: w });
-    b.schild('Zähleranzeige', 'text|0012.4 kWh|#222|#cfd8c8', { o: [28, y(480) + 66, -96.1], u: NX, b: 56, h: 14, in: w });
-    b.zylinder('Durchflusssensor', 'messing', d1 + 14, 82, [0, Math.min(y(60), y(142)), 0], 'y', { in: w });
+    const yz = Math.min(y(424), y(504));
+    b.kasten('Wärmemengenzähler', 'weiss', -40, 40, yz, yz + 80, 100, 150, { r: 5, achse: 'z', in: w });
+    b.schild('Zähleranzeige', 'text|0012.4 kWh|#222|#cfd8c8', { o: [-28, yz + 36, 150.1], b: 56, h: 14, in: w });
+    b.zylinder('Durchflusssensor', 'messing', d1 + 14, 80, [0, Math.min(y(125), y(205)), 0], 'y', { in: w });
   }
   if (raum) return;
   if (!oben) {
@@ -443,7 +463,7 @@ function sideWasser(b, k) {
   b.rohr('Rücklauf', cu, d1, [[0, -hoch - (dach - y0 - A) - 20, 0], [0, 58, 0]], { in: u });
   b.rohr('Rücklauf', cu, d1, [[0, yE - dach - hoch, 0], [0, -hoch - 10, 0]], { in: u });
   b.rohr('Vorlauf', cu, d2, [[0, 58, 0], [0, abstand + 60, 0]], { in: u });
-  for (const [d, v, l] of [[d1, 0, 78], [d1, 50, 26], [d2, abstand, 62]]) b.zylinder('Lötfitting', cu, d + 5, l, [0, v - l / 2, 0], 'y', { in: u });
+  for (const [d, v, l] of [[d1, 0, 72], [d1, 50, 26], [d2, abstand, 62]]) b.zylinder('Lötfitting', cu, d + 5, l, [0, v - l / 2, 0], 'y', { in: u });
   for (const v of [0, abstand]) {
     b.rohr('Abgang', cu, d2, [[0, v, 0], [0, v, -weit + 34]], { in: u });
     b.dreh('Verschraubung', 'messing', [[d2 + 7, 34]], [0, v, -weit], 'z', { in: u });
@@ -474,12 +494,19 @@ function sideKaelte(b, k) {
   enden.forEach((r, i) => {
     const s = i ? 1 : -1;
     const [x, y, z] = r.pos;
-    const hoch = yu + 200 + i * 34;
-    if (!raum && !oben) b.rohr(r.name, 'kupfer', r.d, [[x, y, z], [x, hoch, z], [x, hoch, zr + 60], [s * 34, hoch, zr + 10]], { ecke: r.d * 2, in: g });
-    else b.rohr(r.name, 'kupfer', r.d, [[s * 24, yu + 60, zr], [s * 24, hoch + 200, zr]], { in: g });
+    const ziel = yu + 30 + hintenAn(k.yE - yu - 46)[i];
+    const zu = [[0, ziel, zr + 60 + i * 30], [0, ziel, zr + 8]];
+    if (raum || oben) return;
+    // Beide Leitungen laufen übereinander in der Mitte nach hinten, die Gasleitung steigt dort zum oberen Abgang
+    const hoch = i ? yu + 330 : ziel;
+    b.rohr(r.name, 'kupfer', r.d, [[x, y, z], [x, hoch, z], [0, hoch, z - 50], ...(i ? [[0, hoch, zr + 60 + i * 30]] : []), ...zu], { ecke: r.d * 1.5, in: g });
   });
-  if (!raum && !oben) pyramide(b, g, [0, yu + 3, F / 2 - k.R.achse], { unten: [112, 170], oben: [64, 40], h: 118 });
-  b.kasten('Expansionsventil', 'messing', -34, -8, yu + 330, yu + 372, zr + 30, zr + 66, { r: 4, in: g });
+  if (!raum && !oben) pyramide(b, g, [0, yu + 3, F / 2 - k.R.achse], { unten: [112, 170], oben: [74, 40], h: 118 });
+  if (!raum && !oben) {
+    const y = yu + 30 + hintenAn(k.yE - yu - 46)[0];
+    b.dreh('Expansionsventil', 'messing', [[17, 10], [26, 22], [17, 10]], [0, y, zr + 100], 'z', { in: g });
+    b.dreh('Ventilkopf', 'messing', [[14, 6], [30, 12]], [0, y + 13, zr + 121], 'y', { in: g });
+  }
   b.kasten('Anschlusskasten', 'schwarz', -45, 45, k.yE - 190, k.yE - 40, zr + 180, zr + 330, { r: 3, in: g });
 }
 
@@ -539,7 +566,7 @@ export function invertergehaeuse(b, ziel, [B, T, H], name = 'Kaltwassersatz Inve
   const feldB = xm + B / 2 - 40;
   const d = Math.min(feldB * 0.8, h / n - 80);
   const vorn = T / 2 - 14;
-  for (const x of [-B * 0.34, B * 0.34]) b.kant('Standfuß', lack, { o: [x - 60, 0, -T / 2], laenge: T, punkte: [[0, 0], [30, 0], [44, fuss], [84, fuss], [98, 0], [128, 0]], t: 2, r: 3, in: g });
+  for (const x of [-B * 0.34, B * 0.34]) b.kant('Standfuß', lack, { o: [x - 60, 0, -T / 2], laenge: T, punkte: [[0, 0], [30, 0], [44, fuss - 2], [84, fuss - 2], [98, 0], [128, 0]], t: 2, r: 3, in: g });
   b.kasten('Bodenblech', lack, -B / 2 + 4, B / 2 - 4, fuss, fuss + 18, -T / 2 + 8, vorn, { r: 6, achse: 'y', in: g });
   b.kasten('Haube', lack, -B / 2, B / 2, H - 26, H, -T / 2, T / 2, { r: 14, achse: 'z', in: g });
   // Vorderseite: Rahmen mit Lamellen, dahinter die Ventilatoren
@@ -550,7 +577,7 @@ export function invertergehaeuse(b, ziel, [B, T, H], name = 'Kaltwassersatz Inve
   const teilung = (y1 - y0 - 28) / lamellen;
   for (let i = 0; i < lamellen; i++) b.prisma('Lamelle', lack, { o: [-B / 2 + 24, y0 + 14 + (i + 0.72) * teilung, vorn - 18], u: X, v: [0, -0.5, 0.866], t: 2, kontur: rechteck(0, 0, xm + B / 2 - 32, 20), in: g });
   for (let i = 0; i < n; i++) axialluefter(b, g, [-B / 2 + 24 + feldB / 2, y0 + (i + 0.5) * (y1 - y0) / n, vorn - 44], { d, fluegel: 3, ringe: 5, tiefe: 90, farbe: 'schwarz' });
-  b.kasten('Lüfterwand', 'kunststoff:#C9CCCD', -B / 2 + 40, xm, y0, y1, vorn - 130, vorn - 128, { loecher: Array.from({ length: n }, (_, i) => kreis(feldB / 2 - 16, (i + 0.5) * (y1 - y0) / n, d * 0.96)), achse: 'z', in: g });
+  b.kasten('Lüfterwand', 'kunststoff:#C9CCCD', -B / 2 + 56, xm - 1, y0, y1, vorn - 130, vorn - 128, { loecher: Array.from({ length: n }, (_, i) => kreis(feldB / 2 - 32, (i + 0.5) * (y1 - y0) / n, d + 7)), achse: 'z', in: g });
   // Rechts die glatte Tür, Rückseite und rechte Seite geschlossen
   b.wanne('Tür', lack, { o: [xm + 2, y0, vorn + 4], b: B / 2 - xm - 2, h: y1 - y0, t: 1.2, r: 4, kanten: { links: [18], rechts: [18], oben: [18], unten: [18] }, in: g });
   b.kasten('Seitenblech rechts', lack, B / 2 - 1.5, B / 2, y0, y1, -T / 2 + 6, vorn - 16, { in: g });
@@ -558,12 +585,12 @@ export function invertergehaeuse(b, ziel, [B, T, H], name = 'Kaltwassersatz Inve
   b.kasten('Rückwand Technik', lack, xm, B / 2 - 2, y0, y1, -T / 2 + 4, -T / 2 + 5.5, { in: g });
   // Verflüssiger: links und hinten, davor ein schwarzes Drahtgitter
   const reg = b.gruppe('Verflüssiger', [-B / 2 + 20, y0, vorn - 30], { dreh: [0, 90, 0], in: g });
-  tauscher(b, reg, { b: T - 70, h: y1 - y0, t: 34, farbe: 'schwarz', linien: false, boegen: false, rand: false });
+  tauscher(b, reg, { b: T - 82, h: y1 - y0, t: 34, farbe: 'schwarz', linien: false, boegen: false, rand: false });
   tauscher(b, b.gruppe('Register hinten', [-B / 2 + 20, y0, -T / 2 + 14], { in: g }), { b: xm + B / 2 - 24, h: y1 - y0, t: 34, farbe: 'schwarz', linien: false, boegen: false, rand: false });
-  for (const z of [-T / 2 + 8, vorn - 26]) b.kasten('Eckpfosten', lack, -B / 2, -B / 2 + 14, y0, y1, z - 7, z + 7, { r: 4, achse: 'y', in: g });
+  for (const z of [-T / 2 + 8, vorn - 29.2]) b.kasten('Eckpfosten', lack, -B / 2, -B / 2 + 14, y0, y1, z - 7, z + 7, { r: 4, achse: 'y', in: g });
   if (b.fern) return g;
   const xg = -B / 2 + 5;
-  for (let i = 1; i < Math.round((y1 - y0) / 50); i++) b.rohr('Schutzgitter', 'schwarz', 3, [[xg, y0 + i * 50, -T / 2 + 14], [xg, y0 + i * 50, vorn - 34]], { seiten: 5, in: g, still: true });
+  for (let i = 1; i < Math.round((y1 - y0) / 50); i++) b.rohr('Schutzgitter', 'schwarz', 3, [[xg, y0 + i * 50, -T / 2 + 15], [xg, y0 + i * 50, vorn - 36.2]], { seiten: 5, in: g, still: true });
   for (let z = -T / 2 + 40; z < vorn - 40; z += 50) b.rohr('Schutzgitter', 'schwarz', 3, [[xg, y0, z], [xg, y1, z]], { seiten: 5, in: g, still: true });
   // Regler mit Klappe und Wasseranschlüsse
   b.kasten('Regler', 'kunststoff:#2C2E30', xm + 60, B / 2 - 60, H * 0.62, H * 0.62 + 62, vorn + 4, vorn + 8, { r: 5, achse: 'z', in: g });
@@ -592,7 +619,7 @@ export function backCooler(b, ziel, o, y0 = 12) {
   const [ax, az, abstand] = M('backAn');
   const zs = [T - az - abstand, T - az];
   // Außen: Lochblech mit umlaufender Kante
-  b.wanne('Kühltür außen', stoff, { o: [x0, 0, T], b: w, h, t: 1.5, r: 1.5, kanten: { links: [T - 8, 14], rechts: [T - 8, 14], oben: [T - 8, 14], unten: [T - 8, 14] }, feld: { form: 'sechseck', loch: N.sechs, teilung: N.teilung, x: w / 2, y: h / 2, b: w - 2 * rs, h: h - 2 * rs }, loecher: [feldMitte(gx, h / 2, 22, 150, 3)], in: g });
+  b.wanne('Kühltür außen', stoff, { o: [x0, 0, T], b: w, h, t: 1.5, r: 1.5, kanten: { links: [T - 8, 14], rechts: [T - 8, 14], oben: [T - 8, 14], unten: [T - 8, 14] }, feld: { form: 'sechseck', loch: N.sechs, teilung: N.teilung, x: w / 2, y: h / 2, b: w - 2 * rs, h: h - 2 * rs }, loecher: [feldMitte(gx, h / 2 + I('griffY'), ...I('griffLoch'), 0.5)], kantLoecher: { [o.oben ? 'oben' : 'unten']: [zs.map(z => kreis((s > 0) === !o.oben ? ax : w - ax, T - z, 37))] }, in: g });
   const c = b.gruppe('Wärmeübertrager 3R', [rechts ? x0 + rand : x0 + w - rand, cy, rechts ? 18 : 18 + M('backT')], { dreh: [0, rechts ? 0 : 180, 0], in: g });
   tauscher(b, c, { b: cb, h: ch, t: M('backT'), farbe: 'alu', reihen: 3, linien: false });
   // Innen: verzinktes Rahmenblech mit zwei weißen Filtermatten (Gleichrichter und Filter G3), dazwischen ein Aluminiumprofil (Foto Katalog S. 52)
@@ -614,7 +641,7 @@ export function backCooler(b, ziel, o, y0 = 12) {
     b.kasten('Schließlasche', 'zink', Math.min(x0 + gx - 9, xr - 7), Math.max(x0 + gx + 9, xr + 7), yg - 9, yg + 9, T - 30.2, T - 27.2, { r: 3, achse: 'z', in: g });
     b.schraube([x0 + gx, yg, T - 30.2], '-z', { d: 13, kopf: 3, in: g });
   }
-  griff(b, b.gruppe('Griff', [x0, 0, T], { in: g }), gx, h / 2);
+  griff(b, b.gruppe('Griff', [x0, 0, T], { in: g }), gx, h / 2 + I('griffY'));
   for (const y of [130, h / 2, h - 130]) {
     // im Spalt zwischen Rahmen und Tür, Achse = Drehachse der Tür
     const [u0, u1] = s > 0 ? [-3.4, 12.6] : [-12.6, 3.4];
@@ -625,17 +652,17 @@ export function backCooler(b, ziel, o, y0 = 12) {
   const xs = s * ax;
   const yb = o.oben ? h : 0;
   const di = o.oben ? 1 : -1;
-  b.prisma('Eckblock', 'alu', { o: [s > 0 ? 1 : -78, o.oben ? h : -6, T - 108], u: Z, v: X, t: 6, kontur: rechteck(0, 0, 106, 77, 8), in: g });
+  b.prisma('Eckblock', 'alu', { o: [s > 0 ? 1 : -78, o.oben ? h : -6, T - 108], u: Z, v: X, t: 6, kontur: rechteck(0, 0, 106, 77, 8), loecher: zs.map(z => kreis(z - T + 108, s > 0 ? ax - 1 : 78 - ax, 36)), in: g });
   zs.forEach((z, i) => {
     b.dreh(i ? 'Rücklauf 1 1/4"' : 'Vorlauf 1 1/4"', 'messing', o.oben ? [[49, 3, 34], [46, 10, 34], [M('wasser'), 21, 34]] : [[49, 2, 34], [46, 4, 34], [M('wasser'), 9, 34]], [xs, yb + di * 6, z], di > 0 ? 'y' : '-y', { in: g });
     if (b.fern) return;
     b.rohr(i ? 'Rücklauf Sammler' : 'Vorlauf Sammler', 'kupfer', 35, [[xs, yb + di * 5, z], [xs, yb - di * (h - 90), z]], { in: g });
     for (let q = 0; q < 6; q++) {
-      const y = 160 + q * (h - 320) / 5;
+      const y = cy + 61.5 + 50 * Math.round((160 + q * (h - 320) / 5 - cy - 61.5) / 50); // zwischen den Rohrbögen
       b.rohr('Verteilerrohr', 'kupfer', 12, [[xs, y, z], [s * (rand + 4), y, z]], { in: g, still: true });
     }
   });
-  if (!b.fern) b.dreh('Entlüftungsventil', 'messing', [[16, 12], [10, 14]], [s * ax, o.oben ? h - 120 : h - 80, zs[1] + 12], 'z', { in: g });
+  if (!b.fern) b.dreh('Entlüftungsventil', 'messing', [[16, 10], [10, 9]], [s * ax, o.oben ? h - 120 : h - 80, zs[1] - 12], '-z', { in: g });
   if (o.ivu) ivu(b, g, { B: o.B, H: o.H, x: x0 + w / 2, y: h / 2 });
   return g;
 }
@@ -655,12 +682,12 @@ export function ivu(b, ziel, { B, H, x, y }) {
   const wf = w - 2 * fase;
   const breit = Math.max(wf, d + 30);
   const f = (w - breit) / 2;
-  const oeffnungen = ys.map(v => kreis(v, f > 6 ? breit / 2 : w / 2, d));
-  b.kant('Gehäuse IVU', lack, { o: [w / 2, 0, 2], u: NX, v: Z, laenge: h, punkte: f > 6 ? [[0, 0], [0, T - 40], [f, T - 3.5], [w - f, T - 3.5], [w, T - 40], [w, 0]].reverse() : [[0, 0], [0, T - 3.5], [w, T - 3.5], [w, 0]].reverse(), t: 1.5, r: 2, loecher: f > 6 ? [null, null, oeffnungen] : [null, oeffnungen], in: g });
+  const oeffnungen = ys.map(v => kreis(v, f > 6 ? breit / 2 : w / 2, d + 1));
+  b.kant('Gehäuse IVU', lack, { o: [w / 2, 0, 2], u: NX, v: Z, laenge: h, punkte: f > 6 ? [[0, 0], [0, T - 42], [f, T - 5.1], [w - f, T - 5.1], [w, T - 42], [w, 0]].reverse() : [[0, 0], [0, T - 5.1], [w, T - 5.1], [w, 0]].reverse(), t: 1.5, r: 2, loecher: f > 6 ? [null, null, oeffnungen] : [null, oeffnungen], in: g });
   for (const yy of [0, h - 1.5]) b.kasten('Stirnblech', lack, -w / 2 + 2, w / 2 - 2, yy, yy + 1.5, 2, T - 42, { in: g });
   const bleche = [[0, feld], [feld, feld + mitte], [feld + mitte, h]];
   bleche.forEach(([a, e], i) => {
-    const loecher = i === 1 ? [] : ys.filter(v => v > a && v < e).map(v => kreis(breit / 2, v - a - 1, d - 4));
+    const loecher = i === 1 ? [] : ys.filter(v => v > a && v < e).map(v => kreis(breit / 2, v - a - 1, d + 1));
     b.prisma('Lüfterblech', lack, { o: [-breit / 2, a + 1, T - 3], t: 1.5, kontur: rechteck(0, 0, breit, e - a - 2, 2), loecher, blech: true, in: g });
     if (!b.fern) for (const px of [-1, 1]) for (const py of [a + 14, e - 14]) b.schraube([px * (breit / 2 - 10), py, T - 1.5], 'z', { d: 8, kopf: 2, stoff: 'schwarz', in: g });
   });
@@ -669,7 +696,7 @@ export function ivu(b, ziel, { B, H, x, y }) {
   const my = h / 2 + mitte * 0.2;
   b.kasten('Bedienfeld', 'grau', -96, 96, my - 40, my + 40, T - 1.5, T + 1, { r: 4, achse: 'z', in: g });
   b.kasten('Hauptschalterplatte', 'kunststoff:#F2C21A', -86, -34, my - 26, my + 26, T + 1, T + 3, { r: 3, achse: 'z', in: g });
-  b.dreh('Hauptschalter', 'kunststoff:#C3202A', [[36, 5], [26, 14]], [-60, my, T + 3], 'z', { in: g });
+  b.dreh('Hauptschalter', 'kunststoff:#C3202A', [[36, 5], [26, 11]], [-60, my, T + 3], 'z', { in: g });
   if (b.fern) return;
   b.schild('Anzeige', 'bildschirm|IVU|1,5 m/s', { o: [-10, my - 24, T + 1.1], b: 90, h: 48, in: g });
   b.kasten('Klappe', 'klar', -100, 100, my - 44, my + 44, T + 20, T + 22, { r: 5, achse: 'z', in: g });
@@ -680,6 +707,10 @@ export function ivu(b, ziel, { B, H, x, y }) {
 }
 
 /* ---------- 5. Slot-InCooler ---------- */
+/** Lage der Leitungen quer (Vorlauf, Rücklauf, Kondensat) und hinter dem Wärmeübertrager */
+const SLOT_X = [-20, 20];
+const SLOT_ABLAUF = 28;
+const slotRohrZ = (zg, lc, i) => zg - 26 - lc - 30 - i * 34;
 /** seite: links | rechts (im Schrank, von vorn). y = Unterkante, Mitte der Tiefe bei z = 0, x0 = Innenkante Schrankrahmen */
 export function slotIn(b, ziel, { T, seite, oben, x0, y }) {
   const [B, H] = M('slot');
@@ -701,10 +732,17 @@ export function slotIn(b, ziel, { T, seite, oben, x0, y }) {
     const l = zg + zv;
     const m = b.gruppe('Seitenblech', [q * B / 2, ya, q > 0 ? zg : -zv], { dreh: [0, q > 0 ? 90 : -90, 0], in: g });
     const loecher = innen ? ys.map(v => kreis(q > 0 ? l - 130 : 130, v - ya, d - 14)) : [];
-    b.wanne(innen ? 'Seitenblech innen' : 'Seitenblech außen', 'zink', { b: l, h: yb - ya, t: 1, r: 1, kanten: { oben: [B / 2 - 2], unten: [B / 2 - 2] }, loecher, in: m });
+    // Durchgänge in Boden und Deckel für die Anschlussbaugruppe und den Kondensatablauf
+    const durch = (liste, deckel) => [liste.filter(([x]) => x * q > 0).map(([x, z, dr]) => {
+      const a = q > 0 ? zg - z : z + zv;
+      return kreis(deckel ? l - a : a, B / 2 - q * x, dr + 3);
+    })];
+    const rohre = SLOT_X.map((x, i) => [x, slotRohrZ(zg, L - 370, i), 28]);
+    const ablauf = [SLOT_ABLAUF, zg - 60, M('kondensat') - 5];
+    b.wanne(innen ? 'Seitenblech innen' : 'Seitenblech außen', 'zink', { b: l, h: yb - ya, t: 1, r: 1, kanten: { oben: [B / 2 - 2], unten: [B / 2 - 2] }, kantLoecher: { oben: durch(oben ? rohre : [], true), unten: durch(oben ? [ablauf] : [...rohre, ablauf], false) }, loecher, in: m });
   }
   b.kasten('Rückblech', 'zink', -B / 2 + 1.2, B / 2 - 1.2, ya + 2.2, yb - 2.2, -zv, -zv + 1, { in: g });
-  for (const v of ys) axialluefter(b, g, [-s * (B / 2 - 5.2), v, -zv + 130], { d: d - 20, dreh: [0, -s * 90, 0], fluegel: 7, ringe: 6, tiefe: 56, ring: 'zink', name: 'Ventilator' });
+  for (const v of ys) axialluefter(b, g, [-s * (B / 2 - 13), v, -zv + 130], { d: d - 20, dreh: [0, -s * 90, 0], fluegel: 7, ringe: 6, tiefe: 56, ring: 'zink', name: 'Ventilator' });
   // Wärmeübertrager hinter den Gittern, blau beschichtet
   const lc = L - 370;
   const c = b.gruppe('Wärmeübertrager', [-32, ya + 10, zg - 26], { dreh: [0, 90, 0], in: g });
@@ -727,7 +765,7 @@ export function slotIn(b, ziel, { T, seite, oben, x0, y }) {
   blech('Kopfblech', yb - 59, yb - 1, [kreis(B / 2, 30, 7)]);
   if (!b.fern) {
     b.kasten('Bürstenrahmen', 'zink', -s * 18 - 27, -s * 18 + 27, ym - 43, ym + 43, zv - 16, zv - 2, { achse: 'z', loecher: [feldMitte(27, 43, 40, 72, 3)], in: g });
-    b.dreh('Tülle', 'gummi', [[42, 10, 26], [34, 14, 26]], [-s * 18, ym, zv - 22], 'z', { in: g });
+    b.dreh('Tülle', 'gummi', [[42, 6, 26], [34, 18, 26]], [-s * 18, ym, zv - 22], 'z', { in: g });
   }
   // Elektroeinheit oben: Hauptschalter, Lüftung, Anzeige, Netzanschluss
   const y1 = H - hk;
@@ -741,21 +779,20 @@ export function slotIn(b, ziel, { T, seite, oben, x0, y }) {
     b.kasten('Einbaustecker C14', 'schwarz', -24, 24, y1 + 16, y1 + 44, zv - 26, zv - 6, { r: 2, achse: 'z', in: g });
   }
   if (b.fern) return g;
-  slotRohre(b, g, { B, zv, zg, lc, ya, yb, oben, s });
+  slotRohre(b, g, { zv, zg, lc, ya, yb, oben });
   return g;
 }
 /** Anschlussbaugruppe 1 Zoll: beide Leitungen kommen hinter dem Wärmeübertrager an und laufen nach vorn; dazu der Kondensatablauf */
-function slotRohre(b, g, { zv, zg, lc, ya, yb, oben, s }) {
-  const zc = zg - 26 - lc - 30;
+function slotRohre(b, g, { zv, zg, lc, ya, yb, oben }) {
   const di = oben ? 1 : -1;
   const kante = oben ? yb : ya;
   const d1 = M('wasser1');
-  [[-20, 34, 'Vorlauf 1"'], [20, 80, 'Rücklauf 1"']].forEach(([x, ab, name], i) => {
+  [[SLOT_X[0], 34, 'Vorlauf 1"'], [SLOT_X[1], 80, 'Rücklauf 1"']].forEach(([x, ab, name], i) => {
     const y = kante + di * ab;
-    const zr = zc - i * 34;
+    const zr = slotRohrZ(zg, lc, i);
     b.rohr(name, 'kupfer', 28, [[x, kante - di * 90, zr], [x, y, zr], [x, y, zv - 46]], { ecke: 34, in: g });
     b.dreh('Überwurfmutter', 'messing', [[d1 + 10, 22], [d1, 18]], [x, y, zv - 48], 'z', { in: g });
     b.zylinder('Lötfitting', 'kupfer', 32, 26, [x, y, zv - 150], 'z', { in: g });
   });
-  b.rohr('Kondensatanschluss 1/2"', 'kupfer', M('kondensat') - 5, [[s * 26, ya + 4, zg - 60], [s * 26, Math.max(6, ya - 26), zg - 60]], { in: g });
+  b.rohr('Kondensatanschluss 1/2"', 'kupfer', M('kondensat') - 5, [[SLOT_ABLAUF, ya + 4, zg - 60], [SLOT_ABLAUF, Math.max(6, ya - 26), zg - 60]], { in: g });
 }

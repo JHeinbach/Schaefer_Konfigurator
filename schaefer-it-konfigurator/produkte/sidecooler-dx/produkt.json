@@ -544,7 +544,8 @@
     {
      "id": "200",
      "name": "200 mm",
-     "code": "1"
+     "code": "1",
+     "zusatz": "auf Anfrage"
     }
    ]
   },

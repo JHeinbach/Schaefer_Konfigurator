@@ -46,7 +46,7 @@ function Einzelheiten({ p, z, mitPreis }) {
       <${Wahl} name="Im Angebot" wert=${z.status} optionen=${[['dabei', 'Enthalten'], ['optional', 'Optional'], ['bauseits', 'Stellt der Kunde']]} onWert=${status => setze({ status })} />
       ${mitPreis && html`<div class="angebot-preise">
         <${ZahlFeld} quer=${false} name="Einzelpreis" tipp=${frei ? '' : z.quelle === 'liste' ? 'Aus der Preisliste. Ein eigener Preis gilt nur in diesem Projekt.' : 'Ein eigener Preis gilt nur in diesem Projekt. Leer heißt auf Anfrage.'} leer platzhalter="auf Anfrage" einheit="€" stellen=${2} min=${0} max=${1e8} wert=${z.liste === null ? null : z.liste / 100} onWert=${preis => setze({ preis })} />
-        <${ZahlFeld} quer=${false} name="Rabatt" leer platzhalter=${z.rabattVon === 'gruppe' ? zahl(z.rabatt, 1) : '0'} einheit="%" stellen=${1} min=${0} max=${100} wert=${z.rabattVon === 'zeile' ? z.rabatt : null} onWert=${rabatt => setze({ rabatt })} />
+        <${ZahlFeld} quer=${false} name="Rabatt" leer platzhalter=${z.rabattVon === 'gruppe' ? zahl(z.rabatt, null) : '0'} einheit="%" stellen=${1} min=${0} max=${100} wert=${z.rabattVon === 'zeile' ? z.rabatt : null} onWert=${rabatt => setze({ rabatt })} />
         <${ZahlFeld} quer=${false} name="Kosten" tipp="Eigene Kosten je Stück. Nur intern, erscheint in keiner Ausgabe." leer platzhalter="unbekannt" einheit="€" stellen=${2} min=${0} max=${1e8} wert=${z.kostenJe === null ? null : z.kostenJe / 100} onWert=${kosten => setze({ kosten })} />
       </div>`}
     </div>
@@ -62,7 +62,7 @@ function Zeile({ p, z, mitPreis, auf, onAuf }) {
       <span class="angebot-text"><b>${z.text}</b><span>${z.sap ? html`<span class="zahl">${z.sap}</span>` : !z.frei && html`<span class="angebot-fehlt">ohne Nummer</span>`}${orte && html`<span class="kuerzen">${orte}</span>`}</span></span>
       ${z.status !== 'dabei' && html`<${Marke} art=${z.status === 'optional' ? 'info' : ''}>${z.status === 'optional' ? 'Optional' : 'Stellt der Kunde'}</${Marke}>`}
       <span class="angebot-menge zahl">${menge(z)}</span>
-      ${mitPreis && html`<span class="angebot-einzel zahl">${z.status === 'bauseits' ? '' : einzelText(z)}${z.rabatt > 0 && z.einzel !== null && z.status !== 'bauseits' ? html`<small>− ${zahl(z.rabatt, 1)} %</small>` : ''}</span><span class="angebot-summe zahl">${z.status === 'bauseits' ? '' : z.summe === null ? '–' : betrag(z.summe)}</span>`}
+      ${mitPreis && html`<span class="angebot-einzel zahl">${z.status === 'bauseits' ? '' : einzelText(z)}${z.rabatt > 0 && z.einzel !== null && z.status !== 'bauseits' ? html`<small>− ${zahl(z.rabatt, null)} %</small>` : ''}</span><span class="angebot-summe zahl">${z.status === 'bauseits' ? '' : z.summe === null ? '–' : betrag(z.summe)}</span>`}
       <${Symbol} name="pfeilunten" klasse="pfeil" /></button>
     ${auf && html`<${Einzelheiten} p=${p} z=${z} mitPreis=${mitPreis} />`}</li>`;
 }

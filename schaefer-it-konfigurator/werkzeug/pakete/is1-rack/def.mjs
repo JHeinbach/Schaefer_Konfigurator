@@ -1,6 +1,6 @@
 /* IS-1 Rack: Definition aus ../is1.mjs, dazu Steuergeräte zum e-lock, Sensoren zum RMS und Bodenmodule passend zum Schottset */
 import is1 from '../is1.mjs';
-import { einzel, managerHinweis, schubladeRegel } from '../hilfen.mjs';
+import { einzel, schubladeRegel, MANAGER_ZUSATZ } from '../hilfen.mjs';
 import { steuerWahl, steuergeraete } from '../zutritt.mjs';
 
 /* ---------- Steuergeräte: je Abteil zwei Griffe an einer Access Unit ---------- */
@@ -35,7 +35,7 @@ const positions = is1.positions.flatMap(p => {
     { ...p, name: '{boden.name}', when: [...p.when, { c: 'schottung', notIn: ['ja'] }] },
     { ...p, id: 'boden-schott', name: '{boden.name}, 400 mm kürzer als der Schrank', when: [...p.when, mitSchott], rows: kurzeBoeden },
   ];
-  if (p.id === 'kabelmanager') return [p, managerHinweis(p.when, p.group)];
+  if (p.id === 'kabelmanager') return [{ ...p, name: p.name + MANAGER_ZUSATZ }];
   if (p.id === 'monitoring') return [p, einzel('sensoren', 'Sensoren zum RMS nach Planung: Temperatur, Feuchte, Türen', '', p.when, { group: p.group, missing: 'ignore' })];
   return [p];
 });

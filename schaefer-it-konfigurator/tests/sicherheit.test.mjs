@@ -42,6 +42,28 @@ test('Admin-Schlüssel je Tab: Cookie allein reicht nicht (Schutz vor Code aus P
   assert.equal((await b.get('/api/admin/anfragen', { 'X-Admin': 'geraten' })).status, 401);
 });
 
+test('Rolle „Planung“: nur der IT-Planer, keine Produkte, Anfragen, Entwürfe und fremden Konten', async () => {
+  const { link } = (await admin.post('/api/admin/team', { name: 'Paula', email: 'paula@example.org', rolle: 'planung' })).j;
+  const paula = browser(s.basis);
+  await adminAnlegen(paula, link.split('einladung=')[1], { name: 'Paula', email: 'paula@example.org' });
+  const ich = (await paula.get('/api/admin/ich')).j.konto;
+  assert.deepEqual([ich.rolle, ich.rechte], ['planung', ['planung']]);
+  const quelle = fs.readFileSync(path.join(ROOT, 'server', 'api.js'), 'utf8');
+  const routen = [...quelle.matchAll(/^(produkt|anfrage|team)\('(\w+)', '([^']+)'/gm)].map(m => [m[2], '/api/admin' + m[3].replace(/:\w+/g, 'x')]);
+  assert.ok(routen.length > 15, 'Routen gefunden');
+  for (const [methode, pfad] of routen) {
+    const r = await (methode === 'get' || methode === 'del' ? paula[methode](pfad) : paula[methode](pfad, {}));
+    assert.equal(r.status, 403, `${methode} ${pfad}`);
+  }
+  const { team } = (await paula.get('/api/admin/team')).j;
+  assert.deepEqual(team.map(k => k.email), ['paula@example.org'], 'nur das eigene Konto');
+  assert.equal((await paula.get('/api/planer/projekte')).status, 200);
+  assert.equal((await gast.get('/api/planer/projekte')).status, 401);
+  // Bestehende Rollen dürfen den Planer ebenfalls benutzen
+  assert.equal((await admin.get('/api/planer/projekte')).status, 200);
+  await drosselLeeren();
+});
+
 test('Zwei-Faktor-Codes lassen sich nicht durchprobieren', async () => {
   await drosselLeeren(); const b = browser(s.basis), daten = { email: 'admin@example.org', passwort: 'nur-fuer-tests-123' };
   const falsch = totp(geheimnis) === '123456' ? '654321' : '123456';

@@ -21,6 +21,65 @@
   {
    "when": [
     {
+     "c": "enden",
+     "in": [
+      "eins"
+     ]
+    },
+    {
+     "c": "hoehe",
+     "in": [
+      "2200"
+     ]
+    },
+    {
+     "c": "sockel",
+     "in": [
+      "100"
+     ]
+    }
+   ],
+   "then": {
+    "c": "erhoehung",
+    "only": [
+     "0",
+     "100"
+    ]
+   },
+   "message": "Das Gangabschlusselement passt bis 2.400 mm Ganghöhe (Rack, Sockel und Dacherhöhung zusammen)."
+  },
+  {
+   "when": [
+    {
+     "c": "enden",
+     "in": [
+      "eins"
+     ]
+    },
+    {
+     "c": "hoehe",
+     "in": [
+      "2200"
+     ]
+    },
+    {
+     "c": "sockel",
+     "in": [
+      "200"
+     ]
+    }
+   ],
+   "then": {
+    "c": "erhoehung",
+    "only": [
+     "0"
+    ]
+   },
+   "message": "Das Gangabschlusselement passt bis 2.400 mm Ganghöhe (Rack, Sockel und Dacherhöhung zusammen)."
+  },
+  {
+   "when": [
+    {
      "c": "reihen",
      "in": [
       "1"
@@ -2677,6 +2736,55 @@
      ]
     }
    ]
+  },
+  {
+   "id": "flsockel",
+   "role": "option",
+   "name": "Höhenausgleich der Flügeltür zum Sockel {sockel.name}: auf Anfrage",
+   "qty": 1,
+   "sap": "",
+   "text": "Höhenausgleich der Flügeltür zum Sockel {sockel.name}: auf Anfrage",
+   "when": [
+    {
+     "c": "sockel",
+     "notIn": [
+      "0"
+     ]
+    },
+    {
+     "c": "tuer",
+     "in": [
+      "fluegel"
+     ]
+    }
+   ],
+   "group": "Türen",
+   "missing": "ignore"
+  },
+  {
+   "id": "floben",
+   "role": "option",
+   "name": "Abdeckung über der Tür zur Dacherhöhung {erhoehung.name}: auf Anfrage",
+   "qty": 1,
+   "sap": "",
+   "text": "Abdeckung über der Tür zur Dacherhöhung {erhoehung.name}: auf Anfrage",
+   "when": [
+    {
+     "c": "erhoehung",
+     "in": [
+      "200"
+     ]
+    },
+    {
+     "c": "tuer",
+     "in": [
+      "ein",
+      "fluegel"
+     ]
+    }
+   ],
+   "group": "Türen",
+   "missing": "ignore"
   },
   {
    "id": "abschluss",

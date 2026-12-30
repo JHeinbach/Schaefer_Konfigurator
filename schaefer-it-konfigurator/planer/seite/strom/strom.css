@@ -1,1 +1,160 @@
-/* Gestaltung des Moduls strom */
+/* Modul Strom: Versorgung, Energie, Verkabelung (Vorsilbe strom-, im Schaltbild sb-) */
+:root { --strom-gut: #2E9E6B; --strom-k: #4D7C8A; }
+:root[data-thema="dunkel"] { --strom-gut: #3FB37F; --strom-k: #7FB0BF; --strom-a: #6A9BFF; --strom-b: #F0705F; }
+
+/* ---------- Mitte ---------- */
+.strom { position: absolute; inset: 0; container: strom / inline-size; }
+.strom > .leer { height: 100%; }
+.strom-reiter { top: 16px; left: 16px; z-index: 7; }
+.strom-buehne { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(var(--buehne-oben), var(--buehne-unten)); cursor: grab; touch-action: none; }
+:root[data-thema="dunkel"] .strom-buehne { background: var(--grund); }
+.strom-buehne:active { cursor: grabbing; }
+.strom-blatt { position: absolute; left: 0; top: 0; transform-origin: 0 0; user-select: none; }
+.strom-blick { top: 16px; right: 16px; }
+.strom-legende { left: 16px; bottom: 18px; }
+.strom-farben { display: flex; gap: 14px; padding: 0 14px 0 8px; color: var(--text-2); font-size: var(--g-s); white-space: nowrap; }
+.strom-farben span { display: inline-flex; align-items: center; gap: 6px; }
+.strom-farben i { width: 14px; height: 5px; border-radius: 2px; }
+.strom-stand { position: absolute; z-index: 5; right: 16px; bottom: 18px; display: flex; align-items: center; gap: 12px; max-width: min(520px, calc(100% - 420px)); min-height: 46px; padding: 6px 8px 6px 18px; border-radius: 23px; background: var(--flaeche); box-shadow: var(--schatten-2); cursor: default; }
+.strom-stand.leise { padding-right: 18px; color: var(--text-3); }
+.strom-stand .sym { flex: none; width: 17px; height: 17px; }
+.strom-stand .knopf { flex: none; }
+.strom-stand.warnung { background: var(--warn-zart); color: var(--warn); }
+.strom-stand.fehler { background: var(--fehler-zart); color: var(--fehler); }
+.strom-stand.ok { background: var(--ok-zart); color: var(--ok); }
+
+/* Schaltbild */
+.schaltbild { display: block; width: 100%; height: 100%; overflow: visible; }
+.sb-fluss { stroke: #fff; opacity: .5; animation: sb-fluss 1.6s linear infinite; pointer-events: none; }
+:root[data-thema="dunkel"] .sb-fluss { opacity: .38; }
+@keyframes sb-fluss { from { stroke-dashoffset: 60; } to { stroke-dashoffset: 0; } }
+.sb-luefter { animation: sb-dreh 2.4s linear infinite; }
+@keyframes sb-dreh { to { transform: rotate(360deg); } }
+.sb-griff, .sb-wahl { fill: transparent; cursor: pointer; outline: none; }
+.sb-griff:hover, .sb-griff:focus-visible { fill: color-mix(in srgb, var(--marke) 12%, transparent); stroke: var(--marke); stroke-width: 1.4; }
+.sb-wahl:hover { stroke: var(--marke); stroke-width: 1.4; }
+@media (prefers-reduced-motion: reduce) { .sb-fluss, .sb-luefter { animation: none; } }
+
+/* ---------- Spalten ---------- */
+.strom-arten { display: grid; gap: 6px; }
+.strom-art { display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 6px 12px; border-radius: var(--r-s); box-shadow: inset 0 0 0 1px var(--linie-2); text-align: left; transition: box-shadow var(--t1); }
+.strom-art:hover { box-shadow: inset 0 0 0 1px var(--text-3); }
+.strom-art.an { background: var(--flaeche-2); box-shadow: inset 0 0 0 1.5px var(--marke); font-weight: 600; }
+.strom-art svg { flex: none; width: 40px; height: 27px; fill: none; stroke: var(--text-3); stroke-width: 1.8; }
+.strom-art.an svg { stroke: var(--marke-text); }
+.strom-hinweis { color: var(--text-3); font-size: var(--g-s); line-height: 1.5; }
+.strom-hinweis a { color: var(--marke-text); text-decoration: underline; text-underline-offset: 2px; }
+.strom-urteil { display: grid; gap: 4px; margin: 4px var(--rand) 16px; padding: 14px 16px; border-radius: var(--r-l); background: var(--flaeche-2); }
+.strom-urteil b { font-size: var(--g-l); font-weight: 600; line-height: 1.35; }
+.strom-urteil span { color: var(--text-2); }
+.strom-urteil.ok { background: var(--ok-zart); } .strom-urteil.ok b { color: var(--ok); }
+.strom-urteil.warnung { background: var(--warn-zart); } .strom-urteil.warnung b { color: var(--warn); }
+.strom-urteil.fehler { background: var(--fehler-zart); } .strom-urteil.fehler b { color: var(--fehler); }
+.strom-rat { margin: -4px var(--rand) 16px; }
+.strom-zahlen { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 var(--rand) 14px; }
+.strom-faelle { display: grid; gap: 4px; margin: 0 -8px; }
+.strom-fall { display: flex; align-items: flex-start; gap: 10px; padding: 8px; border-radius: var(--r-s); text-align: left; }
+.strom-fall:hover { background: var(--flaeche-2); }
+.strom-fall[aria-pressed="true"] { background: var(--marke-zart); }
+.strom-fall .sym { flex: none; width: 18px; height: 18px; margin-top: 1px; color: var(--ok); }
+.strom-fall.warnung .sym { color: var(--warn-stark); } .strom-fall.fehler .sym { color: var(--fehler); }
+.strom-fall b { display: block; font-weight: 600; } .strom-fall small { color: var(--text-3); font-size: var(--g-s); }
+.strom-stapel { display: flex; gap: 2px; height: 12px; border-radius: 4px; overflow: hidden; }
+.strom-stapel i { min-width: 2px; }
+.strom-paare { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 7px 14px; }
+.strom-paare > span { color: var(--text-2); } .strom-paare > span > .farbpunkt { display: inline-block; margin-right: 8px; }
+.strom-paare > b { font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+.strom-paare > b.warnung { color: var(--warn); }
+.strom-verteiler { display: grid; gap: 7px; }
+.strom-verteiler + .strom-verteiler { padding-top: 14px; border-top: 1px solid var(--linie); }
+.strom-verteiler .strom-paare { font-size: var(--g-s); gap: 4px 12px; }
+.strom-gewaehlt { display: grid; gap: 12px; margin: 0 var(--rand) 14px; padding: 12px 14px 16px; border-radius: var(--r-l); box-shadow: inset 0 0 0 1.5px var(--marke); }
+.strom-gewaehlt > .reihe > b { font-size: var(--g-l); }
+.strom-gewaehlt .wahl button { padding: 6px 2px; font-size: var(--g-s); white-space: nowrap; }
+.strom-phasen { display: grid; gap: 5px; }
+.strom-phasen > span { display: grid; grid-template-columns: 20px 1fr 52px; align-items: center; gap: 8px; }
+.strom-phasen b { font-weight: 400; text-align: right; } .strom-phasen small { color: var(--text-3); }
+.strom-rot { color: var(--fehler); }
+.strom-vorschlag { display: flex; align-items: center; gap: 12px; }
+.strom-vorschlag > span { flex: 1; min-width: 0; } .strom-vorschlag b { display: block; font-weight: 600; } .strom-vorschlag small { color: var(--text-3); font-size: var(--g-s); }
+.strom-meldung { display: flex; align-items: flex-start; gap: 8px; color: var(--text-2); line-height: 1.45; }
+.strom-meldung .sym { flex: none; width: 16px; height: 16px; margin-top: 1px; }
+.strom-meldung.warnung { color: var(--warn); }
+.strom-ports { display: grid; gap: 8px; }
+.strom-ports > div { display: flex; align-items: center; gap: 12px; } .strom-ports > div > span { flex: 1; min-width: 0; }
+.strom-ports small { display: block; color: var(--text-3); font-size: var(--g-s); }
+
+/* ---------- Energie ---------- */
+.strom-seite { padding-top: 84px; }
+.strom-karten { display: grid; gap: 16px; }
+.strom-karten > *, .strom-zwei > * { min-width: 0; }
+.strom-kopf > div { display: flex; align-items: center; gap: 8px; }
+.strom-gross { font-size: 52px; font-weight: 300; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.strom-kopf p { margin-top: 4px; color: var(--text-2); font-size: var(--g-l); }
+.strom-zwei { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.strom-karten .karte-inhalt { display: grid; gap: 14px; } .strom-karten .karte-inhalt > * { min-width: 0; }
+.strom-karten .dg-kopf b { font-size: var(--g-l); }
+.strom-karten .dg-kopf .wahl button { min-height: 30px; }
+.strom-karten .dg-kopf { position: relative; flex-wrap: wrap; padding-right: 40px; } .strom-karten .dg-kopf > .knopf:last-child { position: absolute; top: -2px; right: 0; }
+.strom-fluss { width: 100%; } .strom-fluss svg { display: block; }
+.strom-fluss text { fill: var(--text); font-size: 13px; } .strom-fluss text.gross { font-size: 17px; } .strom-fluss text.leise { fill: var(--text-3); font-size: 12px; }
+.strom-stamm { fill: var(--text-2); }
+.strom-varianten { display: grid; }
+.strom-varianten > [role="row"] { display: grid; grid-template-columns: minmax(180px, 2.2fr) 52px minmax(150px, 1.4fr) 118px minmax(100px, .9fr) 112px; align-items: center; gap: 16px; padding: 12px 0; border-top: 1px solid var(--linie); }
+.strom-varianten > .strom-vkopf { padding: 0 0 8px; border-top: 0; color: var(--text-3); font-size: var(--g-s); }
+.strom-varianten .r { text-align: right; }
+.strom-varianten b { font-weight: 600; } .strom-varianten small { display: block; color: var(--text-3); font-size: var(--g-s); line-height: 1.4; }
+.strom-varianten em { color: var(--fehler); font-style: normal; }
+.strom-varianten .aus > :nth-child(3) { opacity: .55; }
+.strom-spar i { display: block; height: 5px; margin: 5px 0 3px; border-radius: 3px; background: var(--flaeche-3); overflow: hidden; }
+.strom-spar u { display: block; height: 100%; border-radius: 3px; background: var(--strom-gut); } .strom-spar u.mehr { background: var(--warn-stark); }
+.strom-spar b.ok { color: var(--ok); } .strom-spar b.mehr { color: var(--warn); }
+.strom-gesetz { display: grid; gap: 10px; }
+.strom-gesetz > div { display: flex; align-items: flex-start; gap: 10px; }
+.strom-gesetz > div > span { flex: 1; min-width: 0; } .strom-gesetz small { display: block; color: var(--text-3); font-size: var(--g-s); line-height: 1.4; }
+.strom-gesetz .sym { flex: none; width: 17px; height: 17px; margin-top: 1px; color: var(--text-4); }
+.strom-gesetz .ok .sym { color: var(--ok); } .strom-gesetz .warnung .sym, .strom-gesetz .warnung > b { color: var(--warn); }
+
+/* ---------- Verkabelung ---------- */
+.strom-kabel { position: absolute; inset: 0; display: grid; grid-template-rows: minmax(0, 1fr) minmax(200px, 42%); }
+.strom-kabel.zu { grid-template-rows: minmax(0, 1fr) auto; }
+.strom-raum { position: relative; min-height: 0; overflow: hidden; }
+.strom-liste { display: flex; flex-direction: column; min-height: 0; margin: 0 12px 12px; border-radius: var(--r-l); background: var(--flaeche); box-shadow: var(--schatten-2); z-index: 4; overflow: hidden; }
+.strom-liste > header { display: flex; align-items: center; gap: 12px; padding: 9px 12px 9px 8px; }
+.strom-listentitel { display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-radius: var(--r-pille); font-size: var(--g-l); white-space: nowrap; }
+.strom-listentitel .sym { width: 16px; height: 16px; transition: transform var(--t2); } .strom-listentitel[aria-expanded="false"] .sym { transform: rotate(180deg); }
+.strom-listentitel b { font-weight: 600; }
+.strom-filter button { flex: none; min-height: 30px; padding: 0 12px; border-radius: var(--r-pille); background: none; box-shadow: none; white-space: nowrap; }
+.strom-filter button:hover { background: var(--flaeche-2); box-shadow: none; }
+.strom-filter button[aria-checked="true"] { background: var(--marke-zart); box-shadow: none; color: var(--marke-text); }
+.strom-suche { flex: 0 1 180px; min-width: 90px; }
+.strom-tabelle { flex: 1; min-height: 0; overflow: auto; scrollbar-width: thin; border-top: 1px solid var(--linie); }
+.strom-tabelle thead th { position: sticky; top: 0; z-index: 1; background: var(--flaeche); }
+.strom-tabelle td { white-space: nowrap; } .strom-tabelle small { display: block; color: var(--text-3); font-size: var(--g-xs); }
+.strom-art-name { display: flex; align-items: center; gap: 9px; }
+.strom-mehr { padding: 12px; text-align: center; }
+.strom-kabelkarte { position: absolute; z-index: 5; left: 16px; bottom: 14px; display: flex; align-items: center; gap: 12px; max-width: calc(100% - 32px); padding: 10px 10px 10px 16px; border-radius: var(--r-l); background: var(--flaeche); box-shadow: var(--schatten-2); }
+.strom-kabelkarte b { display: block; font-weight: 600; } .strom-kabelkarte small { display: flex; align-items: center; gap: 5px; color: var(--text-2); font-size: var(--g-s); } .strom-kabelkarte .sym { width: 13px; height: 13px; }
+.strom-kabelkarte > .farbpunkt { flex: none; width: 12px; height: 12px; }
+
+.strom-karten .kennzahlen { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+/* ---------- Schmal ---------- */
+@container strom (max-width: 1000px) {
+  .strom-varianten > .strom-vkopf { display: none; }
+  .strom-varianten > [role="row"] { grid-template-columns: minmax(0, 1fr) 118px 112px; grid-template-areas: "name name pue" "spar kosten knopf" "spar zeit zeit"; gap: 8px 14px; }
+  .strom-varianten > [role="row"] > :nth-child(1) { grid-area: name; } .strom-varianten > [role="row"] > :nth-child(2) { grid-area: pue; font-size: var(--g-xl); font-weight: 300; }
+  .strom-varianten > [role="row"] > :nth-child(3) { grid-area: spar; } .strom-varianten > [role="row"] > :nth-child(4) { grid-area: kosten; } .strom-varianten > [role="row"] > :nth-child(5) { grid-area: zeit; } .strom-varianten > [role="row"] > :nth-child(6) { grid-area: knopf; }
+}
+@container strom (max-width: 860px) {
+  .strom-zwei { grid-template-columns: 1fr; }
+  .strom-karten .kennzahlen { grid-template-columns: 1fr 1fr; }
+  .strom-stand.leise { display: none; }
+  .strom-stand { left: 16px; right: auto; bottom: 74px; max-width: calc(100% - 32px); }
+}
+@container strom (max-width: 620px) {
+  .strom-blick { top: 72px; right: 16px; flex-direction: column; } .strom-blick > .trenner { width: 20px; height: 1px; margin: 3px 0; }
+  .strom-farben { gap: 10px; padding: 0 10px 0 4px; }
+  .strom-liste > header { flex-wrap: wrap; gap: 8px; } .strom-tabelle small { display: none; }
+  .strom-tabelle .tabelle { font-size: var(--g-s); } .strom-tabelle :is(td, th) { padding-left: 8px; padding-right: 8px; }
+}

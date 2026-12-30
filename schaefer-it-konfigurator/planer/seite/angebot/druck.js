@@ -11,7 +11,7 @@ import { ANNAHMEN, annahmenVon, schrankVon } from '../../kern/modell.js';
 import { textVon } from '../../kern/moduldaten/angebot.js';
 import { projektKennzahlen, raumKennzahlen } from '../../kern/kennzahlen.js';
 import { schrankDaten } from '../../kern/bruecke.js';
-import { ortText } from '../../kern/stueckliste.js';
+import { GRUPPEN, ortText } from '../../kern/stueckliste.js';
 import { kgText, kwText, mehrzahl, zahl } from '../format.js';
 import { planSvg } from '../plan/planbild.js';
 import { belegungHtml, schrankhoehe } from './belegung.js';
@@ -22,6 +22,8 @@ const LOGO = '/app/bilder/schaefer-werke-logo.png';
 /** Absender: Briefkopf der SCHÄFER Ausstattungssysteme GmbH (Checkliste Standardmontage, 27.11.2025) */
 const FIRMA = 'SCHÄFER Ausstattungssysteme GmbH, Pfannenbergstr. 1, 57290 Neunkirchen';
 const esc = t => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+/** Maße und Mengen nicht am Zeilenende trennen: „12 × C19“, „1.200 mm“ */
+const fest = t => esc(t).replace(/ × /g, '\u00a0×\u00a0').replace(/(\d) (mm|kW|HE|A|m|kg)\b/g, '$1\u00a0$2');
 const absatz = t => esc(t).split(/\n{2,}/).map(x => `<p>${x.replace(/\n/g, '<br>')}</p>`).join('');
 export const tagText = iso => (iso ? new Date(`${iso}T12:00:00`) : new Date()).toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' });
 export const gueltigBis = a => { const d = a.datum ? new Date(`${a.datum}T12:00:00`) : new Date(); d.setDate(d.getDate() + a.gueltig); return d.toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' }); };
@@ -60,7 +62,7 @@ function deckblatt(p, k, o, bilder) {
   const a = p.angebot;
   const daten = [a.nummer && ['Angebotsnummer', a.nummer], ['Datum', tagText(a.datum)], o.preise && ['Gültig bis', gueltigBis(a)], a.ansprechpartner && ['Ansprechpartner', a.ansprechpartner], a.telefon && ['Telefon', a.telefon], a.email && ['E-Mail', a.email]].filter(Boolean);
   return { deckblatt: true, neu: true, html: `<div class="deckblatt"><img class="logo" src="${bilder.logo}" alt="SCHÄFER WERKE">
-    ${bilder.foto ? `<img class="bild" src="${bilder.foto}" alt="">` : '<div class="bild leer"></div>'}
+    ${bilder.foto ? `<img class="bild" src="${bilder.foto}" alt="">` : '<div class="bild ohne"></div>'}
     <h1>${o.preise ? 'Angebot' : 'Stückliste'}</h1><p class="projekt">${esc(p.name)}</p>${p.kunde || p.ort ? `<p class="kunde">${esc([p.kunde, p.ort].filter(Boolean).join(', '))}</p>` : ''}
     <dl>${daten.map(([n, w]) => `<div><dt>${esc(n)}</dt><dd>${esc(w)}</dd></div>`).join('')}</dl></div>` };
 }
@@ -72,7 +74,9 @@ function zusammenfassung(p, k, o) {
   const aus = [{ neu: true, halten: true, html: titel('Zusammenfassung') }];
   if (o.preise && textVon(a, 'einleitung').trim()) aus.push({ html: `<div class="text">${absatz(textVon(a, 'einleitung'))}</div>` });
   aus.push({ html: fakten([['Räume', zahl(z.raeume)], ['Schränke', zahl(z.racks)], ['IT-Leistung', kwText(z.kw)], z.kuehlung + z.eigenKw > 0 && ['Kühlleistung', kwText(z.kuehlung + z.eigenKw)], ['Artikel', zahl(s.artikel)]]) });
-  for (const r of k.raeume) {
+  aus.push(...umfang(k, o));
+  if (k.raeume.length > 1) aus.push({ halten: true, html: '<h3>Räume</h3>' });
+  if (k.raeume.length > 1) for (const r of k.raeume) {
     const x = raumKennzahlen(p, r);
     const alt = k.alternativen.find(q => q.raum.id === r.id);
     aus.push({ tabelle: { id: 'raeume', kopf: '<th>Raum</th><th class="r">Fläche</th><th class="r">Schränke</th><th class="r">IT-Leistung</th><th class="r">Kühlleistung</th>' },
@@ -81,25 +85,40 @@ function zusammenfassung(p, k, o) {
   if (o.preise) aus.push({ html: summenHtml(p, k) });
   return aus;
 }
+/** Lieferumfang in einem Blick: je Produktgruppe die drei wichtigsten Artikel und die Summe */
+function umfang(k, o) {
+  const zeilen = k.gruppen.flatMap(g => g.zeilen).filter(x => x.status === 'dabei');
+  return GRUPPEN.map(([id, name]) => [name, zeilen.filter(x => x.gruppe === id)]).filter(([, l]) => l.length).map(([name, l]) => {
+    const artikel = new Map();
+    // Größen und Farben stehen bei den Positionen; hier zählt die Art
+    for (const x of l) { const kurz = x.text.split(',')[0]; artikel.set(kurz, x.einheit === 'pauschal' ? 0 : (artikel.get(kurz) || 0) + x.menge); }
+    const texte = [...artikel].map(([kurz, n]) => (n ? `${zahl(n, Number.isInteger(n) ? 0 : 2)} × ${kurz}` : kurz));
+    const summe = l.reduce((a, x) => a + (x.summe || 0), 0);
+    return { tabelle: { id: 'umfang', kopf: `<th>Lieferumfang</th><th></th>${o.preise ? '<th class="r">Summe</th>' : ''}` },
+      html: `<tr><td><b>${esc(name)}</b></td><td>${esc(texte.slice(0, 3).join(', '))}${artikel.size > 3 ? ` und ${mehrzahl(artikel.size - 3, 'weiterer Artikel', 'weitere Artikel')}` : ''}</td>${o.preise ? `<td class="r">${summe ? betrag(summe) : 'auf Anfrage'}</td>` : ''}</tr>` };
+  });
+}
 function summenHtml(p, k) {
   const s = k.summen;
   const a = p.angebot;
   if (!s.mitPreis) return '<div class="summe"><div class="netto"><span>Preis</span><b>auf Anfrage</b></div></div>';
   const z = (n, w, klasse = '') => `<div class="${klasse}"><span>${esc(n)}</span><b>${esc(w)}</b></div>`;
-  return `<div class="summe">${s.aufschlag || s.rabatt ? z('Summe der Positionen', betrag(s.zeilen)) : ''}${s.aufschlag ? z(`${a.aufschlagName} ${zahl(a.aufschlag, 1)} %`, betrag(s.aufschlag)) : ''}${s.rabatt ? z(`Rabatt ${zahl(a.rabatt, 1)} %`, `− ${betrag(s.rabatt)}`) : ''}
-    ${z('Netto', betrag(s.netto), 'netto')}${z(`Mehrwertsteuer ${zahl(a.mwst, 1)} %`, betrag(s.mwst))}${z('Brutto', betrag(s.brutto), 'fett')}${s.offen ? `<p>${esc(offenText(s.offen))}</p>` : ''}${s.optionalArtikel ? z('Optional, nicht enthalten', s.optional ? betrag(s.optional) : 'auf Anfrage') : ''}</div>`;
+  return `<div class="summe">${s.aufschlag || s.rabatt ? z('Summe der Positionen', betrag(s.zeilen)) : ''}${s.aufschlag ? z(`${a.aufschlagName} ${zahl(a.aufschlag, null)} %`, betrag(s.aufschlag)) : ''}${s.rabatt ? z(`Rabatt ${zahl(a.rabatt, null)} %`, `− ${betrag(s.rabatt)}`) : ''}
+    ${z('Netto', betrag(s.netto), 'netto')}${z(`Mehrwertsteuer ${zahl(a.mwst, null)} %`, betrag(s.mwst))}${z('Brutto', betrag(s.brutto), 'fett')}${s.offen ? `<p>${esc(offenText(s.offen))}</p>` : ''}${s.optionalArtikel ? z('Optional, nicht enthalten', s.optional ? betrag(s.optional) : 'auf Anfrage') : ''}</div>`;
 }
 
 const JE_BLATT = 170; // nutzbare Breite in mm
-function raumSeiten(p, raum, o, bilder) {
+function raumSeiten(p, raum, o, bilder, statt) {
   const x = raumKennzahlen(p, raum);
-  const aus = [{ neu: true, halten: true, html: titel(raum.name) + fakten([['Fläche', `${zahl(x.flaeche, 1)} m²`], ['Schränke', zahl(x.racks)], ['IT-Leistung', kwText(x.kw)], x.kuehler > 0 && ['Kühler', zahl(x.kuehler)], raum.doppelboden > 0 && ['Doppelboden', `${zahl(raum.doppelboden)} mm`]]) }];
+  const aus = [{ neu: true, halten: true, html: titel(raum.name, statt ? `Alternative zu ${statt.name}` : '') + fakten([['Fläche', `${zahl(x.flaeche, 1)} m²`], ['Schränke', zahl(x.racks)], ['IT-Leistung', kwText(x.kw)], x.kuehler > 0 && ['Kühler', zahl(x.kuehler)], raum.doppelboden > 0 && ['Doppelboden', `${zahl(raum.doppelboden)} mm`]]) }];
   if (raum.notiz.trim()) aus.push({ html: `<div class="text">${absatz(raum.notiz)}</div>` });
-  if (o.plan) aus.push({ html: `<div class="plan">${planSvg(p, raum, { breite: JE_BLATT, hoehe: 118, schriftfeld: false, legende: true, rahmen: false }).replace(/<svg ([^>]*?)width="[^"]*"([^>]*?)height="[^"]*"/, '<svg $1$2')}</div>` });
+  if (o.plan) aus.push({ html: `<div class="grundriss">${planSvg(p, raum, { breite: JE_BLATT, hoehe: 104, schriftfeld: false, legende: true, rahmen: false }).replace(/<svg ([^>]*?)width="[^"]*"([^>]*?)height="[^"]*"/, '<svg $1$2')}</div>` });
   const l = schraenkeIm(p, raum);
   if (o.belegung && l.length) {
     const hoechste = Math.max(...l.map(q => schrankhoehe(p, q.schrank)));
-    const massstab = Math.max(24, Math.ceil(hoechste / 84));
+    const n = Math.min(6, Math.max(3, l.length));
+    const breiteste = Math.max(...l.map(q => schrankDaten(p, q.schrank).masse.breite));
+    const massstab = Math.max(24, Math.ceil(hoechste / (o.plan ? 66 : 110)), Math.ceil(breiteste / (JE_BLATT / n - 8.2)));
     aus.push({ halten: true, html: `<h3>Belegung der Schränke</h3>` });
     let reihe = [];
     let breite = 0;
@@ -107,9 +126,9 @@ function raumSeiten(p, raum, o, bilder) {
     for (const q of l) {
       const d = schrankDaten(p, q.schrank);
       const b = belegungHtml(p, q.schrank, { massstab, rahmen: bilder.rahmen.get(q.id) || null });
-      const w = Math.max(b.breite + 5, 31);
+      const w = Math.max(b.breite + 5, 23);
       if (breite + w > JE_BLATT) ab();
-      reihe.push(`<figure style="width:${w.toFixed(1)}mm">${b.html}<figcaption><b>${q.n} × ${esc(q.schrank.name)}</b>${esc(ortText(p, q.orte, 3))}<br>${d.s.watt ? kwText(d.s.watt / 1000) : 'ohne Geräte'}${d.s.kg ? `, ${kgText(d.s.kg)}` : ''}</figcaption></figure>`);
+      reihe.push(`<figure style="width:${w.toFixed(1)}mm"><div class="stand" style="height:${(hoechste / massstab).toFixed(2)}mm">${b.html}</div><figcaption><b>${q.n} × ${esc(q.schrank.name)}</b>${esc(ortText(p, q.orte, 3))}<br>${d.s.watt ? kwText(d.s.watt / 1000) : 'ohne Geräte'}${d.s.kg ? `, ${kgText(d.s.kg)}` : ''}</figcaption></figure>`);
       breite += w + 3;
     }
     ab();
@@ -121,13 +140,17 @@ function positionen(p, k, o) {
   const kopf = `<th>Pos.</th><th>Bezeichnung</th><th class="r">Menge</th>${o.preise ? '<th class="r">Einzelpreis</th><th class="r">Gesamt</th>' : ''}`;
   const tabelle = { id: 'positionen', kopf };
   const breite = o.preise ? 5 : 3;
-  const zeile = (z, status = z.status) => `<tr class="${status === 'dabei' ? '' : 'neben'}"><td>${esc(z.nr)}</td><td>${esc(z.text)}<small>${esc([z.sap || (z.frei ? '' : 'Nummer auf Anfrage'), status === 'optional' ? 'optional, nicht in der Summe' : status === 'bauseits' ? 'stellt der Kunde' : ''].filter(Boolean).join(', '))}</small></td><td class="r">${zahl(z.menge, Number.isInteger(z.menge) ? 0 : 2)} ${esc(z.einheit)}</td>${o.preise ? (status === 'bauseits' ? '<td></td><td></td>' : `<td class="r">${z.einzel === null ? 'auf Anfrage' : betrag(z.einzel)}</td><td class="r">${z.summe === null ? '' : betrag(z.summe)}</td>`) : ''}</tr>`;
+  const zeile = (z, status = z.status) => `<tr class="${status === 'dabei' ? '' : 'neben'}"><td>${esc(z.nr)}</td><td>${fest(z.text)}<small>${esc([z.sap || (z.frei ? '' : 'Nummer auf Anfrage'), status === 'optional' ? 'optional, nicht in der Summe' : status === 'bauseits' ? 'bauseits, nicht in der Summe' : ''].filter(Boolean).join(', '))}</small></td><td class="r">${zahl(z.menge, Number.isInteger(z.menge) ? 0 : 2)} ${esc(z.einheit)}</td>${o.preise ? (status === 'bauseits' ? '<td></td><td></td>' : `<td class="r">${z.einzel === null ? 'auf Anfrage' : betrag(z.einzel)}</td><td class="r">${z.summe === null ? '' : betrag(z.summe)}</td>`) : ''}</tr>`;
   const gruppen = l => l.flatMap(g => [
     { tabelle, halten: true, html: `<tr class="gruppe"><td>${esc(g.nr)}</td><td colspan="${o.preise ? breite - 2 : breite - 1}">${esc(g.titel)}${g.unter ? `<small>${esc(g.unter)}</small>` : ''}</td>${o.preise ? `<td class="r">${g.summe ? betrag(g.summe) : g.offen ? 'auf Anfrage' : ''}</td>` : ''}</tr>` },
     ...g.zeilen.map(z => ({ tabelle, html: zeile(z) })),
   ]);
   const aus = [{ neu: true, halten: true, html: titel('Positionen') }, ...gruppen(k.gruppen)];
-  if (o.preise) aus.push({ html: summenHtml(p, k) });
+  if (o.preise) {
+    // Die Summe steht nie allein auf einer Seite: die letzten Zeilen gehen mit
+    for (const b of aus.slice(-3)) b.halten = true;
+    aus.push({ html: summenHtml(p, k) });
+  }
   k.alternativen.forEach((x, i) => {
     aus.push({ neu: true, halten: true, html: titel(`Alternative: ${x.raum.name}`, `Statt ${x.statt.name}${!o.preise ? '' : x.unterschied === null ? ', Preis auf Anfrage' : `, ${x.unterschied >= 0 ? 'Mehrpreis' : 'Minderpreis'} ${betrag(Math.abs(x.unterschied))} netto`}. Nicht in der Summe enthalten.`) });
     for (const b of gruppen(x.gruppen)) aus.push({ ...b, tabelle: { ...b.tabelle, id: `alt${i}` } });
@@ -143,7 +166,7 @@ function technik(p, k) {
   const reihe = (n, w) => aus.push({ tabelle: { id: 'technik-raum', kopf }, html: `<tr><td>${esc(n)}</td>${l.map(([r, x]) => `<td class="r">${esc(w(x, r))}</td>`).join('')}</tr>` });
   reihe('Maße', (x, r) => `${zahl(r.breite / 1000, 2)} × ${zahl(r.tiefe / 1000, 2)} × ${zahl(r.hoehe / 1000, 2)} m`);
   reihe('Schränke', x => zahl(x.racks));
-  reihe('Höheneinheiten, davon frei', x => `${zahl(x.he)}, ${zahl(x.heFrei + x.ouFrei)}`);
+  reihe('Höheneinheiten', x => `${zahl(x.he)}, davon ${zahl(x.heFrei + x.ouFrei)} frei`);
   reihe('IT-Leistung', x => kwText(x.kw));
   reihe('Leistung je Schrank', x => kwText(x.kwJeRack));
   reihe('Kühler', x => zahl(x.kuehler));
@@ -161,9 +184,13 @@ function technik(p, k) {
 }
 
 function bauseits(p, k) {
-  return [{ neu: true, halten: true, html: titel('Stellt der Auftraggeber', 'Diese Leistungen und Geräte sind nicht im Angebot enthalten. Leistungen der IT-Geräte sind Richtwerte.') },
-    ...[...k.bauseits].sort((a, b) => ['Raum', 'Stromanschlüsse', 'Kälte', 'IT-Technik'].indexOf(a.gruppe) - ['Raum', 'Stromanschlüsse', 'Kälte', 'IT-Technik'].indexOf(b.gruppe))
-      .map(x => ({ tabelle: { id: 'bauseits', kopf: '<th>Bereich</th><th>Bezeichnung</th><th class="r">Menge</th>' }, html: `<tr><td>${esc(x.gruppe)}</td><td>${esc(x.text)}<small>${esc(ortText(p, x.orte, 6))}</small></td><td class="r">${zahl(x.menge, Number.isInteger(x.menge) ? 0 : 1)} ${esc(x.einheit)}</td></tr>` }))];
+  const tabelle = { id: 'bauseits', kopf: '<th>Bezeichnung</th><th>Ort</th><th class="r">Menge</th>' };
+  return [{ neu: true, halten: true, html: titel('Leistungen des Auftraggebers', 'Nicht im Angebot enthalten. Leistung, Gewicht und Luftmenge der IT-Geräte sind Richtwerte.') },
+    ...['Raum', 'Stromanschlüsse', 'Kälte', 'IT-Technik'].flatMap(g => {
+      const l = k.bauseits.filter(x => x.gruppe === g);
+      return l.length ? [{ tabelle, halten: true, html: `<tr class="gruppe"><td colspan="3">${esc(g)}</td></tr>` },
+        ...l.map(x => ({ tabelle, html: `<tr><td>${esc(x.text)}</td><td>${esc(ortText(p, x.orte, 3))}</td><td class="r">${zahl(x.menge, Number.isInteger(x.menge) ? 0 : 1)} ${esc(x.einheit)}</td></tr>` }))] : [];
+    })];
 }
 
 function bedingungen(p, o) {
@@ -186,7 +213,7 @@ function bedingungen(p, o) {
 export function bloecke(p, k, o, bilder) {
   return [
     deckblatt(p, k, o, bilder), ...zusammenfassung(p, k, o),
-    ...(o.plan || o.belegung ? k.raeume.flatMap(r => (r.reihen.length || r.objekte.length ? raumSeiten(p, r, o, bilder) : [])) : []),
+    ...(o.plan || o.belegung ? k.raeume.flatMap(r => (r.reihen.length || r.objekte.length ? raumSeiten(p, r, o, bilder, k.alternativen.find(x => x.raum.id === r.id)?.statt) : [])) : []),
     ...positionen(p, k, o), ...(o.technik ? technik(p, k) : []), ...(o.bauseits && k.bauseits.length ? bauseits(p, k) : []), ...(o.bedingungen ? bedingungen(p, o) : []),
   ];
 }

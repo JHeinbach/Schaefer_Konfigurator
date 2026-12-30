@@ -25,7 +25,7 @@ function Zahlen({ p }) {
     { name: k.racks === 1 ? 'Schrank' : 'Schränke', wert: zahl(k.racks) },
     { name: 'Frei', wert: zahl(k.heFrei || !k.ouFrei ? k.heFrei : k.ouFrei), einheit: k.heFrei || !k.ouFrei ? 'HE' : 'OU' },
     { name: 'Kühlung', wert: kw(k.kuehlung + k.eigenKw), einheit: 'kW', text: k.kw > 0.05 ? (reserve < -0.05 ? `${kw(-reserve)} kW zu wenig` : `${kw(reserve)} kW Reserve`) : '', art: k.kw > 0.05 && reserve < -0.05 ? 'fehler' : '' },
-    { name: 'Gewicht der Geräte', ...((t => ({ wert: t[0], einheit: t[1] }))(kgText(k.kg).split(' '))) },
+    { name: 'Gerätegewicht', ...((t => ({ wert: t[0], einheit: t[1] }))(kgText(k.kg).split(' '))) },
     { name: 'Raumfläche', wert: zahl(k.flaeche, 1), einheit: 'm²' },
   ];
   return html`<dl class="projekt-zahlen" aria-label="Summe der Räume im Angebot">${l.map(x => html`<div key=${x.name} class=${x.art}><dt>${x.name}</dt><dd>${x.wert}${x.einheit && html`<small>${x.einheit}</small>`}</dd>${x.text && html`<span>${x.text}</span>`}</div>`)}</dl>`;

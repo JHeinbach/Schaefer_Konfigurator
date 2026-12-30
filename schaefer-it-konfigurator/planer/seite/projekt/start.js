@@ -116,7 +116,7 @@ function ProjektKarte({ x, papierkorb }) {
   const [laedt, setzeLaedt] = useState(false);
   const zahlen = x.racks ? `${mehrzahl(x.racks, 'Schrank', 'Schränke')}, ${kwText(x.kw)}` : mehrzahl(x.raeume, 'Raum', 'Räume');
   const text = html`<span class="projekt-bild"><${Skizze} s=${x.skizze} />${laedt && html`<span class="dreher" />`}</span>
-    <span class="start-text"><b>${x.name}</b><span class="kuerzen">${[x.kunde, x.ort].filter(Boolean).join(', ') || zahlen}</span></span>`;
+    <span class="start-text"><b>${x.name}</b>${(x.kunde || x.ort) && html`<span class="kuerzen">${[x.kunde, x.ort].filter(Boolean).join(', ')}</span>`}<span class="kuerzen">${zahlen}</span></span>`;
   if (papierkorb) {
     return html`<article class="projekt-karte weg">${html`<div class="projekt-knopf">${text}</div>`}<footer><span class="leise dehnen">Gelöscht ${vorZeit(x.geloescht)}</span>
       <${Knopf} klein onKlick=${() => versuchen(() => speicher.zurueckholen(x))}>Zurückholen</${Knopf}><${Knopf} art="still" klein symbol="papierkorb" tipp="Endgültig löschen" tippLage="links" onKlick=${async () => {
@@ -124,7 +124,7 @@ function ProjektKarte({ x, papierkorb }) {
       }} /></footer></article>`;
   }
   return html`<article class="projekt-karte"><button type="button" class="projekt-knopf" disabled=${laedt} onClick=${async () => { setzeLaedt(true); await oeffnen(x); setzeLaedt(false); }}>${text}</button>
-    <footer>${x.status !== 'entwurf' && html`<${Marke} art=${STATUS_ART[x.status]}>${statusName(x.status)}</${Marke}>`}<span class="leise dehnen kuerzen">${x.kunde || x.ort ? `${zahlen}, ` : ''}${vorZeit(x.geaendert)}</span><${Ort} x=${x} />
+    <footer>${x.status !== 'entwurf' && html`<${Marke} art=${STATUS_ART[x.status]}>${statusName(x.status)}</${Marke}>`}<span class="leise dehnen kuerzen">${vorZeit(x.geaendert)}</span><${Ort} x=${x} />
       <${Knopf} art="still" klein symbol="mehr" tipp="Mehr" tippLage="links" onKlick=${e => kartenMenue(e, x)} /></footer></article>`;
 }
 

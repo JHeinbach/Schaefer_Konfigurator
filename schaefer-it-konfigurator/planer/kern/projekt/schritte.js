@@ -42,8 +42,9 @@ export function naechsteSchritte(p) {
     {
       id: 'geraete',
       titel: 'Geräte einbauen',
-      text: ohneGeraete.length && mitLast ? `${mehr(ohneGeraete, 'Schränke')} ohne Geräte` : '',
-      fertig: mitLast && !ohneGeraete.length,
+      text: '',
+      // Ein leeres Rack als Reserve ist in Ordnung
+      fertig: mitLast,
       ziel: { modul: 'schrank', schrank: ohneGeraete[0]?.id, raum: benutzt.get(ohneGeraete[0]?.id)?.id },
     },
     {

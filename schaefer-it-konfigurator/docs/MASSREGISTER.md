@@ -156,7 +156,7 @@ Wichtig: Kataloge enthalten keine Fertigungszeichnungen. Biegeradien, Innenteile
 
 - Artikelnummern sind nicht veröffentlicht für: SideCooler Enterprise, HPC und DX (Grundgeräte), InRack DLC, ProtectaCool Rack, OCP Rack, IS-1 Sockelgestell, Filialschrank, Micro DC, Mini DC, xFlex PDU (Nummer je nach Bestückung). Diese Zeilen stehen ohne Nummer in der Anfrage.
 - Mini DC mit 15 und 20 kW: Die Breiten 1.900 und 2.700 mm sind aus dem Aufbau abgeleitet, die übrigen Breiten stehen in der Bedienungsanleitung. Filialschrank mit Rammschutzpalette: Außenmaße nicht veröffentlicht, gebaut auf dem IS-1 Rahmen.
-- Micro und Mini DC: Die freien Höheneinheiten stimmen mit der Produktseite überein. Angenommen sind die Löscheinheit mit 2 + 1 HE bei 20 und 30 kW, das Austrittsgitter in der Rücktür mit 2 kW, die Tiefe der Verteilung und die Maße des USV-Standgeräts. Gewicht ist nur für 6, 10 und 30 kW belegt.
+- Micro und Mini DC: Die freien Höheneinheiten stimmen mit der Produktseite überein. Angenommen sind die Löscheinheit mit 2 + 1 HE bei 20 und 30 kW, das Austrittsgitter in der Rücktür mit 2 kW, die Tiefe der Verteilung und die Maße des USV-Standgeräts. Gewicht ist nur für den Mini DC mit 30 kW belegt.
 - Wärmeübertragerstation (Heat Exchanger, bis 300 kW): Die Website nennt keine Abmessungen und keine Bauform, deshalb gibt es dafür kein Modell.
 - Freikühler: Die Produktseite gibt es nicht mehr, deshalb nicht aufgenommen.
 - AirTube und AirDuct sind Sonderteile je Switch „auf Anfrage“ ohne Maße, deshalb nicht aufgenommen.
@@ -166,10 +166,17 @@ Wichtig: Kataloge enthalten keine Fertigungszeichnungen. Biegeradien, Innenteile
 - ProtectaCool Rack: Katalog und Flyer nennen nur „IS-1 Rack“ ohne Maße. Gebaut mit 800 × 2.000 × 1.000 mm.
 - SideCooler Enterprise ohne Ventilatormodule (Typenschlüssel Stelle 7, Ziffer 0) ist nicht im Konfigurator.
 - Einhausung mit Sockel H 300: Türverlängerungen gibt es, einen passenden IS-1 Sockel führt der Katalog nicht. Deshalb nicht wählbar.
+- BackCooler und Slot-InCooler: Die Zulufttemperatur ist nicht genannt. Gerechnet wird wie beim SideCooler mit 5 K über dem Vorlauf.
+- xFlex PDU: Die Gehäuselänge je Bestückung ist nicht genannt, sie ist aus den Teilungen der iFlex gerechnet. Einspeisung 3 × 63 A gibt es laut Datenblatt, sie ist nicht im Konfigurator.
+- Dämmdicke der Kaltwasserrohre: angenommen 19 bis 32 mm je nach Nennweite, die Anleitungen nennen kein Maß.
 - OCP Rack: SCHÄFER nennt keine Maße. Gebaut nach Open Rack V3 (600 × 2.286 × 1.068 mm, Raster 48 mm). Maße, Lochbild und Traglast muss die Konstruktion freigeben.
 
 ## Widersprüche in den Unterlagen
 
+- Dokumentenschublade 1 HE: „Maximale Einschubtiefe 640 mm“ (Rack-Katalog S. 85), die Racks ab 900 mm Tiefe haben 647 und 747 mm Ebenenabstand. Dort nimmt der Konfigurator die Schublade mit 2 HE. Ob diese eine oder zwei 19-Zoll-Ebenen braucht, sagt der Katalog auf Seite 85 anders als auf Seite 74.
+- Micro und Mini DC, freie Höheneinheiten: Der Edge-Konfigurator nennt 38, 87, 128 und 187 HE, die Produktseite 30, 71, 115 und 156 HE. Übernommen ist die Produktseite, sie passt zur Belegung in der Anleitung.
+- USV im Micro und Mini DC: 15 Minuten im Datenblatt und bis 22 Minuten an anderer Stelle. Das hängt am Leistungsfaktor (1 oder 0,7 bis 0,8). Genannt ist immer die Leistung, zu der die Minuten gehören.
+- iQdata Control Unit: Tiefe 123 mm und an anderer Stelle 229 mm.
 - IS-1 mit Höhe 2.200 mm und Tiefe 1.200 mm: An einer Stelle stehen 43 HE, sonst 47 HE. Gebaut mit 47 HE.
 - IS-1 mit Tiefe 600 mm: Ebenenabstand 347 mm und an anderer Stelle 547 mm. Gebaut mit 347 mm, weil nur das in den Rahmen passt.
 - IS-1 Serverrack 2.000 × 900 mm: Die acht Katalognummern tragen an der Stelle der Höhe 21 statt 20. Übernommen wie gedruckt.
@@ -200,31 +207,31 @@ Wichtig: Kataloge enthalten keine Fertigungszeichnungen. Biegeradien, Innenteile
 | BackCooler | `/backcooler` | 9 | 0 | 59 |
 | e-lock Zutrittskontrolle | `/e-lock` | 7 | 0 | 15 |
 | EasyNet Rack PDU | `/easynet-pdu` | 3 | 20 | 25 |
-| Einhausung | `/einhausung` | 12 | 5 | 81 |
-| Filialschrank | `/filialschrank` | 23 | 5 | 33 |
+| Einhausung | `/einhausung` | 12 | 7 | 81 |
+| Filialschrank | `/filialschrank` | 24 | 6 | 38 |
 | Filterlüfter | `/filterluefter` | 2 | 0 | 4 |
 | iFlex Rack PDU | `/iflex-pdu` | 8 | 16 | 56 |
 | InRack DLC | `/inrack-dlc` | 5 | 1 | 8 |
-| IS-1 Rack | `/is1` | 33 | 38 | 397 |
+| IS-1 Rack | `/is1` | 34 | 42 | 402 |
 | IS-1 Sockelgestell | `/is1-sockelgestell` | 6 | 0 | keine veröffentlicht |
 | Kaltwassersatz | `/kaltwassersatz` | 8 | 0 | 17 |
 | Manifold | `/manifold` | 5 | 0 | 16 |
-| Micro DC | `/micro-dc` | 24 | 7 | 38 |
-| Mini DC | `/mini-dc` | 24 | 0 | 35 |
-| Monitoring RMS | `/monitoring-rms` | 15 | 0 | 20 |
+| Micro DC | `/micro-dc` | 25 | 9 | 43 |
+| Mini DC | `/mini-dc` | 25 | 3 | 48 |
+| Monitoring RMS | `/monitoring-rms` | 15 | 4 | 20 |
 | NT Box | `/nt-box` | 15 | 11 | 48 |
 | NT Mini Rack 18 HE | `/nt-mini-rack` | 12 | 1 | 14 |
 | NT Box Slimline | `/nt-slimline` | 3 | 0 | 3 |
 | OCP Rack | `/ocp-rack` | 14 | 3 | keine veröffentlicht |
 | ProtectaCool Rack | `/protectacool` | 3 | 0 | keine veröffentlicht |
 | PX Rack | `/px-rack` | 25 | 39 | 80 |
-| Serverraum | `/serverraum` | 62 | 4 | 117 |
+| Serverraum | `/serverraum` | 68 | 4 | 123 |
 | SideCooler DX | `/sidecooler-dx` | 11 | 4 | keine veröffentlicht |
 | SideCooler Enterprise | `/sidecooler-enterprise` | 17 | 1 | 2 |
 | SideCooler HPC | `/sidecooler-hpc` | 9 | 0 | 2 |
 | Slot-InCooler | `/slot-incooler` | 6 | 0 | 17 |
 | TITANUS RACK·SENS | `/titanus` | 2 | 0 | 2 |
-| xFlex Rack PDU | `/xflex-pdu` | 9 | 2 | keine veröffentlicht |
+| xFlex Rack PDU | `/xflex-pdu` | 9 | 41 | keine veröffentlicht |
 | 19-Zoll-Zubehör | `/zubehoer-19-zoll` | 4 | 0 | 65 |
 
 ## Alle Maße

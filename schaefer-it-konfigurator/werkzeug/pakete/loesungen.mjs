@@ -6,6 +6,8 @@ import { KWS } from '../bau/auslegung.js';
 import { pduName, pduZusatz } from './is1.mjs';
 import { steuerWahl, steuergeraete } from './zutritt.mjs';
 const jn = (id, name, group, start, zusatz = '', rest = {}) => wahl(id, name, group, start, [['nein', 'ohne'], ['ja', 'mit', zusatz]], rest), ohneNr = (name, keys, rows) => ({ id: 'grund', role: 'main', name, group: 'Grundartikel', qty: 1, keys, rows: rows.map(v => ({ v, sap: '', price: null })) }), farbe = (f, group) => ({ ...FARBE(f), group });
+/** Vernetzte Griffe der Lösungen; den e-lock 1150 Basic gibt es hier nicht */
+const GRIFF_ARTEN = ['funk', 'kabel'];
 const griffe = group => wahl('schloss', 'Griff', group, 'griff', [['griff', 'Schwenkhebelgriff'], ['funk', 'e-lock Griff, Funk', 'RFID im Griff'], ['kabel', 'e-lock Griff, verkabelt', 'RFID im Griff'], ['allein', 'e-lock Griff, stand-alone', 'RFID im Griff, ohne Steuergerät']]);
 const griffPos = qty => position('griffe', '{schloss.name}', ['schloss'], [['funk', '7809010'], ['kabel', '7809000'], ['allein', '7809020']].map(([s, sap]) => ({ v: { schloss: s }, sap })), { group: 'Zubehör', qty, when: [{ c: 'schloss', notIn: ['griff'] }] });
 const g = 'Zubehör', RMS = einzel('rms', 'iQdata RMS 842+', '7808020', [{ c: 'monitoring', in: ['ja'] }], { group: g }), UQD = ['02', '04', '06', '08'];
@@ -112,7 +114,7 @@ export const filiale = () => kopf({
     jn('palette', 'Rammschutzpalette', 'schutz', 'ja', 'mit Hubwagen fahrbar'),
     jn('daemmung', 'Schalldämmung', 'schutz', 'nein', 'Akustikmatten'),
     griffe('schutz'),
-    steuerWahl('schutz'),
+    steuerWahl('schutz', GRIFF_ARTEN),
     jn('usv', 'USV', 'innen', 'nein', '3 HE'),
     jn('monitoring', 'Monitoring RMS 842+', 'innen', 'nein', '1 HE'),
     menge('pdus', 'Rack PDU', 'innen', 2),
@@ -132,7 +134,7 @@ export const filiale = () => kopf({
     ohneArtikel('palette', 'Rammschutzpalette', [{ c: 'palette', in: ['ja'] }]),
     ohneArtikel('daemmung', 'Schalldämmung', [{ c: 'daemmung', in: ['ja'] }]),
     griffPos(2),
-    ...steuergeraete([2], { group: g }),
+    ...steuergeraete([2], { group: g, arten: GRIFF_ARTEN }),
     ohneArtikel('usv', 'USV 3 HE', [{ c: 'usv', in: ['ja'] }]),
     RMS,
     sensoren('Sensoren zum RMS nach Planung: Temperatur, Feuchte, Türen'),
@@ -186,7 +188,7 @@ const edge = o => {
       wahl('hinten', 'Rücktür', 'schrank', 'zu', [['zu', 'einflügelig'], ['zu2', 'zweiflügelig']]),
       wahl('sockel', 'Sockel', 'schrank', '0', [['0', 'ohne'], ['100', '100 mm'], ['200', '200 mm'], ...[300, 400, 500, 600].map(h => [`g${h}`, `Sockelgestell ${h} mm`, 'trägt bis 2.000 kg samt Schrank'])]),
       { ...griffe('schrank'), default: 'allein' },
-      steuerWahl('schrank'),
+      steuerWahl('schrank', GRIFF_ARTEN),
       wahl('pdu', 'Rack PDU, 2 je Rack', 'innen', o.pdu, [...pduWerte(kleine), ...(gruppen.some(([q]) => q === 'gross') ? PDU_GROSS : [])]),
       jn('monitoring', 'Monitoring RMS 842+', 'innen', 'ja', '1 HE'),
       wahl('brand', 'Brandfrüherkennung', 'innen', '2', [['ohne', 'ohne'], ['1', 'TITANUS RACK·SENS 1 HE', 'nur Früherkennung'], ['2', 'TITANUS RACK·SENS 2 HE', 'mit Löscheinheit']]),
@@ -207,10 +209,10 @@ const edge = o => {
       ohneNr(`${o.name} {leistung.name}, {farbe.name}`, ['farbe'], [{ farbe: '7035' }, { farbe: '9005' }]),
       ...stufen.map(k => ohneArtikel(`usv${k}`, `USV ${S[k].kva} kVA, ${S[k].minuten} min bei ${zahl(S[k].kva * S[k].cosphi)} kW${S[k].usv.length ? '' : ', Standgerät'}`, [bei('usv', 'ja'), bei('leistung', k)])),
       ...jeRacks.flatMap(([n, l]) => [
-        position(`pdu${n}`, 'iFlex Rack PDU {pdu.name}', ['pdu'], kleine.map(p => ({ v: { pdu: p }, sap: p })), { group: g, qty: 2 * n, when: [bei('leistung', ...l), { c: 'pdu', notIn: GROSS }] }),
+        position(`pdu${n}`, 'iFlex Rack PDU {pdu.name}', ['pdu'], kleine.map(p => ({ v: { pdu: p }, sap: p })), { group: g, qty: 2 * n, when: [bei('leistung', ...l), ...(gruppen.some(([q]) => q === 'gross') ? [{ c: 'pdu', notIn: GROSS }] : [])] }),
         einzel(`pduwinkel${n}`, MONTAGESET, '7782740', [bei('leistung', ...l)], { group: g, qty: 2 * n }),
         { ...griffPos(2 * n), id: `griffe${n}`, when: [{ c: 'schloss', notIn: ['griff'] }, bei('leistung', ...l)] },
-        ...steuergeraete(Array(n).fill(2), { group: g, id: `-${n}`, when: [bei('leistung', ...l)] }),
+        ...steuergeraete(Array(n).fill(2), { group: g, arten: GRIFF_ARTEN, id: `-${n}`, when: [bei('leistung', ...l)] }),
         ohneArtikel(`sockel${n}`, 'Sockel H {sockel.name}', [bei('sockel', '100', '200'), bei('leistung', ...l)], { qty: n }),
         ohneArtikel(`gestell${n}`, '{sockel.name}', [{ c: 'sockel', notIn: ['0', '100', '200'] }, bei('leistung', ...l)], { qty: n }),
         ...(n > 1 ? [einzel(`rmsmehr${n}`, 'Erweiterungseinheit zum RMS, 8 Anschlüsse', '7808100', [bei('monitoring', 'ja'), bei('leistung', ...l)], { group: g, qty: n - 1 })] : []),

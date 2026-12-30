@@ -17,7 +17,68 @@
   }
  ],
  "start": {},
- "rules": [],
+ "rules": [
+  {
+   "when": [
+    {
+     "c": "geraet",
+     "in": [
+      "222"
+     ]
+    }
+   ],
+   "then": {
+    "c": "temp",
+    "max": 2
+   },
+   "message": "Das RMS 222 hat zwei Sensoranschlüsse und lässt sich nicht erweitern."
+  },
+  {
+   "when": [
+    {
+     "c": "geraet",
+     "in": [
+      "222"
+     ]
+    }
+   ],
+   "then": {
+    "c": "feuchte",
+    "max": 2
+   },
+   "message": "Das RMS 222 hat zwei Sensoranschlüsse und lässt sich nicht erweitern."
+  },
+  {
+   "when": [
+    {
+     "c": "geraet",
+     "in": [
+      "222"
+     ]
+    }
+   ],
+   "then": {
+    "c": "tuer",
+    "max": 2
+   },
+   "message": "Das RMS 222 hat zwei Sensoranschlüsse und lässt sich nicht erweitern."
+  },
+  {
+   "when": [
+    {
+     "c": "geraet",
+     "in": [
+      "222"
+     ]
+    }
+   ],
+   "then": {
+    "c": "leck",
+    "max": 2
+   },
+   "message": "Das RMS 222 hat zwei Sensoranschlüsse und lässt sich nicht erweitern."
+  }
+ ],
  "positions": [
   {
    "id": "grund",
@@ -93,15 +154,13 @@
    "id": "ext",
    "role": "option",
    "name": "RMS extension unit",
-   "qty": 1,
+   "qty": "{ext}",
    "sap": "7808100",
    "text": "RMS extension unit",
    "when": [
     {
      "c": "ext",
-     "in": [
-      "1"
-     ]
+     "min": 1
     }
    ],
    "group": "Zubehör"
@@ -296,6 +355,17 @@
      "min": 1
     }
    ]
+  },
+  {
+   "id": "fehlt",
+   "role": "option",
+   "name": "Sensoranschlüsse fehlen: Erweiterungseinheit oder größeres Gerät wählen",
+   "qty": "{temp} + {feuchte} + {tuer} + {leck} + {leckkabel} + {ir} + {vibration} * (3 - {vibration}) / 2 + {rauch} * ({rauch} * {rauch} - 6 * {rauch} + 11) / 6 - {geraet.anschluesse} - 8 * {ext}",
+   "sap": "",
+   "text": "Sensoranschlüsse fehlen: Erweiterungseinheit oder größeres Gerät wählen",
+   "when": [],
+   "group": "Sensoren",
+   "missing": "ignore"
   }
  ],
  "name": "Monitoring RMS",
@@ -326,19 +396,58 @@
      "id": "222",
      "name": "RMS 222",
      "code": "222",
-     "zusatz": "kompakt"
+     "zusatz": "kompakt, 2 Sensoranschlüsse",
+     "anschluesse": "2",
+     "vorgaben": {
+      "temp": 1,
+      "feuchte": 0,
+      "tuer": 1,
+      "leck": 0,
+      "leckkabel": 0,
+      "vibration": 0,
+      "relais": 0,
+      "rauch": 0,
+      "ir": 0,
+      "ext": 0
+     }
     },
     {
      "id": "442",
      "name": "RMS 442",
      "code": "442",
-     "zusatz": "4 Sensoranschlüsse"
+     "zusatz": "4 Sensoranschlüsse",
+     "anschluesse": "4",
+     "vorgaben": {
+      "temp": 1,
+      "feuchte": 1,
+      "tuer": 1,
+      "leck": 0,
+      "leckkabel": 0,
+      "vibration": 0,
+      "relais": 0,
+      "rauch": 1,
+      "ir": 0,
+      "ext": 0
+     }
     },
     {
      "id": "842",
      "name": "RMS 842+",
      "code": "842",
-     "zusatz": "19 Zoll, 8 Sensoranschlüsse"
+     "zusatz": "19 Zoll, 8 Sensoranschlüsse",
+     "anschluesse": "8",
+     "vorgaben": {
+      "temp": 2,
+      "feuchte": 1,
+      "tuer": 2,
+      "leck": 0,
+      "leckkabel": 0,
+      "vibration": 0,
+      "relais": 0,
+      "rauch": 1,
+      "ir": 0,
+      "ext": 0
+     }
     }
    ]
   },
@@ -398,22 +507,14 @@
   },
   {
    "id": "ext",
-   "name": "Erweiterungseinheit",
+   "name": "Erweiterungseinheit, je 8 Anschlüsse",
    "group": "typ",
-   "default": "0",
-   "values": [
-    {
-     "id": "0",
-     "name": "ohne",
-     "code": "0"
-    },
-    {
-     "id": "1",
-     "name": "mit",
-     "code": "1",
-     "zusatz": "8 weitere Sensoren"
-    }
-   ],
+   "type": "quantity",
+   "min": 0,
+   "max": 3,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück",
    "showIf": [
     {
      "c": "geraet",
@@ -422,7 +523,7 @@
      ]
     }
    ],
-   "neutral": "0"
+   "neutral": 0
   },
   {
    "id": "di",

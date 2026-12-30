@@ -127,7 +127,7 @@ export function schaltbildSvg(projekt, raum, o = {}) {
       kasten(xb, M.usv, 196, M.usvH, { s: aus.has(id) ? F.schlecht : b.last[id] > 1.0001 ? F.schlecht : F.linie, f: aus.has(id) ? F.schlechtZart : F.flaeche });
       text(xb + 14, M.usv + 21, u.name, { h: 13, fett: true });
       text(xb + 182, M.usv + 21, an ? `${de(100 * b.last[id])} %` : 'aus', { h: 13, fett: true, anker: 'end', f: an ? stufe(b.last[id]) : F.schlecht });
-      text(xb + 14, M.usv + 37, `${u.module} × 25 kW${u.redundanz ? `, ${u.redundanz} als Reserve` : ', ohne Reserve'}`, { f: F.text2 });
+      text(xb + 14, M.usv + 37, `${u.module} × 25 kW${u.redundanz ? `, ${u.redundanz} ${u.redundanz === 1 ? 'darf' : 'dürfen'} ausfallen` : ', ohne Reserve'}`, { f: F.text2 });
       // Module als Felder, gefüllt nach Last
       const m = Math.min(16, u.module);
       const mw = Math.min(18, (168 - (m - 1) * 3) / m);

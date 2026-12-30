@@ -142,10 +142,10 @@
   {
    "id": "zaehler",
    "role": "option",
-   "name": "Wärmemengenzähler Belimo",
+   "name": "Wärmemengenzähler",
    "qty": 1,
    "sap": "526000455",
-   "text": "Wärmemengenzähler Belimo",
+   "text": "Wärmemengenzähler",
    "when": [
     {
      "c": "zaehler",

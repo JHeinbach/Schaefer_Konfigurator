@@ -50,6 +50,13 @@ function abschluss(zeilen, a) {
   return { zeilen, aufschlag, rabatt, netto, mwst, brutto: netto + mwst };
 }
 
+/** Artikel ohne Preis mit Mengen: stimmen sie in zwei Räumen überein, ist der Preisunterschied trotzdem genau */
+const ohnePreis = zeilen => {
+  const m = new Map();
+  for (const z of zeilen) if (z.summe === null) m.set(z.key, (m.get(z.key) || 0) + z.menge);
+  return JSON.stringify([...m].sort());
+};
+
 export function kalkulieren(p, preisliste = null, { nach = p.angebot.gliederung } = {}) {
   const a = p.angebot;
   const s = stueckliste(p);
@@ -69,7 +76,7 @@ export function kalkulieren(p, preisliste = null, { nach = p.angebot.gliederung 
     const ersetzt = s.posten.filter(x => x.raum === statt);
     const zz = abschnitte(p, ersetzt, preisliste, 'artikel').flatMap(g => g.zeilen).filter(x => x.status === 'dabei');
     const netto = abschluss(summe(z), a).netto;
-    return { raum: raumVon(p, id), statt: raumVon(p, statt), gruppen: l, netto, offen: offeneArtikel(z), unterschied: offeneArtikel(z) || offeneArtikel(zz) ? null : netto - abschluss(summe(zz), a).netto };
+    return { raum: raumVon(p, id), statt: raumVon(p, statt), gruppen: l, netto, offen: offeneArtikel(z), unterschied: ohnePreis(z) !== ohnePreis(zz) ? null : netto - abschluss(summe(zz), a).netto };
   });
   return {
     gruppen, alternativen, bauseits: s.bauseits, raeume: s.raeume,

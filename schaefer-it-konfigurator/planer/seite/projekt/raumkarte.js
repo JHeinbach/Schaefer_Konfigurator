@@ -60,11 +60,11 @@ export function Varianten({ gruppe }) {
   return html`<section class="varianten"><header><h3>${raeume[0].name}<span>${raeume.length} Varianten im Vergleich</span></h3>
       <${Knopf} klein symbol="plus" onKlick=${() => raumVariante((gewaehlt || raeume[0]).id)}>Variante</${Knopf}></header>
     <div class="varianten-rollen"><table style=${`--spalten:${raeume.length}`}><thead><tr><td />${raeume.map(r => html`<th key=${r.id} scope="col" class=${spalte(r)}>
-        <button type="button" class="raum-knopf" onClick=${() => raumOeffnen(r.id)}><${Plan} projekt=${p} raum=${r} /></button>
+        <button type="button" class="raum-knopf" onClick=${() => raumOeffnen(r.id)}><${Plan} projekt=${p} raum=${r} breite=${190} /></button>
         <div class="variante-kopf"><b class="kuerzen">${r.name}</b><${Knopf} art="still" klein symbol="mehr" tipp="Mehr" tippLage="links" onKlick=${e => menue(e, raumEintraege(r.id))} /></div>
         ${r === gewaehlt ? html`<span class="variante-gewaehlt"><${Symbol} name="haken" />Im Angebot</span>` : html`<${Knopf} klein onKlick=${() => tun('raum.varianteWaehlen', { raum: r.id })}>Ins Angebot nehmen</${Knopf}>`}
         ${r.notiz && html`<p>${r.notiz}</p>`}</th>`)}</tr></thead>
       <tbody>${zeilen.map(z => html`<tr key=${z.id} class=${klassen(z.anders && 'anders')}><th scope="row">${z.name}</th>${raeume.map((r, i) => html`<td key=${r.id} class=${spalte(r)}>${z.art === 'hinweise' ? html`<${AmpelMarke} a=${z.werte[i]} />` : html`<b class=${klassen(z.bester === i && 'bester')} data-tipp=${z.bester === i ? 'Günstigster Wert' : undefined}>${SCHREIBEN[z.art](z.werte[i])}</b>`}</td>`)}</tr>`)}
         ${v.technik.map(z => html`<tr key=${z.id} class="anders technik"><th scope="row">${z.name}</th>${raeume.map((r, i) => html`<td key=${r.id} class=${spalte(r)}><b>${z.werte[i]}</b></td>`)}</tr>`)}</tbody></table></div>
-    ${versteckt > 0 && html`<footer><button type="button" class="textknopf" onClick=${() => ansichtSetzen('projekt', { alleWerte: !alle })}>${alle ? 'Gleiche Werte ausblenden' : `${versteckt} gleiche Werte zeigen`}</button></footer>`}</section>`;
+    ${versteckt > 0 && html`<footer><button type="button" class="textknopf" onClick=${() => ansichtSetzen('projekt', { alleWerte: !alle })}>${alle ? 'Gleiche Werte ausblenden' : mehrzahl(versteckt, 'gleichen Wert zeigen', 'gleiche Werte zeigen')}</button></footer>`}</section>`;
 }

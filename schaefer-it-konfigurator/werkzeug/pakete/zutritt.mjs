@@ -13,8 +13,8 @@ export const STEUERGERAETE = {
   control: ['Control Unit', '7809130'],
   netzteil: ['Netzteil 12 V DC', '7809350'],
 };
-/** Merkmal: Wer schon eine Zutrittskontrolle hat, braucht die Geräte nicht noch einmal */
-export const steuerWahl = group => wahl('steuer', 'Steuergeräte zum e-lock', group, 'mit', [['mit', 'mit', 'RFID-Karten extra'], ['da', 'schon vorhanden']], { showIf: [{ c: 'schloss', in: VERNETZT }], neutral: 'mit' });
+/** Merkmal: Wer schon eine Zutrittskontrolle hat, braucht die Geräte nicht noch einmal. arten = vernetzte Griffe, die das Produkt anbietet */
+export const steuerWahl = (group, arten = VERNETZT) => wahl('steuer', 'Steuergeräte zum e-lock', group, 'mit', [['mit', 'mit', 'RFID-Karten extra'], ['da', 'schon vorhanden']], { showIf: [{ c: 'schloss', in: arten }], neutral: 'mit' });
 /** Artikel für eine feste Zahl von Griffen. griffe = Griffe je Schrank oder Abteil, when = weitere Bedingungen,
     faktor = Ausdruck, mit dem jede Menge malgenommen wird (0 oder 1, z. B. wenn der Schrank keine Tür hat) */
 export const steuergeraete = (griffe, { group, when = [], id = '', faktor = '', arten = VERNETZT }) => arten.flatMap(art => Object.entries(zutritt(art, griffe)).filter(([, n]) => n).map(([k, n]) => einzel(`steuer-${art}-${k}${id}`, STEUERGERAETE[k][0], STEUERGERAETE[k][1], [{ c: 'schloss', in: [art] }, { c: 'steuer', in: ['mit'] }, ...when], { group, qty: faktor ? `${n} * ${faktor}` : n })));

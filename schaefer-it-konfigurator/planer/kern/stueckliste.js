@@ -134,6 +134,7 @@ export function seitenwandNummer(hoehe, tiefe, farbe) {
 }
 
 /* ---------- Ein Schrank ---------- */
+const EINBAUHINWEIS = new Set(['rangierraum']);
 /** Alle Artikel eines Schranks. reihe: null = steht frei, sonst { frei: Zahl der freien Seiten } */
 function schrankPosten(schrank, d, ort, reihe) {
   const id = schrank.produkt;
@@ -150,8 +151,12 @@ function schrankPosten(schrank, d, ort, reihe) {
   }
   const e = bewertung(id, basis);
   const pduart = String(d.v.pduart ?? '');
+  // Einbauhinweise stehen als Zeile ohne Nummer in den Produkten. Sie sind kein Artikel und gehören zum Schrank
+  const einbau = e.bom.lines.filter(x => EINBAUHINWEIS.has(x.pos)).map(x => `${x.text}.`).join(' ');
   for (const x of e.bom.lines) {
-    const p = { sap: x.sap, text: x.text, menge: x.qty, gruppe: gruppeVon(id, x.pos, x.role === 'main') };
+    // Steuergeräte bedienen mehrere Schränke: sie zählen je Raum (steuerPosten)
+    if (EINBAUHINWEIS.has(x.pos) || x.pos.startsWith('steuer-')) continue;
+    const p = { sap: x.sap, text: x.text, menge: x.qty, gruppe: gruppeVon(id, x.pos, x.role === 'main'), ...(x.role === 'main' && einbau ? { hinweis: einbau } : {}), ...(e.values.steuer === 'da' ? { steuerDa: true } : {}) };
     // PDU mit einer Nummer, die der Schrank nicht zur Wahl anbietet: der Planer hat sie nach der Last gewählt
     if (x.pos === 'pdu' && PDU_ARTEN[pduart] && String(e.values.pduart) !== pduart) Object.assign(p, { sap: pduart, text: `iFlex Rack PDU ${wertName('serverraum', 'pduart', pduReihe(pduart))}` });
     p.text = pduText(p.sap, p.text);
@@ -207,13 +212,15 @@ function reihenPosten(p, raum, w, l) {
       const ort = { ...imReihe, platz: reihe.plaetze[i].id };
       const nach = r.plaetze[i + 1] || 'L';
       const eintrag = w.typen[typ];
-      if (typ !== 'L' && nach !== 'L') {
+      // Verbindung zum nächsten Schrank; steht hinter dem Schrank, damit die Liste mit ihm beginnt
+      const fuge = () => {
+        if (typ === 'L' || nach === 'L') return;
         const beide = [typ, nach].filter(istRack).map(t => w.typen[t]);
         const fremd = beide.find(t => t.produkt !== 'is1-rack');
         const dicht = beide.every(t => t.werte.schottung === undefined || t.werte.schottung === 'ja') && w.schottung === 'ja';
         if (fremd) aus.push(neuerPosten({ text: `Anreihsatz für ${planbar(fremd.produkt).name}`, menge: 1, gruppe: 'rack' }, ort));
         else raumArtikel(dicht ? 'anreih' : 'anreihoffen', { n_fugen: 1, schottung: dicht ? 'ja' : 'nein' }, ort, { gruppe: 'rack' });
-      }
+      };
       if (typ === 'K') {
         const boden = raum.doppelboden > 0;
         const werte = { bauform: 'O', hoehe: w.hoehe, tiefe: w.tiefe, farbe: w.farbe, sockel: '0', module: String(kuehlerDaten(w).module), anschluss: !boden ? 'O' : kuehlerart === 'dx' ? 'U' : 'S', ...(kuehlerart === 'dx' ? { kw: '25', aussen: 'ja' } : {}) };
@@ -221,7 +228,7 @@ function reihenPosten(p, raum, w, l) {
         if (boden) aus.push(gestellPosten(raum, 300, w.tiefe, w.farbe, 'kuehl', ort, 'SideCooler'));
         raumArtikel('anschluss', { n_kuehler: 1 }, ort, { gruppe: 'kuehl' });
       }
-      if (!istRack(typ)) return;
+      if (!istRack(typ)) { fuge(); return; }
       const d = eintrag.daten(zusatzGeraete(k++, w));
       const schrank = schrankVon(p, typ);
       const hier = { ...ort, schrank: typ };
@@ -229,6 +236,7 @@ function reihenPosten(p, raum, w, l) {
       aus.push(...schrankPosten(schrank, d, hier, { frei }));
       if (raum.doppelboden > 0) aus.push(gestellPosten(raum, d.masse.breite, schrank.produkt === 'is1-rack' ? d.v.tiefe : d.masse.tiefe, d.v.farbe || w.farbe, 'rack', hier, d.eintrag.name));
       raumArtikel('auslass', { n_racks: 1 }, hier, { gruppe: 'kabel' });
+      fuge();
     });
     const racks = r.plaetze.filter(istRack).length;
     // Je nach Überwachung der Sensor zum RMS oder der mit Schaltkontakt
@@ -281,19 +289,18 @@ function gangPosten(raum, w, l, g) {
 /* ---------- Zutritt ---------- */
 const elock = teil => artikel('e-lock', { teil }, 'grund');
 const elockDazu = merkmal => artikel('e-lock', { teil: 'control', [merkmal]: merkmal === 'software' ? 'ja' : 1 }, merkmal);
-/** Steuergeräte zu den e-lock Griffen eines Raums (Mengen: zutritt() in auslegung.js). Was ein Produkt schon mitbringt, zählt nicht noch einmal */
+/** Steuergeräte zu den e-lock Griffen eines Raums (Mengen: zutritt() in auslegung.js). Wer am Schrank „schon vorhanden“ wählt, bekommt keine */
 function steuerPosten(posten, raum) {
-  const menge = sap => posten.filter(x => x.sap === sap).reduce((a, x) => a + x.menge, 0);
   const noetig = new Map();
   for (const [art, teil] of [['kabel', 'kabel'], ['funk', 'funk'], ['basic', '1150']]) {
     const griff = elock(teil);
-    const je = griff ? posten.filter(x => x.sap === griff.sap).map(x => x.menge) : [];
+    const je = griff ? posten.filter(x => x.sap === griff.sap && !x.steuerDa).map(x => x.menge) : [];
     if (je.length) for (const [geraet, n] of Object.entries(zutritt(art, je))) noetig.set(geraet, (noetig.get(geraet) || 0) + n);
   }
   const geraete = { access: elock('hid'), funk: elock('funk2'), locking: elock('locking'), control: elock('control'), netzteil: elockDazu('netzteil') };
   return [...noetig].map(([geraet, n]) => {
     const x = geraete[geraet];
-    return x && neuerPosten({ sap: x.sap, text: x.text, menge: n - menge(x.sap), gruppe: 'sicher', gemeinsam: true }, { raum: raum.id });
+    return x && neuerPosten({ sap: x.sap, text: x.text, menge: n, gruppe: 'sicher', gemeinsam: true }, { raum: raum.id });
   }).filter(x => x && x.menge > 0);
 }
 
@@ -453,8 +460,13 @@ export function ortText(p, orte, n = 6) {
       if (ids.size > 2 && ids.size === gleiche.length && gleiche.every(t => ids.has(t.id))) { hier.push(`Reihe ${platzBuchstabe(i)}`); return; }
       let von = null;
       let bis = null;
-      const ab = () => { if (von) hier.push(von === bis ? platzName(raum, q, von) : `${platzName(raum, q, von)} bis ${platzName(raum, q, bis)}`); von = null; };
-      for (const t of q.plaetze) { if (ids.has(t.id)) { von ||= t; bis = t; } else if (t.typ !== 'L') ab(); }
+      let zahl = 0;
+      const ab = () => {
+        if (von) hier.push(...(zahl > 2 ? [`${platzName(raum, q, von)} bis ${platzName(raum, q, bis)}`] : zahl > 1 ? [platzName(raum, q, von), platzName(raum, q, bis)] : [platzName(raum, q, von)]));
+        von = null;
+        zahl = 0;
+      };
+      for (const t of q.plaetze) { if (ids.has(t.id)) { von ||= t; bis = t; zahl++; } else if (t.typ !== 'L') ab(); }
       ab();
       if (l.some(o => o.reihe === q.id && !o.platz && !o.gang)) hier.push(`Reihe ${platzBuchstabe(i)}`);
       if (l.some(o => o.reihe === q.id && o.gang)) hier.push(`Kaltgang ${platzBuchstabe(i)}`);
@@ -467,7 +479,7 @@ export function ortText(p, orte, n = 6) {
     else if (nachRaum.size > 1) hier[0] = `${raum.name} ${hier[0]}`;
     teile.push(...hier);
   }
-  return teile.length > n ? `${teile.slice(0, n).join(', ')} und ${teile.length - n} weitere` : teile.join(', ');
+  return teile.length > n + 1 ? `${teile.slice(0, n).join(', ')} und ${teile.length - n} weitere` : teile.join(', ');
 }
 
 /* ---------- Lücken ---------- */

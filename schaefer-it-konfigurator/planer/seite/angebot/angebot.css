@@ -58,7 +58,7 @@
 .angebot-hinweis { display: flex; gap: 8px; color: var(--text-2); font-size: var(--g-s); }
 .angebot-hinweis .sym { width: 16px; height: 16px; margin-top: 1px; color: var(--text-3); }
 .angebot-felder { display: flex; flex-wrap: wrap; align-items: end; gap: 16px 24px; }
-.angebot-felder > .feld { min-width: 300px; }
+.angebot-felder > .feld { min-width: 372px; }
 .angebot-preise { display: grid; grid-template-columns: 148px 104px 148px; gap: 12px; }
 .angebot-frei { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 14px 12px; }
 .angebot-frei > :nth-child(n + 3) { grid-column: auto; }
@@ -80,12 +80,12 @@
 
 /* ---------- 5. Spalten links und rechts ---------- */
 .angebot-gliederung { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin: 4px var(--rand) 20px; }
-.angebot-gliederung button { grid-column: span 2; min-height: 38px; padding: 6px 8px; border-radius: var(--r-s); box-shadow: inset 0 0 0 1px var(--linie-2); text-align: center; transition: box-shadow var(--t1); }
+.angebot-gliederung button { grid-column: span 2; min-height: 38px; min-width: 0; padding: 6px 2px; border-radius: var(--r-s); box-shadow: inset 0 0 0 1px var(--linie-2); text-align: center; transition: box-shadow var(--t1); }
 .angebot-gliederung button:nth-child(n + 4) { grid-column: span 3; }
 .angebot-gliederung button:hover { box-shadow: inset 0 0 0 1px var(--text-3); }
 .angebot-gliederung button.an { background: var(--flaeche-2); box-shadow: inset 0 0 0 1.5px var(--marke); font-weight: 600; }
 .angebot-suche { display: grid; gap: 8px; margin: 0 var(--rand); padding-bottom: 20px; border-bottom: 1px solid var(--linie); }
-.angebot-inhalt { display: grid; margin: 0 -12px; }
+.angebot-inhalt { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0 -12px; }
 .angebot-inhalt button { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 36px; padding: 4px 12px; border-radius: var(--r-s); }
 .angebot-inhalt button:hover { background: var(--flaeche-2); }
 .angebot-inhalt small { flex: none; color: var(--text-3); font-size: var(--g-s); }
@@ -154,6 +154,7 @@
 .angebot-blatt td { padding: 1.7mm 2mm; border-bottom: .2mm solid var(--p-linie); vertical-align: top; font-size: 8.5pt; line-height: 1.4; }
 .angebot-blatt :is(th, td):first-child { padding-left: 0; } .angebot-blatt :is(th, td):last-child { padding-right: 0; }
 .angebot-blatt .r { text-align: right; white-space: nowrap; }
+.angebot-blatt td b { font-weight: 600; }
 .angebot-blatt td small { display: block; color: var(--p-leise); font-size: 7.5pt; }
 .angebot-blatt tr.gruppe td { padding-top: 5mm; font-size: 9.5pt; font-weight: 600; }
 .angebot-blatt tbody tr.gruppe:first-child td { padding-top: 2.5mm; }
@@ -169,8 +170,9 @@
 .angebot-blatt .annahmen li { position: relative; padding-left: 4mm; }
 .angebot-blatt .annahmen li::before { content: ''; position: absolute; left: 0; top: 2mm; width: 1mm; height: 1mm; border-radius: 50%; background: var(--p-marke); }
 .angebot-blatt .schluss p:last-child { margin-top: 8mm; }
-.angebot-blatt .plan { padding-bottom: 4mm; } .angebot-blatt .plan svg { display: block; width: 100%; height: auto; max-height: 118mm; }
-.angebot-blatt .belegungen { display: flex; gap: 3mm; align-items: flex-end; padding-bottom: 6mm; }
+.angebot-blatt .grundriss { padding-bottom: 4mm; } .angebot-blatt .grundriss svg { display: block; width: 100%; height: auto; max-height: 104mm; }
+.angebot-blatt .belegungen { display: flex; gap: 3mm; padding-bottom: 5mm; }
+.angebot-blatt .stand { display: flex; align-items: flex-end; }
 .angebot-blatt figure { flex: none; margin: 0; }
 .angebot-blatt figcaption { padding-top: 2mm; color: var(--p-leise); font-size: 7pt; line-height: 1.4; } .angebot-blatt figcaption b { display: block; color: var(--p-text); font-size: 8pt; font-weight: 600; }
 .angebot-belegung { position: relative; margin-left: 4.6mm; }
@@ -182,7 +184,7 @@
 .angebot-blatt.deck .inhalt { height: 100%; }
 .deckblatt { display: flex; flex-direction: column; height: 297mm; padding: 16mm 20mm 18mm; }
 .deckblatt .logo { align-self: flex-end; height: 14mm; width: auto; margin-bottom: 14mm; }
-.deckblatt .bild { width: 210mm; height: 129mm; margin: 0 -20mm 14mm; max-width: none; object-fit: cover; background: #F4F5F6; } .deckblatt .bild.leer { height: 60mm; }
+.deckblatt .bild { width: 210mm; height: 129mm; margin: 0 -20mm 14mm; max-width: none; object-fit: cover; background: #F4F5F6; } .deckblatt .bild.ohne { height: 60mm; }
 .deckblatt h1 { font-size: 38pt; font-weight: 300; line-height: 1.15; }
 .deckblatt .projekt { margin-top: 2mm; font-size: 15pt; font-weight: 300; } .deckblatt .kunde { margin-top: 1mm; color: var(--p-leise); font-size: 11pt; }
 .deckblatt dl { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 5mm 14mm; margin: auto 0 0; }

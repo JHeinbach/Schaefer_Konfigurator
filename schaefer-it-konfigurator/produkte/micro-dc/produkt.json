@@ -21,29 +21,69 @@
   {
    "when": [
     {
-     "c": "leistung",
+     "c": "tiefe",
      "in": [
-      "2",
-      "6"
+      "1200"
+     ]
+    },
+    {
+     "c": "schublade",
+     "in": [
+      "1"
      ]
     }
    ],
    "then": {
-    "c": "pdu",
-    "only": [
-     "7860116",
-     "7860204",
-     "7860214"
-    ]
+    "c": "schublade",
+    "set": "2"
    },
-   "message": "Bis 6 kW ist die Einspeisung einphasig."
+   "message": "Die Schublade mit 1 HE passt nur bis 640 mm Abstand der 19-Zoll-Ebenen, das sind Schränke bis 800 mm Tiefe."
   },
   {
    "when": [
     {
      "c": "leistung",
      "in": [
-      "10",
+      "6",
+      "10"
+     ]
+    }
+   ],
+   "then": {
+    "c": "pdu",
+    "only": [
+     "7860204",
+     "7860116",
+     "7860304",
+     "7860214",
+     "7860314"
+    ]
+   },
+   "message": "Die USV mit bis zu 10 kVA gibt einphasig ab, deshalb sind auch die PDUs einphasig."
+  },
+  {
+   "when": [
+    {
+     "c": "leistung",
+     "in": [
+      "2"
+     ]
+    }
+   ],
+   "then": {
+    "c": "pdu",
+    "only": [
+     "7860302",
+     "7860312"
+    ]
+   },
+   "message": "Beim Micro DC 2 kW messen die PDUs selbst, mit Differenzstrommessung."
+  },
+  {
+   "when": [
+    {
+     "c": "leistung",
+     "in": [
       "50"
      ]
     }
@@ -51,14 +91,11 @@
    "then": {
     "c": "pdu",
     "only": [
-     "7860112",
-     "7860206",
-     "7860216",
-     "7860208",
-     "7860226"
+     "63e",
+     "63s"
     ]
    },
-   "message": "Ab 10 kW ist die Einspeisung dreiphasig."
+   "message": "Für 50 kW reichen die Standard-PDUs nicht."
   },
   {
    "when": [
@@ -92,7 +129,7 @@
      "nein"
     ]
    },
-   "message": "Beim Micro DC 2 kW ist keine Höheneinheit für das RMS vorgesehen."
+   "message": "Beim Micro DC 2 kW hängen die Sensoren an den PDUs."
   },
   {
    "when": [
@@ -177,10 +214,10 @@
   {
    "id": "usv2",
    "role": "option",
-   "name": "USV 3 kVA, 6 min",
+   "name": "USV 3 kVA, 6 min bei 3 kW",
    "qty": 1,
    "sap": "",
-   "text": "USV 3 kVA, 6 min",
+   "text": "USV 3 kVA, 6 min bei 3 kW",
    "when": [
     {
      "c": "usv",
@@ -201,10 +238,10 @@
   {
    "id": "usv6",
    "role": "option",
-   "name": "USV 6 kVA, 12 min",
+   "name": "USV 6 kVA, 12 min bei 4,2 kW",
    "qty": 1,
    "sap": "",
-   "text": "USV 6 kVA, 12 min",
+   "text": "USV 6 kVA, 12 min bei 4,2 kW",
    "when": [
     {
      "c": "usv",
@@ -225,10 +262,10 @@
   {
    "id": "usv10",
    "role": "option",
-   "name": "USV 10 kVA, 15 min",
+   "name": "USV 10 kVA, 15 min bei 7 kW",
    "qty": 1,
    "sap": "",
-   "text": "USV 10 kVA, 15 min",
+   "text": "USV 10 kVA, 15 min bei 7 kW",
    "when": [
     {
      "c": "usv",
@@ -249,10 +286,10 @@
   {
    "id": "usv50",
    "role": "option",
-   "name": "USV 50 kVA, 8 min, Standgerät",
+   "name": "USV 50 kVA, 8 min bei 40 kW, Standgerät",
    "qty": 1,
    "sap": "",
-   "text": "USV 50 kVA, 8 min, Standgerät",
+   "text": "USV 50 kVA, 8 min bei 40 kW, Standgerät",
    "when": [
     {
      "c": "usv",
@@ -281,6 +318,13 @@
    "rows": [
     {
      "v": {
+      "pdu": "7860204"
+     },
+     "sap": "7860204",
+     "price": null
+    },
+    {
+     "v": {
       "pdu": "7860116"
      },
      "sap": "7860116",
@@ -288,9 +332,9 @@
     },
     {
      "v": {
-      "pdu": "7860204"
+      "pdu": "7860304"
      },
-     "sap": "7860204",
+     "sap": "7860304",
      "price": null
     },
     {
@@ -302,37 +346,23 @@
     },
     {
      "v": {
-      "pdu": "7860112"
+      "pdu": "7860314"
      },
-     "sap": "7860112",
+     "sap": "7860314",
      "price": null
     },
     {
      "v": {
-      "pdu": "7860206"
+      "pdu": "7860302"
      },
-     "sap": "7860206",
+     "sap": "7860302",
      "price": null
     },
     {
      "v": {
-      "pdu": "7860216"
+      "pdu": "7860312"
      },
-     "sap": "7860216",
-     "price": null
-    },
-    {
-     "v": {
-      "pdu": "7860208"
-     },
-     "sap": "7860208",
-     "price": null
-    },
-    {
-     "v": {
-      "pdu": "7860226"
-     },
-     "sap": "7860226",
+     "sap": "7860312",
      "price": null
     }
    ],
@@ -346,13 +376,40 @@
       "10",
       "50"
      ]
+    },
+    {
+     "c": "pdu",
+     "notIn": [
+      "63e",
+      "63s"
+     ]
     }
    ]
   },
   {
+   "id": "pduwinkel1",
+   "role": "option",
+   "name": "IS-1 Montageset Smart PDU 1",
+   "qty": 2,
+   "sap": "7782740",
+   "text": "IS-1 Montageset Smart PDU 1",
+   "when": [
+    {
+     "c": "leistung",
+     "in": [
+      "2",
+      "6",
+      "10",
+      "50"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
    "id": "griffe1",
    "role": "option",
-   "name": "e-lock Griff, {schloss.name}",
+   "name": "{schloss.name}",
    "qty": 2,
    "keys": [
     "schloss"
@@ -400,6 +457,345 @@
    ]
   },
   {
+   "id": "steuer-funk-funk-1",
+   "role": "option",
+   "name": "Access Wireless EU",
+   "qty": 1,
+   "sap": "7809120",
+   "text": "Access Wireless EU",
+   "when": [
+    {
+     "c": "schloss",
+     "in": [
+      "funk"
+     ]
+    },
+    {
+     "c": "steuer",
+     "in": [
+      "mit"
+     ]
+    },
+    {
+     "c": "leistung",
+     "in": [
+      "2",
+      "6",
+      "10",
+      "50"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "steuer-funk-control-1",
+   "role": "option",
+   "name": "Control Unit",
+   "qty": 1,
+   "sap": "7809130",
+   "text": "Control Unit",
+   "when": [
+    {
+     "c": "schloss",
+     "in": [
+      "funk"
+     ]
+    },
+    {
+     "c": "steuer",
+     "in": [
+      "mit"
+     ]
+    },
+    {
+     "c": "leistung",
+     "in": [
+      "2",
+      "6",
+      "10",
+      "50"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "steuer-funk-netzteil-1",
+   "role": "option",
+   "name": "Netzteil 12 V DC",
+   "qty": 1,
+   "sap": "7809350",
+   "text": "Netzteil 12 V DC",
+   "when": [
+    {
+     "c": "schloss",
+     "in": [
+      "funk"
+     ]
+    },
+    {
+     "c": "steuer",
+     "in": [
+      "mit"
+     ]
+    },
+    {
+     "c": "leistung",
+     "in": [
+      "2",
+      "6",
+      "10",
+      "50"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "steuer-kabel-access-1",
+   "role": "option",
+   "name": "Access Unit HID",
+   "qty": 1,
+   "sap": "7809100",
+   "text": "Access Unit HID",
+   "when": [
+    {
+     "c": "schloss",
+     "in": [
+      "kabel"
+     ]
+    },
+    {
+     "c": "steuer",
+     "in": [
+      "mit"
+     ]
+    },
+    {
+     "c": "leistung",
+     "in": [
+      "2",
+      "6",
+      "10",
+      "50"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "steuer-kabel-control-1",
+   "role": "option",
+   "name": "Control Unit",
+   "qty": 1,
+   "sap": "7809130",
+   "text": "Control Unit",
+   "when": [
+    {
+     "c": "schloss",
+     "in": [
+      "kabel"
+     ]
+    },
+    {
+     "c": "steuer",
+     "in": [
+      "mit"
+     ]
+    },
+    {
+     "c": "leistung",
+     "in": [
+      "2",
+      "6",
+      "10",
+      "50"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "steuer-kabel-netzteil-1",
+   "role": "option",
+   "name": "Netzteil 12 V DC",
+   "qty": 1,
+   "sap": "7809350",
+   "text": "Netzteil 12 V DC",
+   "when": [
+    {
+     "c": "schloss",
+     "in": [
+      "kabel"
+     ]
+    },
+    {
+     "c": "steuer",
+     "in": [
+      "mit"
+     ]
+    },
+    {
+     "c": "leistung",
+     "in": [
+      "2",
+      "6",
+      "10",
+      "50"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "sockel1",
+   "role": "option",
+   "name": "Sockel H {sockel.name}",
+   "qty": 1,
+   "sap": "",
+   "text": "Sockel H {sockel.name}",
+   "when": [
+    {
+     "c": "sockel",
+     "in": [
+      "100",
+      "200"
+     ]
+    },
+    {
+     "c": "leistung",
+     "in": [
+      "2",
+      "6",
+      "10",
+      "50"
+     ]
+    }
+   ],
+   "group": "Zubehör",
+   "missing": "ignore"
+  },
+  {
+   "id": "gestell1",
+   "role": "option",
+   "name": "{sockel.name}",
+   "qty": 1,
+   "sap": "",
+   "text": "{sockel.name}",
+   "when": [
+    {
+     "c": "sockel",
+     "notIn": [
+      "0",
+      "100",
+      "200"
+     ]
+    },
+    {
+     "c": "leistung",
+     "in": [
+      "2",
+      "6",
+      "10",
+      "50"
+     ]
+    }
+   ],
+   "group": "Zubehör",
+   "missing": "ignore"
+  },
+  {
+   "id": "pdugross",
+   "role": "option",
+   "name": "iFlex Rack PDU {pdu.name}, Zahl und Typ auf Anfrage",
+   "qty": 2,
+   "sap": "",
+   "text": "iFlex Rack PDU {pdu.name}, Zahl und Typ auf Anfrage",
+   "when": [
+    {
+     "c": "pdu",
+     "in": [
+      "63e",
+      "63s"
+     ]
+    }
+   ],
+   "group": "Zubehör",
+   "missing": "ignore"
+  },
+  {
+   "id": "pdusensor",
+   "role": "option",
+   "name": "Temperatur- und Feuchtesensor für Smart PDU",
+   "qty": 2,
+   "sap": "7869999",
+   "text": "Temperatur- und Feuchtesensor für Smart PDU",
+   "when": [
+    {
+     "c": "pdu",
+     "in": [
+      "7860302",
+      "7860312"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "sockelk",
+   "role": "option",
+   "name": "Sockel H {sockel.name}, Breite 300 mm für den SideCooler",
+   "qty": 1,
+   "sap": "",
+   "text": "Sockel H {sockel.name}, Breite 300 mm für den SideCooler",
+   "when": [
+    {
+     "c": "sockel",
+     "in": [
+      "100",
+      "200"
+     ]
+    },
+    {
+     "c": "leistung",
+     "in": [
+      "10",
+      "50"
+     ]
+    }
+   ],
+   "group": "Zubehör",
+   "missing": "ignore"
+  },
+  {
+   "id": "gestellk",
+   "role": "option",
+   "name": "{sockel.name}, Breite 300 mm für den SideCooler",
+   "qty": 1,
+   "sap": "",
+   "text": "{sockel.name}, Breite 300 mm für den SideCooler",
+   "when": [
+    {
+     "c": "sockel",
+     "notIn": [
+      "0",
+      "100",
+      "200"
+     ]
+    },
+    {
+     "c": "leistung",
+     "in": [
+      "10",
+      "50"
+     ]
+    }
+   ],
+   "group": "Zubehör",
+   "missing": "ignore"
+  },
+  {
    "id": "rms",
    "role": "option",
    "name": "iQdata RMS 842+",
@@ -415,6 +811,24 @@
     }
    ],
    "group": "Zubehör"
+  },
+  {
+   "id": "sensoren",
+   "role": "option",
+   "name": "Sensoren zum RMS nach Planung: Temperatur, Feuchte, Türen und Erschütterung",
+   "qty": 1,
+   "sap": "",
+   "text": "Sensoren zum RMS nach Planung: Temperatur, Feuchte, Türen und Erschütterung",
+   "when": [
+    {
+     "c": "monitoring",
+     "in": [
+      "ja"
+     ]
+    }
+   ],
+   "group": "Zubehör",
+   "missing": "ignore"
   },
   {
    "id": "brand",
@@ -449,24 +863,6 @@
      ]
     }
    ]
-  },
-  {
-   "id": "sockel",
-   "role": "option",
-   "name": "Sockel {sockel.name}",
-   "qty": 1,
-   "sap": "",
-   "text": "Sockel {sockel.name}",
-   "when": [
-    {
-     "c": "sockel",
-     "notIn": [
-      "0"
-     ]
-    }
-   ],
-   "group": "Zubehör",
-   "missing": "ignore"
   },
   {
    "id": "kws60",
@@ -869,25 +1265,25 @@
      "id": "2",
      "name": "2 kW",
      "code": "2",
-     "zusatz": "45 HE frei, Luftkühlung"
+     "zusatz": "Luftkühlung, 45 HE frei, bei 2.000 mm Höhe 41"
     },
     {
      "id": "6",
      "name": "6 kW",
      "code": "6",
-     "zusatz": "34 HE frei, Slot-InCooler"
+     "zusatz": "Slot-InCooler, 34 HE frei, bei 2.000 mm Höhe 30"
     },
     {
      "id": "10",
      "name": "10 kW",
      "code": "10",
-     "zusatz": "30 HE frei, SideCooler"
+     "zusatz": "SideCooler, 30 HE frei, bei 2.000 mm Höhe 26"
     },
     {
      "id": "50",
      "name": "50 kW",
      "code": "50",
-     "zusatz": "38 HE frei, SideCooler und InRack DLC"
+     "zusatz": "SideCooler und InRack DLC, 38 HE frei, bei 2.000 mm Höhe 34"
     }
    ]
   },
@@ -1059,22 +1455,26 @@
     {
      "id": "g300",
      "name": "Sockelgestell 300 mm",
-     "code": "g300"
+     "code": "g300",
+     "zusatz": "trägt bis 2.000 kg samt Schrank"
     },
     {
      "id": "g400",
      "name": "Sockelgestell 400 mm",
-     "code": "g400"
+     "code": "g400",
+     "zusatz": "trägt bis 2.000 kg samt Schrank"
     },
     {
      "id": "g500",
      "name": "Sockelgestell 500 mm",
-     "code": "g500"
+     "code": "g500",
+     "zusatz": "trägt bis 2.000 kg samt Schrank"
     },
     {
      "id": "g600",
      "name": "Sockelgestell 600 mm",
-     "code": "g600"
+     "code": "g600",
+     "zusatz": "trägt bis 2.000 kg samt Schrank"
     }
    ]
   },
@@ -1105,16 +1505,51 @@
      "id": "allein",
      "name": "e-lock Griff, stand-alone",
      "code": "allein",
-     "zusatz": "RFID im Griff"
+     "zusatz": "RFID im Griff, ohne Steuergerät"
     }
    ]
+  },
+  {
+   "id": "steuer",
+   "name": "Steuergeräte zum e-lock",
+   "group": "schrank",
+   "default": "mit",
+   "values": [
+    {
+     "id": "mit",
+     "name": "mit",
+     "code": "mit",
+     "zusatz": "RFID-Karten extra"
+    },
+    {
+     "id": "da",
+     "name": "schon vorhanden",
+     "code": "da"
+    }
+   ],
+   "showIf": [
+    {
+     "c": "schloss",
+     "in": [
+      "funk",
+      "kabel"
+     ]
+    }
+   ],
+   "neutral": "mit"
   },
   {
    "id": "pdu",
    "name": "Rack PDU, 2 je Rack",
    "group": "innen",
-   "default": "7860206",
+   "default": "7860204",
    "values": [
+    {
+     "id": "7860204",
+     "name": "Smart, Messung am Eingang",
+     "code": "7860204",
+     "zusatz": "24 × C13, 4 × C19, 32 A, 1.045 mm"
+    },
     {
      "id": "7860116",
      "name": "Basic",
@@ -1122,10 +1557,10 @@
      "zusatz": "24 × C13, 4 × C19, 32 A, 910 mm"
     },
     {
-     "id": "7860204",
-     "name": "Smart, Messung am Eingang",
-     "code": "7860204",
-     "zusatz": "24 × C13, 4 × C19, 32 A, 1.045 mm"
+     "id": "7860304",
+     "name": "Smart, Messung am Eingang mit RCM",
+     "code": "7860304",
+     "zusatz": "24 × C13, 4 × C19, 32 A, 1.095 mm"
     },
     {
      "id": "7860214",
@@ -1134,34 +1569,34 @@
      "zusatz": "20 × C13, 4 × C19, 32 A, 1.335 mm"
     },
     {
-     "id": "7860112",
-     "name": "Basic",
-     "code": "7860112",
-     "zusatz": "36 × C13, 6 × C19, 3 × 16 A, 1.250 mm"
+     "id": "7860314",
+     "name": "Smart, schaltbar mit RCM",
+     "code": "7860314",
+     "zusatz": "20 × C13, 4 × C19, 32 A, 1.385 mm"
     },
     {
-     "id": "7860206",
-     "name": "Smart, Messung am Eingang",
-     "code": "7860206",
-     "zusatz": "36 × C13, 6 × C19, 3 × 16 A, 1.380 mm"
+     "id": "7860302",
+     "name": "Smart, Messung am Eingang mit RCM",
+     "code": "7860302",
+     "zusatz": "18 × C13, 4 × C19, 16 A, 900 mm"
     },
     {
-     "id": "7860216",
-     "name": "Smart, schaltbar",
-     "code": "7860216",
-     "zusatz": "24 × C13, 6 × C19, 3 × 16 A, 1.565 mm"
+     "id": "7860312",
+     "name": "Smart, schaltbar mit RCM",
+     "code": "7860312",
+     "zusatz": "16 × C13, 2 × C19, 16 A, 1.085 mm"
     },
     {
-     "id": "7860208",
-     "name": "Smart, Messung am Eingang",
-     "code": "7860208",
-     "zusatz": "36 × C13, 12 × C19, 3 × 32 A, 1.765 mm"
+     "id": "63e",
+     "name": "Smart, Messung am Eingang, 3 × 63 A",
+     "code": "63e",
+     "zusatz": "Zahl und Typ auf Anfrage"
     },
     {
-     "id": "7860226",
-     "name": "Smart, Messung und schaltbar",
-     "code": "7860226",
-     "zusatz": "24 × C13, 6 × C19, 3 × 16 A, 1.565 mm"
+     "id": "63s",
+     "name": "Smart, schaltbar, 3 × 63 A",
+     "code": "63s",
+     "zusatz": "Zahl und Typ auf Anfrage"
     }
    ]
   },

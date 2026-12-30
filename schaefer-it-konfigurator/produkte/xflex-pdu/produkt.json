@@ -51,18 +51,1597 @@
     ]
    },
    "message": "Die Differenzstrommessung braucht ein Kommunikationsmodul."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "basic"
+     ]
+    },
+    {
+     "c": "eingang",
+     "in": [
+      "cee1gross",
+      "cee3"
+     ]
+    },
+    {
+     "c": "ueberspannung",
+     "in": [
+      "ja"
+     ]
+    },
+    {
+     "c": "c13",
+     "min": 48,
+     "max": 48
+    },
+    {
+     "c": "c19",
+     "min": 12,
+     "max": 12
+    }
+   ],
+   "then": {
+    "c": "schuko",
+    "max": 9
+   },
+   "message": "So viele Steckdosen passen nicht: Das Gehäuse ist höchstens 2.400 mm lang, mit Messung oder Schaltung je Ausgang sind es höchstens 60 Steckdosen."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "eingang"
+     ]
+    },
+    {
+     "c": "eingang",
+     "in": [
+      "c20",
+      "cee1",
+      "cee3"
+     ]
+    },
+    {
+     "c": "ueberspannung",
+     "in": [
+      "nein"
+     ]
+    },
+    {
+     "c": "c13",
+     "min": 48,
+     "max": 48
+    },
+    {
+     "c": "c19",
+     "min": 12,
+     "max": 12
+    }
+   ],
+   "then": {
+    "c": "schuko",
+    "max": 9
+   },
+   "message": "So viele Steckdosen passen nicht: Das Gehäuse ist höchstens 2.400 mm lang, mit Messung oder Schaltung je Ausgang sind es höchstens 60 Steckdosen."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "basic"
+     ]
+    },
+    {
+     "c": "eingang",
+     "in": [
+      "cee3gross"
+     ]
+    },
+    {
+     "c": "ueberspannung",
+     "in": [
+      "nein"
+     ]
+    },
+    {
+     "c": "c13",
+     "min": 48,
+     "max": 48
+    },
+    {
+     "c": "c19",
+     "min": 9,
+     "max": 9
+    }
+   ],
+   "then": {
+    "c": "schuko",
+    "max": 9
+   },
+   "message": "So viele Steckdosen passen nicht: Das Gehäuse ist höchstens 2.400 mm lang, mit Messung oder Schaltung je Ausgang sind es höchstens 60 Steckdosen."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "basic"
+     ]
+    },
+    {
+     "c": "eingang",
+     "in": [
+      "cee3gross"
+     ]
+    },
+    {
+     "c": "ueberspannung",
+     "in": [
+      "ja"
+     ]
+    },
+    {
+     "c": "c13",
+     "min": 48,
+     "max": 48
+    },
+    {
+     "c": "c19",
+     "min": 9,
+     "max": 9
+    }
+   ],
+   "then": {
+    "c": "schuko",
+    "max": 9
+   },
+   "message": "So viele Steckdosen passen nicht: Das Gehäuse ist höchstens 2.400 mm lang, mit Messung oder Schaltung je Ausgang sind es höchstens 60 Steckdosen."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "eingang"
+     ]
+    },
+    {
+     "c": "eingang",
+     "in": [
+      "c20",
+      "cee1",
+      "cee1gross",
+      "cee3"
+     ]
+    },
+    {
+     "c": "ueberspannung",
+     "in": [
+      "ja"
+     ]
+    },
+    {
+     "c": "c13",
+     "min": 48,
+     "max": 48
+    },
+    {
+     "c": "c19",
+     "min": 9,
+     "max": 9
+    }
+   ],
+   "then": {
+    "c": "schuko",
+    "max": 9
+   },
+   "message": "So viele Steckdosen passen nicht: Das Gehäuse ist höchstens 2.400 mm lang, mit Messung oder Schaltung je Ausgang sind es höchstens 60 Steckdosen."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "eingang"
+     ]
+    },
+    {
+     "c": "eingang",
+     "in": [
+      "cee1gross",
+      "cee3"
+     ]
+    },
+    {
+     "c": "ueberspannung",
+     "in": [
+      "nein"
+     ]
+    },
+    {
+     "c": "c13",
+     "min": 48,
+     "max": 48
+    },
+    {
+     "c": "c19",
+     "min": 9,
+     "max": 9
+    }
+   ],
+   "then": {
+    "c": "schuko",
+    "max": 9
+   },
+   "message": "So viele Steckdosen passen nicht: Das Gehäuse ist höchstens 2.400 mm lang, mit Messung oder Schaltung je Ausgang sind es höchstens 60 Steckdosen."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "basic"
+     ]
+    },
+    {
+     "c": "eingang",
+     "in": [
+      "cee3gross"
+     ]
+    },
+    {
+     "c": "ueberspannung",
+     "in": [
+      "nein"
+     ]
+    },
+    {
+     "c": "c13",
+     "min": 48,
+     "max": 48
+    },
+    {
+     "c": "c19",
+     "min": 12,
+     "max": 12
+    }
+   ],
+   "then": {
+    "c": "schuko",
+    "max": 6
+   },
+   "message": "So viele Steckdosen passen nicht: Das Gehäuse ist höchstens 2.400 mm lang, mit Messung oder Schaltung je Ausgang sind es höchstens 60 Steckdosen."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "basic"
+     ]
+    },
+    {
+     "c": "eingang",
+     "in": [
+      "cee3gross"
+     ]
+    },
+    {
+     "c": "ueberspannung",
+     "in": [
+      "ja"
+     ]
+    },
+    {
+     "c": "c13",
+     "min": 48,
+     "max": 48
+    },
+    {
+     "c": "c19",
+     "min": 12,
+     "max": 12
+    }
+   ],
+   "then": {
+    "c": "schuko",
+    "max": 6
+   },
+   "message": "So viele Steckdosen passen nicht: Das Gehäuse ist höchstens 2.400 mm lang, mit Messung oder Schaltung je Ausgang sind es höchstens 60 Steckdosen."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "eingang"
+     ]
+    },
+    {
+     "c": "eingang",
+     "in": [
+      "c20",
+      "cee1",
+      "cee1gross",
+      "cee3"
+     ]
+    },
+    {
+     "c": "ueberspannung",
+     "in": [
+      "ja"
+     ]
+    },
+    {
+     "c": "c13",
+     "min": 48,
+     "max": 48
+    },
+    {
+     "c": "c19",
+     "min": 12,
+     "max": 12
+    }
+   ],
+   "then": {
+    "c": "schuko",
+    "max": 6
+   },
+   "message": "So viele Steckdosen passen nicht: Das Gehäuse ist höchstens 2.400 mm lang, mit Messung oder Schaltung je Ausgang sind es höchstens 60 Steckdosen."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "eingang"
+     ]
+    },
+    {
+     "c": "eingang",
+     "in": [
+      "cee1gross"
+     ]
+    },
+    {
+     "c": "ueberspannung",
+     "in": [
+      "nein"
+     ]
+    },
+    {
+     "c": "c13",
+     "min": 48,
+     "max": 48
+    },
+    {
+     "c": "c19",
+     "min": 12,
+     "max": 12
+    }
+   ],
+   "then": {
+    "c": "schuko",
+    "max": 6
+   },
+   "message": "So viele Steckdosen passen nicht: Das Gehäuse ist höchstens 2.400 mm lang, mit Messung oder Schaltung je Ausgang sind es höchstens 60 Steckdosen."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "basic"
+     ]
+    },
+    {
+     "c": "eingang",
+     "in": [
+      "cee3gross"
+     ]
+    },
+    {
+     "c": "ueberspannung",
+     "in": [
+      "ja"
+     ]
+    },
+    {
+     "c": "c13",
+     "min": 42,
+     "max": 42
+    },
+    {
+     "c": "c19",
+     "min": 12,
+     "max": 12
+    }
+   ],
+   "then": {
+    "c": "schuko",
+    "max": 9
+   },
+   "message": "So viele Steckdosen passen nicht: Das Gehäuse ist höchstens 2.400 mm lang, mit Messung oder Schaltung je Ausgang sind es höchstens 60 Steckdosen."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "eingang"
+     ]
+    },
+    {
+     "c": "eingang",
+     "in": [
+      "cee1gross",
+      "cee3"
+     ]
+    },
+    {
+     "c": "ueberspannung",
+     "in": [
+      "ja"
+     ]
+    },
+    {
+     "c": "c13",
+     "min": 42,
+     "max": 42
+    },
+    {
+     "c": "c19",
+     "min": 12,
+     "max": 12
+    }
+   ],
+   "then": {
+    "c": "schuko",
+    "max": 9
+   },
+   "message": "So viele Steckdosen passen nicht: Das Gehäuse ist höchstens 2.400 mm lang, mit Messung oder Schaltung je Ausgang sind es höchstens 60 Steckdosen."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "basic"
+     ]
+    },
+    {
+     "c": "eingang",
+     "in": [
+      "cee3gross"
+     ]
+    },
+    {
+     "c": "ueberspannung",
+     "in": [
+      "ja"
+     ]
+    },
+    {
+     "c": "c13",
+     "min": 48,
+     "max": 48
+    },
+    {
+     "c": "c19",
+     "min": 6,
+     "max": 6
+    }
+   ],
+   "then": {
+    "c": "schuko",
+    "max": 9
+   },
+   "message": "So viele Steckdosen passen nicht: Das Gehäuse ist höchstens 2.400 mm lang, mit Messung oder Schaltung je Ausgang sind es höchstens 60 Steckdosen."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "eingang"
+     ]
+    },
+    {
+     "c": "eingang",
+     "in": [
+      "cee1gross"
+     ]
+    },
+    {
+     "c": "ueberspannung",
+     "in": [
+      "ja"
+     ]
+    },
+    {
+     "c": "c13",
+     "min": 48,
+     "max": 48
+    },
+    {
+     "c": "c19",
+     "min": 6,
+     "max": 6
+    }
+   ],
+   "then": {
+    "c": "schuko",
+    "max": 9
+   },
+   "message": "So viele Steckdosen passen nicht: Das Gehäuse ist höchstens 2.400 mm lang, mit Messung oder Schaltung je Ausgang sind es höchstens 60 Steckdosen."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "eingang"
+     ]
+    },
+    {
+     "c": "eingang",
+     "in": [
+      "cee3gross"
+     ]
+    },
+    {
+     "c": "ueberspannung",
+     "in": [
+      "nein"
+     ]
+    },
+    {
+     "c": "c13",
+     "min": 48,
+     "max": 48
+    },
+    {
+     "c": "c19",
+     "min": 6,
+     "max": 6
+    }
+   ],
+   "then": {
+    "c": "schuko",
+    "max": 9
+   },
+   "message": "So viele Steckdosen passen nicht: Das Gehäuse ist höchstens 2.400 mm lang, mit Messung oder Schaltung je Ausgang sind es höchstens 60 Steckdosen."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "eingang",
+      "ausgang",
+      "schalten",
+      "alles"
+     ]
+    },
+    {
+     "c": "eingang",
+     "in": [
+      "cee3gross"
+     ]
+    },
+    {
+     "c": "ueberspannung",
+     "in": [
+      "nein"
+     ]
+    },
+    {
+     "c": "c13",
+     "min": 42,
+     "max": 42
+    },
+    {
+     "c": "c19",
+     "min": 9,
+     "max": 9
+    }
+   ],
+   "then": {
+    "c": "schuko",
+    "max": 9
+   },
+   "message": "So viele Steckdosen passen nicht: Das Gehäuse ist höchstens 2.400 mm lang, mit Messung oder Schaltung je Ausgang sind es höchstens 60 Steckdosen."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "eingang",
+      "ausgang",
+      "schalten",
+      "alles"
+     ]
+    },
+    {
+     "c": "eingang",
+     "in": [
+      "cee3gross"
+     ]
+    },
+    {
+     "c": "ueberspannung",
+     "in": [
+      "ja"
+     ]
+    },
+    {
+     "c": "c13",
+     "min": 42,
+     "max": 42
+    },
+    {
+     "c": "c19",
+     "min": 9,
+     "max": 9
+    }
+   ],
+   "then": {
+    "c": "schuko",
+    "max": 9
+   },
+   "message": "So viele Steckdosen passen nicht: Das Gehäuse ist höchstens 2.400 mm lang, mit Messung oder Schaltung je Ausgang sind es höchstens 60 Steckdosen."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "ausgang",
+      "schalten",
+      "alles"
+     ]
+    },
+    {
+     "c": "eingang",
+     "in": [
+      "c20",
+      "cee1",
+      "cee1gross",
+      "cee3"
+     ]
+    },
+    {
+     "c": "ueberspannung",
+     "in": [
+      "nein"
+     ]
+    },
+    {
+     "c": "c13",
+     "min": 42,
+     "max": 42
+    },
+    {
+     "c": "c19",
+     "min": 9,
+     "max": 9
+    }
+   ],
+   "then": {
+    "c": "schuko",
+    "max": 9
+   },
+   "message": "So viele Steckdosen passen nicht: Das Gehäuse ist höchstens 2.400 mm lang, mit Messung oder Schaltung je Ausgang sind es höchstens 60 Steckdosen."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "ausgang",
+      "schalten",
+      "alles"
+     ]
+    },
+    {
+     "c": "eingang",
+     "in": [
+      "c20",
+      "cee1",
+      "cee1gross",
+      "cee3"
+     ]
+    },
+    {
+     "c": "ueberspannung",
+     "in": [
+      "ja"
+     ]
+    },
+    {
+     "c": "c13",
+     "min": 42,
+     "max": 42
+    },
+    {
+     "c": "c19",
+     "min": 9,
+     "max": 9
+    }
+   ],
+   "then": {
+    "c": "schuko",
+    "max": 9
+   },
+   "message": "So viele Steckdosen passen nicht: Das Gehäuse ist höchstens 2.400 mm lang, mit Messung oder Schaltung je Ausgang sind es höchstens 60 Steckdosen."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "eingang",
+      "ausgang",
+      "schalten",
+      "alles"
+     ]
+    },
+    {
+     "c": "eingang",
+     "in": [
+      "cee3gross"
+     ]
+    },
+    {
+     "c": "ueberspannung",
+     "in": [
+      "nein"
+     ]
+    },
+    {
+     "c": "c13",
+     "min": 42,
+     "max": 42
+    },
+    {
+     "c": "c19",
+     "min": 12,
+     "max": 12
+    }
+   ],
+   "then": {
+    "c": "schuko",
+    "max": 6
+   },
+   "message": "So viele Steckdosen passen nicht: Das Gehäuse ist höchstens 2.400 mm lang, mit Messung oder Schaltung je Ausgang sind es höchstens 60 Steckdosen."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "eingang",
+      "ausgang",
+      "schalten",
+      "alles"
+     ]
+    },
+    {
+     "c": "eingang",
+     "in": [
+      "cee3gross"
+     ]
+    },
+    {
+     "c": "ueberspannung",
+     "in": [
+      "ja"
+     ]
+    },
+    {
+     "c": "c13",
+     "min": 42,
+     "max": 42
+    },
+    {
+     "c": "c19",
+     "min": 12,
+     "max": 12
+    }
+   ],
+   "then": {
+    "c": "schuko",
+    "max": 6
+   },
+   "message": "So viele Steckdosen passen nicht: Das Gehäuse ist höchstens 2.400 mm lang, mit Messung oder Schaltung je Ausgang sind es höchstens 60 Steckdosen."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "ausgang",
+      "schalten",
+      "alles"
+     ]
+    },
+    {
+     "c": "eingang",
+     "in": [
+      "c20",
+      "cee1",
+      "cee1gross",
+      "cee3"
+     ]
+    },
+    {
+     "c": "ueberspannung",
+     "in": [
+      "nein"
+     ]
+    },
+    {
+     "c": "c13",
+     "min": 42,
+     "max": 42
+    },
+    {
+     "c": "c19",
+     "min": 12,
+     "max": 12
+    }
+   ],
+   "then": {
+    "c": "schuko",
+    "max": 6
+   },
+   "message": "So viele Steckdosen passen nicht: Das Gehäuse ist höchstens 2.400 mm lang, mit Messung oder Schaltung je Ausgang sind es höchstens 60 Steckdosen."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "ausgang",
+      "schalten",
+      "alles"
+     ]
+    },
+    {
+     "c": "eingang",
+     "in": [
+      "c20",
+      "cee1",
+      "cee1gross",
+      "cee3"
+     ]
+    },
+    {
+     "c": "ueberspannung",
+     "in": [
+      "ja"
+     ]
+    },
+    {
+     "c": "c13",
+     "min": 42,
+     "max": 42
+    },
+    {
+     "c": "c19",
+     "min": 12,
+     "max": 12
+    }
+   ],
+   "then": {
+    "c": "schuko",
+    "max": 6
+   },
+   "message": "So viele Steckdosen passen nicht: Das Gehäuse ist höchstens 2.400 mm lang, mit Messung oder Schaltung je Ausgang sind es höchstens 60 Steckdosen."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "eingang",
+      "ausgang",
+      "schalten",
+      "alles"
+     ]
+    },
+    {
+     "c": "eingang",
+     "in": [
+      "cee3gross"
+     ]
+    },
+    {
+     "c": "ueberspannung",
+     "in": [
+      "nein"
+     ]
+    },
+    {
+     "c": "c13",
+     "min": 48,
+     "max": 48
+    },
+    {
+     "c": "c19",
+     "min": 3,
+     "max": 3
+    }
+   ],
+   "then": {
+    "c": "schuko",
+    "max": 9
+   },
+   "message": "So viele Steckdosen passen nicht: Das Gehäuse ist höchstens 2.400 mm lang, mit Messung oder Schaltung je Ausgang sind es höchstens 60 Steckdosen."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "eingang",
+      "ausgang",
+      "schalten",
+      "alles"
+     ]
+    },
+    {
+     "c": "eingang",
+     "in": [
+      "cee3gross"
+     ]
+    },
+    {
+     "c": "ueberspannung",
+     "in": [
+      "ja"
+     ]
+    },
+    {
+     "c": "c13",
+     "min": 48,
+     "max": 48
+    },
+    {
+     "c": "c19",
+     "min": 3,
+     "max": 3
+    }
+   ],
+   "then": {
+    "c": "schuko",
+    "max": 9
+   },
+   "message": "So viele Steckdosen passen nicht: Das Gehäuse ist höchstens 2.400 mm lang, mit Messung oder Schaltung je Ausgang sind es höchstens 60 Steckdosen."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "ausgang",
+      "schalten",
+      "alles"
+     ]
+    },
+    {
+     "c": "eingang",
+     "in": [
+      "c20",
+      "cee1",
+      "cee1gross",
+      "cee3"
+     ]
+    },
+    {
+     "c": "ueberspannung",
+     "in": [
+      "nein"
+     ]
+    },
+    {
+     "c": "c13",
+     "min": 48,
+     "max": 48
+    },
+    {
+     "c": "c19",
+     "min": 3,
+     "max": 3
+    }
+   ],
+   "then": {
+    "c": "schuko",
+    "max": 9
+   },
+   "message": "So viele Steckdosen passen nicht: Das Gehäuse ist höchstens 2.400 mm lang, mit Messung oder Schaltung je Ausgang sind es höchstens 60 Steckdosen."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "ausgang",
+      "schalten",
+      "alles"
+     ]
+    },
+    {
+     "c": "eingang",
+     "in": [
+      "c20",
+      "cee1",
+      "cee1gross",
+      "cee3"
+     ]
+    },
+    {
+     "c": "ueberspannung",
+     "in": [
+      "ja"
+     ]
+    },
+    {
+     "c": "c13",
+     "min": 48,
+     "max": 48
+    },
+    {
+     "c": "c19",
+     "min": 3,
+     "max": 3
+    }
+   ],
+   "then": {
+    "c": "schuko",
+    "max": 9
+   },
+   "message": "So viele Steckdosen passen nicht: Das Gehäuse ist höchstens 2.400 mm lang, mit Messung oder Schaltung je Ausgang sind es höchstens 60 Steckdosen."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "eingang"
+     ]
+    },
+    {
+     "c": "eingang",
+     "in": [
+      "cee3gross"
+     ]
+    },
+    {
+     "c": "ueberspannung",
+     "in": [
+      "nein"
+     ]
+    },
+    {
+     "c": "c13",
+     "min": 48,
+     "max": 48
+    },
+    {
+     "c": "c19",
+     "min": 9,
+     "max": 9
+    }
+   ],
+   "then": {
+    "c": "schuko",
+    "max": 6
+   },
+   "message": "So viele Steckdosen passen nicht: Das Gehäuse ist höchstens 2.400 mm lang, mit Messung oder Schaltung je Ausgang sind es höchstens 60 Steckdosen."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "eingang"
+     ]
+    },
+    {
+     "c": "eingang",
+     "in": [
+      "cee3gross"
+     ]
+    },
+    {
+     "c": "ueberspannung",
+     "in": [
+      "ja"
+     ]
+    },
+    {
+     "c": "c13",
+     "min": 48,
+     "max": 48
+    },
+    {
+     "c": "c19",
+     "min": 9,
+     "max": 9
+    }
+   ],
+   "then": {
+    "c": "schuko",
+    "max": 6
+   },
+   "message": "So viele Steckdosen passen nicht: Das Gehäuse ist höchstens 2.400 mm lang, mit Messung oder Schaltung je Ausgang sind es höchstens 60 Steckdosen."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "eingang"
+     ]
+    },
+    {
+     "c": "eingang",
+     "in": [
+      "cee3gross"
+     ]
+    },
+    {
+     "c": "ueberspannung",
+     "in": [
+      "nein"
+     ]
+    },
+    {
+     "c": "c13",
+     "min": 48,
+     "max": 48
+    },
+    {
+     "c": "c19",
+     "min": 12,
+     "max": 12
+    }
+   ],
+   "then": {
+    "c": "schuko",
+    "max": 3
+   },
+   "message": "So viele Steckdosen passen nicht: Das Gehäuse ist höchstens 2.400 mm lang, mit Messung oder Schaltung je Ausgang sind es höchstens 60 Steckdosen."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "eingang"
+     ]
+    },
+    {
+     "c": "eingang",
+     "in": [
+      "cee3gross"
+     ]
+    },
+    {
+     "c": "ueberspannung",
+     "in": [
+      "ja"
+     ]
+    },
+    {
+     "c": "c13",
+     "min": 48,
+     "max": 48
+    },
+    {
+     "c": "c19",
+     "min": 12,
+     "max": 12
+    }
+   ],
+   "then": {
+    "c": "schuko",
+    "max": 3
+   },
+   "message": "So viele Steckdosen passen nicht: Das Gehäuse ist höchstens 2.400 mm lang, mit Messung oder Schaltung je Ausgang sind es höchstens 60 Steckdosen."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "eingang",
+      "ausgang",
+      "schalten",
+      "alles"
+     ]
+    },
+    {
+     "c": "eingang",
+     "in": [
+      "cee3gross"
+     ]
+    },
+    {
+     "c": "ueberspannung",
+     "in": [
+      "ja"
+     ]
+    },
+    {
+     "c": "c13",
+     "min": 36,
+     "max": 36
+    },
+    {
+     "c": "c19",
+     "min": 12,
+     "max": 12
+    }
+   ],
+   "then": {
+    "c": "schuko",
+    "max": 9
+   },
+   "message": "So viele Steckdosen passen nicht: Das Gehäuse ist höchstens 2.400 mm lang, mit Messung oder Schaltung je Ausgang sind es höchstens 60 Steckdosen."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "eingang",
+      "ausgang",
+      "schalten",
+      "alles"
+     ]
+    },
+    {
+     "c": "eingang",
+     "in": [
+      "cee3gross"
+     ]
+    },
+    {
+     "c": "ueberspannung",
+     "in": [
+      "ja"
+     ]
+    },
+    {
+     "c": "c13",
+     "min": 48,
+     "max": 48
+    },
+    {
+     "c": "c19",
+     "min": 6,
+     "max": 6
+    }
+   ],
+   "then": {
+    "c": "schuko",
+    "max": 6
+   },
+   "message": "So viele Steckdosen passen nicht: Das Gehäuse ist höchstens 2.400 mm lang, mit Messung oder Schaltung je Ausgang sind es höchstens 60 Steckdosen."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "ausgang",
+      "schalten",
+      "alles"
+     ]
+    },
+    {
+     "c": "eingang",
+     "in": [
+      "c20",
+      "cee1",
+      "cee1gross",
+      "cee3",
+      "cee3gross"
+     ]
+    },
+    {
+     "c": "ueberspannung",
+     "in": [
+      "nein"
+     ]
+    },
+    {
+     "c": "c13",
+     "min": 48,
+     "max": 48
+    },
+    {
+     "c": "c19",
+     "min": 6,
+     "max": 6
+    }
+   ],
+   "then": {
+    "c": "schuko",
+    "max": 6
+   },
+   "message": "So viele Steckdosen passen nicht: Das Gehäuse ist höchstens 2.400 mm lang, mit Messung oder Schaltung je Ausgang sind es höchstens 60 Steckdosen."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "ausgang",
+      "schalten",
+      "alles"
+     ]
+    },
+    {
+     "c": "eingang",
+     "in": [
+      "c20",
+      "cee1",
+      "cee1gross",
+      "cee3"
+     ]
+    },
+    {
+     "c": "ueberspannung",
+     "in": [
+      "ja"
+     ]
+    },
+    {
+     "c": "c13",
+     "min": 48,
+     "max": 48
+    },
+    {
+     "c": "c19",
+     "min": 6,
+     "max": 6
+    }
+   ],
+   "then": {
+    "c": "schuko",
+    "max": 6
+   },
+   "message": "So viele Steckdosen passen nicht: Das Gehäuse ist höchstens 2.400 mm lang, mit Messung oder Schaltung je Ausgang sind es höchstens 60 Steckdosen."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "ausgang",
+      "schalten",
+      "alles"
+     ]
+    },
+    {
+     "c": "eingang",
+     "in": [
+      "c20",
+      "cee1",
+      "cee1gross",
+      "cee3",
+      "cee3gross"
+     ]
+    },
+    {
+     "c": "ueberspannung",
+     "in": [
+      "nein"
+     ]
+    },
+    {
+     "c": "c13",
+     "min": 48,
+     "max": 48
+    },
+    {
+     "c": "c19",
+     "min": 9,
+     "max": 9
+    }
+   ],
+   "then": {
+    "c": "schuko",
+    "max": 3
+   },
+   "message": "So viele Steckdosen passen nicht: Das Gehäuse ist höchstens 2.400 mm lang, mit Messung oder Schaltung je Ausgang sind es höchstens 60 Steckdosen."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "ausgang",
+      "schalten",
+      "alles"
+     ]
+    },
+    {
+     "c": "eingang",
+     "in": [
+      "c20",
+      "cee1",
+      "cee1gross",
+      "cee3",
+      "cee3gross"
+     ]
+    },
+    {
+     "c": "ueberspannung",
+     "in": [
+      "ja"
+     ]
+    },
+    {
+     "c": "c13",
+     "min": 48,
+     "max": 48
+    },
+    {
+     "c": "c19",
+     "min": 9,
+     "max": 9
+    }
+   ],
+   "then": {
+    "c": "schuko",
+    "max": 3
+   },
+   "message": "So viele Steckdosen passen nicht: Das Gehäuse ist höchstens 2.400 mm lang, mit Messung oder Schaltung je Ausgang sind es höchstens 60 Steckdosen."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "ausgang",
+      "schalten",
+      "alles"
+     ]
+    },
+    {
+     "c": "eingang",
+     "in": [
+      "c20",
+      "cee1",
+      "cee1gross",
+      "cee3",
+      "cee3gross"
+     ]
+    },
+    {
+     "c": "ueberspannung",
+     "in": [
+      "nein"
+     ]
+    },
+    {
+     "c": "c13",
+     "min": 48,
+     "max": 48
+    },
+    {
+     "c": "c19",
+     "min": 12,
+     "max": 12
+    }
+   ],
+   "then": {
+    "c": "schuko",
+    "max": 0
+   },
+   "message": "So viele Steckdosen passen nicht: Das Gehäuse ist höchstens 2.400 mm lang, mit Messung oder Schaltung je Ausgang sind es höchstens 60 Steckdosen."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "ausgang",
+      "schalten",
+      "alles"
+     ]
+    },
+    {
+     "c": "eingang",
+     "in": [
+      "c20",
+      "cee1",
+      "cee1gross",
+      "cee3",
+      "cee3gross"
+     ]
+    },
+    {
+     "c": "ueberspannung",
+     "in": [
+      "ja"
+     ]
+    },
+    {
+     "c": "c13",
+     "min": 48,
+     "max": 48
+    },
+    {
+     "c": "c19",
+     "min": 12,
+     "max": 12
+    }
+   ],
+   "then": {
+    "c": "schuko",
+    "max": 0
+   },
+   "message": "So viele Steckdosen passen nicht: Das Gehäuse ist höchstens 2.400 mm lang, mit Messung oder Schaltung je Ausgang sind es höchstens 60 Steckdosen."
   }
  ],
  "positions": [
   {
    "id": "grund",
    "role": "main",
-   "name": "xFlex Rack PDU {art.name}, {c13} × C13, {c19} × C19, {schuko} × CEE 7/3",
-   "text": "xFlex Rack PDU {art.name}, {c13} × C13, {c19} × C19, {schuko} × CEE 7/3",
+   "name": "xFlex Rack PDU {art.name}, {eingang.zusatz}, {c13} × C13, {c19} × C19, {schuko} × CEE 7/3, Tiefe {tiefe.name}, {farbe.name}",
+   "text": "xFlex Rack PDU {art.name}, {eingang.zusatz}, {c13} × C13, {c19} × C19, {schuko} × CEE 7/3, Tiefe {tiefe.name}, {farbe.name}",
    "group": "Grundartikel",
    "qty": 1,
    "keys": [],
    "rows": []
+  },
+  {
+   "id": "rcm",
+   "role": "option",
+   "name": "Differenzstrommessung RCM Typ B, eingebaut",
+   "qty": 1,
+   "sap": "",
+   "text": "Differenzstrommessung RCM Typ B, eingebaut",
+   "when": [
+    {
+     "c": "rcm",
+     "in": [
+      "ja"
+     ]
+    }
+   ],
+   "group": "Ausstattung",
+   "missing": "ignore"
+  },
+  {
+   "id": "schutz",
+   "role": "option",
+   "name": "Überspannungsschutz Typ 3, eingebaut",
+   "qty": 1,
+   "sap": "",
+   "text": "Überspannungsschutz Typ 3, eingebaut",
+   "when": [
+    {
+     "c": "ueberspannung",
+     "in": [
+      "ja"
+     ]
+    }
+   ],
+   "group": "Ausstattung",
+   "missing": "ignore"
   }
  ],
  "name": "xFlex Rack PDU",
@@ -284,7 +1863,7 @@
     },
     {
      "id": "ja",
-     "name": "mit Dehn-Modul",
+     "name": "mit Schutzmodul",
      "code": "ja",
      "zusatz": "im Betrieb tauschbar"
     }

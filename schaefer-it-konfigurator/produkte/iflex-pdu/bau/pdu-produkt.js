@@ -3,6 +3,7 @@ import { Bau, X, Y, NZ } from './kern.js';
 import { pdu, easynet } from './pdu.js';
 import { PDU_ARTEN } from './pdu-arten.js';
 import { EASYNET } from './easynet-arten.js';
+import { mass } from './masse.js';
 export const PDU_FARBE = { schwarz: '#1B1C1F', blau: '#0F6FC0', rot: '#D92B1C', gelb: '#D9C514', gruen: '#2E8B4A', orange: '#E07A1C', silber: '#C6C9CC' };
 const U = 70; // Abstand vom Boden bei stehender Leiste: kleine Standfläche nur für die Ansicht, kein Lieferteil
 function stellen(b, L, T, bauen, hoch = 60) { // hoch: Höhe der Mitte über dem Boden, wenn die PDU liegt
@@ -20,9 +21,19 @@ export function iflexBauen(w) {
     if (w.sensor === 'ja') { const q = a.L - 190; b.kasten('Temperatur- und Feuchtesensor', 'schwarz', q, q + 55, 40, 58, -32, -8, { r: 2, achse: 'z', in: p }); for (let i = 0; i < 5; i++) b.kasten('Lüftungsschlitz', 'matt', q + 8 + i * 7, q + 11 + i * 7, 43, 55, -8, -7.9, { achse: 'z', in: p, still: true }); b.rohr('Sensorleitung', 'kabel:#C9CBCC', 4, [[q + 55, 49, -20], [q + 80, 49, -16], [q + 110, 34, 12], [q + 116, 8, 14], [q + 116, 8, 2]], { ecke: 10, in: p }); } }, w.winkel === 'doppelt' && a.L > 460 ? 112 : 60);
   return ansichten(b, a.L);
 }
+/** xFlex: Ausgangsgruppen je Einspeisung, Grenzen nach Datenblatt 0220/04.25 (S. 1: Gehäuse 209 bis 2.400 mm, S. 2: Zahl der Steckdosen) */
+const XFLEX_GRUPPEN = { c20: 1, cee1: 1, cee1gross: 2, cee3: 3, cee3gross: 6 };
+export const XFLEX = { min: 209, max: 2400, dosen: { basic: 108, eingang: 108, ausgang: 60, schalten: 60, alles: 60 } };
+/** Länge des Gehäuses in mm: Teilungen aus dem Maßregister (Gruppe pdu), dazu Sicherungen, Kommunikationsmodul und Schutzmodul. Die Länge steht in keiner Unterlage, sie ist aus den iFlex-Längen abgeleitet */
+export function xflexLaenge(w) {
+  const gruppen = XFLEX_GRUPPEN[w.eingang];
+  const dosen = +w.c13 * mass('pdu', 'teilung13') + +w.c19 * mass('pdu', 'teilung19') + +w.schuko * mass('pdu', 'teilungS');
+  const module = (w.eingang.endsWith('gross') ? gruppen * 26 : 0) + (w.art !== 'basic' ? 160 : 0) + (w.ueberspannung === 'ja' ? 60 : 0);
+  return Math.max(XFLEX.min, Math.round((dosen + module + 60 + gruppen * 12) / 5) * 5);
+}
 export function xflexBauen(w) {
-  const e = { c20: 1, cee1: 1, cee1gross: 2, cee3: 3, cee3gross: 6 }[w.eingang], c13 = +w.c13, c19 = +w.c19, schuko = +w.schuko, smart = w.art !== 'basic', gross = w.eingang.endsWith('gross'), L = Math.max(209, Math.round((c13 * 27.5 + c19 * 33 + schuko * 45 + (gross ? e * 26 : 0) + (smart ? 160 : 0) + (w.ueberspannung === 'ja' ? 60 : 0) + 60 + e * 12) / 5) * 5), T = w.tiefe === '105' ? 105 : 52.6, b = new Bau('xFlex Rack PDU'), usv = w.ueberspannung === 'ja';
-  stellen(b, L, T, (g, leitung) => pdu(b, g, { L, c13, c19, schuko, gruppen: e, sicherung: gross, phasen3: e % 3 === 0, art: w.art, modul: smart, usv, versatzModul: usv ? 58 : 0, rcm: w.rcm === 'ja', doppelt: T > 60, farbe: PDU_FARBE[w.farbe], eingang: w.eingang, leitung })); b.laenge = L; return ansichten(b, L);
+  const e = XFLEX_GRUPPEN[w.eingang], L = xflexLaenge(w), T = w.tiefe === '105' ? 105 : 52.6, usv = w.ueberspannung === 'ja', b = new Bau('xFlex Rack PDU');
+  stellen(b, L, T, (g, leitung) => pdu(b, g, { L, c13: +w.c13, c19: +w.c19, schuko: +w.schuko, gruppen: e, sicherung: w.eingang.endsWith('gross'), phasen3: e % 3 === 0, art: w.art, modul: w.art !== 'basic', usv, versatzModul: usv ? 58 : 0, rcm: w.rcm === 'ja', doppelt: T > 60, farbe: PDU_FARBE[w.farbe], eingang: w.eingang, leitung })); b.laenge = L; return ansichten(b, L);
 }
 export function easynetBauen(w) {
   const a = easynetTyp(w), b = new Bau('EasyNet Rack PDU');

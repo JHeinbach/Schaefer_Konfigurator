@@ -158,6 +158,11 @@ export async function sichern(p, mehr) {
 let verpasstes = null;
 /** Kennung aus der Adresse, die hier niemand kennt: vielleicht liegt das Projekt im Team */
 export const verpasst = () => verpasstes;
+const nichtGefunden = id => {
+  verpasstes = id;
+  for (const f of listenHoerer) f(id);
+  return null;
+};
 export const verpasstVergessen = () => {
   verpasstes = null;
 };
@@ -195,20 +200,14 @@ export async function holen(id) {
       return await vomServer(id);
     } catch (x) {
       if (x.code === 'anmelden') team.abgelaufen();
-      if (!hier) {
-        verpasstes = id;
-        return null;
-      }
+      if (!hier) return nichtGefunden(id);
       team.phaseSetzen(id, x.code === 'offline' ? 'offline' : x.code === 'anmelden' ? 'anmelden' : x.code === 'projekt_fehlt' ? 'getrennt' : '');
     }
   } else if (hier) {
     team.phaseSetzen(id, fremd ? 'getrennt' : hier.kopf.team && !z.konto && !schluessel() ? 'anmelden' : '');
     if (hier.kopf.team && hier.kopf.offen && !fremd) team.anstossen(id);
   }
-  if (!hier) {
-    verpasstes = id;
-    return null;
-  }
+  if (!hier) return nichtGefunden(id);
   return merken(hier.projekt, hier.kopf);
 }
 
@@ -264,6 +263,7 @@ export const alsNeues = (p, name = kopieName(p.name)) => ({ ...structuredClone(p
 export async function kopieren(id) {
   const neu = alsNeues(await brauche(id));
   await sichern(neu);
+  team.anstossen(neu.id);
   return neu;
 }
 
@@ -316,6 +316,7 @@ export async function alsKopie(id) {
   const { quelle } = team.phaseVon(id);
   const neu = alsNeues(z.projekt?.id === id ? z.projekt : (await ablage.lesen(id)).projekt);
   await sichern(neu);
+  team.anstossen(neu.id);
   const ziel = { raumId: z.raumId, modul: z.modul };
   projektOeffnen(neu, ziel);
   await ruhe();
