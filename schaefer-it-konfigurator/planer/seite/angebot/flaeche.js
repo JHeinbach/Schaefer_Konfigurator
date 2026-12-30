@@ -104,7 +104,7 @@ export function Flaeche() {
     { titel: 'CSV für SAP', text: 'Artikelnummer und Menge', symbol: 'herunterladen', tun: () => sapLaden(p, k) },
     { titel: 'Anfrage an den Vertrieb', text: 'Stückliste mit Kontakt senden', symbol: 'zeigen', tun: () => anfrageOeffnen() },
     preise.liste?.darfAendern && 'linie',
-    preise.liste?.darfAendern && { titel: 'Preisliste', text: preise.liste.liste ? `${preise.liste.liste.name}, ${zahl(preise.liste.liste.anzahl)} Artikel` : 'Noch keine geladen', symbol: 'einstellungen', tun: () => preislisteOeffnen(preise.liste) },
+    preise.liste?.darfAendern && { titel: 'Preisliste', text: preise.liste.liste ? `${preise.liste.liste.name}, ${zahl(preise.liste.liste.anzahl)} Artikel` : 'Noch keine geladen', symbol: 'einstellungen', tun: () => preislisteOeffnen(preise.liste.liste) },
   ]);
   return html`<div class="seite angebot-seite"><div class="seite-breite">
     <header class="angebot-kopf"><div><h1 class="seite-titel">Angebot</h1><p>${[p.name, p.kunde, p.ort].filter(Boolean).join(', ')}</p></div>

@@ -75,7 +75,7 @@ export function slotBauen(w, wie = {}) {
   if (w.ansicht === 'rack') {
     const r = b.gruppe('IS-1 Rahmen (nur Ansicht)', [0, 0, 0]);
     const s = schrank(b, { B: 800, H, T, farbe: '7035', seiten: false, dach: false }, 0, r);
-    slotIn(b, b.wurzel, { ...o, x0: s.D / 2, y: s.y0 + 60 });
+    slotIn(b, b.wurzel, { ...o, x0: s.D / 2, y: s.y0 + 106 }); // über den unteren Einbauwinkeln der 19-Zoll-Ebenen
   } else slotIn(b, b.wurzel, { ...o, x0: M('slot')[0] / 2, y: 20 });
   b.masse = slotMasse(w);
   const s = w.seite === 'rechts' ? -1 : 1;

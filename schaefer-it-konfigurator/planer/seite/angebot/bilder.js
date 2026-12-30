@@ -3,6 +3,20 @@
 /** Bleibt ein Bild aus, geht es ohne weiter: die Seiten sind wichtiger */
 const mitFrist = (bild, ms = 15000) => Promise.race([bild, new Promise((_, nein) => { setTimeout(() => nein(new Error('Das Bild kam nicht rechtzeitig.')), ms); })]);
 
+/** Durchsichtiges Foto auf eine Farbe legen. Die Szene selbst behält so ihren Hintergrund, auch wenn währenddessen das Design wechselt */
+async function aufGrund(blob, farbe, guete) {
+  const bild = await createImageBitmap(blob);
+  const flaeche = document.createElement('canvas');
+  flaeche.width = bild.width;
+  flaeche.height = bild.height;
+  const stift = flaeche.getContext('2d');
+  stift.fillStyle = farbe;
+  stift.fillRect(0, 0, bild.width, bild.height);
+  stift.drawImage(bild, 0, 0);
+  bild.close();
+  return new Promise(ja => { flaeche.toBlob(ja, 'image/jpeg', guete); });
+}
+
 async function motor() {
   return import('../szene/motor.js');
 }
@@ -16,7 +30,7 @@ export async function raumFoto(p, raum, { breite = 1600, hoehe = 1000, hintergru
   api.camera.updateProjectionMatrix();
   api.einpassen(kasten, { dauer: 0, richtung, luft });
   try {
-    return await mitFrist(api.foto({ breite, hoehe, hintergrund, typ: 'image/jpeg', guete }));
+    return await aufGrund(await mitFrist(api.foto({ breite, hoehe, hintergrund: null })), hintergrund, guete);
   } finally {
     api.camera.aspect = vorher.ansicht;
     api.camera.updateProjectionMatrix();

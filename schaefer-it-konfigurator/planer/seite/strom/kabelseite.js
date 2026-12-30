@@ -63,7 +63,7 @@ export function Kabelseite({ l }) {
         <${Wahl} klasse="strom-filter" wert=${ansicht.kabelArt} tipp="Art" optionen=${ARTEN} onWert=${kabelArt => setze({ kabelArt })} />
         ${schrank && html`<span class="marke info">nur ${schrank}</span>`}
         <span class="dehnen" />
-        <${TextFeld} symbol="suche" sofort platzhalter="Suchen" wert=${ansicht.kabelSuche} onWert=${kabelSuche => setze({ kabelSuche })} klasse="strom-suche" />
+        <div class="strom-suche"><${TextFeld} symbol="suche" sofort platzhalter="Suchen" aria-label="Kabel suchen" wert=${ansicht.kabelSuche} onWert=${kabelSuche => setze({ kabelSuche })} /></div>
         <${Knopf} klein symbol="herunterladen" onKlick=${e => (liste.length === plan.kabel.length ? csvSpeichern(l, plan) : menue(e, [{ titel: `Alle ${zahl(plan.kabel.length)} Kabel`, symbol: 'tabelle', tun: () => csvSpeichern(l, plan) }, { titel: `Diese ${zahl(liste.length)} Kabel`, symbol: 'tabelle', tun: () => csvSpeichern(l, plan, liste) }]))}>CSV<//>
       </header>
       ${ansicht.kabelListe && html`<div class="strom-tabelle"><table class="tabelle"><thead><tr><th>Nummer</th><th>Art</th><th>Von</th><th>Nach</th><th class="r">Länge</th></tr></thead><tbody>

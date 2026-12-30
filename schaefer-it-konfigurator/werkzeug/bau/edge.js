@@ -292,7 +292,7 @@ export function edgeBauen(w, art, { grob = false, tueren = 0 } = {}) {
     const s = schrank(b, { B, H, T, farbe: w.farbe, vorn, hinten, geteiltH: w.hinten === 'zu2', seiten, sockel, sockelLuft: false, gestell: P.gestell > 0, dachZu: true, bodenblech: true, griff: griffArt(w), id: `r${nr}`, dachLoecher: art === 'mini' ? [...aus, ...(nr ? [] : einspeiseLage(D, T, slot).map(q => [q.x, q.z, 31]))] : [], bodenLoecher: art === 'mini' || S.powerbox ? [] : aus, rahmenVorn: dlc ? mass('kuehl', 'dlcVorn') : undefined,
       vorsatz: teileVorn && { loecher: teileVorn.map(q => q.loch), bauen: (...a) => teileVorn.forEach(q => q.bauen(...a)) }, vorsatzH: luft ? { loecher: rueck.loecher(tw, th), bauen: (b2, g, lx, f) => rueck.bauen(b2, g, tw, th, lx, f) } : null }, mitte, wurzel), e = s.ebenen[0];
     if (teile.length === 1) innenraum(b, { ...s, id: `r${nr}` }, { y: P.gestell, vorn: luft && w.vorn !== 'zu' && !offen ? 'kurz' : vorn, hinten });
-    if (slot) slotIn(b, s.g, { T, seite: nr ? 'rechts' : 'links', oben: false, x0: s.D / 2, y: s.y0 + 60 });
+    if (slot) slotIn(b, s.g, { T, seite: nr ? 'rechts' : 'links', oben: false, x0: s.D / 2, y: s.y0 + 106 }); // über den unteren Einbauwinkeln der 19-Zoll-Ebenen
     if (dlc) inRackDlc(b, s.g, { art: 'standard', y: e.y, z: e.zv });
     const pdus = pduPaar(b, s, pdu, ort, { kopf: art === 'mini' ? 'oben' : 'unten' });
     festeGeraete(b, s, P.liste.filter(q => q.feld === nr));

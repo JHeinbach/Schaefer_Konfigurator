@@ -121,6 +121,7 @@
 .strom-raum { position: relative; min-height: 0; overflow: hidden; }
 .strom-liste { display: flex; flex-direction: column; min-height: 0; margin: 0 12px 12px; border-radius: var(--r-l); background: var(--flaeche); box-shadow: var(--schatten-2); z-index: 4; overflow: hidden; }
 .strom-liste > header { display: flex; align-items: center; gap: 12px; padding: 9px 12px 9px 8px; }
+.strom-liste > header > .dehnen { flex: 1; }
 .strom-listentitel { display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-radius: var(--r-pille); font-size: var(--g-l); white-space: nowrap; }
 .strom-listentitel .sym { width: 16px; height: 16px; transition: transform var(--t2); } .strom-listentitel[aria-expanded="false"] .sym { transform: rotate(180deg); }
 .strom-listentitel b { font-weight: 600; }
@@ -156,5 +157,6 @@
   .strom-blick { top: 72px; right: 16px; flex-direction: column; } .strom-blick > .trenner { width: 20px; height: 1px; margin: 3px 0; }
   .strom-farben { gap: 10px; padding: 0 10px 0 4px; }
   .strom-liste > header { flex-wrap: wrap; gap: 8px; } .strom-tabelle small { display: none; }
-  .strom-tabelle .tabelle { font-size: var(--g-s); } .strom-tabelle :is(td, th) { padding-left: 8px; padding-right: 8px; }
+  .strom-tabelle .tabelle { font-size: var(--g-s); } .strom-tabelle :is(td, th) { padding-left: 7px; padding-right: 7px; }
+  .strom-art-name > span { max-width: 104px; overflow: hidden; text-overflow: ellipsis; }
 }
