@@ -9,7 +9,8 @@ import { evaluate } from '../gemeinsam/engine.js';
 import { abgeleitet, lesenRaum } from '../werkzeug/bau/raumplan.js';
 import { PLANBAR, SCHRANKARTEN } from '../werkzeug/bau/planbar.js';
 import { bewertung, produkt } from '../planer/kern/produkte.js';
-import { raumWerte } from '../planer/kern/bruecke.js';
+import { freieObjekte, raumWerte } from '../planer/kern/bruecke.js';
+import { schubladeHe } from '../werkzeug/bau/belegung.js';
 import { raumKennzahlen } from '../planer/kern/kennzahlen.js';
 import { RAUM_VORLAGEN } from '../planer/kern/vorlagen.js';
 import { GLIEDERUNGEN, GRUPPEN, gliedern, luecken, seitenwandNummer, stueckliste } from '../planer/kern/stueckliste.js';
@@ -65,6 +66,29 @@ test('Stückliste: jede Schrankart und jedes Produkt ergibt Artikel, keine erfun
     const raum = s.tun('raum.neu', { vorlage: 'leer' });
     s.tun('objekt.neu', { raum, art: 'produkt', produkt: e.id, x: 0, z: 0 });
     assert.ok(stueckliste(s.projekt).posten.length, e.id);
+  }
+});
+test('OCP Rack: je Einschub eine Zuleitung', () => {
+  const s = planer();
+  const raum = s.tun('raum.neu', { vorlage: 'leer' });
+  const schrank = s.tun('schrank.neu', { produkt: 'ocp-rack' });
+  s.tun('objekt.neu', { raum, art: 'schrank', schrank, x: 0, z: 0 });
+  const { daten } = freieObjekte(s.projekt, modell.raumVon(s.projekt, raum))[0];
+  const zuleitungen = stueckliste(s.projekt).bauseits.filter(x => x.gruppe === 'Stromanschlüsse').reduce((a, x) => a + x.menge, 0);
+  assert.ok(daten.strom.einspeisungen > 0);
+  assert.equal(zuleitungen, daten.strom.einspeisungen);
+});
+test('Dokumentenschublade: Artikel mit der Höhe, die im Schrank belegt ist', () => {
+  for (const farbe of ['7035', '9005']) for (const tiefe of ['1000', '1200']) {
+    const s = planer();
+    const raum = s.tun('raum.neu', { vorlage: 'leer' });
+    const schrank = s.tun('schrank.neu', { produkt: 'is1-rack', werte: { farbe, tiefe } });
+    s.tun('einbau.setzen', { schrank, geraet: 'xs' });
+    s.tun('objekt.neu', { raum, art: 'schrank', schrank, x: 0, z: 0 });
+    const x = stueckliste(s.projekt).posten.find(q => /schublade/i.test(q.text));
+    const { daten } = freieObjekte(s.projekt, modell.raumVon(s.projekt, raum))[0];
+    assert.match(x.text, new RegExp(`${schubladeHe(daten.v)} HE`), `${farbe}, ${tiefe}`);
+    assert.ok(x.sap, `${farbe}, ${tiefe}: Nummer`);
   }
 });
 test('Seitenwände: Nummern passen zum Produkt Serverraum', () => {

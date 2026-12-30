@@ -17,6 +17,7 @@
    ===================================================================== */
 import { abgeleitet, breiteVon, gaenge, inFlucht, istRack, lesenRaum, massVon, masseReihe, pduReihe, seiteFrei, zusatzGeraete } from '../../werkzeug/bau/raumplan.js';
 import { einspeisung, kuehlerDaten, zutritt } from '../../werkzeug/bau/auslegung.js';
+import { schubladeHe } from '../../werkzeug/bau/belegung.js';
 import { PDU_ARTEN } from '../../werkzeug/bau/pdu-arten.js';
 import { planbar } from '../../werkzeug/bau/planbar.js';
 import { freieObjekte, raumWerte } from './bruecke.js';
@@ -111,7 +112,9 @@ const FUER_ALLE = ['xr', 'xb', 'xs', 'xl', 'xt', 'xm', 'x0'];
 
 /** Artikel eines Einbaus: aus dem eigenen Produkt, sonst aus dem IS-1 (gleiches 19-Zoll-Zubehör) */
 function einbauArtikel(id, basis, kennung) {
-  const [merkmal, wert] = EINBAUTEN[kennung];
+  const [merkmal, fest] = EINBAUTEN[kennung];
+  // Die Schublade gibt es je nach Farbe und Tiefe mit 1 oder 2 HE
+  const wert = kennung === 'xs' ? String(schubladeHe(basis)) : fest;
   const suche = (von, werte) => {
     if (!produkt(von).characteristics.some(c => c.id === merkmal)) return null;
     const vorher = new Set(bewertung(von, werte).bom.lines.map(x => x.pos));
@@ -333,6 +336,8 @@ const postenGemerkt = merken((raum, schraenke, geraete, p) => {
 export const raumPosten = (p, raum) => postenGemerkt(raum, p.schraenke, p.geraete, p);
 
 /* ---------- Was der Kunde stellt ---------- */
+/** Zuleitungen eines Produkts: beim OCP Rack eine je Einschub (einspeisungen), sonst eine je Weg */
+const leitungen = strom => strom.einspeisungen || strom.wege || 1;
 const bauseitsGemerkt = merken((raum, schraenke, geraete, p) => {
   const w = raumWerte(p, raum);
   const l = lesenRaum(w.plan);
@@ -349,7 +354,7 @@ const bauseitsGemerkt = merken((raum, schraenke, geraete, p) => {
     for (const q of d.b.plaetze) if (techVon(q.id) && !zaehlt[q.id]) dazu('IT-Technik', q.einbau?.name || techVon(q.id).name, 1, 'Stück', ort);
     const n = Number(d.v.pdus) || 0;
     if (n && PDU_ARTEN[d.v.pduart]) dazu('Stromanschlüsse', `Zuleitung für PDU, ${einspeisung(d.v.pduart).name}`, n, 'Stück', ort);
-    else if (d.strom?.ampere) dazu('Stromanschlüsse', `Zuleitung für ${s.name}, ${d.strom.phasen === 3 ? '3 × ' : ''}${mm(d.strom.ampere)} A`, d.strom.wege || 1, 'Stück', ort);
+    else if (d.strom?.ampere) dazu('Stromanschlüsse', `Zuleitung für ${s.name}, ${d.strom.phasen === 3 ? '3 × ' : ''}${mm(d.strom.ampere)} A`, leitungen(d.strom), 'Stück', ort);
   };
   l.forEach((r, nr) => r.plaetze.forEach((typ, i) => {
     const reihe = raum.reihen[nr];
@@ -357,13 +362,13 @@ const bauseitsGemerkt = merken((raum, schraenke, geraete, p) => {
     if (istRack(typ)) schrank(schrankVon(p, typ), w.typen[typ].daten(), { ...ort, schrank: typ });
     if (typ === 'K') {
       const s = planbar(`sidecooler-${w.kuehlerart}`).strom(fertig(`sidecooler-${w.kuehlerart}`, { hoehe: w.hoehe, tiefe: w.tiefe, ...(w.kuehlerart === 'dx' ? { kw: '25' } : {}) }));
-      if (s?.ampere) dazu('Stromanschlüsse', `Zuleitung für SideCooler, ${s.phasen === 3 ? '3 × ' : ''}${mm(s.ampere)} A`, s.wege || 1, 'Stück', ort);
+      if (s?.ampere) dazu('Stromanschlüsse', `Zuleitung für SideCooler, ${s.phasen === 3 ? '3 × ' : ''}${mm(s.ampere)} A`, leitungen(s), 'Stück', ort);
     }
   }));
   for (const o of freieObjekte(p, raum)) {
     const ort = { objekt: o.objekt.id };
     if (o.schrank) schrank(o.schrank, o.daten, { ...ort, schrank: o.schrank.id });
-    else { const s = o.eintrag.strom(o.werte); if (s?.ampere) dazu('Stromanschlüsse', `Zuleitung für ${o.name}, ${s.phasen === 3 ? '3 × ' : ''}${mm(s.ampere)} A`, s.wege || 1, 'Stück', ort); }
+    else { const s = o.eintrag.strom(o.werte); if (s?.ampere) dazu('Stromanschlüsse', `Zuleitung für ${o.name}, ${s.phasen === 3 ? '3 × ' : ''}${mm(s.ampere)} A`, leitungen(s), 'Stück', ort); }
   }
   const kuehler = l.some(r => r.plaetze.includes('K'));
   if (kuehler && w.kuehlerart !== 'dx' && w.kaltwasser === 'haus') dazu('Kälte', 'Kaltwasseranschluss vom Gebäude', 1, 'pauschal', {});
