@@ -30,10 +30,10 @@ const DUNKEL = 'pulver:#2B2E32', SCHIEFER = 'pulver:#5C6167', SILBER = 'pulver:#
 /* ---------- Gemeinsame Teile ---------- */
 const box = (b, g, name, stoff, x0, x1, y0, y1, z0, z1, r = 0) => b.kasten(name, stoff, x0, x1, y0, y1, z0, z1, { in: g, still: true, ...(r ? { r, achse: 'z' } : {}) });
 /** Gitterblech mit Sechseckfeld, in der Fernansicht nur eine dunkle Fläche */
-function gitter(b, g, x0, x1, y0, y1, z, { loch = 6, stoff = DUNKEL } = {}) {
+function gitter(b, g, x0, x1, y0, y1, z, { loch = 6, stoff = DUNKEL, schacht = true } = {}) {
   if (b.fern) { box(b, g, 'Lüftungsgitter', TIEF, x0, x1, y0, y1, z - 1, z + 0.2); return; }
   const w = x1 - x0, h = y1 - y0;
-  box(b, g, 'Schacht', TIEF, x0, x1, y0, y1, z - 8, z - 7);
+  if (schacht) box(b, g, 'Schacht', TIEF, x0, x1, y0, y1, z - 8, z - 7);
   b.prisma('Lüftungsgitter', stoff, { o: [x0, y0, z - 1.2], t: 1.2, kontur: rechteck(0, 0, w, h, 1), feld: { form: 'sechseck', loch, teilung: loch * 1.17, x: w / 2, y: h / 2, b: w - 8, h: h - 6 }, in: g, still: true });
 }
 /** Bügelgriff aus Rundstahl, x fest, senkrecht oder waagerecht */
@@ -190,7 +190,7 @@ function modul(b, g, x, w, h, z, { batterie = false } = {}) {
   const q = b.gruppe(batterie ? 'Batteriemodul' : 'Netzteil', [x, 2.5, z], { in: g }), sch = still => ({ in: q, still });
   b.kasten(batterie ? 'Batteriemodul' : 'Netzteilgehäuse', 'zink', 0, w, 0, h, -520, -2, sch(true));
   box(b, q, 'Modulfront', batterie ? DUNKEL : SCHIEFER, 0, w, 0, h, -2, 0);
-  if (!b.fern) gitter(b, q, 15, w - 16, 3, h - 3, 1.4, { loch: 5, stoff: batterie ? DUNKEL : SILBER });
+  if (!b.fern) gitter(b, q, 15, w - 16, 3, h - 3, 1.4, { loch: 5, stoff: batterie ? DUNKEL : SILBER, schacht: false });
   entriegelung(b, q, 7, 3, h - 3, 0);
   if (!b.fern) {
     b.rohr('Modulgriff', LASCHE, 6, [[w - 9, 5, 0], [w - 9, 5, 24], [w - 9, h - 5, 24], [w - 9, h - 5, 0]], { ecke: 6, in: q, still: true });

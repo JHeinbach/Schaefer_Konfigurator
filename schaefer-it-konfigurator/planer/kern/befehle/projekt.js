@@ -6,7 +6,7 @@ export const PROJEKT_BEFEHLE = {
   'projekt.aendern': {
     titel: 'Projektdaten geändert', beschreibung: 'Name, Kunde, Ort, Status oder Notiz des Projekts ändern',
     parameter: O({ name: T('Projektname'), kunde: T('Kunde'), ort: T('Ort'), status: W('Status', STATUS.map(([s]) => s)), notiz: T('Notiz') }),
-    tun: (p, a) => { setzen(p, a, ['name', 'kunde', 'ort', 'status', 'notiz']); },
+    tun: (p, a) => { setzen(p, a, ['name', 'kunde', 'ort', 'status', 'notiz']); p.name = p.name.slice(0, 120); },
   },
   'projekt.annahme': {
     titel: 'Annahme geändert', beschreibung: `Rechenannahme setzen: ${Object.entries(ANNAHMEN).map(([k, x]) => `${k} (${x.name}${x.einheit ? `, ${x.einheit}` : ''})`).join(', ')}. Ohne Wert gilt wieder die Vorgabe`,

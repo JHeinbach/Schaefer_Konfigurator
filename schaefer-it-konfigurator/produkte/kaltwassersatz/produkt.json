@@ -345,39 +345,45 @@
   },
   {
    "id": "kwi",
-   "name": "Leistung",
+   "name": "Baugröße",
    "group": "typ",
    "default": "13",
    "values": [
     {
      "id": "5",
      "name": "5 kW",
-     "code": "5"
+     "code": "5",
+     "zusatz": "kühlt 6 kW bei 35 °C außen und Wasser 12/7 °C"
     },
     {
      "id": "8",
      "name": "8 kW",
-     "code": "8"
+     "code": "8",
+     "zusatz": "kühlt 8 kW bei 35 °C außen und Wasser 12/7 °C"
     },
     {
      "id": "13",
      "name": "13 kW",
-     "code": "13"
+     "code": "13",
+     "zusatz": "kühlt 11 kW bei 35 °C außen und Wasser 12/7 °C"
     },
     {
      "id": "18",
      "name": "18 kW",
-     "code": "18"
+     "code": "18",
+     "zusatz": "kühlt 15 kW bei 35 °C außen und Wasser 12/7 °C"
     },
     {
      "id": "22",
      "name": "22 kW",
-     "code": "22"
+     "code": "22",
+     "zusatz": "kühlt 19 kW bei 35 °C außen und Wasser 12/7 °C"
     },
     {
      "id": "26",
      "name": "26 kW",
-     "code": "26"
+     "code": "26",
+     "zusatz": "kühlt 23 kW bei 35 °C außen und Wasser 12/7 °C"
     }
    ],
    "showIf": [

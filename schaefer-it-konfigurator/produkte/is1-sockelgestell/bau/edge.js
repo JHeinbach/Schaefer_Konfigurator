@@ -72,7 +72,7 @@ export function gestell(b, ziel, { B, T, hoehe, x = 0, farbe, enden = [true, tru
 function gestellBlenden(b, ziel, { C, F, y, h, st, enden }) {
   const rand = M('gestellSchraube'), eine = (name, pos, dreh, l) => {
     const m = b.gruppe('Blende', pos, { dreh: [0, dreh, 0], in: ziel });
-    b.wanne(name, st, { b: l, h: h - 3, t: 1.5, r: 1.5, kanten: { oben: [14], unten: [14] }, loecher: [rand, l - rand].map(a => kreis(a, (h - 3) / 2, 7)), in: m });
+    b.wanne(name, st, { b: l, h: h - 3, t: 1.5, r: 1.5, loecher: [rand, l - rand].map(a => kreis(a, (h - 3) / 2, 7)), in: m });
     for (const a of [rand, l - rand]) b.schraube([a, (h - 3) / 2, 0], 'z', { d: 12, kopf: 2.4, in: m });
   };
   for (const s of [1, -1]) eine('Blende vorn/hinten', [-s * C / 2, y + 1.5, s * (F / 2 + 1.5)], s > 0 ? 0 : 180, C);
@@ -117,7 +117,7 @@ function haube(w, stoff, art, zwei) {
 }
 /** Austrittsgitter mit Lochausschnitt für Seitenwand oder Rücktür: Mitte „oben“ unter der Oberkante */
 const austritt = ([a, oben], stoff) => ({
-  loecher: (br, h) => [feldMitte(br / 2, h - oben, a - 30, a - 30, 3)],
+  loecher: (br, h) => [feldMitte(br / 2, h - oben, a - 18, a - 18, 3)],
   bauen: (b, g, br, h, x0 = 0, z = 0) => lamellengitter(b, b.gruppe('Austrittsfilter', [x0 + br / 2, h - oben, z], { in: g }), a, a, { n: 18, rahmen: stoff }),
 });
 /** Breite und Höhe der Tür eines Schranks */
@@ -292,7 +292,7 @@ export function edgeBauen(w, art, { grob = false, tueren = 0 } = {}) {
     const s = schrank(b, { B, H, T, farbe: w.farbe, vorn, hinten, geteiltH: w.hinten === 'zu2', seiten, sockel, sockelLuft: false, gestell: P.gestell > 0, dachZu: true, bodenblech: true, griff: griffArt(w), id: `r${nr}`, dachLoecher: art === 'mini' ? [...aus, ...(nr ? [] : einspeiseLage(D, T, slot).map(q => [q.x, q.z, 31]))] : [], bodenLoecher: art === 'mini' || S.powerbox ? [] : aus, rahmenVorn: dlc ? mass('kuehl', 'dlcVorn') : undefined,
       vorsatz: teileVorn && { loecher: teileVorn.map(q => q.loch), bauen: (...a) => teileVorn.forEach(q => q.bauen(...a)) }, vorsatzH: luft ? { loecher: rueck.loecher(tw, th), bauen: (b2, g, lx, f) => rueck.bauen(b2, g, tw, th, lx, f) } : null }, mitte, wurzel), e = s.ebenen[0];
     if (teile.length === 1) innenraum(b, { ...s, id: `r${nr}` }, { y: P.gestell, vorn: luft && w.vorn !== 'zu' && !offen ? 'kurz' : vorn, hinten });
-    if (slot) slotIn(b, s.g, { T, seite: nr ? 'rechts' : 'links', oben: false, x0: s.D / 2 - 1, y: s.y0 + 60 });
+    if (slot) slotIn(b, s.g, { T, seite: nr ? 'rechts' : 'links', oben: false, x0: s.D / 2, y: s.y0 + 60 });
     if (dlc) inRackDlc(b, s.g, { art: 'standard', y: e.y, z: e.zv });
     const pdus = pduPaar(b, s, pdu, ort, { kopf: art === 'mini' ? 'oben' : 'unten' });
     festeGeraete(b, s, P.liste.filter(q => q.feld === nr));

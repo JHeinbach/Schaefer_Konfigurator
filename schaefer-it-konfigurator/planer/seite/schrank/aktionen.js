@@ -5,7 +5,7 @@ import { SCHRANK_VORLAGEN } from '../../kern/vorlagen.js';
 import { einbauVon, geraetVon, orteVon, schrankVon } from '../../kern/modell.js';
 import { ablage, belegt, freieStelle, heDes } from '../../kern/schrankplan.js';
 import { TECHNIK, techVon, weiteVon } from '../../kern/technik.js';
-import { produkt } from '../../kern/produkte.js';
+import { fertig, produkt } from '../../kern/produkte.js';
 import { VORLAGEN } from '../../../werkzeug/bau/belegung.js';
 import { SCHRANKARTEN, planbar } from '../../../werkzeug/bau/planbar.js';
 import { eingeben, fragen, tasteText } from '../ui.js';
@@ -166,14 +166,14 @@ export function neuerSchrankMenue(e) {
   };
   menue(e, [
     { gruppe: 'IS-1 Rack' }, ...SCHRANK_VORLAGEN.map(v => ({ titel: v.name, text: v.text, farbe: v.farbe, tun: () => neu({ vorlage: v.id }) })),
-    { gruppe: 'Andere Schränke' }, ...SCHRANKARTEN.filter(a => a.id !== 'is1-rack' && a.felder(produktStart(a.id)).length).map(a => ({ titel: a.name, symbol: 'schrank', tun: () => neu({ produkt: a.id }) })),
+    { gruppe: 'Andere Schränke' }, ...SCHRANKARTEN.filter(a => a.id !== 'is1-rack' && a.felder(fertig(a.id, produktStart(a.id))).length).map(a => ({ titel: a.name, symbol: 'schrank', tun: () => neu({ produkt: a.id }) })),
     'linie', { titel: 'Geräteliste einlesen', text: 'Aus Excel oder CSV', symbol: 'hochladen', tun: () => dialog(EinleseDialog) },
   ], { breite: 310 });
 }
 const produktStart = id => produkt(id)?.start || {};
 export async function schrankLoeschen(s) {
-  const n = orteVon(z.projekt, s.id).length;
-  if (n && !await fragen({ titel: `${s.name} löschen?`, text: `Der Schrank steht ${n} Mal in den Räumen und wird auch dort entfernt.`, ja: 'Löschen', gefahr: true })) return;
+  const n = orteVon(z.projekt, s.id).length, imGang = z.projekt.raeume.some(r => r.w.einhausung === 'kalt' && r.reihen.length > 1 && r.reihen.some(q => q.plaetze.some(t => t.typ === s.id)));
+  if (n && !await fragen({ titel: `${s.name} löschen?`, text: `Der Schrank steht ${n} Mal in den Räumen und wird auch dort entfernt.${imGang ? ' An seiner Stelle bleibt eine Lücke, die Einhausung des Gangs passt dann nicht mehr.' : ''}`, ja: 'Löschen', gefahr: true })) return;
   tun('schrank.loeschen', { schrank: s.id, mitExemplaren: true });
 }
 export const schrankKopieren = s => {

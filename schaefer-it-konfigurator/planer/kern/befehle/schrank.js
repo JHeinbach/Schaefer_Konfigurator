@@ -34,6 +34,23 @@ function nachziehen(p, s) {
   for (const e of alle) { const f = belegt(p, s), h = heDes(p, e.geraet, f.v); let he = e.he; if (f.grund(e.geraet)) { raus.push(e); continue; } if (!f.passt(he, h, e.geraet)) { he = 0; for (let i = f.n - h + 1; i >= 1; i--) if (f.passt(i, h, e.geraet)) { he = i; break; } } if (he) s.bestueckung.push({ ...e, he }); else raus.push(e); }
   return raus;
 }
+/** Ein eigenes Gerät ist höher oder tiefer geworden: Nur seine Exemplare suchen sich einen Platz, alle anderen bleiben stehen */
+function geraetNachziehen(p, s, id) {
+  const eigene = s.bestueckung.filter(e => e.geraet === id).sort((a, b) => a.he - b.he), raus = [];
+  s.bestueckung = s.bestueckung.filter(e => e.geraet !== id);
+  for (const e of eigene) {
+    const f = belegt(p, s), h = heDes(p, id, f.v), stellen = f.grund(id) ? [] : Array.from({ length: Math.max(0, f.n - h + 1) }, (_, i) => i + 1).filter(i => f.passt(i, h, id)).sort((a, b) => Math.abs(a - e.he) - Math.abs(b - e.he) || a - b);
+    if (stellen.length) s.bestueckung.push({ ...e, he: stellen[0] }); else raus.push(e);
+  }
+  s.bestueckung.sort((a, b) => a.he - b.he); return raus;
+}
+/** Name, den noch kein Eintrag der Liste trägt: „Serverrack“, „Serverrack 2“, „Serverrack 3“ */
+export function neuerName(liste, name) { const da = new Set(liste.map(x => x.name)), stamm = name.replace(/ \d+$/, ''); if (!da.has(name)) return name.slice(0, 60); let i = 2; while (da.has(`${stamm} ${i}`)) i++; return `${stamm.slice(0, 56)} ${i}`; }
+
+/** Tiefe eines Schranks, der an der Wand hängt, sonst null */
+const wandTiefe = s => { const e = planbar(s.produkt); return e.aufstellung === 'wand' ? e.masse(bewertung(s.produkt, s.werte).values).tiefe : null; };
+/** Anderer Tiefe an der Wand: Die Rückseite bleibt, wo sie ist */
+function wandAusgleich(p, s, vorher) { const nachher = wandTiefe(s); if (vorher == null || nachher == null || vorher === nachher) return; for (const r of p.raeume) for (const o of r.objekte) if (o.schrank === s.id) { const w = (o.dreh || 0) * Math.PI / 180; o.x += Math.round(Math.sin(w) * (nachher - vorher) / 2); o.z += Math.round(Math.cos(w) * (nachher - vorher) / 2); } }
 
 export const SCHRANK_BEFEHLE = {
   'schrank.neu': {
@@ -49,13 +66,13 @@ export const SCHRANK_BEFEHLE = {
     titel: 'Schrank geändert', beschreibung: 'Name, Planfarbe, Notiz oder Merkmale eines Schranktyps ändern. Gilt für alle Exemplare',
     parameter: O({ schrank: SCHRANK, name: T('Name'), farbe: T('Farbe im Plan'), notiz: T('Notiz'), werte: FREI('Merkmale, die sich ändern'), auto: O({ pdu: B('PDU nach Last wählen'), blenden: B('Freie HE mit Blindblenden schließen') }) }, ['schrank']),
     tun(p, a) {
-      const s = muss(schrankVon(p, a.schrank), 'Den Schrank'); setzen(s, a, ['name', 'farbe', 'notiz']); if (a.auto) Object.assign(s.auto, a.auto); if (!a.werte) return { wert: s.id, text: '' };
-      const h = werteSetzen(s, a.werte), raus = nachziehen(p, s); angleichen(s, a.werte); if (raus.length) h.push(`${raus.length} ${raus.length > 1 ? 'Geräte passen' : 'Gerät passt'} nicht mehr hinein: ${raus.map(e => e.name || geraetVon(p, e.geraet)?.name).join(', ')}.`); return { wert: s.id, text: h.join(' ') };
+      const s = muss(schrankVon(p, a.schrank), 'Den Schrank'), tief = wandTiefe(s); setzen(s, a, ['name', 'farbe', 'notiz']); s.name = s.name.slice(0, 60); if (a.auto) Object.assign(s.auto, a.auto); if (!a.werte) return { wert: s.id, text: '' };
+      const h = werteSetzen(s, a.werte), raus = nachziehen(p, s); angleichen(s, a.werte); wandAusgleich(p, s, tief); if (raus.length) h.push(`${raus.length} ${raus.length > 1 ? 'Geräte passen' : 'Gerät passt'} nicht mehr hinein: ${raus.map(e => e.name || geraetVon(p, e.geraet)?.name).join(', ')}.`); return { wert: s.id, text: h.join(' ') };
     },
   },
   'schrank.kopieren': {
     titel: 'Schrank kopiert', beschreibung: 'Schranktyp kopieren. Mit platz bekommt nur dieser Platz die Kopie (Einzelstück)', parameter: O({ schrank: SCHRANK, name: T('Name der Kopie'), platz: T('Platz, der die Kopie bekommt') }, ['schrank']),
-    tun(p, a) { const s = muss(schrankVon(p, a.schrank), 'Den Schrank'), k = structuredClone(s); k.id = neueId('s'); k.name = a.name || `${s.name} 2`; k.bestueckung.forEach(e => { e.id = neueId('e'); }); p.schraenke.splice(p.schraenke.indexOf(s) + 1, 0, k); if (a.platz) muss(platzVon(p, a.platz), 'Den Platz').platz.typ = k.id; return k.id; },
+    tun(p, a) { const s = muss(schrankVon(p, a.schrank), 'Den Schrank'), k = structuredClone(s); k.id = neueId('s'); k.name = (a.name || neuerName(p.schraenke, s.name)).slice(0, 60); k.bestueckung.forEach(e => { e.id = neueId('e'); }); p.schraenke.splice(p.schraenke.indexOf(s) + 1, 0, k); if (a.platz) muss(platzVon(p, a.platz), 'Den Platz').platz.typ = k.id; return k.id; },
   },
   'schrank.loeschen': {
     titel: 'Schrank gelöscht', beschreibung: 'Schranktyp löschen. Steht er noch in Räumen, muss ersatz einen anderen Typ nennen oder mitExemplaren gesetzt sein', parameter: O({ schrank: SCHRANK, ersatz: T('Schranktyp, der stattdessen dort steht'), mitExemplaren: B('Exemplare in den Räumen auch entfernen') }, ['schrank']),
@@ -117,10 +134,11 @@ export const SCHRANK_BEFEHLE = {
     parameter: O({ schraenke: L('Schränke', O({ name: T('Name'), einbauten: L('Geräte', O({ he: { type: ['integer', 'null'], description: 'Unterste Höheneinheit' }, hoehe: I('Höheneinheiten', { minimum: 1, maximum: 20 }), geraet: { type: ['string', 'null'], description: 'Neutrales Gerät' }, name: T('Bezeichnung'), gruppe: T('Gruppe'), watt: { type: ['number', 'null'], description: 'Leistung in W' }, kg: { type: ['number', 'null'], description: 'Gewicht in kg' }, tiefe: { type: ['number', 'null'], description: 'Tiefe in mm' } }, ['hoehe', 'name'])) }, ['name', 'einbauten'])), werte: FREI('Merkmale der neuen IS-1 Racks') }, ['schraenke']),
     tun(p, a) {
       if (p.schraenke.length + a.schraenke.length > GRENZEN.schraenke) throw new Error('So viele Schränke sind in einem Projekt nicht möglich.');
-      const FRONT = { netz: 'switch', patch: 'patch', speicher: 'speicher', strom: 'usv' }, ids = [], ohne = [];
-      const eigenes = e => { const da = p.geraete.find(g => g.he === e.hoehe && g.front === (FRONT[e.gruppe] || 'server') && g.name === e.name); return da ? da.id : SCHRANK_BEFEHLE['geraet.neu'].tun(p, { name: e.name, he: e.hoehe, front: FRONT[e.gruppe] || 'server', ...(e.watt != null ? { watt: e.watt } : {}), ...(e.kg != null ? { kg: Math.min(1000, e.kg) } : {}), tiefe: Math.min(1200, Math.max(20, e.tiefe ?? 600)) }); };
+      const FRONT = { netz: 'switch', patch: 'patch', speicher: 'speicher', strom: 'usv', passiv: 'leer' }, ids = [], ohne = [];
+      const eigenes = e => { const da = p.geraete.find(g => g.he === e.hoehe && g.front === (FRONT[e.gruppe] || 'server') && g.name === e.name); return da ? da.id : SCHRANK_BEFEHLE['geraet.neu'].tun(p, { name: e.name, he: e.hoehe, front: FRONT[e.gruppe] || 'server', ...(e.gruppe === 'passiv' ? { netzteile: 0, luft: 'ohne', watt: 0, kg: e.kg ?? 1 } : {}), ...(e.watt != null ? { watt: e.watt } : {}), ...(e.kg != null ? { kg: Math.min(1000, e.kg) } : {}), tiefe: Math.min(1200, Math.max(20, e.tiefe ?? 600)) }); };
       for (const q of a.schraenke) {
-        const s = schrankAusVorlage('leer', { name: q.name, werte: a.werte || {} }); s.farbe = FARBEN[p.schraenke.length % FARBEN.length]; werteSetzen(s, { pdus: '2' }); p.schraenke.push(s); ids.push(s.id);
+        // Steht etwas über HE 43 oder reicht der Platz nicht, wird es das Rack mit 47 HE
+        const hoch = Math.max(0, ...q.einbauten.map(e => (e.he || 0) + e.hoehe - 1)), summe = q.einbauten.reduce((n, e) => n + e.hoehe, 0), s = schrankAusVorlage('leer', { name: q.name, werte: { ...(hoch > 43 || summe > 43 ? { hoehe: '2200' } : {}), ...a.werte } }); s.farbe = FARBEN[p.schraenke.length % FARBEN.length]; werteSetzen(s, { pdus: '2' }); p.schraenke.push(s); ids.push(s.id);
         // Erst alles mit fester Höheneinheit, dann der Rest auf freie Plätze
         for (const e of [...q.einbauten].sort((x, y) => (x.he == null) - (y.he == null))) {
           let id = e.geraet && geraetVon(p, e.geraet) ? e.geraet : null; if (!id) { try { id = eigenes(e); } catch { ohne.push(e.name); continue; } }
@@ -138,12 +156,12 @@ export const SCHRANK_BEFEHLE = {
     parameter: O({ name: T('Bezeichnung'), he: I('Höheneinheiten', { minimum: 1, maximum: 20 }), tiefe: N('Einbautiefe in mm', { minimum: 20, maximum: 1200 }), kg: N('Gewicht in kg', { minimum: 0 }), watt: N('Typische Leistung in W', { minimum: 0 }), wattMax: N('Höchstleistung in W', { minimum: 0 }), netzteile: I('Anzahl Netzteile', { minimum: 0, maximum: 8 }), stecker: W('Anschluss am Gerät', ['c14', 'c20']), gruppe: T('Gruppe in der Bibliothek'), luft: W('Luftrichtung: vh von vorn nach hinten, hv umgekehrt', ['vh', 'hv', 'seite', 'ohne']), farbe: T('Farbe, #RRGGBB'), front: W('Aussehen der Front', GERAET_FRONTEN) }, ['name', 'he']),
     tun(p, a) {
       const Z = '0123456789abcdefghijklmnopqrstuvwxyz', id = [...Z].map(c => `z${c}`).find(x => !p.geraete.some(g => g.id === x)); if (!id) throw new Error('Mehr als 36 eigene Geräte sind nicht möglich.');
-      p.geraete.push({ id, name: a.name.slice(0, 60), he: a.he, tiefe: a.tiefe ?? 700, kg: a.kg ?? a.he * 12, watt: a.watt ?? 0, ...(a.wattMax != null ? { wattMax: a.wattMax } : {}), netzteile: a.netzteile ?? 2, stecker: a.stecker || 'c14', gruppe: a.gruppe || 'Eigene Geräte', luft: a.luft || 'vh', farbe: a.farbe || '#24272B', front: a.front || 'server' }); return id;
+      p.geraete.push({ id, name: a.name.slice(0, 60), he: a.he, tiefe: a.tiefe ?? 700, kg: a.kg ?? a.he * 12, watt: a.watt ?? 0, ...(a.wattMax != null ? { wattMax: Math.max(a.wattMax, a.watt ?? 0) } : {}), netzteile: a.netzteile ?? 2, stecker: a.stecker || 'c14', gruppe: a.gruppe || 'Eigene Geräte', luft: a.luft || 'vh', farbe: a.farbe || '#24272B', front: a.front || 'server' }); return id;
     },
   },
   'geraet.aendern': {
     titel: 'Eigenes Gerät geändert', beschreibung: 'Eigenes Gerät ändern', parameter: O({ geraet: T('Kennung (z0 bis zz)'), name: T('Bezeichnung'), he: I('Höheneinheiten', { minimum: 1, maximum: 20 }), tiefe: N('Einbautiefe in mm'), kg: N('Gewicht in kg'), watt: N('Typische Leistung in W'), wattMax: N('Höchstleistung in W'), netzteile: I('Netzteile'), stecker: W('Anschluss', ['c14', 'c20']), gruppe: T('Gruppe'), luft: W('Luftrichtung', ['vh', 'hv', 'seite', 'ohne']), farbe: T('Farbe'), front: W('Front', GERAET_FRONTEN) }, ['geraet']),
-    tun(p, a) { const g = muss(p.geraete.find(x => x.id === a.geraet), 'Das Gerät'), he = g.he; setzen(g, a, ['name', 'he', 'tiefe', 'kg', 'watt', 'wattMax', 'netzteile', 'stecker', 'gruppe', 'luft', 'farbe', 'front']); if (g.he !== he) { const raus = p.schraenke.flatMap(s => (s.bestueckung.some(e => e.geraet === g.id) ? nachziehen(p, s) : [])); if (raus.length) return { wert: g.id, text: `${raus.length} Mal passt das Gerät nicht mehr und wurde entfernt.` }; } return g.id; },
+    tun(p, a) { const g = muss(p.geraete.find(x => x.id === a.geraet), 'Das Gerät'), he = g.he; setzen(g, a, ['name', 'he', 'tiefe', 'kg', 'watt', 'wattMax', 'netzteile', 'stecker', 'gruppe', 'luft', 'farbe', 'front']); if (g.wattMax != null) g.wattMax = Math.max(g.wattMax, g.watt); if (g.he !== he || a.tiefe !== undefined) { const raus = p.schraenke.flatMap(s => (s.bestueckung.some(e => e.geraet === g.id) ? geraetNachziehen(p, s, g.id) : [])); if (raus.length) return { wert: g.id, text: `${raus.length} Mal passt das Gerät nicht mehr und wurde entfernt.` }; } return g.id; },
   },
   'geraet.loeschen': { titel: 'Eigenes Gerät gelöscht', beschreibung: 'Eigenes Gerät löschen, auch aus allen Schränken', parameter: O({ geraet: T('Kennung') }, ['geraet']), tun(p, a) { p.geraete = p.geraete.filter(g => g.id !== a.geraet); for (const s of p.schraenke) s.bestueckung = s.bestueckung.filter(e => e.geraet !== a.geraet); } },
 };

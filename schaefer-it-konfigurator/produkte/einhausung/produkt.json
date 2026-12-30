@@ -366,6 +366,12 @@
      ]
     },
     {
+     "c": "reihen",
+     "in": [
+      "2"
+     ]
+    },
+    {
      "c": "breite",
      "in": [
       "600"
@@ -427,6 +433,12 @@
      "c": "erhoehung",
      "notIn": [
       "0"
+     ]
+    },
+    {
+     "c": "reihen",
+     "in": [
+      "2"
      ]
     },
     {
@@ -494,6 +506,12 @@
      ]
     },
     {
+     "c": "reihen",
+     "in": [
+      "2"
+     ]
+    },
+    {
      "c": "breite",
      "in": [
       "700"
@@ -555,6 +573,12 @@
      "c": "erhoehung",
      "notIn": [
       "0"
+     ]
+    },
+    {
+     "c": "reihen",
+     "in": [
+      "2"
      ]
     },
     {
@@ -622,6 +646,12 @@
      ]
     },
     {
+     "c": "reihen",
+     "in": [
+      "2"
+     ]
+    },
+    {
      "c": "breite",
      "in": [
       "800"
@@ -683,6 +713,432 @@
      "c": "erhoehung",
      "notIn": [
       "0"
+     ]
+    },
+    {
+     "c": "reihen",
+     "in": [
+      "2"
+     ]
+    },
+    {
+     "c": "breite",
+     "in": [
+      "800"
+     ]
+    },
+    {
+     "c": "racks",
+     "min": 4,
+     "max": 6
+    }
+   ]
+  },
+  {
+   "id": "erhoehungw600x1",
+   "role": "option",
+   "name": "Dacherhöhung {erhoehung.name}, L 2.400 mm",
+   "qty": 1,
+   "keys": [
+    "erhoehung",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "erhoehung": "100",
+      "farbe": "7035"
+     },
+     "sap": "506345100",
+     "price": null
+    },
+    {
+     "v": {
+      "erhoehung": "100",
+      "farbe": "9005"
+     },
+     "sap": "506345150",
+     "price": null
+    },
+    {
+     "v": {
+      "erhoehung": "200",
+      "farbe": "7035"
+     },
+     "sap": "506345200",
+     "price": null
+    },
+    {
+     "v": {
+      "erhoehung": "200",
+      "farbe": "9005"
+     },
+     "sap": "506345250",
+     "price": null
+    }
+   ],
+   "group": "Dach",
+   "when": [
+    {
+     "c": "erhoehung",
+     "notIn": [
+      "0"
+     ]
+    },
+    {
+     "c": "reihen",
+     "in": [
+      "1"
+     ]
+    },
+    {
+     "c": "breite",
+     "in": [
+      "600"
+     ]
+    },
+    {
+     "c": "racks",
+     "min": 2,
+     "max": 4
+    }
+   ]
+  },
+  {
+   "id": "erhoehungw600x2",
+   "role": "option",
+   "name": "Dacherhöhung {erhoehung.name}, L 2.400 mm",
+   "qty": 2,
+   "keys": [
+    "erhoehung",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "erhoehung": "100",
+      "farbe": "7035"
+     },
+     "sap": "506345100",
+     "price": null
+    },
+    {
+     "v": {
+      "erhoehung": "100",
+      "farbe": "9005"
+     },
+     "sap": "506345150",
+     "price": null
+    },
+    {
+     "v": {
+      "erhoehung": "200",
+      "farbe": "7035"
+     },
+     "sap": "506345200",
+     "price": null
+    },
+    {
+     "v": {
+      "erhoehung": "200",
+      "farbe": "9005"
+     },
+     "sap": "506345250",
+     "price": null
+    }
+   ],
+   "group": "Dach",
+   "when": [
+    {
+     "c": "erhoehung",
+     "notIn": [
+      "0"
+     ]
+    },
+    {
+     "c": "reihen",
+     "in": [
+      "1"
+     ]
+    },
+    {
+     "c": "breite",
+     "in": [
+      "600"
+     ]
+    },
+    {
+     "c": "racks",
+     "min": 5,
+     "max": 6
+    }
+   ]
+  },
+  {
+   "id": "erhoehungw700x1",
+   "role": "option",
+   "name": "Dacherhöhung {erhoehung.name}, L 2.400 mm",
+   "qty": 1,
+   "keys": [
+    "erhoehung",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "erhoehung": "100",
+      "farbe": "7035"
+     },
+     "sap": "506345100",
+     "price": null
+    },
+    {
+     "v": {
+      "erhoehung": "100",
+      "farbe": "9005"
+     },
+     "sap": "506345150",
+     "price": null
+    },
+    {
+     "v": {
+      "erhoehung": "200",
+      "farbe": "7035"
+     },
+     "sap": "506345200",
+     "price": null
+    },
+    {
+     "v": {
+      "erhoehung": "200",
+      "farbe": "9005"
+     },
+     "sap": "506345250",
+     "price": null
+    }
+   ],
+   "group": "Dach",
+   "when": [
+    {
+     "c": "erhoehung",
+     "notIn": [
+      "0"
+     ]
+    },
+    {
+     "c": "reihen",
+     "in": [
+      "1"
+     ]
+    },
+    {
+     "c": "breite",
+     "in": [
+      "700"
+     ]
+    },
+    {
+     "c": "racks",
+     "min": 2,
+     "max": 3
+    }
+   ]
+  },
+  {
+   "id": "erhoehungw700x2",
+   "role": "option",
+   "name": "Dacherhöhung {erhoehung.name}, L 2.400 mm",
+   "qty": 2,
+   "keys": [
+    "erhoehung",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "erhoehung": "100",
+      "farbe": "7035"
+     },
+     "sap": "506345100",
+     "price": null
+    },
+    {
+     "v": {
+      "erhoehung": "100",
+      "farbe": "9005"
+     },
+     "sap": "506345150",
+     "price": null
+    },
+    {
+     "v": {
+      "erhoehung": "200",
+      "farbe": "7035"
+     },
+     "sap": "506345200",
+     "price": null
+    },
+    {
+     "v": {
+      "erhoehung": "200",
+      "farbe": "9005"
+     },
+     "sap": "506345250",
+     "price": null
+    }
+   ],
+   "group": "Dach",
+   "when": [
+    {
+     "c": "erhoehung",
+     "notIn": [
+      "0"
+     ]
+    },
+    {
+     "c": "reihen",
+     "in": [
+      "1"
+     ]
+    },
+    {
+     "c": "breite",
+     "in": [
+      "700"
+     ]
+    },
+    {
+     "c": "racks",
+     "min": 4,
+     "max": 6
+    }
+   ]
+  },
+  {
+   "id": "erhoehungw800x1",
+   "role": "option",
+   "name": "Dacherhöhung {erhoehung.name}, L 2.400 mm",
+   "qty": 1,
+   "keys": [
+    "erhoehung",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "erhoehung": "100",
+      "farbe": "7035"
+     },
+     "sap": "506345100",
+     "price": null
+    },
+    {
+     "v": {
+      "erhoehung": "100",
+      "farbe": "9005"
+     },
+     "sap": "506345150",
+     "price": null
+    },
+    {
+     "v": {
+      "erhoehung": "200",
+      "farbe": "7035"
+     },
+     "sap": "506345200",
+     "price": null
+    },
+    {
+     "v": {
+      "erhoehung": "200",
+      "farbe": "9005"
+     },
+     "sap": "506345250",
+     "price": null
+    }
+   ],
+   "group": "Dach",
+   "when": [
+    {
+     "c": "erhoehung",
+     "notIn": [
+      "0"
+     ]
+    },
+    {
+     "c": "reihen",
+     "in": [
+      "1"
+     ]
+    },
+    {
+     "c": "breite",
+     "in": [
+      "800"
+     ]
+    },
+    {
+     "c": "racks",
+     "min": 2,
+     "max": 3
+    }
+   ]
+  },
+  {
+   "id": "erhoehungw800x2",
+   "role": "option",
+   "name": "Dacherhöhung {erhoehung.name}, L 2.400 mm",
+   "qty": 2,
+   "keys": [
+    "erhoehung",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "erhoehung": "100",
+      "farbe": "7035"
+     },
+     "sap": "506345100",
+     "price": null
+    },
+    {
+     "v": {
+      "erhoehung": "100",
+      "farbe": "9005"
+     },
+     "sap": "506345150",
+     "price": null
+    },
+    {
+     "v": {
+      "erhoehung": "200",
+      "farbe": "7035"
+     },
+     "sap": "506345200",
+     "price": null
+    },
+    {
+     "v": {
+      "erhoehung": "200",
+      "farbe": "9005"
+     },
+     "sap": "506345250",
+     "price": null
+    }
+   ],
+   "group": "Dach",
+   "when": [
+    {
+     "c": "erhoehung",
+     "notIn": [
+      "0"
+     ]
+    },
+    {
+     "c": "reihen",
+     "in": [
+      "1"
      ]
     },
     {
@@ -1847,7 +2303,113 @@
    ]
   },
   {
-   "id": "verlein",
+   "id": "verlein2",
+   "role": "option",
+   "name": "Türverlängerung für einflügelige Schiebetür",
+   "qty": 2,
+   "keys": [
+    "sockel",
+    "gang",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "sockel": "100",
+      "gang": "1000",
+      "farbe": "7035"
+     },
+     "sap": "506347000",
+     "price": null
+    },
+    {
+     "v": {
+      "sockel": "100",
+      "gang": "1000",
+      "farbe": "9005"
+     },
+     "sap": "506348000",
+     "price": null
+    },
+    {
+     "v": {
+      "sockel": "100",
+      "gang": "1200",
+      "farbe": "7035"
+     },
+     "sap": "506347010",
+     "price": null
+    },
+    {
+     "v": {
+      "sockel": "100",
+      "gang": "1200",
+      "farbe": "9005"
+     },
+     "sap": "506348010",
+     "price": null
+    },
+    {
+     "v": {
+      "sockel": "200",
+      "gang": "1000",
+      "farbe": "7035"
+     },
+     "sap": "506347050",
+     "price": null
+    },
+    {
+     "v": {
+      "sockel": "200",
+      "gang": "1000",
+      "farbe": "9005"
+     },
+     "sap": "506348050",
+     "price": null
+    },
+    {
+     "v": {
+      "sockel": "200",
+      "gang": "1200",
+      "farbe": "7035"
+     },
+     "sap": "506347060",
+     "price": null
+    },
+    {
+     "v": {
+      "sockel": "200",
+      "gang": "1200",
+      "farbe": "9005"
+     },
+     "sap": "506348060",
+     "price": null
+    }
+   ],
+   "group": "Türen",
+   "when": [
+    {
+     "c": "sockel",
+     "notIn": [
+      "0"
+     ]
+    },
+    {
+     "c": "tuer",
+     "in": [
+      "ein"
+     ]
+    },
+    {
+     "c": "enden",
+     "in": [
+      "beide"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "verlein1",
    "role": "option",
    "name": "Türverlängerung für einflügelige Schiebetür",
    "qty": 1,
@@ -1943,11 +2505,99 @@
      "in": [
       "ein"
      ]
+    },
+    {
+     "c": "enden",
+     "in": [
+      "eins"
+     ]
     }
    ]
   },
   {
-   "id": "abdeckung",
+   "id": "abdeckung2",
+   "role": "option",
+   "name": "Schiebetürabdeckung oben",
+   "qty": 2,
+   "keys": [
+    "gang",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "gang": "1000",
+      "farbe": "7035"
+     },
+     "sap": "506344000",
+     "price": null
+    },
+    {
+     "v": {
+      "gang": "1000",
+      "farbe": "9005"
+     },
+     "sap": "506344050",
+     "price": null
+    },
+    {
+     "v": {
+      "gang": "1200",
+      "farbe": "7035"
+     },
+     "sap": "506344100",
+     "price": null
+    },
+    {
+     "v": {
+      "gang": "1200",
+      "farbe": "9005"
+     },
+     "sap": "506344150",
+     "price": null
+    },
+    {
+     "v": {
+      "gang": "1800",
+      "farbe": "7035"
+     },
+     "sap": "506344200",
+     "price": null
+    },
+    {
+     "v": {
+      "gang": "1800",
+      "farbe": "9005"
+     },
+     "sap": "506344250",
+     "price": null
+    }
+   ],
+   "group": "Türen",
+   "when": [
+    {
+     "c": "erhoehung",
+     "in": [
+      "200"
+     ]
+    },
+    {
+     "c": "tuer",
+     "in": [
+      "mech",
+      "elek"
+     ]
+    },
+    {
+     "c": "enden",
+     "in": [
+      "beide"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "abdeckung1",
    "role": "option",
    "name": "Schiebetürabdeckung oben",
    "qty": 1,
@@ -2018,6 +2668,12 @@
      "in": [
       "mech",
       "elek"
+     ]
+    },
+    {
+     "c": "enden",
+     "in": [
+      "eins"
      ]
     }
    ]

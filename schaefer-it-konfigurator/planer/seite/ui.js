@@ -45,7 +45,7 @@ export function TextFeld({ name, wert = '', onWert, platzhalter, mehrzeilig, sof
   const geben = v => { setzeT(null); if (v !== wert) onWert?.(v); };
   useEffect(() => { if (autofokus) { feld.current?.focus(); feld.current?.select?.(); } }, []);
   const eig = {
-    id, ref: feld, value: t ?? wert, placeholder: platzhalter, maxLength: max, disabled: aus,
+    id, ref: feld, 'data-ruhig': t == null ? '1' : undefined, value: t ?? wert, placeholder: platzhalter, maxLength: max, disabled: aus,
     onInput: e => { const v = e.currentTarget.value; if (sofort) { setzeT(null); onWert?.(v); } else setzeT(v); },
     onBlur: () => { if (t != null) geben(t); },
     onKeyDown: e => { if (e.key === 'Enter' && !mehrzeilig && t != null) geben(t); if (e.key === 'Escape' && t != null) { e.stopPropagation(); setzeT(null); } },
@@ -65,7 +65,7 @@ export function ZahlFeld({ name, wert, onWert, einheit = '', min = -Infinity, ma
   const stufe = (e, r) => { e.preventDefault(); const n = passt((Number(gelesen ?? wert) || 0) + r * schritt * (e.shiftKey ? 10 : 1)); setzeT(null); if (n !== wert) onWert?.(n); };
   const anzeige = t ?? (wert == null || wert === '' ? '' : zahl(Number(wert), Number.isInteger(Number(wert)) ? Math.min(st, 0) || 0 : Math.max(st, 1)));
   const inhalt = html`<span class=${klassen('eingabe zahlfeld', falsch && 'ungueltig')} style=${quer && name ? `width:${breite}px` : undefined}>
-    <input id=${id} type="text" inputmode="decimal" autocomplete="off" value=${anzeige} placeholder=${platzhalter} disabled=${aus} aria-invalid=${falsch || undefined}
+    <input id=${id} type="text" inputmode="decimal" autocomplete="off" value=${anzeige} placeholder=${platzhalter} disabled=${aus} data-ruhig=${t == null ? '1' : undefined} aria-invalid=${falsch || undefined}
       onFocus=${e => e.currentTarget.select()} onInput=${e => setzeT(e.currentTarget.value)} onBlur=${geben}
       onKeyDown=${e => { if (e.key === 'Enter') geben(); else if (e.key === 'ArrowUp') stufe(e, 1); else if (e.key === 'ArrowDown') stufe(e, -1); else if (e.key === 'Escape' && t != null) { e.stopPropagation(); setzeT(null); } }} />
     ${einheit && html`<span class="einheit">${einheit}</span>`}</span>`;
@@ -193,7 +193,8 @@ export function MenueFlaeche() {
 /* ---------- 5. Hilfen ---------- */
 export const MAC = /Mac|iPhone|iPad/.test(navigator.platform);
 export const tasteText = t => t.split('+').map(x => ({ mod: MAC ? '⌘' : 'Strg', shift: MAC ? '⇧' : 'Umschalt', alt: MAC ? '⌥' : 'Alt', delete: 'Entf', escape: 'Esc', arrowup: '↑', arrowdown: '↓', arrowleft: '←', arrowright: '→', ' ': 'Leertaste' })[x] || x.toUpperCase()).join(MAC ? '' : '+');
-const inFeld = e => { const n = e.target; return n?.closest?.('input:not([type=range]):not([type=checkbox]),textarea,select,[contenteditable="true"]'); };
+/** Steht im Feld nichts Ungesichertes, gilt ⌘Z dem Planer */
+const inFeld = e => { const n = e.target; if (n?.dataset?.ruhig && (e.metaKey || e.ctrlKey) && ['z', 'y'].includes(e.key.toLowerCase())) return null; return n?.closest?.('input:not([type=range]):not([type=checkbox]),textarea,select,[contenteditable="true"]'); };
 const tastenName = e => [e.metaKey || e.ctrlKey ? 'mod' : '', e.shiftKey ? 'shift' : '', e.altKey ? 'alt' : '', e.key.toLowerCase()].filter(Boolean).join('+');
 /** Tastenkürzel, solange die Komponente da ist: useTasten({ delete: fn, 'mod+d': fn, r: fn }). Nicht in Eingabefeldern und Dialogen (außer immer) */
 export function useTasten(karte, { immer = false } = {}) {

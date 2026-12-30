@@ -22,7 +22,7 @@
   {
    "id": "grund",
    "role": "main",
-   "name": "SideCooler HPC 60 kW, 5 Ventilatoren, 300 × 2.200 × 1.200 mm, {bauform.name}, {farbe.name}",
+   "name": "SideCooler HPC 60 kW, 5 Ventilatoren, 300 × 2.200 × {tiefe} mm, {bauform.name}, {farbe.name}",
    "group": "Grundartikel",
    "qty": 1,
    "keys": [
@@ -135,6 +135,24 @@
    ]
   },
   {
+   "id": "tiefe",
+   "name": "Tiefe",
+   "group": "masse",
+   "default": "1200",
+   "values": [
+    {
+     "id": "1200",
+     "name": "1.200 mm",
+     "code": "1200"
+    },
+    {
+     "id": "1400",
+     "name": "1.400 mm",
+     "code": "1400"
+    }
+   ]
+  },
+  {
    "id": "farbe",
    "name": "Farbe",
    "group": "masse",
@@ -166,12 +184,14 @@
     {
      "id": "100",
      "name": "100 mm",
-     "code": "2"
+     "code": "2",
+     "zusatz": "auf Anfrage"
     },
     {
      "id": "200",
      "name": "200 mm",
-     "code": "1"
+     "code": "1",
+     "zusatz": "auf Anfrage"
     }
    ]
   },

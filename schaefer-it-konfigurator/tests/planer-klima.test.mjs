@@ -181,7 +181,7 @@ test('Prüfregeln: Eintritt und Ausfall mit Vorschlag', () => {
   assert.equal(raumPruefen(s.projekt, raum()).find(x => x.id === 'klima-eintritt').art, 'ok');
   s.tun('raum.aendern', { raum: id, w: { einhausung: 'ohne' } });
   const x = raumPruefen(s.projekt, raum()).find(q => q.id === 'klima-eintritt');
-  assert.equal(x.art, 'warnung');
+  assert.equal(x.art, 'fehler', 'über der erlaubten Grenze der Klasse');
   assert.equal(x.vorschlag.befehl, 'raum.aendern');
   s.tun(x.vorschlag.befehl, x.vorschlag.args);
   assert.equal(raumPruefen(s.projekt, raum()).find(q => q.id === 'klima-eintritt').art, 'ok');

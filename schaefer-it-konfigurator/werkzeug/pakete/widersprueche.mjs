@@ -9,6 +9,9 @@ export const FEHLT = [
   'IS-1 Rack: Zeichnungen und CAD-Daten der Konstruktion liegen nicht vor. Nicht im Foto zu sehen und deshalb angenommen: Teilung der Colocation-Türen außer bei H 2.200 dreifach, Lage der Scharniere bei H 1.200 und 1.800, Kabelkanäle und Luftschottung im Colocationrack, innere Biegeradien.',
   'IS-1 Rack auf Anfrage, nicht im Konfigurator: Breiten 300, 1.000 und 1.200 mm, Tiefe 1.400 mm, 34, 52 und 56 HE, Sonderfarben.',
   'IS-1 Rack, Höhe 1.800 mm: in der Nummernsystematik und bei den Seitenwänden geführt, eigene Türnummern stehen nicht im Katalog.',
+  'ProtectaCool Rack: Katalog und Flyer nennen nur „IS-1 Rack“ ohne Maße. Gebaut mit 800 × 2.000 × 1.000 mm.',
+  'SideCooler Enterprise ohne Ventilatormodule (Typenschlüssel Stelle 7, Ziffer 0) ist nicht im Konfigurator.',
+  'Einhausung mit Sockel H 300: Türverlängerungen gibt es, einen passenden IS-1 Sockel führt der Katalog nicht. Deshalb nicht wählbar.',
   'OCP Rack: SCHÄFER nennt keine Maße. Gebaut nach Open Rack V3 (600 × 2.286 × 1.068 mm, Raster 48 mm). Maße, Lochbild und Traglast muss die Konstruktion freigeben.',
 ];
 export const WIDERSPRUECHE = [
@@ -21,8 +24,17 @@ export const WIDERSPRUECHE = [
   'PX Rack, letzter Tabellenblock auf Seite 57 (600 × 2.000 mm, eine Ebene): Die Nummern gehören laut Aufbau zu Breite 800. Diese Zeilen stehen ohne Nummer.',
   'PX Rack, Seiten 55 und 59: Die Ebenenabstände passen nicht zu den genannten Schranktiefen.',
   'EasyNet PDU: Profilbreite 44 und 44,4 mm, Profiltiefe 44 und 47 mm.',
-  'Kaltwassersätze Inverter: Die Tabelle nennt vier Baugrößen für sechs Leistungen. Die Zuordnung ist nach der Tabellenlage gewählt.',
   'Slot-InCooler: Die Tiefe ist nur als Bereich 934 bis 1.134 mm genannt, zugeordnet zu Racktiefe 1.000 und 1.200 mm.',
+  'SideCooler Enterprise mit Tiefe 1.000 mm: Der Katalog nennt dieselbe Leistung wie bei 1.200 mm (30 und 40 kW), die Anleitung von 2022 nur 25 und 26 kW. Die Raumplanung rechnet mit den kleineren Werten.',
+  'SideCooler Enterprise, Druckverlust: Katalog 72 kPa bei 4,5 m³/h und 92 kPa bei 5,8 m³/h. Aus der Tabelle der Anleitung folgen bei denselben Mengen etwa 100 und 170 kPa. Gerechnet wird mit dem Katalog, wichtig für die Auslegung der Pumpe.',
+  'SideCooler Enterprise, Vorlauf: Die Anleitung nennt an einer Stelle 4 bis 30 °C, an einer anderen 4 bis 20 °C.',
+  'SideCooler HPC: Betriebsdruck 6 bar im Katalog und 10 bar in der Anleitung, Gewicht 210 und 195 kg bei Tiefe 1.200 mm, Wasser 8,5 und 8,8 m³/h. Übernommen ist der Katalog.',
+  'SideCooler DX 25: Luftmenge 7.200 m³/h bei Nennleistung, aber höchstens 6.300 (H 2.000) und 7.000 m³/h (H 2.200) bei voller Bestückung. Gerechnet wird mit den kleineren Werten. Außengerät 20 und 25: 129 und 135 kg im Katalog, 196 und 198 kg in der Anleitung.',
+  'BackCooler: Der Katalog nennt 19, 23 und 30 kW bei Wasser 18/24 °C, die Anleitung (07/2024) dieselben Leistungen bei 15/21 °C. Gerechnet wird mit dem Katalog.',
+  'InRack DLC Standard: 50 kW bei 4,5 m³/h und 39/44 °C passen nicht zusammen, bei 5 K Erwärmung sind es 26 kW.',
+  'InRack DLC, Rack: Katalog 1.400 mm Tiefe für beide Ausführungen, die Anleitung zeichnet Standard mit 1.198 mm.',
+  'Kaltwassersatz mit Freikühlung: Außenluft ab -20 °C und an anderer Stelle Kühlbetrieb bis -15 °C.',
+  'ProtectaCool: 100 kW je Rack im Katalog (09/2026), bis zu 150 kW im Flyer (05/2026). Übernommen ist der Katalog.',
   'RMS 442: Breite 179 mm ohne und 206 mm mit LTE; der Katalog zeigt nur eine Zeichnung.',
   'Bei einzelnen Artikeln steht dieselbe Nummer an zwei Ausführungen. Übernommen ist die Nummer aus der Produkttabelle.',
 ];

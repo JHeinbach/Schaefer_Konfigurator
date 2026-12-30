@@ -11,6 +11,8 @@ import { axialluefter, tauscher } from './kuehler.js';
 
 const M = n => mass('kuehl', n);
 const LACK = 'lack:7035';
+/** Breite der Umkantung an Front und Rückwand; dahinter beginnen die Seitenbleche */
+const ECKE = 26;
 const DAEMM = 'gummi:#1D1F21';
 
 /** kw: 11 | 15 | 27 | 47. Länge in z, Schaltschrank vorn (+z), Anschlüsse links. technik = linke Bleche abgenommen (Foto Katalog S. 68) */
@@ -42,8 +44,8 @@ export function kaltwassersatz(b, ziel, { kw, master, technik = false }) {
     zf: i => -L / 2 + L * (n > 1 ? 0.27 + i * 0.4 : 0.42),
   };
   const schienen = n > 1 ? [-L / 2 + 160, 0, L / 2 - 160] : [-L / 2 + 160, L / 2 - 160];
-  for (const z of schienen) b.kasten('Fußschiene', 'schwarz', -B / 2 + 20, B / 2 - 20, 0, fuss, z - 50, z + 50, { r: 3, in: g });
-  b.kasten('Bodenblech', 'zink', -B / 2 + 24, B / 2 - 24, fuss, fuss + 3, -L / 2 + 24, L / 2 - 24, { in: g });
+  for (const z of schienen) b.kasten('Fußschiene', 'schwarz', -B / 2 + 20, B / 2 - 20, 0, fuss - 3.4, z - 50, z + 50, { r: 3, in: g });
+  b.kasten('Bodenblech', 'zink', -B / 2 + 24, B / 2 - 24, fuss - 3.2, fuss - 0.2, -L / 2 + 24, L / 2 - 24, { in: g });
   b.wanne('Dachblech', LACK, { o: [-B / 2, hb, -L / 2], u: Z, v: X, b: L, h: B, t: 1.5, r: 2, kanten: { links: [dach, 12], rechts: [dach, 12], oben: [dach, 12], unten: [dach, 12] }, loecher: Array.from({ length: n }, (_, i) => kreis(k.zf(i) + L / 2, B / 2, k.d)), in: g });
   kwsVentilatoren(b, k);
   kwsFront(b, k);
@@ -72,7 +74,7 @@ function kwsVentilatoren(b, k) {
       const a = q * 2 * Math.PI / 5;
       const c = Math.cos(a);
       const s = Math.sin(a);
-      b.prisma('Flügel', 'schwarz', { o: [c * 90, 70, s * 90], u: [c, 0, s], v: [-s * 0.87, 0.49, c * 0.87], t: 4, kontur: vieleck([[0, -60], [d / 2 - 102, -120], [d / 2 - 98, 90], [0, 60]]), in: f, still: true });
+      b.prisma('Flügel', 'schwarz', { o: [c * 90, 70, s * 90], u: [c, 0, s], v: [-s * 0.87, 0.49, c * 0.87], t: 4, kontur: vieleck([[0, -60], [d / 2 - 116, -112], [d / 2 - 104, 84], [0, 60]]), in: f, still: true });
     }
     for (let q = 1; q <= 8; q++) {
       const r = d * 0.06 + q * d * 0.058;
@@ -122,9 +124,9 @@ function kwsFront(b, k) {
 /** Längsseiten und Rückwand: vorn ein schmales Feld mit Lüftungsblech, dahinter unten Technik, oben Luftraum, dazwischen ein Profil */
 function kwsSeiten(b, k) {
   const { g, B, L, fuss, hg, ym, tv, n } = k;
-  const l = L - 42;
+  const l = L - 42 - 2 * ECKE;
   for (const s of [1, -1]) {
-    const q = b.gruppe('Seite', [s * (B / 2 - 20), fuss, s > 0 ? L / 2 - 21 : -L / 2 + 21], { dreh: [0, s > 0 ? 90 : -90, 0], in: g });
+    const q = b.gruppe('Seite', [s * (B / 2 - 20), fuss, s > 0 ? L / 2 - 21 - ECKE : -L / 2 + 21 + ECKE], { dreh: [0, s > 0 ? 90 : -90, 0], in: g });
     const ab = a => (s > 0 ? a : l - a);
     const blech = (name, a0, a1, y0, y1, loecher = []) => b.wanne(name, LACK, { o: [Math.min(ab(a0), ab(a1)), y0, 0], b: Math.abs(a1 - a0) - 3, h: y1 - y0 - 3, t: 1.5, r: 2, kanten: { links: [22], rechts: [22], oben: [18], unten: [18] }, loecher, in: q });
     blech('Seitenblech vorn', 0, tv, 0, hg);
@@ -133,8 +135,8 @@ function kwsSeiten(b, k) {
     if (!b.fern) for (let i = 0; i < 18; i++) b.kasten('Kieme', 'schwarz', kx - 50, kx + 50, 102 + i * 12.4, 106 + i * 12.4, 2, 2.6, { achse: 'z', in: q, still: true });
     const felder = n > 1 ? [[tv, tv + (l - tv) / 2], [tv + (l - tv) / 2, l]] : [[tv, l]];
     // Rahmen hinter den Blechen: Pfosten und waagerechtes Profil
-    for (const a of [tv + 14, ...felder.map(f => f[1] - 16)]) b.kasten('Rahmenpfosten', LACK, ab(a) - 14, ab(a) + 14, 4, hg - 2, -46, -3, { in: q });
-    b.kasten('Rahmenprofil', 'alu', Math.min(ab(tv + 4), ab(l)), Math.max(ab(tv + 4), ab(l)), ym - 22, ym - 4, -40, 3, { in: q });
+    for (const a of [tv + 14, ...felder.map(f => f[1] - 16)]) b.kasten('Rahmenpfosten', LACK, ab(a) - 14, ab(a) + 14, 4, hg - 2, -46, -24, { in: q });
+    b.kasten('Rahmenprofil', 'alu', Math.min(ab(tv + 4), ab(l)), Math.max(ab(tv + 4), ab(l)), ym - 22, ym - 4, -23.6, 3, { in: q });
     if (s > 0 || !k.technik || b.fern) felder.forEach(([a0, a1]) => {
       const w = a1 - a0;
       const yo = ym - 24;
@@ -151,7 +153,7 @@ function kwsSeiten(b, k) {
     if (s < 0) {
       for (const i of [0, 1, 2]) {
         const m = ab(tv + 110 + i * 100);
-        b.dreh(['Vorlauf', 'Rücklauf', 'Füllanschluss'][i], 'schwarz', [[78, 6], [60, 30], [50, 34]], [m, ym - 84, k.technik && !b.fern ? -8 : 0], 'z', { in: q });
+        b.dreh(['Vorlauf', 'Rücklauf', 'Füllanschluss'][i], 'schwarz', [[78, 6, i < 2 ? 43 : 27.4], [60, 30, i < 2 ? 43 : 27.4], [50, 34, i < 2 ? 43 : 27.4]], [m, ym - 84, k.technik && !b.fern ? -8 : 0], 'z', { in: q });
         b.zylinder('Rohranschluss', 'messing', i < 2 ? 42.4 : 26.9, 86, [m, ym - 84, k.technik && !b.fern ? -8 : 0], 'z', { innen: i < 2 ? 35 : 21, in: q });
       }
     }
@@ -160,7 +162,7 @@ function kwsSeiten(b, k) {
   const r = b.gruppe('Rückseite', [w / 2, fuss, -L / 2 + 20], { dreh: [0, 180, 0], in: g });
   b.wanne('Rückwand unten', LACK, { b: w, h: ym - 4, t: 1.5, r: 2, kanten: { links: [25], rechts: [25], oben: [20], unten: [20] }, in: r });
   verschluesse(b, r, [[30, 60], [w - 30, 60], [30, ym - 60], [w - 30, ym - 60]]);
-  for (const x of [16, w - 16]) b.kasten('Rahmenpfosten', LACK, x - 16, x + 16, ym, hg - 2, -40, 0, { in: r });
+  for (const x of [16, w - 16]) b.kasten('Rahmenpfosten', LACK, x - 16, x + 16, ym, hg - 2, -26, 0, { in: r });
 }
 
 /** Verflüssiger mit Freikühlregister: oben an der rechten Längsseite und hinten, offen angeströmt (Annahme) */
@@ -168,18 +170,18 @@ function kwsRegister(b, k) {
   const { g, B, L, fuss, hg, ym, tv } = k;
   const h = hg - ym - 8;
   const y = fuss + ym + 2;
-  const laenge = L - 42 - tv - 34;
-  const seite = b.gruppe('Verflüssiger rechts', [B / 2 - 90, y, L / 2 - 21 - tv - 30], { dreh: [0, 90, 0], in: g });
+  const laenge = L - 42 - 2 * ECKE - tv - 64;
+  const seite = b.gruppe('Verflüssiger rechts', [B / 2 - 136, y, L / 2 - 21 - ECKE - tv - 30], { dreh: [0, 90, 0], in: g });
   tauscher(b, seite, { b: laenge, h, t: 62, farbe: 'alu', linien: false, boegen: false });
-  const hinten = b.gruppe('Verflüssiger hinten', [-B / 2 + 54, y, -L / 2 + 34], { in: g });
-  tauscher(b, hinten, { b: B - 160, h, t: 62, farbe: 'alu', linien: false, boegen: false });
+  const hinten = b.gruppe('Verflüssiger hinten', [-B / 2 + 74, y, -L / 2 + 50], { in: g });
+  tauscher(b, hinten, { b: B - 216, h, t: 62, farbe: 'alu', linien: false, boegen: false });
 }
 
 /** Technikraum: Pufferspeicher, Plattenwärmeübertrager, Verdichter, Pumpe und gedämmte Rohre (Foto Cooling-Katalog S. 68, Maße geschätzt nach dem Foto) */
 function kwsTechnik(b, k) {
   const { g, B, L, fuss, ym, hg, tv } = k;
   const t = b.gruppe('Technikraum', [0, fuss + 3, 0], { in: g });
-  const z1 = L / 2 - 21 - tv;                       // Trennwand zum Schaltschrank
+  const z1 = L / 2 - 21 - ECKE - tv;                       // Trennwand zum Schaltschrank
   const z0 = -L / 2 + 30;
   const l = z1 - z0;
   b.kasten('Trennwand Schaltschrank', 'zink', -B / 2 + 24, B / 2 - 24, 0, hg - 6, z1 + 2, z1 + 3.5, { in: t });
@@ -216,7 +218,7 @@ function kwsTechnik(b, k) {
 }
 
 /** Lamellengitter eines Filterlüfters, Mitte im Nullpunkt, Blick +z */
-export function filtergitter(b, g, a, farbe = '#C9CBC8') {
+export function filtergitter(b, g, a, farbe = '#C9CBC8', matte = true) {
   const stoff = `kunststoff:${farbe}`;
   const h = a / 2;
   if (b.fern) {
@@ -227,10 +229,10 @@ export function filtergitter(b, g, a, farbe = '#C9CBC8') {
   b.prisma('Filterrahmen', stoff, { o: [0, 0, 0], t: 6, kontur: rechteck(-h, -h, h, h, a * 0.04), loecher: [feldMitte(0, 0, a - 26, a - 26, 4)], in: g });
   const n = Math.round((a - 30) / 10);
   for (let i = 0; i < n; i++) {
-    const y = -h + 18 + i * (a - 36) / (n - 1);
-    b.prisma('Lamelle', stoff, { o: [-h + 12, y, 0], u: X, v: [0, -0.77, 0.64], t: 1.6, kontur: rechteck(0, 0, a - 24, 9), in: g, still: true });
+    const y = -h + 21 + i * (a - 37) / (n - 1);
+    b.prisma('Lamelle', stoff, { o: [-h + 13.2, y, 0], u: X, v: [0, -0.77, 0.64], t: 1.6, kontur: rechteck(0, 0, a - 26.4, 9), in: g, still: true });
   }
-  b.kasten('Filtermatte', 'gummi:#D9DBD8', -h + 14, h - 14, -h + 14, h - 14, -7, -5, { in: g, still: true });
+  if (matte) b.kasten('Filtermatte', 'gummi:#D9DBD8', -h + 14, h - 14, -h + 14, h - 14, -7, -5, { in: g, still: true });
 }
 /** Filterlüfter oder Austrittsfilter als Einzelteil; Wandfläche bei z = 0. Größen und Einbautiefe: Produktdatenblatt */
 export function filterluefter(b, ziel, { groesse, art }) {
@@ -238,17 +240,17 @@ export function filterluefter(b, ziel, { groesse, art }) {
   const g = b.gruppe(art === 'luefter' ? 'Filterlüfter' : 'Austrittsfilter', [0, a / 2, 0], { in: ziel });
   const vor = 8;
   const stoff = 'kunststoff:#D3D5D2';
-  filtergitter(b, b.gruppe('Gitter', [0, 0, vor - 6], { in: g }), a, '#D3D5D2');
+  filtergitter(b, b.gruppe('Gitter', [0, 0, vor - 6], { in: g }), a, '#D3D5D2', false);
   const i = a - 24;
   b.kasten('Einbaurahmen', stoff, -i / 2, i / 2, -i / 2, i / 2, -22, 0, { r: 5, achse: 'z', loecher: [feldMitte(i / 2, i / 2, i - 12, i - 12, 3)], in: g });
-  b.kasten('Filtermatte', 'gummi:#D9DBD8', -i / 2 + 6, i / 2 - 6, -i / 2 + 6, i / 2 - 6, -20, -9, { achse: 'z', in: g, still: true });
-  if (!b.fern) for (const x of [-1, 1]) for (const y of [-1, 1]) b.kasten('Rastfeder', stoff, x * i / 2 - 3, x * i / 2 + 3, y * i * 0.3 - 9, y * i * 0.3 + 9, -18, -3, { r: 1, in: g });
+  b.kasten('Filtermatte', 'gummi:#D9DBD8', -i / 2 + 6.4, i / 2 - 6.4, -i / 2 + 6.4, i / 2 - 6.4, -20, -9, { r: 3, achse: 'z', in: g, still: true });
+  if (!b.fern) for (const x of [-1, 1]) for (const y of [-1, 1]) b.kasten('Rastfeder', stoff, Math.min(x * i / 2, x * (i / 2 + 3)), Math.max(x * i / 2, x * (i / 2 + 3)), y * i * 0.3 - 9, y * i * 0.3 + 9, -18, -3, { r: 1, in: g });
   if (art !== 'luefter') return T;
   // Lüfter hinten, Blick nach hinten
   const d = groesse === 'gross' ? 172 : 119;
   const tl = T - vor - 22;
   b.kasten('Lüftergehäuse', 'schwarz', -d / 2, d / 2, -d / 2, d / 2, -22 - tl, -22, { r: d * 0.06, achse: 'z', loecher: [kreis(d / 2, d / 2, d * 0.94)], in: g });
   axialluefter(b, g, [0, 0, -23 - tl + 8], { d: d * 0.9, dreh: [0, 180, 0], fluegel: 7, ringe: 4, tiefe: tl - 14, gitter: 'stahl', name: 'Lüfter' });
-  b.kasten('Klemmenblock', 'grau', d / 2 - 2, d / 2 + 14, -12, 12, -20 - tl, -40, { in: g });
+  b.kasten('Klemmenblock', 'grau', d / 2, d / 2 + 14, -12, 12, -20 - tl, -40, { in: g });
   return T;
 }

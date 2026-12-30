@@ -9,7 +9,8 @@
    ===================================================================== */
 import { TECHNIK, techVon } from './technik.js';
 import { belegung, schreiben } from '../../werkzeug/bau/belegung.js';
-import { PDU_REIHEN, bedarf, pduFuer, pduPruefen } from '../../werkzeug/bau/auslegung.js';
+import { PDU_REIHEN, RUECKLUFT, bedarf, kuehlerDaten, pduFuer, pduPruefen } from '../../werkzeug/bau/auslegung.js';
+import { kuehler, kuehlleistung } from '../../werkzeug/bau/kuehldaten.js';
 import { pduReihe } from '../../werkzeug/bau/raumplan.js';
 import { einbetten, planbar } from '../../werkzeug/bau/planbar.js';
 import { fertig } from './produkte.js';
@@ -35,10 +36,7 @@ function belegungMit(schrank, werte) {
 const wattVon = q => q.einbau?.watt ?? techVon(q.id)?.watt ?? 0;
 const kgVon = q => q.einbau?.kg ?? techVon(q.id)?.kg ?? 0;
 /** Bedarf an den PDUs mit eigenen Leistungsangaben */
-function bedarfMit(plaetze) {
-  const grund = bedarf(plaetze), watt = plaetze.filter(q => TECHNIK[q.id]?.netzteile).reduce((a, q) => a + wattVon(q), 0);
-  return { ...grund, watt };
-}
+const bedarfMit = (plaetze, pdus) => bedarf(plaetze, { wege: String(pdus) === '1' ? 1 : 2, watt: wattVon, hoechst: (q, t) => q.einbau?.watt ?? t.wattMax ?? t.watt });
 
 /** Werte eines Schranks; geraete = Liste der eigenen Geräte (nur für die Merkregel: ändert sie sich, wird neu gerechnet) */
 const werteGemerkt = merken((schrank, geraete) => {
@@ -46,7 +44,7 @@ const werteGemerkt = merken((schrank, geraete) => {
   const v = { ...fertig(schrank.produkt, schrank.werte), ...einbauMerkmale(schrank.bestueckung, planbar(schrank.produkt)?.zaehlt), bestueckung: alsText(schrank.bestueckung) };
   if (!felderVon(schrank.produkt, v).length) return v;
   const b = belegungMit(schrank, { ...v, blenden: v.blenden }), reihe = v.pdus && v.pdus !== '0' ? pduReihe(v.pduart) : null;
-  if (schrank.auto.pdu && reihe) v.pduart = pduFuer(reihe, bedarfMit(b.plaetze)).nr;
+  if (schrank.auto.pdu && reihe) v.pduart = pduFuer(reihe, bedarfMit(b.plaetze, v.pdus)).nr;
   if (schrank.auto.blenden && v.schottung === 'ja') v.blenden += b.frei;
   return v;
 });
@@ -64,7 +62,7 @@ function datenAus(schrank, v) {
     const t = techVon(q.id); if (!t) continue;
     s.geraete++; s.kg += kgVon(q); s.watt += wattVon(q); s.usv += t.usv || 0;
   }
-  const d = bedarfMit(b.plaetze), blenden = b.plaetze.filter(q => q.id === 'x0').length;
+  const d = bedarfMit(b.plaetze, v.pdus), blenden = b.plaetze.filter(q => q.id === 'x0').length;
   return { b, s, bedarf: d, pdu: pduReihe(v.pduart) ? pduPruefen(v.pduart, d) : { ...pduFuer('eingang', d), nr: null }, frei: b.frei + blenden, blenden };
 }
 export const schrankDaten = (p, schrank) => { geraeteAnmelden(p.geraete); return datenGemerkt(schrank, p.geraete, p); };
@@ -103,6 +101,20 @@ const typenGemerkt = merken((schraenke, geraete, p) => Object.fromEntries(schrae
 export const typenVon = p => typenGemerkt(p.schraenke, p.geraete, p);
 
 const haeufigste = (l, sonst) => { const n = new Map(); for (const x of l) n.set(x, (n.get(x) || 0) + 1); return [...n].sort((a, b) => b[1] - a[1])[0]?.[0] ?? sonst; };
+/** Schottung gilt im Raum nur, wenn alle IS-1 der Reihen Schottsets haben */
+const schottVon = (racks, sonst) => { const l = racks.filter(v => v.schottung !== undefined); return l.length ? (l.every(v => v.schottung === 'ja') ? 'ja' : 'nein') : sonst; };
+/** Kühlleistung eines frei stehenden Kühlers bei der Rückluft, mit der geplant wird (kW) */
+export function kuehlerPlanKw(o) {
+  if (o.eintrag.gruppe !== 'kuehlung') return 0;
+  if (o.produkt.startsWith('sidecooler-')) { const art = o.produkt.slice(11); if (art !== 'dx') return kuehlerDaten({ kuehlerart: art, hoehe: o.werte.hoehe, tiefe: o.werte.tiefe }).kwPlan * Math.min(1, kuehler(o.produkt, o.werte).m3hLuft / kuehler(o.produkt, o.werte).m3hLuftNenn); }
+  const k = kuehler(o.produkt, o.werte); return !k ? 0 : k.art === 'wasser' ? Math.min(k.kwNenn, kuehlleistung(k, { luftEin: RUECKLUFT }).kw) : k.kw || 0;
+}
+/** Schrank mit eigenem Kühlkreis: seine Wärme kommt nicht in den Raum */
+export const kuehltSelbst = daten => Boolean(daten?.kuehlung?.kw) && daten.kuehlung.wo === 'rack';
+const fremdVon = (raum, frei) => ({
+  watt: frei.reduce((a, o) => a + (o.daten && !kuehltSelbst(o.daten) ? o.daten.s.watt : 0), 0),
+  kuehler: [...frei.map(kuehlerPlanKw).filter(kw => kw > 0), ...(raum.klima?.geraete || []).map(g => g.kw)],
+});
 const raumGemerkt = merken((raum, schraenke, geraete, p) => {
   const typen = typenVon(p), racks = raum.reihen.flatMap(q => q.plaetze).map(t => typen[t.typ]?.werte).filter(Boolean), w = raum.w;
   const plan = raum.reihen.map(q => ({ id: q.id, x: q.x / 100, z: q.z / 100, r: q.r, plaetze: q.plaetze.map(t => t.typ) }));
@@ -113,6 +125,7 @@ const raumGemerkt = merken((raum, schraenke, geraete, p) => {
   ];
   return {
     ...w, raumbreite: raum.breite, raumtiefe: raum.tiefe, raumhoehe: String(raum.hoehe), doppelboden: String(raum.doppelboden), breite: haeufigste(racks.map(v => v.breite), '800'), fuehrung: haeufigste(racks.map(v => v.kabel).filter(Boolean), 'manager'),
+    schottung: schottVon(racks, w.schottung), fremd: fremdVon(raum, freieObjekte(p, raum)),
     pduart: 'eingang', schloss: 'griff', gang: '1200', plan, objekte, typen, waende: 'ja', ansicht: 'zu', luft: 'nein', bodenbild: 'zu',
   };
 }, 2);

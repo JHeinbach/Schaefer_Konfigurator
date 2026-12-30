@@ -24,7 +24,7 @@ const DLC_WATT = 2000;
 const dlcArt = a => DLC[a] || DLC.standard;
 const dlcDaten = a => ({ kw: dlcArt(a).kw, art: 'wasser', m3hLuft: 0, m3hWasser: dlcArt(a).m3h, watt: DLC_WATT, wo: 'rack', beleg: 'K: Cooling-Katalog S. 58 bis 61, Bedienungsanleitung InRack DLC' });
 const dlcStrom = a => ({ watt: DLC_WATT, kw: DLC_WATT / 1000, phasen: 1, ampere: dlcArt(a).ampere, wege: 2 });
-const LOCHTUER = 0.86;   // Rack-Katalog S. 13
+const LOCHTUER = 0.81;   // Rack-Katalog S. 18, 19 und 25
 /** Offener Anteil nach dem Modell: Seitenfeld zwischen den Blechen, Ausschnitte im Bodenrahmen und im Dach (Bürsten) */
 const SEITENFELD = (mass('ocp', 'blechH')[0] - mass('ocp', 'blechV')[1]) / mass('ocp', 'mass')[2];
 const BODENFELD = 0.43;

@@ -22,11 +22,11 @@ export const OCP_MASSE = { breite: BREITE, hoehe: HOEHE, tiefe: TIEFE };
 export const OCP_TUER = 24;
 
 /** Senkrechtes Kantprofil einer Seite (s = 1 rechts, −1 links). punkte: [d, a], Material links der Laufrichtung; loecher[i]: x = Höhe ab y0, y = Abstand vom Schenkelanfang */
-function staender(b, g, name, stoff, { s, y0, y1, punkte, t = T2, r = 1.5, loecher = [], felder }) {
+function staender(b, g, name, stoff, { s, y0, y1, punkte, t = T2, r = 1.5, loecher = [], enden = [], felder }) {
   const l = y1 - y0, o = [0, y0, VORN];
-  if (s < 0) return b.kant(name, stoff, { o, u: NZ, v: NX, laenge: l, punkte, t, r, loecher, felder, in: g });
+  if (s < 0) return b.kant(name, stoff, { o, u: NZ, v: NX, laenge: l, punkte, t, r, loecher, enden, felder, in: g });
   const n = punkte.length - 1, laenge = i => Math.hypot(punkte[i + 1][0] - punkte[i][0], punkte[i + 1][1] - punkte[i][1]), um = i => (loecher[i] || []).map(k => k.map(p => ({ x: p.x, y: laenge(i) - p.y, b: -p.b })));
-  return b.kant(name, stoff, { o, u: X, v: NZ, laenge: l, punkte: punkte.map(([d, a]) => [a, d]).reverse(), t, r, loecher: Array.from({ length: n }, (_, i) => um(n - 1 - i)), in: g });
+  return b.kant(name, stoff, { o, u: X, v: NZ, laenge: l, punkte: punkte.map(([d, a]) => [a, d]).reverse(), t, r, loecher: Array.from({ length: n }, (_, i) => um(n - 1 - i)), enden: Array.from({ length: n }, (_, i) => enden[n - 1 - i]), in: g });
 }
 
 /* ---------- Rahmen ---------- */
@@ -56,13 +56,13 @@ function rahmen(b, ziel, w, stoff) {
     staender(b, g, 'Vorderpfosten', stoff, { s, y0: yb, y1: HOEHE - kopf - 0.5, punkte: [[lippe, A], [0, A], [0, INNEN], [p1, INNEN], [p1, A - 8], [p2, A - 8]], loecher: [null, vorn] });
     // Kabelfeld: 4 mm zurückgesetzt, darüber die Eckblende
     const yk = yb + 2, hk = HOEHE - 62 - yk, bk = f1 - f0 - 1;
-    b.wanne('Seitliches Kabelfeld', stoff, { o: [s * (A - 4), yk, s > 0 ? zu(f0) : zu(f1 - 1)], u: s > 0 ? NZ : Z, v: Y, b: bk, h: hk, t: T15, r: 1.5, kanten: { links: [14], rechts: [14] }, loecher: (fern ? [] : schlitze(yk, hk)).map(k => (s > 0 ? k : k.map(p => ({ ...p, x: bk - p.x, b: -p.b })))), in: g });
+    b.wanne('Seitliches Kabelfeld', stoff, { o: [s * (A - 4), yk, s > 0 ? zu(f0) : zu(f1 - 1)], u: s > 0 ? NZ : Z, v: Y, b: bk, h: hk, t: T15, r: 1.5, kanten: { [s > 0 ? 'rechts' : 'links']: [14] }, loecher: (fern ? [] : schlitze(yk, hk)).map(k => (s > 0 ? k : k.map(p => ({ ...p, x: bk - p.x, b: -p.b })))), in: g });
     b.wanne('Eckblende', stoff, { o: [s * A, HOEHE - 61.5, s > 0 ? zu(lippe + 1) : zu(v0 - 1)], u: s > 0 ? NZ : Z, v: Y, b: v0 - lippe - 2, h: 49, t: T2, r: 1.5, kanten: { unten: [12] }, in: g });
     // Seitenblech vorn: innen die Rastkante der Einschübe (Datum A), hinten umgekantet
     const lv = seitenLoch(v0, v1).map(([d, y, q]) => kreis(y, v1 - v0 - d, q));
     staender(b, g, 'Seitenblech vorn', stoff, { s, y0: yb, y1: yo, punkte: [[v1 - 18, A - 25], [v1, A - 25], [v1, A], [v0, A], [v0, INNEN], [dA, INNEN]], loecher: [null, null, lv] });
-    const hinten = fern ? [] : M('lochHinten').map(y => kreis(y + BASIS - yb, 14, 9)).filter(k => k[0].x < l - 10), lh = seitenLoch(h0, h1).map(([d, y, q]) => kreis(y, h1 - h0 - d, q));
-    staender(b, g, 'Seitenblech hinten', stoff, { s, y0: yb, y1: yo, punkte: [[h1 - 28, INNEN], [h1, INNEN], [h1, A], [h0, A], [h0, A - 25], [h0 + 18, A - 25]], loecher: [null, hinten, lh] });
+    const hinten = fern ? [] : M('lochHinten').map(y => kreis(y + BASIS - yb, 14, 9)).filter(k => k[0].x < HOEHE - kopf - 0.5 - yb - 10), lh = seitenLoch(h0, h1).map(([d, y, q]) => kreis(y, h1 - h0 - d, q));
+    staender(b, g, 'Seitenblech hinten', stoff, { s, y0: yb, y1: yo, enden: [[0, HOEHE - kopf - 0.5 - yb], [0, HOEHE - kopf - 0.5 - yb]] /* oben ausgeklinkt für die Kante des Dachs */, punkte: [[h1 - 28, INNEN], [h1, INNEN], [h1, A], [h0, A], [h0, A - 25], [h0 + 18, A - 25]], loecher: [null, hinten, lh] });
     // Innenprofile mit Lochung im OU-Raster
     for (const [d0, d1] of [[hut0, hut1], [hut2, hut3]]) staender(b, g, 'Innenprofil 21 Zoll', stoff, { s, y0: yb, y1: yo, punkte: [[d0 - 18, A - 4.2], [d0, A - 4.2], [d0, INNEN], [d1, INNEN], [d1, A - 4.2], [d1 + 18, A - 4.2]], loecher: [null, null, fern ? null : ouLoecher(yb, l, d1 - d0)] });
     // Träger oben im offenen Feld, auf Wunsch geschlossen
@@ -94,7 +94,7 @@ function dach(b, g, stoff) {
     b.dreh('Kabeltülle rund', 'schwarz', [[dr - 1, 5, dr - 9], [dr + 14, 2.4, dr - 9]], [s * xr, HOEHE - 5, zu(tr)], 'y', { in: g });
     if (!fern) b.zylinder('Deckel', 'matt', dr - 9.5, 2, [s * xr, HOEHE - 1, zu(tr)], 'y', { in: g });
     b.kasten('Bürste', 'buerste', s > 0 ? 184 : -289, s > 0 ? 289 : -184, HOEHE - 9, HOEHE - 4, zu(d0 + et - 1), zu(d0 + 1), { in: g });
-    if (!fern) b.kasten('Bürstenleiste', 'alu', s > 0 ? 180 : -290, s > 0 ? 290 : -180, HOEHE - 8, HOEHE - 2.4, zu(d0 + 58), zu(d0 + 52), { in: g });
+    if (!fern) b.kasten('Bürstenleiste', 'alu', s > 0 ? 180 : -290, s > 0 ? 290 : -180, HOEHE - 3.9, HOEHE - 2.4, zu(d0 + 58), zu(d0 + 52), { in: g });
   }
 }
 /** Gelochte Türen, 24 mm vor dem Rahmen (Bauart wie IS-1); hinten auch als Kühltür */
@@ -122,7 +122,7 @@ function reduktion(b, ziel, { y, n, zv, zh }) {
 /** 48-V-Stromschiene: Erdungsgehäuse als U, zwei vernickelte Leiter mit Isolator, Halter oben, unten und an der Querstrebe */
 function stromschiene(b, ziel, { y0, y1, halter }) {
   const { breite: B, tiefe: T, spalt, steg, isolator, erde: [ev, el] } = M('schiene'), dP = M('datum') + M('schieneP'), g = b.gruppe('48-V-Stromschiene', [0, y0, zu(dP)], { in: ziel }), h = y1 - y0, hin = -(T - isolator), leiter = 'pulver:#B9BCC0';
-  b.kant('Schienengehäuse', 'schwarz', { o: [0, h, 0], u: X, v: Z, laenge: h, punkte: [[-B / 2, ev - el + 3], [-B / 2, hin], [B / 2, hin], [B / 2, ev - el + 3]], t: 2, r: 1.5, in: g });
+  b.kant('Schienengehäuse', 'schwarz', { o: [0, h, 0], u: X, v: Z, laenge: h, punkte: [[-B / 2, ev - el - 0.2], [-B / 2, hin], [B / 2, hin], [B / 2, ev - el - 0.2]], t: 2, r: 1.5, in: g });
   for (const s of [-1, 1]) b.kasten('Erdungsschenkel', leiter, s > 0 ? spalt / 2 : -B / 2, s > 0 ? B / 2 : -spalt / 2, 0, h, ev - el, ev, { r: 2, achse: 'y', in: g });
   b.kasten('Leiter 48 V', 'kupfer', 0.3, steg / 2, 6, h - 6, hin + 8, 0, { in: g });
   b.kasten('Leiter Rückleitung', leiter, -steg / 2, -0.3, 6, h - 6, hin + 8, -1.5, { in: g });

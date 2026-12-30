@@ -90,7 +90,7 @@ export function schnellRechnen(a) {
   const warm = [...racks].sort((x, y) => y.max - x.max)[0];
   const kwJe = k.kwMax > 0 ? waermeRaum / k.kwMax : 0;
   return {
-    art: 'schnell', dauer: geht, racks,
+    art: 'schnell', dauer: geht, fehler: a.fehler || null, racks,
     kuehler: k.l.map(q => ({ id: q.id, name: q.name, auslastung: klemme(kwJe, 0, 1), v: q.vMax * k.stufe * 3600, drehzahl: k.stufe })),
     raum: { zuluft: zu, max: warm?.max ?? null, maxRack: warm?.id ?? null, mittel: vRacks > 0 ? zu + mix * hub / Math.max(0.2, 1 - mix) : null, waerme, kuehlungMax: k.kwMax + summe(mitTuer, q => q.waerme / 1000), luftbilanz: k.v > 0 ? vRacks / k.v : null, vermischung: mix },
     /** Anstieg ohne Kühlung in K je Minute */

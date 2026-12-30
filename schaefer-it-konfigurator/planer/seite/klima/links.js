@@ -141,7 +141,8 @@ function Umluft({ l }) {
   const neu = async () => {
     const kw = await eingeben({ titel: 'Umluftgerät ergänzen', name: 'Kühlleistung in kW', wert: '30', ja: 'Ergänzen' });
     const wert = Number(String(kw || '').replace(',', '.'));
-    if (!(wert > 0)) return;
+    if (kw == null) return;
+    if (!(wert >= 1 && wert <= 500)) { melden('Bitte eine Kühlleistung zwischen 1 und 500 kW eingeben.', { art: 'fehler' }); return; }
     const id = tun('klima.geraet.neu', { raum: raum.id, name: `Umluftgerät ${geraete.length + 1}`, kw: wert, m3h: Math.round(wert * 270 / 100) * 100 });
     if (id) melden('Umluftgerät ergänzt. Es bläst durch Lochplatten vor den Schränken.', { art: 'ok' });
   };

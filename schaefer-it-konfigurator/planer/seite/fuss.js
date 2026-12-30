@@ -28,7 +28,7 @@ export function Fuss() {
   if (!raum) return html`<footer class="fuss" />`;
   const k = raumKennzahlen(p, raum), a = ampel(raumPruefen(p, raum)), knapp = k.kuehlung > 0 && k.kaeltereserve < 0;
   return html`<footer class="fuss" aria-label="Kennzahlen des Raums"><${Lade} seite="links" /><span class="fuss-werte">
-    <${Wert} name=${k.racks === 1 ? 'Schrank' : 'Schränke'} modul="schrank">${zahl(k.racks)}</${Wert}><${Wert} name="frei" modul="schrank">${zahl(k.heFrei)} HE</${Wert}><${Wert} name="IT-Last" modul="schrank">${kw(k.kw)} kW</${Wert}>
-    <${Wert} name="Kühlung" modul="klima" art=${knapp ? 'fehler' : ''}>${k.kuehlung ? `${kw(k.kuehlung)} kW` : 'keine'}</${Wert}><${Wert} name="Gewicht" modul="raum">${kgText(k.kg)}</${Wert}><${Wert} name="Raum" modul="raum">${zahl(k.flaeche, 1)} m²</${Wert}>
+    <${Wert} name=${k.racks === 1 ? 'Schrank' : 'Schränke'} modul="schrank">${zahl(k.racks)}</${Wert}><${Wert} name="frei" modul="schrank">${k.heFrei || !k.ouFrei ? `${zahl(k.heFrei)} HE` : ''}${k.ouFrei ? `${k.heFrei ? ' + ' : ''}${zahl(k.ouFrei)} OU` : ''}</${Wert}><${Wert} name="IT-Last" modul="schrank">${kw(k.kw)} kW</${Wert}>
+    <${Wert} name="Kühlung" modul="klima" art=${knapp ? 'fehler' : ''}>${k.kuehlung + k.eigenKw ? `${kw(k.kuehlung + k.eigenKw)} kW` : 'keine'}</${Wert}><${Wert} name="Gewicht der Geräte" modul="raum">${kgText(k.kg)}</${Wert}><${Wert} name="Raum" modul="raum">${zahl(k.flaeche, 1)} m²</${Wert}>
     </span><button type="button" class=${klassen('fuss-wert ampel', a.art)} onClick=${() => dialog(Hinweise)}><${Symbol} name=${ZEICHEN[a.art]} groesse=${15} /><span>${a.fehler ? mehrzahl(a.fehler, 'Fehler', 'Fehler') : a.warnungen ? mehrzahl(a.warnungen, 'Hinweis', 'Hinweise') : 'Alles in Ordnung'}</span></button><${Lade} seite="rechts" /></footer>`;
 }

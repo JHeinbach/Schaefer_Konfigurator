@@ -49,7 +49,7 @@ export function backBauen(w, wie = {}) {
   if (amRack) {
     const r = b.gruppe('IS-1 Rack (nur Ansicht)', [0, 0, 0]);
     const s = schrank(b, { B, H, T, farbe: w.farbe, vorn: wie.tueren === null ? 'ohne' : 'loch', hinten: 'ohne', seiten: true, griff: 'standard' }, 0, r);
-    const q = b.gruppe('Rückseite', [0, 0, -s.F / 2 - 4], { dreh: [0, 180, 0] });
+    const q = b.gruppe('Rückseite', [0, 0, -s.F / 2 - 6], { dreh: [0, 180, 0] });
     backCooler(b, q, o, s.y0 + 2);
   } else {
     // Mit IVU ist das Gerät tiefer, die Mitte bleibt auf dem Nullpunkt
@@ -75,7 +75,7 @@ export function slotBauen(w, wie = {}) {
   if (w.ansicht === 'rack') {
     const r = b.gruppe('IS-1 Rahmen (nur Ansicht)', [0, 0, 0]);
     const s = schrank(b, { B: 800, H, T, farbe: '7035', seiten: false, dach: false }, 0, r);
-    slotIn(b, b.wurzel, { ...o, x0: s.D / 2 - 1, y: s.y0 + 60 });
+    slotIn(b, b.wurzel, { ...o, x0: s.D / 2, y: s.y0 + 60 });
   } else slotIn(b, b.wurzel, { ...o, x0: M('slot')[0] / 2, y: 20 });
   b.masse = slotMasse(w);
   const s = w.seite === 'rechts' ? -1 : 1;

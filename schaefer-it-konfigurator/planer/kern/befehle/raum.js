@@ -2,7 +2,8 @@
 import { GRENZEN, OBJEKTE, RAUM_W, RAUM_W_WERTE, neueId, neueReihe, neuerPlatz, neuesObjekt, objektVon, platzVon, raumVon, reiheVon, schrankVon } from '../modell.js';
 import { RAUM_VORLAGEN, raumAusVorlage } from '../vorlagen.js';
 import { eckenReihe, endeHalten, platzMasse, punkt, reihenMasse } from '../geometrie.js';
-import { raumWerte } from '../bruecke.js';
+import { freieObjekte, grundflaeche, raumWerte } from '../bruecke.js';
+import { neuerName } from './schrank.js';
 import { angleichen, bodenFuerWasser } from '../../../werkzeug/bau/raumplan.js';
 import { kuehlerErgaenzen, reihenAngleichen } from '../../../werkzeug/bau/raumpruefung.js';
 import { PLANBAR } from '../../../werkzeug/bau/planbar.js';
@@ -27,16 +28,18 @@ function regeln(raum) {
   return h;
 }
 /** Rackhöhe, Racktiefe oder Farbe des Raums geändert: Schränke in den Reihen mitnehmen. Schränke, die auch in anderen Räumen stehen, werden kopiert */
-function systemMitnehmen(p, raum, alt) {
+function systemMitnehmen(p, raum, alt, gewaehlt = {}) {
   const neu = {}; for (const k of ['hoehe', 'tiefe', 'farbe']) if (raum.w[k] !== alt[k]) neu[k] = raum.w[k];
+  if (gewaehlt.schottung) neu.schottung = gewaehlt.schottung;
   if (!Object.keys(neu).length) return;
   const hier = new Set(raum.reihen.flatMap(q => q.plaetze.map(t => t.typ))), dort = new Set(p.raeume.filter(r => r !== raum).flatMap(r => [...r.reihen.flatMap(q => q.plaetze.map(t => t.typ)), ...r.objekte.map(o => o.schrank)]));
   for (const id of hier) {
     const s = schrankVon(p, id); if (!s || s.produkt !== 'is1-rack') continue;
-    const passt = Object.keys(neu).filter(k => String(s.werte[k] ?? alt[k]) === String(alt[k])); if (!passt.length) continue;
+    const passt = Object.keys(neu).filter(k => (k === 'schottung' ? String(s.werte.schottung) !== neu.schottung : String(s.werte[k] ?? alt[k]) === String(alt[k]))); if (!passt.length) continue;
     let ziel = s;
-    if (dort.has(id)) { ziel = structuredClone(s); ziel.id = neueId('s'); ziel.bestueckung.forEach(e => { e.id = neueId('e'); }); p.schraenke.push(ziel); for (const q of raum.reihen) for (const t of q.plaetze) if (t.typ === id) t.typ = ziel.id; for (const o of raum.objekte) if (o.schrank === id) o.schrank = ziel.id; }
+    if (dort.has(id)) { ziel = structuredClone(s); ziel.id = neueId('s'); ziel.name = neuerName(p.schraenke, s.name); ziel.bestueckung.forEach(e => { e.id = neueId('e'); }); p.schraenke.push(ziel); for (const q of raum.reihen) for (const t of q.plaetze) if (t.typ === id) t.typ = ziel.id; for (const o of raum.objekte) if (o.schrank === id) o.schrank = ziel.id; }
     for (const k of passt) ziel.werte[k] = neu[k];
+    if (passt.includes('schottung')) ziel.auto.blenden = neu.schottung === 'ja';
   }
 }
 
@@ -56,13 +59,13 @@ export const RAUM_BEFEHLE = {
     parameter: O({ raum: RAUM, name: T('Name'), notiz: T('Notiz'), imAngebot: B('Im Angebot berücksichtigen'), ...MASSE, w: O(W_SCHEMA, [], 'Technische Einstellungen') }, ['raum']),
     tun(p, a) {
       const r = muss(raumVon(p, a.raum), 'Den Raum'), alt = { ...r.w };
-      setzen(r, a, ['name', 'notiz', 'imAngebot', 'breite', 'tiefe', 'hoehe', 'doppelboden']);
+      setzen(r, a, ['name', 'notiz', 'imAngebot', 'breite', 'tiefe', 'hoehe', 'doppelboden']); r.name = r.name.slice(0, 60);
       if (a.w) {
         Object.assign(r.w, a.w);
         if (r.w.kuehlerart === 'hpc' && (r.w.hoehe !== '2200' || r.w.tiefe !== '1200')) { if (a.w.kuehlerart) Object.assign(r.w, { hoehe: '2200', tiefe: '1200' }); else r.w.kuehlerart = 'enterprise'; }
         const tief = Number(r.w.tiefe) - Number(alt.tiefe);
         if (tief) for (const q of r.reihen) if (r.reihen.length > 1) { const [dx, dz] = [[0, 1], [1, 0], [0, -1], [-1, 0]][q.r]; q.x -= dx * tief / 2; q.z -= dz * tief / 2; }   // Gangbreite bleibt gleich
-        systemMitnehmen(p, r, alt);
+        systemMitnehmen(p, r, alt, a.w);
       }
       return { wert: r.id, text: regeln(r).join(' ') };
     },
@@ -71,7 +74,7 @@ export const RAUM_BEFEHLE = {
     titel: 'Raum kopiert', beschreibung: 'Raum kopieren, auch als Variante zum Vergleichen (Varianten stehen nicht gleichzeitig im Angebot)',
     parameter: O({ raum: RAUM, name: T('Name der Kopie'), variante: B('Als Variante anlegen') }, ['raum']),
     tun(p, a) {
-      const r = muss(raumVon(p, a.raum), 'Den Raum'), k = structuredClone(r); k.id = neueId('r'); k.name = a.name || `${r.name} ${a.variante ? 'Variante' : 'Kopie'}`;
+      const r = muss(raumVon(p, a.raum), 'Den Raum'), k = structuredClone(r); k.id = neueId('r'); k.name = a.name?.slice(0, 60) || neuerName(p.raeume, `${r.name.replace(/ (Variante|Kopie)( \d+)?$/, '').slice(0, 48)} ${a.variante ? 'Variante' : 'Kopie'}`);
       for (const q of k.reihen) { q.id = neueId('q'); for (const t of q.plaetze) t.id = neueId('t'); } for (const o of k.objekte) o.id = neueId('o');
       if (a.variante) { k.varianteVon = r.varianteVon || r.id; k.imAngebot = false; } else k.varianteVon = null;
       p.raeume.splice(p.raeume.indexOf(r) + 1, 0, k); return k.id;
@@ -187,8 +190,10 @@ export const RAUM_BEFEHLE = {
   'raum.einpassen': {
     titel: 'Raum angepasst', beschreibung: 'Raumgröße an die Reihen anpassen, mit freiem Platz rundum in mm', parameter: O({ raum: RAUM, frei: N('Freier Platz rundum in mm', { minimum: 0, maximum: 5000 }) }, ['raum']),
     tun(p, a) {
-      const raum = muss(raumVon(p, a.raum), 'Den Raum'); if (!raum.reihen.length) throw new Error('Es stehen noch keine Reihen im Raum.'); const e = raum.reihen.map(q => eckenReihe(p, raum, q)), x0 = Math.min(...e.map(q => q.x0)), x1 = Math.max(...e.map(q => q.x1)), z0 = Math.min(...e.map(q => q.z0)), z1 = Math.max(...e.map(q => q.z1)), f = a.frei ?? 1200, mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;
+      const raum = muss(raumVon(p, a.raum), 'Den Raum'); if (!raum.reihen.length) throw new Error('Es stehen noch keine Reihen im Raum.'); const q0 = structuredClone(p), e = [...raum.reihen.map(q => eckenReihe(p, raum, q)), ...freieObjekte(q0, raumVon(q0, raum.id)).filter(o => o.eintrag.aufstellung !== 'wand').map(o => grundflaeche(o.objekt, o.masse)), ...raum.objekte.filter(o => o.art === 'saeule').map(o => grundflaeche(o, o))], x0 = Math.min(...e.map(q => q.x0)), x1 = Math.max(...e.map(q => q.x1)), z0 = Math.min(...e.map(q => q.z0)), z1 = Math.max(...e.map(q => q.z1)), f = a.frei ?? 1200, mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;
       raum.breite = Math.ceil((x1 - x0 + 2 * f) / 100) * 100; raum.tiefe = Math.ceil((z1 - z0 + 2 * f) / 100) * 100; for (const q of [...raum.reihen, ...raum.objekte]) { q.x -= mx; q.z -= mz; if (q.x2 != null) { q.x2 -= mx; q.z2 -= mz; } }
+      // Türen wandern mit der Wand und bleiben in ihr
+      for (const o of raum.objekte) if (o.art === 'tuer') { const halb = ((o.wand % 2 ? raum.tiefe : raum.breite) - o.breite) / 2 - 100; o.pos = Math.round(Math.max(-halb, Math.min(halb, o.pos - (o.wand % 2 ? mz : mx)))); }
     },
   },
 };

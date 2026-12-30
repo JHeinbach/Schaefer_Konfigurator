@@ -14,8 +14,9 @@ import { protectaBauen, kwsBauen, kwsMasse } from '../fluessig-produkt.js';
 import { einhausung, einhausungMasse } from '../einhausung.js';
 import { kuehler, kaltwassersatz } from '../kuehldaten.js';
 
-/** Freie Fläche der Lochtür im Verhältnis zur Schrankfläche: Tür 135 von 300 mm breit gelocht, davon 86 % frei (Rack-Katalog S. 13) */
-const TUER = 0.86 * 135 / 300;
+/** Freie Fläche der Lochtür im Verhältnis zur Schrankfläche: Tür 135 von 300 mm breit gelocht, davon 81 % frei (Rack-Katalog S. 18, 19 und 25) */
+const FREI = 0.81;
+const TUER = FREI * 135 / 300;
 /** Seitliche Öffnungen des SideCoolers: Ausblasfenster und Ansaugschlitz im Verhältnis zur Seitenfläche */
 const seitenAnteil = k => {
   const flaeche = k.oeffnungen.filter(o => ['links', 'rechts'].includes(o.seite)).reduce((s, o) => s + o.b * o.h, 0);
@@ -71,7 +72,7 @@ export const KUEHLUNG = {
     aufstellung: 'rack',
     masse: backMasse,
     // Der Wärmeübertrager liegt hinten im ganzen Luftstrom des Racks
-    luft: v => ({ vorn: v.ansicht === 'rack' ? 0.86 : 1, hinten: 0.86, seiten: 0, oben: 0, unten: 0, getrennt: true }),
+    luft: v => ({ vorn: v.ansicht === 'rack' ? FREI : 1, hinten: FREI, seiten: 0, oben: 0, unten: 0, getrennt: true }),
     kuehlung: v => kuehlungAus(kuehler('backcooler', v)),
     strom: v => stromAus(kuehler('backcooler', v)),
     leergewicht: v => kuehler('backcooler', v).gewicht,
@@ -103,8 +104,9 @@ export const KUEHLUNG = {
       return { watt: k.kwEl * 1000, kw: k.volt * k.ampere * (k.phasen === 3 ? Math.sqrt(3) : 1) / 1000, phasen: k.phasen, ampere: k.ampere, wege: 1 };
     },
     leergewicht: v => kaltwassersatz(v.art === 'inverter' ? v.kwi : v.kw).gewicht ?? null,
-    // Katalog, Datenblätter und Produktseite nennen keinen Wartungsabstand (geprüft 12/2026)
-    wartung: () => null,
+    // Mindestfreiräume der Inverter-Baureihe RVS (Bedienungsanleitung Kaltwassersatz S. 32): eine Seite 1.000, die andere 500, hinten 500, vorn 1.500, bei den zwei größten 3.000. Die Anleitung gehört zu den Vorgängern 7802800 bis 7802830.
+    // Für die Geräte mit Freikühlung nennen Katalog, Datenblätter und Produktseite keinen Abstand (geprüft 12/2026)
+    wartung: v => (v.art === 'inverter' ? { vorn: +v.kwi >= 22 ? 3000 : 1500, hinten: 500, seiten: 1000 } : null),
     bauen: kwsBauen,
   },
   einhausung: {

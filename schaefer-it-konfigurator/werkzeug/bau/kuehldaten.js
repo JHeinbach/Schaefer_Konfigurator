@@ -24,6 +24,7 @@ import { mass } from './masse.js';
 const KAT = 'Cooling-Katalog';
 const CW = 'Bedienungsanleitung SideCooler CW (2022)';
 const DXA = 'Bedienungsanleitung SideCooler DX (2022)';
+const CW60 = 'Bedienungsanleitung SideCooler CW 60 kW (11/2023)';
 const WUE = 'Produktdatenblatt SideCooler CW mit vergrößerter Wärmeübertragerfläche (2017)';
 const BACK = 'Bedienungsanleitung BackCooler';
 const IVU = 'Bedienungsanleitung Inside Ventilation-Unit';
@@ -56,10 +57,14 @@ const R = Object.fromEntries(Object.entries(RECHNUNG).map(([name, eintrag]) => [
 /* ---------- Kühler: Daten mit Beleg ---------- */
 const wasserkuehler = { wasserEin: 18, wasserAus: 24 };
 const GRENZEN_CW = {
-  ...reihe('K', `${CW} S. 15: Vorlauf 4 bis 30 °C, Aufstellort 10 bis 35 °C, höchstens 8 g Wasser je kg Luft`, { vorlauf: [4, 30], raum: [10, 35], feuchte: 8 }),
+  ...reihe('K', `${CW} S. 15: Vorlauf 4 bis 30 °C, Aufstellort 10 bis 35 °C, empfohlen höchstens 8 g Wasser je kg Luft`, { vorlauf: [4, 30], raum: [10, 35], feuchte: 8 }),
   ...reihe('K', `${CW} S. 36: Zuluft 20 bis 27 °C`, { zuluft: [20, 27] }),
 };
 const SCHALL_OFFEN = reihe('K', `${CW} S. 36: offene Ausführung, 1 m Abstand, 50 und 100 % Drehzahl`, { schallHalb: 65, schallVoll: 83 });
+const SCHALL_HPC = {
+  O: reihe('K', `${CW60} S. 41: offene Ausführung, 1 m Abstand, 50 und 100 % Drehzahl`, { schallHalb: 82, schallVoll: 93 }),
+  C: reihe('K', `${CW60} S. 41: geschlossene Ausführung, 1 m Abstand, 50 und 100 % Drehzahl`, { schallHalb: 69, schallVoll: 76 }),
+};
 const SCHALL_ZU = reihe('K', `${CW} S. 36: geschlossene Ausführung, 1 m Abstand, 50 und 100 % Drehzahl`, { schallHalb: 54, schallVoll: 67 });
 
 export const REGISTER_KUEHLER = {
@@ -81,10 +86,13 @@ export const REGISTER_KUEHLER = {
   },
   'sidecooler-hpc': {
     2200: {
-      ...reihe('K', `${KAT} S. 45`, { kw: 60, ...wasserkuehler, m3h: 8.5, kpa: 96, m3hLuft: 8000, watt: 2650, ventilatoren: 5, bar: 6, anschluss: '1 1/2 Zoll', gewicht: { 1200: 210 }, volt: 230, phasen: 1, ampere: 16 }),
+      ...reihe('K', `${KAT} S. 45`, { kw: 60, ...wasserkuehler, m3h: 8.5, kpa: 96, m3hLuft: 8000, watt: 2650, ventilatoren: 5, bar: 6, anschluss: '1 1/2 Zoll', volt: 230, phasen: 1, ampere: 16 }),
+      ...reihe('K', `${KAT} S. 45: 210 kg bei Tiefe 1.200; ${CW60} S. 22: Tiefe 1.400 wiegt 15 kg mehr`, { gewicht: { 1200: 210, 1400: 225 } }),
+      ...reihe('K', `${CW60} S. 42: Druckverlust 82 kPa bei Tiefe 1.200 und 150 kPa bei Tiefe 1.400, jeweils 8,8 m³/h`, { kpaTief: { 1400: 150 } }),
     },
     alle: {
-      ...reihe('A', 'Grenzen wie SideCooler Enterprise, für HPC nicht veröffentlicht', { vorlauf: [4, 30], raum: [10, 35], feuchte: 8, zuluft: [20, 27] }),
+      ...reihe('K', `${CW60} S. 16: Vorlauf 4 bis 30 °C, Aufstellort 10 bis 35 °C, empfohlen höchstens 8 g Wasser je kg Luft`, { vorlauf: [4, 30], raum: [10, 35], feuchte: 8 }),
+      ...reihe('K', `${CW60} S. 41: Zuluft 20 bis 27 °C`, { zuluft: [20, 27] }),
     },
   },
   'sidecooler-dx': {
@@ -99,6 +107,7 @@ export const REGISTER_KUEHLER = {
       ...reihe('K', `${KAT} S. 49: Regelung 40 bis 100 %, Außenluft −15 bis +43 °C, Leitung bis 50 m, Höhenunterschied bis 30 m`, { regelMin: 0.4, aussen: [-15, 43], leitung: 50, hoehenunterschied: 30 }),
       ...reihe('K', `${DXA} S. 18: Zuluft 15 bis 27 °C`, { zuluft: [15, 27] }),
       ...reihe('A', 'Verdampfung im Nennpunkt 14 °C, üblich für Rechnerraumgeräte ohne Entfeuchtung', { verdampfung: 14 }),
+      ...reihe('K', `${KAT} S. 49: Luftdurchsatz bei voller Ventilatorbestückung 6.300 m³/h (H 2.000) und 7.000 m³/h (H 2.200). Die 7.200 m³/h in der Zeile Nennleistung DX 25 liegen darüber, gerechnet wird mit dem kleineren Wert`, { m3hLuftMax: { 2000: 6300, 2200: 7000 } }),
       ...reihe('K', `${KAT} S. 49: Innengerät`, { volt: 230, phasen: 1, ampere: 16 }),
     },
   },
@@ -232,10 +241,16 @@ function sideKuehler(id, v) {
   const bauform = v.bauform || 'O';
   const zeile = dx ? register[v.kw || 15] : register[hoehe] || register[2200];
   const offen = bauform === 'O';
-  const daten = auspacken(register.alle, dx ? {} : offen ? SCHALL_OFFEN : SCHALL_ZU, zeile);
+  const schall = id === 'sidecooler-hpc' ? SCHALL_HPC[offen ? 'O' : 'C'] : offen ? SCHALL_OFFEN : SCHALL_ZU;
+  const daten = auspacken(register.alle, dx ? {} : schall, zeile);
+  if (dx) daten.m3hLuft = Math.min(daten.m3hLuft, daten.m3hLuftMax[hoehe] || daten.m3hLuftMax[2200]);
+  if (daten.kpaTief?.[tiefe]) daten.kpa = daten.kpaTief[tiefe];
   const voll = daten.ventilatoren;
   const module = v.module === undefined || v.module === null || v.module === '' ? voll : Math.min(Number(v.module), hoehe <= 2000 ? 5 : 6);
   if (!dx && !register[hoehe]) daten.annahmen.push(`Für die Höhe ${hoehe} mm gibt es keine Katalogdaten, gerechnet wie 2.200 mm`);
+  if (id === 'sidecooler-enterprise' && tiefe === 1000) daten.annahmen.push(`Katalog S. 41 nennt für Tiefe 1.000 und 1.200 mm dieselbe Leistung. Die Anleitung von 2022 nennt bei 1.000 mm nur ${hoehe <= 2000 ? 25 : 26} kW`);
+  if (id === 'sidecooler-enterprise' && tiefe === 1400) daten.annahmen.push('Für Tiefe 1.400 mm gibt es keine Katalogdaten, gerechnet wie 1.200 mm');
+  if (!dx && module < voll) daten.annahmen.push('Weniger Ventilatormodule: Luftmenge anteilig gerechnet');
   // Weniger Module als im Katalog: Luftmenge und Strom anteilig. DX: die Luftmenge gehört zur Leistung, mehr Module laufen nur langsamer
   const anteil = dx ? Math.min(1, module / voll) : module / voll;
   const grundlast = Math.min(R.grundlast, daten.watt);
@@ -378,7 +393,8 @@ export function kuehlleistung(k, { wasserEin, wasserAus, m3h, luftEin, drehzahl 
   const abstand = zuluft - ein;
   const still = { kw: 0, luftAus: zuluft, watt, m3h: 0, wasserAus: ein, m3hLuft: menge, kpa: 0 };
   if (!(luft > 0) || abstand <= 0) return still;
-  const leistung = m => uebertragen(uaBei(k, menge, m), luft, R.wasser * m, abstand);
+  // Mehr als die Nennleistung sagt kein Hersteller zu, auch wenn die Rechnung bei sehr heißer Rückluft darüber läge
+  const leistung = m => Math.min(k.kwNenn, uebertragen(uaBei(k, menge, m), luft, R.wasser * m, abstand));
   let wassermenge = m3h ?? k.m3h;
   if (m3h === undefined && wasserAus !== undefined) {
     if (wasserAus <= ein || wasserAus >= zuluft) return still;

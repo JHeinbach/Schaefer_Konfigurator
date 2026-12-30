@@ -14,6 +14,7 @@ export function GeraetDialog({ geraet = null, vorgabe = {}, zu }) {
   const auf = k => v => setze(x => ({ ...x, [k]: v }));
   const sichern = () => {
     if (!g.name.trim()) return;
+    if (g.wattMax != null && g.wattMax < g.watt) { melden('Die höchste Leistung muss mindestens so groß sein wie die typische.', { art: 'fehler' }); return; }
     const { name, he, tiefe, kg, watt, wattMax, netzteile, stecker, luft, farbe, front } = g;
     const args = { name: name.trim(), he, tiefe, kg, watt, netzteile, stecker, luft, farbe, front, ...(wattMax != null ? { wattMax } : {}) };
     const id = geraet ? tun('geraet.aendern', { geraet: geraet.id, ...args }) : tun('geraet.neu', args);

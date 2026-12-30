@@ -5,7 +5,7 @@
    setzen(patch)         Ansichtswerte ändern (Modul, Raum, Auswahl …), ohne Rückgängig
    useZ(fn)              Auswahl aus dem Stand; die Komponente zeichnet nur neu, wenn sich das Ergebnis ändert (flacher Vergleich)
    tun(name, args, o)    Befehl aus kern/befehle.js ausführen. o.zusammen = 'schlüssel': gleiche Schritte kurz hintereinander zu einem Rückgängig
-                         zusammenfassen (Ziehen, Tippen); o.werfen: Fehler nicht als Meldung zeigen, sondern werfen. Rückgabe: Wert des Befehls (neue Kennung)
+                         zusammenfassen (Ziehen, Tippen); '#kennung' fasst verschiedene Befehle einer Handlung zusammen; o.werfen: Fehler nicht als Meldung zeigen, sondern werfen. Rückgabe: Wert des Befehls (neue Kennung)
    tunListe(liste, o)    mehrere Befehle [{ name, args }] als ein Schritt
    rueck(), vor()        Rückgängig und Wiederholen
    projektOeffnen(p, o)  Projekt anzeigen, Verlauf leeren
@@ -97,7 +97,7 @@ function uebernehmen(projekt) {
 }
 function merkenFuerZurueck(vorher, titel, zusammen) {
   const letzter = zurueck.at(-1), jetzt = Date.now();
-  if (zusammen && letzter?.zusammen === zusammen && jetzt - letzter.zeit < ZUSAMMEN_MS) letzter.zeit = jetzt;
+  if (zusammen && letzter?.zusammen === zusammen && (zusammen.startsWith('#') || jetzt - letzter.zeit < ZUSAMMEN_MS)) letzter.zeit = jetzt;
   else { zurueck.push({ projekt: vorher, titel, zusammen, zeit: jetzt, auswahl: z.auswahl, raumId: z.raumId }); if (zurueck.length > SCHRITTE) zurueck.shift(); }
   voraus = [];
 }
@@ -111,7 +111,7 @@ function versuchen(fn, werfen) {
 export function tun(name, args = {}, { zusammen = null, werfen = false } = {}) {
   return versuchen(() => {
     const vorher = z.projekt, r = ausfuehren(vorher, name, args);
-    if (r.projekt !== vorher) { merkenFuerZurueck(vorher, BEFEHLE[name].titel, zusammen && `${name}|${zusammen}`); uebernehmen(r.projekt); }
+    if (r.projekt !== vorher) { merkenFuerZurueck(vorher, BEFEHLE[name].titel, zusammen && (zusammen.startsWith('#') ? zusammen : `${name}|${zusammen}`)); uebernehmen(r.projekt); }
     if (r.text) melden(r.text);
     return r.wert;
   }, werfen);

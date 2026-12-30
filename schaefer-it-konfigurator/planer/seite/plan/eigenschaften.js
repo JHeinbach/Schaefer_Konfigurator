@@ -2,7 +2,7 @@
    Rechte Spalte des Moduls Raum: Eigenschaften der Auswahl, ohne Auswahl die des Raums
    ===================================================================== */
 import { buchstabe, FARBEN, platzName } from '../../kern/modell.js';
-import { einbauMerkmale, schrankDaten, freieObjekte } from '../../kern/bruecke.js';
+import { einbauMerkmale, schrankDaten, freieObjekte, raumWerte } from '../../kern/bruecke.js';
 import { raumKennzahlen } from '../../kern/kennzahlen.js';
 import { planbar } from '../../../werkzeug/bau/planbar.js';
 import { Abschnitt, Auswahl, Farbwahl, html, Kennzahl, Knopf, Schalter, Spalte, TextFeld, Wahl, ZahlFeld, Zeile } from '../ui.js';
@@ -36,7 +36,9 @@ function RaumFelder({ raum, projekt }) {
   const g = gaenge(projekt, raum).filter(x => x.art === 'kalt' && x.gang != null);
   const weiten = [...new Set(g.map(x => Math.round(x.gang)))];
   const zahlen = raumKennzahlen(projekt, raum);
-  const kuehlbedarf = zahlen.racks > 0 && zahlen.kaeltereserve < 0;
+  const kuehlbedarf = zahlen.racks > 0 && zahlen.kaeltereserve < -0.05;
+  const raumKw = zahlen.kw - zahlen.eigenWatt / 1000, eigen = zahlen.eigenKw ? ` ${kwText(zahlen.eigenWatt / 1000)} kühlen Schränke mit eigenem Kühlkreis.` : '';
+  const kuehlText = zahlen.kuehlung ? `Kühlung ${kwText(zahlen.kuehlung)} für ${kwText(raumKw)} IT-Last.${eigen}` : raumKw > 0.05 ? `Noch keine Kühlung für ${kwText(raumKw)} IT-Last.${eigen}` : eigen.trim() || 'Noch keine IT-Last.';
   const { flaeche, ecken } = formVon(raum);
   const wand = feld => v => tun('plan.wand', { raum: raum.id, wand: feld === 'breite' ? 1 : 2, um: v - raum[feld] });
   return html`
@@ -59,8 +61,8 @@ function RaumFelder({ raum, projekt }) {
       ${g.length > 0 && html`<${Wahl} name="Gangbreite" wert=${weiten.length === 1 ? weiten[0] : ''} optionen=${GANGBREITEN.map(x => [x, zahl(x)])} onWert=${breite => tun('gang.breite', { raum: raum.id, breite })} />`}
       <${Auswahl} name="SideCooler" wert=${w.kuehlerart} optionen=${[['enterprise', 'Enterprise, Kaltwasser'], ['dx', 'DX, Kältemittel'], ['hpc', 'HPC, Kaltwasser']]} onWert=${setzeW('kuehlerart')} />
       ${w.kuehlerart !== 'dx' && html`<${Wahl} name="Kaltwasser" wert=${w.kaltwasser} optionen=${[['kws', 'Kaltwassersatz'], ['haus', 'Vom Gebäude']]} onWert=${setzeW('kaltwasser')} />`}
-      <${Schalter} name="Schottung" an=${w.schottung === 'ja'} onWert=${an('schottung', 'ja', 'nein')} tipp="Schottsets und Blindblenden trennen kalte und warme Luft." />
-      ${zahlen.racks > 0 && html`<div class=${kuehlbedarf ? 'plan-hinweis warn' : 'plan-hinweis'}><span>${zahlen.kuehlung ? `Kühlung ${kwText(zahlen.kuehlung)} für ${kwText(zahlen.kw)} IT-Last.` : `Noch keine Kühlung für ${kwText(zahlen.kw)} IT-Last.`}</span>${kuehlbedarf && html`<${Knopf} klein onKlick=${() => tun('kuehler.ergaenzen', { raum: raum.id })}>Ergänzen</${Knopf}>`}</div>`}
+      <${Schalter} name="Schottung" an=${raumWerte(projekt, raum).schottung === 'ja'} onWert=${an('schottung', 'ja', 'nein')} tipp="Schottsets und Blindblenden trennen kalte und warme Luft." />
+      ${zahlen.racks > 0 && html`<div class=${kuehlbedarf ? 'plan-hinweis warn' : 'plan-hinweis'}><span>${kuehlText}</span>${kuehlbedarf && raum.reihen.length > 0 && html`<${Knopf} klein onKlick=${() => tun('kuehler.ergaenzen', { raum: raum.id })}>Ergänzen</${Knopf}>`}</div>`}
     </${Abschnitt}>
     <${Abschnitt} id="plan-kabel" titel="Kabel und Strom" offen=${false}>
       <${Auswahl} name="Datentrasse" wert=${w.trasse} optionen=${[['ohne', 'Im Doppelboden'], ['gelb', 'Über den Racks, gelb'], ['orange', 'Über den Racks, orange'], ['schwarz', 'Über den Racks, schwarz']]} onWert=${setzeW('trasse')} />

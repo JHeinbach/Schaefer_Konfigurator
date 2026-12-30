@@ -11,10 +11,11 @@ import { useAuftrag } from './rechner.js';
 import { vorschlaege } from './vorschlaege.js';
 
 const GRAD = v => `${zahl(v, 1)} °C`;
-export const dauerText = s => (s < 60 ? `${Math.max(1, Math.round(s))} Sekunden` : `${Math.floor(s / 60)} min ${String(Math.round(s % 60)).padStart(2, '0')} s`);
+export const dauerText = s => (s < 60 ? (Math.round(s) <= 1 ? '1 Sekunde' : `${Math.round(s)} Sekunden`) : `${Math.floor(s / 60)} min ${String(Math.round(s % 60)).padStart(2, '0')} s`);
 
 /** Das Ergebnis als ein Satz: { art, satz, text } */
 export function urteil(a, s, w) {
+  if (a.fehler) return { art: 'fehler', satz: 'So lässt sich das Klima nicht rechnen.', text: a.fehler };
   if (!a.racks.length) return { art: 'info', satz: a.kreise.length ? 'Alle Schränke haben einen eigenen Kühlkreis.' : 'Noch keine Schränke im Raum.', text: '' };
   const erlaubt = (KLASSEN[a.klasse] || KLASSEN.A1)[1];
   if (!w && !s.dauer) return { art: 'fehler', satz: 'Die Kühlung reicht nicht.', text: `${kwText(s.raum.waerme)} Wärme, ${kwText(s.raum.kuehlungMax)} Kühlung. Der Raum erwärmt sich um etwa ${zahl(s.anstieg, 1)} °C je Minute.` };
@@ -40,13 +41,13 @@ export function Rechts() {
   return html`<${Spalte} seite="rechts" titel="Ergebnis" klasse="klima-rechts" rechts=${html`<${Guete} x=${x} passt=${passt} />`}>
     <div class=${klassen('klima-urteil', u.art)} role="status"><b>${u.satz}</b>${u.text && html`<span>${u.text}</span>`}</div>
     ${a.meldungen.map(t => html`<p class="klima-hinweis" key=${t}><${Symbol} name="info" />${t}</p>`)}
-    ${k.ausfall && html`<${AusfallErgebnis} l=${l} v=${v} />`}
-    ${a.racks.length > 0 && html`
+    ${k.ausfall && !a.fehler && html`<${AusfallErgebnis} l=${l} v=${v} />`}
+    ${a.racks.length > 0 && !a.fehler && html`
       <div class="klima-zahlen">
         <${Kennzahl} eng name="Wärmster Eintritt" wert=${r.raum.max === null || (!w && !s.dauer) ? '–' : zahl(r.raum.max, 1)} einheit="°C" art=${u.art === 'info' ? '' : u.art} />
         <${Kennzahl} eng name="Abluft am Eintritt" wert=${!w && !s.dauer ? '–' : zahl(100 * r.raum.vermischung)} einheit="%" tipp="Anteil warmer Abluft in der angesaugten Luft. 0 % ist ideal." />
         <${Kennzahl} eng name="Wärme" wert=${zahl(r.raum.waerme, r.raum.waerme < 100 ? 1 : 0)} einheit="kW" />
-        <${Kennzahl} eng name="Kühlung möglich" wert=${zahl(r.raum.kuehlungMax, r.raum.kuehlungMax < 100 ? 1 : 0)} einheit="kW" art=${r.raum.kuehlungMax < r.raum.waerme * 0.99 ? 'fehler' : ''} />
+        <${Kennzahl} eng name="Kühlung möglich" wert=${zahl(r.raum.kuehlungMax, r.raum.kuehlungMax < 100 ? 1 : 0)} einheit="kW" tipp="Bei der jetzigen Drehzahl der Ventilatoren und der jetzigen Rückluft. Steigt die Last, laufen die Ventilatoren schneller." art=${r.raum.kuehlungMax < r.raum.waerme * 0.99 ? 'fehler' : ''} />
       </div>
       <${Vorschlaege} l=${l} />
       <${Rangliste} l=${l} r=${r} w=${w} />

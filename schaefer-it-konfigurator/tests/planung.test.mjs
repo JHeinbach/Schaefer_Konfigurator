@@ -58,7 +58,7 @@ test('Raumvorlagen: ohne Überschneidung im Raum, Kaltgänge passen, 3D-Modell u
     const b = raumBauen(w), z = raum.zaehlen(l, w); assert.equal(zaehle(b, 'Systemträger'), z.traeger, `${name}: Systemträger`); assert.equal(Object.keys(raum.TYPEN).filter(raum.istRack).reduce((n, t) => n + zaehle(b, raum.TYPEN[t].name), 0), z.racks, `${name}: Racks`); assert.equal(zaehle(b, 'SideCooler') > 0, z.kuehler > 0); assert.equal(zaehle(b, 'Kaltgangeinhausung'), w.einhausung === 'kalt' ? z.gaenge : 0, `${name}: Gänge`); }
 });
 test('Serverraum: Artikel mit Katalognummern in der richtigen Menge', () => {
-  const w = raumWerte('kaltgang'), z = raum.zaehlen(raum.lesenRaum(w.plan), w), l = evaluate(rdef, w).bom.lines, m = nr => l.find(x => x.sap === nr)?.qty; assert.equal(z.racks, 12); assert.equal(m('B50820123605'), 12); assert.equal(m('510201250'), 2); assert.equal(m('506790200'), 14); assert.equal(m('506341400'), 6); assert.equal(m('506009050'), 12, 'Schottset für Kabelmanager'); assert.equal(m('507976050'), Math.ceil(z.blenden / 10)); assert.equal(m('526000448'), 4); assert.equal(m('B7802770'), 1); assert.equal(m('B7802730'), 2); assert.equal(m('506341700'), 2); assert.equal(m('506340050'), 2); assert.equal(m('506780450'), z.traeger); assert.equal(m('7860206'), 22, 'USV-Rack ohne PDU'); assert.ok(l.every(x => !x.missing));
+  const w = raumWerte('kaltgang'), z = raum.zaehlen(raum.lesenRaum(w.plan), w), l = evaluate(rdef, w).bom.lines, m = nr => l.find(x => x.sap === nr)?.qty; assert.equal(z.racks, 12); assert.equal(m('B50820123605'), 12); assert.equal(m('510201250'), 2); assert.equal(m('506790200'), 14); assert.equal(m('506341400'), 6); assert.equal(m('506009050'), 12, 'Schottset für Kabelmanager'); assert.equal(m('507976050'), Math.ceil(z.blenden / 10)); assert.equal(m('526000448'), 4); assert.equal(m('B7802770'), 1); assert.equal(m('B7802730'), 2); assert.equal(m('506341700'), 2); assert.equal(m('506340050'), 2); assert.equal(m('506780450'), z.traeger); assert.equal((m('7860206') || 0) + (m('7860208') || 0), 22, 'USV-Rack ohne PDU'); assert.deepEqual([m('7860206') || 0, m('7860208') || 0], [z.pdu16, z.pdu32]); assert.ok(l.every(x => !x.missing));
   const offen = evaluate(rdef, { ...w, einhausung: 'ohne', schottung: 'nein' }).bom.lines; assert.ok(offen.some(x => x.sap === '506790100')); assert.ok(!offen.some(x => x.text.startsWith('Schottset'))); assert.ok(!offen.some(x => x.group === 'Kaltgang'));
 });
 test('Kabel im Raum: durchgehend verlegt, nichts steckt ineinander, jede Vorlage', () => {
@@ -114,7 +114,15 @@ test('Netzteile und Steckerart in der Liste passen zum gebauten Gerät', async (
 });
 test('PDU nach Last: eine Einspeisung trägt das ganze Rack', () => {
   assert.equal(aus.einspeisung('7860206').kw.toFixed(1), '10.5'); assert.equal(aus.einspeisung('7860208').kw.toFixed(1), '21.0'); const w = raumWerte('ki'); assert.equal(raum.rackWerte('k', w).pduart, '7860208'); assert.equal(raum.rackWerte('n', w).pduart, '7860206');
-  for (const [id] of raum.RAUMVORLAGEN) for (const pduart of Object.keys(aus.PDU_REIHEN)) { const w = raumWerte(id, { pduart }), l = raum.lesenRaum(w.plan); assert.equal(art(l, w, 'strom').art, 'ok', `${id} ${pduart}`); }
+  for (const [id] of raum.RAUMVORLAGEN) for (const pduart of Object.keys(aus.PDU_REIHEN)) { const w = raumWerte(id, { pduart }), l = raum.lesenRaum(w.plan); const x = art(l, w, 'strom'); assert.notEqual(x.art, 'warnung', `${id} ${pduart}: ${x.text}`); if (x.art === 'info') assert.match(x.text, /Bei Höchstlast/); } // übliche Last passt immer, die Höchstlast nicht bei jedem Rack
+});
+test('Strom je Phase und je 16-A-Gruppe bei Ausfall einer PDU', () => {
+  const b = (n, watt, wege = 2) => ({ watt: n * watt, wattMax: n * watt, c13: wege === 1 ? [2 * n, 0] : [n, n], c19: [0, 0], wege, geraete: Array(n).fill({ typ: 'c13', watt, wattMax: watt, seiten: wege === 1 ? [2, 0] : [1, 1] }) });
+  // 1.800 W über ein Netzteil sind 8,2 A: drei passen auf 3 × 16 A, das vierte Gerät überlastet eine Phase. Auf 3 × 32 A passen sechs, je Gruppe eines mit 16 A Sicherung
+  for (const [nr, n, passt] of [['7860206', 3, true], ['7860206', 4, false], ['7860208', 6, true], ['7860208', 7, false]]) assert.equal(aus.pduPruefen(nr, b(n, 1800)).passt, passt, `${n} × 1.800 W an ${nr}`);
+  assert.equal(aus.pduPruefen('7860206', b(4, 1800)).wo.art, 'phase'); assert.match(aus.engpass(aus.pduPruefen('7860206', b(4, 1800)).wo), /16,5 A, erlaubt sind 16 A/);
+  assert.equal(aus.pduPruefen('7860206', b(4, 1800, 1)).passt, true, 'eine PDU: beide Netzteile teilen sich die Last');
+  const l = aus.pduPruefen('7860208', b(6, 1800)); assert.ok(l.phasen.every(a => Math.abs(a - l.phasen[0]) < 0.01), 'gleich auf L1, L2, L3 verteilt');
 });
 test('Kaltgerätestecker: C20 nur an C19, je Gruppe höchstens 16 A bei Ausfall der anderen PDU, keine Dose fehlt', () => {
   for (const [id] of VORLAGEN) { const w0 = werte({ tiefe: '1200', pdus: '2', pduart: id === 'ki' ? '7860208' : '7860206' }), b = rackBauen(werte({ ...w0, ...vorlage(id, w0), verkabelung: 'ja' })); assert.equal(b.kabelzahl.ohneDose, 0, id); }

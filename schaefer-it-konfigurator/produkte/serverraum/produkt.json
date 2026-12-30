@@ -32,8 +32,8 @@
   "n_dach3": 2,
   "n_traeger": 18,
   "n_trasse": 8,
-  "n_pdu16": 22,
-  "n_pdu32": 0,
+  "n_pdu16": 2,
+  "n_pdu32": 20,
   "n_fuehrung": 12,
   "n_blende": 15,
   "n_rangier": 25,
@@ -83,7 +83,7 @@
      "hpc"
     ]
    },
-   "message": "Den SideCooler HPC gibt es 1.200 mm tief."
+   "message": "Den SideCooler HPC gibt es ab 1.200 mm Tiefe."
   },
   {
    "when": [
@@ -2469,7 +2469,7 @@
      "id": "dx",
      "name": "DX",
      "code": "dx",
-     "zusatz": "Kältemittel R32, 25 kW"
+     "zusatz": "Kältemittel R32, 28 kW"
     },
     {
      "id": "hpc",
@@ -3153,8 +3153,8 @@
     "n_dach3": 2,
     "n_traeger": 18,
     "n_trasse": 8,
-    "n_pdu16": 22,
-    "n_pdu32": 0,
+    "n_pdu16": 2,
+    "n_pdu32": 20,
     "n_fuehrung": 12,
     "n_blende": 15,
     "n_rangier": 25,
@@ -3199,8 +3199,8 @@
     "n_dach3": 6,
     "n_traeger": 52,
     "n_trasse": 24,
-    "n_pdu16": 68,
-    "n_pdu32": 0,
+    "n_pdu16": 4,
+    "n_pdu32": 64,
     "n_fuehrung": 36,
     "n_blende": 43,
     "n_rangier": 74,
@@ -3247,8 +3247,8 @@
     "n_dach3": 0,
     "n_traeger": 7,
     "n_trasse": 3,
-    "n_pdu16": 6,
-    "n_pdu32": 0,
+    "n_pdu16": 2,
+    "n_pdu32": 4,
     "n_fuehrung": 4,
     "n_blende": 6,
     "n_rangier": 10,
@@ -3295,8 +3295,8 @@
     "n_dach3": 2,
     "n_traeger": 18,
     "n_trasse": 8,
-    "n_pdu16": 22,
-    "n_pdu32": 0,
+    "n_pdu16": 2,
+    "n_pdu32": 20,
     "n_fuehrung": 12,
     "n_blende": 15,
     "n_rangier": 25,

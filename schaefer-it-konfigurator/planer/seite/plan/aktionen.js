@@ -147,16 +147,18 @@ export function typEintraege(nimm, { an } = {}) {
   ];
 }
 export const einfuegeMenue = (e, reihe, stelle) => menue(e, typEintraege(ding => hinstellen(ding, { art: 'reihe', reihe, stelle })), { breite: 250 });
+let tausch = 0;
 /** Gewählte Plätze durch einen anderen Typ ersetzen */
 export function ersetzen(ding) {
   const plaetze = z.auswahl.filter(e => e.art === 'platz').map(e => e.id);
   if (!plaetze.length) return;
+  const zusammen = `#tausch${++tausch}`;
   let typ = ding.art === 'K' || ding.art === 'L' ? ding.art : ding.id;
   if (ding.art === 'vorlage') {
     const raum = raumJetzt();
-    typ = tun('schrank.neu', { vorlage: ding.id, werte: { hoehe: raum.w.hoehe, tiefe: raum.w.tiefe, farbe: raum.w.farbe } });
+    typ = tun('schrank.neu', { vorlage: ding.id, werte: { hoehe: raum.w.hoehe, tiefe: raum.w.tiefe, farbe: raum.w.farbe } }, { zusammen });
   }
-  if (typ) tun('platz.ersetzen', { plaetze, typ });
+  if (typ) tun('platz.ersetzen', { plaetze, typ }, { zusammen });
 }
 export const tauschMenue = e => {
   const raum = raumJetzt();

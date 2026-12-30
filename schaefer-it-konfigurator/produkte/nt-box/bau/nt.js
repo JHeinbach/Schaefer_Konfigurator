@@ -269,7 +269,7 @@ export function slimline(b, o) {
   // Montageseite rechts: vier Schlüssellöcher, hinten ein breiter Flansch mit 25-mm-Quadratlochung und Schlitz für den Riegel
   const [lz, ly] = M('slimLoch'), wand = b.gruppe('Montageseite', [B / 2, y, T / 2], { dreh: [0, 90, 0], in: g }), nq = Math.floor((h - 60) / 25), fl = 40;
   b.wanne('Montageseite', STOFF, {
-    b: T, h, t, r: 1.25, kanten: { links: [M('flansch')], rechts: [fl], oben: [12], unten: [12] }, in: wand,
+    b: T - t - 0.8, h, t, r: 1.25, kanten: { links: [M('flansch')], rechts: [fl], oben: [12], unten: [12] }, in: wand,
     loecher: [T / 2 - lz / 2, T / 2 + lz / 2].flatMap(a => [h / 2 - ly / 2, h / 2 + ly / 2].map(c => schluesselloch(a, c, 14, 7, 14, false))),
     kantLoecher: { rechts: [[...(b.fern ? [] : reihe(nq, h / 2 - (nq - 1) * 12.5, 27, 25, 0, (a, c) => feldMitte(a, c, 9.5, 9.5))), langloch(h / 2, 12, 46, 3)]] },
   });
@@ -293,9 +293,10 @@ function winkeltuer(b, g, { B, T, h, y, fest, o }) {
   const d = b.gruppe('Winkeltür', [-B / 2, y, zf], { in: g, bewegung: { art: 'tuer', id: 'winkel', name: 'Winkeltür', winkel: -110 } });
   const seite = b.gruppe('Seite', [0, 0, -w], { dreh: [0, -90, 0], in: d }), hinten = b.gruppe('Rückseite', [bh, 0, -w], { dreh: [0, 180, 0], in: d });
   // Die Ecke ist gekantet: das Seitenblech trägt die Biegung, die Rückseite schließt stumpf an
-  const loch = b.fern ? [] : reihe(n, bh - 36, h / 2 - (n - 1) * st / 2, 0, st, (a, c) => langloch(a, c, sl, sb)), xs = 34, ym = h / 2;
+  const loch = b.fern ? [] : reihe(n, bh - 36, h / 2 - (n - 1) * st / 2, 0, st, (a, c) => langloch(a, c, sl, sb)), xs = 48, ym = h / 2; // Schloss neben dem 40 mm breiten Flansch der Montageseite, die Zunge greift dahinter
   b.wanne('Winkeltür Seite', STOFF, { b: w, h, t, r: 1.25, kanten: { links: [10], rechts: [16], oben: [14], unten: [14] }, in: seite });
-  b.wanne('Winkeltür Rückseite', STOFF, { b: bh - 2.6, h, t, r: 1.25, kanten: { links: [16], oben: [14], unten: [14] }, loecher: [kreis(xs, ym, 22), ...loch], in: hinten });
+  b.wanne('Winkeltür Rückseite', STOFF, { b: bh - 16.6, h, t, r: 1.25, kanten: { links: [9] }, loecher: [kreis(xs, ym, 22), ...loch], in: hinten });
+  for (const yy of [0, h - t]) b.kasten('Winkeltür Rückseite', STOFF, 44, bh - 18, yy, yy + t, -t - 12.6, -t, { in: hinten });
   verschluss(b, hinten, xs, ym, 0, { schloss: 'vorreiber', schild: 'schwarz', s: -1, innen: -t });
   for (const yy of [40, h - 70]) b.zylinder('Scharnierstift', 'zink', 7, 30, [5, yy, -5], 'y', { in: d, still: true });
   if (o.luefter) luefter(b, d, [66, h * 0.72, -w + t + 0.6], '-z', 120, 20);

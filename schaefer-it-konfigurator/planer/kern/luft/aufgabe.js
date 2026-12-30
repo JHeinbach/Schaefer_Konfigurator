@@ -1,7 +1,7 @@
 /* =====================================================================
    Aufgabe: macht aus Projekt, Raum und Lastfall reine Zahlen für die Simulation
    ---------------------------------------------------------------------
-   aufgabe(p, raum, fall) → { raum, racks, kuehler, umluft, platten, gaenge, klotz, kreise, fall, meldungen }
+   aufgabe(p, raum, fall) → { raum, racks, kuehler, umluft, platten, gaenge, klotz, kreise, fall, meldungen, fehler: Text oder null }
    Alle Längen in m, Nullpunkt in Raummitte auf dem fertigen Boden (wie die 3D-Ansicht). Temperaturen °C, Luftmengen m³/s, Leistung W.
    r 0–3 = Richtung der Front wie bei den Reihen (0 vorn +z, 1 rechts +x, 2 hinten −z, 3 links −x). Das Ergebnis lässt sich an den Worker schicken.
    ===================================================================== */
@@ -111,7 +111,7 @@ export function aufgabe(p, raum, wunsch = {}) {
     const s = schichten(d, grund.h, faktor, dicht);
     racks.push({
       ...grund, reihe, nr, links, rechts, watt, kgBlech: d.leergewicht || A.blechKg, kg: d.s.kg, offen: s.offen, schott: s.schott,
-      loch: { vorn: Math.max(0.02, d.luft.vorn ?? 0.86), hinten: Math.max(0.02, d.luft.hinten ?? 0.86), oben: d.luft.oben ?? 0.03 }, he: s.he, v: s.he.reduce((a, q) => a + q.v, 0),
+      loch: { vorn: Math.max(0.02, d.luft.vorn ?? 0.81), hinten: Math.max(0.02, d.luft.hinten ?? 0.81), oben: d.luft.oben ?? 0.03 }, he: s.he, v: s.he.reduce((a, q) => a + q.v, 0),
       waerme: s.he.reduce((a, q) => a + q.w + q.hinten + q.vorn, 0), rueck: null,
     });
   };
@@ -187,10 +187,13 @@ export function aufgabe(p, raum, wunsch = {}) {
   for (const g of gaenge(w.plan, w)) zone[g.b] = zone[g.a];
   for (const q of [...racks, ...kuehler]) q.zone = q.reihe === null ? -1 : zone[q.reihe];
 
+  // Was über die Wand hinausragt, hat keine Luft: dann gibt es nichts zu rechnen
+  const ragt = [...racks, ...kuehler, ...kreise].filter(q => { const [hb, ht] = q.r % 2 ? [q.t / 2, q.b / 2] : [q.b / 2, q.t / 2]; return Math.abs(q.x) + hb > m(raum.breite) / 2 + 0.02 || Math.abs(q.z) + ht > m(raum.tiefe) / 2 + 0.02; });
+  const fehler = ragt.length ? `${ragt.length === 1 ? `${ragt[0].name} ragt` : `${ragt.length} Schränke und Kühler ragen`} über die Wand hinaus. Bitte den Raum vergrößern oder die Reihen verschieben.` : null;
   if (!kuehler.length && !umluft.length && !racks.some(q => q.rueck) && racks.length) meldungen.push('Im Raum steht noch kein Kühler.');
   return {
     raum: { id: raum.id, x0: -m(raum.breite) / 2, x1: m(raum.breite) / 2, z0: -m(raum.tiefe) / 2, z1: m(raum.tiefe) / 2, h: m(raum.hoehe) },
-    racks, kuehler, umluft, platten, gaenge: gang, klotz, kreise, fall, zuluft, klasse: raum.klima?.klasse || 'A1', meldungen,
+    racks, kuehler, umluft, platten, gaenge: gang, klotz, kreise, fall, zuluft, klasse: raum.klima?.klasse || 'A1', meldungen, fehler,
   };
 }
 const quader = (f, y0, y1) => ({ x0: m(f.x0), x1: m(f.x1), z0: m(f.z0), z1: m(f.z1), y0, y1 });

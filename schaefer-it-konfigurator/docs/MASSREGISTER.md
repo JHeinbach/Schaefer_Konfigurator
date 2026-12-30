@@ -6,9 +6,9 @@ Jedes Hauptmaß der 3D-Modelle steht hier genau einmal, mit Herkunft. 3D-Ansicht
 
 | Klasse | Bedeutung | Anzahl | Für die Fertigung |
 |---|---|---|---|
-| K | Katalog oder Datenblatt | 110 | belegt |
+| K | Katalog oder Datenblatt | 115 | belegt |
 | N | Norm | 44 | belegt |
-| Z | aus Katalogzeichnung gemessen | 22 | mit der Fertigungszeichnung abgleichen |
+| Z | aus Katalogzeichnung gemessen | 23 | mit der Fertigungszeichnung abgleichen |
 | F | aus Produktfoto, ± 5 mm (IS-1 eingemessen, ± 1,5 mm) | 113 | **von der Konstruktion bestätigen lassen** |
 | A | Annahme | 16 | **von der Konstruktion festlegen lassen** |
 | O | nicht veröffentlicht | 0 | **Maß fehlt** |
@@ -40,7 +40,7 @@ Wichtig: Kataloge enthalten keine Fertigungszeichnungen. Biegeradien, Innenteile
 | **aus Produktfoto, ± 5 mm (IS-1 eingemessen, ± 1,5 mm)** | | |
 | `is1.rasterloch` | 13 × 11 | Foto eingemessen: Rechteckloch längs × quer, dazwischen Rundloch |
 | `is1.rasterLinie` | 28 | Foto eingemessen: Mitte der Rasterlöcher ab Vorderkante des Rahmens |
-| `is1.winkel` | lippe: 12; front: 26; seite: 42; versatz: 8; hinten: 14,5 | Lochwinkel: Front 26 und Tiefe 56,5 im Foto eingemessen; Aufteilung nach Katalogfoto S. 29 (± 2) |
+| `is1.winkel` | lippe: 12; front: 25; seite: 42; versatz: 8; hinten: 14,5 | Lochwinkel: Front 26 (± 1,5) und Tiefe 56,5 im Foto eingemessen, Front höchstens 25, weil der Slot-InCooler mit 105 mm zwischen Winkel und Rahmen passt ((710 − 2 × 105) / 2 − 225); Aufteilung nach Katalogfoto S. 29 (± 2) |
 | `is1.winkelSchlitz` | 29 × 6,3 × 5,5 | Katalogfoto S. 29: Langloch 29 × 6,3 im 25-mm-Raster, dazwischen Rundloch 5,5 (± 1) |
 | `is1.winkelTiefe` | 50 | Seitenschenkel einfacher Lochwinkel (Zubehöransicht) |
 | `is1.winkelBreite` | 26 | Foto eingemessen: Vorderschenkel 225 bis 251 ab Mitte |
@@ -163,6 +163,9 @@ Wichtig: Kataloge enthalten keine Fertigungszeichnungen. Biegeradien, Innenteile
 - IS-1 Rack: Zeichnungen und CAD-Daten der Konstruktion liegen nicht vor. Nicht im Foto zu sehen und deshalb angenommen: Teilung der Colocation-Türen außer bei H 2.200 dreifach, Lage der Scharniere bei H 1.200 und 1.800, Kabelkanäle und Luftschottung im Colocationrack, innere Biegeradien.
 - IS-1 Rack auf Anfrage, nicht im Konfigurator: Breiten 300, 1.000 und 1.200 mm, Tiefe 1.400 mm, 34, 52 und 56 HE, Sonderfarben.
 - IS-1 Rack, Höhe 1.800 mm: in der Nummernsystematik und bei den Seitenwänden geführt, eigene Türnummern stehen nicht im Katalog.
+- ProtectaCool Rack: Katalog und Flyer nennen nur „IS-1 Rack“ ohne Maße. Gebaut mit 800 × 2.000 × 1.000 mm.
+- SideCooler Enterprise ohne Ventilatormodule (Typenschlüssel Stelle 7, Ziffer 0) ist nicht im Konfigurator.
+- Einhausung mit Sockel H 300: Türverlängerungen gibt es, einen passenden IS-1 Sockel führt der Katalog nicht. Deshalb nicht wählbar.
 - OCP Rack: SCHÄFER nennt keine Maße. Gebaut nach Open Rack V3 (600 × 2.286 × 1.068 mm, Raster 48 mm). Maße, Lochbild und Traglast muss die Konstruktion freigeben.
 
 ## Widersprüche in den Unterlagen
@@ -176,8 +179,17 @@ Wichtig: Kataloge enthalten keine Fertigungszeichnungen. Biegeradien, Innenteile
 - PX Rack, letzter Tabellenblock auf Seite 57 (600 × 2.000 mm, eine Ebene): Die Nummern gehören laut Aufbau zu Breite 800. Diese Zeilen stehen ohne Nummer.
 - PX Rack, Seiten 55 und 59: Die Ebenenabstände passen nicht zu den genannten Schranktiefen.
 - EasyNet PDU: Profilbreite 44 und 44,4 mm, Profiltiefe 44 und 47 mm.
-- Kaltwassersätze Inverter: Die Tabelle nennt vier Baugrößen für sechs Leistungen. Die Zuordnung ist nach der Tabellenlage gewählt.
 - Slot-InCooler: Die Tiefe ist nur als Bereich 934 bis 1.134 mm genannt, zugeordnet zu Racktiefe 1.000 und 1.200 mm.
+- SideCooler Enterprise mit Tiefe 1.000 mm: Der Katalog nennt dieselbe Leistung wie bei 1.200 mm (30 und 40 kW), die Anleitung von 2022 nur 25 und 26 kW. Die Raumplanung rechnet mit den kleineren Werten.
+- SideCooler Enterprise, Druckverlust: Katalog 72 kPa bei 4,5 m³/h und 92 kPa bei 5,8 m³/h. Aus der Tabelle der Anleitung folgen bei denselben Mengen etwa 100 und 170 kPa. Gerechnet wird mit dem Katalog, wichtig für die Auslegung der Pumpe.
+- SideCooler Enterprise, Vorlauf: Die Anleitung nennt an einer Stelle 4 bis 30 °C, an einer anderen 4 bis 20 °C.
+- SideCooler HPC: Betriebsdruck 6 bar im Katalog und 10 bar in der Anleitung, Gewicht 210 und 195 kg bei Tiefe 1.200 mm, Wasser 8,5 und 8,8 m³/h. Übernommen ist der Katalog.
+- SideCooler DX 25: Luftmenge 7.200 m³/h bei Nennleistung, aber höchstens 6.300 (H 2.000) und 7.000 m³/h (H 2.200) bei voller Bestückung. Gerechnet wird mit den kleineren Werten. Außengerät 20 und 25: 129 und 135 kg im Katalog, 196 und 198 kg in der Anleitung.
+- BackCooler: Der Katalog nennt 19, 23 und 30 kW bei Wasser 18/24 °C, die Anleitung (07/2024) dieselben Leistungen bei 15/21 °C. Gerechnet wird mit dem Katalog.
+- InRack DLC Standard: 50 kW bei 4,5 m³/h und 39/44 °C passen nicht zusammen, bei 5 K Erwärmung sind es 26 kW.
+- InRack DLC, Rack: Katalog 1.400 mm Tiefe für beide Ausführungen, die Anleitung zeichnet Standard mit 1.198 mm.
+- Kaltwassersatz mit Freikühlung: Außenluft ab -20 °C und an anderer Stelle Kühlbetrieb bis -15 °C.
+- ProtectaCool: 100 kW je Rack im Katalog (09/2026), bis zu 150 kW im Flyer (05/2026). Übernommen ist der Katalog.
 - RMS 442: Breite 179 mm ohne und 206 mm mit LTE; der Katalog zeigt nur eine Zeichnung.
 - Bei einzelnen Artikeln steht dieselbe Nummer an zwei Ausführungen. Übernommen ist die Nummer aus der Produkttabelle.
 
@@ -256,7 +268,7 @@ Wichtig: Kataloge enthalten keine Fertigungszeichnungen. Biegeradien, Innenteile
 | `is1.ebene` | K | 600: 347; 800: 547; 900: 647; 1000: 747; 1200: 747 | Gesamtkatalog S. 15–19: Ebenenabstand je Tiefe |
 | `is1.traverseT` | K | 2 | Gesamtkatalog S. 14: 19-Zoll-Traversen 2,00 |
 | `is1.profil19` | K | 2 | Gesamtkatalog S. 14: 19-Zoll-Lochwinkel 2,00 |
-| `is1.winkel` | F | lippe: 12; front: 26; seite: 42; versatz: 8; hinten: 14,5 | Lochwinkel: Front 26 und Tiefe 56,5 im Foto eingemessen; Aufteilung nach Katalogfoto S. 29 (± 2) |
+| `is1.winkel` | F | lippe: 12; front: 25; seite: 42; versatz: 8; hinten: 14,5 | Lochwinkel: Front 26 (± 1,5) und Tiefe 56,5 im Foto eingemessen, Front höchstens 25, weil der Slot-InCooler mit 105 mm zwischen Winkel und Rahmen passt ((710 − 2 × 105) / 2 − 225); Aufteilung nach Katalogfoto S. 29 (± 2) |
 | `is1.winkelSchlitz` | F | 29 × 6,3 × 5,5 | Katalogfoto S. 29: Langloch 29 × 6,3 im 25-mm-Raster, dazwischen Rundloch 5,5 (± 1) |
 | `is1.winkelTiefe` | F | 50 | Seitenschenkel einfacher Lochwinkel (Zubehöransicht) |
 | `is1.winkelBreite` | F | 26 | Foto eingemessen: Vorderschenkel 225 bis 251 ab Mitte |
@@ -443,6 +455,12 @@ Wichtig: Kataloge enthalten keine Fertigungszeichnungen. Biegeradien, Innenteile
 | `kuehl.rohrStutzen` | K | 105 × 150 | Bedienungsanleitung SideCooler CW S. 20: Anschlüsse enden 761 ab Vorderkante (105 hinter der Achse), Vorlauf und Rücklauf 150 übereinander |
 | `kuehl.dachRohr` | K | 566 × 220 × 110 | Bedienungsanleitung SideCooler CW S. 20: Ausschnitt im Dach ab Vorderkante, Länge, Breite |
 | `kuehl.kondensatAn` | K | 237,5 × 16,5 | Bedienungsanleitung SideCooler CW S. 20: Kondensatanschluss ab Vorderkante, Außendurchmesser |
+| `kuehl.hpcAchse` | K | 658 | Bedienungsanleitung SideCooler CW 60 kW (11/2023) S. 24: Achse der Rohrbaugruppe 664 ab Türvorderkante, also 658 ab Rahmen |
+| `kuehl.hpcStutzen` | K | 75 × 150 | Bedienungsanleitung SideCooler CW 60 kW (11/2023) S. 23: Anschlüsse enden 739 ab Vorderkante (75 hinter der Achse), Vorlauf und Rücklauf oben 150 übereinander |
+| `kuehl.hpcDachRohr` | K | 581 × 220 × 110 | Bedienungsanleitung SideCooler CW 60 kW (11/2023) S. 24: Ausschnitt im Dach ab Vorderkante, Länge, Breite |
+| `kuehl.hpcKondensat` | K | 266 × 16,5 | Bedienungsanleitung SideCooler CW 60 kW (11/2023) S. 24: Kondensatanschluss ab Vorderkante, Außendurchmesser |
+| `kuehl.hpcRohr` | Z | 66 × 42 | Bedienungsanleitung SideCooler CW 60 kW (11/2023) S. 23 und 24: Innenrohr und Abgang Ø 42 (Maß eingetragen), Außenrohr 66 aus der Zeichnung (± 2) |
+| `kuehl.hpcHoehe` | K | 70 | Bedienungsanleitung SideCooler CW 60 kW (11/2023) S. 23: unterer Anschluss etwa 70 über dem Dach |
 | `kuehl.fenster` | F | 92 × 235 | seitliche Ausblasfenster: Breite, Höhe |
 | `kuehl.schlitz` | F | 70 | seitliche Ansaugöffnung hinten: Breite |
 | `kuehl.wasser` | N | 42,4 | 1 1/4 Zoll: Rohr nach EN 10255 |
@@ -466,7 +484,7 @@ Wichtig: Kataloge enthalten keine Fertigungszeichnungen. Biegeradien, Innenteile
 | `kuehl.manifoldUnten` | F | 115 | Produktfoto: unterste Kupplung 115 über der Unterkante des Rohrs (± 5) |
 | `kuehl.manifoldTri` | F | 50 | Produktfoto: Mitte Tri-Clamp 50 über der Unterkante des Rohrs (± 5) |
 | `kuehl.clamp` | K | 42,2 × 50,5 | Cooling-Katalog S. 63: Tri Clamp 42,2/50,5 |
-| `kuehl.dlc` | K | 442 × 268 × 1.002 | Bedienungsanleitung InRack DLC S. 14: B 442, H 268, T 1.002 |
+| `kuehl.dlc` | K | 442 × 268 × 1.002 | Bedienungsanleitung InRack DLC S. 15: B 442, H 268, T 1.002 |
 | `kuehl.dlcStandard` | K | (66 × 44) × (-66 × 44) × (53 × 109) × (-53 × 109) | Bedienungsanleitung InRack DLC S. 16: Anschlüsse Standard (132 und 106 Abstand, Höhen 44 und 109) |
 | `kuehl.dlcExtreme` | K | (163 × 55,58) × (-163 × 55,58) × (-170 × 153) × (-170 × 226) | Bedienungsanleitung InRack DLC S. 16: Anschlüsse Extreme (192 und 185 ab Rahmen, Höhen 55,58 / 153 / 226) |
 | `kuehl.dlcVorn` | K | 162,5 | Bedienungsanleitung InRack DLC S. 16: 19-Zoll-Ebene 162,5 hinter der Vorderkante |
@@ -474,7 +492,7 @@ Wichtig: Kataloge enthalten keine Fertigungszeichnungen. Biegeradien, Innenteile
 | `kuehl.uqd` | N | 02: 21 × 50; 04: 26 × 60; 06: 30 × 65; 08: 37 × 75 | OCP Universal Quick Disconnect v2.0.0, Tabelle 1: Buchse, größter Durchmesser und größte Länge |
 | `kuehl.dlcFront` | F | haube: 112; fase: 72; rand: 12; anzeige: 142 × 112; schirm: 98 × 58; links: 37 × 32 | Bedienungsanleitung InRack DLC S. 13 und 26 entzerrt (± 4): Tiefe der Fronthaube, Schräge der Frontplatte, Rand, Bedienteil, Bildschirm, Lage beim Extreme |
 | `kuehl.dlcGitter` | F | 41 × 40 × 68,2 × 6 | Bedienungsanleitung InRack DLC S. 26 (± 3): Lüftungsfelder Extreme, Breite, Höhe, Teilung, Anzahl |
-| `kuehl.dlcStufe` | Z | 62 × 100 × 134 × 106 | Bedienungsanleitung InRack DLC S. 16: untere Rückwand 62 (Standard) und 100 (Extreme) zurückgesetzt, Kante um Höhe 122 (± 5). Schräge so gelegt, dass alle Anschlüsse ganz im Blech sitzen: Beginn 134 (Standard) und 106 (Extreme), Annahme |
+| `kuehl.dlcStufe` | Z | 62 × 100 × 134 × 104 | Bedienungsanleitung InRack DLC S. 16: untere Rückwand 62 (Standard) und 100 (Extreme) zurückgesetzt, Kante um Höhe 122 (± 5). Schräge so gelegt, dass alle Anschlüsse ganz im Blech sitzen: Beginn 134 (Standard) und 104 (Extreme), Annahme |
 | `kuehl.kws` | K | 11: 1.700 × 1.025 × 2.121; 15: 1.700 × 1.025 × 2.121; 27: 2.330 × 1.025 × 2.121; 47: 2.330 × 1.025 × 2.221 | Cooling-Katalog S. 69: Länge, Breite, Höhe |
 | `kuehl.inv` | K | 5: 1.126 × 486 × 873; 8: 1.126 × 486 × 873; 13: 1.276 × 522 × 973; 18: 1.126 × 509 × 1.378; 22: 1.276 × 540 × 1.580; 26: 1.276 × 540 × 1.580 | Cooling-Katalog S. 71: Länge, Breite, Höhe; Zuordnung der vier Baugrößen auf sechs Leistungen nach Tabellenlage |
 | `kuehl.dxAussen` | K | 8: 950 × 330 × 943; 10: 1.050 × 370 × 1.338; 15: 1.050 × 370 × 1.338; 20: 1.050 × 370 × 1.338; 25: 1.050 × 370 × 1.338; 4.5: 809 × 300 × 630 | Cooling-Katalog S. 49: Außengerät Breite, Tiefe, Höhe |

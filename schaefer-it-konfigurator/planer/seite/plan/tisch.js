@@ -12,7 +12,7 @@ import { auflage, griffBei } from './auflage.js';
 import { PALETTEN } from './farben.js';
 import { bestuecken, einfuegeMenue, kontextMenue, massEingeben } from './aktionen.js';
 import { fang, gerade, groesseGeste, massGeste, masspunktGeste, messGeste, naechsteEcke, rahmenGeste, rechteckGeste, reihenendeGeste, schiebenGeste, vorlageGeste, wandGeste, ziehenAn } from './gesten.js';
-import { hinstellen, zielVon, zielZeigen } from './einsetzen.js';
+import { hinstellen, letzteHandlung, zielVon, zielZeigen } from './einsetzen.js';
 import { SkalaDialog } from './vorlage.js';
 import { aendern, ansicht, beiPlan, fangSchritt, kameraStand, LINEAL, neueGroesse, nullpunkt, raumGezeigt, ruhe, s, schieben, versteckt, werkzeugSetzen, zoomen, zuRaum } from './stand.js';
 import { punktEinrasten } from './einrasten.js';
@@ -157,7 +157,7 @@ export function tischStarten(el) {
         ende(p, ev) {
           const e2 = hinstellen({ art: w }, zielVon(z.projekt, raumJetzt(), { art: w }, p.x, p.z, { frei: ev.metaKey || ev.ctrlKey }));
           werkzeugSetzen('wahl');
-          if (e2 && w === 'text') textEingeben(e2.id);
+          if (e2 && w === 'text') textEingeben(e2.id, { zusammen: `#text${letzteHandlung()}` });
         },
         abbruch() { aendern(ruhe); },
       };
@@ -178,9 +178,9 @@ export function tischStarten(el) {
   }
   /** Menü am Zeiger statt an der ganzen Fläche */
   const menueOrt = e => ({ type: 'contextmenu', clientX: e.clientX, clientY: e.clientY, preventDefault() {} });
-  function textEingeben(id) {
+  function textEingeben(id, mit = {}) {
     const o = raumJetzt()?.objekte.find(x => x.id === id);
-    if (o) aendern({ eingabe: { id, x: o.x, z: o.z, versatz: [0, 0], text: o.text || '', titel: 'Text', tun: t => tun('objekt.aendern', { objekt: id, text: t || 'Text' }) } });
+    if (o) aendern({ eingabe: { id, x: o.x, z: o.z, versatz: [0, 0], text: o.text || '', titel: 'Text', tun: t => tun('objekt.aendern', { objekt: id, text: t || 'Text' }, mit) } });
   }
 
   function runter(e) {

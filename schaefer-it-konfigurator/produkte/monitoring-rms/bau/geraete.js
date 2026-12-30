@@ -14,7 +14,7 @@ const text = (b, g, t, x, y, w, h, z = 0.06, farbe = '#E8E8E8') => b.schild('Bes
 
 /* ---------- Zutritt ---------- */
 export function elockGriff(b, ziel, art, [x, y, z] = [0, 0, 0]) { // x, y = Mitte des Lochbilds; dahinter Stangenschloss mit kurzen Stangenstücken wie in der EMKA-Darstellung
-  const g = b.gruppe('e-lock Griff', [x, y, z], { in: ziel }), basic = art === '1150', stueck = (xs, y0, y1) => b.kasten('Schließstange 14 × 3', 'zink', xs - 1.5, xs + 1.5, y0, y1, -21, -7, { in: g }); griff(b, g, 0, 0, basic ? 'basic' : art); b.zukauf('stangenschloss', { o: [0, 50, -1.5], u: X, v: NY, in: g, still: true }); stueck(10.2, 32, 128); stueck(-10.2, basic ? -8 : -20, 68);
+  const g = b.gruppe('e-lock Griff', [x, y, z], { in: ziel }), basic = art === '1150', stueck = (xs, y0, y1) => b.kasten('Schließstange 14 × 3', 'zink', xs - 1.5, xs + 1.5, y0, y1, -21, -7, { in: g }); griff(b, g, 0, 0, basic ? 'basic' : art); b.zukauf('stangenschloss', { o: [0, 50, -1.5], u: X, v: NY, ohne: ['Welle'], in: g, still: true }); stueck(10.2, 32, 128); stueck(-10.2, basic ? -8 : -20, 68);
   if (art === 'kabel') b.rohr('Anschlusskabel', 'schwarz', 4.5, [[0, -68, -1], [0, -92, -5], [3, -170, -8], [12, -255, -8]], { ecke: 14, in: g }); return g;
 }
 const EINHEIT = { hid: 'Access Unit HID', funk2: 'Access Wireless EU', control: 'Control Unit', locking: 'Locking Unit 1150' };
@@ -45,7 +45,7 @@ const RMS = { 222: 'RMS 222', 442: 'RMS 442', '442lte': 'RMS 442', 842: 'RMS 842
 export function rms(b, ziel, art, { winkel = true } = {}) {
   const [B, H, T] = M('rms')[art], g = b.gruppe(`iQdata ${RMS[art]}`, [0, 0, 0], { in: ziel }), st = 'lack:9005', gross = art.startsWith('842'), lte = art.endsWith('lte');
   b.wanne('Gehäuse 1 mm', st, { o: [-B / 2, 0, 0], b: B, h: H, t: 1, r: 1, kanten: { links: [T], rechts: [T], oben: [T], unten: [T] }, in: g }); b.kasten('Rückwand', st, -B / 2 + 1.1, B / 2 - 1.1, 1.1, H - 1.1, -T, -T + 1, { in: g });
-  if (gross && winkel) for (const s of [-1, 1]) { b.prisma('19-Zoll-Winkel', st, { o: [s > 0 ? B / 2 : -B / 2 - 21.3, 0.4, -1.5], t: 1.5, kontur: rechteck(0, 0, 21.3, 43.6, 1.5), loecher: [6, 37.8].map(y => langloch(s > 0 ? N.lochbreite / 2 - B / 2 : 21.3 - (N.lochbreite / 2 - B / 2), y, 10, 6.8)), blech: true, in: g }); b.kasten('19-Zoll-Winkel', st, s > 0 ? B / 2 : -B / 2 - 1.5, s > 0 ? B / 2 + 1.5 : -B / 2, 0.4, 44, -40, -1.5, { in: g }); }
+  if (gross && winkel) for (const s of [-1, 1]) { b.prisma('19-Zoll-Winkel', st, { o: [s > 0 ? B / 2 : -B / 2 - 21.3, 0.4, 0], t: 1.5, kontur: rechteck(0, 0, 21.3, 43.6, 1.5), loecher: [6, 37.8].map(y => langloch(s > 0 ? N.lochbreite / 2 - B / 2 : 21.3 - (N.lochbreite / 2 - B / 2), y, 10, 6.8)), blech: true, in: g }); b.kasten('19-Zoll-Winkel', st, s > 0 ? B / 2 : -B / 2 - 1.5, s > 0 ? B / 2 + 1.5 : -B / 2, 0.4, 44, -40, 0, { in: g }); }
   if (art === 'di') { for (const y of [6, 22]) { klemme(b, g, -B / 2 + 12, y, 16, 0, 5.4); klemme(b, g, 8, y, 16, 0, 5.4); } } else if (art === 'ext') { for (let i = 0; i < 8; i++) rj(b, g, -B / 2 + 20 + (i % 4) * 16, 12 + (i / 4 | 0) * 15); for (const y of [12, 27]) rj(b, g, B / 2 - 16, y, 0, 'zink'); } else {
     const x0 = gross ? -B / 2 + 150 : -B / 2 + 14 + (art === '222' ? 36 : 52), n = gross ? 8 : art === '222' ? 2 : 4, zw = gross ? 2 : 1; for (let i = 0; i < n; i++) { const c = Math.floor(i / zw), y = zw === 2 ? 15 + (i % 2) * 15 : H / 2; rj(b, g, x0 + c * 16, y); b.schild('Port', `text|A${i + 1}|#E8E8E8`, { o: [x0 + c * 16 - 8, zw === 2 ? (i % 2 ? 38 : 3) : H - 7, 0.06], b: 16, h: 3.4, in: g }); }
     rj(b, g, -B / 2 + 30, H / 2 - 2, 0, 'zink'); text(b, g, 'LAN', -B / 2 + 18, H - 9, 24, 4); if (art !== '222') { rj(b, g, -B / 2 + (gross ? 66 : 48), H / 2 - 2, 0, 'zink'); text(b, g, 'CAN', -B / 2 + (gross ? 54 : 36), H - 9, 24, 4); }
@@ -89,7 +89,7 @@ function usvEdge(b, g, { he, T, art }) {
     // Linke Hälfte Gitter mit drei geschwungenen Stegen, rechte Hälfte glatte Platte mit zwei Griffmulden
     front({ feld: waben(B / 4 + 2, H / 2, B / 2 - 20, H - 16) }, 'kunststoff:#3B3F43');
     for (const q of [0, 1, 2]) b.rohr('Ziersteg', 'kunststoff:#6A6F73', 3.4, Array.from({ length: 9 }, (_, i) => [-188 + q * 62 + 16 * Math.sin(i / 8 * Math.PI), 8 + i * (H - 16) / 8, zf + 1.2]), { ecke: 6, in: g, still: true });
-    const m = (H - 10) / 2, q = B / 2 - 16, mulde = [[0, 0], [q, 0], [q, m - 17, -1], [q, m + 17], [q, H - 10], [0, H - 10], [0, m + 17, -1], [0, m - 17]];
+    const m = (H - 10) / 2, q = B / 2 - 26, mulde = [[0, 0], [q, 0], [q, m - 17, -1], [q, m + 17], [q, H - 10], [0, H - 10], [0, m + 17, -1], [0, m - 17]];
     b.prisma('Frontplatte glatt', 'matt', { o: [8, 5, zf], t: 5, kontur: vieleck(mulde), in: g });
     if (art === 'haupt') {
       usvAnzeige(b, g, 88, H - 42, zf + 5, 44, 40, 'schwarz');
@@ -103,10 +103,12 @@ function usvEdge(b, g, { he, T, art }) {
     usvAnzeige(b, g, 157, H / 2 + 6, zf + 4, 62, 40, 'alu');
     for (let i = 0; i < 5; i++) b.kasten('Taste', 'grau', 122 + i * 15, 133 + i * 15, 10, 15, zf + 4, zf + 5, { r: 1, achse: 'z', in: g, still: true });
   } else if (art === 'anschluss') {
-    front();
+    const gruppen = [], start = [-122, -122 + 3 * 17.8 + 34];
+    [3, 1].forEach((n, i) => gruppen.push(feldMitte(B / 2 + start[i] + (n - 1) * 8.9, H / 2 - 4, n * 17.8 + 1, 45, 1)));
+    front({ loecher: b.fern ? [] : gruppen });
     let x = -122;
     for (const n of [3, 1, 2]) {
-      for (let i = 0; i < n; i++, x += 17.8) leitungsschutz(b, g, x, H / 2 - 4, zf);
+      for (let i = 0; i < n; i++, x += 17.8) if (n !== 2) leitungsschutz(b, g, x, H / 2 - 4, zf); // die letzten zwei liegen unter der Abdeckung
       x += 34;
     }
     b.kasten('Abdeckung Wartungsschalter', 'schwarz', 26, 74, H / 2 - 14, H / 2 + 34, zf, zf + 14, { r: 3, achse: 'z', in: g });
@@ -144,7 +146,7 @@ export function meldefeld(b, g, farben = ['#5BE04B', '#5BE04B', '#5BE04B'], { he
 /** Powerbox (Unterverteilung mit Festanschluss und Umgehungsschalter): schwarze Front, in der Mitte ein versenktes Band mit Leitungsschutzschaltern, rechts der gelb-rote Hauptschalter */
 export function verteilfeld(b, g, { he = 5, T = 300 } = {}) {
   const H = he * N.he - 0.8, B = N.front, ym = H * 0.5, band = 58, x0 = 24, x1 = 372;
-  b.wanne('Powerbox Front', 'matt', { o: [-B / 2, 0, 4], b: B, h: H, t: 2, r: 2, kanten: { oben: [12], unten: [12] }, loecher: [rechteck(x0, ym - band / 2, x1, ym + band / 2, 2), ...[-1, 1].flatMap(s => [8, H - 8].map(v => langloch(B / 2 + s * N.lochbreite / 2, v, 10, 6.8)))], in: g });
+  b.wanne('Powerbox Front', 'matt', { o: [-B / 2, 0, 4], b: B, h: H, t: 2, r: 2, loecher: [rechteck(x0, ym - band / 2, x1, ym + band / 2, 2), ...[-1, 1].flatMap(s => [8, H - 8].map(v => langloch(B / 2 + s * N.lochbreite / 2, v, 10, 6.8)))], in: g });
   b.kasten('Powerbox Gehäuse', 'zink', -215, 215, 2, H - 2, -T, -36, { in: g });
   b.kant('Bandeinfassung', 'schwarz', { o: [x0 - B / 2, ym, 1.8], u: [0, 1, 0], v: [0, 0, 1], laenge: x1 - x0, punkte: [[-band / 2 - 8, 0], [-band / 2, 0], [-band / 2, -34], [band / 2, -34], [band / 2, 0], [band / 2 + 8, 0]].map(([p, q]) => [-p, q]), t: 1, r: 1, in: g });
   b.kasten('Hutschiene', 'zink', x0 - B / 2 + 4, x1 - B / 2 - 4, ym - 17.5, ym + 17.5, -32, -26, { in: g });

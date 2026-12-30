@@ -43,14 +43,14 @@ function useVergleich({ projekt, raum, ansicht, nr }) {
     if (!id || !fall) return null;
     const a = aufgabe(projekt, raum, sauber(fall));
     const schluessel = kennung(a);
-    return schluessel === nr ? null : { a, nr: schluessel, geht: a.racks.length > 0 && schnellRechnen(a).dauer };
+    return schluessel === nr ? null : { a, nr: schluessel, geht: a.racks.length > 0 && !a.fehler && schnellRechnen(a).dauer };
   }, [id, raum, projekt.schraenke, projekt.geraete, projekt.annahmen, nr]);
 }
 
 export function useSimulation(l) {
   const { a, s, nr, raum, fall, k } = l;
   const [versuch, setzeVersuch] = useState(0);
-  const geht = a.racks.length > 0 && s.dauer;
+  const geht = a.racks.length > 0 && !a.fehler && s.dauer;
   const vergleich = useVergleich(l);
 
   // Anderer Raum: alles von vorn

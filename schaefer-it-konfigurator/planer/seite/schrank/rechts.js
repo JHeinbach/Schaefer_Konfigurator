@@ -7,6 +7,7 @@ import { produkt } from '../../kern/produkte.js';
 import { heDes, heText, nameDes, schrankmasse } from '../../kern/schrankplan.js';
 import { auslastung, schrankHinweise } from '../../kern/schrankwerte.js';
 import { techVon } from '../../kern/technik.js';
+import { engpass } from '../../../werkzeug/bau/auslegung.js';
 import { kgText, kw, kwText, mehrzahl, wattText, zahl } from '../format.js';
 import { Abschnitt, Balken, Farbwahl, html, Info, klassen, Knopf, Schalter, Spalte, Symbol, TextFeld, ZahlFeld } from '../ui.js';
 import { dialog, setzen, tun, useProjekt, useZ, waehlen } from '../zustand.js';
@@ -68,7 +69,7 @@ function Auslastung({ p, s }) {
   const { strom, last, kuehlung, he } = a;
   return html`<div class="schrank-gruppe">
     <${Last} name=${he.einheit === 'OU' ? 'OpenU' : 'Höheneinheiten'} text=${`${zahl(he.voll)} von ${zahl(he.n)}`} anteil=${he.n ? he.voll / he.n : 0} art="" />
-    <${Last} name="Strom" tipp=${strom.max ? `${strom.name}. Fällt ein Weg aus, trägt der andere alles.` : 'Im Schrank ist keine Stromverteilung gewählt.'} text=${strom.max ? `${kw(strom.watt / 1000)} von ${kwText(strom.max)}` : wattText(strom.watt)} anteil=${strom.max ? strom.anteil : null} />
+    <${Last} name="Strom" tipp=${strom.max ? `${strom.name}. ${strom.wege === 1 ? 'Eine PDU, ohne zweite Einspeisung.' : 'Fällt ein Weg aus, trägt der andere alles.'}${strom.wo ? ` Engste Stelle: ${engpass(strom.wo)}.` : ''}` : 'Im Schrank ist keine Stromverteilung gewählt.'} text=${strom.max ? `${kw(strom.watt / 1000)} von ${kwText(strom.max)}` : wattText(strom.watt)} anteil=${strom.max ? strom.anteil : null} />
     ${a.dosen.filter(x => x.max != null).map(x => html`<${Last} key=${x.name} name=${`Dosen ${x.name} je PDU`} text=${`${zahl(Math.max(x.a, x.b))} von ${zahl(x.max)}`} anteil=${x.max ? Math.max(x.a, x.b) / x.max : 2} />`)}
     <${Last} name="Gewicht" tipp=${last.max ? 'Geräte ohne Schrank und Kabel, Traglast laut Katalog.' : 'Für diesen Schrank ist keine Traglast veröffentlicht.'} text=${last.max ? `${zahl(last.kg)} von ${kgText(last.max)}` : kgText(last.kg)} anteil=${last.max ? last.anteil : null} />
     ${kuehlung.max > 0 && html`<${Last} name="Kühlung im Schrank" tipp=${kuehlung.beleg || undefined} text=${`${kw(kuehlung.kw)} von ${kwText(kuehlung.max)}`} anteil=${kuehlung.anteil} />`}

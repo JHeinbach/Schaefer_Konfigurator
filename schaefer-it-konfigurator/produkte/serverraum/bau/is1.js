@@ -166,7 +166,7 @@ export function seitenwand(b, ziel, s, { F, A, C, y0, blech = M('wandBlech'), te
     for (const a of xs) for (const c of ys) b.zukauf('schnellverschluss', { o: [a, c, 0], stoffe: { Schnellverschluss: dunkel ? 'schwarz' : stoff }, in: g, still: true });
     // Dichtung innen an der Wand, sitzt auf der Dichtkante des Rahmens bzw. der Mittelstrebe
     const n0 = 41 - M('wandRand'), dw = 12, aussen = i === 0 ? (s > 0 ? 'rechts' : 'links') : (s > 0 ? 'links' : 'rechts'), innen = teile > 1 ? 12.5 : n0, xl = teile > 1 && aussen === 'rechts' ? innen : n0, xr = teile > 1 && aussen === 'links' ? innen : n0, yd = 41 - rv;
-    b.prisma('Wanddichtung', 'schaum', { o: [0, 0, -blech - 3.6], t: 3.6, kontur: rechteck(xl - dw, yd - dw, breite - xr + dw, h - yd + dw, 14), loecher: [rechteck(xl, yd, breite - xr, h - yd, 5), ...xs.filter(a => (a > xl - dw + 4 && a < xl - 4) || (a > breite - xr + 4 && a < breite - xr + dw - 4)).flatMap(a => ys.map(c => kreis(a, c, 6)))], in: g, still: true }); }
+    b.prisma('Wanddichtung', 'schaum', { o: [0, 0, -blech - 3.6], t: 3.6, kontur: rechteck(xl === n0 ? xl - dw : blech + 1.2, yd - dw, xr === n0 ? breite - xr + dw : breite - blech - 1.2, h - yd + dw, 14), loecher: [rechteck(xl, yd, breite - xr, h - yd, 5), ...xs.filter(a => (a > xl - dw + 4 && a < xl - 4) || (a > breite - xr + 4 && a < breite - xr + dw - 4)).flatMap(a => ys.map(c => kreis(a, c, 6)))], in: g, still: true }); }
 }
 /** Mittelstrebe hinter der Fuge geteilter Seitenwände: Hutprofil zwischen oberem und unterem Holm, Dichtkanten in der Ebene des Rahmens */
 export function strebe(b, ziel, s, { C, BH, p, y0, stoff }) {

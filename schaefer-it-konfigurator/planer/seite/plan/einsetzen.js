@@ -93,7 +93,7 @@ export function zielZeigen(p, raum, ding, ziel, zeiger, zieht = true) {
 }
 
 /** Schranktyp zu einem Ding: vorhandenen nehmen oder anlegen. Rückgabe: Kennung */
-function typFuer(ding) {
+function typFuer(ding, zusammen) {
   const raum = raumJetzt();
   const p = z.projekt;
   if (ding.art === 'typ') return ding.id;
@@ -101,12 +101,15 @@ function typFuer(ding) {
     const v = SCHRANK_VORLAGEN.find(x => x.id === ding.id);
     const werte = raumMerkmale(raum);
     const alt = p.schraenke.find(s => s.name === v.name && s.produkt === 'is1-rack' && Object.entries(werte).every(([k, x]) => String(s.werte[k]) === String(x)));
-    return alt ? alt.id : tun('schrank.neu', { vorlage: ding.id, werte }, { zusammen: 'einsetzen' });
+    return alt ? alt.id : tun('schrank.neu', { vorlage: ding.id, werte }, { zusammen });
   }
-  return tun('schrank.neu', { produkt: ding.id, ...(ding.id === 'is1-rack' ? { werte: raumMerkmale(raum) } : {}) }, { zusammen: 'einsetzen' });
+  return tun('schrank.neu', { produkt: ding.id, ...(ding.id === 'is1-rack' ? { werte: raumMerkmale(raum) } : {}) }, { zusammen });
 }
 const istSchrankProdukt = id => SCHRANKARTEN.some(e => e.id === id);
 
+/** Zähler für Schritte, die zusammen ein Rückgängig ergeben (Schranktyp anlegen und hinstellen) */
+let handlung = 0;
+export const letzteHandlung = () => handlung;
 /** Setzt das Ding ans Ziel und wählt es. Rückgabe: Auswahl oder null */
 export function hinstellen(ding, ziel) {
   aendern(ruhe);
@@ -114,7 +117,7 @@ export function hinstellen(ding, ziel) {
   const vorher = z.projekt;
   let e = null;
   if (ziel.art === 'tuer') e = { art: 'objekt', id: tun('objekt.neu', { raum: raum.id, art: 'tuer', wand: ziel.wand, pos: ziel.pos }) };
-  else if (['saeule', 'block', 'text'].includes(ding.art)) e = { art: 'objekt', id: tun('objekt.neu', { raum: raum.id, art: ding.art, x: ziel.x, z: ziel.z, ...(ding.art === 'block' ? { hoehe: Math.min(8000, raum.hoehe) } : {}) }) };
+  else if (['saeule', 'block', 'text'].includes(ding.art)) e = { art: 'objekt', id: tun('objekt.neu', { raum: raum.id, art: ding.art, x: ziel.x, z: ziel.z, ...(ding.art === 'block' ? { hoehe: Math.min(8000, raum.hoehe) } : {}) }, ding.art === 'text' ? { zusammen: `#text${++handlung}` } : {}) };
   else if (istKuehler(ding)) {
     if (ziel.art === 'reihe') {
       const art = KUEHLER[ding.id];
@@ -129,11 +132,11 @@ export function hinstellen(ding, ziel) {
   } else if (ding.art === 'produkt' && !istSchrankProdukt(ding.id)) {
     e = { art: 'objekt', id: tun('objekt.neu', { raum: raum.id, art: 'produkt', produkt: ding.id, x: ziel.x, z: ziel.z, dreh: ziel.dreh }) };
   } else {
-    const typ = typFuer(ding);
+    const zusammen = `#setzen${++handlung}`, typ = typFuer(ding, zusammen);
     if (!typ) return null;
-    if (ziel.art === 'reihe') e = { art: 'platz', id: tun('platz.einfuegen', { reihe: ziel.reihe.id, typ, stelle: ziel.stelle }) };
-    else if (allein(z.projekt, { art: 'typ', id: typ })) e = { art: 'objekt', id: tun('objekt.neu', { raum: raum.id, art: 'schrank', schrank: typ, x: ziel.x, z: ziel.z, dreh: ziel.dreh }) };
-    else e = { art: 'reihe', id: tun('reihe.neu', { raum: raum.id, x: ziel.x, z: ziel.z, r: Math.round(ziel.dreh / 90) % 4, plaetze: [typ] }) };
+    if (ziel.art === 'reihe') e = { art: 'platz', id: tun('platz.einfuegen', { reihe: ziel.reihe.id, typ, stelle: ziel.stelle }, { zusammen }) };
+    else if (allein(z.projekt, { art: 'typ', id: typ })) e = { art: 'objekt', id: tun('objekt.neu', { raum: raum.id, art: 'schrank', schrank: typ, x: ziel.x, z: ziel.z, dreh: ziel.dreh }, { zusammen }) };
+    else e = { art: 'reihe', id: tun('reihe.neu', { raum: raum.id, x: ziel.x, z: ziel.z, r: Math.round(ziel.dreh / 90) % 4, plaetze: [typ] }, { zusammen }) };
   }
   if (e?.id == null || z.projekt === vorher) return null;
   waehlen(e);

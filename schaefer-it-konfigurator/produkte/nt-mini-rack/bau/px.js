@@ -245,10 +245,9 @@ function verschluss(b, d, x, y, s) {
   const gg = b.gruppe('Griff', [0, 0, 0], { in: d });
   griff(b, gg, x, y, 'standard', { aufdruck: true });
   const yv = y + mass('is1', 'griffAchse');
-  b.dreh('Vorreiber Gehäuse', 'zink', [[24, 12], [30, 7]], [x, yv, -20], 'z', { in: gg, still: true });
+  b.dreh('Vorreiber Gehäuse', 'zink', [[24, 12, 12], [30, 7, 21.6]], [x, yv, -20], 'z', { in: gg, still: true });
   b.kasten('Vorreiber Zunge', 'zink', Math.min(x + s * 45, x - s * 12), Math.max(x + s * 45, x - s * 12), yv - 9, yv + 9, -28, -25, { r: 3, achse: 'z', in: gg });
   if (b.fern) return;
   b.dreh('Sechskantmutter', 'zink', [[13, 5]], [x, yv, -33], 'z', { in: gg, still: true });
-  b.zylinder('Vorreiber Welle', 'zink', 8, 8, [x, yv, -28], 'z', { in: gg, still: true });
-  b.kasten('Schlossgehäuse', 'schwarz', x - 10, x + 10, y - 62, y - 26, -14, -1, { r: 3, achse: 'z', in: gg, still: true });
+  b.zylinder('Vorreiber Welle', 'zink', 8, 3, [x, yv, -25], 'z', { in: gg, still: true });
 }
