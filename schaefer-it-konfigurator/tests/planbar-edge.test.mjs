@@ -15,10 +15,16 @@ const { edgeBauen, edgePlan, filialeBauen, filialPlan, gestell, gestellBauen, GE
 const { belegung, vorlage, lesen } = await import('../werkzeug/bau/belegung.js');
 const { Bau, jedesTeil, umfang, anwenden } = await import('../werkzeug/bau/kern.js');
 const { pruefen } = await import('../werkzeug/durchdringung.mjs');
+const { PDU_ARTEN } = await import('../werkzeug/bau/pdu-arten.js');
+const { einspeisung, zutritt } = await import('../werkzeug/bau/auslegung.js');
 
 const DEF = {};
 for (const id of ['micro-dc', 'mini-dc', 'filialschrank', 'is1-sockelgestell']) DEF[id] = (await import(`../werkzeug/pakete/${id}/def.mjs`)).default;
 const werte = (id, w = {}) => evaluate(DEF[id], { ...DEF[id].start, ...w }).values;
+/** Stückliste als [Menge, Nummer, Text] */
+const liste = (id, w = {}) => evaluate(DEF[id], { ...DEF[id].start, ...w }).bom.lines.map(l => [l.qty, l.sap, l.text]);
+const stueck = (l, nr) => l.filter(x => x[1] === nr).reduce((a, x) => a + x[0], 0);
+const zeile = (l, muster) => l.filter(x => muster.test(x[2]));
 const STAND = [...Object.keys(STUFEN.micro).map(l => ['micro-dc', 'micro', l]), ...Object.keys(STUFEN.mini).map(l => ['mini-dc', 'mini', l])];
 /** Höheneinheiten, die nach Vorbelegung frei sind */
 const frei = (e, v) => { const n = e.felder(v).reduce((a, x) => a + x, 0); return n - e.vorbelegt(v).reduce((a, q) => a + q.hoehe, 0); };
@@ -135,4 +141,79 @@ test('Sockelgestell: Oberkante stimmt für jede Aufbauhöhe, mit und ohne Blende
     assert.ok(Math.abs(oben - +hoehe) <= 2.5, `${hoehe}: ${oben}`);
   }
   for (const breite of ['300', '800']) assert.deepEqual(gestellBauen(werte('is1-sockelgestell', { breite, anzahl: 2 })).hinweise, []);
+});
+test('PDUs passen zum Ausgang der USV: bis 10 kVA einphasig, Micro DC 2 mit RCM und 16 A, für 50 kW nur auf Anfrage', () => {
+  const pdus = (id, leistung) => evaluate(DEF[id], { leistung }).state.pdu.allowed;
+  for (const [id, art, leistung] of STAND) {
+    const l = pdus(id, leistung), S = STUFEN[art][leistung];
+    assert.ok(l.length, `${id} ${leistung}`);
+    if (leistung === '50') { assert.ok(l.every(x => !PDU_ARTEN[x]), 'keine Standard-PDU trägt 50 kW'); continue; }
+    for (const nr of l) assert.equal(PDU_ARTEN[nr].phasen3, S.kva > 10, `${id} ${leistung}: ${nr}`);
+    const start = werte(id, { leistung }).pdu;
+    assert.ok(['7860302', '7860204', '7860206'].includes(start), `${id} ${leistung}: Vorgabe ${start} misst am Eingang`);
+  }
+  assert.ok(pdus('micro-dc', '2').every(nr => PDU_ARTEN[nr].rcm && PDU_ARTEN[nr].eingang === 'c20' && PDU_ARTEN[nr].art !== 'basic'));
+  assert.ok(pdus('micro-dc', '10').some(nr => PDU_ARTEN[nr].rcm), 'RCM wählbar');
+  // Zwei PDUs mit 3 × 32 A tragen bei Ausfall einer keine 50 kW
+  assert.ok(einspeisung('7860208').kw < 50);
+  assert.equal(EDGE['micro-dc'].strom(werte('micro-dc', { leistung: '50' })).pdu, null);
+});
+test('Stückliste Micro und Mini DC: je Rack PDUs, Montagesets, Griffe, Sockel; Sensoren und Lösung vollständig', () => {
+  for (const [id, art, leistung] of STAND) {
+    const racks = EDGE[id].felder(werte(id, { leistung })).length, kuehler = STUFEN[art][leistung].teile.includes('s');
+    const l = liste(id, { leistung, sockel: 'g300', schloss: 'kabel' }), wo = `${id} ${leistung} kW`;
+    assert.equal(stueck(l, '7782740'), 2 * racks, `${wo}: Montagesets`);
+    assert.equal(stueck(l, '7809000'), 2 * racks, `${wo}: Griffe`);
+    assert.deepEqual(zeile(l, /^Sockelgestell 300 mm/).map(x => x[0]), kuehler ? [racks, 1] : [racks], `${wo}: Sockelgestelle`);
+    assert.deepEqual(zeile(liste(id, { leistung, sockel: '100' }), /^Sockel H 100 mm/).map(x => x[0]), kuehler ? [racks, 1] : [racks]);
+    assert.equal(zeile(l, /^USV/).length, 1);
+    assert.equal(zeile(l, /Lösch- und Meldeeinheit/).length, racks > 2 ? 1 : 0, `${wo}: weitere Löscheinheit wie im Modell`);
+    assert.equal(stueck(l, '7808100'), racks - 1, `${wo}: Erweiterungseinheiten nach der Anleitung (8, 16, 24, 32 Anschlüsse)`);
+    assert.equal(zeile(l, /^Sensoren zum RMS/).length, leistung === '2' ? 0 : 1);
+    assert.equal(stueck(l, '7869999'), leistung === '2' ? 2 : 0);
+    assert.ok(!l.some(x => /undefined|\{|e-lock Griff, e-lock|Sockel Sockel/.test(x[2])), wo);
+  }
+  const usv = (id, leistung) => zeile(liste(id, { leistung }), /^USV/)[0][2];
+  assert.equal(usv('micro-dc', '6'), 'USV 6 kVA, 12 min bei 4,2 kW');
+  assert.equal(usv('mini-dc', '30'), 'USV 30 kVA, 22 min bei 24 kW');
+  assert.equal(EDGE['mini-dc'].strom(werte('mini-dc', { leistung: '30' })).minutenBei, 24);
+});
+test('e-lock: Steuergeräte zu Funk und Kabel, keine zum Griff mit eigenem Leser, keine doppelt', () => {
+  assert.deepEqual(zutritt('kabel', [2, 2, 2, 2]), { access: 4, funk: 0, locking: 0, control: 1, netzteil: 2 });
+  assert.deepEqual(zutritt('funk', Array(36).fill(2)), { access: 0, funk: 1, locking: 0, control: 1, netzteil: 1 });
+  assert.deepEqual(zutritt('basic', Array(5).fill(2)), { access: 0, funk: 0, locking: 2, control: 1, netzteil: 1 });
+  assert.equal(zutritt('kabel', Array(33).fill(2)).control, 2, 'höchstens 32 Access Units je Control Unit');
+  assert.ok(Object.values(zutritt('allein', [2])).every(n => n === 0));
+  const l = liste('mini-dc', { leistung: '30', schloss: 'kabel' });
+  assert.deepEqual(['7809100', '7809130', '7809350'].map(nr => stueck(l, nr)), [4, 1, 2]);
+  assert.deepEqual(['7809120', '7809130', '7809350'].map(nr => stueck(liste('filialschrank', { schloss: 'funk' }), nr)), [1, 1, 1]);
+  assert.equal(stueck(liste('filialschrank', { schloss: 'funk', steuer: 'da' }), '7809130'), 0);
+  assert.equal(stueck(liste('micro-dc', { schloss: 'allein' }), '7809130'), 0);
+});
+test('Kühldaten der Lösungen kommen aus dem gültigen Katalog', () => {
+  const k = (id, w) => EDGE[id].kuehlung(werte(id, w));
+  assert.deepEqual([k('micro-dc', { leistung: '6' })].map(x => [x.m3hLuft, x.m3hWasser, x.watt]), [[1500, 1.1, 650]]);
+  assert.deepEqual([k('mini-dc', { leistung: '10' })].map(x => [x.m3hLuft, x.m3hWasser, x.watt]), [[3000, 2.2, 1300]]);
+  assert.equal(k('mini-dc', { leistung: '30' }).watt, 1020);
+  assert.equal(k('micro-dc', { leistung: '50' }).watt, 3020, 'SideCooler und bis 2 kW im InRack DLC');
+  assert.equal(EDGE['micro-dc'].strom(werte('micro-dc', { leistung: '50' })).watt, 3020);
+  assert.equal(k('filialschrank', { tuer: 'glas' }), null, 'ohne Lüfter ist keine Leistung belegt');
+  assert.equal(k('filialschrank', { tuer: 'zu' }).kw, 1.5);
+});
+test('Gewicht und Schall nur, wo die Anleitung denselben Aufbau nennt; Hinweise auf 50 kW und Sockelgestell', () => {
+  const e = EDGE['micro-dc'];
+  for (const leistung of ['2', '6', '10', '50']) assert.equal(e.leergewicht(werte('micro-dc', { leistung })), null);
+  assert.equal(EDGE['mini-dc'].leergewicht(werte('mini-dc', { leistung: '10' })), null);
+  assert.equal(EDGE['mini-dc'].leergewicht(werte('mini-dc', { leistung: '30' })), 1374);
+  assert.deepEqual(['2', '6', '10', '50'].map(leistung => e.schall(werte('micro-dc', { leistung }))), [null, 82, 82, null]);
+  assert.match(e.hinweis(werte('micro-dc', { leistung: '50' })), /PDUs für 50 kW/);
+  assert.match(e.hinweis(werte('micro-dc', { sockel: 'g300' })), /2\.000 kg/);
+  assert.equal(e.hinweis(werte('micro-dc', {})), '');
+});
+test('Texte nennen die freien Höheneinheiten für beide Höhen', () => {
+  for (const [id, , leistung] of STAND) {
+    const text = DEF[id].characteristics.find(c => c.id === 'leistung').values.find(v => v.id === leistung).zusatz;
+    const [hoch, niedrig] = ['2200', '2000'].map(hoehe => frei(EDGE[id], werte(id, { leistung, hoehe })));
+    assert.ok(text.includes(`${hoch} HE frei, bei 2.000 mm Höhe ${niedrig}`), `${id} ${leistung}: ${text}`);
+  }
 });

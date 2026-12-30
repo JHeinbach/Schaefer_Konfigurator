@@ -132,6 +132,10 @@ test('OCP Rack im Planer: Bilanz, Kühlung und Strom', () => {
   assert.ok(e.kuehlung({ ...v, kuehlung: 'beide' }).kw > 150);
   const p = e.strom(v);
   assert.deepEqual([p.kw, p.phasen, p.ampere, p.wege], [30, 3, 32, 2]);
+  // Je Einschub ein Eingang (Open Rack V3 Power Shelf Rev 1.0.1, 4.1.1): Fällt ein Netz aus, bleibt die Hälfte
+  assert.deepEqual([p.einspeisungen, p.kwEinWeg], [2, 15]);
+  const eins = e.strom({ ...v, powershelf: 1, bestueckung: '7o4' });
+  assert.deepEqual([eins.kw, eins.wege, eins.kwEinWeg], [15, 1, 0]);
   assert.deepEqual(e.felder(v), [44]);
   assert.deepEqual(e.felder({ ...v, art: 'misch' }), [16, 29]);
   assert.equal(bilanz([]).watt, 0);

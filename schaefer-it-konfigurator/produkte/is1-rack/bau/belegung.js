@@ -8,7 +8,7 @@
    ===================================================================== */
 import { TECHNIK } from './technik.js';
 import { bodenTiefe } from './einbau.js';
-import { N } from './masse.js';
+import { mass, N } from './masse.js';
 
 /** Einbauten von SCHÄFER: Kennung → Name, Merkmal mit der Anzahl */
 export const EINBAU = {
@@ -18,14 +18,21 @@ export const EINBAU = {
 export const HE_ZAHL = { 1200: 25, 1800: 38, 2000: 43, 2200: 47 }, HE_JE_FACH = { 2: { 600: { 2000: 20, 2200: 22 }, 800: { 2000: 21, 2200: 23 } }, 3: { 600: { 2000: 13, 2200: 14 }, 800: { 2000: 13, 2200: 15 } } };
 /** Höheneinheiten je Abteil, von unten */
 export const heFelder = w => { const k = { colo2: 2, colo3: 3 }[w.art] || 1; return k > 1 ? Array(k).fill(HE_JE_FACH[k][w.breite]?.[w.hoehe] || 13) : [HE_ZAHL[w.hoehe] || 43]; };
-export const heVon = (id, w = {}) => TECHNIK[id]?.he ?? (id === 'xr' && w.rangierart === 'stahl2' ? 2 : id === 'xs' ? Number(w.schublade) || 1 : id === 'xt' ? Number(w.brand) || 1 : 1);
+export const heVon = (id, w = {}) => TECHNIK[id]?.he ?? (id === 'xr' && w.rangierart === 'stahl2' ? 2 : id === 'xs' ? schubladeHe(w) : id === 'xt' ? Number(w.brand) || 1 : 1);
 export const nameVon = id => (TECHNIK[id] || EINBAU[id])?.name || id;
 export const lesen = t => String(t || '').split('.').map(x => /^(\d{1,3})([a-z][a-z0-9])$/.exec(x)).filter(m => m && (TECHNIK[m[2]] || EINBAU[m[2]])).map(m => ({ he: +m[1], id: m[2] }));
 export const schreiben = l => [...l].sort((a, b) => a.he - b.he).map(x => `${x.he}${x.id}`).join('.');
 /** Größte Einbautiefe ab der vorderen 19-Zoll-Ebene; 60 mm bleiben hinten für Stecker und Kabel. Andere Schränke als das IS-1 geben ihren Wert als w.platzTiefe mit (planbar.js: platzTiefe(v)) */
 export const platzTiefe = w => Number(w.platzTiefe) || Number(w.tiefe) - 3 - (w.art?.startsWith('colo') && w.breite === '600' && w.tiefe === '1200' ? 162 : 112) - 60;
+/** Gilt für diesen Schrank die Tiefe des IS-1? Andere Schränke bringen eine eigene platzTiefe mit */
+const wieIs1 = ({ platzTiefe: eigen, ...ohne }) => !eigen || Number(eigen) === platzTiefe(ohne);
+/** Höhe der Dokumentenschublade: Die mit 1 HE passt nur bis 640 mm Ebenenabstand, tiefere IS-1 Racks (ab 900 mm) bekommen die mit 2 HE */
+export function schubladeHe(w) {
+  if (Number(w.schublade) === 2) return 2;
+  return wieIs1(w) && mass('is1', 'ebene')[w.tiefe] > mass('ein', 'schubladeEbene') ? 2 : 1;
+}
 /** Warum ein Gerät nicht in dieses Rack passt, sonst '' */
-export function hindernis(id, w) { const t = TECHNIK[id]; if (!t) return ''; const p = platzTiefe(w); if (t.tiefe <= p) return ''; const { platzTiefe: eigen, ...ohne } = w, wieIs1 = !eigen || Number(eigen) === platzTiefe(ohne), n = wieIs1 ? ['800', '900', '1000', '1200'].find(T => t.tiefe <= platzTiefe({ ...ohne, tiefe: T })) : null; return `${t.tiefe.toLocaleString('de-DE')} mm tief, dafür braucht das Rack ${n ? `${Number(n).toLocaleString('de-DE')} mm` : 'mehr'} Tiefe.`; }
+export function hindernis(id, w) { const t = TECHNIK[id]; if (!t) return ''; const p = platzTiefe(w); if (t.tiefe <= p) return ''; const { platzTiefe: eigen, ...ohne } = w, n = wieIs1(w) ? ['800', '900', '1000', '1200'].find(T => t.tiefe <= platzTiefe({ ...ohne, tiefe: T })) : null; return `${t.tiefe.toLocaleString('de-DE')} mm tief, dafür braucht das Rack ${n ? `${Number(n).toLocaleString('de-DE')} mm` : 'mehr'} Tiefe.`; }
 const anzahl = w => { const n = k => Number(w[k]) || 0; return { xl: w.leuchte === 'ja' ? 1 : 0, xt: w.brand && w.brand !== 'ohne' ? 1 : 0, xm: w.monitoring === 'ja' ? 1 : 0, xr: n('rangier'), xb: n('buerstenblenden'), xs: w.schublade && w.schublade !== 'ohne' ? 1 : 0, xa: n('auszugboeden'), xf: n('fachboeden'), x0: n('blenden') }; };
 
 /** Plan und Merkmale → { plaetze: [{ he, id, hoehe, feld, unten, fest }], frei, kein: [Kennung …], n }. fest = Lage steht im Plan, kein = passt nicht.
@@ -42,7 +49,7 @@ export function belegung(w, felder = heFelder(w), gesperrt = []) {
   let frei = 0; for (let i = 1; i <= n; i++) if (!voll[i]) frei++; return { plaetze: plaetze.sort((a, b) => b.he - a.he), frei, kein, n, start };
 }
 /** Angaben für die Bauteile aus einbau.js */
-export const einbauAngaben = (id, w, abstand) => ({ xl: { art: 'leuchte' }, xr: { art: 'rangierpanel', variante: w.rangierart || 'kunststoff' }, xb: { art: 'buerstenblende' }, xs: { art: 'schublade', he: Number(w.schublade) || 1 }, xa: { art: 'fachboden', auszug: true, tiefe: bodenTiefe(abstand, true) }, xf: { art: 'fachboden', tiefe: bodenTiefe(abstand, false) || 400 }, x0: { art: 'blindblende', he: 1 }, xt: { art: 'titanus', he: Number(w.brand) || 1 }, xm: { art: 'rms' } })[id];
+export const einbauAngaben = (id, w, abstand) => ({ xl: { art: 'leuchte' }, xr: { art: 'rangierpanel', variante: w.rangierart || 'kunststoff' }, xb: { art: 'buerstenblende' }, xs: { art: 'schublade', he: schubladeHe(w) }, xa: { art: 'fachboden', auszug: true, tiefe: bodenTiefe(abstand, true) }, xf: { art: 'fachboden', tiefe: bodenTiefe(abstand, false) || 400 }, x0: { art: 'blindblende', he: 1 }, xt: { art: 'titanus', he: Number(w.brand) || 1 }, xm: { art: 'rms' } })[id];
 
 /* ---------- Vorlagen ---------- */
 /** Fertige Bestückung von oben nach unten; '-' = 1 HE frei, nach '|' von unten nach oben (Schweres steht unten). Geräte, die zu tief sind, werden durch ein flacheres ersetzt oder weggelassen */

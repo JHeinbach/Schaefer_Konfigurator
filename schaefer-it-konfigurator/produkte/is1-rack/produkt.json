@@ -780,6 +780,124 @@
     ]
    },
    "message": "Systemträger für Kabeltrassen gibt es für 1.000 und 1.200 mm tiefe Racks."
+  },
+  {
+   "when": [
+    {
+     "c": "schottung",
+     "in": [
+      "ja"
+     ]
+    },
+    {
+     "c": "breite",
+     "in": [
+      "600"
+     ]
+    },
+    {
+     "c": "tiefe",
+     "in": [
+      "600",
+      "800",
+      "900"
+     ]
+    }
+   ],
+   "then": {
+    "c": "boden",
+    "only": [
+     "ohne"
+    ]
+   },
+   "message": "Neben dem Schottset braucht es ein Bodenmodul, das 400 mm kürzer ist als der Schrank. Das gibt es in dieser Größe nicht."
+  },
+  {
+   "when": [
+    {
+     "c": "schottung",
+     "in": [
+      "ja"
+     ]
+    },
+    {
+     "c": "breite",
+     "in": [
+      "700"
+     ]
+    },
+    {
+     "c": "tiefe",
+     "in": [
+      "600",
+      "800",
+      "900",
+      "1000",
+      "1200"
+     ]
+    }
+   ],
+   "then": {
+    "c": "boden",
+    "only": [
+     "ohne"
+    ]
+   },
+   "message": "Neben dem Schottset braucht es ein Bodenmodul, das 400 mm kürzer ist als der Schrank. Das gibt es in dieser Größe nicht."
+  },
+  {
+   "when": [
+    {
+     "c": "schottung",
+     "in": [
+      "ja"
+     ]
+    },
+    {
+     "c": "breite",
+     "in": [
+      "800"
+     ]
+    },
+    {
+     "c": "tiefe",
+     "in": [
+      "600",
+      "800",
+      "900"
+     ]
+    }
+   ],
+   "then": {
+    "c": "boden",
+    "only": [
+     "ohne"
+    ]
+   },
+   "message": "Neben dem Schottset braucht es ein Bodenmodul, das 400 mm kürzer ist als der Schrank. Das gibt es in dieser Größe nicht."
+  },
+  {
+   "when": [
+    {
+     "c": "tiefe",
+     "in": [
+      "900",
+      "1000",
+      "1200"
+     ]
+    },
+    {
+     "c": "schublade",
+     "in": [
+      "1"
+     ]
+    }
+   ],
+   "then": {
+    "c": "schublade",
+    "set": "2"
+   },
+   "message": "Die Schublade mit 1 HE passt nur bis 640 mm Abstand der 19-Zoll-Ebenen, das sind Schränke bis 800 mm Tiefe."
   }
  ],
  "positions": [
@@ -6192,7 +6310,7 @@
   {
    "id": "boden",
    "role": "option",
-   "name": "Bodenmodul {boden.name}",
+   "name": "{boden.name}",
    "qty": 1,
    "keys": [
     "breite",
@@ -6432,6 +6550,120 @@
      "notIn": [
       "ohne"
      ]
+    },
+    {
+     "c": "schottung",
+     "notIn": [
+      "ja"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "boden-schott",
+   "role": "option",
+   "name": "{boden.name}, 400 mm kürzer als der Schrank",
+   "qty": 1,
+   "keys": [
+    "breite",
+    "tiefe",
+    "boden"
+   ],
+   "rows": [
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "1000",
+      "boden": "kabel"
+     },
+     "sap": "507006060",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "1000",
+      "boden": "zu"
+     },
+     "sap": "509606000",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "1200",
+      "boden": "kabel"
+     },
+     "sap": "507006080",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "600",
+      "tiefe": "1200",
+      "boden": "zu"
+     },
+     "sap": "509608000",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "1000",
+      "boden": "kabel"
+     },
+     "sap": "507008060",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "1000",
+      "boden": "zu"
+     },
+     "sap": "508806000",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "1200",
+      "boden": "kabel"
+     },
+     "sap": "507008080",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "800",
+      "tiefe": "1200",
+      "boden": "zu"
+     },
+     "sap": "508808000",
+     "price": null
+    }
+   ],
+   "group": "Zubehör",
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "server",
+      "netz",
+      "netzluft"
+     ]
+    },
+    {
+     "c": "boden",
+     "notIn": [
+      "ohne"
+     ]
+    },
+    {
+     "c": "schottung",
+     "in": [
+      "ja"
+     ]
     }
    ]
   },
@@ -6513,6 +6745,816 @@
      ]
     }
    ]
+  },
+  {
+   "id": "steuer-funk-funk-1",
+   "role": "option",
+   "name": "Access Wireless EU",
+   "qty": "1 * ({vorn.griffe} + {hinten.griffe}) * (3 - ({vorn.griffe} + {hinten.griffe})) / 2",
+   "sap": "7809120",
+   "text": "Access Wireless EU",
+   "when": [
+    {
+     "c": "schloss",
+     "in": [
+      "funk"
+     ]
+    },
+    {
+     "c": "steuer",
+     "in": [
+      "mit"
+     ]
+    },
+    {
+     "c": "art",
+     "in": [
+      "server",
+      "netz",
+      "netzluft",
+      "ip54"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "steuer-funk-control-1",
+   "role": "option",
+   "name": "Control Unit",
+   "qty": "1 * ({vorn.griffe} + {hinten.griffe}) * (3 - ({vorn.griffe} + {hinten.griffe})) / 2",
+   "sap": "7809130",
+   "text": "Control Unit",
+   "when": [
+    {
+     "c": "schloss",
+     "in": [
+      "funk"
+     ]
+    },
+    {
+     "c": "steuer",
+     "in": [
+      "mit"
+     ]
+    },
+    {
+     "c": "art",
+     "in": [
+      "server",
+      "netz",
+      "netzluft",
+      "ip54"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "steuer-funk-netzteil-1",
+   "role": "option",
+   "name": "Netzteil 12 V DC",
+   "qty": "1 * ({vorn.griffe} + {hinten.griffe}) * (3 - ({vorn.griffe} + {hinten.griffe})) / 2",
+   "sap": "7809350",
+   "text": "Netzteil 12 V DC",
+   "when": [
+    {
+     "c": "schloss",
+     "in": [
+      "funk"
+     ]
+    },
+    {
+     "c": "steuer",
+     "in": [
+      "mit"
+     ]
+    },
+    {
+     "c": "art",
+     "in": [
+      "server",
+      "netz",
+      "netzluft",
+      "ip54"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "steuer-kabel-access-1",
+   "role": "option",
+   "name": "Access Unit HID",
+   "qty": "1 * ({vorn.griffe} + {hinten.griffe}) * (3 - ({vorn.griffe} + {hinten.griffe})) / 2",
+   "sap": "7809100",
+   "text": "Access Unit HID",
+   "when": [
+    {
+     "c": "schloss",
+     "in": [
+      "kabel"
+     ]
+    },
+    {
+     "c": "steuer",
+     "in": [
+      "mit"
+     ]
+    },
+    {
+     "c": "art",
+     "in": [
+      "server",
+      "netz",
+      "netzluft",
+      "ip54"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "steuer-kabel-control-1",
+   "role": "option",
+   "name": "Control Unit",
+   "qty": "1 * ({vorn.griffe} + {hinten.griffe}) * (3 - ({vorn.griffe} + {hinten.griffe})) / 2",
+   "sap": "7809130",
+   "text": "Control Unit",
+   "when": [
+    {
+     "c": "schloss",
+     "in": [
+      "kabel"
+     ]
+    },
+    {
+     "c": "steuer",
+     "in": [
+      "mit"
+     ]
+    },
+    {
+     "c": "art",
+     "in": [
+      "server",
+      "netz",
+      "netzluft",
+      "ip54"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "steuer-kabel-netzteil-1",
+   "role": "option",
+   "name": "Netzteil 12 V DC",
+   "qty": "1 * ({vorn.griffe} + {hinten.griffe}) * (3 - ({vorn.griffe} + {hinten.griffe})) / 2",
+   "sap": "7809350",
+   "text": "Netzteil 12 V DC",
+   "when": [
+    {
+     "c": "schloss",
+     "in": [
+      "kabel"
+     ]
+    },
+    {
+     "c": "steuer",
+     "in": [
+      "mit"
+     ]
+    },
+    {
+     "c": "art",
+     "in": [
+      "server",
+      "netz",
+      "netzluft",
+      "ip54"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "steuer-basic-locking-1",
+   "role": "option",
+   "name": "Locking Unit 1150",
+   "qty": "1 * ({vorn.griffe} + {hinten.griffe}) * (3 - ({vorn.griffe} + {hinten.griffe})) / 2",
+   "sap": "7809140",
+   "text": "Locking Unit 1150",
+   "when": [
+    {
+     "c": "schloss",
+     "in": [
+      "basic"
+     ]
+    },
+    {
+     "c": "steuer",
+     "in": [
+      "mit"
+     ]
+    },
+    {
+     "c": "art",
+     "in": [
+      "server",
+      "netz",
+      "netzluft",
+      "ip54"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "steuer-basic-control-1",
+   "role": "option",
+   "name": "Control Unit",
+   "qty": "1 * ({vorn.griffe} + {hinten.griffe}) * (3 - ({vorn.griffe} + {hinten.griffe})) / 2",
+   "sap": "7809130",
+   "text": "Control Unit",
+   "when": [
+    {
+     "c": "schloss",
+     "in": [
+      "basic"
+     ]
+    },
+    {
+     "c": "steuer",
+     "in": [
+      "mit"
+     ]
+    },
+    {
+     "c": "art",
+     "in": [
+      "server",
+      "netz",
+      "netzluft",
+      "ip54"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "steuer-basic-netzteil-1",
+   "role": "option",
+   "name": "Netzteil 12 V DC",
+   "qty": "1 * ({vorn.griffe} + {hinten.griffe}) * (3 - ({vorn.griffe} + {hinten.griffe})) / 2",
+   "sap": "7809350",
+   "text": "Netzteil 12 V DC",
+   "when": [
+    {
+     "c": "schloss",
+     "in": [
+      "basic"
+     ]
+    },
+    {
+     "c": "steuer",
+     "in": [
+      "mit"
+     ]
+    },
+    {
+     "c": "art",
+     "in": [
+      "server",
+      "netz",
+      "netzluft",
+      "ip54"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "steuer-funk-funk-2",
+   "role": "option",
+   "name": "Access Wireless EU",
+   "qty": "1 * ({vorn.griffe} + {hinten.griffe}) * (3 - ({vorn.griffe} + {hinten.griffe})) / 2",
+   "sap": "7809120",
+   "text": "Access Wireless EU",
+   "when": [
+    {
+     "c": "schloss",
+     "in": [
+      "funk"
+     ]
+    },
+    {
+     "c": "steuer",
+     "in": [
+      "mit"
+     ]
+    },
+    {
+     "c": "art",
+     "in": [
+      "colo2"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "steuer-funk-control-2",
+   "role": "option",
+   "name": "Control Unit",
+   "qty": "1 * ({vorn.griffe} + {hinten.griffe}) * (3 - ({vorn.griffe} + {hinten.griffe})) / 2",
+   "sap": "7809130",
+   "text": "Control Unit",
+   "when": [
+    {
+     "c": "schloss",
+     "in": [
+      "funk"
+     ]
+    },
+    {
+     "c": "steuer",
+     "in": [
+      "mit"
+     ]
+    },
+    {
+     "c": "art",
+     "in": [
+      "colo2"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "steuer-funk-netzteil-2",
+   "role": "option",
+   "name": "Netzteil 12 V DC",
+   "qty": "1 * ({vorn.griffe} + {hinten.griffe}) * (3 - ({vorn.griffe} + {hinten.griffe})) / 2",
+   "sap": "7809350",
+   "text": "Netzteil 12 V DC",
+   "when": [
+    {
+     "c": "schloss",
+     "in": [
+      "funk"
+     ]
+    },
+    {
+     "c": "steuer",
+     "in": [
+      "mit"
+     ]
+    },
+    {
+     "c": "art",
+     "in": [
+      "colo2"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "steuer-kabel-access-2",
+   "role": "option",
+   "name": "Access Unit HID",
+   "qty": "2 * ({vorn.griffe} + {hinten.griffe}) * (3 - ({vorn.griffe} + {hinten.griffe})) / 2",
+   "sap": "7809100",
+   "text": "Access Unit HID",
+   "when": [
+    {
+     "c": "schloss",
+     "in": [
+      "kabel"
+     ]
+    },
+    {
+     "c": "steuer",
+     "in": [
+      "mit"
+     ]
+    },
+    {
+     "c": "art",
+     "in": [
+      "colo2"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "steuer-kabel-control-2",
+   "role": "option",
+   "name": "Control Unit",
+   "qty": "1 * ({vorn.griffe} + {hinten.griffe}) * (3 - ({vorn.griffe} + {hinten.griffe})) / 2",
+   "sap": "7809130",
+   "text": "Control Unit",
+   "when": [
+    {
+     "c": "schloss",
+     "in": [
+      "kabel"
+     ]
+    },
+    {
+     "c": "steuer",
+     "in": [
+      "mit"
+     ]
+    },
+    {
+     "c": "art",
+     "in": [
+      "colo2"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "steuer-kabel-netzteil-2",
+   "role": "option",
+   "name": "Netzteil 12 V DC",
+   "qty": "1 * ({vorn.griffe} + {hinten.griffe}) * (3 - ({vorn.griffe} + {hinten.griffe})) / 2",
+   "sap": "7809350",
+   "text": "Netzteil 12 V DC",
+   "when": [
+    {
+     "c": "schloss",
+     "in": [
+      "kabel"
+     ]
+    },
+    {
+     "c": "steuer",
+     "in": [
+      "mit"
+     ]
+    },
+    {
+     "c": "art",
+     "in": [
+      "colo2"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "steuer-basic-locking-2",
+   "role": "option",
+   "name": "Locking Unit 1150",
+   "qty": "1 * ({vorn.griffe} + {hinten.griffe}) * (3 - ({vorn.griffe} + {hinten.griffe})) / 2",
+   "sap": "7809140",
+   "text": "Locking Unit 1150",
+   "when": [
+    {
+     "c": "schloss",
+     "in": [
+      "basic"
+     ]
+    },
+    {
+     "c": "steuer",
+     "in": [
+      "mit"
+     ]
+    },
+    {
+     "c": "art",
+     "in": [
+      "colo2"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "steuer-basic-control-2",
+   "role": "option",
+   "name": "Control Unit",
+   "qty": "1 * ({vorn.griffe} + {hinten.griffe}) * (3 - ({vorn.griffe} + {hinten.griffe})) / 2",
+   "sap": "7809130",
+   "text": "Control Unit",
+   "when": [
+    {
+     "c": "schloss",
+     "in": [
+      "basic"
+     ]
+    },
+    {
+     "c": "steuer",
+     "in": [
+      "mit"
+     ]
+    },
+    {
+     "c": "art",
+     "in": [
+      "colo2"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "steuer-basic-netzteil-2",
+   "role": "option",
+   "name": "Netzteil 12 V DC",
+   "qty": "1 * ({vorn.griffe} + {hinten.griffe}) * (3 - ({vorn.griffe} + {hinten.griffe})) / 2",
+   "sap": "7809350",
+   "text": "Netzteil 12 V DC",
+   "when": [
+    {
+     "c": "schloss",
+     "in": [
+      "basic"
+     ]
+    },
+    {
+     "c": "steuer",
+     "in": [
+      "mit"
+     ]
+    },
+    {
+     "c": "art",
+     "in": [
+      "colo2"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "steuer-funk-funk-3",
+   "role": "option",
+   "name": "Access Wireless EU",
+   "qty": "1 * ({vorn.griffe} + {hinten.griffe}) * (3 - ({vorn.griffe} + {hinten.griffe})) / 2",
+   "sap": "7809120",
+   "text": "Access Wireless EU",
+   "when": [
+    {
+     "c": "schloss",
+     "in": [
+      "funk"
+     ]
+    },
+    {
+     "c": "steuer",
+     "in": [
+      "mit"
+     ]
+    },
+    {
+     "c": "art",
+     "in": [
+      "colo3"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "steuer-funk-control-3",
+   "role": "option",
+   "name": "Control Unit",
+   "qty": "1 * ({vorn.griffe} + {hinten.griffe}) * (3 - ({vorn.griffe} + {hinten.griffe})) / 2",
+   "sap": "7809130",
+   "text": "Control Unit",
+   "when": [
+    {
+     "c": "schloss",
+     "in": [
+      "funk"
+     ]
+    },
+    {
+     "c": "steuer",
+     "in": [
+      "mit"
+     ]
+    },
+    {
+     "c": "art",
+     "in": [
+      "colo3"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "steuer-funk-netzteil-3",
+   "role": "option",
+   "name": "Netzteil 12 V DC",
+   "qty": "1 * ({vorn.griffe} + {hinten.griffe}) * (3 - ({vorn.griffe} + {hinten.griffe})) / 2",
+   "sap": "7809350",
+   "text": "Netzteil 12 V DC",
+   "when": [
+    {
+     "c": "schloss",
+     "in": [
+      "funk"
+     ]
+    },
+    {
+     "c": "steuer",
+     "in": [
+      "mit"
+     ]
+    },
+    {
+     "c": "art",
+     "in": [
+      "colo3"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "steuer-kabel-access-3",
+   "role": "option",
+   "name": "Access Unit HID",
+   "qty": "3 * ({vorn.griffe} + {hinten.griffe}) * (3 - ({vorn.griffe} + {hinten.griffe})) / 2",
+   "sap": "7809100",
+   "text": "Access Unit HID",
+   "when": [
+    {
+     "c": "schloss",
+     "in": [
+      "kabel"
+     ]
+    },
+    {
+     "c": "steuer",
+     "in": [
+      "mit"
+     ]
+    },
+    {
+     "c": "art",
+     "in": [
+      "colo3"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "steuer-kabel-control-3",
+   "role": "option",
+   "name": "Control Unit",
+   "qty": "1 * ({vorn.griffe} + {hinten.griffe}) * (3 - ({vorn.griffe} + {hinten.griffe})) / 2",
+   "sap": "7809130",
+   "text": "Control Unit",
+   "when": [
+    {
+     "c": "schloss",
+     "in": [
+      "kabel"
+     ]
+    },
+    {
+     "c": "steuer",
+     "in": [
+      "mit"
+     ]
+    },
+    {
+     "c": "art",
+     "in": [
+      "colo3"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "steuer-kabel-netzteil-3",
+   "role": "option",
+   "name": "Netzteil 12 V DC",
+   "qty": "2 * ({vorn.griffe} + {hinten.griffe}) * (3 - ({vorn.griffe} + {hinten.griffe})) / 2",
+   "sap": "7809350",
+   "text": "Netzteil 12 V DC",
+   "when": [
+    {
+     "c": "schloss",
+     "in": [
+      "kabel"
+     ]
+    },
+    {
+     "c": "steuer",
+     "in": [
+      "mit"
+     ]
+    },
+    {
+     "c": "art",
+     "in": [
+      "colo3"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "steuer-basic-locking-3",
+   "role": "option",
+   "name": "Locking Unit 1150",
+   "qty": "1 * ({vorn.griffe} + {hinten.griffe}) * (3 - ({vorn.griffe} + {hinten.griffe})) / 2",
+   "sap": "7809140",
+   "text": "Locking Unit 1150",
+   "when": [
+    {
+     "c": "schloss",
+     "in": [
+      "basic"
+     ]
+    },
+    {
+     "c": "steuer",
+     "in": [
+      "mit"
+     ]
+    },
+    {
+     "c": "art",
+     "in": [
+      "colo3"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "steuer-basic-control-3",
+   "role": "option",
+   "name": "Control Unit",
+   "qty": "1 * ({vorn.griffe} + {hinten.griffe}) * (3 - ({vorn.griffe} + {hinten.griffe})) / 2",
+   "sap": "7809130",
+   "text": "Control Unit",
+   "when": [
+    {
+     "c": "schloss",
+     "in": [
+      "basic"
+     ]
+    },
+    {
+     "c": "steuer",
+     "in": [
+      "mit"
+     ]
+    },
+    {
+     "c": "art",
+     "in": [
+      "colo3"
+     ]
+    }
+   ],
+   "group": "Zubehör"
+  },
+  {
+   "id": "steuer-basic-netzteil-3",
+   "role": "option",
+   "name": "Netzteil 12 V DC",
+   "qty": "1 * ({vorn.griffe} + {hinten.griffe}) * (3 - ({vorn.griffe} + {hinten.griffe})) / 2",
+   "sap": "7809350",
+   "text": "Netzteil 12 V DC",
+   "when": [
+    {
+     "c": "schloss",
+     "in": [
+      "basic"
+     ]
+    },
+    {
+     "c": "steuer",
+     "in": [
+      "mit"
+     ]
+    },
+    {
+     "c": "art",
+     "in": [
+      "colo3"
+     ]
+    }
+   ],
+   "group": "Zubehör"
   },
   {
    "id": "schott",
@@ -6896,6 +7938,24 @@
      ]
     }
    ]
+  },
+  {
+   "id": "rangierraum",
+   "role": "option",
+   "name": "Vordere 19-Zoll-Ebene 162 mm hinter der Vorderkante einbauen (Kabelmanager)",
+   "qty": 1,
+   "sap": "",
+   "text": "Vordere 19-Zoll-Ebene 162 mm hinter der Vorderkante einbauen (Kabelmanager)",
+   "when": [
+    {
+     "c": "kabel",
+     "in": [
+      "manager"
+     ]
+    }
+   ],
+   "group": "Zubehör",
+   "missing": "ignore"
   },
   {
    "id": "systemtraeger",
@@ -7434,6 +8494,24 @@
     }
    ],
    "group": "Sicherheit"
+  },
+  {
+   "id": "sensoren",
+   "role": "option",
+   "name": "Sensoren zum RMS nach Planung: Temperatur, Feuchte, Türen",
+   "qty": 1,
+   "sap": "",
+   "text": "Sensoren zum RMS nach Planung: Temperatur, Feuchte, Türen",
+   "when": [
+    {
+     "c": "monitoring",
+     "in": [
+      "ja"
+     ]
+    }
+   ],
+   "group": "Sicherheit",
+   "missing": "ignore"
   }
  ],
  "name": "IS-1 Rack",
@@ -7890,6 +8968,36 @@
      "zusatz": "öffnet per Signal, 12 V"
     }
    ]
+  },
+  {
+   "id": "steuer",
+   "name": "Steuergeräte zum e-lock",
+   "group": "tueren",
+   "default": "mit",
+   "values": [
+    {
+     "id": "mit",
+     "name": "mit",
+     "code": "mit",
+     "zusatz": "RFID-Karten extra"
+    },
+    {
+     "id": "da",
+     "name": "schon vorhanden",
+     "code": "da"
+    }
+   ],
+   "showIf": [
+    {
+     "c": "schloss",
+     "in": [
+      "funk",
+      "kabel",
+      "basic"
+     ]
+    }
+   ],
+   "neutral": "mit"
   },
   {
    "id": "dach",
@@ -8485,7 +9593,7 @@
      "id": "ja",
      "name": "iQdata RMS 842+",
      "code": "ja",
-     "zusatz": "1 HE, 8 Sensoren"
+     "zusatz": "1 HE, 8 Anschlüsse, Sensoren extra"
     }
    ]
   },

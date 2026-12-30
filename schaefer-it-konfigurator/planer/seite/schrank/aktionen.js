@@ -173,7 +173,7 @@ export function neuerSchrankMenue(e) {
 const produktStart = id => produkt(id)?.start || {};
 export async function schrankLoeschen(s) {
   const n = orteVon(z.projekt, s.id).length, imGang = z.projekt.raeume.some(r => r.w.einhausung === 'kalt' && r.reihen.length > 1 && r.reihen.some(q => q.plaetze.some(t => t.typ === s.id)));
-  if (n && !await fragen({ titel: `${s.name} löschen?`, text: `Der Schrank steht ${n} Mal in den Räumen und wird auch dort entfernt.${imGang ? ' An seiner Stelle bleibt eine Lücke, die Einhausung des Gangs passt dann nicht mehr.' : ''}`, ja: 'Löschen', gefahr: true })) return;
+  if (n && !await fragen({ titel: `${s.name} löschen?`, text: `Der Schrank steht ${n} Mal in den Räumen und wird auch dort entfernt.${!imGang ? '' : s.bestueckung.length && s.produkt === 'is1-rack' ? ' Im Kaltgang bleibt dafür ein leeres Rack stehen, damit die Einhausung passt.' : ' An seiner Stelle bleibt eine Lücke, die Einhausung des Gangs passt dann nicht mehr.'}`, ja: 'Löschen', gefahr: true })) return;
   tun('schrank.loeschen', { schrank: s.id, mitExemplaren: true });
 }
 export const schrankKopieren = s => {

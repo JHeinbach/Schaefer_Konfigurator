@@ -43,7 +43,7 @@ export function vorschlaege(projekt, raum, fall, s) {
     const r = nachBefehl('kuehler.ergaenzen', { raum: raum.id });
     dazu({ id: 'kuehler', titel: 'Kühler ergänzen', text: 'Setzt so viele SideCooler in die Reihen, wie die Last braucht.', probe: null, tun: [{ name: 'kuehler.ergaenzen', args: { raum: raum.id } }] }, r?.e);
   }
-  if ((fall.luefter || 0) < 100 && raum.reihen.some(q => q.plaetze.some(t => t.typ === 'K'))) dazu({ id: 'luefter', titel: 'Kühler auf volle Drehzahl', text: 'Mehr Kaltluft als die Geräte ansaugen. Kostet Strom und ist lauter.', probe: { luefter: 100 }, tun: null }, mitFall({ luefter: 100 }));
+  if ((fall.luefter ?? raum.klima?.luefter ?? 0) < 100 && raum.reihen.some(q => q.plaetze.some(t => t.typ === 'K'))) dazu({ id: 'luefter', titel: 'Kühler auf volle Drehzahl', text: 'Mehr Kaltluft als die Geräte ansaugen. Kostet Strom und ist lauter.', probe: { luefter: 100 }, tun: [{ name: 'klima.uebernehmen', args: { raum: raum.id, luefter: 100 } }] }, mitFall({ luefter: 100 }));
   if (raum.reihen.some(q => q.plaetze.some(t => t.typ === 'K')) && lastVerteilen(projekt, raum).tausch > 0) {
     const r = nachBefehl('klima.last.verteilen', { raum: raum.id });
     dazu({ id: 'last', titel: 'Starke Schränke neben die Kühler', text: 'Tauscht Plätze gleich großer Schränke.', probe: null, tun: [{ name: 'klima.last.verteilen', args: { raum: raum.id } }] }, r?.e);

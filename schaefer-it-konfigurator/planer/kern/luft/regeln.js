@@ -5,13 +5,19 @@
    Ausfall             Zeit bis 32 °C, wenn ein Kühler oder der Strom der Kühlung ausfällt
    Gerechnet wird immer mit der Schnellrechnung: gleiche Planung, gleicher Hinweis. Genauer ist die Simulation im Modul Klima.
    ===================================================================== */
+import { gaenge } from '../../../werkzeug/bau/raumplan.js';
 import { kuehlerErgaenzen } from '../../../werkzeug/bau/raumpruefung.js';
 import { raumWerte } from '../bruecke.js';
 import { REGELN } from '../pruefung.js';
-import { EMPFOHLEN, KLASSEN } from './annahmen.js';
+import { ANNAHME, EMPFOHLEN, KLASSEN } from './annahmen.js';
 import { ausfaelle, schnell } from './index.js';
 
-const grad = v => `${v.toLocaleString('de-DE', { maximumFractionDigits: 0 })} °C`;
+const grad = v => `${v.toLocaleString('de-DE', { maximumFractionDigits: 1 })} °C`;
+/** So weit über 27 °C ist es ein Grenzfall: halbe typische Abweichung der Schnellrechnung von der Simulation */
+const GRENZFALL = ANNAHME.unsicherheit / 2;
+const UEBER = 0.05;   // ab hier zählt eine Grenze als überschritten, wie im Modul Klima (seite/klima/rechts.js)
+/** Erwärmung ohne ausreichende Kühlung; kleine Werte je Stunde, damit nie „0 °C je Minute“ dasteht */
+export const anstiegText = v => (v >= 0.95 ? `etwa ${grad(v)} je Minute` : `etwa ${grad(Math.max(0.1, v * 60))} je Stunde`);
 export const dauerText = s => (s < 60 ? (Math.round(s) <= 1 ? '1 Sekunde' : `${Math.round(s)} Sekunden`) : s < 120 ? 'gut 1 Minute' : `${Math.floor(s / 60)} Minuten`);
 
 export function klimaRegeln(p, raum) {
@@ -21,20 +27,38 @@ export function klimaRegeln(p, raum) {
   const aus = [];
   const erlaubt = KLASSEN[raum.klima?.klasse] || KLASSEN.A1;
   const quelle = 'Schnellrechnung, ASHRAE TC 9.9. Genauer im Modul Klima';
-  const ohne = raum.w.einhausung !== 'kalt' && raum.reihen.length > 1;
   const w = raumWerte(p, raum);
+  const ohne = raum.w.einhausung !== 'kalt' && gaenge(w.plan, w).some(g => g.passt);
   const ergaenzen = raum.reihen.length && kuehlerErgaenzen(w.plan, w) ? { titel: 'Kühler ergänzen', befehl: 'kuehler.ergaenzen', args: { raum: raum.id } } : null;   // nur, wenn der Befehl etwas tut
-  const vorschlag = ohne ? { titel: 'Kaltgang einhausen', befehl: 'raum.aendern', args: { raum: raum.id, w: { einhausung: 'kalt' } } } : ergaenzen;
-  if (!s.dauer) aus.push({ id: 'klima-eintritt', bereich: 'luft', art: 'fehler', titel: 'Lufteintritt', wert: '', text: `Die Kühlung führt die Wärme nicht ab. Der Raum erwärmt sich um etwa ${s.anstieg.toLocaleString('de-DE', { maximumFractionDigits: 1 })} °C je Minute.`, vorschlag, quelle });
-  else if (s.raum.max > EMPFOHLEN[1] + 0.5) {
-    const zuWarm = s.racks.filter(r => r.max > EMPFOHLEN[1] + 0.5);
-    const schlimm = s.raum.max > erlaubt[1] + 0.5;
+  // Volle Drehzahl nur anbieten, wenn sie spürbar hilft
+  const drehzahl = () => {
+    if ((raum.klima?.luefter ?? 0) >= 100 || !raum.reihen.some(q => q.plaetze.some(t => t.typ === 'K'))) return null;
+    const e = schnell(p, raum, { luefter: 100 });
+    return e.dauer && (!s.dauer || e.raum.max < s.raum.max - 0.8) ? { titel: 'Kühler mit voller Drehzahl', befehl: 'klima.uebernehmen', args: { raum: raum.id, luefter: 100 } } : null;
+  };
+  const zuWarmImRaum = !s.dauer || s.raum.max > EMPFOHLEN[1] + UEBER;
+  const vorschlag = !zuWarmImRaum ? null : ohne ? { titel: 'Kaltgang einhausen', befehl: 'raum.aendern', args: { raum: raum.id, w: { einhausung: 'kalt' } } } : ergaenzen || drehzahl();
+  if (!s.dauer) aus.push({ id: 'klima-eintritt', bereich: 'luft', art: 'fehler', titel: 'Lufteintritt', wert: '', text: `Die Kühlung führt die Wärme nicht ab. Der Raum erwärmt sich um ${anstiegText(s.anstieg)}.`, vorschlag, quelle });
+  else if (zuWarmImRaum) {
+    const zuWarm = s.racks.filter(r => r.max > EMPFOHLEN[1] + UEBER);
+    const schlimm = s.raum.max > erlaubt[1] + UEBER;
+    const knapp = !schlimm && s.raum.max <= EMPFOHLEN[1] + GRENZFALL;
     const rack = s.racks.find(r => r.id === s.raum.maxRack);
+    const wer = zuWarm.length === 1 ? `${rack?.name || 'Ein Schrank'} saugt` : `${zuWarm.length} Schränke saugen`;
+    const grenze = schlimm ? `Erlaubt sind ${grad(erlaubt[1])}.` : `Empfohlen sind höchstens ${grad(EMPFOHLEN[1])}.`;
     aus.push({
-      id: 'klima-eintritt', bereich: 'luft', art: schlimm ? 'fehler' : 'warnung', titel: 'Lufteintritt', wert: grad(s.raum.max), text: `${zuWarm.length === 1 ? `${rack?.name || 'Ein Schrank'} saugt` : `${zuWarm.length} Schränke saugen`} oben zu warme Luft an, geschätzt bis ${grad(s.raum.max)}. ${schlimm ? `Erlaubt sind ${grad(erlaubt[1])}.` : `Empfohlen sind höchstens ${grad(EMPFOHLEN[1])}.`}`,
+      id: 'klima-eintritt', bereich: 'luft', art: schlimm ? 'fehler' : knapp ? 'info' : 'warnung', titel: 'Lufteintritt', wert: grad(s.raum.max), bereichOeffnen: 'klima',
+      text: `${wer} oben zu warme Luft an, geschätzt bis ${grad(s.raum.max)}. ${grenze}${knapp ? ' Das ist ein Grenzfall, die Simulation im Bereich Klima rechnet genauer.' : ''}`,
       ziel: rack ? { art: 'platz', id: rack.id } : null, vorschlag, quelle,
     });
-  } else aus.push({ id: 'klima-eintritt', bereich: 'luft', art: 'ok', titel: 'Lufteintritt', wert: grad(s.raum.max), text: `Alle Schränke saugen Luft unter ${grad(Math.max(EMPFOHLEN[1], Math.ceil(s.raum.max)))} an.`, quelle });
+  } else aus.push({ id: 'klima-eintritt', bereich: 'luft', art: 'ok', titel: 'Lufteintritt', wert: grad(s.raum.max), text: `Der wärmste Eintritt liegt bei ${grad(s.raum.max)}. Empfohlen sind höchstens ${grad(EMPFOHLEN[1])}.`, quelle });
+  if (s.raum.zuluft < EMPFOHLEN[0] - UEBER) {
+    const zuKalt = s.raum.zuluft < erlaubt[0] - UEBER;
+    aus.push({
+      id: 'klima-kalt', bereich: 'luft', art: zuKalt ? 'warnung' : 'info', titel: 'Zuluft kälter als nötig', wert: grad(s.raum.zuluft), text: `${zuKalt ? `Erlaubt sind mindestens ${grad(erlaubt[0])}.` : `Empfohlen sind ${grad(EMPFOHLEN[0])} bis ${grad(EMPFOHLEN[1])}.`} Kältere Luft kostet Strom und bringt den Geräten nichts.`,
+      vorschlag: { titel: `Zuluft auf ${grad(EMPFOHLEN[0])}`, befehl: 'klima.uebernehmen', args: { raum: raum.id, zuluft: EMPFOHLEN[0] } }, quelle,
+    });
+  }
   if (!s.dauer) return aus;
   const l = ausfaelle(p, raum);
   const kuehler = l.filter(x => x.art === 'kuehler');

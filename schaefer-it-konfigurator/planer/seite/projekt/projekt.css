@@ -1,22 +1,173 @@
-/* Startseite (Vorsilbe start-) */
-.startseite { display: grid; gap: 52px; max-width: 1240px; margin: 0 auto; padding: 40px clamp(20px, 4vw, 56px) 80px; }
-.start-kopf { text-align: center; }
-.start-kopf h1 { font-size: 44px; font-weight: 300; line-height: 1.2; }
-.start-kopf p { margin-top: 8px; color: var(--text-2); font-size: 18px; font-weight: 300; }
-.startseite h2 { margin-bottom: 18px; font-size: 24px; font-weight: 300; }
-.start-vorlagen { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 20px; }
-.start-karte { display: grid; border-radius: var(--r-l); background: var(--grund); overflow: hidden; transition: box-shadow var(--t2), transform var(--t3) var(--kurve); }
-.start-karte:hover { box-shadow: var(--schatten-2); transform: translateY(-2px); }
-.start-bild { position: relative; aspect-ratio: 16 / 10; background: linear-gradient(var(--buehne-oben), var(--buehne-unten)); }
+/* =====================================================================
+   Modul Projekt: Startseite (start-), Karten der Projekte (projekt-), Übersicht (raum-, variante-), Dialoge, Konto in der Kopfzeile
+   ===================================================================== */
+
+/* ---------- 1. Startseite ---------- */
+.startseite { position: relative; display: grid; gap: 56px; max-width: 1400px; margin: 0 auto; padding: 8px clamp(16px, 3vw, 40px) 88px; }
+.start-held { position: relative; display: grid; align-items: center; min-height: clamp(250px, 30vh, 340px); padding: 36px clamp(24px, 4.5vw, 72px); border-radius: var(--r-l); background: linear-gradient(var(--buehne-oben), var(--buehne-unten)); overflow: hidden; }
+.start-held-text { position: relative; z-index: 1; }
+.start-held h1 { font-size: clamp(38px, 4vw, 54px); font-weight: 300; line-height: 1.12; }
+.start-held p { margin-top: 10px; color: var(--text-2); font-size: 18px; font-weight: 300; }
+.start-held-knoepfe { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+.start-held-knoepfe .knopf.haupt { height: 54px; padding: 0 32px; font-size: 17px; }
+.start-held-knoepfe .knopf.neben { height: 54px; background: var(--flaeche); }
+.start-held img { position: absolute; right: 0; top: 0; height: 100%; width: 58%; object-fit: cover; object-position: 50% 46%; mask-image: linear-gradient(90deg, transparent, #000 34%); }
+.start-teil > h2, .start-leiste h2 { font-size: 26px; font-weight: 300; }
+.start-teil > h2 { margin-bottom: 18px; }
+.start-leiste { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 16px; }
+.start-leiste .register { padding: 0 0 0 14px; }
+.start-leiste > .dehnen { flex: 1; }
+.start-filter { width: 170px; }
+.start-suche { width: 250px; }
+.start-hinweis { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: -6px 0 18px; color: var(--text-3); }
+.start-hinweis .sym { width: 16px; height: 16px; }
+.textknopf { color: var(--marke-text); text-align: left; }
+.textknopf:hover { text-decoration: underline; text-underline-offset: 3px; }
+.start-leer { border-radius: var(--r-l); box-shadow: inset 0 0 0 1px var(--linie); }
+.start-mehr { display: flex; justify-content: center; margin-top: 24px; }
+.start-verpasst { display: flex; align-items: center; gap: 14px; padding: 14px 14px 14px 22px; border-radius: var(--r-l); background: var(--marke-zart); }
+.start-verpasst + .start-held { margin-top: -36px; }
+.start-ablage { position: fixed; z-index: 70; inset: calc(var(--kopf) + 8px) 16px 16px; display: grid; place-content: center; justify-items: center; gap: 12px; border: 2px dashed var(--marke); border-radius: var(--r-l); background: color-mix(in srgb, var(--flaeche) 88%, transparent); color: var(--marke-text); font-size: var(--g-xl); pointer-events: none; }
+.start-ablage b { font-weight: 300; }
+.start-ablage .sym { width: 44px; height: 44px; stroke-width: 1.1; }
+
+/* Vorlagen, auch im Dialog „Neuer Raum“ */
+.start-vorlagen { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 20px; }
+.start-karte { display: grid; border-radius: var(--r-l); background: var(--flaeche); box-shadow: inset 0 0 0 1px var(--linie); overflow: hidden; transition: box-shadow var(--t2), transform var(--t3) var(--kurve); }
+.start-karte:hover { box-shadow: inset 0 0 0 1px var(--linie), var(--schatten-2); transform: translateY(-2px); }
+.start-bild { position: relative; display: block; aspect-ratio: 16 / 10; border-radius: var(--r-l) var(--r-l) 0 0; background: linear-gradient(var(--buehne-oben), var(--buehne-unten)); overflow: hidden; }
 .start-bild img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .start-text { display: grid; gap: 1px; min-width: 0; }
-.start-karte .start-text { padding: 16px 20px 20px; }
-.start-text b { overflow: hidden; font-size: 17px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.start-karte .start-text { padding: 14px 18px 18px; }
+.start-text b { overflow: hidden; font-size: var(--g-l); font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .start-text > span { color: var(--text-3); }
-.start-projekte { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px 20px; }
-.start-projekt { display: flex; align-items: center; padding-right: 10px; border-radius: var(--r-l); box-shadow: inset 0 0 0 1px var(--linie); transition: box-shadow var(--t1); }
-.start-projekt:hover { box-shadow: inset 0 0 0 1px var(--linie-2); }
-.start-projekt > button:first-child { display: flex; align-items: center; gap: 16px; flex: 1; min-width: 0; padding: 12px; border-radius: inherit; }
-.start-projekt .start-text b { font-size: var(--g-l); }
-.start-plan { flex: none; width: 112px; height: 70px; border-radius: var(--r); background: #fff; overflow: hidden; } .start-plan img { width: 100%; height: 100%; object-fit: contain; }
-@media (max-width: 860px) { .startseite { gap: 36px; padding-top: 24px; } .start-kopf h1 { font-size: 34px; } }
+
+/* ---------- 2. Karten der Projekte ---------- */
+.projekt-karten { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 20px; }
+.projekt-karte { display: flex; flex-direction: column; min-width: 0; border-radius: var(--r-l); background: var(--flaeche); box-shadow: inset 0 0 0 1px var(--linie); transition: box-shadow var(--t2); }
+.projekt-karte:not(.weg):hover { box-shadow: inset 0 0 0 1px var(--linie), var(--schatten-2); }
+.projekt-knopf { display: block; min-width: 0; border-radius: var(--r-l); }
+.projekt-knopf .start-text { padding: 14px 18px 0; }
+.startseite .start-vorlagen { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
+.beispiele { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.beispiele .projekt-knopf .start-text { padding-bottom: 18px; }
+.projekt-bild { position: relative; display: block; aspect-ratio: 16 / 9; border-radius: var(--r-l) var(--r-l) 0 0; background: linear-gradient(var(--buehne-oben), var(--buehne-unten)); overflow: hidden; }
+.projekt-bild > .skizze { position: absolute; inset: 0; width: 100%; height: 100%; padding: 6px 14px; }
+.projekt-bild > .dreher { position: absolute; right: 12px; top: 12px; }
+.projekt-karte footer { display: flex; align-items: center; gap: 8px; min-height: 46px; margin-top: auto; padding: 4px 8px 6px 18px; }
+.projekt-karte footer .dehnen { flex: 1; min-width: 0; }
+.projekt-karte.weg .projekt-bild { opacity: .55; }
+.projekt-ort { display: grid; place-items: center; width: 24px; height: 24px; color: var(--text-3); } .projekt-ort .sym { width: 16px; height: 16px; }
+.platzhalter { min-height: 120px; background: linear-gradient(100deg, var(--flaeche-2) 40%, var(--flaeche-3) 50%, var(--flaeche-2) 60%) 0 0 / 300% 100%; animation: platzhalter 1.6s linear infinite; }
+.projekt-karte.platzhalter { min-height: 260px; }
+@keyframes platzhalter { from { background-position: 100% 0; } to { background-position: -50% 0; } }
+
+/* Raumbild aus der Skizze */
+.skizze path { stroke-linejoin: round; }
+.skizze-boden { fill: #D5D9DC; } .skizze-wand { fill: #FFFFFF; } .skizze-wand.zwei { fill: #F1F3F4; } .skizze-tuer { fill: #C3C9CD; }
+.skizze-gang path { fill: #7FC4EE; fill-opacity: .2; stroke: #5CB2E6; stroke-opacity: .55; stroke-width: 24; }
+.skizze-saeule path { fill: #C2C7CB; stroke: #AEB4B9; stroke-width: 18; }
+:root[data-thema="dunkel"] :is(.skizze-boden) { fill: #6B7277; } :root[data-thema="dunkel"] .skizze-wand { fill: #8A9196; } :root[data-thema="dunkel"] .skizze-wand.zwei { fill: #7D8489; } :root[data-thema="dunkel"] .skizze-tuer { fill: #5F666B; }
+
+/* ---------- 3. Projektübersicht ---------- */
+.projekt-seite .seite-breite { display: grid; gap: 28px; max-width: 1320px; }
+.projekt-kopf { display: flex; align-items: flex-start; gap: 8px; }
+.projekt-kopf .dehnen { flex: 1; min-width: 0; }
+.projekt-kopf h1 { display: flex; align-items: center; gap: 8px; overflow-wrap: anywhere; }
+.projekt-kopf h1 .knopf { flex: none; opacity: 0; transition: opacity var(--t1); }
+.projekt-kopf h1:hover .knopf, .projekt-kopf h1 .knopf:focus-visible { opacity: 1; }
+.projekt-kopf p { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; min-height: 28px; margin-top: 4px; color: var(--text-2); font-size: var(--g-l); }
+.projekt-kopf .knopf.neben { margin-top: 6px; } .projekt-kopf > .knopf.still { margin-top: 6px; }
+.projekt-zahlen { display: grid; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); margin: 0; padding: 20px 6px; border-radius: var(--r-l); background: var(--flaeche); }
+.projekt-zahlen > div { display: grid; align-content: start; gap: 1px; padding: 0 20px; }
+.projekt-zahlen > div + div { box-shadow: -1px 0 0 var(--linie); }
+.projekt-zahlen dt, .projekt-zahlen span { color: var(--text-3); font-size: var(--g-s); }
+.projekt-zahlen dd { margin: 0; font-size: 29px; font-weight: 300; line-height: 1.25; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.projekt-zahlen small { margin-left: 5px; color: var(--text-3); font-size: var(--g-m); font-weight: 400; }
+.projekt-zahlen .fehler :is(dd, span) { color: var(--fehler); }
+.projekt-raeume { display: grid; gap: 16px; }
+.projekt-raeume h2 { font-size: 24px; font-weight: 300; } .projekt-raeume h2:empty { display: none; }
+.projekt-raeume header:has(h2:empty) { display: none; }
+.raum-karten { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 16px; }
+.raum-karte { display: flex; flex-direction: column; min-width: 0; border-radius: var(--r-l); background: var(--flaeche); transition: box-shadow var(--t2); }
+.raum-karte:hover { box-shadow: var(--schatten-2); }
+.raum-knopf { display: block; width: 100%; min-width: 0; border-radius: var(--r-l); }
+.raum-plan { display: block; border-radius: var(--r-l) var(--r-l) 0 0; background: #fff; overflow: hidden; }
+.raum-karte .raum-plan { padding: 14px 14px 0; }
+.raum-plan img { width: 100%; height: 100%; object-fit: contain; }
+.raum-text { display: grid; padding: 12px 18px 0; } .raum-text b { overflow: hidden; font-size: var(--g-l); font-weight: 600; text-overflow: ellipsis; white-space: nowrap; } .raum-text span { color: var(--text-3); }
+.raum-karte footer { display: flex; align-items: center; gap: 6px; min-height: 48px; margin-top: auto; padding: 8px 8px 10px 18px; } .raum-karte footer .dehnen { flex: 1; }
+.raum-neu { display: grid; place-content: center; justify-items: center; gap: 8px; min-height: 132px; border: 1px dashed var(--linie-2); border-radius: var(--r-l); color: var(--text-3); transition: color var(--t1), border-color var(--t1); }
+.raum-neu:hover { border-color: var(--marke); color: var(--marke-text); }
+:root[data-thema="dunkel"] .raum-plan { filter: invert(.9) hue-rotate(180deg); background: #fff; }
+
+/* Varianten im Vergleich */
+.varianten { border-radius: var(--r-l); background: var(--flaeche); overflow: hidden; }
+.varianten > header { display: flex; align-items: center; gap: 12px; padding: 18px 22px 10px; }
+.varianten h3 { flex: 1; min-width: 0; font-size: 24px; font-weight: 300; } .varianten h3 span { margin-left: 12px; color: var(--text-3); font-size: var(--g-m); font-weight: 400; }
+.varianten > footer { padding: 12px 22px 18px; }
+.varianten-rollen { overflow-x: auto; scrollbar-width: thin; }
+.varianten table { width: 100%; min-width: calc(170px + var(--spalten) * 220px); border-collapse: collapse; table-layout: fixed; }
+.varianten thead td { width: 180px; }
+.varianten thead th { padding: 14px 18px 16px; font-weight: 400; text-align: left; vertical-align: top; }
+.varianten .raum-plan { border-radius: var(--r); }
+.varianten thead p { margin-top: 10px; color: var(--text-3); font-size: var(--g-s); }
+.varianten .gewaehlt { background: var(--marke-zart); }
+.varianten thead .gewaehlt { border-radius: var(--r-l) var(--r-l) 0 0; }
+.variante-kopf { display: flex; align-items: center; gap: 4px; margin: 12px 0 8px; font-size: var(--g-l); } .variante-kopf b { flex: 1; min-width: 0; font-weight: 600; }
+.variante-gewaehlt { display: inline-flex; align-items: center; gap: 6px; height: var(--h-s); color: var(--marke-text); font-size: var(--g-s); font-weight: 600; } .variante-gewaehlt .sym { width: 15px; height: 15px; stroke-width: 2.2; }
+.varianten tbody th { padding: 9px 12px 9px 22px; color: var(--text-3); font-weight: 400; text-align: left; vertical-align: top; }
+.varianten tbody td { padding: 9px 18px; vertical-align: top; }
+.varianten tbody tr > * { border-top: 1px solid var(--linie); }
+.varianten tbody b { color: var(--text-3); font-weight: 400; font-variant-numeric: tabular-nums; }
+.varianten .anders th { color: var(--text); } .varianten .anders b { color: var(--text); font-weight: 600; }
+.varianten .technik b { font-weight: 400; }
+.varianten b.bester { color: var(--ok); }
+
+/* Rechte Spalte */
+.schritte { display: grid; gap: 2px; }
+.schritte li { display: flex; align-items: center; gap: 10px; min-height: 38px; }
+.schritte li > .sym { width: 13px; height: 13px; color: var(--text-4); }
+.haken { display: grid; place-items: center; flex: none; width: 20px; height: 20px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--linie-2); }
+.haken.an { background: var(--ok); box-shadow: none; color: #fff; } .haken .sym { width: 12px; height: 12px; stroke-width: 2.6; }
+:root[data-thema="dunkel"] .haken.an { background: #2E9A5B; }
+.schritt-ziel { flex: 1; min-width: 0; padding: 4px 0; } .schritt-ziel:hover span { color: var(--marke-text); } .schritt-ziel small { display: block; color: var(--text-3); font-size: var(--g-s); }
+.schritt-eigen { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.schritte .fertig :is(.schritt-ziel, .schritt-eigen) { color: var(--text-3); }
+.schritte .knopf { opacity: 0; } .schritte li:hover .knopf, .schritte .knopf:focus-visible { opacity: 1; }
+.annahme { display: grid; gap: 3px; } .annahme-quelle { color: var(--text-3); font-size: var(--g-s); }
+.verlauf { display: grid; } .verlauf li { display: flex; align-items: center; gap: 8px; min-height: 46px; border-bottom: 1px solid var(--linie); } .verlauf li:last-child { border-bottom: 0; }
+.verlauf-text { flex: 1; min-width: 0; } .verlauf-text b, .verlauf-text span { display: block; } .verlauf-text b { font-weight: 400; } .verlauf-text span { color: var(--text-3); font-size: var(--g-s); } .verlauf .benannt b { font-weight: 600; }
+
+/* ---------- 4. Dialoge ---------- */
+.wege { display: grid; gap: 10px; } .weg-dialog p { margin-bottom: 18px; color: var(--text-2); }
+.weg { display: flex; align-items: center; gap: 16px; padding: 14px 16px; border-radius: var(--r); box-shadow: inset 0 0 0 1px var(--linie-2); transition: box-shadow var(--t1), background var(--t1); }
+.weg:hover:not(:disabled) { box-shadow: inset 0 0 0 1px var(--text-3); } .weg[aria-checked="true"] { background: var(--flaeche-2); box-shadow: inset 0 0 0 1.5px var(--marke); }
+.weg > span { flex: 1; min-width: 0; } .weg b, .weg span span { display: block; } .weg b { font-size: var(--g-l); font-weight: 600; } .weg span span { color: var(--text-3); }
+.weg > .sym:first-child { width: 22px; height: 22px; color: var(--marke-text); } .weg > .sym:last-child { width: 16px; height: 16px; color: var(--text-4); } .weg[aria-checked="true"] > .sym:last-child { color: var(--marke-text); }
+.konto-felder { gap: 16px; } .konto-fehler { padding: 10px 14px; border-radius: var(--r); background: var(--fehler-zart); color: var(--fehler); }
+.konto-qr { justify-self: center; width: 200px; padding: 12px; border-radius: var(--r); background: #fff; } .konto-qr svg { width: 100%; height: auto; }
+.neu-felder { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 16px; }
+.neu-vorlagen { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+.neu-vorlage { display: grid; gap: 10px; padding-bottom: 12px; border-radius: var(--r-l); box-shadow: inset 0 0 0 1px var(--linie-2); overflow: hidden; } .neu-vorlage .zeile-text { padding: 0 14px; } .neu-vorlage:hover { box-shadow: inset 0 0 0 1px var(--text-3); }
+.neu-vorlage.an { background: var(--flaeche-2); box-shadow: 0 0 0 1.5px var(--marke); } .neu-vorlage .zeile-text > span { white-space: normal; }
+.uebernehmen .register { margin: -6px 0 12px; padding: 0; } .uebernehmen .dialog-fuss .dehnen { flex: 1; } .uebernehmen .dialog-inhalt { min-height: 380px; }
+.quellen { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 10px; }
+.quelle { display: flex; align-items: center; gap: 12px; padding: 8px 12px 8px 8px; border-radius: var(--r); box-shadow: inset 0 0 0 1px var(--linie-2); } .quelle:hover { box-shadow: inset 0 0 0 1px var(--text-3); } .quelle[aria-checked="true"] { background: var(--flaeche-2); box-shadow: inset 0 0 0 1.5px var(--marke); }
+.quelle-bild { position: relative; flex: none; width: 92px; height: 58px; border-radius: 6px; background: linear-gradient(var(--buehne-oben), var(--buehne-unten)); } .quelle-bild .skizze { width: 100%; height: 100%; padding: 3px; }
+.quelle .haken, .wahl-liste .haken { border-radius: 6px; } .quelle .haken.an, .wahl-liste .haken.an { background: var(--marke); }
+.wahl-titel { margin-bottom: 10px; color: var(--text-3); } .wahl-liste li { display: flex; align-items: center; gap: 12px; min-height: 50px; border-bottom: 1px solid var(--linie); } .wahl-liste li:last-child { border-bottom: 0; } .wahl-liste li > .zeile { padding: 7px 4px; }
+
+/* ---------- 5. Kopfzeile ---------- */
+.speicherstand { height: var(--h); padding: 0 10px; border-radius: var(--r-pille); } .speicherstand:hover, .speicherstand[aria-expanded="true"] { background: var(--flaeche-2); }
+.speicherstand.warnung { color: var(--warn); }
+.konto-knopf { display: grid; place-items: center; flex: none; width: var(--h); height: var(--h); margin-left: 4px; border-radius: 50%; color: var(--text-2); font-size: var(--g-s); font-weight: 600; letter-spacing: .02em; } .konto-knopf:hover, .konto-knopf[aria-expanded="true"] { background: var(--flaeche-3); }
+.konto-knopf.an { background: var(--marke-zart); color: var(--marke-text); }
+
+/* ---------- 6. Fußzeile, schmale Fenster ---------- */
+/* In der Übersicht stehen die Zahlen des ganzen Projekts in der Mitte; die des offenen Raums wären dort doppelt */
+.huelle:has(.mitte[data-modul="projekt"]) .fuss > :is(.fuss-werte, .ampel) { visibility: hidden; }
+@media (min-width: 981px) { .huelle:has(.mitte[data-modul="projekt"]) { grid-template-rows: var(--kopf) minmax(0, 1fr) var(--rand); } .huelle:has(.mitte[data-modul="projekt"]) .fuss > * { display: none; } }
+@media (max-width: 1140px) { .speicherstand { padding: 0 9px; } .speicherstand:is(.warnung, .fehler) span { display: inline; } }
+@media (max-width: 1240px) { .startseite .start-vorlagen { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 860px) { .startseite .start-vorlagen { grid-template-columns: repeat(2, minmax(0, 1fr)); } .beispiele { grid-template-columns: minmax(0, 1fr); } .startseite { gap: 40px; } .start-held { padding: 28px 24px; } .start-held img { opacity: .35; width: 100%; mask-image: none; } .start-leiste .register { width: 100%; padding: 0; order: 3; } .start-suche, .start-filter { flex: 1 1 150px; width: auto; } .neu-felder { grid-template-columns: 1fr; } .projekt-kopf { flex-wrap: wrap; } }

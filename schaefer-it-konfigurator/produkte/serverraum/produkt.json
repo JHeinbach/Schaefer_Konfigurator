@@ -45,6 +45,11 @@
   "n_brand": 4,
   "n_rms": 2,
   "n_leck": 2,
+  "n_access": 0,
+  "n_funk": 0,
+  "n_locking": 0,
+  "n_control": 0,
+  "n_netzteil": 0,
   "kwsart": "3",
   "n_kwsm": 1,
   "n_kwss": 2,
@@ -377,6 +382,151 @@
    ]
   },
   {
+   "id": "steuer-access",
+   "role": "option",
+   "name": "Access Unit HID",
+   "qty": "{n_access}",
+   "sap": "7809100",
+   "text": "Access Unit HID",
+   "when": [
+    {
+     "c": "schloss",
+     "in": [
+      "funk",
+      "kabel",
+      "basic"
+     ]
+    },
+    {
+     "c": "steuer",
+     "in": [
+      "mit"
+     ]
+    },
+    {
+     "c": "n_access",
+     "min": 1
+    }
+   ],
+   "group": "Sicherheit"
+  },
+  {
+   "id": "steuer-funk",
+   "role": "option",
+   "name": "Access Wireless EU",
+   "qty": "{n_funk}",
+   "sap": "7809120",
+   "text": "Access Wireless EU",
+   "when": [
+    {
+     "c": "schloss",
+     "in": [
+      "funk",
+      "kabel",
+      "basic"
+     ]
+    },
+    {
+     "c": "steuer",
+     "in": [
+      "mit"
+     ]
+    },
+    {
+     "c": "n_funk",
+     "min": 1
+    }
+   ],
+   "group": "Sicherheit"
+  },
+  {
+   "id": "steuer-locking",
+   "role": "option",
+   "name": "Locking Unit 1150",
+   "qty": "{n_locking}",
+   "sap": "7809140",
+   "text": "Locking Unit 1150",
+   "when": [
+    {
+     "c": "schloss",
+     "in": [
+      "funk",
+      "kabel",
+      "basic"
+     ]
+    },
+    {
+     "c": "steuer",
+     "in": [
+      "mit"
+     ]
+    },
+    {
+     "c": "n_locking",
+     "min": 1
+    }
+   ],
+   "group": "Sicherheit"
+  },
+  {
+   "id": "steuer-control",
+   "role": "option",
+   "name": "Control Unit",
+   "qty": "{n_control}",
+   "sap": "7809130",
+   "text": "Control Unit",
+   "when": [
+    {
+     "c": "schloss",
+     "in": [
+      "funk",
+      "kabel",
+      "basic"
+     ]
+    },
+    {
+     "c": "steuer",
+     "in": [
+      "mit"
+     ]
+    },
+    {
+     "c": "n_control",
+     "min": 1
+    }
+   ],
+   "group": "Sicherheit"
+  },
+  {
+   "id": "steuer-netzteil",
+   "role": "option",
+   "name": "Netzteil 12 V DC",
+   "qty": "{n_netzteil}",
+   "sap": "7809350",
+   "text": "Netzteil 12 V DC",
+   "when": [
+    {
+     "c": "schloss",
+     "in": [
+      "funk",
+      "kabel",
+      "basic"
+     ]
+    },
+    {
+     "c": "steuer",
+     "in": [
+      "mit"
+     ]
+    },
+    {
+     "c": "n_netzteil",
+     "min": 1
+    }
+   ],
+   "group": "Sicherheit"
+  },
+  {
    "id": "brand",
    "role": "option",
    "name": "TITANUS RACK·SENS 1 HE",
@@ -417,6 +567,28 @@
     }
    ],
    "group": "Sicherheit"
+  },
+  {
+   "id": "sensoren",
+   "role": "option",
+   "name": "Sensoren zum RMS nach Planung: Temperatur, Feuchte, Türen",
+   "qty": 1,
+   "sap": "",
+   "text": "Sensoren zum RMS nach Planung: Temperatur, Feuchte, Türen",
+   "when": [
+    {
+     "c": "monitoring",
+     "in": [
+      "ja"
+     ]
+    },
+    {
+     "c": "n_rms",
+     "min": 1
+    }
+   ],
+   "group": "Sicherheit",
+   "missing": "ignore"
   },
   {
    "id": "gestell",
@@ -1087,14 +1259,41 @@
   {
    "id": "leckage",
    "role": "option",
-   "name": "Leckagesensor",
+   "name": "Leckagesensor zum RMS",
    "qty": "{n_leck}",
-   "sap": "506347650",
-   "text": "Leckagesensor",
+   "sap": "7808230",
+   "text": "Leckagesensor zum RMS",
    "when": [
     {
      "c": "n_leck",
      "min": 1
+    },
+    {
+     "c": "monitoring",
+     "in": [
+      "ja"
+     ]
+    }
+   ],
+   "group": "Kühlung"
+  },
+  {
+   "id": "leckagegeb",
+   "role": "option",
+   "name": "Leckagesensor mit Schaltkontakt",
+   "qty": "{n_leck}",
+   "sap": "506347650",
+   "text": "Leckagesensor mit Schaltkontakt",
+   "when": [
+    {
+     "c": "n_leck",
+     "min": 1
+    },
+    {
+     "c": "monitoring",
+     "in": [
+      "nein"
+     ]
     }
    ],
    "group": "Kühlung"
@@ -1896,6 +2095,28 @@
    ]
   },
   {
+   "id": "rangierraum",
+   "role": "option",
+   "name": "Vordere 19-Zoll-Ebene 162 mm hinter der Vorderkante einbauen (Kabelmanager)",
+   "qty": 1,
+   "sap": "",
+   "text": "Vordere 19-Zoll-Ebene 162 mm hinter der Vorderkante einbauen (Kabelmanager)",
+   "when": [
+    {
+     "c": "fuehrung",
+     "in": [
+      "manager"
+     ]
+    },
+    {
+     "c": "n_fuehrung",
+     "min": 1
+    }
+   ],
+   "group": "Kabel und Strom",
+   "missing": "ignore"
+  },
+  {
    "id": "fach",
    "role": "option",
    "name": "Fachboden fest 1 HE",
@@ -1981,7 +2202,7 @@
   {
    "id": "schublade",
    "role": "option",
-   "name": "Dokumentenschublade 1 HE",
+   "name": "Dokumentenschublade 2 HE",
    "qty": "{n_schub}",
    "keys": [
     "farbe"
@@ -1991,14 +2212,14 @@
      "v": {
       "farbe": "7035"
      },
-     "sap": "7963500",
+     "sap": "7540500",
      "price": null
     },
     {
      "v": {
       "farbe": "9005"
      },
-     "sap": "7963550",
+     "sap": "7800015",
      "price": null
     }
    ],
@@ -2377,6 +2598,36 @@
      "zusatz": "öffnet per Signal"
     }
    ]
+  },
+  {
+   "id": "steuer",
+   "name": "Steuergeräte zum e-lock",
+   "group": "sicher",
+   "default": "mit",
+   "values": [
+    {
+     "id": "mit",
+     "name": "mit",
+     "code": "mit",
+     "zusatz": "RFID-Karten extra"
+    },
+    {
+     "id": "da",
+     "name": "schon vorhanden",
+     "code": "da"
+    }
+   ],
+   "showIf": [
+    {
+     "c": "schloss",
+     "in": [
+      "funk",
+      "kabel",
+      "basic"
+     ]
+    }
+   ],
+   "neutral": "mit"
   },
   {
    "id": "einhausung",
@@ -2912,6 +3163,61 @@
    "internal": true
   },
   {
+   "id": "n_access",
+   "name": "Access Unit HID",
+   "type": "quantity",
+   "min": 0,
+   "max": 999,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück",
+   "internal": true
+  },
+  {
+   "id": "n_funk",
+   "name": "Access Wireless EU",
+   "type": "quantity",
+   "min": 0,
+   "max": 999,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück",
+   "internal": true
+  },
+  {
+   "id": "n_locking",
+   "name": "Locking Unit 1150",
+   "type": "quantity",
+   "min": 0,
+   "max": 999,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück",
+   "internal": true
+  },
+  {
+   "id": "n_control",
+   "name": "Control Unit",
+   "type": "quantity",
+   "min": 0,
+   "max": 999,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück",
+   "internal": true
+  },
+  {
+   "id": "n_netzteil",
+   "name": "Netzteil 12 V DC",
+   "type": "quantity",
+   "min": 0,
+   "max": 999,
+   "step": 1,
+   "default": 0,
+   "unit": "Stück",
+   "internal": true
+  },
+  {
    "id": "n_kwsm",
    "name": "Kaltwassersätze Master",
    "type": "quantity",
@@ -3166,6 +3472,11 @@
     "n_brand": 4,
     "n_rms": 2,
     "n_leck": 2,
+    "n_access": 0,
+    "n_funk": 0,
+    "n_locking": 0,
+    "n_control": 0,
+    "n_netzteil": 0,
     "kwsart": "3",
     "n_kwsm": 1,
     "n_kwss": 2,
@@ -3212,6 +3523,11 @@
     "n_brand": 8,
     "n_rms": 4,
     "n_leck": 4,
+    "n_access": 0,
+    "n_funk": 0,
+    "n_locking": 0,
+    "n_control": 0,
+    "n_netzteil": 0,
     "kwsart": "3",
     "n_kwsm": 1,
     "n_kwss": 6,
@@ -3260,6 +3576,11 @@
     "n_brand": 1,
     "n_rms": 1,
     "n_leck": 1,
+    "n_access": 0,
+    "n_funk": 0,
+    "n_locking": 0,
+    "n_control": 0,
+    "n_netzteil": 0,
     "kwsart": "2",
     "n_kwsm": 1,
     "n_kwss": 1,
@@ -3308,6 +3629,11 @@
     "n_brand": 4,
     "n_rms": 2,
     "n_leck": 2,
+    "n_access": 0,
+    "n_funk": 0,
+    "n_locking": 0,
+    "n_control": 0,
+    "n_netzteil": 0,
     "kwsart": "3",
     "n_kwsm": 1,
     "n_kwss": 2,

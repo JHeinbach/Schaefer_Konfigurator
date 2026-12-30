@@ -12,6 +12,7 @@ import { massListe, WAND } from './geo.js';
 import { EBENEN_VORGABE, zeichnung } from './zeichnung.js';
 import { FAERBUNGEN, legende as legendeVon, PALETTEN } from './farben.js';
 import { raumKennzahlen } from '../../kern/kennzahlen.js';
+import { kwText } from '../format.js';
 
 export const MASSSTAEBE = [10, 20, 25, 50, 75, 100, 125, 150, 200, 250, 300, 400, 500, 750, 1000];
 const F = PALETTEN.druck;
@@ -143,7 +144,7 @@ export function planSvg(projekt, raum, { breite = 420, hoehe = 297, massstab = n
     const zelle = (i, j, name, wert) => text(x0 + 3 + i * spalte, y0 + 3.6 + j * 8.6, name, { h: 1.9, f: 'text2' }) + text(x0 + 3 + i * spalte, y0 + 7.2 + j * 8.6, kuerzen(String(wert || '–'), 2.8, spalte - 5, true), { h: 2.8, fett: true });
     fuss += `<rect x="${n(x0)}" y="${n(y0)}" width="${n(feldBreit)}" height="${FELD}" fill="#fff" stroke="${F.text}" stroke-width=".25"/><path d="M${n(x0 + spalte)} ${n(y0)}v${FELD}M${n(x0 + 2 * spalte)} ${n(y0)}v${FELD}M${n(x0)} ${n(y0 + 8.7)}h${n(feldBreit)}M${n(x0)} ${n(y0 + 17.3)}h${n(feldBreit)}" fill="none" stroke="${F.linie}" stroke-width=".15"/>`;
     fuss += zelle(0, 0, 'Projekt', projekt.name) + zelle(1, 0, 'Kunde', projekt.kunde) + zelle(2, 0, 'Raum', f.titel || raum.name);
-    fuss += zelle(0, 1, 'Maßstab', `1:${zahl(m)}`) + zelle(1, 1, 'Raum, Breite × Tiefe', `${zahl(raum.breite)} × ${zahl(raum.tiefe)} mm`) + zelle(2, 1, 'Racks und IT-Last', `${zahl(z.racks)} Racks, ${zahl(z.kw, z.kw < 10 ? 1 : 0)} kW`);
+    fuss += zelle(0, 1, 'Maßstab', `1:${zahl(m)}`) + zelle(1, 1, 'Raum, Breite × Tiefe', `${zahl(raum.breite)} × ${zahl(raum.tiefe)} mm`) + zelle(2, 1, 'Racks und IT-Last', `${zahl(z.racks)} Racks, ${kwText(z.kw)}`);
     fuss += f.logo ? `<image href="${f.logo}" x="${n(x0 + 3)}" y="${n(y0 + 19)}" width="${n(spalte - 6)}" height="5.500" preserveAspectRatio="xMinYMid meet"/>` : zelle(0, 2, 'Erstellt von', 'SCHÄFER WERKE GmbH');
     fuss += zelle(1, 2, 'Datum', datum) + zelle(2, 2, f.nummer ? 'Plannummer' : 'Bearbeitet von', f.nummer || f.bearbeiter);
   }

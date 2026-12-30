@@ -5,7 +5,7 @@
    Kühlung: Nennleistungen bei 18/24 °C Wasser aus dem Cooling-Katalog, abhängig von der Bauhöhe; geplant wird mit der Leistung bei 38 °C Rückluft (kwPlan).
    Quellen: Cooling-Katalog S. 41 (SideCooler Enterprise), 45 (HPC), 49 (DX), 69 (Kaltwassersätze); Power-Katalog S. 24–27 (iFlex);
    Annahmen: Wirkleistungsfaktor 0,95 · höchstens 1,5 m/s in den Sammelleitungen (Richtwert für Hauptverteilungen); der Abzweig je Kühler folgt dem Anschluss-Set DN 40, beim HPC sind das 1,6 m/s · Gewicht und Leistung der IT-Geräte (technik.js)
-   Inhalt: einspeisung · bedarf · pduPruefen, pduFuer · KUEHLER, kuehlerDaten · KWS, kaltwassersaetze · ROHRE, rohrFuer
+   Inhalt: einspeisung · bedarf · pduPruefen, pduFuer · KUEHLER, kuehlerDaten · KWS, kaltwassersaetze · ROHRE, rohrFuer · zutritt
    ===================================================================== */
 import { TECHNIK } from './technik.js';
 import { PDU_ARTEN } from './pdu-arten.js';
@@ -82,10 +82,27 @@ export const KWS = [{ kw: 11.3, slave: 'B7802700', master: 'B7802740', name: '11
 /** Kleinste Größe mit der geringsten Stückzahl; reserve = ein Gerät mehr als nötig. Bei mehreren führt ein Master die übrigen */
 export function kaltwassersaetze(kw, reserve = true) { if (!(kw > 0)) return { n: 0, slave: 0, master: 0, art: 0 }; const noetig = Math.ceil(kw / KWS.at(-1).kw), art = KWS.findIndex(k => Math.ceil(kw / k.kw) === noetig), n = noetig + (reserve ? 1 : 0); return { n, noetig, art, ...KWS[art], master: n > 1 ? 1 : 0, slave: n > 1 ? n - 1 : 1, nrMaster: KWS[art].master, nrSlave: KWS[art].slave, einzel: KWS[art].kw, leistung: n * KWS[art].kw }; }
 
-/** Stahlrohre: Nennweite, Außen- und Innendurchmesser, Dämmdicke (mm) */
+/** Stahlrohre: Nennweite, Außen- und Innendurchmesser (DIN EN 10220), Dämmdicke in mm. Die Dämmdicke ist angenommen: Die Anleitungen verlangen nur, das Rohrnetz „ausreichend gegen Schwitzwasser“ zu dämmen (SideCooler CW S. 22) */
 export const ROHRE = [[32, 42.4, 37.2, 19], [40, 48.3, 43.1, 19], [50, 60.3, 54.5, 25], [65, 76.1, 70.3, 25], [80, 88.9, 82.5, 32], [100, 114.3, 107.1, 32], [125, 139.7, 131.7, 32], [150, 168.3, 159.3, 32], [200, 219.1, 206.5, 32]].map(([dn, da, di, d]) => ({ dn, da, di, daemmung: d, aussen: da + 2 * d }));
 export const TEMPO = 1.5, tempo = (m3h, r) => m3h / 3600 / (Math.PI / 4 * (r.di / 1000) ** 2);
 /** Kleinstes Rohr, in dem das Wasser höchstens 1,5 m/s schnell fließt */
 export const rohrFuer = (m3h, hoechstens = TEMPO) => ROHRE.find(r => tempo(m3h, r) <= hoechstens) || ROHRE.at(-1);
 /** Anschluss je Kühler: Anschluss-Set 1 1/2" = DN 40 (Cooling-Katalog S. 41 und 45) */
 export const STICH = ROHRE.find(r => r.dn === 40);
+
+/* ---------- Zutrittskontrolle: Steuergeräte zu den e-lock Griffen (Security-Katalog S. 12 bis 17) ---------- */
+const GRIFFE_JE_ACCESS = 2;      // Access Unit HID, S. 16
+const GRIFFE_JE_LOCKING = 8;     // Locking Unit 1150, S. 17
+const GERAETE_JE_CONTROL = 32;   // Access Units je Control Unit, S. 16; für die Locking Unit nennt der Katalog keine Grenze, dieselbe angenommen
+const GERAETE_JE_NETZTEIL = 3;   // Access und Control Units je Netzteil, S. 16 und 17
+/** Steuergeräte: art = Griff („funk“, „kabel“, „basic“; „allein“ und „griff“ brauchen keine), griffe = Zahl der Griffe je Schrank oder Abteil.
+    Verkabelte Griffe hängen an der Access Unit im selben Schrank. Funk: ein Empfänger reicht für 1.200 Griffe, weitere nur für die Reichweite */
+export function zutritt(art, griffe) {
+  const alle = griffe.reduce((a, n) => a + n, 0);
+  const access = art === 'kabel' ? griffe.reduce((a, n) => a + Math.ceil(n / GRIFFE_JE_ACCESS), 0) : 0;
+  const funk = art === 'funk' && alle ? 1 : 0;
+  const locking = art === 'basic' ? Math.ceil(alle / GRIFFE_JE_LOCKING) : 0;
+  const geraete = access + funk + locking;
+  const control = Math.ceil(geraete / GERAETE_JE_CONTROL);
+  return { access, funk, locking, control, netzteil: Math.ceil((geraete + control) / GERAETE_JE_NETZTEIL) };
+}

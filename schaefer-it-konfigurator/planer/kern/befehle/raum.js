@@ -7,7 +7,7 @@ import { neuerName } from './schrank.js';
 import { angleichen, bodenFuerWasser } from '../../../werkzeug/bau/raumplan.js';
 import { kuehlerErgaenzen, reihenAngleichen } from '../../../werkzeug/bau/raumpruefung.js';
 import { PLANBAR } from '../../../werkzeug/bau/planbar.js';
-import { O, T, N, I, B, W, L, FREI, muss, setzen } from './schema.js';
+import { NAME, O, T, N, I, B, W, L, FREI, muss, setzen } from './schema.js';
 
 const RAUM = T('Kennung des Raums'), REIHE = T('Kennung der Reihe'), TYP = T('Kennung des Schranks, „K“ für SideCooler oder „L“ für eine Lücke von 600 mm');
 const W_SCHEMA = Object.fromEntries(Object.entries(RAUM_W_WERTE).map(([k, l]) => [k, W({
@@ -46,7 +46,7 @@ function systemMitnehmen(p, raum, alt, gewaehlt = {}) {
 export const RAUM_BEFEHLE = {
   'raum.neu': {
     titel: 'Raum angelegt', beschreibung: `Neuen Raum anlegen, leer oder aus einer Vorlage: ${RAUM_VORLAGEN.map(([id, n, t]) => `${id} (${n}, ${t})`).join('; ')}`,
-    parameter: O({ name: T('Name des Raums'), vorlage: W('Vorlage', RAUM_VORLAGEN.map(([id]) => id)), ...MASSE, w: O(W_SCHEMA, [], 'Technische Einstellungen') }),
+    parameter: O({ name: NAME('Name des Raums'), vorlage: W('Vorlage', RAUM_VORLAGEN.map(([id]) => id)), ...MASSE, w: O(W_SCHEMA, [], 'Technische Einstellungen') }),
     tun(p, a) {
       if (p.raeume.length >= GRENZEN.raeume) throw new Error('Mehr Räume sind in einem Projekt nicht möglich.');
       const { schraenke, raum } = raumAusVorlage(p, a.vorlage || 'leer', { name: a.name, w: a.w || {} });
@@ -56,7 +56,7 @@ export const RAUM_BEFEHLE = {
   },
   'raum.aendern': {
     titel: 'Raum geändert', beschreibung: 'Name, Maße oder technische Einstellungen eines Raums ändern',
-    parameter: O({ raum: RAUM, name: T('Name'), notiz: T('Notiz'), imAngebot: B('Im Angebot berücksichtigen'), ...MASSE, w: O(W_SCHEMA, [], 'Technische Einstellungen') }, ['raum']),
+    parameter: O({ raum: RAUM, name: NAME('Name'), notiz: T('Notiz'), imAngebot: B('Im Angebot berücksichtigen'), ...MASSE, w: O(W_SCHEMA, [], 'Technische Einstellungen') }, ['raum']),
     tun(p, a) {
       const r = muss(raumVon(p, a.raum), 'Den Raum'), alt = { ...r.w };
       setzen(r, a, ['name', 'notiz', 'imAngebot', 'breite', 'tiefe', 'hoehe', 'doppelboden']); r.name = r.name.slice(0, 60);
@@ -72,7 +72,7 @@ export const RAUM_BEFEHLE = {
   },
   'raum.kopieren': {
     titel: 'Raum kopiert', beschreibung: 'Raum kopieren, auch als Variante zum Vergleichen (Varianten stehen nicht gleichzeitig im Angebot)',
-    parameter: O({ raum: RAUM, name: T('Name der Kopie'), variante: B('Als Variante anlegen') }, ['raum']),
+    parameter: O({ raum: RAUM, name: NAME('Name der Kopie'), variante: B('Als Variante anlegen') }, ['raum']),
     tun(p, a) {
       const r = muss(raumVon(p, a.raum), 'Den Raum'), k = structuredClone(r); k.id = neueId('r'); k.name = a.name?.slice(0, 60) || neuerName(p.raeume, `${r.name.replace(/ (Variante|Kopie)( \d+)?$/, '').slice(0, 48)} ${a.variante ? 'Variante' : 'Kopie'}`);
       for (const q of k.reihen) { q.id = neueId('q'); for (const t of q.plaetze) t.id = neueId('t'); } for (const o of k.objekte) o.id = neueId('o');
@@ -125,7 +125,7 @@ export const RAUM_BEFEHLE = {
     parameter: O({ plaetze: L('Kennungen der Plätze', T('Platz')), typ: TYP }, ['plaetze', 'typ']),
     tun(p, a) { const typ = typPruefen(p, a.typ); for (const id of a.plaetze) { const o = muss(platzVon(p, id), 'Den Platz'), vorher = reihenMasse(p, o.raum, o.reihe).laenge; o.platz.typ = typ; endeHalten(p, o.raum, o.reihe, 'links', vorher); } },
   },
-  'platz.benennen': { titel: 'Platz benannt', beschreibung: 'Eigene Bezeichnung für einen Platz, leer = automatisch (A01 …)', parameter: O({ platz: T('Kennung des Platzes'), name: T('Bezeichnung') }, ['platz', 'name']), tun(p, a) { muss(platzVon(p, a.platz), 'Den Platz').platz.name = a.name.slice(0, 30); } },
+  'platz.benennen': { titel: 'Platz benannt', beschreibung: 'Eigene Bezeichnung für einen Platz, leer = automatisch (A01 …)', parameter: O({ platz: T('Kennung des Platzes'), name: NAME('Bezeichnung') }, ['platz', 'name']), tun(p, a) { muss(platzVon(p, a.platz), 'Den Platz').platz.name = a.name.slice(0, 30); } },
   'platz.entfernen': {
     titel: 'Platz entfernt', beschreibung: 'Plätze aus ihren Reihen entfernen, die Reihe rückt zusammen',
     parameter: O({ plaetze: L('Kennungen der Plätze', T('Platz')) }, ['plaetze']),
@@ -166,7 +166,7 @@ export const RAUM_BEFEHLE = {
 
   'objekt.neu': {
     titel: 'Objekt gestellt', beschreibung: `Etwas frei in den Raum stellen: Säule, gesperrte Fläche, Raumtür, Schrank (vorhandener Schranktyp), Produkt oder Text. Produkte: ${Object.values(PLANBAR).filter(e => e.aufstellung !== 'rack').map(e => e.id).join(', ')}`,
-    parameter: O({ raum: RAUM, art: W('Art', Object.keys(OBJEKTE)), x: N('Mitte x in mm'), z: N('Mitte z in mm'), y: N('Höhe über dem Boden in mm'), dreh: N('Drehung in Grad, 0 = Front nach vorn'), name: T('Bezeichnung'), breite: N('Breite in mm'), tiefe: N('Tiefe in mm'), hoehe: N('Höhe in mm'), wand: I('Tür: Wand 0 hinten, 1 rechts, 2 vorn, 3 links', { minimum: 0, maximum: 3 }), pos: N('Tür: Lage ab Wandmitte in mm'), schrank: T('Kennung des Schranks'), produkt: T('Kennung des Produkts'), werte: FREI('Merkmale des Produkts'), text: T('Text'), x2: N('Maß: Endpunkt x'), z2: N('Maß: Endpunkt z') }, ['raum', 'art']),
+    parameter: O({ raum: RAUM, art: W('Art', Object.keys(OBJEKTE)), x: N('Mitte x in mm'), z: N('Mitte z in mm'), y: N('Höhe über dem Boden in mm'), dreh: N('Drehung in Grad, 0 = Front nach vorn'), name: NAME('Bezeichnung'), breite: N('Breite in mm'), tiefe: N('Tiefe in mm'), hoehe: N('Höhe in mm'), wand: I('Tür: Wand 0 hinten, 1 rechts, 2 vorn, 3 links', { minimum: 0, maximum: 3 }), pos: N('Tür: Lage ab Wandmitte in mm'), schrank: T('Kennung des Schranks'), produkt: T('Kennung des Produkts'), werte: FREI('Merkmale des Produkts'), text: T('Text'), x2: N('Maß: Endpunkt x'), z2: N('Maß: Endpunkt z') }, ['raum', 'art']),
     tun(p, { raum: rid, art, ...rest }) {
       const raum = muss(raumVon(p, rid), 'Den Raum'); if (raum.objekte.length >= GRENZEN.objekte) throw new Error('Mehr Objekte sind in einem Raum nicht möglich.');
       if (art === 'schrank') muss(schrankVon(p, rest.schrank), 'Den Schrank'); if (art === 'produkt' && !PLANBAR[rest.produkt]) throw new Error('Dieses Produkt gibt es nicht.');
@@ -175,7 +175,7 @@ export const RAUM_BEFEHLE = {
   },
   'objekt.aendern': {
     titel: 'Objekt geändert', beschreibung: 'Freies Objekt verschieben, drehen oder ändern (Werte absolut)',
-    parameter: O({ objekt: T('Kennung des Objekts'), x: N('x in mm'), z: N('z in mm'), y: N('Höhe in mm'), dreh: N('Drehung in Grad'), name: T('Bezeichnung'), breite: N('Breite in mm'), tiefe: N('Tiefe in mm'), hoehe: N('Höhe in mm'), wand: I('Tür: Wand', { minimum: 0, maximum: 3 }), pos: N('Tür: Lage'), schrank: T('Kennung des Schranks'), werte: FREI('Merkmale des Produkts (werden ergänzt)'), text: T('Text'), x2: N('Endpunkt x'), z2: N('Endpunkt z') }, ['objekt']),
+    parameter: O({ objekt: T('Kennung des Objekts'), x: N('x in mm'), z: N('z in mm'), y: N('Höhe in mm'), dreh: N('Drehung in Grad'), name: NAME('Bezeichnung'), breite: N('Breite in mm'), tiefe: N('Tiefe in mm'), hoehe: N('Höhe in mm'), wand: I('Tür: Wand', { minimum: 0, maximum: 3 }), pos: N('Tür: Lage'), schrank: T('Kennung des Schranks'), werte: FREI('Merkmale des Produkts (werden ergänzt)'), text: T('Text'), x2: N('Endpunkt x'), z2: N('Endpunkt z') }, ['objekt']),
     tun(p, { objekt: id, werte, ...rest }) { const { objekt } = muss(objektVon(p, id), 'Das Objekt'); if (rest.schrank) muss(schrankVon(p, rest.schrank), 'Den Schrank'); setzen(objekt, rest, ['x', 'z', 'y', 'dreh', 'name', 'schrank', 'text', ...Object.keys(OBJEKTE[objekt.art].felder)]); if (werte && objekt.art === 'produkt') objekt.werte = { ...objekt.werte, ...werte }; },
   },
   'objekt.kopieren': {

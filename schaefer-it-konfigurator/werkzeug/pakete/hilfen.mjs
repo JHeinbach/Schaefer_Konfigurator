@@ -19,6 +19,10 @@ export function regelnAus(chars, rows, reihenfolge, grund) {
 /** Artikelposition: rows [{ v, sap }] */
 export const position = (id, name, keys, rows, rest = {}) => ({ id, role: 'option', name, qty: 1, keys, rows: rows.map(r => ({ v: r.v, sap: r.sap, price: null })), ...rest });
 export const einzel = (id, name, sap, when, rest = {}) => ({ id, role: 'option', name, qty: 1, sap, text: name, when, ...rest });
+/** Dokumentenschublade 1 HE nur bis 640 mm Ebenenabstand (Rack-Katalog S. 85): In tieferen Schränken wird daraus die mit 2 HE */
+export const schubladeRegel = tiefen => ({ when: [{ c: 'tiefe', in: tiefen }, { c: 'schublade', in: ['1'] }], then: { c: 'schublade', set: '2' }, message: 'Die Schublade mit 1 HE passt nur bis 640 mm Abstand der 19-Zoll-Ebenen, das sind Schränke bis 800 mm Tiefe.' });
+/** Der vertikale Kabelmanager braucht vorn 162 mm bis zur Tür (Rack-Katalog S. 33), ab Werk sind es 112 mm: Hinweis für die Fertigung */
+export const managerHinweis = (when, group) => einzel('rangierraum', 'Vordere 19-Zoll-Ebene 162 mm hinter der Vorderkante einbauen (Kabelmanager)', '', when, { group, missing: 'ignore' });
 /** Kopf für alle Pakete; Raum „Rechenzentrum“ liegt jedem Paket bei */
 export const kopf = o => ({ format: 1, bereich: 'it', umgebung: 'rechenzentrum', umgebungen: ['rechenzentrum', 'beton'], raeume: [{ id: 'rechenzentrum', name: 'Rechenzentrum', datei: 'modelle/rechenzentrum.glb', farbe: '#C9CED3' }], start: {}, rules: [], positions: [], ...o });
 /** Tabellentext → Zeilen: je Zeile Felder durch | getrennt */

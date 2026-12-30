@@ -129,8 +129,17 @@ def step_text(shape):
         v = re.sub(r"-?\d+\.\d*(?:E[+-]?\d+)?", lambda m: (lambda x: (s := ('%.6f' % x).rstrip('0')) if abs(x) >= 1e-4 else ('0.' if abs(x) < 1e-9 else '%.4E' % x))(float(m.group())), v); return re.sub(r'\s*([,()=])\s*', r'\1', v).replace('-0.,', '0.,').replace('-0.)', '0.)')
     neu = lambda v: re.sub(r'#(\d+)', lambda m: '#' + str(nr[int(m.group(1))]), kurz(v))
     return ['#%d=%s' % (nr[k], neu(e[k])) for k in sorted(brauche)], [nr[k] for k in wurzeln]
-def ausgeben(name, teile, kopf, tol=0.06, winkel=0.3):
-    """teile: [(Name, Werkstoff, Körper, {tol, winkel})]. Werkstoffnamen wie in bau/anzeige.js. Netz in <name>.json, STEP-Körper in <name>-step.json (wird erst beim CAD-Download geladen)"""
+def aussparen(teile, aus):
+    """Platz schaffen, damit kein Teil im anderen steckt: aus = {Name des Teils: [Namen der Teile, die darin sitzen]}"""
+    nach = {q[0]: q[2] for q in teile}
+    neu = []
+    for name, stoff, k, *rest in teile:
+        for innen in aus.get(name, []): k = k.cut(nach[innen])
+        neu.append((name, stoff, k, *rest))
+    return neu
+def ausgeben(name, teile, kopf, tol=0.06, winkel=0.3, aus=None):
+    """teile: [(Name, Werkstoff, Körper, {tol, winkel})], aus: siehe aussparen(). Werkstoffnamen wie in bau/anzeige.js. Netz in <name>.json, STEP-Körper in <name>-step.json (wird erst beim CAD-Download geladen)"""
+    if aus: teile = aussparen(teile, aus)
     os.makedirs(BAU, exist_ok=True); os.makedirs(os.path.join(ORT, 'step'), exist_ok=True); roh, liste, ges, step = bytearray(), [], 0, []
     doc = FreeCAD.newDocument(re.sub(r'\W', '_', name)); objs = []
     for i, (n, stoff, s, *o) in enumerate(teile):

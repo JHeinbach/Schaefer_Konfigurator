@@ -236,19 +236,19 @@ const griffArt = w => (!w.schloss || w.schloss === 'griff' ? 'standard' : w.schl
 
 /* ---------- 4. Micro DC und Mini DC ---------- */
 /** Leistungsstufen. teile: r = Rack, s = SideCooler, von links nach rechts (Produktfotos). usv: Module von unten [Bauart, HE].
-    kwUsv, sek: USV-Leistung und Überbrückung in Minuten; netz: Einspeisung (Produktseiten, Edge-Konfigurator) */
+    kva, minuten, cosphi: USV-Leistung und Überbrückung bei voller Last mit diesem Leistungsfaktor; phasen: Einspeisung des Systems (Produktseiten, Edge-Konfigurator) */
 export const STUFEN = {
   micro: {
-    2: { teile: 'r', kuehlung: 'luft', usv: [['lamellen', 2]], powerbox: false, kva: 3, minuten: 6, phasen: 1 },
-    6: { teile: 'r', kuehlung: 'slot', usv: [['batterie', 3], ['mitte', 2]], powerbox: true, kva: 6, minuten: 12, phasen: 1 },
-    10: { teile: 'rs', kuehlung: 'side', usv: [['batterie', 3], ['mitte', 3], ['anschluss', 3]], powerbox: true, kva: 10, minuten: 15, phasen: 3 },
-    50: { teile: 'rs', kuehlung: 'dlc', usv: [], powerbox: false, kva: 50, minuten: 8, phasen: 3 },
+    2: { teile: 'r', kuehlung: 'luft', usv: [['lamellen', 2]], powerbox: false, kva: 3, minuten: 6, cosphi: 1, phasen: 1 },
+    6: { teile: 'r', kuehlung: 'slot', usv: [['batterie', 3], ['mitte', 2]], powerbox: true, kva: 6, minuten: 12, cosphi: 0.7, phasen: 1 },
+    10: { teile: 'rs', kuehlung: 'side', usv: [['batterie', 3], ['mitte', 3], ['anschluss', 3]], powerbox: true, kva: 10, minuten: 15, cosphi: 0.7, phasen: 3 },
+    50: { teile: 'rs', kuehlung: 'dlc', usv: [], powerbox: false, kva: 50, minuten: 8, cosphi: 0.8, phasen: 3 },
   },
   mini: {
-    10: { teile: 'rr', kuehlung: 'slot', module: 3, kva: 10, minuten: 15, phasen: 3 },
-    15: { teile: 'rsr', kuehlung: 'side', module: 5, kva: 15, minuten: 19, phasen: 3 },
-    20: { teile: 'rsrr', kuehlung: 'side', module: 5, kva: 20, minuten: 22, phasen: 3 },
-    30: { teile: 'rrsrr', kuehlung: 'side', module: 7, kva: 30, minuten: 22, phasen: 3 },
+    10: { teile: 'rr', kuehlung: 'slot', module: 3, kva: 10, minuten: 15, cosphi: 0.7, phasen: 3 },
+    15: { teile: 'rsr', kuehlung: 'side', module: 5, kva: 15, minuten: 19, cosphi: 0.8, phasen: 3 },
+    20: { teile: 'rsrr', kuehlung: 'side', module: 5, kva: 20, minuten: 22, cosphi: 0.8, phasen: 3 },
+    30: { teile: 'rrsrr', kuehlung: 'side', module: 7, kva: 30, minuten: 22, cosphi: 0.8, phasen: 3 },
   },
 };
 for (const q of Object.values(STUFEN.mini)) { q.powerbox = true; q.usv = Array.from({ length: q.module }, (_, i) => [i === q.module - 1 ? 'haupt' : 'modul', 3]); }

@@ -1,1 +1,210 @@
-/* Gestaltung des Moduls angebot */
+/* IT-Planer – Modul Angebot. Inhalt: 1. Kopf und Hinweise  2. Positionen  3. Einzelheiten einer Position  4. Bauseits und Alternativen
+   5. Spalten links und rechts  6. Dialoge  7. Druckseiten (A4, eigene helle Farben)  8. Schmale Flächen. Farben und Abstände: ../stil.css */
+
+/* ---------- 1. Kopf und Hinweise ---------- */
+.angebot-seite { container: angebot / inline-size; background: var(--flaeche); box-shadow: inset 0 0 0 1px var(--linie); border-radius: var(--r-l); }
+.angebot-seite .seite-breite { max-width: 1120px; }
+.angebot-kopf { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px 24px; flex-wrap: wrap; margin-bottom: 28px; }
+.angebot-kopf p { min-height: 20px; margin-top: 4px; color: var(--text-3); }
+.angebot-knoepfe { display: flex; align-items: center; gap: 8px; }
+.angebot-luecken { margin-bottom: 32px; padding: 18px 22px 10px; border-radius: var(--r-l); background: var(--flaeche-2); }
+.angebot-luecken h2 { margin-bottom: 6px; font-size: var(--g-l); font-weight: 600; }
+.angebot-luecken li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--linie-2); }
+.angebot-luecken li:first-child { border-top: 0; }
+.angebot-luecken li > .sym { color: var(--info); }
+.angebot-luecken li.warnung > .sym { color: var(--warn); }
+.angebot-luecken li > div { flex: 1; min-width: 0; }
+.angebot-luecken li b { display: block; font-weight: 600; }
+.angebot-luecken li span { color: var(--text-2); font-size: var(--g-s); }
+.angebot-luecken li small { color: var(--text-3); font-size: var(--g-xs); }
+.angebot-luecken .knopf.neben { background: var(--flaeche); }
+.angebot-filter { margin-bottom: 20px; color: var(--text-3); }
+.angebot-filter button { color: var(--marke-text); }
+
+/* ---------- 2. Positionen ---------- */
+.angebot-gruppe { margin-bottom: 36px; scroll-margin-top: 16px; }
+.angebot-gruppe > header { display: flex; align-items: baseline; gap: 12px; padding: 0 0 10px; border-bottom: 1px solid var(--linie-2); }
+.angebot-gruppe h2 { flex: none; max-width: 70%; font-size: var(--g-xl); font-weight: 300; line-height: 1.3; }
+.angebot-gruppe > header > span { flex: 1; min-width: 0; color: var(--text-3); font-size: var(--g-s); }
+.angebot-gruppe > header > b { margin-left: auto; padding-right: 32px; font-size: var(--g-l); font-weight: 600; white-space: nowrap; }
+.angebot-zeile { border-bottom: 1px solid var(--linie); }
+.angebot-zeile-kopf { display: flex; align-items: baseline; gap: 16px; width: 100%; padding: 11px 0; transition: background var(--t1); }
+.angebot-zeile-kopf:hover { background: var(--flaeche-2); }
+.angebot-nr { flex: none; width: 40px; color: var(--text-4); font-size: var(--g-s); }
+.angebot-text { flex: 1; min-width: 0; }
+.angebot-text > b { display: block; font-weight: 400; }
+.angebot-text > span { display: flex; gap: 12px; color: var(--text-3); font-size: var(--g-s); }
+.angebot-text .kuerzen { min-width: 0; }
+.angebot-fehlt { color: var(--warn); white-space: nowrap; }
+.angebot-zeile-kopf > .marke { align-self: center; }
+.angebot-menge { flex: none; width: 92px; text-align: right; white-space: nowrap; }
+.angebot-einzel, .angebot-summe { flex: none; width: 108px; text-align: right; white-space: nowrap; }
+.angebot-einzel { color: var(--text-3); }
+.angebot-einzel small { display: block; font-size: var(--g-xs); }
+.angebot-zeile .pfeil { align-self: center; flex: none; width: 16px; height: 16px; color: var(--text-4); transition: transform var(--t2) var(--kurve); }
+.angebot-zeile.auf .pfeil { transform: rotate(180deg); }
+.angebot-zeile.auf .angebot-text > b { font-weight: 600; }
+.angebot-zeile.neben :is(.angebot-text > b, .angebot-menge, .angebot-summe) { color: var(--text-3); }
+
+/* ---------- 3. Einzelheiten einer Position ---------- */
+.angebot-mehr { display: grid; gap: 18px; margin-left: 56px; padding: 6px 32px 24px 0; }
+.angebot-klein { color: var(--text-3); font-size: var(--g-s); }
+.angebot-orte { display: grid; gap: 8px; }
+.angebot-orte > div, .angebot-schnell { display: flex; flex-wrap: wrap; gap: 6px; }
+.angebot-chip { display: inline-flex; align-items: center; gap: 7px; min-height: 30px; padding: 3px 12px; border-radius: var(--r-pille); background: var(--flaeche-2); font-size: var(--g-s); transition: background var(--t1), box-shadow var(--t1); }
+.angebot-chip:hover { background: var(--flaeche-3); }
+.angebot-chip.an { background: var(--marke-zart); color: var(--marke-text); }
+.angebot-chip small { color: var(--text-3); font-size: var(--g-xs); font-variant-numeric: tabular-nums; }
+.angebot-hinweis { display: flex; gap: 8px; color: var(--text-2); font-size: var(--g-s); }
+.angebot-hinweis .sym { width: 16px; height: 16px; margin-top: 1px; color: var(--text-3); }
+.angebot-felder { display: flex; flex-wrap: wrap; align-items: end; gap: 16px 24px; }
+.angebot-felder > .feld { min-width: 300px; }
+.angebot-preise { display: grid; grid-template-columns: 148px 104px 148px; gap: 12px; }
+.angebot-frei { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 14px 12px; }
+.angebot-frei > :nth-child(n + 3) { grid-column: auto; }
+
+/* ---------- 4. Bauseits und Alternativen ---------- */
+.angebot-alternative { margin-bottom: 40px; padding: 22px 24px 1px; border-radius: var(--r-l); background: var(--flaeche-2); scroll-margin-top: 16px; }
+.angebot-alternative > header { display: flex; align-items: baseline; gap: 12px; margin-bottom: 20px; }
+.angebot-alternative > header h2 { font-size: var(--g-xl); font-weight: 300; }
+.angebot-alternative > header span { flex: 1; color: var(--text-3); }
+.angebot-alternative > header b { font-size: var(--g-l); font-weight: 600; }
+.angebot-alternative .angebot-gruppe h2 { font-size: var(--g-l); font-weight: 600; }
+.angebot-alternative .angebot-zeile-kopf:hover { background: var(--flaeche-3); }
+.angebot-ergaenzen { display: flex; flex-wrap: wrap; gap: 8px; margin: -12px 0 44px; }
+.angebot-bauseits-spalten { columns: 2; column-gap: 40px; padding-top: 16px; }
+.angebot-bauseits-spalten > div { margin-bottom: 20px; }
+.angebot-bauseits h3 { margin-bottom: 6px; font-weight: 600; break-after: avoid; }
+.angebot-bauseits li { display: flex; gap: 12px; padding: 4px 0; color: var(--text-2); break-inside: avoid; }
+.angebot-bauseits li > .zahl { flex: none; min-width: 28px; color: var(--text-3); text-align: right; white-space: nowrap; }
+
+/* ---------- 5. Spalten links und rechts ---------- */
+.angebot-gliederung { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin: 4px var(--rand) 20px; }
+.angebot-gliederung button { grid-column: span 2; min-height: 38px; padding: 6px 8px; border-radius: var(--r-s); box-shadow: inset 0 0 0 1px var(--linie-2); text-align: center; transition: box-shadow var(--t1); }
+.angebot-gliederung button:nth-child(n + 4) { grid-column: span 3; }
+.angebot-gliederung button:hover { box-shadow: inset 0 0 0 1px var(--text-3); }
+.angebot-gliederung button.an { background: var(--flaeche-2); box-shadow: inset 0 0 0 1.5px var(--marke); font-weight: 600; }
+.angebot-suche { display: grid; gap: 8px; margin: 0 var(--rand); padding-bottom: 20px; border-bottom: 1px solid var(--linie); }
+.angebot-inhalt { display: grid; margin: 0 -12px; }
+.angebot-inhalt button { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 36px; padding: 4px 12px; border-radius: var(--r-s); }
+.angebot-inhalt button:hover { background: var(--flaeche-2); }
+.angebot-inhalt small { flex: none; color: var(--text-3); font-size: var(--g-s); }
+.angebot-inhalt p { padding: 0 12px; }
+.angebot-summen { margin: 0 var(--rand); padding: 6px 0 22px; border-bottom: 1px solid var(--linie); }
+.angebot-summen > strong { display: block; font-size: 32px; font-weight: 300; line-height: 1.3; letter-spacing: 0; white-space: nowrap; }
+.angebot-summen > strong small { margin-left: 6px; color: var(--text-3); font-size: var(--g-m); }
+.angebot-offen { margin-top: 4px; color: var(--warn); font-size: var(--g-s); }
+.angebot-summen dl, .angebot-liste { display: grid; gap: 8px; margin: 16px 0 0; }
+.angebot-liste { margin: 0; }
+:is(.angebot-summen, .angebot-liste) dl > div, .angebot-liste > div { display: flex; justify-content: space-between; gap: 12px; }
+.angebot-summen dt, .angebot-liste dt { color: var(--text-3); }
+.angebot-summen dd, .angebot-liste dd { margin: 0; white-space: nowrap; }
+.angebot-summen .fett :is(dt, dd) { color: var(--text); font-weight: 600; }
+.angebot-anmelden { display: grid; justify-items: start; gap: 12px; margin-top: 20px; padding: 14px 16px; border-radius: var(--r); background: var(--flaeche-2); color: var(--text-2); font-size: var(--g-s); }
+.angebot-anmelden p { display: flex; gap: 8px; }
+.angebot-anmelden .sym { width: 16px; height: 16px; margin-top: 2px; color: var(--text-3); }
+.angebot-baustein { display: grid; justify-items: start; gap: 4px; }
+.angebot-baustein > .feld { width: 100%; }
+
+/* ---------- 6. Dialoge ---------- */
+.angebot-neu .register { margin-bottom: 20px; }
+.angebot-neu-inhalt { display: grid; gap: 16px; min-height: 330px; align-content: start; }
+.angebot-treffer { height: 262px; margin: 0 -8px; }
+.angebot-treffer p { padding: 8px; }
+.angebot-treffer-zeile { display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; min-height: 38px; padding: 4px 8px; border-radius: var(--r-s); }
+.angebot-treffer-zeile:hover { background: var(--flaeche-2); }
+.angebot-treffer-zeile.an { background: var(--marke-zart); }
+.angebot-treffer-zeile > .zahl, .angebot-treffer-zeile small { color: var(--text-3); font-size: var(--g-s); }
+.angebot-ort { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 12px; }
+.angebot-zustimmung { display: flex; align-items: flex-start; gap: 10px; color: var(--text-2); font-size: var(--g-s); cursor: pointer; }
+.angebot-zustimmung input { flex: none; width: 17px; height: 17px; margin: 1px 0 0; accent-color: var(--marke); }
+.angebot-fehler { color: var(--fehler); }
+.angebot-gesendet { display: grid; gap: 8px; padding: 12px 0 8px; }
+.angebot-gesendet strong { font-size: 32px; font-weight: 300; }
+.angebot-gelesen { display: grid; gap: 14px; }
+.angebot-dialog .dialog-inhalt { display: flex; min-height: 0; padding: 0; overflow: hidden; }
+.angebot-vorschau { position: relative; display: grid; grid-template-columns: 236px minmax(0, 1fr); flex: 1; min-height: 0; }
+.angebot-vorschau-wahl { display: grid; align-content: start; gap: 14px; padding: 8px 20px 20px 28px; overflow: auto; }
+.angebot-vorschau-wahl p { margin-top: 8px; font-size: var(--g-s); }
+.angebot-vorschau-blaetter { display: grid; justify-items: center; align-content: start; gap: 20px; padding: 24px; overflow: auto; overscroll-behavior: contain; background: var(--grund); outline-offset: -2px; }
+.angebot-vorschau-blaetter > .angebot-blatt { box-shadow: 0 1px 3px rgba(0,0,0,.12), 0 12px 28px -18px rgba(0,0,0,.4); }
+.angebot-vorschau-lader { position: absolute; inset: 0 0 0 236px; display: grid; place-items: center; background: var(--grund); }
+
+/* ---------- 7. Druckseiten ---------- */
+/* Papier ist immer hell: eigene Farben, unabhängig vom gewählten Thema. Maße in mm und pt */
+.angebot-druck { --p-text: #1A1A1A; --p-leise: #63676B; --p-linie: #D5D8DA; --p-marke: #009FE3; }
+.angebot-messen { position: absolute; left: -10000px; top: 0; visibility: hidden; }
+.angebot-blatt { position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; width: 210mm; height: 297mm; padding: 13mm 20mm 11mm; overflow: hidden; background: #fff; color: var(--p-text); font: 400 9pt/1.5 var(--schrift); letter-spacing: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; break-after: page; }
+.angebot-blatt:last-child { break-after: auto; }
+.angebot-blatt > header { display: flex; align-items: center; justify-content: space-between; height: 9mm; margin-bottom: 9mm; color: var(--p-leise); font-size: 7.5pt; }
+.angebot-blatt > header img { height: 7.5mm; width: auto; }
+.angebot-blatt > footer { display: flex; justify-content: space-between; margin-top: 6mm; padding-top: 2.5mm; border-top: .2mm solid var(--p-linie); color: var(--p-leise); font-size: 7pt; }
+.angebot-blatt .inhalt { min-height: 0; overflow: hidden; }
+.angebot-blatt h2 { padding-bottom: 5mm; font-size: 20pt; font-weight: 300; line-height: 1.2; }
+.angebot-blatt h2 + .unter { margin: -3mm 0 5mm; color: var(--p-leise); }
+.angebot-blatt h3 { padding: 5mm 0 2.5mm; font-size: 11pt; font-weight: 600; }
+.angebot-blatt .text { max-width: 150mm; padding-bottom: 5mm; }
+.angebot-blatt .text h3 { padding: 0 0 1mm; font-size: 9pt; }
+.angebot-blatt .text p + p { margin-top: 2mm; }
+.angebot-blatt .fakten { display: flex; gap: 10mm; margin: 0; padding-bottom: 7mm; }
+.angebot-blatt .fakten dt { color: var(--p-leise); font-size: 7.5pt; }
+.angebot-blatt .fakten dd { margin: 0; font-size: 14pt; font-weight: 300; white-space: nowrap; }
+.angebot-blatt table { width: 100%; margin-bottom: 5mm; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.angebot-blatt th { padding: 0 2mm 1.5mm; border-bottom: .3mm solid var(--p-text); color: var(--p-leise); font-size: 7.5pt; font-weight: 400; text-align: left; white-space: nowrap; }
+.angebot-blatt td { padding: 1.7mm 2mm; border-bottom: .2mm solid var(--p-linie); vertical-align: top; font-size: 8.5pt; line-height: 1.4; }
+.angebot-blatt :is(th, td):first-child { padding-left: 0; } .angebot-blatt :is(th, td):last-child { padding-right: 0; }
+.angebot-blatt .r { text-align: right; white-space: nowrap; }
+.angebot-blatt td small { display: block; color: var(--p-leise); font-size: 7.5pt; }
+.angebot-blatt tr.gruppe td { padding-top: 5mm; font-size: 9.5pt; font-weight: 600; }
+.angebot-blatt tbody tr.gruppe:first-child td { padding-top: 2.5mm; }
+.angebot-blatt tr.gruppe small { display: inline; margin-left: 2mm; font-weight: 400; }
+.angebot-blatt tr.neben td { color: var(--p-leise); }
+.angebot-blatt .summe { width: 84mm; margin: 4mm 0 0 auto; }
+.angebot-blatt .summe > div { display: flex; justify-content: space-between; gap: 6mm; padding: 1mm 0; font-variant-numeric: tabular-nums; }
+.angebot-blatt .summe span { color: var(--p-leise); } .angebot-blatt .summe b { font-weight: 400; white-space: nowrap; }
+.angebot-blatt .summe .netto { align-items: baseline; padding-bottom: 2mm; } .angebot-blatt .summe .netto b { font-size: 16pt; font-weight: 300; }
+.angebot-blatt .summe .fett :is(span, b) { color: var(--p-text); font-weight: 600; }
+.angebot-blatt .summe p { padding: 1mm 0; color: var(--p-leise); font-size: 8pt; }
+.angebot-blatt .annahmen { display: grid; gap: 1.5mm; max-width: 160mm; padding-bottom: 6mm; }
+.angebot-blatt .annahmen li { position: relative; padding-left: 4mm; }
+.angebot-blatt .annahmen li::before { content: ''; position: absolute; left: 0; top: 2mm; width: 1mm; height: 1mm; border-radius: 50%; background: var(--p-marke); }
+.angebot-blatt .schluss p:last-child { margin-top: 8mm; }
+.angebot-blatt .plan { padding-bottom: 4mm; } .angebot-blatt .plan svg { display: block; width: 100%; height: auto; max-height: 118mm; }
+.angebot-blatt .belegungen { display: flex; gap: 3mm; align-items: flex-end; padding-bottom: 6mm; }
+.angebot-blatt figure { flex: none; margin: 0; }
+.angebot-blatt figcaption { padding-top: 2mm; color: var(--p-leise); font-size: 7pt; line-height: 1.4; } .angebot-blatt figcaption b { display: block; color: var(--p-text); font-size: 8pt; font-weight: 600; }
+.angebot-belegung { position: relative; margin-left: 4.6mm; }
+.angebot-belegung.schlicht { background: #2A2D30; }
+.angebot-belegung .rahmen { position: absolute; max-width: none; }
+.angebot-belegung > div { position: absolute; overflow: hidden; } .angebot-belegung > div img { width: 100%; height: 100%; }
+.angebot-belegung > i { position: absolute; left: -4.4mm !important; width: 3.4mm; color: var(--p-leise); font-size: 5pt; font-style: normal; line-height: 1; text-align: right; transform: translateY(50%); }
+.angebot-blatt.deck { display: block; padding: 0; }
+.angebot-blatt.deck .inhalt { height: 100%; }
+.deckblatt { display: flex; flex-direction: column; height: 297mm; padding: 16mm 20mm 18mm; }
+.deckblatt .logo { align-self: flex-end; height: 14mm; width: auto; margin-bottom: 14mm; }
+.deckblatt .bild { width: 210mm; height: 129mm; margin: 0 -20mm 14mm; max-width: none; object-fit: cover; background: #F4F5F6; } .deckblatt .bild.leer { height: 60mm; }
+.deckblatt h1 { font-size: 38pt; font-weight: 300; line-height: 1.15; }
+.deckblatt .projekt { margin-top: 2mm; font-size: 15pt; font-weight: 300; } .deckblatt .kunde { margin-top: 1mm; color: var(--p-leise); font-size: 11pt; }
+.deckblatt dl { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 5mm 14mm; margin: auto 0 0; }
+.deckblatt dt { color: var(--p-leise); font-size: 7.5pt; } .deckblatt dd { margin: 0; font-size: 10pt; }
+
+/* ---------- 8. Schmale Flächen ---------- */
+@container angebot (max-width: 760px) {
+  .angebot-einzel { display: none; }
+  .angebot-mehr { margin-left: 0; padding-right: 0; }
+  .angebot-gruppe > header > span { display: none; }
+  .angebot-gruppe h2 { max-width: none; flex: 1; }
+  .angebot-bauseits-spalten { columns: 1; }
+  .angebot-preise { grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }
+}
+@container angebot (max-width: 520px) {
+  .angebot-nr { display: none; }
+  .angebot-menge { width: auto; } .angebot-summe { width: 88px; }
+  .angebot-luecken li { flex-wrap: wrap; } .angebot-luecken li > div { flex-basis: calc(100% - 40px); }
+  .angebot-frei { grid-template-columns: 1fr; }
+  .angebot-felder > .feld { min-width: 0; width: 100%; }
+}
+@media (max-width: 760px) {
+  .angebot-vorschau { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); } .angebot-vorschau-wahl { grid-template-columns: 1fr 1fr; padding: 4px 20px 16px; } .angebot-vorschau-lader { inset: 0; }
+  .angebot-vorschau-blaetter { justify-items: start; }
+}

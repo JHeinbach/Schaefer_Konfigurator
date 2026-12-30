@@ -70,15 +70,28 @@ export const OCP = {
       const dlc = mitDlc(v) ? dlcDaten(v.leistung) : null;
       if (!mitBack(v)) return dlc;
       const k = kuehler('backcooler', { breite: '600', hoehe: '2200' });
-      const back = { kw: k.kw, art: k.art, m3hLuft: k.m3hLuft, m3hWasser: k.m3h ?? null, watt: k.watt, wo: 'rack', beleg: 'K: BackCooler B 600, H 2.200; für 2.286 mm Höhe nicht veröffentlicht' };
+      const back = { kw: k.kw, art: k.art, m3hLuft: k.m3hLuft, m3hWasser: k.m3h ?? null, watt: k.watt, wo: 'rack', beleg: 'A: Werte des BackCoolers B 600, H 2.200; für 2.286 mm Höhe nicht veröffentlicht' };
       if (!dlc) return back;
       return { ...back, kw: back.kw + dlc.kw, m3hWasser: (back.m3hWasser || 0) + dlc.m3hWasser, watt: back.watt + dlc.watt, beleg: `${dlc.beleg} · ${back.beleg}` };
     },
-    /** Einspeisung über die Powershelves: je Einschub 15 kW (N+1), zwei Zuleitungen, 400 V dreiphasig, rechnerisch 22,4 A, also 32 A. watt = Verluste der Netzteile und Pumpen */
+    /** Einspeisung über die Powershelves: je Einschub 15 kW (N+1) und eine Zuleitung, 400 V dreiphasig, rechnerisch 22,4 A, also 32 A.
+        Zwei Zuleitungen je Einschub gibt es nur mit amerikanischen 20-A-Steckern (Open Rack V3 Power Shelf Rev 1.0.1, 4.1.1).
+        Netz A und B entstehen also aus mindestens zwei Einschüben. kwEinWeg = Leistung, wenn eines der Netze ausfällt. watt = Verluste der Netzteile und Pumpen */
     strom(v) {
       const s = summe(v);
       if (!s.shelfKw) return mitDlc(v) ? dlcStrom(v.leistung) : null;
-      return { watt: s.verlust + (mitDlc(v) ? DLC_WATT : 0), kw: s.shelfKw, phasen: 3, ampere: 32, wege: 2, einspeisungen: Math.round(s.shelfKw / OCP_TECHNIK.op.liefert), wirkungsgrad: OCP_TECHNIK.op.wirkungsgrad, pufferKw: s.pufferKw };
+      const einschuebe = Math.round(s.shelfKw / OCP_TECHNIK.op.liefert);
+      return {
+        watt: s.verlust + (mitDlc(v) ? DLC_WATT : 0),
+        kw: s.shelfKw,
+        kwEinWeg: Math.floor(einschuebe / 2) * OCP_TECHNIK.op.liefert,
+        phasen: 3,
+        ampere: 32,
+        wege: einschuebe > 1 ? 2 : 1,
+        einspeisungen: einschuebe,
+        wirkungsgrad: OCP_TECHNIK.op.wirkungsgrad,
+        pufferKw: s.pufferKw,
+      };
     },
     bauen: (v, wie) => ocpBauen(echt(v), { ...wie, weitere: TECHNIK, geraet19: geraet }),
   },

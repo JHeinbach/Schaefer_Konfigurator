@@ -80,6 +80,7 @@ const istKuehler = id => /^sidecooler-/.test(id || '');
 
 export function aufgabe(p, raum, wunsch = {}) {
   const fall = fallLaden(wunsch);
+  fall.luefter ??= raum.klima?.luefter ?? 0;
   const w = raumWerte(p, raum);
   const annahmen = annahmenVon(p);
   const zuluft = fall.zuluft ?? annahmen.zuluft;

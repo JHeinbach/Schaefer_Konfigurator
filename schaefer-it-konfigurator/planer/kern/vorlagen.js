@@ -60,5 +60,7 @@ export function raumAusVorlage(p, id, { name, w: mehr = {} } = {}) {
     reihen: zeilen.map(r => neueReihe({ x: r.x * 100, z: r.z * 100, r: r.r, plaetze: r.plaetze.map(c => neuerPlatz(c === 'K' || c === 'L' ? c : schrank(c))) })),
     objekte: lesenObjekte(v.objekte).map(o => neuesObjekt('tuer', { wand: o.a, pos: o.b * 100 })),
   });
+  // Ohne Einhausung geht im Mittel die Hälfte der Kaltluft an den Geräten vorbei (docs/recherche/NORMEN-UND-RECHENWERTE.md [43]): die Kühler sind hier mit voller Drehzahl geplant
+  if (ziel.einhausung === 'ohne' && raum.reihen.some(q => q.plaetze.some(t => t.typ === 'K'))) raum.klima.luefter = 100;
   return { schraenke: neu, raum };
 }

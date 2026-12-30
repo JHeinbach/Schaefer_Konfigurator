@@ -6,7 +6,7 @@ Jedes Hauptmaß der 3D-Modelle steht hier genau einmal, mit Herkunft. 3D-Ansicht
 
 | Klasse | Bedeutung | Anzahl | Für die Fertigung |
 |---|---|---|---|
-| K | Katalog oder Datenblatt | 115 | belegt |
+| K | Katalog oder Datenblatt | 117 | belegt |
 | N | Norm | 44 | belegt |
 | Z | aus Katalogzeichnung gemessen | 23 | mit der Fertigungszeichnung abgleichen |
 | F | aus Produktfoto, ± 5 mm (IS-1 eingemessen, ± 1,5 mm) | 113 | **von der Konstruktion bestätigen lassen** |
@@ -22,7 +22,7 @@ Wichtig: Kataloge enthalten keine Fertigungszeichnungen. Biegeradien, Innenteile
 | **nicht veröffentlicht** | | |
 | **Annahme** | | |
 | `is1.radius` | 1 | Innenradius des Rahmenprofils |
-| `is1.glasRand` | 18 | Überdeckung der Scheibe hinter dem Türblech |
+| `is1.glasRand` | 12 | Überdeckung der Scheibe hinter dem Türblech; höchstens 16, sonst stößt sie bei Breite 600 an den Türinnenrahmen |
 | `px.stufe` | 22 | Rücksprung des Rahmens hinter den innenliegenden Türen und Wänden: Umkantung 18 und Dichtung |
 | `px.halterSeite` | 30 | Tiefe der Befestigungswinkel längs der Lochwinkel |
 | `px.cprofil` | 30 × 15 × 1,5 | Querschnitt der C-Profilschiene: im Katalog nicht genannt |
@@ -221,7 +221,7 @@ Wichtig: Kataloge enthalten keine Fertigungszeichnungen. Biegeradien, Innenteile
 | Serverraum | `/serverraum` | 62 | 4 | 117 |
 | SideCooler DX | `/sidecooler-dx` | 11 | 4 | keine veröffentlicht |
 | SideCooler Enterprise | `/sidecooler-enterprise` | 17 | 1 | 2 |
-| SideCooler HPC | `/sidecooler-hpc` | 8 | 0 | 2 |
+| SideCooler HPC | `/sidecooler-hpc` | 9 | 0 | 2 |
 | Slot-InCooler | `/slot-incooler` | 6 | 0 | 17 |
 | TITANUS RACK·SENS | `/titanus` | 2 | 0 | 2 |
 | xFlex Rack PDU | `/xflex-pdu` | 9 | 2 | keine veröffentlicht |
@@ -286,7 +286,7 @@ Wichtig: Kataloge enthalten keine Fertigungszeichnungen. Biegeradien, Innenteile
 | `is1.scheibe` | F | 419 | Foto eingemessen: sichtbare Scheibenbreite |
 | `is1.scheibeRand` | F | 78 | Foto eingemessen: Scheibe bis Türkante oben und unten |
 | `is1.glas` | K | 3 | Gesamtkatalog S. 14: Einscheibensicherheitsglas 3,00 |
-| `is1.glasRand` | A | 18 | Überdeckung der Scheibe hinter dem Türblech |
+| `is1.glasRand` | A | 12 | Überdeckung der Scheibe hinter dem Türblech; höchstens 16, sonst stößt sie bei Breite 600 an den Türinnenrahmen |
 | `is1.fluegelFenster` | F | 126 × 210 × 108 × 86 | Katalogfoto S. 25 (± 8): Ausschnitt geteilter Türen ab Bandseite, Breite, Rand oben/unten bei Glas und bei Lochblech |
 | `is1.innenrahmen` | F | 52,25 × 42 × 18,5 × 16,5 | Foto eingemessen: Türinnenrahmen umlaufend 54 ab Rahmenaußenkante, also 52,25 seitlich und 42 oben/unten ab Türkante; Breite, Höhe |
 | `is1.dichtung` | F | 37,5 × 31 × 24 × 12 | Foto eingemessen (± 3): Türdichtung ab Türkante auf Schlossseite (neben dem Lochbild 25 × 150), Bandseite, oben/unten; reicht bis zum Innenrahmen; Dicke |
@@ -313,7 +313,7 @@ Wichtig: Kataloge enthalten keine Fertigungszeichnungen. Biegeradien, Innenteile
 | `is1.wandSchraube` | F | 12 × 15,5 | Foto eingemessen: Schrauben ab Wandkante und ab Fuge; in der Höhe ± 875 und ± 250 ab Rahmenmitte |
 | `is1.strebe` | F | 88 × 31 | Foto eingemessen: Mittelstrebe hinter der Fuge geteilter Seitenwände |
 | `is1.dach` | K | 4,5 | Rack-Katalog S. 15: Dach 4,5, mit Schrauben 10,5 |
-| `is1.dachBlech` | K | 1,5 | Rack-Katalog S. 14: Dach 1,50 |
+| `is1.dachBlech` | K | 1,5 | Rack-Katalog S. 16 und 18: Dach 1,50 |
 | `is1.dachBuerste` | F | 56 × 98 × 34,5 × 155 × 22 | Katalogfotos S. 16 und 24 über die Lüfterteilung entzerrt (± 3): Trennfuge ab Hinterkante, Rand seitlich, Bürstenleiste von/bis ab Hinterkante, Halterbreite |
 | `is1.dachLuefter` | F | 280,5 × 276 × 199,5 | Katalogfotos S. 16 und 24 entzerrt (± 1): Lüfterausbrüche in zwei Spalten, erste Reihe ab Hinterkante, Reihenabstand |
 | `is1.dachAchteck` | F | 118 | Katalogfoto S. 24 entzerrt (± 2): achteckiger Lüfterausbruch |
@@ -321,7 +321,7 @@ Wichtig: Kataloge enthalten keine Fertigungszeichnungen. Biegeradien, Innenteile
 | `is1.dachRand` | F | 9 | Foto eingemessen: Dachkante reicht 9 unter die Oberkante des Rahmens |
 | `is1.fuss` | F | 22 | Foto eingemessen; laut Katalog S. 15 mindestens 16, verstellbar |
 | `is1.fussD` | K | 60 | Rack-Katalog S. 28: Nivellierfuß Ø 60, M12 |
-| `is1.sockel` | K | 100 | Gesamtkatalog S. 14: Sockel H 100 |
+| `is1.sockel` | K | 100 | Rack-Katalog S. 27: Sockel H 100 |
 | `is1.sockelHoch` | F | 3 | Foto eingemessen: Sockel reicht 3 über die Unterkante des Rahmens |
 | `is1.sockelBlech` | K | 1,5 | Rack-Katalog S. 27: Sockelblenden 1,50 |
 | `is1.sockelSchlitz` | F | 58,4 × 6,4 × 66 × 13 | Foto eingemessen: Rechteckschlitze Länge, Höhe, Teilung quer, Teilung hoch; 7 Reihen, um die halbe Teilung versetzt |
@@ -341,8 +341,8 @@ Wichtig: Kataloge enthalten keine Fertigungszeichnungen. Biegeradien, Innenteile
 | `px.nutz` | K | 25: 1.112,5; 34: 1.512,5; 43: 1.912,5 | Rack-Katalog S. 53: Nutzhöhe NH |
 | `px.fussAbzug` | K | 37,5 | Rack-Katalog S. 53: Fußabstand BF = Breite − 37,5 |
 | `px.fuss` | K | 10 | Rack-Katalog S. 53: Höhe 2010 = 2000 + 10 Fuß |
-| `px.blech` | K | 1,5 | Rack-Katalog S. 53 |
-| `px.wand` | K | 0,75 | Rack-Katalog S. 52: Seitenwände und Türen innenliegend 0,75 |
+| `px.blech` | K | 1,5 | Rack-Katalog S. 54: Grundgestell 1,50 |
+| `px.wand` | K | 0,75 | Rack-Katalog S. 54: Seitenteile und Türen 0,75 |
 | `px.kopf` | K | 43,75 | Rack-Katalog S. 53: Höhe der Dach- und Bodenblende = (2000 − 1912,5) / 2; im Produktfoto 40 bis 41,5 |
 | `px.rahmen` | F | 38 | Produktfoto PX Rack entzerrt, dazu Zeichnung im Rack-Katalog S. 53: sichtbare Breite der Eckpfosten (± 1,5) |
 | `px.stufe` | A | 22 | Rücksprung des Rahmens hinter den innenliegenden Türen und Wänden: Umkantung 18 und Dichtung |
@@ -350,8 +350,8 @@ Wichtig: Kataloge enthalten keine Fertigungszeichnungen. Biegeradien, Innenteile
 | `px.randTief` | F | 18 | Produktfoto PX Rack, offene Tür: Umkantung von Türen und Wänden (± 2) |
 | `px.scheibe` | K | 404 | Rack-Katalog S. 53: Scheibenbreite 404 |
 | `px.glasRand` | Z | 75 | Datenblatt PX Netzwerkschrank S. 3: Scheibe bis Türkante oben und unten (± 2) |
-| `px.loch` | K | 3,8 × 4,5 | Rack-Katalog S. 52: Rundlochung Rv 3,8 – 4,5 (64,7 %) |
-| `px.lochFrei` | K | 0,647 | Rack-Katalog S. 52: freier Querschnitt der Lochung 64,7 % |
+| `px.loch` | K | 3,8 × 4,5 | Rack-Katalog S. 59: Rundlochung Rv 3,8 – 4,5 (64,7 %) |
+| `px.lochFrei` | K | 0,647 | Rack-Katalog S. 59: freier Querschnitt der Lochung 64,7 % |
 | `px.griffX` | Z | 31 | Datenblatt PX Netzwerkschrank S. 3: Mitte des Griffs bis Türkante, Griff auf halber Höhe (± 1,5) |
 | `px.band` | F | 45 × 21 | Produktfoto PX Rack, offene Tür: Höhe des Scharniers und Abstand zur Türecke (± 4) |
 | `px.wandSchraube` | F | 9,5 × 125 | Produktfoto PX Rack entzerrt: Schrauben der Seitenwand, Abstand zur Wandkante und zur Ober- und Unterkante des Körpers (± 2) |
@@ -372,8 +372,8 @@ Wichtig: Kataloge enthalten keine Fertigungszeichnungen. Biegeradien, Innenteile
 
 | Kennung | Klasse | Maß (mm) | Beleg |
 |---|---|---|---|
-| `nt.breite` | K | 570 | Rack-Katalog S. 62 |
-| `nt.hoehe` | K | 6: 350; 9: 475; 12: 625; 15: 750; 18: 875; 21: 1.025 | Rack-Katalog S. 62 und Montageanleitung |
+| `nt.breite` | K | 570 | Rack-Katalog S. 66 |
+| `nt.hoehe` | K | 6: 350; 9: 475; 12: 625; 15: 750; 18: 875; 21: 1.025 | Rack-Katalog S. 66 und Montageanleitung |
 | `nt.miniHoehe` | K | 910 × 870 | Rack-Katalog S. 70: Höhe 910, davon 40 Stellfüße; Körper im Bild gemessen 870 (± 4) |
 | `nt.korpus` | K | 1,25 | Datenblatt NT Box: Korpus 1,25 |
 | `nt.glas` | K | 4 | Datenblatt NT Box: Glastür 4 |
@@ -382,8 +382,8 @@ Wichtig: Kataloge enthalten keine Fertigungszeichnungen. Biegeradien, Innenteile
 | `nt.bohrB` | K | 460 × 410 | Montageanleitung NT Box Bild 1: Bohrbild Breite |
 | `nt.bohrH` | K | 6: 230; 9: 355; 12: 495; 15: 630; 18: 755; 21: 895 | Montageanleitung NT Box Bild 1: Bohrbild Höhe |
 | `nt.nutzT` | K | 55 | Datenblatt NT Box: nutzbare Tiefe = Tiefe − 55; die 19-Zoll-Ebene liegt 55 hinter der Vorderkante |
-| `nt.dreiTief` | K | 445 | Rack-Katalog S. 66: Einbautiefe der 3-teiligen Box |
-| `nt.buerste` | K | 400 × 35 | Rack-Katalog S. 63: Kabeleinführung |
+| `nt.dreiTief` | K | 445 | Rack-Katalog S. 68: Einbautiefe der 3-teiligen Box |
+| `nt.buerste` | K | 400 × 35 | Rack-Katalog S. 65: Kabeleinführung |
 | `nt.buersteTeil` | K | 45 × 90 | Montageanleitung NT Box: Kabeleinführung 45 tief, an der Trennlinie auf 90 erweiterbar |
 | `nt.flanschLuefter` | A | 92 × 25 × 100 | Lüfter der Flanschplatte: Größe und Tiefe nach dem Volumenstrom von 50 bis 60 m³/h angenommen, passt in die Öffnung 90 × 400; dazu Abstand von der Mitte |
 | `nt.dachkante` | F | 25,5 | Produktfoto NT Boxen entzerrt: Höhe von Dach und Boden (± 1) |
@@ -416,10 +416,10 @@ Wichtig: Kataloge enthalten keine Fertigungszeichnungen. Biegeradien, Innenteile
 
 | Kennung | Klasse | Maß (mm) | Beleg |
 |---|---|---|---|
-| `pdu.iflex` | K | 65 × 52,6 | Power-Katalog S. 24: Profil 65 × 52,6 |
-| `pdu.wand` | K | 1,5 | Power-Katalog S. 24: Aluminium 1,5 |
-| `pdu.xflex` | K | 65 × 52,5 | Power-Katalog S. 14 |
-| `pdu.easy` | K | 44,4 × 44 | Power-Katalog S. 28 |
+| `pdu.iflex` | K | 65 × 52,6 | Power-Katalog S. 22 und 26: Profil 65 × 52,6 |
+| `pdu.wand` | K | 1,5 | Power-Katalog S. 22 und 26: Aluminium 1,5 |
+| `pdu.xflex` | K | 65 × 52,5 | Datenblatt xFlex 0220/04.25 S. 1: Breite 65, Tiefe 52,5 oder 105, Länge 209 bis 2.400 |
+| `pdu.easy` | K | 44,4 × 44 | Power-Katalog S. 32: 44,4 × 44 |
 | `pdu.c13` | N | 25 × 17,5 | IEC 60320 Bauform F: Öffnung; Ausschnitt nach Hersteller |
 | `pdu.c19` | N | 31 × 23 | IEC 60320 Bauform J |
 | `pdu.schuko` | N | 45 | DIN 49440 / CEE 7/3: Einsatz 45 × 45 |
@@ -432,6 +432,7 @@ Wichtig: Kataloge enthalten keine Fertigungszeichnungen. Biegeradien, Innenteile
 
 | Kennung | Klasse | Maß (mm) | Beleg |
 |---|---|---|---|
+| `ein.schubladeEbene` | K | 640 | Rack-Katalog S. 85: Dokumentenschublade 1 HE, größter Abstand der 19-Zoll-Ebenen 640; mit 2 HE reicht eine Ebene |
 | `ein.spiel` | N | 0,8 | EIA-310: Frontplattenhöhe = HE × 44,45 − 0,8 |
 | `ein.schlitzB` | F | 8 × 35 × 52 × 49,4 | Produktfoto Fachboden entzerrt (± 1): schräge Schlitze Breite, Länge, Teilung quer, Teilung tief |
 | `ein.boden` | F | 51 × 182 × 107 × 17 | Produktfoto Bodenmodul entzerrt (± 4): Auflageleiste Breite, hinteres Bodenblech, Bürstenfeld, Abschlussleiste |
@@ -523,7 +524,8 @@ Wichtig: Kataloge enthalten keine Fertigungszeichnungen. Biegeradien, Innenteile
 | `sicher.elock1150` | K | 36 × 170 × 18 | Security-Katalog S. 14: 170 × 36 × 18 |
 | `sicher.einheiten` | K | hid: 135 × 33 × 107; funk2: 135 × 33 × 126; control: 140 × 33 × 123; locking: 135 × 33 × 235 | Security-Katalog S. 16/17: H 33, B 135/140, T 107/126/123/235 |
 | `sicher.tastatur` | K | 64 × 113 × 12 | Security-Katalog S. 18: 113 × 64 × 12 |
-| `sicher.titanus` | K | 482,6 × 43,6 × 300 | Security-Katalog S. 23: 482,6 × 43,6 × 300; zwei HE mit gleicher Tiefe angenommen |
+| `sicher.titanus` | K | 482,6 × 43,6 × 300 | Security-Katalog S. 23: 482,6 × 43,6 × 300; nur 1 HE |
+| `sicher.titanus2` | K | 482,6 × 88,1 × 670 | Security-Katalog S. 24: 2 HE mit Löschmittelbehälter, 482,6 × 88,1 × 670 |
 | `sicher.rms` | K | 222: 139 × 33,1 × 79,4; 442: 179 × 33,1 × 79,4; 842: 440 × 44,45 × 79,4; 442lte: 206 × 33,1 × 79,4; 842lte: 440 × 44,45 × 79,4; ext: 110 × 40 × 68; di: 215 × 40 × 40 | Gesamtkatalog S. 126–128, Datenblätter 7808011 und 7808021 |
 | `sicher.sensor` | K | 18 × 18 × 60 | Gesamtkatalog S. 128–132: 18 × 18 × 60 |
 | `sicher.rauch` | K | 100 × 45 | Gesamtkatalog S. 132: Durchmesser 100, Höhe 45 |

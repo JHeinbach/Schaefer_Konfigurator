@@ -73,7 +73,7 @@ function Schraenke({ s }) {
     const d = schrankDaten(p, x);
     const n = orteVon(p, x.id).length;
     const ampel = schrankAmpel(schrankHinweise(p, x));
-    return html`<${Zeile} key=${x.id} titel=${x.name} text=${`${kwText(d.s.watt / 1000)}, ${zahl(d.frei)} HE frei${n ? `, ${zahl(n)} Mal` : ''}`} farbe=${x.farbe} an=${x === s} onKlick=${() => oeffnen(x.id)} onContextMenu=${e => schrankMenue(e, x)}
+    return html`<${Zeile} key=${x.id} titel=${x.name} text=${`${kwText(d.s.watt / 1000)}, ${zahl(d.frei)} ${d.eintrag.weite === 21 ? 'OU' : 'HE'} frei${n ? `, ${zahl(n)} Mal` : ''}`} farbe=${x.farbe} an=${x === s} onKlick=${() => oeffnen(x.id)} onContextMenu=${e => schrankMenue(e, x)}
       rechts=${html`${ampel && html`<${Symbol} name=${ampel} klasse=${`schrank-ampel ${ampel}`} />`}<${Knopf} art="still" klein symbol="mehr" tipp="Mehr" tippLage="links" onKlick=${e => schrankMenue(e, x)} />`} />`;
   })}</div>`;
 }

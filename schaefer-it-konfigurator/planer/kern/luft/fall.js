@@ -10,7 +10,7 @@ export const FALL = {
   wasser: 18,           // Vorlauf Kaltwasser °C
   aussen: 35,           // Außenluft °C (nur DX)
   regel: 'zuluft',      // Kühler regeln auf 'zuluft' oder 'rueckluft'
-  luefter: 0,           // Drehzahl der Kühler in %, 0 = automatisch
+  luefter: null,        // Drehzahl der Kühler in %, 0 = automatisch, null = wie am Raum geplant
   einhausung: null,     // 'ohne' | 'kalt' | 'warm'
   schottung: null,      // 'ja' | 'nein': Blindblenden und Schottsets
   platten: 25,          // freier Querschnitt der Lochplatten in %
@@ -30,7 +30,7 @@ export function fallLaden(f = {}) {
     wasser: zahl(f?.wasser, 4, 30, FALL.wasser),
     aussen: zahl(f?.aussen, -20, 45, FALL.aussen),
     regel: eins(f?.regel, ['zuluft', 'rueckluft'], 'zuluft'),
-    luefter: zahl(f?.luefter, 0, 100, 0),
+    luefter: zahl(f?.luefter, 0, 100, FALL.luefter),
     einhausung: eins(f?.einhausung, ['ohne', 'kalt', 'warm'], null),
     schottung: eins(f?.schottung, ['ja', 'nein'], null),
     platten: zahl(f?.platten, 5, 80, FALL.platten),

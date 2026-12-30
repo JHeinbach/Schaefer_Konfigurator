@@ -1,7 +1,7 @@
 /* =====================================================================
    Befehle des Moduls Klima (Aufbau: ../befehle.js)
    ---------------------------------------------------------------------
-   Lastfälle ändern die Planung nicht. Erst „klima.uebernehmen“ schreibt Zuluft, Einhausung und Schottung in die Planung.
+   Lastfälle ändern die Planung nicht. Erst „klima.uebernehmen“ schreibt Zuluft, Drehzahl der Kühler, Einhausung und Schottung in die Planung.
    ===================================================================== */
 import { fallLaden } from '../luft/fall.js';
 import { lastVerteilen } from '../luft/verteilen.js';
@@ -50,11 +50,12 @@ export const KLIMA_BEFEHLE = {
     },
   },
   'klima.uebernehmen': {
-    titel: 'Lastfall in die Planung übernommen', beschreibung: 'Zuluft, Einhausung und Schottung in die Planung übernehmen',
-    parameter: O({ raum: RAUM, zuluft: N('Zulufttemperatur in °C', { minimum: 10, maximum: 35 }), einhausung: W('Einhausung', ['ohne', 'kalt']), schottung: W('Blindblenden und Schottsets', ['ja', 'nein']) }, ['raum']),
+    titel: 'Lastfall in die Planung übernommen', beschreibung: 'Zuluft, Drehzahl der Kühler, Einhausung und Schottung in die Planung übernehmen',
+    parameter: O({ raum: RAUM, zuluft: N('Zulufttemperatur in °C', { minimum: 10, maximum: 35 }), luefter: N('Drehzahl der Kühler in %, 0 = automatisch', { minimum: 0, maximum: 100 }), einhausung: W('Einhausung', ['ohne', 'kalt']), schottung: W('Blindblenden und Schottsets', ['ja', 'nein']) }, ['raum']),
     tun(p, a) {
       const raum = muss(raumVon(p, a.raum), 'Den Raum');
       if (a.zuluft !== undefined) p.annahmen.zuluft = a.zuluft;
+      if (a.luefter !== undefined) klimaVon(p, a.raum).luefter = a.luefter;
       if (a.einhausung) raum.w.einhausung = a.einhausung;
       if (a.schottung) {
         raum.w.schottung = a.schottung;

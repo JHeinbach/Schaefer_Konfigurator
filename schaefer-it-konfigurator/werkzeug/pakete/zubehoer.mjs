@@ -47,5 +47,46 @@ export const elock = () => kopf({ name: 'e-lock Zutrittskontrolle', category: 'S
   positions: [{ id: 'grund', role: 'main', name: '{teil.name}', group: 'Grundartikel', qty: '{anzahl}', keys: ['teil'], rows: [['funk', '7809010'], ['kabel', '7809000'], ['allein', '7809020'], ['1150', '7809040'], ['hid', '7809100'], ['funk2', '7809120'], ['control', '7809130'], ['locking', '7809140'], ['tastatur', '7809340']].map(([teil, sap]) => ({ v: { teil }, sap, price: null })) }, ...[['karten', 'RFID-Karte', '7809300'], ['netzteil', 'Netzteil 12 V DC', '7809350'], ['tkabel', 'Tastaturkabel 3 m', '7809370']].map(([c, n, s]) => einzel(c, n, s, [{ c, min: 1 }], { group: g, qty: `{${c}}` })), einzel('kontakt', 'Türkontakt', '7809320', [{ c: 'kontakt', min: 1 }, { c: 'teil', notIn: ['1150', 'locking'] }], { group: g, qty: '{kontakt}' }), einzel('kontakt1150', 'Türkontakt 1150', '507809330', [{ c: 'kontakt', min: 1 }, { c: 'teil', in: ['1150', 'locking'] }], { group: g, qty: '{kontakt}' }), einzel('software', 'e-lock Software', '7809200', [{ c: 'software', in: ['ja'] }], { group: g })] });
 export const brand = () => kopf({ name: 'TITANUS RACK·SENS', category: 'Sicherheit', tagline: 'Brandfrüherkennung als 19-Zoll-Einschub, auf Wunsch mit Löscheinheit', groups: [{ id: 'typ', name: 'Ausführung' }], numbering: { prefix: 'TRS' }, characteristics: [wahl('he', 'Bauhöhe', 'typ', '1', [['1', '1 HE', 'Früherkennung'], ['2', '2 HE', 'Früherkennung und Löschung']]), menge('anzahl', 'Anzahl', 'typ', 20, 1, { min: 1 })], positions: [{ id: 'grund', role: 'main', name: 'TITANUS RACK·SENS {he.name}', group: 'Grundartikel', qty: '{anzahl}', keys: ['he'], rows: [['1', '7809400'], ['2', '7809410']].map(([he, sap]) => ({ v: { he }, sap, price: null })) }] });
 const SENS = [['temp', 'Temperatur', '7808200', 6, 2], ['feuchte', 'Luftfeuchte', '7808210', 6, 1], ['tuer', 'Türkontakt', '7808220', 6, 2], ['leck', 'Leckage, Punktsensor', '7808230', 4, 0], ['leckkabel', 'Leckage, Kabelsensor', '7808240', 2, 0], ['vibration', 'Erschütterung', '7808260', 2, 0], ['relais', 'Potentialfreier Ausgang', '7808120', 2, 0], ['rauch', 'Rauchmelder', '7808250', 3, 1], ['ir', 'Bewegungsmelder', '7808270', 2, 0]];
-export const monitoring = () => kopf({ name: 'Monitoring RMS', category: 'Sicherheit', tagline: 'Überwachung von Temperatur, Feuchte, Türen, Rauch und Leckage', groups: [{ id: 'typ', name: 'Gerät' }, { id: 'sens', name: 'Sensoren', ansicht: 'open' }], numbering: { prefix: 'RMS' }, characteristics: [wahl('geraet', 'Gerät', 'typ', '842', [['222', 'RMS 222', 'kompakt'], ['442', 'RMS 442', '4 Sensoranschlüsse'], ['842', 'RMS 842+', '19 Zoll, 8 Sensoranschlüsse']]), wahl('lte', 'Mobilfunk', 'typ', 'nein', [['nein', 'ohne'], ['ja', 'LTE']], { showIf: [{ c: 'geraet', notIn: ['222'] }], neutral: 'nein' }), wahl('winkel', '19-Zoll-Montagewinkel', 'typ', 'nein', [['nein', 'ohne'], ['ja', 'mit']], { showIf: [{ c: 'geraet', in: ['442'] }], neutral: 'nein' }), wahl('ext', 'Erweiterungseinheit', 'typ', '0', [['0', 'ohne'], ['1', 'mit', '8 weitere Sensoren']], { showIf: [{ c: 'geraet', notIn: ['222'] }], neutral: '0' }), wahl('di', '64DI Einheit', 'typ', '0', [['0', 'ohne'], ['1', 'mit', '64 Eingänge']], { showIf: [{ c: 'geraet', notIn: ['222'] }], neutral: '0' }), ...SENS.map(([id, n, , max, st]) => menge(id, n, 'sens', max, st)), wahl('leckl', 'Leckagekabel', 'sens', '10', [['10', '10 m'], ['25', '25 m'], ['50', '50 m']], { showIf: [{ c: 'leckkabel', min: 1 }], neutral: '10' })],
-  positions: [{ id: 'grund', role: 'main', name: 'iQdata {geraet.name}', group: 'Grundartikel', qty: 1, keys: ['geraet', 'lte'], rows: [['222', 'nein', '7808000'], ['442', 'nein', '7808010'], ['442', 'ja', '7808011'], ['842', 'nein', '7808020'], ['842', 'ja', '7808021']].map(([geraet, lte, sap]) => ({ v: { geraet, lte }, sap, price: null })) }, einzel('winkel', 'RMS mounting bracket', '7808600', [{ c: 'winkel', in: ['ja'] }], { group: g }), einzel('ext', 'RMS extension unit', '7808100', [{ c: 'ext', in: ['1'] }], { group: g }), einzel('di', 'RMS 64DI unit', '7808110', [{ c: 'di', in: ['1'] }], { group: g }), ...SENS.map(([c, n, s]) => einzel(c, `Sensor ${n}`, s, [{ c, min: 1 }], { group: 'Sensoren', qty: `{${c}}` })), position('leckl', 'Leckagekabel {leckl.name}', ['leckl'], [['50', '7808246'], ['25', '7808247'], ['10', '7808248']].map(([l, sap]) => ({ v: { leckl: l }, sap })), { group: 'Sensoren', qty: '{leckkabel}', when: [{ c: 'leckkabel', min: 1 }] })] });
+/** Sensoranschlüsse je Gerät (Gesamtkatalog S. 126 und 127), dazu 8 je Erweiterungseinheit */
+export const RMS_ANSCHLUESSE = { 222: 2, 442: 4, 842: 8 };
+const JE_ERWEITERUNG = 8;
+/** Belegte Anschlüsse als Rechenausdruck. Erschütterungs- und Rauchmelder hängen bis zu zehnt an einem Anschluss (S. 132): n (3 − n) / 2 ist für 0, 1, 2 Stück 0, 1, 1
+    und n (n² − 6 n + 11) / 6 für 0 bis 3 Stück 0, 1, 1, 1. Der potentialfreie Ausgang sitzt am Alarmausgang, nicht am Sensoranschluss (S. 128) */
+const BELEGT = '{temp} + {feuchte} + {tuer} + {leck} + {leckkabel} + {ir} + {vibration} * (3 - {vibration}) / 2 + {rauch} * ({rauch} * {rauch} - 6 * {rauch} + 11) / 6';
+/** Sensoren, die mit einem Gerät vorgeschlagen werden, damit die Anschlüsse reichen */
+const VORSCHLAG = {
+  222: { temp: 1, feuchte: 0, tuer: 1, rauch: 0 },
+  442: { temp: 1, feuchte: 1, tuer: 1, rauch: 1 },
+  842: { temp: 2, feuchte: 1, tuer: 2, rauch: 1 },
+};
+const geraeteWerte = [['222', 'RMS 222', 'kompakt, 2 Sensoranschlüsse'], ['442', 'RMS 442', '4 Sensoranschlüsse'], ['842', 'RMS 842+', '19 Zoll, 8 Sensoranschlüsse']]
+  .map(([id, name, zusatz]) => [id, name, zusatz, { anschluesse: String(RMS_ANSCHLUESSE[id]), vorgaben: { ...Object.fromEntries(SENS.map(([k]) => [k, 0])), ext: 0, ...VORSCHLAG[id] } }]);
+const erweiterbar = [{ c: 'geraet', notIn: ['222'] }];
+export const monitoring = () => kopf({
+  name: 'Monitoring RMS',
+  category: 'Sicherheit',
+  tagline: 'Überwachung von Temperatur, Feuchte, Türen, Rauch und Leckage',
+  groups: [{ id: 'typ', name: 'Gerät' }, { id: 'sens', name: 'Sensoren', ansicht: 'open' }],
+  numbering: { prefix: 'RMS' },
+  characteristics: [
+    wahl('geraet', 'Gerät', 'typ', '842', geraeteWerte),
+    wahl('lte', 'Mobilfunk', 'typ', 'nein', [['nein', 'ohne'], ['ja', 'LTE']], { showIf: erweiterbar, neutral: 'nein' }),
+    wahl('winkel', '19-Zoll-Montagewinkel', 'typ', 'nein', [['nein', 'ohne'], ['ja', 'mit']], { showIf: [{ c: 'geraet', in: ['442'] }], neutral: 'nein' }),
+    menge('ext', 'Erweiterungseinheit, je 8 Anschlüsse', 'typ', 3, 0, { showIf: erweiterbar, neutral: 0 }),
+    wahl('di', '64DI Einheit', 'typ', '0', [['0', 'ohne'], ['1', 'mit', '64 Eingänge']], { showIf: erweiterbar, neutral: '0' }),
+    ...SENS.map(([id, n, , max, st]) => menge(id, n, 'sens', max, st)),
+    wahl('leckl', 'Leckagekabel', 'sens', '10', [['10', '10 m'], ['25', '25 m'], ['50', '50 m']], { showIf: [{ c: 'leckkabel', min: 1 }], neutral: '10' }),
+  ],
+  // Einzeln verdrahtete Sensoren: mehr als Anschlüsse da sind, geht beim kleinsten Gerät nie. Bei den anderen meldet die Zeile „fehlt“ die Summe
+  rules: ['temp', 'feuchte', 'tuer', 'leck'].map(c => ({ when: [{ c: 'geraet', in: ['222'] }], then: { c, max: RMS_ANSCHLUESSE[222] }, message: 'Das RMS 222 hat zwei Sensoranschlüsse und lässt sich nicht erweitern.' })),
+  positions: [
+    { id: 'grund', role: 'main', name: 'iQdata {geraet.name}', group: 'Grundartikel', qty: 1, keys: ['geraet', 'lte'], rows: [['222', 'nein', '7808000'], ['442', 'nein', '7808010'], ['442', 'ja', '7808011'], ['842', 'nein', '7808020'], ['842', 'ja', '7808021']].map(([geraet, lte, sap]) => ({ v: { geraet, lte }, sap, price: null })) },
+    einzel('winkel', 'RMS mounting bracket', '7808600', [{ c: 'winkel', in: ['ja'] }], { group: g }),
+    einzel('ext', 'RMS extension unit', '7808100', [{ c: 'ext', min: 1 }], { group: g, qty: '{ext}' }),
+    einzel('di', 'RMS 64DI unit', '7808110', [{ c: 'di', in: ['1'] }], { group: g }),
+    ...SENS.map(([c, n, s]) => einzel(c, `Sensor ${n}`, s, [{ c, min: 1 }], { group: 'Sensoren', qty: `{${c}}` })),
+    position('leckl', 'Leckagekabel {leckl.name}', ['leckl'], [['50', '7808246'], ['25', '7808247'], ['10', '7808248']].map(([l, sap]) => ({ v: { leckl: l }, sap })), { group: 'Sensoren', qty: '{leckkabel}', when: [{ c: 'leckkabel', min: 1 }] }),
+    // Erscheint nur, wenn mehr Sensoren gewählt sind, als Anschlüsse da sind (Menge größer null)
+    einzel('fehlt', 'Sensoranschlüsse fehlen: Erweiterungseinheit oder größeres Gerät wählen', '', [], { group: 'Sensoren', missing: 'ignore', qty: `${BELEGT} - {geraet.anschluesse} - ${JE_ERWEITERUNG} * {ext}` }),
+  ],
+});

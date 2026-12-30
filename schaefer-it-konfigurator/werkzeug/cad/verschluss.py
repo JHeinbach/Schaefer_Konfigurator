@@ -9,7 +9,7 @@ def stangenschloss():
     for x0, x1 in ((-14, -13), (13, 14)): k = k.cut(quader(x0, x1, -10.5, 9.5, 18, 23)).cut(quader(x0, x1, -10.5, 9.5, 0, 3))
     k = k.cut(rolle(24, 9, (0, 0, 14.5))).cut(quader(-7.6, 7.6, 12.3, 24, 17, 23)).cut(quader(-7.6, 7.6, -24, -12.3, 17, 23)); 
     for y in (-19, 19): k = k.fuse(rolle(8.5, 3.2, (0, y, 16.5))).cut(rolle(4.3, 30, (0, y, 0)))
-    k = k.cut(rolle(8.5, 30, (0, 0, 0))).cut(rolle(20.8, 7, (0, 0, 0)))                                   # Aufnahme für den Lagerbund des Griffs
+    k = k.cut(rolle(11.6, 30, (0, 0, 0))).cut(rolle(20.8, 7, (0, 0, 0)))                                  # Vierkant 8 dreht frei, davor die Aufnahme für den Lagerbund des Griffs
     for x in (-13.6, 9.9):
         for y in (-25.4, 13.2): k = k.cut(quader(x + 0.9, x + 2.8, y, y + 12.2, 19.2, 23))
     zahn = rolle(23, 5, (0, 0, 14.8))

@@ -12,8 +12,9 @@ import * as angebot from './moduldaten/angebot.js';
 import * as zeigen from './moduldaten/zeigen.js';
 import * as plan from './moduldaten/plan.js';
 import * as projekt from './moduldaten/projekt.js';
+import * as pruefung from './moduldaten/pruefung.js';
 
-const alle = [klima, strom, angebot, zeigen, plan, projekt];
+const alle = [klima, strom, angebot, zeigen, plan, projekt, pruefung];
 export const RAUM_FELDER = Object.assign({}, ...alle.map(m => m.RAUM));
 export const PROJEKT_FELDER = Object.assign({}, ...alle.map(m => m.PROJEKT));
 export const neueFelder = felder => Object.fromEntries(Object.entries(felder).map(([k, f]) => [k, f.neu()]));

@@ -15,8 +15,9 @@ import { KLIMA_BEFEHLE } from './befehle/klima.js';
 import { STROM_BEFEHLE } from './befehle/strom.js';
 import { ANGEBOT_BEFEHLE } from './befehle/angebot.js';
 import { ZEIGEN_BEFEHLE } from './befehle/zeigen.js';
+import { PRUEFUNG_BEFEHLE } from './befehle/pruefung.js';
 
-export const BEFEHLE = { ...PROJEKT_BEFEHLE, ...RAUM_BEFEHLE, ...SCHRANK_BEFEHLE, ...PLAN_BEFEHLE, ...KLIMA_BEFEHLE, ...STROM_BEFEHLE, ...ANGEBOT_BEFEHLE, ...ZEIGEN_BEFEHLE };
+export const BEFEHLE = { ...PROJEKT_BEFEHLE, ...RAUM_BEFEHLE, ...SCHRANK_BEFEHLE, ...PLAN_BEFEHLE, ...KLIMA_BEFEHLE, ...STROM_BEFEHLE, ...ANGEBOT_BEFEHLE, ...ZEIGEN_BEFEHLE, ...PRUEFUNG_BEFEHLE };
 
 /** Struktur teilen: Gleiches aus alt weiterverwenden, damit === erkennt, was sich nicht geändert hat */
 export function teilen(alt, neu) {
@@ -45,7 +46,7 @@ export function argumentePruefen(schema, args, wo = '') {
   if (arten.includes('array') && Array.isArray(args)) { if (args.length > (schema.maxItems ?? 1000)) fehler('zu viele Einträge'); return args.map(x => argumentePruefen(schema.items || {}, x, wo)); }
   if (arten.includes('number') || arten.includes('integer')) { const n = typeof args === 'string' && args.trim() !== '' ? Number(args) : args; if (typeof n === 'number' && Number.isFinite(n)) return Math.min(schema.maximum ?? Infinity, Math.max(schema.minimum ?? -Infinity, arten.includes('integer') ? Math.round(n) : n)); }
   if (arten.includes('boolean') && typeof args === 'boolean') return args;
-  if (arten.includes('string') && ['string', 'number'].includes(typeof args)) { const t = String(args); if (schema.enum && !schema.enum.includes(t)) fehler(`„${t}“ gibt es nicht, möglich: ${schema.enum.join(', ')}`); return t; }
+  if (arten.includes('string') && ['string', 'number'].includes(typeof args)) { const t = String(args); if (schema.enum && !schema.enum.includes(t)) fehler(`„${t}“ gibt es nicht, möglich: ${schema.enum.join(', ')}`); return schema.maxLength ? t.slice(0, schema.maxLength) : t; }
   if (!arten.length) return args;
   return fehler('ungültiger Wert');
 }

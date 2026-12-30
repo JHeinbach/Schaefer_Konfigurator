@@ -2,7 +2,7 @@
 import { luftmenge } from '../../../werkzeug/bau/technik.js';
 import { zahl } from '../format.js';
 import { Auswahl, Dialog, Farbwahl, html, Knopf, TextFeld, useState, Wahl, ZahlFeld } from '../ui.js';
-import { melden, tun } from '../zustand.js';
+import { ansichtSetzen, melden, tun } from '../zustand.js';
 import { vorschauBild } from './bild.js';
 
 const FRONTEN = [['server', 'Server'], ['speicher', 'Speicher'], ['switch', 'Switch'], ['patch', 'Patchfeld'], ['usv', 'USV'], ['blende', 'Glatte Front'], ['leer', 'Beschriftete Front']];
@@ -19,6 +19,7 @@ export function GeraetDialog({ geraet = null, vorgabe = {}, zu }) {
     const args = { name: name.trim(), he, tiefe, kg, watt, netzteile, stecker, luft, farbe, front, ...(wattMax != null ? { wattMax } : {}) };
     const id = geraet ? tun('geraet.aendern', { geraet: geraet.id, ...args }) : tun('geraet.neu', args);
     if (!id) return;
+    if (!geraet) ansichtSetzen('abschnitte', { 'schrank-b-eigen': true });
     if (!geraet) melden(`„${args.name}“ steht in der Bibliothek unter „Eigene Geräte“.`, { art: 'ok' });
     zu(id);
   };

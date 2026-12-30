@@ -82,7 +82,7 @@ test('Eingehauster Kaltgang: gleichmäßiger Eintritt, Masse und Energie gehen a
 });
 test('Ohne Einhausung wird es oben wärmer, mehr Kühlluft hilft', () => {
   const { s, raum } = raumAus('klein');
-  const wenig = stand(aufgabe(s.projekt, raum()));
+  const wenig = stand(aufgabe(s.projekt, raum(), { luefter: 0 }));
   const viel = stand(aufgabe(s.projekt, raum(), { luefter: 100 }));
   assert.ok(wenig.w.raum.max > 32, String(wenig.w.raum.max));
   assert.ok(viel.w.raum.max < wenig.w.raum.max - 5, String(viel.w.raum.max));
@@ -107,7 +107,7 @@ test('Stromausfall der Kühlung: Eintritt steigt, Zeit bis 32 °C wird gefunden'
 
 /* ---------- Schnellrechnung ---------- */
 test('Schnellrechnung: unter 50 ms und nah an der Simulation', () => {
-  for (const [vorlage, fall, soll, toleranz] of [['kaltgang', {}, 24.4, 1.5], ['kaltgang', { einhausung: 'ohne' }, 38.5, 4], ['klein', {}, 38, 4], ['reihe', { luefter: 100 }, 26.4, 1.5], ['gross', {}, 26, 1.5]]) {
+  for (const [vorlage, fall, soll, toleranz] of [['kaltgang', {}, 24.4, 1.5], ['kaltgang', { einhausung: 'ohne' }, 38.5, 4], ['klein', { luefter: 0 }, 38, 4], ['reihe', {}, 26.4, 1.5], ['gross', {}, 26, 1.5]]) {
     const { s, raum } = raumAus(vorlage);
     schnell(s.projekt, raum(), fall);
     const t = performance.now();

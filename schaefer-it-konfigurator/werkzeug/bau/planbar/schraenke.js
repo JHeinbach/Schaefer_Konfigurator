@@ -29,7 +29,7 @@ const KEIN_BODEN = { xf: 'Passt nicht zum Abstand der 19-Zoll-Ebenen.' };
 /* ---------- PX Rack ---------- */
 const pxHoehe = v => Number(v.hoehe) + P('fuss') + (v.sockel === 'ja' ? 100 : 0);
 
-/** Lochtür: Lochfeld bis 404 breit, 75 Rand oben und unten, davon 64,7 % frei (Rack-Katalog S. 52 und 53) */
+/** Lochtür: Lochfeld bis 404 breit, 75 Rand oben und unten, davon 64,7 % frei (Rack-Katalog S. 59, Maße S. 53) */
 function pxLochtuer(v, geteilt) {
   const tuer = Number(v.breite) - 2 * P('rahmen') - 2 * P('spalt')[0];
   const breite = geteilt ? 2 * Math.min(P('scheibe'), (tuer - 1.5) / 2 - 114) : Math.min(P('scheibe'), tuer - 114);
@@ -76,7 +76,7 @@ function miniTuer() {
   const [loch, , nx, ny] = T('miniLoch');
   return anteil(nx * ny * loch * loch, T('breite'), T('miniHoehe')[0]);
 }
-/** Eigener Verbrauch: Flanschplatte 7100700 mit 2 × 14,5 W, Slimline Lüfter 7719400 mit 25 W (Rack-Katalog S. 75 und 76) */
+/** Eigener Verbrauch: Flanschplatte 7100700 mit 2 × 14,5 W, Slimline Lüfter 7719400 mit 25 W (Rack-Katalog S. 77) */
 function ntStrom(v) {
   const platten = { oben: 1, beide: 2 }[v.luft] || 0;
   const watt = platten * 29 + (Number(v.seitluefter) || 0) * 25;

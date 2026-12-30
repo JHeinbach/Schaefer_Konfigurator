@@ -1,12 +1,13 @@
 /* OCP Rack, Sockelgestell, Filialschrank, Micro und Mini DC. Quellen: Produktseiten und Factsheets SCHÄFER IT-Systems; Artikelnummern dieser Lösungen sind nicht veröffentlicht */
-import { wahl, menge, position, einzel, kopf, FARBE, mm } from './hilfen.mjs';
+import { wahl, menge, position, einzel, kopf, FARBE, mm, schubladeRegel } from './hilfen.mjs';
 import { PDU_ARTEN } from '../bau/pdu-arten.js';
-import { STUFEN, AUSSEN } from '../bau/edge.js';
+import { STUFEN, AUSSEN, edgePlan } from '../bau/edge.js';
 import { KWS } from '../bau/auslegung.js';
 import { pduName, pduZusatz } from './is1.mjs';
+import { steuerWahl, steuergeraete } from './zutritt.mjs';
 const jn = (id, name, group, start, zusatz = '', rest = {}) => wahl(id, name, group, start, [['nein', 'ohne'], ['ja', 'mit', zusatz]], rest), ohneNr = (name, keys, rows) => ({ id: 'grund', role: 'main', name, group: 'Grundartikel', qty: 1, keys, rows: rows.map(v => ({ v, sap: '', price: null })) }), farbe = (f, group) => ({ ...FARBE(f), group });
-const griffe = group => wahl('schloss', 'Griff', group, 'griff', [['griff', 'Schwenkhebelgriff'], ['funk', 'e-lock Griff, Funk', 'RFID im Griff'], ['kabel', 'e-lock Griff, verkabelt', 'RFID im Griff'], ['allein', 'e-lock Griff, stand-alone', 'RFID im Griff']]);
-const griffPos = qty => position('griffe', 'e-lock Griff, {schloss.name}', ['schloss'], [['funk', '7809010'], ['kabel', '7809000'], ['allein', '7809020']].map(([s, sap]) => ({ v: { schloss: s }, sap })), { group: 'Zubehör', qty, when: [{ c: 'schloss', notIn: ['griff'] }] });
+const griffe = group => wahl('schloss', 'Griff', group, 'griff', [['griff', 'Schwenkhebelgriff'], ['funk', 'e-lock Griff, Funk', 'RFID im Griff'], ['kabel', 'e-lock Griff, verkabelt', 'RFID im Griff'], ['allein', 'e-lock Griff, stand-alone', 'RFID im Griff, ohne Steuergerät']]);
+const griffPos = qty => position('griffe', '{schloss.name}', ['schloss'], [['funk', '7809010'], ['kabel', '7809000'], ['allein', '7809020']].map(([s, sap]) => ({ v: { schloss: s }, sap })), { group: 'Zubehör', qty, when: [{ c: 'schloss', notIn: ['griff'] }] });
 const g = 'Zubehör', RMS = einzel('rms', 'iQdata RMS 842+', '7808020', [{ c: 'monitoring', in: ['ja'] }], { group: g }), UQD = ['02', '04', '06', '08'];
 /* ---------- OCP Rack (Produktseite SCHÄFER; Maße nach Open Rack V3, siehe masse.js, Gruppe ocp) ---------- */
 export const ocp = () => {
@@ -18,7 +19,7 @@ export const ocp = () => {
       wahl('art', 'Einbauraum', 'typ', 'rein', [['rein', '21 Zoll', '44 OU zu 48 mm'], ['misch', '19 und 21 Zoll gemischt', 'unten 16 HE, darüber 29 OU']]),
       farbe('9005', 'typ'),
       jn('seiten', 'Seitenwände', 'typ', 'nein'),
-      wahl('tuer', 'Türen', 'typ', 'ohne', [['ohne', 'ohne'], ['hinten', 'hinten', 'gelocht, 86 % freie Fläche'], ['beide', 'vorn und hinten', 'gelocht, 86 % freie Fläche']]),
+      wahl('tuer', 'Türen', 'typ', 'ohne', [['ohne', 'ohne'], ['hinten', 'hinten', 'gelocht, 81 % freie Fläche'], ['beide', 'vorn und hinten', 'gelocht, mit BackCooler nur vorn']]),
       menge('schienen', 'Auflageschienen, Paare', 'typ', 44, 17),
       jn('beispiel', 'Beispielgeräte', 'typ', 'ja', 'nur Ansicht'),
       jn('busbar', '48-V-Stromschiene', 'strom', 'ja'),
@@ -33,7 +34,7 @@ export const ocp = () => {
     rules: [
       { when: [{ c: 'busbar', in: ['nein'] }], then: { c: 'powershelf', max: 0 }, message: 'Das Powershelf speist die Stromschiene und braucht sie deshalb.' },
       { when: [{ c: 'busbar', in: ['nein'] }], then: { c: 'bbu', max: 0 }, message: 'Der Batterieeinschub stützt die Stromschiene und braucht sie deshalb.' },
-      { when: [{ c: 'kuehlung', in: ['back', 'beide'] }], then: { c: 'tuer', only: ['ohne'] }, message: 'Der BackCooler ersetzt die Tür auf der Rückseite.' },
+      { when: [{ c: 'kuehlung', in: ['back', 'beide'] }], then: { c: 'tuer', only: ['ohne', 'beide'] }, message: 'Der BackCooler ersetzt die Tür auf der Rückseite.' },
     ],
     positions: [
       ohneNr('OCP Rack {art.name}, 600 × 2.286 × 1.068 mm, {farbe.name}', ['farbe'], [{ farbe: '7035' }, { farbe: '9005' }]),
@@ -45,7 +46,7 @@ export const ocp = () => {
       zubehoer('manifold', 'Manifold {uqd.name}', ja('manifold'), 2),
       zubehoer('schienen', 'Auflageschienen 21 Zoll, Paar', [{ c: 'schienen', min: 1 }], '{schienen}'),
       zubehoer('seiten', 'Seitenwand', ja('seiten'), 2),
-      zubehoer('tuer1', 'Tür gelocht, hinten', [{ c: 'tuer', in: ['hinten', 'beide'] }]),
+      zubehoer('tuer1', 'Tür gelocht, hinten', [{ c: 'tuer', in: ['hinten', 'beide'] }, { c: 'kuehlung', notIn: ['back', 'beide'] }]),
       zubehoer('tuer2', 'Tür gelocht, vorn', [{ c: 'tuer', in: ['beide'] }]),
     ],
   });
@@ -91,6 +92,9 @@ const einbauPos = (group, tiefen) => [
 ];
 const pduWerte = l => l.map(n => [n, pduName(PDU_ARTEN[n]), pduZusatz(PDU_ARTEN[n])]);
 const ohneArtikel = (id, name, when, rest = {}) => einzel(id, name, '', when, { group: g, missing: 'ignore', ...rest });
+/** Sensoren gehören zum RMS, ihre Zahl hängt vom Aufbau ab: eine Zeile zum Klären statt einer erfundenen Menge */
+const sensoren = (text, ...when) => ohneArtikel('sensoren', text, [{ c: 'monitoring', in: ['ja'] }, ...when]);
+const MONTAGESET = 'IS-1 Montageset Smart PDU 1';
 const regel = (c, werte, then, message) => ({ when: [{ c, in: werte }], then, message });
 
 /* ---------- Filialschrank (Produktseite, Flyer 03.21) ---------- */
@@ -103,11 +107,12 @@ export const filiale = () => kopf({
     wahl('hoehe', 'Höhe', 'typ', '2000', [['1200', '1.200 mm', '25 HE'], ['2000', '2.000 mm', '43 HE'], ['2200', '2.200 mm', '47 HE']]),
     wahl('tiefe', 'Tiefe', 'typ', '1000', [['800', '800 mm'], ['1000', '1.000 mm'], ['1200', '1.200 mm']]),
     farbe('7035', 'typ'),
-    wahl('tuer', 'Fronttür', 'typ', 'zu', [['zu', 'geschlossen', 'mit Filterlüfter'], ['glas', 'Glastür', 'ohne Lüfter']]),
+    wahl('tuer', 'Fronttür', 'typ', 'zu', [['zu', 'geschlossen', 'mit Filterlüfter'], ['glas', 'Glastür', 'ohne Lüfter, Kühlung auf Anfrage']]),
     wahl('schutzart', 'Schutzart', 'schutz', '54', [['20', 'IP20'], ['54', 'IP54']]),
     jn('palette', 'Rammschutzpalette', 'schutz', 'ja', 'mit Hubwagen fahrbar'),
     jn('daemmung', 'Schalldämmung', 'schutz', 'nein', 'Akustikmatten'),
     griffe('schutz'),
+    steuerWahl('schutz'),
     jn('usv', 'USV', 'innen', 'nein', '3 HE'),
     jn('monitoring', 'Monitoring RMS 842+', 'innen', 'nein', '1 HE'),
     menge('pdus', 'Rack PDU', 'innen', 2),
@@ -115,6 +120,7 @@ export const filiale = () => kopf({
     ...einbauten('innen'),
   ],
   rules: [
+    schubladeRegel(['1000', '1200']),
     regel('hoehe', ['1200'], { c: 'pdu', only: ['7860100', '7860204'] }, 'In 1.200 mm Höhe passen nur die kurzen PDUs.'),
     ...[['rangier', 4], ['fachboeden', 2], ['auszugboeden', 2], ['blenden', 0]].map(([c, max]) => regel('hoehe', ['1200'], { c, max }, 'Mehr passt nicht in 25 Höheneinheiten.')),
   ],
@@ -126,25 +132,50 @@ export const filiale = () => kopf({
     ohneArtikel('palette', 'Rammschutzpalette', [{ c: 'palette', in: ['ja'] }]),
     ohneArtikel('daemmung', 'Schalldämmung', [{ c: 'daemmung', in: ['ja'] }]),
     griffPos(2),
+    ...steuergeraete([2], { group: g }),
     ohneArtikel('usv', 'USV 3 HE', [{ c: 'usv', in: ['ja'] }]),
     RMS,
+    sensoren('Sensoren zum RMS nach Planung: Temperatur, Feuchte, Türen'),
     position('pdu', 'iFlex Rack PDU {pdu.name}', ['pdu'], PDU_FILIALE.map(p => ({ v: { pdu: p }, sap: p })), { group: g, qty: '{pdus}' }),
+    einzel('pduwinkel', MONTAGESET, '7782740', [{ c: 'pdus', min: 1 }], { group: g, qty: '{pdus}' }),
     ...einbauPos(g, { 800: 547, 1000: 747, 1200: 747 }),
   ],
 });
 
 /* ---------- Micro DC und Mini DC (Produktseiten, Edge-Konfigurator, Bedienungsanleitung Edge Rack/Row) ---------- */
-const PDU_1PH = ['7860116', '7860204', '7860214'], PDU_3PH = ['7860112', '7860206', '7860216', '7860208', '7860226'], SEITE = 3;
-/** o: { kurz, name, tagline, start, art: 'micro' | 'mini', texte: Leistung → Zusatz } */
+/** PDUs nach dem Ausgang der USV, die übliche zuerst. Bis 10 kVA ist er einphasig, auch wenn das System selbst dreiphasig eingespeist wird (Anleitung S. 13, Datenblatt 0090/03.24).
+    Micro DC 2: nur messende oder schaltbare PDUs, mit RCM (Edge-Konfigurator, Produktseite). Eingang C20 mit 16 A angenommen, passend zur USV mit 3 kVA */
+const PDU_KLEIN = ['7860302', '7860312'];
+const PDU_1PH = ['7860204', '7860116', '7860304', '7860214', '7860314'];
+const PDU_3PH = ['7860206', '7860112', '7860306', '7860216', '7860226', '7860208', '7860308'];
+/** 50 kW: iFlex gibt es bis 3 × 63 A und 44 kVA (Power-Katalog S. 22), Artikelnummer nicht veröffentlicht. Basic bietet der Edge-Konfigurator hier nicht an */
+const PDU_GROSS = [['63e', 'Smart, Messung am Eingang, 3 × 63 A', 'Zahl und Typ auf Anfrage'], ['63s', 'Smart, schaltbar, 3 × 63 A', 'Zahl und Typ auf Anfrage']];
+const GROSS = PDU_GROSS.map(([id]) => id);
+const pduGruppe = (art, k) => (k === '50' ? 'gross' : STUFEN[art][k].kva <= 3 ? 'klein' : STUFEN[art][k].kva <= 10 ? 'ein' : 'drei');
+const PDU_GRUND = {
+  klein: 'Beim Micro DC 2 kW messen die PDUs selbst, mit Differenzstrommessung.',
+  ein: 'Die USV mit bis zu 10 kVA gibt einphasig ab, deshalb sind auch die PDUs einphasig.',
+  drei: 'Ab 15 kVA gibt die USV dreiphasig ab.',
+  gross: 'Für 50 kW reichen die Standard-PDUs nicht.',
+};
+const zahl = x => x.toLocaleString('de-DE');
+/** Freie Höheneinheiten mit allen Vorgaben, dieselbe Rechnung wie im Modell */
+const freieHe = (art, leistung, hoehe) => {
+  const luft = STUFEN[art][leistung].kuehlung === 'luft';
+  const P = edgePlan({ leistung, hoehe, tiefe: '1200', usv: 'ja', monitoring: luft ? 'nein' : 'ja', brand: luft ? 'ohne' : '2' }, art);
+  return P.felder.reduce((a, n) => a + n, 0) - P.liste.reduce((a, q) => a + q.hoehe, 0);
+};
+/** o: { kurz, name, tagline, start, pdu, art: 'micro' | 'mini', texte: Leistung → Zusatz } */
 const edge = o => {
-  const S = STUFEN[o.art], stufen = Object.keys(S), mitUsv = stufen.filter(k => S[k].usv.length), ein = stufen.filter(k => S[k].phasen === 1), drei = stufen.filter(k => S[k].phasen === SEITE), racks = k => [...S[k].teile].filter(t => t === 'r').length;
+  const S = STUFEN[o.art], stufen = Object.keys(S), racks = k => [...S[k].teile].filter(t => t === 'r').length, kuehler = stufen.filter(k => S[k].teile.includes('s'));
   const jeRacks = [...new Set(stufen.map(racks))].map(n => [n, stufen.filter(k => racks(k) === n)]), bei = (c, ...werte) => ({ c, in: werte });
+  const pdus = { klein: PDU_KLEIN, ein: PDU_1PH, drei: PDU_3PH, gross: GROSS }, gruppen = Object.keys(pdus).sort((a, b) => pdus[b].includes(o.pdu) - pdus[a].includes(o.pdu)).map(q => [q, stufen.filter(k => pduGruppe(o.art, k) === q)]).filter(([, l]) => l.length), kleine = gruppen.filter(([q]) => q !== 'gross').flatMap(([q]) => pdus[q]);
   const kws = stufen.filter(k => AUSSEN[k]).flatMap(k => AUSSEN[k].map((kw, i) => { const q = KWS.find(x => Math.round(x.kw) === kw), master = AUSSEN[k].length > 1 && i === 0; return einzel(`kws${k}${i}`, `Kaltwassersatz ${q.name} mit freier Kühlung${AUSSEN[k].length > 1 ? (master ? ', Master' : ', Slave') : ''}`, master ? q.master : q.slave, [bei('aussen', 'ja'), bei('leistung', k)], { group: g }); }));
   return kopf({
     name: o.name, category: 'Edge', tagline: o.tagline, numbering: { prefix: o.kurz },
     groups: [{ id: 'typ', name: 'Rechenzentrum' }, { id: 'schrank', name: 'Schrank' }, { id: 'innen', name: 'Strom und Sicherheit' }, { id: 'einbau', name: 'Einbauten', ansicht: 'open' }],
     characteristics: [
-      wahl('leistung', 'IT-Leistung', 'typ', o.start, stufen.map(k => [k, `${k} kW`, o.texte[k]])),
+      wahl('leistung', 'IT-Leistung', 'typ', o.start, stufen.map(k => [k, `${k} kW`, `${o.texte[k]}, ${freieHe(o.art, k, '2200')} HE frei, bei 2.000 mm Höhe ${freieHe(o.art, k, '2000')}`])),
       jn('usv', 'USV', 'typ', 'ja', 'Leistung wie das System'),
       jn('aussen', 'Außeneinheit', 'typ', 'nein', 'Kaltwassersatz mit freier Kühlung'),
       jn('wasser', 'Wasseraufbereitung', 'typ', 'nein', 'für den Kühlkreis'),
@@ -153,18 +184,20 @@ const edge = o => {
       farbe('7035', 'schrank'),
       wahl('vorn', 'Fronttür', 'schrank', 'glas', [['glas', 'Sichttür'], ['zu', 'geschlossen']]),
       wahl('hinten', 'Rücktür', 'schrank', 'zu', [['zu', 'einflügelig'], ['zu2', 'zweiflügelig']]),
-      wahl('sockel', 'Sockel', 'schrank', '0', [['0', 'ohne'], ['100', '100 mm'], ['200', '200 mm'], ...[300, 400, 500, 600].map(h => [`g${h}`, `Sockelgestell ${h} mm`])]),
+      wahl('sockel', 'Sockel', 'schrank', '0', [['0', 'ohne'], ['100', '100 mm'], ['200', '200 mm'], ...[300, 400, 500, 600].map(h => [`g${h}`, `Sockelgestell ${h} mm`, 'trägt bis 2.000 kg samt Schrank'])]),
       { ...griffe('schrank'), default: 'allein' },
-      wahl('pdu', 'Rack PDU, 2 je Rack', 'innen', '7860206', pduWerte([...(ein.length ? PDU_1PH : []), ...PDU_3PH])),
+      steuerWahl('schrank'),
+      wahl('pdu', 'Rack PDU, 2 je Rack', 'innen', o.pdu, [...pduWerte(kleine), ...(gruppen.some(([q]) => q === 'gross') ? PDU_GROSS : [])]),
       jn('monitoring', 'Monitoring RMS 842+', 'innen', 'ja', '1 HE'),
       wahl('brand', 'Brandfrüherkennung', 'innen', '2', [['ohne', 'ohne'], ['1', 'TITANUS RACK·SENS 1 HE', 'nur Früherkennung'], ['2', 'TITANUS RACK·SENS 2 HE', 'mit Löscheinheit']]),
       ...einbauten('einbau'),
     ],
     rules: [
-      ...(ein.length ? [regel('leistung', ein, { c: 'pdu', only: PDU_1PH }, 'Bis 6 kW ist die Einspeisung einphasig.'), regel('leistung', drei, { c: 'pdu', only: PDU_3PH }, 'Ab 10 kW ist die Einspeisung dreiphasig.')] : []),
+      schubladeRegel(['1200']),
+      ...gruppen.map(([q, l]) => regel('leistung', l, { c: 'pdu', only: pdus[q] }, PDU_GRUND[q])),
       ...(o.art === 'micro' ? [
         regel('leistung', ['2'], { c: 'brand', only: ['ohne'] }, 'Beim Micro DC 2 kW gibt es keine Brandfrüherkennung.'),
-        regel('leistung', ['2'], { c: 'monitoring', only: ['nein'] }, 'Beim Micro DC 2 kW ist keine Höheneinheit für das RMS vorgesehen.'),
+        regel('leistung', ['2'], { c: 'monitoring', only: ['nein'] }, 'Beim Micro DC 2 kW hängen die Sensoren an den PDUs.'),
         regel('leistung', ['2'], { c: 'aussen', only: ['nein'] }, 'Der Micro DC 2 kW wird mit Raumluft gekühlt.'),
         regel('leistung', ['2'], { c: 'wasser', only: ['nein'] }, 'Der Micro DC 2 kW hat keinen Wasserkreis.'),
         regel('leistung', ['2', '50'], { c: 'hinten', only: ['zu'] }, 'Bei 2 kW und 50 kW ist die Rücktür einflügelig.'),
@@ -172,17 +205,28 @@ const edge = o => {
     ],
     positions: [
       ohneNr(`${o.name} {leistung.name}, {farbe.name}`, ['farbe'], [{ farbe: '7035' }, { farbe: '9005' }]),
-      ...mitUsv.concat(stufen.filter(k => !S[k].usv.length)).map(k => ohneArtikel(`usv${k}`, `USV ${S[k].kva} kVA, ${S[k].minuten} min${S[k].usv.length ? '' : ', Standgerät'}`, [bei('usv', 'ja'), bei('leistung', k)])),
-      ...jeRacks.map(([n, l]) => position(`pdu${n}`, 'iFlex Rack PDU {pdu.name}', ['pdu'], [...(ein.length ? PDU_1PH : []), ...PDU_3PH].map(p => ({ v: { pdu: p }, sap: p })), { group: g, qty: 2 * n, when: [bei('leistung', ...l)] })),
-      ...jeRacks.map(([n, l]) => ({ ...griffPos(2 * n), id: `griffe${n}`, when: [{ c: 'schloss', notIn: ['griff'] }, bei('leistung', ...l)] })),
+      ...stufen.map(k => ohneArtikel(`usv${k}`, `USV ${S[k].kva} kVA, ${S[k].minuten} min bei ${zahl(S[k].kva * S[k].cosphi)} kW${S[k].usv.length ? '' : ', Standgerät'}`, [bei('usv', 'ja'), bei('leistung', k)])),
+      ...jeRacks.flatMap(([n, l]) => [
+        position(`pdu${n}`, 'iFlex Rack PDU {pdu.name}', ['pdu'], kleine.map(p => ({ v: { pdu: p }, sap: p })), { group: g, qty: 2 * n, when: [bei('leistung', ...l), { c: 'pdu', notIn: GROSS }] }),
+        einzel(`pduwinkel${n}`, MONTAGESET, '7782740', [bei('leistung', ...l)], { group: g, qty: 2 * n }),
+        { ...griffPos(2 * n), id: `griffe${n}`, when: [{ c: 'schloss', notIn: ['griff'] }, bei('leistung', ...l)] },
+        ...steuergeraete(Array(n).fill(2), { group: g, id: `-${n}`, when: [bei('leistung', ...l)] }),
+        ohneArtikel(`sockel${n}`, 'Sockel H {sockel.name}', [bei('sockel', '100', '200'), bei('leistung', ...l)], { qty: n }),
+        ohneArtikel(`gestell${n}`, '{sockel.name}', [{ c: 'sockel', notIn: ['0', '100', '200'] }, bei('leistung', ...l)], { qty: n }),
+        ...(n > 1 ? [einzel(`rmsmehr${n}`, 'Erweiterungseinheit zum RMS, 8 Anschlüsse', '7808100', [bei('monitoring', 'ja'), bei('leistung', ...l)], { group: g, qty: n - 1 })] : []),
+        ...(n > 2 ? [ohneArtikel(`loeschung${n}`, 'Weitere Lösch- und Meldeeinheit, zusammen 3 HE', [bei('brand', '2'), bei('leistung', ...l)])] : []),
+      ]),
+      ...(gruppen.some(([q]) => q === 'gross') ? [ohneArtikel('pdugross', 'iFlex Rack PDU {pdu.name}, Zahl und Typ auf Anfrage', [bei('pdu', ...GROSS)], { qty: 2 })] : []),
+      ...(gruppen.some(([q]) => q === 'klein') ? [einzel('pdusensor', 'Temperatur- und Feuchtesensor für Smart PDU', '7869999', [bei('pdu', ...PDU_KLEIN)], { group: g, qty: 2 })] : []),
+      ...(kuehler.length ? [ohneArtikel('sockelk', 'Sockel H {sockel.name}, Breite 300 mm für den SideCooler', [bei('sockel', '100', '200'), bei('leistung', ...kuehler)]), ohneArtikel('gestellk', '{sockel.name}, Breite 300 mm für den SideCooler', [{ c: 'sockel', notIn: ['0', '100', '200'] }, bei('leistung', ...kuehler)])] : []),
       RMS,
+      sensoren('Sensoren zum RMS nach Planung: Temperatur, Feuchte, Türen und Erschütterung'),
       position('brand', '{brand.name}', ['brand'], [{ v: { brand: '1' }, sap: '7809400' }, { v: { brand: '2' }, sap: '7809410' }], { group: g, when: [{ c: 'brand', notIn: ['ohne'] }] }),
-      ohneArtikel('sockel', 'Sockel {sockel.name}', [{ c: 'sockel', notIn: ['0'] }]),
       ...kws,
       ohneArtikel('wasser', 'Wasseraufbereitung', [bei('wasser', 'ja')]),
       ...einbauPos(g, { 1200: 747 }),
     ],
   });
 };
-export const micro = () => edge({ kurz: 'MDC', name: 'Micro DC', art: 'micro', start: '10', tagline: 'Rechenzentrum in einem Schrank, 2 bis 50 kW', texte: { 2: '45 HE frei, Luftkühlung', 6: '34 HE frei, Slot-InCooler', 10: '30 HE frei, SideCooler', 50: '38 HE frei, SideCooler und InRack DLC' } });
-export const mini = () => edge({ kurz: 'MINI', name: 'Mini DC', art: 'mini', start: '20', tagline: 'Rechenzentrum aus zwei bis vier Racks, 10 bis 30 kW', texte: { 10: '2 Racks, 77 HE frei', 15: '2 Racks, 71 HE frei', 20: '3 Racks, 115 HE frei', 30: '4 Racks, 156 HE frei' } });
+export const micro = () => edge({ kurz: 'MDC', name: 'Micro DC', art: 'micro', start: '10', pdu: '7860204', tagline: 'Rechenzentrum in einem Schrank, 2 bis 50 kW', texte: { 2: 'Luftkühlung', 6: 'Slot-InCooler', 10: 'SideCooler', 50: 'SideCooler und InRack DLC' } });
+export const mini = () => edge({ kurz: 'MINI', name: 'Mini DC', art: 'mini', start: '20', pdu: '7860206', tagline: 'Rechenzentrum aus zwei bis vier Racks, 10 bis 30 kW', texte: { 10: '2 Racks', 15: '2 Racks', 20: '3 Racks', 30: '4 Racks' } });

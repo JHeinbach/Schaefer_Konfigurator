@@ -26,5 +26,5 @@ def luefter():
     for sx in (-52.5, 52.5):
         for sy in (-52.5, 52.5): gitter = gitter.cut(rolle(4.4, 9, (sx, sy, -2)))
     kopf = dreh([(0, 2.6), (4.3, 2.6), (4.3, 3.6), (3, 5), (0, 5.3)]).cut(quader(-2.5, 2.5, -0.45, 0.45, 4.2, 6)).cut(quader(-0.45, 0.45, -2.5, 2.5, 4.2, 6)); schr = Part.makeCompound([schieben(kopf, a, b) for a in (-52.5, 52.5) for b in (-52.5, 52.5)])
-    ausgeben('luefter', [('Lüfterrahmen', 'schwarz', rahmen, {'winkel': 0.25}), ('Lüfternabe', 'schwarz', nabe), ('Lüfterflügel', 'schwarz', Part.makeCompound(fl)), ('Schutzgitter', 'kunststoff:#2E2F31', gitter.removeSplitter(), {'winkel': 0.55, 'tol': 0.25}), ('Schrauben', 'zink', schr)], 'Lüfter 120 mm mit Schutzgitter')
+    ausgeben('luefter', [('Lüfterrahmen', 'schwarz', rahmen, {'winkel': 0.25}), ('Lüfternabe', 'schwarz', nabe), ('Lüfterflügel', 'schwarz', Part.makeCompound(fl)), ('Schutzgitter', 'kunststoff:#2E2F31', gitter.removeSplitter(), {'winkel': 0.55, 'tol': 0.25}), ('Schrauben', 'zink', schr)], 'Lüfter 120 mm mit Schutzgitter', aus={'Lüfterflügel': ['Lüfternabe']})
 if __name__ == '__main__': ecke(); kralle(); luefter()

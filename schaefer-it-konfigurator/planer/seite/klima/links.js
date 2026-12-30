@@ -68,6 +68,9 @@ function Betrieb({ l }) {
   const warmgang = useMemo(() => warmgangMoeglich(projekt, raum), [projekt.schraenke, raum]);
   const f = { ...FALL, ...fall };
   const zuluft = f.zuluft ?? annahmenVon(projekt).zuluft;
+  const geplant = raum.klima?.luefter ?? 0;
+  const luefter = f.luefter ?? geplant;
+  const drehzahl = v => l.fallSetzen({ luefter: v === geplant ? undefined : v });
   const einhausung = f.einhausung ?? raum.w.einhausung;
   const dicht = a.racks.length ? a.racks.every(q => q.schott && !q.offen) : raum.w.schottung === 'ja';
   const dx = a.kuehler.some(q => q.produkt === 'sidecooler-dx');
@@ -77,8 +80,8 @@ function Betrieb({ l }) {
     <${Regler} name="Zuluft der Kühler" wert=${zuluft} min=${14} max=${32} schritt=${0.5} anzeige=${v => `${zahl(v, v % 1 ? 1 : 0)} °C`} onWert=${v => l.fallSetzen({ zuluft: v === annahmenVon(projekt).zuluft ? undefined : v })} />
     ${wasser && html`<${Regler} name="Kühlwasser im Vorlauf" wert=${f.wasser} min=${6} max=${26} schritt=${0.5} anzeige=${v => `${zahl(v, v % 1 ? 1 : 0)} °C`} onWert=${v => l.fallSetzen({ wasser: v })} />`}
     ${dx && html`<${Regler} name="Außenluft" wert=${f.aussen} min=${-15} max=${43} anzeige=${v => `${zahl(v)} °C`} onWert=${v => l.fallSetzen({ aussen: v })} />`}
-    ${a.kuehler.length > 0 && html`<${Schalter} name="Drehzahl automatisch" an=${!f.luefter} tipp="Automatisch liefern die Kühler etwa 10 % mehr Luft, als die Geräte ansaugen." onWert=${an => l.fallSetzen({ luefter: an ? 0 : 80 })} />
-      ${f.luefter > 0 && html`<${Regler} name="Drehzahl der Kühler" wert=${f.luefter} min=${30} max=${100} schritt=${5} anzeige=${v => `${zahl(v)} %`} onWert=${v => l.fallSetzen({ luefter: v })} />`}`}
+    ${a.kuehler.length > 0 && html`<${Schalter} name="Drehzahl automatisch" an=${!luefter} tipp="Automatisch liefern die Kühler etwa 10 % mehr Luft, als die Geräte ansaugen." onWert=${an => drehzahl(an ? 0 : geplant || 80)} />
+      ${luefter > 0 && html`<${Regler} name="Drehzahl der Kühler" wert=${luefter} min=${30} max=${100} schritt=${5} anzeige=${v => `${zahl(v)} %`} onWert=${drehzahl} />`}`}
     ${raum.reihen.length > 1 && html`<${Wahl} name="Einhausung" wert=${einhausung} optionen=${[{ wert: 'ohne', name: 'Offen' }, { wert: 'kalt', name: 'Kaltgang', aus: !kaltgang, tipp: kaltgang ? undefined : 'Dafür müssen sich zwei gleich lange Reihen gegenüberstehen.' }, { wert: 'warm', name: 'Warmgang', aus: !warmgang, tipp: warmgang ? undefined : 'Dafür müssen zwei Reihen Rücken an Rücken stehen.' }]} onWert=${v => l.fallSetzen({ einhausung: v === raum.w.einhausung ? undefined : v })} />`}
     <${Wahl} name="Blindblenden und Schottung" wert=${f.schottung ?? (dicht ? 'ja' : 'nein')} optionen=${[{ wert: 'ja', name: 'Vorhanden' }, { wert: 'nein', name: 'Fehlen' }]} onWert=${v => l.fallSetzen({ schottung: v === (dicht ? 'ja' : 'nein') && f.schottung === null ? undefined : v })} />
     ${a.kuehler.length > 0 && html`<${Auswahl} name="Kühler regeln auf" wert=${f.regel} optionen=${[{ wert: 'zuluft', name: 'Zuluft' }, { wert: 'rueckluft', name: 'Rückluft' }]} onWert=${v => l.fallSetzen({ regel: v })} tipp="Rückluft: Der Kühler hält die angesaugte Luft 11 °C über der Zuluft." />`}
@@ -160,6 +163,7 @@ function Unten({ l }) {
   const { fall, raum, geaendert } = l;
   const args = { raum: raum.id };
   if (fall.zuluft !== undefined && fall.zuluft !== null) args.zuluft = fall.zuluft;
+  if (fall.luefter !== undefined && fall.luefter !== null) args.luefter = fall.luefter;
   if (fall.einhausung === 'kalt' || fall.einhausung === 'ohne') args.einhausung = fall.einhausung;
   if (fall.schottung) args.schottung = fall.schottung;
   const geht = Object.keys(args).length > 1;
@@ -171,5 +175,5 @@ function Unten({ l }) {
     melden('In die Planung übernommen.', { art: 'ok' });
   };
   return html`<div class="stapel eng"><${Knopf} art="haupt" aus=${!geht} onKlick=${los}>In die Planung übernehmen</${Knopf}>
-    <span class="leise klima-klein">${geht ? 'Übernimmt Zuluft, Einhausung und Blenden.' : geaendert ? 'Last, Drehzahl und Wasser sind nur Annahmen für diesen Lastfall.' : 'Der Lastfall entspricht der Planung.'}</span></div>`;
+    <span class="leise klima-klein">${geht ? 'Übernimmt Zuluft, Drehzahl, Einhausung und Blenden.' : geaendert ? 'Last und Wasser sind nur Annahmen für diesen Lastfall.' : 'Der Lastfall entspricht der Planung.'}</span></div>`;
 }
