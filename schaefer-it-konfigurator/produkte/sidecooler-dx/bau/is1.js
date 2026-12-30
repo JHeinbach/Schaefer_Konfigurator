@@ -52,7 +52,7 @@ export function rahmen(b, o, y0, stoff, ziel) {
 /** Eckverbinder (Gussteil, CAD-Körper) mit Haken für die Verkleidung, dazu Sechskantbolzen mit Gewinde M12: unten für den Fuß, oben bis unter das Dach */
 function eckverbinder(b, g, x, y, z, sx, sy, sz, stoff) {
   // Teil: x und y nach innen, z ins Rahmeninnere; das Teil ist an seiner Diagonale gespiegelt gleich, so passt es mit einer Drehung in jede Ecke
-  const ix = [-sx, 0, 0], iz = [0, 0, -sz], links = kreuz(ix, iz)[1] === sy, e = M('lochlinie'); b.zukauf('eckverbinder', { o: [x, y, z], u: links ? ix : iz, v: links ? iz : ix, stoffe: { Eckverbinder: stoff }, in: g, still: true });
+  const ix = [-sx, 0, 0], iz = [0, 0, -sz], links = kreuz(ix, iz)[1] === sy, e = M('lochlinie'); b.zukauf('eckverbinder', { o: [x, y, z], u: links ? ix : iz, v: links ? iz : ix, stoffe: { Eckverbinder: stoff, 'Eckverbinder Bund': stoff }, ohne: sy > 0 ? ['Eckverbinder Bund'] : [], in: g, still: true });
   b.zukauf(sy > 0 ? 'bolzen-unten' : 'bolzen-oben', { o: [x - sx * e, y, z - sz * e], u: Z, v: sy > 0 ? X : NX, in: g, still: true });
 }
 
@@ -120,7 +120,7 @@ function schliessblech(b, g, s, x, y, z) { b.zukauf('schliessblech', { ...(s < 0
     f = Außenfläche der Tür, y0 = Mitte des Lochbilds, punkte = Schließpunkte, h = Türhöhe */
 function verschluss(b, g, { kante, s, f, y0, punkte, h, w, kabel = false, band = null }) {
   const [am, ao, au, an] = M('stangeLage'), [br, t] = M('stange'), [df, af] = M('fuehrung'), [nl, nv] = M('nocken'), T = M('tuerBlech'), gem = { u: Y, v: s > 0 ? X : NX, lang: Z, o: [kante, 0, f - M('stangeTiefe') - br], laenge: br, t, r: 3, in: g }, innen = s > 0 ? { u: X, v: NY } : { u: NX, v: Y }, aussen = s > 0 ? { u: NX, v: Y } : { u: X, v: NY }, ya = y0 + M('griffAchse');
-  b.zukauf('stangenschloss', { o: [kante + s * M('griffX'), ya, f - T], ...innen, in: g, still: true });
+  b.zukauf('stangenschloss', { o: [kante + s * M('griffX'), ya, f - T], ...innen, ohne: ['Welle'], in: g, still: true }); // die Welle gehört zum Griff
   for (const q of [1, -1]) { const l = punkte.filter(p => q * (p - y0) > 60).sort((c, d) => q * (c - d)); if (!l.length) continue; const weit = Math.min(170, q * (l[0] - y0) - 34), halb = t / 2, ende = Math.min(q * (l[l.length - 1] - y0) + df + 36, h / 2 - 16);
     // Mittellinie: v = Höhe ab y0 in Richtung q, a = Abstand ab Türkante
     const p = q > 0 ? [[30, ao]] : [[-70, au]]; if (q < 0 && weit > 95) p.push([4, au], [12, an]); if (weit > 95) p.push([weit, q > 0 ? ao : an], [weit + (q > 0 ? 9 : 7), am]); else p[0][1] = am;
@@ -165,8 +165,8 @@ export function seitenwand(b, ziel, s, { F, A, C, y0, blech = M('wandBlech'), te
     b.wanne('Seitenwand', stoff, { b: breite, h, t: blech, r: 1, kanten: { links: [k, 10], rechts: [k, 10], oben: [k, 10], unten: [k, 10] }, loecher: [...loecher, ...(vorsatz?.loecher(breite, h) || [])], in: g }); vorsatz?.bauen(b, g, breite, h);
     for (const a of xs) for (const c of ys) b.zukauf('schnellverschluss', { o: [a, c, 0], stoffe: { Schnellverschluss: dunkel ? 'schwarz' : stoff }, in: g, still: true });
     // Dichtung innen an der Wand, sitzt auf der Dichtkante des Rahmens bzw. der Mittelstrebe
-    const n0 = 41 - M('wandRand'), dw = 12, aussen = i === 0 ? (s > 0 ? 'rechts' : 'links') : (s > 0 ? 'links' : 'rechts'), innen = teile > 1 ? 14 : n0, xl = teile > 1 && aussen === 'rechts' ? innen : n0, xr = teile > 1 && aussen === 'links' ? innen : n0, yd = 41 - rv;
-    b.prisma('Wanddichtung', 'schaum', { o: [0, 0, -blech - 3.6], t: 3.6, kontur: rechteck(xl - dw, yd - dw, breite - xr + dw, h - yd + dw, 14), loecher: [rechteck(xl, yd, breite - xr, h - yd, 5)], in: g, still: true }); }
+    const n0 = 41 - M('wandRand'), dw = 12, aussen = i === 0 ? (s > 0 ? 'rechts' : 'links') : (s > 0 ? 'links' : 'rechts'), innen = teile > 1 ? 12.5 : n0, xl = teile > 1 && aussen === 'rechts' ? innen : n0, xr = teile > 1 && aussen === 'links' ? innen : n0, yd = 41 - rv;
+    b.prisma('Wanddichtung', 'schaum', { o: [0, 0, -blech - 3.6], t: 3.6, kontur: rechteck(xl - dw, yd - dw, breite - xr + dw, h - yd + dw, 14), loecher: [rechteck(xl, yd, breite - xr, h - yd, 5), ...xs.filter(a => (a > xl - dw + 4 && a < xl - 4) || (a > breite - xr + 4 && a < breite - xr + dw - 4)).flatMap(a => ys.map(c => kreis(a, c, 6)))], in: g, still: true }); }
 }
 /** Mittelstrebe hinter der Fuge geteilter Seitenwände: Hutprofil zwischen oberem und unterem Holm, Dichtkanten in der Ebene des Rahmens */
 export function strebe(b, ziel, s, { C, BH, p, y0, stoff }) {

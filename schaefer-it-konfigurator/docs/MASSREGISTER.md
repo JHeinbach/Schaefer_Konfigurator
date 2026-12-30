@@ -64,8 +64,8 @@ Wichtig: Kataloge enthalten keine Fertigungszeichnungen. Biegeradien, Innenteile
 | `is1.fuehrung` | 37,5 × 29,6 | Foto eingemessen: Stangenführung (EMKA 1121-U71) 37,5 außerhalb des Schließpunkts; Schraubenachse ab Türkante |
 | `is1.nocken` | 24 × 5 | Foto eingemessen: Kröpfung der Stange am Schließpunkt, Länge 23 bis 25; Versatz ± 1,5 |
 | `is1.scharnierH` | 60 | Foto eingemessen: Höhe des Türlappens |
-| `is1.scharnierAchse` | 0,75 × 7 × 14 | Foto eingemessen: Achse 0,75 neben der Türkante und 7 vor der Türfläche, Rolle Ø 14 |
-| `is1.scharnierB` | 30,5 | Foto eingemessen: Lappen ab Türkante |
+| `is1.scharnierAchse` | -1,3 × 7,25 × 14,5 | Foto eingemessen an sechs Scharnieren, Profile gemittelt: Achse 1,3 innerhalb der Türkante (± 0,7) und 7,25 vor der Türfläche, Rolle Ø 14,5 (± 0,5) |
+| `is1.scharnierB` | 29 | Foto eingemessen an sechs Scharnieren: Lappen ab Türkante (± 0,3) |
 | `is1.schliessblech` | 40 × 28 | Foto eingemessen: Schließblech am Pfosten |
 | `is1.wandRand` | 23,5 | Foto eingemessen: Seitenwand endet vorn und hinten 23,5 hinter dem Rahmen |
 | `is1.wandSchraube` | 12 × 15,5 | Foto eingemessen: Schrauben ab Wandkante und ab Fuge; in der Höhe ± 875 und ± 250 ab Rahmenmitte |
@@ -290,8 +290,8 @@ Wichtig: Kataloge enthalten keine Fertigungszeichnungen. Biegeradien, Innenteile
 | `is1.fuehrung` | F | 37,5 × 29,6 | Foto eingemessen: Stangenführung (EMKA 1121-U71) 37,5 außerhalb des Schließpunkts; Schraubenachse ab Türkante |
 | `is1.nocken` | F | 24 × 5 | Foto eingemessen: Kröpfung der Stange am Schließpunkt, Länge 23 bis 25; Versatz ± 1,5 |
 | `is1.scharnierH` | F | 60 | Foto eingemessen: Höhe des Türlappens |
-| `is1.scharnierAchse` | F | 0,75 × 7 × 14 | Foto eingemessen: Achse 0,75 neben der Türkante und 7 vor der Türfläche, Rolle Ø 14 |
-| `is1.scharnierB` | F | 30,5 | Foto eingemessen: Lappen ab Türkante |
+| `is1.scharnierAchse` | F | -1,3 × 7,25 × 14,5 | Foto eingemessen an sechs Scharnieren, Profile gemittelt: Achse 1,3 innerhalb der Türkante (± 0,7) und 7,25 vor der Türfläche, Rolle Ø 14,5 (± 0,5) |
+| `is1.scharnierB` | F | 29 | Foto eingemessen an sechs Scharnieren: Lappen ab Türkante (± 0,3) |
 | `is1.schliessblech` | F | 40 × 28 | Foto eingemessen: Schließblech am Pfosten |
 | `is1.wandVor` | K | 4,5 | Rack-Katalog S. 15: Seitenwand je 4,5 |
 | `is1.wandBlech` | K | 0,75 | Gesamtkatalog S. 14: Seitenteile 0,75 |

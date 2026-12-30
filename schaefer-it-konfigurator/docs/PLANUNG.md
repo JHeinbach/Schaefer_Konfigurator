@@ -61,7 +61,7 @@ Die Prüfung ersetzt keine Fachplanung. Leitungsschutz, Selektivität, Rohrstati
 | Server, Switches, USV und andere Technik | neutrale Platzhalter, kein Lieferumfang; Tiefe, Gewicht und Leistung sind Richtwerte |
 | Kabelwege, Durchmesser der Stammkabel, Aufteiler, Lage der Rinnen im Doppelboden | übliche Ausführung, keine Vorgabe von SCHÄFER |
 | Seitenauslass | Form nach den Katalogfotos S. 39 und 41, Breite 110 oder 220 und Tiefe 70 angenommen |
-| Scharniere in der Raumansicht | ohne die Rolle, die laut Fotovermessung 4 mm über die Rackbreite steht; sonst überlappen sich zwei Racks nebeneinander |
+| Scharniere in der Raumansicht | ohne die Rolle, die laut Fotovermessung 2,2 mm über die Rackbreite steht; sonst überlappen sich zwei Racks nebeneinander |
 | Racks auf dem Sockelgestell | ohne Stellfüße verschraubt (angenommen) |
 | Lage der Schottblenden hinter dem Kabelmanager | nach der Beschreibung im Katalog (S. 35), kein Maßbild vorhanden |
 | Rohrführung, Dämmdicken, Abstände der Halter | übliche Ausführung, keine SCHÄFER-Vorgabe |

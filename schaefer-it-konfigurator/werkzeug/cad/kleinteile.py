@@ -4,13 +4,13 @@ from basis import *
 def eckverbinder():
     """Nullpunkt: äußere Rahmenecke; x, y nach innen (Breite, Tiefe), z = ins Rahmeninnere (von der Ober- bzw. Unterkante weg)"""
     s, p, e = 20.4, 43.1, 31.25
-    k = quader(s, p, s, p, 15.2, p); k = rund(k, 2.2, lambda q, m: abs(m.x - s) < 0.01 and abs(m.y - s) < 0.01 and q.Length > 5); k = k.fuse(rolle(20, 5, (e, e, 10.4)))
+    k = quader(s, p, s, p, 15.2, p); k = rund(k, 2.2, lambda q, m: abs(m.x - s) < 0.01 and abs(m.y - s) < 0.01 and q.Length > 5); bund = rolle(20, 4.75, (e, e, 10.45)).cut(rolle(10.4, 60, (e, e, 0)))
     for t in (False, True):   # Haken für die Verkleidung: 20 lang, 10,5 hoch, 5 vor der Lochfläche, oben als Kralle hochgezogen
-        h = quader(27.5, 47.5, s - 5.4, s + 1, 22.6, 26).fuse(quader(27.5, 31, s - 5.4, s + 1, 15.4, 26)).fuse(quader(27.5, 47.5, s - 1, s + 1.2, 15.4, 26)); h = h.removeSplitter(); h = runden(h, (0.8, 0.5), [q for q in h.Edges if abs(mitte(q).y - s + 5.4) < 0.01 and q.Length > 2])
+        h = quader(27.5, 47.5, s - 5.4, s + 1, 22.6, 26).fuse(quader(27.5, 31, s - 5.4, s - 3.2, 15.4, 26)).fuse(quader(27.5, 47.5, s - 1, s + 1.2, 15.4, 26)); h = h.cut(quader(43.3, 48, 19.9, 23, 14, 27)).removeSplitter(); h = runden(h, (0.8, 0.5), [q for q in h.Edges if abs(mitte(q).y - s + 5.4) < 0.01 and q.Length > 2])
         if t: h = h.transformGeometry(FreeCAD.Matrix(0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)); h = Part.Solid(h.Shells[0]); h = h if h.Volume > 0 else h.reversed()
         k = k.fuse(h)
     k = k.cut(rolle(10.4, 60, (e, e, 0))).removeSplitter()
-    ausgeben('eckverbinder', [('Eckverbinder', 'lack', k)], 'Eckverbinder des IS-1 Rahmens', tol=0.12, winkel=0.55)
+    ausgeben('eckverbinder', [('Eckverbinder', 'lack', k), ('Eckverbinder Bund', 'lack', bund)], 'Eckverbinder des IS-1 Rahmens', tol=0.12, winkel=0.55)
 def sechskante():
     def six(sw, z0, z1, d):
         r = sw / math.sqrt(3); q = Part.Face(zug([(r * math.cos(math.radians(60 * i + 30)), r * math.sin(math.radians(60 * i + 30)), z0) for i in range(6)])).extrude(V(0, 0, z1 - z0)); w = r - sw / 2 * 0.98

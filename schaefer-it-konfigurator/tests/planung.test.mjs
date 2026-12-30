@@ -90,8 +90,8 @@ test('Scharniere und Türen fluchten: echte Teile in jeder Entfernung, dieselben
   jedesTeil(raumBauen(w), (t, m) => {
     if (t.name !== 'Scharnier Türlappen') return;
     assert.equal(t.cad?.id, 'scharnier', 'kein Ersatzquader');
-    // Platte des Lappens: 31,25 bis 13,25 neben der Achse, 60 hoch (werkzeug/cad/scharnier.py)
-    const { o, u, v } = t.cad, e = [[-31.25, -30], [-13.25, 30]].map(([a, c]) => anwenden(m, [0, 1, 2].map(i => o[i] + u[i] * a + v[i] * c)));
+    // Platte des Lappens: 27,7 bis 11,2 neben der Achse, 60 hoch (werkzeug/cad/scharnier.py)
+    const { o, u, v } = t.cad, e = [[-27.7, -30], [-11.2, 30]].map(([a, c]) => anwenden(m, [0, 1, 2].map(i => o[i] + u[i] * a + v[i] * c)));
     l.push([0, 1, 2].map(i => [Math.min(e[0][i], e[1][i]) - 0.01, Math.max(e[0][i], e[1][i]) + 0.01]));
   });
   assert.ok(l.length > 60);
