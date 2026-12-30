@@ -245,7 +245,8 @@ test('Prüfregeln: Hinweis bei Überlast, Autonomie, einem Weg und voller Rinne'
 test('IT-Last: Fußzeile, Angebot und Strom nennen dieselbe Zahl, Verluste der USV zählen nur zur Wärme', () => {
   for (const vorlage of ['klein', 'reihe', 'kaltgang', 'gross', 'ki']) {
     const s = planer();
-    const raum = modell.raumVon(s.projekt, s.tun('raum.neu', { vorlage }));
+    const id = s.tun('raum.neu', { vorlage });
+    const raum = modell.raumVon(s.projekt, id);
     const k = raumKennzahlen(s.projekt, raum);
     assert.ok(Math.abs(versorgung(s.projekt, raum).leistung.it - k.kw) < 0.01, vorlage);
     assert.ok(k.usvWatt > 0 && Math.abs(k.watt / 1000 - k.usvWatt / 1000 - k.kw) < 1e-9, vorlage);
