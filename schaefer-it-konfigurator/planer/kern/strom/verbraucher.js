@@ -10,6 +10,7 @@
      nurA                   W von Geräten mit nur einem Netzteil: fallen mit Weg A aus
      pdu, dosen             Name der PDU, passt sie
      usvKw                  eigene USV im Schrank, hinweis
+     zahl [a, b]            Zuleitungen je Weg (fehlt: eine), grenzeKw [a, b] was die Netzteile daran liefern, kwEinWeg bei Ausfall eines Wegs
    }]
    Leistung je Phase und je 16-A-Gruppe rechnet nur auslegung.js. Hier kommt nichts Eigenes dazu.
    ===================================================================== */
@@ -56,8 +57,12 @@ function schrankVerbraucher(id, name, schrank, d) {
   const i = phasen === 3 ? drei(watt) : [ampere(watt), 0, 0];
   const mit = Boolean(strom?.kw);
   const wege = mit ? Math.min(2, strom.wege || 1) : 1;
+  // OCP: jeder Powershelf-Einschub hat eine eigene Zuleitung; Netz A und B teilen sich die Einschübe
+  const n = mit ? strom.einspeisungen || wege : 1;
+  const zahl = wege === 2 ? [Math.ceil(n / 2), Math.floor(n / 2)] : [n, 0];
+  const grenzeKw = mit && strom.einspeisungen ? zahl.map(x => strom.kw * x / n) : null;
   return {
-    ...grund, wege, phasen, ampere: strom?.ampere || null, watt, wattMax: watt, strom: i, stromMax: i, anteil: wege === 2 ? [0.5, 0.5] : [1, 0], nurA: 0,
+    ...grund, wege, phasen, ampere: strom?.ampere || null, watt, wattMax: watt, strom: i, stromMax: i, anteil: [zahl[0] / n, zahl[1] / n], nurA: 0, zahl, grenzeKw, kwEinWeg: strom?.kwEinWeg ?? null,
     pdu: mit ? 'Einspeisung nach Datenblatt' : 'ohne PDU', passt: !mit || watt <= strom.kw * 1000 * 1.001, passtMax: true, hinweis: mit ? '' : 'Geräte eingebaut, aber keine PDU gewählt.',
   };
 }

@@ -192,7 +192,7 @@ export function schaltbildSvg(projekt, raum, o = {}) {
     const xa = zweiter && !v.zweiWege ? x - 11 : x;
     leitung([[xa, y], [xa, yr]], summeKw(qa), f1, qa.an && !(a.v.reserve));
     schalter(xa, y + 20, f1, !aus.has(a.id));
-    if (!klein && !(zweiter && !v.zweiWege)) text(xa + 8, y + 24, `${a.nenn} A`, { h: 8.5, f: F.text3 });
+    if (!klein && !(zweiter && !v.zweiWege)) text(xa + 8, y + 24, a.nennText, { h: 8.5, f: F.text3 });
     if (aus.has(a.id)) kreuz(xa, y + 20, 5);
     if (zweiter) {
       const f2 = farbe(v.zweiWege ? 'b' : 'a', qb.last, qb.an);

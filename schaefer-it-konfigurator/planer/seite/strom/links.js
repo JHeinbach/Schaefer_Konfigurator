@@ -97,7 +97,7 @@ function Energie({ l }) {
     </${Abschnitt}>
     <${Abschnitt} id="strom-kuehlung" titel="Kühlung">
       <${Auswahl} name="Wetter" wert=${e.ort} optionen=${Object.entries(ORTE).map(([wert, o]) => ({ wert, name: o.name }))} onWert=${ort => l.aendern('strom.energie', { ort })} tipp=${`Wetterdaten: ${e.station}`} />
-      ${e.kaelteArt !== 'dx' && regler(l, 'energie', 'vorlauf', { name: 'Kaltwasser', schritt: 1, anzeige: x => `${zahl(x)} °C`, tipp: 'Temperatur des Wassers zu den Kühlern. Je wärmer, desto öfter reicht die Außenluft.' })}
+      ${e.kaelteArt !== 'dx' && regler(l, 'energie', 'vorlauf', { name: 'Kaltwasser', schritt: 1, max: Math.max(s.vorlauf, e.vorlaufMax ?? 28), anzeige: x => `${zahl(x)} °C`, tipp: 'Temperatur des Wassers zu den Kühlern. Je wärmer, desto öfter reicht die Außenluft.', hinweis: e.zuWarm ? `Diese Kaltwassersätze erlauben höchstens ${zahl(e.vorlaufMax)} °C.` : undefined })}
       ${e.kaelteArt === 'haus' && regler(l, 'energie', 'hausEer', { name: 'Kälte je kWh Strom', schritt: 0.1, anzeige: x => `${zahl(x, 1)} kWh`, tipp: 'Annahme für das Kaltwasser aus dem Haus.' })}
     </${Abschnitt}>
     <${Abschnitt} id="strom-wachstum" titel="Zehn Jahre">

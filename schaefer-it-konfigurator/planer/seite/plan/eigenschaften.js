@@ -37,8 +37,8 @@ function RaumFelder({ raum, projekt }) {
   const weiten = [...new Set(g.map(x => Math.round(x.gang)))];
   const zahlen = raumKennzahlen(projekt, raum);
   const kuehlbedarf = zahlen.racks > 0 && zahlen.kaeltereserve < -0.05;
-  const raumKw = zahlen.kw - zahlen.eigenWatt / 1000, eigen = zahlen.eigenKw ? ` ${kwText(zahlen.eigenWatt / 1000)} kühlen Schränke mit eigenem Kühlkreis.` : '';
-  const kuehlText = zahlen.kuehlung ? `Kühlung ${kwText(zahlen.kuehlung)} für ${kwText(raumKw)} IT-Last.${eigen}` : raumKw > 0.05 ? `Noch keine Kühlung für ${kwText(raumKw)} IT-Last.${eigen}` : eigen.trim() || 'Noch keine IT-Last.';
+  const raumKw = (zahlen.watt - zahlen.eigenWatt) / 1000, eigen = zahlen.eigenKw ? ` ${kwText(zahlen.eigenWatt / 1000)} kühlen Schränke mit eigenem Kühlkreis.` : '';
+  const kuehlText = zahlen.kuehlung ? `Kühlung ${kwText(zahlen.kuehlung)} für ${kwText(raumKw)} Wärme.${eigen}` : raumKw > 0.05 ? `Noch keine Kühlung für ${kwText(raumKw)} Wärme.${eigen}` : eigen.trim() || 'Noch keine IT-Last.';
   const { flaeche, ecken } = formVon(raum);
   const wand = feld => v => tun('plan.wand', { raum: raum.id, wand: feld === 'breite' ? 1 : 2, um: v - raum[feld] });
   return html`

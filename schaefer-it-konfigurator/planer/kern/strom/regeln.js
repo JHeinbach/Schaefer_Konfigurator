@@ -46,6 +46,8 @@ export function stromRegeln(p, raum) {
     const ein = v.verbraucher.filter(x => x.art === 'rack' && x.wege === 1);
     const typen = [...new Set(ein.map(x => x.schrank))].map(id => schrankVon(p, id));
     if (ein.length) aus.push({ id: 'strom-weg-b', bereich: 'strom', art: 'warnung', titel: 'Zweiter Stromweg fehlt', wert: mehr(ein.length, 'Schrank', 'Schränke'), text: `${namen(ein.map(x => x.name))}: nur eine Zuleitung. Fällt Weg A aus, steht die Technik.`, ziel: { art: ein[0].schrank && raum.objekte.some(o => o.id === ein[0].id) ? 'objekt' : 'platz', id: ein[0].id }, vorschlag: typen.length === 1 && String(typen[0].werte.pdus) === '1' ? { titel: 'Zweite PDU einbauen', befehl: 'schrank.aendern', args: { schrank: typen[0].id, werte: { pdus: '2' } } } : null });
+    const knapp = v.verbraucher.filter(x => x.kwEinWeg !== null && x.kwEinWeg !== undefined && x.wege === 2 && x.watt > x.kwEinWeg * 1000 * 1.001);
+    if (knapp.length) aus.push({ id: 'strom-ein-weg', bereich: 'strom', art: 'warnung', titel: 'Netzteile bei Ausfall', wert: `${de(knapp[0].kwEinWeg)} kW`, text: `${namen(knapp.map(x => x.name))}: Fällt ein Stromweg aus, liefern die übrigen Powershelves ${de(knapp[0].kwEinWeg)} kW, gebraucht werden ${de(knapp[0].watt / 1000, 1)} kW.` });
     const einzeln = [];
     for (const id of new Set(v.verbraucher.filter(x => x.art === 'rack' && x.wege === 2).map(x => x.schrank))) {
       const schrank = schrankVon(p, id);

@@ -308,7 +308,8 @@ const gemerkt = merken((raum, schraenke, geraeteListe, annahmen, p) => {
   for (const a of v.anschluesse) {
     if (!a.weg) continue;
     const mm = a.leitung;
-    dazu('zuleitung', { ort: null, rack: v.uv[a.uv].name, he: null, geraet: v.uv[a.uv].name, port: '', kurz: { uvA: 'UV-A', uvB: 'UV-B', uvK: 'UV-K' }[a.uv] }, { ort: a.v.id, rack: a.v.name, he: null, geraet: a.v.art === 'rack' ? `PDU ${a.seite ? 'B' : 'A'}` : a.v.name, port: a.v.ampere ? `${a.v.phasen === 3 ? 'CEE 5-polig' : 'CEE 3-polig'}, ${a.nenn} A` : '', kurz: a.v.art === 'rack' ? `${a.v.name}.PDU-${a.seite ? 'B' : 'A'}` : a.v.name },
+    const ziel = a.v.grenzeKw ? 'Powershelf' : 'PDU';
+    for (let i = 0; i < a.zahl; i++) dazu('zuleitung', { ort: null, rack: v.uv[a.uv].name, he: null, geraet: v.uv[a.uv].name, port: '', kurz: { uvA: 'UV-A', uvB: 'UV-B', uvK: 'UV-K' }[a.uv] }, { ort: a.v.id, rack: a.v.name, he: null, geraet: a.v.art === 'rack' ? `${ziel} ${a.seite ? 'B' : 'A'}${a.zahl > 1 ? i + 1 : ''}` : a.v.name, port: a.v.ampere ? `${a.v.phasen === 3 ? 'CEE 5-polig' : 'CEE 3-polig'}, ${a.sicherung} A` : '', kurz: a.v.art === 'rack' ? `${a.v.name}.${a.v.grenzeKw ? 'PS' : 'PDU'}-${a.seite ? 'B' : 'A'}${a.zahl > 1 ? i + 1 : ''}` : a.v.name },
       [...a.weg.punkte].reverse(), { teile: a.weg.teile, weg: n.lage.strom.oben ? 'Trasse' : 'Doppelboden', zugabe: 0, zusatz: ANSCHLUSS_M, ganz: true, typ: mm.name, d: LEITUNG_D(mm.mm2) * Math.sqrt(mm.parallel), versorgungId: a.id });
   }
   for (const id of v.geplant.schraenke) {

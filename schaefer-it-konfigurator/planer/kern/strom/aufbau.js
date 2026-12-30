@@ -131,16 +131,19 @@ const gemerkt = merken((raum, schraenke, geraete, annahmen, p) => {
     const weg = n.ort(a.v.id) ? n.strom(a.v.id, a.seite ? 1 : -1) : null;
     a.weg = weg;
     a.ib = groesster(a.strom);
-    a.nenn = a.v.ampere ? nennstromFuer(a.v.ampere) : nennstromFuer(Math.max(a.ib * (1 + e.zuschlag / 100), 16));
+    a.zahl = a.v.zahl?.[a.seite] || 1;
+    a.sicherung = a.v.ampere ? nennstromFuer(a.v.ampere) : nennstromFuer(Math.max(a.ib * (1 + e.zuschlag / 100), 16));
+    a.nenn = a.zahl * a.sicherung;
+    a.nennText = a.zahl > 1 ? `${a.zahl} × ${a.sicherung} A` : `${a.sicherung} A`;
     const k = weg?.teile[0]?.kanal || a.uv;
     a.kanal = k;
     // Kabel mit höchstens 30 % Last zählen bei der Häufung nicht mit
-    if (a.ib > 0.3 * a.nenn) jeKanal.set(k, (jeKanal.get(k) || 0) + 1);
+    if (a.ib > 0.3 * a.nenn) jeKanal.set(k, (jeKanal.get(k) || 0) + a.zahl);
   }
   for (const a of anschluesse) {
     const laenge = (a.weg ? a.weg.laenge / 1000 : e.hauptleitung) + ANSCHLUSS_M;
     const vorne = v.uv[a.uv].leitung.fall;
-    a.leitung = leitung({ ib: Math.max(a.ib, 0.1), in: a.nenn, laenge, phasen: a.v.phasen, temperatur: e.temperatur, kabel: Math.max(1, jeKanal.get(a.kanal) || 1), fallMax: Math.max(0.5, 3 - vorne), mindestens: a.nenn >= 32 ? 6 : 2.5 });
+    a.leitung = leitung({ ib: Math.max(a.ib / a.zahl, 0.1), in: a.sicherung, laenge, phasen: a.v.phasen, temperatur: e.temperatur, kabel: Math.max(1, jeKanal.get(a.kanal) || 1), fallMax: Math.max(0.5, 3 - vorne), mindestens: a.sicherung >= 32 ? 6 : 2.5 });
     a.fallGesamt = vorne + a.leitung.fall;
     a.haeufung = Math.max(1, jeKanal.get(a.kanal) || 1);
   }
@@ -229,6 +232,8 @@ export function betrieb(v, aus, nurStrom = false) {
   for (const a of v.anschluesse) {
     const q = je.get(a.id);
     q.last = a.nenn ? groesster(q.strom) / a.nenn : 0;
+    // Powershelves liefern weniger, als die Zuleitung tragen könnte
+    if (a.v.grenzeKw?.[a.seite]) q.last = Math.max(q.last, kwVon(q.strom) / a.v.grenzeKw[a.seite]);
     if (q.last > 1.0001) ueber.push(a.id);
   }
   const minuten = Object.fromEntries(Object.entries(batterie).filter(([, x]) => x).map(([weg]) => [weg, kw[`uv${weg}`] > 0 ? 60 * v.usv[weg].batterien * v.usv[weg].jeModul / kw[`uv${weg}`] : null]));

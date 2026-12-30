@@ -14,7 +14,7 @@
      USV         Verluste aus dem Wirkungsgrad, nur für das, was über die USV läuft
    Der Monatsverlauf verteilt die Stunden des Jahres auf die Monate (Jahresgang angenommen). Seine Summe ist immer der Jahreswert.
    ===================================================================== */
-import { ORTE, STUNDEN, drehzahlFuer, jahresenergie, kuehler as kuehlerDaten, kuehlleistung, stromVentilatoren } from '../../../werkzeug/bau/kuehldaten.js';
+import { ORTE, STUNDEN, drehzahlFuer, jahresenergie, kuehler as kuehlerDaten, kuehlleistung, stromVentilatoren, vorlaufHoechstens } from '../../../werkzeug/bau/kuehldaten.js';
 import { RUECKLUFT } from '../../../werkzeug/bau/auslegung.js';
 import { kuehltSelbst, raumWerte, schrankDaten } from '../bruecke.js';
 import { raumKennzahlen } from '../kennzahlen.js';
@@ -149,7 +149,7 @@ function rechnen(p, raum, wunsch = {}) {
   const waermeKwh = kaltKw * STUNDEN;
   const genutzt = waermeKwh * s.waermeanteil / 100;
   return {
-    ...teile, gesamt, pue, itKw, waermeKw: kaltKw, kosten: gesamt * a.strompreis, co2: gesamt * a.co2 / 1000, preis: a.strompreis, co2je: a.co2, ort, ortName: klima.name, station: klima.station, vorlauf, kaelteArt, anlage,
+    ...teile, gesamt, pue, itKw, waermeKw: kaltKw, kosten: gesamt * a.strompreis, co2: gesamt * a.co2 / 1000, preis: a.strompreis, co2je: a.co2, ort, ortName: klima.name, station: klima.station, vorlauf, kaelteArt, anlage, vorlaufMax: kaelteArt === 'kws' && anlage.liste.length ? vorlaufHoechstens(anlage.liste[0].daten) : null, zuWarm: Boolean(kaelte.zuWarm),
     kaelteEer: kaelte.eer, anteilFrei: kaelte.anteilFrei, stundenFrei: kaelte.stundenFrei, freiAb: kaelte.freiAb ?? null, fehltStunden: kaelte.fehltStunden || 0, klassen: kaelte.klassen, reicht, kann, voll: vollJe, drehzahl: stufe, kuehler: liste.length,
     waerme: { kwh: waermeKwh, genutzt, erloes: genutzt * s.waermepreis, erf: gesamt > 0 ? genutzt / gesamt : 0, temperatur: kaelteArt === 'dx' ? null : vorlauf + 6 }, eigenKw, erneuerbar: s.oekostrom,
   };
@@ -201,6 +201,7 @@ const variantenGemerkt = merken((raum, schraenke, geraete, annahmen, p) => {
     aus.push({ id, titel, text, e, kwh: e0.gesamt - e.gesamt, euro, co2: e0.co2 - e.co2, geht: e.reicht && e.kann >= e.voll, hinweis: e.reicht && e.kann >= e.voll ? '' : `Die Kühler schaffen dann nur ${Math.round(e.kann)} von ${Math.round(e.voll)} kW.`, mehrkosten: kosten, jahre: kosten !== null && euro > 0 ? kosten / euro : null, tun: null, ...mehr });
   };
   const nass = e0.kaelteArt !== 'dx';
+  const hoechstens = Math.min(28, e0.vorlaufMax ?? 28);
   // Einhausung: wie viel kälter muss das Wasser sein, damit der wärmste Eintritt gleich bleibt? (Schnellrechnung der Klimasimulation)
   if (raum.reihen.length > 1 && nass) {
     const mit = schnell(p, raum, { einhausung: 'kalt' });
@@ -209,10 +210,13 @@ const variantenGemerkt = merken((raum, schraenke, geraete, annahmen, p) => {
       const k = klemme(ohne.raum.max - mit.raum.max, 0, 10);
       const kText = `${k >= 10 ? 'mindestens ' : ''}${zahlDe(k)} K`;
       if (w.einhausung === 'kalt' && k > 0.2) dazu('ohne-einhausung', 'Ohne Einhausung', `Warme Luft mischt sich bei. Für den gleichen Lufteintritt muss das Wasser ${kText} kälter sein.`, { vorlauf: Math.max(6, e0.vorlauf - k) }, { vergleich: true });
-      if (w.einhausung !== 'kalt' && k > 0.2) dazu('einhausung', 'Kaltgang einhausen', `Kalt und warm bleiben getrennt. Das Wasser darf ${kText} wärmer sein.`, { vorlauf: Math.min(28, e0.vorlauf + k) }, { tun: [{ name: 'raum.aendern', args: { raum: raum.id, w: { einhausung: 'kalt' } } }, { name: 'strom.energie', args: { raum: raum.id, vorlauf: Math.round(Math.min(28, e0.vorlauf + k)) } }] });
+      if (w.einhausung !== 'kalt' && k > 0.2) dazu('einhausung', 'Kaltgang einhausen', `Kalt und warm bleiben getrennt. Das Wasser darf ${kText} wärmer sein.`, { vorlauf: Math.min(hoechstens, e0.vorlauf + k) }, { tun: [{ name: 'raum.aendern', args: { raum: raum.id, w: { einhausung: 'kalt' } } }, { name: 'strom.energie', args: { raum: raum.id, vorlauf: Math.floor(Math.min(hoechstens, e0.vorlauf + k)) } }] });
     }
   }
-  if (nass) for (const k of [2, 4]) if (e0.vorlauf + k <= 26) dazu(`wasser-${k}`, `Kaltwasser ${zahlDe(e0.vorlauf + k)} °C`, `${k} K wärmer als geplant. Die freie Kühlung läuft öfter.`, { vorlauf: e0.vorlauf + k }, { tun: [{ name: 'strom.energie', args: { raum: raum.id, vorlauf: e0.vorlauf + k } }] });
+  // Kaltwassersätze mit freier Kühlung nehmen nur bis 25 °C Rücklauf an, das begrenzt den Vorlauf (Cooling-Katalog S. 67)
+  const waermer = [2, 4].filter(k => e0.vorlauf + k <= Math.min(26, hoechstens));
+  if (!waermer.length && hoechstens - e0.vorlauf >= 1) waermer.push(Math.min(2, hoechstens - e0.vorlauf));
+  if (nass) for (const k of waermer) dazu(`wasser-${k}`, `Kaltwasser ${zahlDe(e0.vorlauf + k)} °C`, `${k} K wärmer als geplant. Die freie Kühlung läuft öfter.`, { vorlauf: e0.vorlauf + k }, { tun: [{ name: 'strom.energie', args: { raum: raum.id, vorlauf: e0.vorlauf + k } }] });
   if (raum.reihen.some(q => q.plaetze.some(t => t.typ === 'K'))) for (const art of ['enterprise', 'hpc', 'dx']) if (art !== w.kuehlerart && e0.anlage.art !== 'haus') dazu(`kuehler-${art}`, KUEHLERNAMEN[art], art === 'dx' ? 'Kältemittel statt Kaltwasser, ohne freie Kühlung.' : art === 'hpc' ? 'Mehr Luft je Kühler.' : 'Kaltwasser mit freier Kühlung.', { kuehlerart: art }, { tun: [{ name: 'raum.aendern', args: { raum: raum.id, w: { kuehlerart: art } } }] });
   if (versorgung(p, raum).usvWege.length && a.usvGrad < 0.965) dazu('usv-97', 'USV mit 97 %', `Weniger Verlust als mit ${zahlDe(a.usvGrad * 100)} %.`, { usvGrad: 0.97 }, { tun: [{ name: 'projekt.annahme', args: { name: 'usvGrad', wert: 0.97 } }] });
   return aus.sort((x, y) => y.euro - x.euro);
@@ -253,7 +257,7 @@ export function gesetz(p, raum, e = energie(p, raum)) {
   const k = raumKennzahlen(p, raum);
   // Alle Räume im Angebot zählen zusammen, sonst nur dieser
   const andere = p.raeume.filter(x => x !== raum && x.imAngebot);
-  const itLeistung = k.watt / 1000 + summe(andere, x => raumKennzahlen(p, x).watt / 1000);
+  const itLeistung = k.kw + summe(andere, x => raumKennzahlen(p, x).kw);
   const leistung = s.recht === 'novelle' ? itLeistung : v.leistung.gesamt + summe(andere, x => versorgung(p, x).leistung.gesamt);
   const betroffen = leistung >= r.schwelle;
   const neu = s.betrieb + 0.99 >= r.neuAb && s.betrieb >= 2026;

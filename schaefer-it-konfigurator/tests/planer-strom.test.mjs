@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { modell, planer } from './planer-hilfen.mjs';
 import { raumModell } from '../planer/kern/bau.js';
+import { raumKennzahlen } from '../planer/kern/kennzahlen.js';
 import { raumPruefen } from '../planer/kern/pruefung.js';
 import { ausfallTabelle, betrieb, folge, versorgung } from '../planer/kern/strom/aufbau.js';
 import { energie, gesetz, monatsklima, varianten, wachstum } from '../planer/kern/strom/energie.js';
@@ -66,6 +67,21 @@ test('Versorgung: Ein Weg ohne USV fällt mit dem Netz aus, 2N nicht mit einer U
   assert.equal(betrieb(v, new Set(['usvA'])).dunkel.filter(q => q.art === 'rack').length, 0);
 });
 
+test('OCP Rack: eine Zuleitung je Powershelf, bei Ausfall eines Wegs zählt der Rest', () => {
+  const l = lage('leer');
+  const schrank = l.s.tun('schrank.neu', { produkt: 'ocp-rack', werte: { powershelf: 3, kuehlung: 'ohne' } });
+  l.s.tun('einbau.setzen', { schrank, geraet: 'o4', anzahl: 2 });
+  l.tun('objekt.neu', { art: 'schrank', schrank, x: 2000, z: 2000 });
+  const [q] = verbraucherVon(l.p, l.raum).filter(x => x.art === 'rack');
+  assert.deepEqual([q.wege, q.zahl, q.grenzeKw, q.kwEinWeg], [2, [2, 1], [30, 15], 15]);
+  const v = versorgung(l.p, l.raum);
+  assert.equal(v.anschluesse[0].nennText, '2 × 32 A');
+  const b = betrieb(v, new Set(['uvA']));
+  assert.ok(q.watt < 15000 || b.ueber.includes(v.anschluesse[1].id), 'ein Powershelf trägt nicht alles');
+  assert.equal(raumPruefen(l.p, l.raum).some(x => x.id === 'strom-ein-weg'), q.watt > 15000);
+  assert.equal(kabelplan(l.p, l.raum).kabel.filter(k => k.art === 'zuleitung' && k.nach.ort === q.id).length, 3);
+});
+
 test('Batterie: doppelte Zahl hält doppelt so lange', () => {
   const l = lage('kaltgang');
   l.tun('strom.aufbau', { batterien: 6 });
@@ -114,9 +130,14 @@ test('Energie: wärmeres Wasser spart, Wachstum kostet, Preis wirkt linear', () 
   const e = energie(l.p, l.raum);
   assert.ok(energie(l.p, l.raum, { vorlauf: e.vorlauf + 4 }).gesamt < e.gesamt);
   for (const q of varianten(l.p, l.raum)) nah(q.euro, e.kosten - q.e.kosten, 0.01, q.id);
-  l.tun('strom.mehrkosten', { variante: 'wasser-2', euro: 5000 });
-  const w = varianten(l.p, l.raum).find(q => q.id === 'wasser-2');
+  const wasser = varianten(l.p, l.raum).find(q => /^wasser/.test(q.id));
+  assert.ok(wasser.e.vorlauf <= 19, 'Kaltwassersätze mit freier Kühlung: Vorlauf höchstens 19 °C');
+  l.tun('strom.mehrkosten', { variante: wasser.id, euro: 5000 });
+  const w = varianten(l.p, l.raum).find(q => q.id === wasser.id);
   nah(w.jahre, 5000 / w.euro, 1e-6, 'Amortisation');
+  l.tun('strom.energie', { vorlauf: 22 });
+  assert.equal(energie(l.p, l.raum).zuWarm, true);
+  l.tun('strom.energie', { vorlauf: e.vorlauf });
   l.s.tun('projekt.annahme', { name: 'strompreis', wert: 0.4 });
   nah(energie(l.p, l.raum).kosten, 2 * e.kosten, 1, 'Kosten');
   l.s.tun('projekt.annahme', { name: 'wachstum', wert: 10 });
@@ -219,4 +240,14 @@ test('Prüfregeln: Hinweis bei Überlast, Autonomie, einem Weg und voller Rinne'
   assert.ok(neu.some(id => id.startsWith('strom-verteilung')), neu.join());
   assert.ok(neu.some(id => id.startsWith('strom-autonomie')), neu.join());
   assert.ok(ids(lage('gross')).includes('kabel-trasse'));
+});
+
+test('IT-Last: Fußzeile, Angebot und Strom nennen dieselbe Zahl, Verluste der USV zählen nur zur Wärme', () => {
+  for (const vorlage of ['klein', 'reihe', 'kaltgang', 'gross', 'ki']) {
+    const s = planer();
+    const raum = modell.raumVon(s.projekt, s.tun('raum.neu', { vorlage }));
+    const k = raumKennzahlen(s.projekt, raum);
+    assert.ok(Math.abs(versorgung(s.projekt, raum).leistung.it - k.kw) < 0.01, vorlage);
+    assert.ok(k.usvWatt > 0 && Math.abs(k.watt / 1000 - k.usvWatt / 1000 - k.kw) < 1e-9, vorlage);
+  }
 });

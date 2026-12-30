@@ -79,7 +79,7 @@ function Anschluss({ l }) {
   const q = liste[0].v;
   return html`<div class="strom-gewaehlt"><div class="reihe"><b class="dehnen">${q.name}</b><${Knopf} art="still" klein symbol="zu" tipp="Auswahl aufheben" tippLage="links" onKlick=${() => waehlen(null)} /></div>
     <p class="strom-hinweis">${q.typ}, ${wattText(q.watt)} typisch, höchstens ${wattText(q.wattMax)}${q.pdu ? `, ${q.pdu}` : ''}</p>
-    ${liste.map(a => { const s = b.je.get(a.id); return html`<div class="strom-verteiler" key=${a.id}><div class="reihe"><b class="dehnen">${a.zwei ? `Anschluss ${a.seite ? 'B' : 'A'}` : 'Anschluss'}</b><span class=${s.an ? '' : 'strom-rot'}>${s.an ? `${a.nenn} A` : 'ohne Strom'}</span></div>
+    ${liste.map(a => { const s = b.je.get(a.id); return html`<div class="strom-verteiler" key=${a.id}><div class="reihe"><b class="dehnen">${a.zwei ? `Anschluss ${a.seite ? 'B' : 'A'}` : 'Anschluss'}</b><span class=${s.an ? '' : 'strom-rot'}>${s.an ? a.nennText : 'ohne Strom'}</span></div>
       <div class="strom-phasen">${[0, 1, 2].map(i => html`<span><small>L${i + 1}</small><${Balken} name=${`Phase L${i + 1}`} wert=${s.strom[i] / a.nenn} art=${artVon(s.strom[i] / a.nenn)} /><b class="zahl">${ampere(s.strom[i])}</b></span>`)}</div>
       <${Paare} liste=${[['Bei Ausfall des anderen Wegs', a.zwei && ampere(a.ib)], ['Leitung', a.leitung.name], ['Länge', `${zahl(a.leitung.laenge, 1)} m`], ['Spannungsfall gesamt', `${zahl(a.fallGesamt, 2)} %`, a.fallGesamt > SPANNUNGSFALL_MAX ? 'warnung' : '']].filter(x => x[1])} /></div>`; })}
     <${Wahl} name="Phasenfolge" voll wert=${liste[0].drehung} optionen=${DREHFELD.map((name, wert) => ({ wert, name }))} onWert=${drehung => l.aendern('strom.phase', { platz: q.id, drehung })} />
@@ -96,7 +96,7 @@ function Energie({ l }) {
   const besser = varianten(l.projekt, l.raum).filter(q => q.tun && q.geht && q.euro > 0).slice(0, 3);
   const gut = e.pue <= pue.soll + 1e-9;
   return html`
-    ${e.reicht && e.kann >= e.voll ? html`<${Urteil} art=${gut ? 'ok' : 'warnung'} satz=${gut ? `PUE ${zahl(e.pue, 2)} bleibt unter dem Grenzwert ${zahl(pue.soll, 1)}.` : `PUE ${zahl(e.pue, 2)} liegt über dem Grenzwert ${zahl(pue.soll, 1)}.`} text=${g.betroffen ? 'Der Grenzwert ist für diesen Raum Pflicht.' : 'Der Grenzwert gilt erst für größere Rechenzentren.'} />`
+    ${e.zuWarm ? html`<${Urteil} art="fehler" satz=${`Kaltwasser mit ${zahl(e.vorlauf)} °C ist zu warm.`} text=${`Der Rücklauf überschreitet die Grenze der Kaltwassersätze. Erlaubt sind höchstens ${zahl(e.vorlaufMax)} °C.`} />` : e.reicht && e.kann >= e.voll ? html`<${Urteil} art=${gut ? 'ok' : 'warnung'} satz=${gut ? `PUE ${zahl(e.pue, 2)} bleibt unter dem Grenzwert ${zahl(pue.soll, 1)}.` : `PUE ${zahl(e.pue, 2)} liegt über dem Grenzwert ${zahl(pue.soll, 1)}.`} text=${g.betroffen ? 'Der Grenzwert ist für diesen Raum Pflicht.' : 'Der Grenzwert gilt erst für größere Rechenzentren.'} />`
     : html`<${Urteil} art="fehler" satz="Die Kühler schaffen die Last nicht." text=${`Bei ${zahl(e.vorlauf)} °C Kaltwasser ${kwText(e.kann)} von ${kwText(e.voll)}.`} />`}
     <${Abschnitt} id="strom-besser" titel="Vorschläge">
       ${besser.length ? besser.map(q => html`<div class="strom-vorschlag" key=${q.id}><span><b>${q.titel}</b><small>spart ${euro(q.euro)} und ${tonnen(q.co2)} CO₂ im Jahr</small></span><${Knopf} klein onKlick=${() => uebernehmen(q)}>Übernehmen<//></div>`) : html`<p class="strom-hinweis">Keine der gerechneten Varianten spart noch Strom.</p>`}
