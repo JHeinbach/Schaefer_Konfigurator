@@ -10,7 +10,7 @@ export const MODULE = [
   { id: 'strom', fertig: true, links: 'Einstellungen', rechts: 'Ergebnis', name: 'Strom', symbol: 'strom', text: 'Einspeisung, USV, Energie, Kabel', laden: () => import('./strom/modul.js') },
   { id: 'pruefung', fertig: true, links: 'Bereiche', rechts: 'Hinweis', name: 'Prüfung', symbol: 'pruefung', text: 'Alle Hinweise', laden: () => import('./pruefung/modul.js') },
   { id: 'angebot', fertig: true, links: 'Gliederung', rechts: 'Summen', name: 'Angebot', symbol: 'angebot', text: 'Stückliste und Preise', laden: () => import('./angebot/modul.js') },
-  { id: 'zeigen', name: 'Zeigen', symbol: 'zeigen', text: 'Kunden zeigen, PDF und Export', laden: () => import('./zeigen/modul.js') },
+  { id: 'zeigen', fertig: true, links: 'Szenen', rechts: 'Szene', name: 'Zeigen', symbol: 'zeigen', text: 'Kunden zeigen, PDF und Export', laden: () => import('./zeigen/modul.js') },
 ];
 export const FERTIG = MODULE.filter(m => m.fertig);
 export const modulVon = id => FERTIG.find(m => m.id === id) || FERTIG[0];

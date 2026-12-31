@@ -247,7 +247,10 @@ export function dateiWaehlen(arten = '', { mehrere = false } = {}) {
     i.addEventListener('change', () => fertig(mehrere ? [...i.files] : i.files[0] || null)); i.addEventListener('cancel', () => fertig(mehrere ? [] : null)); i.click();
   });
 }
-export const dateiName = t => (t || 'Projekt').normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/ß/g, 'ss').replace(/[^\w\-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80) || 'Projekt';
+const UMLAUT = { ä: 'ae', ö: 'oe', ü: 'ue', ß: 'ss', Ä: 'Ae', Ö: 'Oe', Ü: 'Ue' };
+export const dateiName = t => (t || 'Projekt').normalize('NFC')
+  .replace(/[äöüß]|[ÄÖÜ](?![A-ZÄÖÜ])/g, u => UMLAUT[u]).replace(/[ÄÖÜ]/g, u => UMLAUT[u].toUpperCase())
+  .normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w\-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80) || 'Projekt';
 /** Fehler in einem Modul abfangen: die übrige App läuft weiter */
 export function Schutz({ name, children }) {
   const [fehler, neu] = useErrorBoundary(e => console.error(`Modul ${name}:`, e));

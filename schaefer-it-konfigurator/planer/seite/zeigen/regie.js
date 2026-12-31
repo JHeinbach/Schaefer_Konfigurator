@@ -511,7 +511,7 @@ export function baueRegie({ projekt, raum: original, szenen, leinwand, ruhig = f
         melden({ dunkel: true });
         bewegen(2.4, lichtStellen, { warten: 0.8, kurve: t => t * t * (3 - 2 * t) });
         fahrt.fahren(fuer(s), { dauer: 8 }).then(() => aktuelleSzene() === s && !stand.frei && fahrt.pendeln({ grad: 22, periode: 60 }));
-        bewegen(0.1, () => {}, { warten: 2.6 }).then(() => aktuelleSzene() === s && melden({ schilder: bodenSchilder() }));
+        bewegen(0.1, () => {}, { warten: 2.6 }).then(() => aktuelleSzene() === s && melden({ schilder: bodenSchilder(fuer(s)) }));
       },
       dauerSek: () => 13,
     },
@@ -594,36 +594,57 @@ export function baueRegie({ projekt, raum: original, szenen, leinwand, ruhig = f
     const wahl = l.length > 6 ? [...l].sort((a, b) => b[1].n - a[1].n).slice(0, 6).sort((a, b) => b[1].k.y - a[1].k.y) : l;
     return wahl.map(([name, { n, k }], i) => ({ id: `g${i}`, text: name, unter: n > 1 ? `${n} ×` : '', ort: [k.x - k.b / 2, k.y + k.h / 2, k.z + k.t / 2], seite: 'links' }));
   }
-  /** Was unter dem Boden zu sehen ist: nur, was im Modell steht */
-  function bodenSchilder() {
+  /** Was unter dem Boden zu sehen ist: nur, was im Modell steht. Der Strich endet an einer Stelle, die die Kamera wirklich sieht */
+  function bodenSchilder(blick) {
+    const kamera = probeStellen(blick);
+    const kaesten = hindernisse(projekt, raum).kaesten.map(k => new THREE.Box3(new THREE.Vector3(k.x0, boden, k.z0), new THREE.Vector3(k.x1, boden + 2.1, k.z1)));
+    const strahl = new THREE.Ray(kamera.position.clone());
+    const treffer = new THREE.Vector3();
+    const v = new THREE.Vector3();
+    const bildort = new THREE.Vector3();
     const l = [];
-    const kiste = new THREE.Box3();
-    const dazu = (name, text, oben) => {
-      const o = [];
-      api.aktuell.w.traverse(x => { if (x.name === name) o.push(x); });
-      if (!o.length) return;
-      kiste.makeEmpty();
-      o.forEach(x => kiste.expandByObject(x));
-      if (kiste.isEmpty()) return;
-      l.push({ id: name, text, unter: '', ort: [(kiste.min.x + kiste.max.x) / 2, oben ? kiste.max.y : (kiste.min.y + kiste.max.y) / 2, kiste.max.z], seite: 'oben' });
+    const dazu = (name, text) => {
+      const netze = [];
+      api.aktuell.w.traverse(x => { if (x.name === name) x.traverse(o => o.isMesh && o.geometry?.attributes.position && netze.push(o)); });
+      const punkte = netze.reduce((n, o) => n + o.geometry.attributes.position.count, 0);
+      const schritt = Math.max(1, Math.floor(punkte / 1500));
+      let best = null;
+      for (const o of netze) for (let i = 0; i < o.geometry.attributes.position.count; i += schritt) {
+        v.fromBufferAttribute(o.geometry.attributes.position, i).applyMatrix4(o.matrixWorld);
+        bildort.copy(v).project(kamera);
+        // Nicht am Rand, nicht über den Worten unten links und mit Abstand zu den anderen Schildern
+        if (Math.abs(bildort.x) > 0.62 || bildort.y > 0.7 || bildort.y < (bildort.x < 0.1 ? -0.3 : -0.55)) continue;
+        if (l.some(s => Math.hypot((s.bild[0] - bildort.x) * 1.8, s.bild[1] - bildort.y) < 0.42)) continue;
+        const weit = v.distanceTo(kamera.position);
+        const wert = weit + Math.abs(bildort.x) * 2;
+        if (best && wert >= best.wert) continue;
+        strahl.direction.copy(v).sub(kamera.position).normalize();
+        if (kaesten.some(k => strahl.intersectBox(k, treffer) && treffer.distanceTo(kamera.position) < weit - 0.05)) continue;
+        best = { wert, ort: v.toArray(), bild: [bildort.x, bildort.y] };
+      }
+      if (best) l.push({ id: name, text, unter: '', ort: best.ort, bild: best.bild, seite: 'oben' });
     };
-    dazu('Kabeltrassen', 'Datenkabel', true);
-    dazu('Kabelwege im Doppelboden', 'Stromkabel', false);
-    dazu('Kaltwasserleitungen', 'Kaltwasser', false);
+    dazu('Kabeltrassen', 'Datenkabel');
+    dazu('Kabelwege im Doppelboden', 'Stromkabel');
+    dazu('Kaltwasserleitungen', 'Kaltwasser');
     return l;
   }
 
   /* ---------- Nahansicht vorwärmen ---------- */
   const probe = new THREE.PerspectiveCamera(60, 1.7, 0.05, 200);
+  function probeStellen(s) {
+    probe.fov = s.fov || 58;
+    probe.aspect = camera.aspect;
+    probe.position.set(...s.von);
+    probe.lookAt(...s.nach);
+    probe.updateProjectionMatrix();
+    probe.updateMatrixWorld(true);
+    return probe;
+  }
   function nahVorwaermen(staende, hoechstens = 6000) {
     const bis = performance.now() + hoechstens;
     for (const s of staende) {
-      probe.fov = s.fov || 58;
-      probe.aspect = camera.aspect;
-      probe.position.set(...s.von);
-      probe.lookAt(...s.nach);
-      probe.updateProjectionMatrix();
-      probe.updateMatrixWorld(true);
+      probeStellen(s);
       while (nah.pflegen(probe, { bauen: true }).offen && performance.now() < bis);
       if (performance.now() > bis) return;
     }
@@ -816,12 +837,6 @@ export function baueRegie({ projekt, raum: original, szenen, leinwand, ruhig = f
 
   /** Ein Stück Nahansicht bauen → noch etwas offen? */
   function nahStueck(s) {
-    probe.fov = s.fov || 58;
-    probe.aspect = camera.aspect;
-    probe.position.set(...s.von);
-    probe.lookAt(...s.nach);
-    probe.updateProjectionMatrix();
-    probe.updateMatrixWorld(true);
-    return nah.pflegen(probe, { bauen: true }).offen;
+    return nah.pflegen(probeStellen(s), { bauen: true }).offen;
   }
 }

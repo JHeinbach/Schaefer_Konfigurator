@@ -1,11 +1,11 @@
 /* =====================================================================
    Ablauf der Ausgaben: eine Datei nach der anderen, mit Fortschritt und Abbruch
    ---------------------------------------------------------------------
-   starten(schluessel, machen)   in die Warteschlange stellen; machen(ctx) → { inhalt, name, typ } oder null
+   starten(schluessel, machen, stand)   in die Warteschlange stellen; machen(ctx) → { inhalt, name, typ } oder null. stand: Projektstand, zu dem die Datei gehört
      ctx.weiter(anteil 0–1, text)   Fortschritt melden; wirft, wenn abgebrochen wurde
      ctx.signal                     AbortSignal, z. B. um einen Worker zu beenden
    abbrechen(schluessel)         laufende oder wartende Ausgabe beenden
-   useLauf()                     Map Schlüssel → { stand: 'wartet' | 'laeuft' | 'fertig' | 'fehler', anteil, text, groesse }
+   useLauf()                     Map Schlüssel → { stand: 'wartet' | 'laeuft' | 'fertig' | 'fehler', anteil, text, groesse, von }
    Es läuft immer nur eine Ausgabe: Die 3D-Szene gibt es nur einmal.
    ===================================================================== */
 import { useEffect, useReducer } from '../ui.js';
@@ -63,12 +63,12 @@ async function abarbeiten() {
   }
 }
 
-export function starten(schluessel, machen) {
+export function starten(schluessel, machen, stand) {
   const da = staende.get(schluessel)?.stand;
   if (da === 'laeuft' || da === 'wartet') return Promise.resolve(null);
   return new Promise(fertig => {
     schlange.push({ schluessel, machen, fertig, steuer: new AbortController() });
-    setze(schluessel, { stand: 'wartet', anteil: 0, text: '' });
+    setze(schluessel, { stand: 'wartet', anteil: 0, text: '', von: stand });
     abarbeiten();
   });
 }

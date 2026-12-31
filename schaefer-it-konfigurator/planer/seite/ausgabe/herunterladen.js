@@ -15,11 +15,13 @@ import './stil.js';
 export const groesseText = n => (n < 1e6 ? `${zahl(Math.max(1, n / 1000))} kB` : `${zahl(n / 1e6, n < 1e7 ? 1 : 0)} MB`);
 
 function Datei({ d, p, raum, stand, wahl, belegt }) {
+  const projekt = useProjekt();
   const schluessel = `${d.id}|${d.projekt ? p.id : raum.id}`;
   const x = stand.get(schluessel);
   const laeuft = x?.stand === 'laeuft' || x?.stand === 'wartet';
-  const los = () => (d.oeffnen ? d.oeffnen(p, raum) : starten(schluessel, ctx => d.machen(p, raum, ctx, wahl)));
-  const fertig = x?.stand === 'fertig';
+  const los = () => (d.oeffnen ? d.oeffnen(p, raum) : starten(schluessel, ctx => d.machen(p, raum, ctx, wahl), projekt));
+  // Nach einer Änderung am Projekt ist die gesicherte Datei veraltet
+  const fertig = x?.stand === 'fertig' && x.von === projekt;
   return html`<li class="au-datei" aria-busy=${laeuft}>
     <span class="au-text"><b>${d.name}</b><small class=${x?.stand === 'fehler' ? 'fehler' : ''}>${laeuft ? x.text || (x.stand === 'wartet' ? 'Wartet' : 'Wird erzeugt') : x?.stand === 'fehler' ? x.text : d.text}</small>
       ${laeuft && html`<${Balken} wert=${x.anteil} name=${d.name} />`}</span>

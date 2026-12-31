@@ -35,12 +35,15 @@
 .pz-saal[data-art="rundgang"] .pz-schatten::after { opacity: 1; }
 .pz-saal[data-art="rundgang"] :is(.pz-schatten, .pz-worte, .pz-rechts) { animation: pz-geht 1.4s 6.5s forwards; }
 @keyframes pz-geht { to { opacity: 0; } }
-.pz-saal[data-plan] .pz-schatten { opacity: 0; }
+.pz-saal[data-plan] .pz-schatten { height: 100%; }
+.pz-saal[data-plan] .pz-schatten::before { background: rgba(var(--pz-grund), .9); }
+.pz-saal[data-plan] .pz-plan { z-index: 1; }
 .pz-malen { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .pz-malen[data-werkzeug="laser"], .pz-malen[data-werkzeug="stift"] { pointer-events: auto; }
 .pz-schwarz { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity .5s; }
 .schwarz > .pz-schwarz { opacity: 1; pointer-events: auto; }
 .pz-logo { position: absolute; top: var(--pz-rand); right: var(--pz-rand); height: clamp(26px, 2.6cqw, 44px); width: auto; pointer-events: none; }
+:root[data-thema="dunkel"] .pz-logo { content: url('/app/bilder/schaefer-werke-logo-weiss.png'); }
 .pz-laden { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 18px; background: var(--flaeche); color: var(--text-3); font-size: var(--g-l); }
 .pz-laden img { height: 52px; width: auto; margin-bottom: 10px; }
 :root[data-thema="dunkel"] .pz-laden img { content: url('/app/bilder/schaefer-werke-logo-weiss.png'); }
@@ -97,7 +100,7 @@
 .pz-legende { position: relative; width: min(420px, 60cqw); margin: clamp(14px, 1.6cqw, 28px) 0 24px; animation: pz-auf .9s var(--kurve) both; }
 .pz-legende > div { height: 6px; border-radius: 3px; }
 .pz-legende > span { position: absolute; top: 12px; transform: translateX(-50%); color: var(--pz-text-2); font-size: clamp(11.5px, .86cqw, 16px); font-variant-numeric: tabular-nums; }
-.pz-plan { position: absolute; inset: var(--pz-rand) var(--pz-rand) 26cqh; display: grid; place-items: center; background: var(--flaeche); border-radius: var(--r-l); box-shadow: var(--schatten-2); opacity: 0; animation: pz-erscheint .9s 2.2s ease forwards; }
+.pz-plan { position: absolute; inset: calc(var(--pz-rand) * 1.7 + clamp(26px, 2.6cqw, 44px)) var(--pz-rand) 24cqh; display: grid; place-items: center; background: #fff; border-radius: var(--r-l); box-shadow: var(--schatten-2); opacity: 0; animation: pz-erscheint .9s 1.4s ease forwards; }
 .pz-plan > svg { width: 100%; height: 100%; min-height: 0; }
 @keyframes pz-erscheint { to { opacity: 1; } }
 
@@ -249,6 +252,7 @@
 .pz-werkzeug.senkrecht { flex-direction: column; }
 .pz-fussnote { position: absolute; left: var(--pz-rand); bottom: 18px; color: var(--text-3); font-size: var(--g-s); pointer-events: none; }
 .pz-planflaeche { position: absolute; inset: 0; overflow: hidden; background: var(--flaeche); cursor: grab; touch-action: none; }
+:root[data-thema="dunkel"] .pz-planflaeche { background: #fff; }
 .pz-planflaeche:active { cursor: grabbing; }
 .pz-planflaeche > div { position: absolute; inset: 0; padding: 20px 20px 50px; transform-origin: 0 0; }
 .pz-planflaeche svg { width: 100%; height: 100%; }
@@ -259,7 +263,7 @@
 .pz-blatt .pz-zahlen.gross dd { font-size: clamp(34px, 3.6cqw, 62px); }
 .pz-blatt .pz-zahlen.gross dt { margin-top: 8px; color: var(--text); font-size: var(--g-l); }
 .pz-zahlen dt span { display: block; margin-top: 3px; color: var(--text-3); font-size: var(--g-m); }
-.pz-blatt ~ .pz-fussnote { inset: auto 0 0; padding: 12px var(--pz-rand) 18px; background: var(--flaeche); }
+.pz-blatt ~ .pz-fussnote { z-index: 2; inset: auto 0 0; padding: 12px var(--pz-rand) 18px; background: var(--flaeche); }
 .pz-gruppe + .pz-gruppe { margin-top: 34px; }
 .pz-gruppe h2 { margin-bottom: 4px; font-size: var(--g-xl); font-weight: 300; }
 .pz-gruppe th:nth-child(2) { width: 150px; }
@@ -306,6 +310,10 @@
   .pz-zahlen.gross { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pz-kunde .pz-worte { bottom: 46px; }
   .pz-kunde .pz-rechts { top: 20px; right: 76px; }
+  /* Oben stehen hier Logo und Zahlen: auch dort braucht helle Schrift einen dunklen Grund */
+  .pz-saal.dunkel .pz-schatten { height: 100%; }
+  .pz-saal.dunkel .pz-schatten::after { background: linear-gradient(to bottom, rgba(12,14,16,.78), rgba(12,14,16,0) 26%), linear-gradient(to top, rgba(12,14,16,.82), rgba(12,14,16,.5) 18%, rgba(12,14,16,0) 46%); }
+  .pz-schild[data-seite="links"] { display: none; }
   .pz-schritte { flex-wrap: wrap; gap: 6px 16px; }
   .pz-gehhilfe { display: none; }
   .pz-leiste [data-tipp^="Tasten"], .pz-leiste [data-tipp^="Laser"], .pz-leiste [data-tipp^="Stift"], .pz-leiste [data-tipp^="Vortrag"] { display: none; }

@@ -40,19 +40,14 @@ export function vortragsfenster({ szenen, steuern, taste }) {
     melden('Der Browser hat das Vortragsfenster gesperrt. Bitte Pop-ups für diese Seite erlauben.', { art: 'warnung' });
     return null;
   }
+  // Als ganze Seite schreiben: nur so lädt der Browser im leeren Fenster die Stile und rechnet nicht im Altmodus
   const d = w.document;
-  d.title = 'Vortrag';
-  d.documentElement.lang = 'de';
+  const stile = [...document.querySelectorAll('link[rel="stylesheet"]')].map(l => `<link rel="stylesheet" href="${encodeURI(l.href)}">`).join('');
+  d.open();
+  d.write(`<!doctype html><html lang="de"><head><meta charset="utf-8"><title>Vortrag</title>${stile}</head><body><div id="app"></div></body></html>`);
+  d.close();
   d.documentElement.dataset.thema = document.documentElement.dataset.thema || 'hell';
-  d.head.replaceChildren(...[...document.querySelectorAll('link[rel="stylesheet"]')].map(l => {
-    const neu = d.createElement('link');
-    neu.rel = 'stylesheet';
-    neu.href = l.href;
-    return neu;
-  }));
-  const el = d.createElement('div');
-  el.id = 'app';
-  d.body.replaceChildren(el);
+  const el = d.getElementById('app');
   const beginn = { wert: Date.now() };
   let letzter = { szene: 0, schwarz: false, selbst: false };
   const zeichnen = () => render(html`<${Pult} szenen=${szenen} stand=${letzter} steuern=${steuern} beginn=${beginn} fenster=${w} />`, el);

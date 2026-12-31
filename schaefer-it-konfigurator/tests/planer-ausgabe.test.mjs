@@ -490,3 +490,36 @@ test('Film: Rundflug zeigt immer den ganzen Raum, der Rundgang stößt nirgends 
     }
   }
 });
+
+test('Dateien: alles aus der Karte ohne Preise, Kosten und Notizen, gültige Namen', async () => {
+  const { GRUPPEN } = await import('../planer/seite/ausgabe/dateien.js');
+  const roh = structuredClone(beispiel('kaltgang'));
+  roh.notiz = 'GEHEIM1'; roh.raeume[0].notiz = 'GEHEIM2'; roh.schraenke[0].notiz = 'GEHEIM3'; roh.schraenke[0].bestueckung[0].notiz = 'GEHEIM4';
+  // Jeder Artikel der Stückliste bekommt Preis und Kosten, sonst prüft der Test nichts
+  const { raumPosten } = await import('../planer/kern/stueckliste.js');
+  const nummern = raumPosten(roh, roh.raeume[0]).filter(x => x.sap).map(x => x.key);
+  assert.ok(nummern.length > 5);
+  roh.angebot.artikel = Object.fromEntries(nummern.map(a => [a, { preis: 123456, kosten: 98765 }]));
+  const p = ohneInternes(roh);
+  const ctx = { signal: new AbortController().signal, weiter: async () => {} };
+  // Diese brauchen Browser oder 3D-Szene und sind einzeln geprüft
+  const nurBrowser = ['step', 'glb', 'usdz', 'ansichten'];
+  let zahl = 0;
+  for (const d of GRUPPEN.flatMap(g => g.dateien)) {
+    assert.ok(d.name && d.text && d.format && (d.oeffnen || d.machen), d.id);
+    assert.doesNotMatch(d.name + d.text, /–|—/);
+    if (!d.machen || nurBrowser.includes(d.id)) continue;
+    assert.ok(!d.wenn || d.wenn(p, p.raeume[0]), d.id);
+    const { inhalt, name, typ } = await d.machen(p, p.raeume[0], ctx);
+    assert.match(name, /^[\w-]+\.[a-z]+$/);
+    assert.ok(typ);
+    const teile = d.id === 'stueckliste' ? Object.entries(unzipSync(new Uint8Array(await new Blob([inhalt]).arrayBuffer()))).filter(([n]) => !n.endsWith('styles.xml')).map(([, q]) => strFromU8(q)) : [typeof inhalt === 'string' ? inhalt : new TextDecoder().decode(inhalt)];
+    // styles.xml der Tabelle enthält das Zahlenformat für Euro, aber keine Werte
+    for (const t of teile) {
+      assert.ok(t.length > 50, d.id);
+      assert.doesNotMatch(t, /GEHEIM|98765|123456|123\.456|€|Preis|Marge|Kosten/, d.id);
+    }
+    zahl++;
+  }
+  assert.equal(zahl, 8);
+});
