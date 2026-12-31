@@ -104,14 +104,15 @@ function objektVon(o, neu, namen) {
     ...(o.art === 'text' ? { text: o.text } : {}),
   };
 }
-const szeneVon = (s, neu) => ({
+const szeneVon = (s, neu, objekte) => ({
   id: neu('u', s.id),
   art: s.art,
   aus: s.aus,
   titel: s.titel,
   text: s.text,
   zahlen: s.zahlen ? [...s.zahlen] : null,
-  platz: s.platz ? neu('t', s.platz) : '',
+  // Ein frei stehendes Rack ist ein Objekt, kein Platz in einer Reihe
+  platz: s.platz ? neu(objekte.has(s.platz) ? 'o' : 't', s.platz) : '',
   kamera: s.kamera ? { von: [...s.kamera.von], nach: [...s.kamera.nach], fov: s.kamera.fov } : null,
   notiz: '',
 });
@@ -140,7 +141,7 @@ const raumKopie = (r, i, n, neu, namen) => ({
     geraete: r.klima.geraete.map((g, k) => ({ id: neu('g', g.id), name: namen ? g.name : `Umluftgerät ${k + 1}`, x: g.x, z: g.z, dreh: g.dreh, kw: g.kw, m3h: g.m3h })),
     faelle: [],
   },
-  zeigen: { szenen: r.zeigen.szenen ? r.zeigen.szenen.map(s => szeneVon(s, neu)) : null, takt: r.zeigen.takt },
+  zeigen: { szenen: r.zeigen.szenen ? r.zeigen.szenen.map(s => szeneVon(s, neu, new Set(r.objekte.map(o => o.id)))) : null, takt: r.zeigen.takt },
 });
 
 /** Projekt aus erlaubten Feldern. Noch mit Leistung und Bestückung, abspecken() nimmt weg, was nicht gezeigt wird */

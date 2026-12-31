@@ -36,7 +36,7 @@ function ausweisMerken(schluessel, wert) {
 }
 
 export function kundenansicht(el, schluessel) {
-  document.title = 'Ihre Planung – SCHÄFER Werke';
+  document.title = 'Ihre Planung, SCHÄFER Werke';
   render(html`<${Tor} schluessel=${schluessel} />`, el);
 }
 
@@ -48,7 +48,7 @@ function Tor({ schluessel }) {
     try {
       const a = await api('/planer/ansicht', { methode: 'POST', daten: { schluessel, ...(kennwort ? { kennwort } : { ausweis: ausweisLesen(schluessel) }) } });
       if (a.ausweis) ausweisMerken(schluessel, a.ausweis);
-      document.title = `${a.inhalt.titel} – SCHÄFER Werke`;
+      document.title = `${a.inhalt.titel}, SCHÄFER Werke`;
       setze({ was: 'da', ...a, projekt: a.inhalt.projekt && laden(a.inhalt.projekt) });
     } catch (e) {
       if (e.code === 'kennwort_noetig' || e.code === 'kennwort_falsch') {

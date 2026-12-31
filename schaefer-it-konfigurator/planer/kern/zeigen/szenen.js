@@ -33,7 +33,11 @@ export const ART_NAMEN = {
 /** Reihenfolge des Vorschlags. Grundriss und eigene Ansichten kommen nur auf Wunsch dazu */
 const FOLGE = ['start', 'aufbau', 'ueberblick', 'gang', 'schrank', 'luft', 'strom', 'rundgang', 'zahlen'];
 
-export const schrankPlaetze = (p, raum) => raum.reihen.flatMap(reihe => reihe.plaetze.map(platz => ({ reihe, platz, schrank: schrankVon(p, platz.typ) })).filter(x => x.schrank));
+/** Alle Racks im Raum: [{ reihe, platz, schrank, name }]. Frei stehende (Edge, Mini DC) haben keine Reihe, ihr Platz ist das Objekt */
+export const schrankPlaetze = (p, raum) => [
+  ...raum.reihen.flatMap(reihe => reihe.plaetze.map(platz => ({ reihe, platz, schrank: schrankVon(p, platz.typ), name: platzName(raum, reihe, platz) }))),
+  ...raum.objekte.filter(o => o.art === 'schrank').map(o => ({ reihe: null, platz: o, schrank: schrankVon(p, o.schrank), name: '' })),
+].filter(x => x.schrank);
 
 export function hauptGang(p, raum) {
   const w = raumWerte(p, raum);
@@ -104,19 +108,19 @@ function worte(p, raum, art, gezeigt, mitZahlen, zahl) {
     case 'aufbau':
       return ['So entsteht der Raum', `${aufzaehlung(aufbauSchritte(p, raum).map(([, name]) => name))}: Schritt für Schritt.`];
     case 'ueberblick':
-      return ['Alles auf einen Blick', kalt ? 'Racks, Kühlung und Einhausung bilden eine Einheit.' : 'Jedes Rack steht an seinem geplanten Platz.'];
+      return ['Alles auf einen Blick', kalt ? 'Racks, Kühlung und Einhausung bilden eine Einheit.' : schrankPlaetze(p, raum).length ? 'Jedes Rack steht an seinem geplanten Platz.' : masse(raum)];
     case 'gang':
       return kalt
         ? ['Im Kaltgang', 'Dach und Türen halten die kühle Luft im Gang. Sie geht durch die Geräte und nicht daran vorbei.']
         : ['Im Gang', 'Hier arbeitet Ihr Team an den Racks.'];
     case 'schrank':
-      return [gezeigt ? `${gezeigt.schrank.name} ${platzName(raum, gezeigt.reihe, gezeigt.platz)}` : 'Rack im Detail', 'Jedes Gerät sitzt auf seiner geplanten Höheneinheit.'];
+      return [gezeigt ? [gezeigt.schrank.name, gezeigt.name].filter(Boolean).join(' ') : 'Rack im Detail', 'Jedes Gerät sitzt auf seiner geplanten Höheneinheit.'];
     case 'luft':
       return ['So strömt die Luft', 'Berechnet für genau diesen Raum. Blau ist kühl, Rot ist warm.'];
     case 'strom':
       return ['Strom und Kabel', raum.doppelboden > 0 ? 'Der Boden ist hier durchsichtig: So laufen die Wege zu jedem Rack.' : 'So laufen die Wege zu jedem Rack.'];
     case 'grundriss':
-      return ['Grundriss', `${zahlMeter(raum.breite)} × ${zahlMeter(raum.tiefe)} m, ${zahlMeter(raum.hoehe)} m hoch.`];
+      return ['Grundriss', masse(raum)];
     case 'rundgang':
       return ['Kommen Sie mit', 'Ein Rundgang zu Fuß.'];
     case 'zahlen':
@@ -125,6 +129,7 @@ function worte(p, raum, art, gezeigt, mitZahlen, zahl) {
       return ['', ''];
   }
 }
+const masse = raum => `${zahlMeter(raum.breite)} × ${zahlMeter(raum.tiefe)} m, ${zahlMeter(raum.hoehe)} m hoch.`;
 const zahlMeter = mm => (mm / 1000).toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 2 });
 
 export function szenenVon(p, raum, { zahlen = true, arten = null, alle = false } = {}) {

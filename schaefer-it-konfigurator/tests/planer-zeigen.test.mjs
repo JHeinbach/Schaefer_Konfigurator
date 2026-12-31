@@ -458,3 +458,18 @@ test('Freies Gehen gleitet an Racks entlang und endet an Wänden', () => {
   assert.ok(abstand(h, ...ort) >= KOERPER - 1e-6);
   assert.ok(ort[0] > 2, 'kommt trotz Rack an der Seite voran');
 });
+
+test('Frei stehendes Rack: Szene „Rack im Detail“ gibt es auch ohne Reihe, beim Kunden mit neuer Kennung', () => {
+  const p = planer(modell.neuesProjekt());
+  p.tun('raum.neu', { vorlage: 'edge' });
+  const raum = p.projekt.raeume[0];
+  const o = raum.objekte.find(x => x.art === 'schrank');
+  assert.equal(raum.reihen.length, 0);
+  const s = szenenVon(p.projekt, raum).find(x => x.art === 'schrank');
+  assert.deepEqual([s.platz, s.schrank, s.titel], [o.id, o.schrank, p.projekt.schraenke.find(x => x.id === o.schrank).name]);
+  p.tun('zeigen.szene.aendern', { raum: raum.id, szene: s.id, platz: o.id });
+  const i = JSON.parse(JSON.stringify(inhaltVon(p.projekt, { titel: 'x', zeigt: OHNE_NAMEN })));
+  const beimKunden = modell.laden(i.projekt).raeume[0].objekte.find(x => x.art === 'schrank');
+  assert.equal(i.raeume[0].szenen.find(x => x.art === 'schrank').platz, beimKunden.id);
+  assert.ok(!JSON.stringify(i).includes(o.id));
+});

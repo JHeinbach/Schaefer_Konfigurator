@@ -4,7 +4,6 @@
    ===================================================================== */
 import { Abschnitt, Auswahl, html, klassen, Knopf, Leer, Regler, Spalte, Symbol, TextFeld, tasteText, useRef, useState, ziehen } from '../ui.js';
 import { menue, tun } from '../zustand.js';
-import { platzName } from '../../kern/modell.js';
 import { ARTEN, SZENEN_MAX, TAKT } from '../../kern/moduldaten/zeigen.js';
 import { schrankZahlen, zahlenVon } from '../../kern/zeigen/zahlen.js';
 import { ART_NAMEN, passt, schrankPlaetze } from '../../kern/zeigen/szenen.js';
@@ -17,10 +16,9 @@ export const FESTER_BLICK = new Set(['grundriss', 'rundgang']);
 
 export function Szenenliste() {
   const { projekt, raum, szenen, szene } = useSzene();
-  const { setzen } = useZeigen();
+  const { waehlen } = useZeigen();
   const [zug, setzeZug] = useState(null);
   const gezogen = useRef(false);
-  const waehlen = id => setzen({ szene: id });
   const schieben = (id, stelle) => tun('zeigen.szene.schieben', { raum: raum.id, szene: id, stelle });
   const entfernen = s => {
     const i = szenen.indexOf(s);
@@ -99,7 +97,7 @@ export function Szenenfelder() {
     <div class="pz-felder" key=${s.id}>
       <${TextFeld} name="Überschrift" max=${90} wert=${s.eigen.titel ? s.titel : ''} platzhalter=${s.auto.titel || 'Ohne Überschrift'} onWert=${v => aendern({ titel: v.trim() || null })} />
       <${TextFeld} name="Text" mehrzeilig rows="3" max=${400} wert=${s.eigen.text ? s.text : ''} platzhalter=${s.auto.text || 'Ohne Text'} onWert=${v => aendern({ text: v.trim() || null })} />
-      ${plaetze.length > 0 && html`<${Auswahl} name="Rack" wert=${raum.zeigen.szenen?.find(x => x.id === s.id)?.platz || ''} optionen=${[['', 'Das mit den meisten Geräten'], ...plaetze.map(x => [x.platz.id, `${platzName(raum, x.reihe, x.platz)}, ${x.schrank.name}`])]} onWert=${platz => aendern({ platz })} />`}
+      ${plaetze.length > 0 && html`<${Auswahl} name="Rack" wert=${raum.zeigen.szenen?.find(x => x.id === s.id)?.platz || ''} optionen=${[['', 'Das mit den meisten Geräten'], ...plaetze.map(x => [x.platz.id, [x.name, x.schrank.name].filter(Boolean).join(', ')])]} onWert=${platz => aendern({ platz })} />`}
       <div class="feld"><span class="feld-name">Kennzahlen</span>
         <div class="pz-chips">${topf.map(x => html`<button type="button" key=${x.id} aria-pressed=${String(an.has(x.id))} disabled=${!an.has(x.id) && an.size >= hoechstens} data-tipp=${x.hilfe} data-tipp-breit onClick=${() => umschalten(x.id)}>${x.name}</button>`)}</div>
         ${s.eigen.zahlen && html`<button type="button" class="pz-zurueck" onClick=${() => aendern({ zahlen: null })}>Vorschlag übernehmen</button>`}</div>

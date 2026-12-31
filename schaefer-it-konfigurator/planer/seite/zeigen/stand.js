@@ -1,7 +1,7 @@
 /* =====================================================================
    Gemeinsamer Stand der Seite „Zeigen“
    ---------------------------------------------------------------------
-   useZeigen()                 { weg: 'praesentieren' | 'teilen' | 'laden', szene } und setzen(patch)
+   useZeigen()                 { weg: 'praesentieren' | 'teilen' | 'laden', szene }, setzen(patch) und waehlen(Szene)
    useSzene()                  { projekt, raum, szenen, szene }: alle Szenen des Raums, auch übersprungene, und die gewählte
    starten({ ab, messe, vortrag })   Präsentation öffnen (aus einem Klick heraus)
    useLaeuft()                 true, solange die Präsentation offen ist: dann gehört ihr das 3D-Bild
@@ -12,20 +12,23 @@ import { api } from '../api.js';
 import { ansichtSetzen, melden, raumJetzt, useAnsicht, useProjekt, useRaum, useZ, z } from '../zustand.js';
 import { ohneInternes } from '../../kern/moduldaten/angebot.js';
 import { szenenVon } from '../../kern/zeigen/szenen.js';
+import * as ablage from '../projekt/ablage.js';
 import { praesentieren } from './praesentation.js';
 
-const VORGABEN = { weg: 'praesentieren', szene: '' };
+const VORGABEN = { weg: 'praesentieren', szene: '', raum: '' };
+/** Die Wahl gilt nur in ihrem Raum: ein anderer Raum beginnt vorn */
+const waehlen = szene => ansichtSetzen('zeigen', { szene, raum: raumJetzt()?.id });
 export function useZeigen() {
   const [a, setzen] = useAnsicht('zeigen', VORGABEN);
-  return { ...a, setzen };
+  return { ...a, setzen, waehlen };
 }
 
 export function useSzene() {
   const projekt = useProjekt();
   const raum = useRaum();
-  const { szene: id } = useZeigen();
+  const { szene: id, raum: imRaum } = useZeigen();
   const szenen = useMemo(() => (raum ? szenenVon(projekt, raum, { alle: true }) : []), [projekt, raum]);
-  return { projekt, raum, szenen, szene: szenen.find(s => s.id === id) || szenen[0] || null };
+  return { projekt, raum, szenen, szene: (imRaum === raum?.id && szenen.find(s => s.id === id)) || szenen[0] || null };
 }
 
 /* ---------- Kleiner Speicher mit Zuhörern ---------- */
@@ -73,7 +76,7 @@ export function starten({ ab = null, messe = false, vortrag = false } = {}) {
     vortrag,
     ende(szene) {
       laeuft.setzen(false);
-      if (szene) ansichtSetzen('zeigen', { szene: szene.id });
+      if (szene) waehlen(szene.id);
     },
   });
 }
@@ -84,13 +87,12 @@ export async function linksLaden(id) {
   if (links.lesen().id !== id) links.setzen({ id, liste: null, laedt: true, fehler: null });
   else links.setzen({ ...links.lesen(), laedt: true, fehler: null });
   try {
-    const { freigaben } = await api(`/planer/projekte/${id}/freigaben`);
+    // Noch nie auf dem Server gesichert: dann gibt es auch noch keine Links
+    const freigaben = (await ablage.kopf(id))?.team ? (await api(`/planer/projekte/${id}/freigaben`)).freigaben : [];
     if (links.lesen().id === id) links.setzen({ id, liste: freigaben, laedt: false, fehler: null });
   } catch (e) {
     if (links.lesen().id !== id) return;
-    // Noch nie auf dem Server gesichert: dann gibt es auch noch keine Links
-    const keine = e.code === 'projekt_fehlt';
-    links.setzen({ id, liste: keine ? [] : links.lesen().liste, laedt: false, fehler: keine ? null : e });
+    links.setzen({ id, liste: links.lesen().liste, laedt: false, fehler: e });
   }
 }
 export const linkErsetzen = (id, neu) => {
