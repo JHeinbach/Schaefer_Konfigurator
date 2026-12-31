@@ -28,7 +28,9 @@
 .pz-saal.dunkel .pz-schatten::after { opacity: 1; }
 .pz-saal[data-art="zahlen"] .pz-schatten { height: 100%; }
 .pz-saal[data-art="zahlen"] .pz-schatten::before { background: rgba(var(--pz-grund), .84); }
-.pz-saal[data-art="gang"] .pz-schatten { height: 48%; }
+/* Im Gang liegt das Logo über der hellen Decke: dunkle Ecke oben rechts */
+.pz-saal[data-art="gang"] .pz-schatten { height: 100%; }
+.pz-saal[data-art="gang"].dunkel .pz-schatten::after { background: radial-gradient(56% 52% at 100% 0, rgba(12,14,16,.86), rgba(12,14,16,.6) 42%, rgba(12,14,16,0)), linear-gradient(to top, rgba(12,14,16,.82), rgba(12,14,16,.5) 16%, rgba(12,14,16,0) 48%); }
 /* Im Rundgang gehören die Worte nur zum Losgehen, danach ist der Blick frei. Zwischen schwarzen Racks stehen sie hell auf dunklem Grund */
 .pz-saal[data-art="rundgang"] .pz-worte { --pz-text: #fff; --pz-text-2: rgba(255,255,255,.78); }
 .pz-saal[data-art="rundgang"] .pz-schatten::before { opacity: 0; }

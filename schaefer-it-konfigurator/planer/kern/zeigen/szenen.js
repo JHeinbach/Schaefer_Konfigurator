@@ -104,7 +104,8 @@ function worte(p, raum, art, gezeigt, mitZahlen, zahl) {
   const kalt = raum.w.einhausung !== 'ohne' && Boolean(hauptGang(p, raum));
   switch (art) {
     case 'start':
-      return [raum.name, mitZahlen && zahl('racks') ? `${zahl('racks')} auf ${zahl('flaeche')}, geplant von SCHÄFER WERKE IT-Systems.` : 'Geplant von SCHÄFER WERKE IT-Systems.'];
+      // Der Kunde kennt den Namen seines Projekts. Der Raum steht nur dabei, wenn es mehrere gibt
+      return [p.name || raum.name, `${p.raeume.length > 1 && p.name ? `${raum.name}: ` : ''}${mitZahlen && zahl('racks') ? `${zahl('racks')} auf ${zahl('flaeche')}, geplant` : 'Geplant'} von SCHÄFER WERKE IT-Systems.`];
     case 'aufbau':
       return ['So entsteht der Raum', `${aufzaehlung(aufbauSchritte(p, raum).map(([, name]) => name))}: Schritt für Schritt.`];
     case 'ueberblick':
