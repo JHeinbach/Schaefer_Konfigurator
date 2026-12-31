@@ -57,13 +57,13 @@ const microDc = werte => neuerSchrank({
     eigene: Schränke, die es nicht als Schrankvorlage gibt. usvKw: Last, nach der das USV-Rack bestückt wird */
 const BESONDERE = [
   {
-    id: 'saeulen', name: 'Raum mit Säulen', text: '16 Racks zwischen vier Säulen',
+    id: 'saeulen', name: 'Raum mit Säulen', text: '16 Racks, vier Säulen',
     breite: 10800, tiefe: 9000, hoehe: 3000, w: { hoehe: '2000', tiefe: '1200', kuehlerart: 'enterprise', einhausung: 'kalt', stromtrasse: 'ja' }, eigene: { u: usvLithium },
     gassen: [{ z: 0, hinten: 'sKsnsKsssKd', vorn: 'dKscsKsssKu' }],
     objekte: [...[-3000, 3000].flatMap(x => [-3100, 3100].map(z => ['saeule', { x, z }])), ['tuer', { wand: 1, pos: 3400 }]],
   },
   {
-    id: 'altbau', name: 'Technikraum im Altbau', text: '6 Racks, niedrig, ohne Kaltwasser',
+    id: 'altbau', name: 'Altbau', text: '6 Racks, niedriger Raum',
     breite: 7800, tiefe: 4200, hoehe: 2400, doppelboden: 300, w: { hoehe: '2000', tiefe: '1000', kuehlerart: 'dx', einhausung: 'ohne', stromtrasse: 'ja' }, usvKw: 30,
     reihen: [{ z: -600, plaetze: 'nKssKsdKu' }],
     objekte: [['block', { x: -3450, z: 1650, breite: 900, tiefe: 900, hoehe: 2400 }], ['tuer', { wand: 2, pos: 2400, breite: 900 }]],
@@ -74,12 +74,12 @@ const BESONDERE = [
     objekte: [['schrank', { typ: 'e', x: -300, z: -300 }], ['tuer', { wand: 1, pos: 1100 }]],
   },
   {
-    id: 'fluessig', name: 'KI-Raum, flüssig gekühlt', text: '8 KI-Racks, Wasser bis zum Prozessor',
+    id: 'fluessig', name: 'KI-Raum, flüssig', text: '8 KI-Racks mit Wasser',
     breite: 9000, tiefe: 6600, hoehe: 3200, doppelboden: 600, w: { hoehe: '2200', tiefe: '1200', kuehlerart: 'hpc', einhausung: 'kalt', stromtrasse: 'ja' }, eigene: { k: kiFluessig, u: usvLithium },
     gassen: [{ z: 0, hinten: 'kKkkKkKdu', vorn: 'kKkkKkKcu' }], objekte: [['tuer', { wand: 1, pos: 1800 }]],
   },
   {
-    id: 'rz500', name: 'Rechenzentrum 500 kW', text: '84 Racks, drei Kaltgänge',
+    id: 'rz500', name: 'Rechenzentrum', text: '84 Racks, 500 kW',
     breite: 15600, tiefe: 15600, hoehe: 3200, doppelboden: 600, w: { hoehe: '2000', tiefe: '1200', kuehlerart: 'enterprise', einhausung: 'kalt', stromtrasse: 'ja' }, eigene: { u: usvLithium },
     gassen: [
       { z: -4800, hinten: 'sKsssKsnsKsdsKsssKu', vorn: 'dKsssKscsKsssKsdsKu' },

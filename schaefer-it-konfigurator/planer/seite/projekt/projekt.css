@@ -48,7 +48,7 @@
 .projekt-karte:not(.weg):hover { box-shadow: inset 0 0 0 1px var(--linie), var(--schatten-2); }
 .projekt-knopf { display: block; min-width: 0; border-radius: var(--r-l); }
 .projekt-knopf .start-text { padding: 14px 18px 0; }
-.startseite .start-vorlagen { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
+.startseite .start-vorlagen { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; align-items: start; }
 .beispiele { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .beispiele .projekt-knopf .start-text { padding-bottom: 18px; }
 .projekt-bild { position: relative; display: block; aspect-ratio: 16 / 9; border-radius: var(--r-l) var(--r-l) 0 0; background: linear-gradient(var(--buehne-oben), var(--buehne-unten)); overflow: hidden; }
