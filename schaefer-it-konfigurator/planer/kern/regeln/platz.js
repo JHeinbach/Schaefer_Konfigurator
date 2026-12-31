@@ -51,7 +51,7 @@ function aufstellung(p, raum, l) {
     } else if (kurz === 'ragt' && ding) {
       const passt = (a, b, jetzt, rand) => Math.min(60000, Math.max(jetzt, Math.ceil((Math.max(Math.abs(a), Math.abs(b)) * 2 + rand) / 100) * 100));
       const args = { raum: raum.id, breite: passt(ding.kasten.x0, ding.kasten.x1, raum.breite, 200), tiefe: passt(ding.kasten.z0, ding.kasten.z1, raum.tiefe, 200) };
-      vorschlag = { titel: `Raum auf ${de(args.breite)} × ${de(args.tiefe)} mm vergrößern`, befehl: 'raum.aendern', args };
+      vorschlag = { titel: `Raum auf ${de(args.breite)} × ${de(args.tiefe)} mm vergrößern`, befehl: 'raum.aendern', args, nurEinzeln: true };
     }
     const seite = kurz === 'vorn' || kurz === 'hinten' ? abstand(ding.kasten, (ding.r + (kurz === 'vorn' ? 0 : 2)) % 4, l.dinge.filter(d => !draussen(d)), l.raum) : null;
     return hinweis('aufstellung', art, titel, {
@@ -60,7 +60,7 @@ function aufstellung(p, raum, l) {
     });
   });
   if (aus.length) return aus;
-  return [hinweis('aufstellung', 'ok', 'Aufstellung', { wert: 'passt', text: `${l.plan.length === 1 ? 'Die Reihe hat' : `Alle ${l.plan.length} Reihen haben`} vorn und hinten genug Platz.` })];
+  return [hinweis('aufstellung', 'ok', 'Aufstellung', { wert: 'passt', text: `${l.plan.length === 1 ? 'Die Reihe hat' : l.plan.length === 2 ? 'Beide Reihen haben' : `Alle ${l.plan.length} Reihen haben`} vorn und hinten genug Platz.` })];
 }
 
 /** Fläche vor einer Raumtür, die frei bleiben muss */
@@ -71,10 +71,11 @@ const vorTuer = t => {
 
 function ueberschneidung(p, raum, l) {
   const frei = l.dinge.filter(d => d.art === 'objekt' && !d.bau && !draussen(d) && d.objekt.produkt !== 'backcooler');
-  if (!frei.length) return [];
+  const umluft = l.dinge.filter(d => d.art === 'umluft');
+  if (!frei.length && !umluft.length) return [];
   const aus = [];
   const R = l.raum;
-  for (const d of frei) {
+  for (const d of [...frei, ...umluft]) {
     const k = d.kasten;
     if (k.x0 < R.x0 - 1 || k.x1 > R.x1 + 1 || k.z0 < R.z0 - 1 || k.z1 > R.z1 + 1) aus.push(hinweis('ueberschneidung', 'fehler', `${d.name} ragt aus dem Raum`, { id: `ueberschneidung-raum-${d.id}`, text: `${d.name} steht zum Teil außerhalb der Wände.`, ziel: { art: 'objekt', id: d.id } }));
     for (const t of l.tueren) if (schneiden(k, vorTuer(t))) aus.push(hinweis('ueberschneidung', 'fehler', `${d.name} versperrt die Raumtür`, { id: `ueberschneidung-tuer-${d.id}`, text: `Vor der Raumtür müssen ${mm(VOR_TUER)} frei bleiben.`, ziel: { art: 'objekt', id: d.id } }));
@@ -131,7 +132,7 @@ function wege(p, raum, l) {
   if (!ziele.length) return [];
   if (!l.tueren.length) {
     const stelle = platzFuerTuer(raum, l, g.fluchtweg);
-    return [hinweis('raumtuer', 'warnung', 'Es fehlt eine Raumtür', { text: 'Fluchtweg und Einbringung lassen sich ohne Tür nicht prüfen.', vorschlag: stelle && { titel: 'Raumtür setzen', befehl: 'objekt.neu', args: { raum: raum.id, art: 'tuer', ...stelle } } })];
+    return [hinweis('raumtuer', 'warnung', 'Es fehlt eine Raumtür', { text: 'Fluchtweg und Einbringung lassen sich ohne Tür nicht prüfen.', vorschlag: stelle && { titel: 'Raumtür setzen', befehl: 'objekt.neu', args: { raum: raum.id, art: 'tuer', ...stelle }, nurEinzeln: true } })];
   }
   const aus = [];
   const netz = wegnetz(l, g.fluchtweg);
@@ -156,10 +157,10 @@ function wege(p, raum, l) {
         }));
       }
     }
-    if (!aus.length) aus.push(hinweis('fluchtweg', 'ok', 'Fluchtweg', { wert: mm(g.fluchtweg), text: `Alle Schränke sind von der Raumtür auf einem ${mm(g.fluchtweg)} breiten Weg erreichbar.`, rechnung: [...rechnung, ...(erreicht.length ? [['Längster Weg zu einem Schrank', `${de(Math.max(...erreicht) / 1000, 1)} m`]] : [])] }));
+    if (!aus.length) aus.push(hinweis('fluchtweg', 'ok', 'Fluchtweg', { wert: mm(g.fluchtweg), text: 'So breit ist der Weg von der Raumtür zu jedem Schrank mindestens.', rechnung: [...rechnung, ...(erreicht.length ? [['Längster Weg zu einem Schrank', `${de(Math.max(...erreicht) / 1000, 1)} m`]] : [])] }));
     const weit = netz.weiteste.mm / 1000;
     aus.push(hinweis('fluchtlaenge', weit > g.fluchtlaenge ? 'warnung' : 'ok', 'Länge des Fluchtwegs', {
-      wert: `${de(weit, 1)} m`, text: `Vom entferntesten Punkt sind es ${de(weit, 1)} m bis zur Raumtür, erlaubt sind ${de(g.fluchtlaenge, 1)} m.${weit > g.fluchtlaenge ? ' Eine zweite Raumtür verkürzt den Weg.' : ''}`,
+      wert: `${de(weit, 1)} m`, text: `So weit ist es vom entferntesten Punkt bis zur Raumtür. Erlaubt sind ${de(g.fluchtlaenge, 1)} m.${weit > g.fluchtlaenge ? ' Eine zweite Raumtür verkürzt den Weg.' : ''}`,
       ziel: null, lage: weit > g.fluchtlaenge ? { x0: netz.weiteste.x - 600, x1: netz.weiteste.x + 600, z0: netz.weiteste.z - 600, z1: netz.weiteste.z + 600 } : null,
       rechnung: [['Weg um die Schränke herum', `${de(weit, 1)} m`], ['Erlaubt', `${de(g.fluchtlaenge, 1)} m`]],
     }));
@@ -169,7 +170,7 @@ function wege(p, raum, l) {
   const eng = breiteste.breite < noetig;
   aus.push(hinweis('tuerbreite', eng ? 'warnung' : 'ok', 'Breite der Raumtür', {
     wert: mm(breiteste.breite), text: eng ? `Die Raumtür ist ${mm(breiteste.breite)} breit, nötig sind ${mm(noetig)}.` : '', ziel: { art: 'objekt', id: breiteste.id },
-    vorschlag: eng ? { titel: `Raumtür auf ${mm(TUER)} verbreitern`, befehl: 'objekt.aendern', args: { objekt: breiteste.id, breite: TUER } } : null,
+    vorschlag: eng ? { titel: `Raumtür auf ${mm(TUER)} verbreitern`, befehl: 'objekt.aendern', args: { objekt: breiteste.id, breite: TUER }, nurEinzeln: true } : null,
     rechnung: [['Breite der Tür', mm(breiteste.breite)], ['Nötig', mm(noetig)]],
   }));
   return aus;

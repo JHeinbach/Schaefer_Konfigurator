@@ -748,6 +748,126 @@
   {
    "when": [
     {
+     "c": "tiefe",
+     "in": [
+      "600",
+      "800"
+     ]
+    }
+   ],
+   "then": {
+    "c": "brand",
+    "not": [
+     "2"
+    ]
+   },
+   "message": "Der TITANUS mit 2 HE ist 670 mm tief und passt ab 900 mm Schranktiefe."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "notIn": [
+      "colo2",
+      "colo3"
+     ]
+    },
+    {
+     "c": "kabel",
+     "notIn": [
+      "manager"
+     ]
+    },
+    {
+     "c": "vorn",
+     "notIn": [
+      "ohne"
+     ]
+    }
+   ],
+   "then": {
+    "c": "rangierart",
+    "not": [
+     "chrom110"
+    ]
+   },
+   "message": "Der doppelte Bügel mit 110 mm braucht 137 mm Rangierraum vor der 19-Zoll-Ebene, hier sind es 112 mm."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "colo2",
+      "colo3"
+     ]
+    },
+    {
+     "c": "breite",
+     "notIn": [
+      "600"
+     ]
+    },
+    {
+     "c": "kabel",
+     "notIn": [
+      "manager"
+     ]
+    },
+    {
+     "c": "vorn",
+     "notIn": [
+      "ohne"
+     ]
+    }
+   ],
+   "then": {
+    "c": "rangierart",
+    "not": [
+     "chrom110"
+    ]
+   },
+   "message": "Der doppelte Bügel mit 110 mm braucht 137 mm Rangierraum vor der 19-Zoll-Ebene, hier sind es 112 mm."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "colo2",
+      "colo3"
+     ]
+    },
+    {
+     "c": "tiefe",
+     "notIn": [
+      "1200"
+     ]
+    },
+    {
+     "c": "kabel",
+     "notIn": [
+      "manager"
+     ]
+    },
+    {
+     "c": "vorn",
+     "notIn": [
+      "ohne"
+     ]
+    }
+   ],
+   "then": {
+    "c": "rangierart",
+    "not": [
+     "chrom110"
+    ]
+   },
+   "message": "Der doppelte Bügel mit 110 mm braucht 137 mm Rangierraum vor der 19-Zoll-Ebene, hier sind es 112 mm."
+  },
+  {
+   "when": [
+    {
      "c": "dach",
      "in": [
       "zu"

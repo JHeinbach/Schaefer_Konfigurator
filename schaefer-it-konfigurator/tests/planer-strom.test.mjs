@@ -239,7 +239,10 @@ test('Prüfregeln: Hinweis bei Überlast, Autonomie, einem Weg und voller Rinne'
   const neu = ids(l);
   assert.ok(neu.some(id => id.startsWith('strom-verteilung')), neu.join());
   assert.ok(neu.some(id => id.startsWith('strom-autonomie')), neu.join());
-  assert.ok(ids(lage('gross')).includes('kabel-trasse'));
+  const g = lage('gross');
+  assert.ok(!ids(g).includes('kabel-trasse'), 'Vorlage führt den Strom über den Schränken');
+  g.tun('raum.aendern', { raum: g.raum.id, w: { stromtrasse: 'nein' } });
+  assert.ok(ids(g).includes('kabel-trasse'), 'im Boden wird die Rinne zu voll');
 });
 
 test('IT-Last: Fußzeile, Angebot und Strom nennen dieselbe Zahl, Verluste der USV zählen nur zur Wärme', () => {

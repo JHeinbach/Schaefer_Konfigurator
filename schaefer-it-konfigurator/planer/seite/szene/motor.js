@@ -22,7 +22,7 @@ import { platzMasse, platzMitte } from '../../kern/geometrie.js';
 import { techVon } from '../../kern/technik.js';
 
 /** Rand der Frontbilder in mm (frontbild) */
-export const FRONTRAND = 14;
+export const FRONTRAND = 40;
 let motor = null;
 export const holeMotor = () => (motor ||= baueMotor());
 
@@ -137,10 +137,10 @@ function baueMotor() {
     for (const f of beiNeu) f(aktuell);
     neuZeichnen(true); return aktuell;
   }
-  function einsetzen(w, daten, t0) {
+  function einsetzen(w, daten, t0, nahBehalten = false) {
     if (aktuell.w) { modell.remove(aktuell.w); wegwerfen(aktuell.w); }
     // Eigene Geräte geändert: gemerkte Fassungen passen nicht mehr
-    if (aktuell.geraete !== daten.geraete || !daten.raum) nah.leeren();
+    if (aktuell.geraete !== daten.geraete || (!daten.raum && !nahBehalten)) nah.leeren(); else if (!daten.raum) nah.aus(true);
     // Bodenplatten in hellem Grau: so stehen Racks und Wände klar davor
     w.traverse(o => { if (o.material?.name?.startsWith('Bild boden|')) o.material.color.set('#C6CBCF'); });
     modell.add(w); w.updateMatrixWorld(true); if (daten.raum) nah.setzen(w); Object.assign(aktuell, daten, { w, dauer: performance.now() - t0 });
@@ -150,14 +150,15 @@ function baueMotor() {
   function licht(s) { const c = sonne.shadow.camera; sonne.position.set(s * 0.45, s * 1.3, s * 0.65); sonne.target.position.set(0, 0, 0); Object.assign(c, { left: -s, right: s, top: s, bottom: -s, near: 0.1, far: s * 4 }); c.updateProjectionMatrix(); }
   /** Bewegliche Türen eines einzelnen Schranks (anims aus dem Baukasten) */
   function tuerenStellen(stand) { for (const a of Object.values(aktuell.w?.userData.anims || {})) if (a.door && a.group === 'tueren') a.set(stand === 'auf' ? 1 : 0); neuZeichnen(true); }
-  function schrankZeigen(projekt, schrank, { tueren = 'auf' } = {}) {
+  /** nahBehalten: die Nahansicht des Raums nur ausblenden, damit der Rückweg schnell geht (Präsentation). Danach selbst nah.aus(false) rufen */
+  function schrankZeigen(projekt, schrank, { tueren = 'auf', nahBehalten = false } = {}) {
     if (aktuell.schrank === schrank && aktuell.geraete === projekt.geraete && aktuell.ansicht === tueren) return aktuell;
     const ohne = tueren === 'ohne';
     // Nur die Türen anders: das Modell bleibt stehen
     if (aktuell.schrank === schrank && aktuell.geraete === projekt.geraete && ohne === (aktuell.ansicht === 'ohne')) { aktuell.ansicht = tueren; tuerenStellen(tueren); return aktuell; }
     const t0 = performance.now(), neu = aktuell.schrank?.id !== schrank.id, w = anzeigen(baukasten, schrankModell(projekt, schrank, tueren)), d = schrankDaten(projekt, schrank), m = schrankmasse(d.eintrag, d.v), { breite: B, hoehe: H, tiefe: T } = d.masse;
     const treffer = m.senkrecht ? [] : d.b.plaetze.filter(q => q.einbau).flatMap(q => { const f = m.felder.find(x => q.he >= x.start && q.he < x.start + x.n), t = (techVon(q.id)?.tiefe || 120) / 1000; return f ? [{ art: 'einbau', id: q.einbau.id, x: f.x / 1000, y: (f.y + (q.he - f.start) * f.einheit) / 1000, z: f.vorn / 1000 - t / 2, dreh: 0, b: (f.weite === 21 ? 0.537 : 0.4826), h: q.hoehe * f.einheit / 1000, t }] : []; });
-    einsetzen(w, { projekt, raum: null, schrank, schraenke: projekt.schraenke, geraete: projekt.geraete, ansicht: tueren, treffer, kasten: { x0: -B / 2000, x1: B / 2000, y0: 0, y1: H / 1000, z0: -T / 2000, z1: T / 2000 } }, t0);
+    einsetzen(w, { projekt, raum: null, schrank, schraenke: projekt.schraenke, geraete: projekt.geraete, ansicht: tueren, treffer, kasten: { x0: -B / 2000, x1: B / 2000, y0: 0, y1: H / 1000, z0: -T / 2000, z1: T / 2000 } }, t0, nahBehalten);
     licht(2.6); boden(null); tuerenStellen(tueren); if (neu) einpassen(null, { dauer: 0, richtung: [0.42, 0.22, 1], luft: 1.16 }); neuZeichnen(true); return aktuell;
   }
   /** Kästen zum Anklicken: Plätze der Reihen und freie Objekte, in Metern mit Drehung */

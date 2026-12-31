@@ -19,7 +19,7 @@ const VORN = TIEFE / 2, zu = d => VORN - d, zA = zu(M('datum'));
 export const ouY = he => BASIS + M('ou1') + OU * (he - 1);
 export const OCP_MASSE = { breite: BREITE, hoehe: HOEHE, tiefe: TIEFE };
 /** Tiefe der Türen vor und hinter dem Rahmen */
-export const OCP_TUER = 24;
+export const OCP_TUER = 26;
 
 /** Senkrechtes Kantprofil einer Seite (s = 1 rechts, −1 links). punkte: [d, a], Material links der Laufrichtung; loecher[i]: x = Höhe ab y0, y = Abstand vom Schenkelanfang */
 function staender(b, g, name, stoff, { s, y0, y1, punkte, t = T2, r = 1.5, loecher = [], enden = [], felder }) {
@@ -97,7 +97,7 @@ function dach(b, g, stoff) {
     if (!fern) b.kasten('Bürstenleiste', 'alu', s > 0 ? 180 : -290, s > 0 ? 290 : -180, HOEHE - 3.9, HOEHE - 2.4, zu(d0 + 58), zu(d0 + 52), { in: g });
   }
 }
-/** Gelochte Türen, 24 mm vor dem Rahmen (Bauart wie IS-1); hinten auch als Kühltür */
+/** Gelochte Türen, 26 mm vor dem Rahmen (Bauart wie IS-1); hinten auch als Kühltür */
 function tueren(b, ziel, w, stoff, rueck) {
   const y0 = FUSS + 1, h = HOEHE - y0, l = tuerLage(h, 1, h - 1);
   for (const [seite, an] of [[1, w.tuer === 'beide'], [-1, w.tuer !== 'ohne' && !rueck]]) {
@@ -163,7 +163,7 @@ export function ocpIn(b, ziel, w, { weitere = {}, geraet19 = null } = {}) {
   const zv = VORN - 112, zh = zu(925), n19 = misch ? MISCH_HE : dlc ? 6 : 0, y19 = BASIS + 4;
   if (n19) reduktion(b, g, { y: y19, n: n19, zv, zh });
   if (misch) b.wanne('Trennboden', 'zink', { o: [-INNEN + 2, ouY(MISCH_OU + 1) - 1, zu(970)], u: Z, v: X, b: 760, h: M('innen') - 4, t: T15, r: 1.5, kanten: { links: [12], rechts: [12] }, in: g });
-  if (w.busbar === 'ja') { const yu = misch ? ouY(MISCH_OU + 1) + 6 : dlc ? ouY(7) - 4 : BASIS + 4; stromschiene(b, g, { y0: yu, y1: HOEHE - M('kopf') - 6, halter: [yu + 40, ouY(strebe) + 24, HOEHE - M('kopf') - 40] }); }
+  if (w.busbar === 'ja') { const yu = misch ? ouY(MISCH_OU + 1) + 6 : dlc ? ouY(7) - 4 : BASIS + 4; stromschiene(b, g, { y0: yu, y1: HOEHE - M('kopf') - 6, halter: [yu + 68 /* über der Tri-Clamp-Schelle des Manifolds */, ouY(strebe) + 24, HOEHE - M('kopf') - 40] }); }
   // Geräte auf ihren Schienen; das unterste Powershelf lässt sich ausziehen
   const schienen = new Set(), kopf = [], auszug = !b.fern && plan.plaetze.filter(p => p.id === 'op').at(-1); let frei = Math.max(0, (+w.schienen || 0));
   for (const p of plan.plaetze) {
@@ -189,13 +189,13 @@ export function ocpIn(b, ziel, w, { weitere = {}, geraet19 = null } = {}) {
     if (kuehl) { const a = kuehl.L.find(l => l.name === (s < 0 ? 'Sekundär Vorlauf' : 'Sekundär Rücklauf')), [mx, my, mz] = m.anschluss; const xk = Math.abs(a.x) < 100 ? a.x : s * 85;
       b.rohr(`Verbindungsschlauch ${a.name}`, 'gummi', 38, [[a.x, a.y, a.z + 4], [a.x, a.y, mz], ...(xk === a.x ? [] : [[xk, a.y + 40, mz]]), [xk, my, mz], [mx, my, mz]], { ecke: 46, in: g }); }
   }
-  if (back) { const r = b.gruppe('Rückseite', [0, 0, -VORN - 2], { dreh: [0, 180, 0], in: g }); backCooler(b, r, { B: BREITE, H: HOEHE - FUSS, farbe: String(w.farbe || 9005), anschlag: 'links', oben: false }, FUSS + 2); }
+  if (back) { const r = b.gruppe('Rückseite', [0, 0, -VORN - 6], { dreh: [0, 180, 0], in: g }); backCooler(b, r, { B: BREITE, H: HOEHE - FUSS, farbe: String(w.farbe || 9005), anschlag: 'links', oben: false }, FUSS + 2); }
   return { gruppe: g, plan, anschluesse, wasser, felder, schienen: schienen.size };
 }
 /** Verzinkte Trageschienen des InRack DLC zwischen den Innenprofilen */
 function dlcAuflage(b, g) {
   const a = mass('kuehl', 'dlc')[0] / 2 + 4;
-  for (const s of [-1, 1]) b.kant('Trageschiene InRack DLC', 'zink', { o: [s * (INNEN - 6), BASIS + 1, s > 0 ? zu(985) : zu(262)], u: s > 0 ? X : NX, v: Y, laenge: 723, punkte: [[a - INNEN + 6 - 26, 0], [0, 0], [0, 62], [-12, 62]], t: 2, r: 1.5, loecher: b.fern ? [] : [null, reihe(9, 60, 31, 75, 0, (x, y) => langloch(x, y, 30, 9))], in: g });
+  for (const s of [-1, 1]) b.kant('Trageschiene InRack DLC', 'zink', { o: [s * (INNEN - 7.3), BASIS + 1, s > 0 ? zu(922) : zu(262)], u: s > 0 ? X : NX, v: Y, laenge: 660 /* zwischen den 19-Zoll-Ebenen */, punkte: [[a - INNEN + 6 - 26, 0], [0, 0], [0, 62], [-12, 62]], t: 2, r: 1.5, loecher: b.fern ? [] : [null, reihe(8, 65, 31, 75, 0, (x, y) => langloch(x, y, 30, 9))], in: g });
 }
 export function ocpBauen(w, { grob = false, tueren: auf = 0, weitere, geraet19 } = {}) {
   const b = new Bau('OCP Rack'); b.fern = grob; b.tuerStand = auf || 0;
@@ -207,4 +207,4 @@ export function ocpBauen(w, { grob = false, tueren: auf = 0, weitere, geraet19 }
   return b;
 }
 /** Außenmaß mit Türen und Kühltür, mittig um den Rahmen */
-export function ocpMasse(w) { const back = w.kuehlung === 'back' || w.kuehlung === 'beide', hinten = back ? mass('kuehl', 'back') + 2 : w.tuer && w.tuer !== 'ohne' ? OCP_TUER : 0, vorn = w.tuer === 'beide' ? OCP_TUER : 0; return { breite: BREITE, hoehe: HOEHE, tiefe: TIEFE + vorn + hinten }; }
+export function ocpMasse(w) { const back = w.kuehlung === 'back' || w.kuehlung === 'beide', hinten = back ? mass('kuehl', 'back') + 6 : w.tuer && w.tuer !== 'ohne' ? OCP_TUER : 0, vorn = w.tuer === 'beide' ? OCP_TUER : 0; return { breite: BREITE, hoehe: HOEHE, tiefe: TIEFE + vorn + hinten }; }

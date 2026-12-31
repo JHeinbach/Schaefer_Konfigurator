@@ -10,6 +10,7 @@
    ordnenNachGewicht(p, s) · zusammenruecken(p, s, richtung)   neue Lage als Map Einbau → HE
    ===================================================================== */
 import { bewertung } from './produkte.js';
+import { geraeteAnmelden } from './geraete.js';
 import { feldlage, grundGegen, passtInFeld, techVon } from './technik.js';
 import { planbar } from '../../werkzeug/bau/planbar.js';
 import { EINBAU, heVon } from '../../werkzeug/bau/belegung.js';
@@ -84,6 +85,7 @@ export function schrankmasse(eintrag, v) {
 
 /* ---------- Platz ---------- */
 export function belegt(p, s, ohne = []) {
+  geraeteAnmelden(p.geraete);   // sonst kennt die Prüfung der Tiefe ein eben angelegtes Gerät noch nicht
   const eintrag = planbar(s.produkt), v = bewertung(s.produkt, s.werte).values, felder = feldlage(eintrag, v);
   const n = felder.reduce((a, f) => a + f.n, 0), voll = Array(n + 2).fill(null), weg = new Set(ohne);
   for (const f of eintrag.vorbelegt(v)) for (let i = f.he; i < f.he + f.hoehe; i++) voll[i] = { fest: true, name: f.name };

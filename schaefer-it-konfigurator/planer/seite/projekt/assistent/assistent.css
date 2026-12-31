@@ -1,0 +1,156 @@
+/* =====================================================================
+   Assistent „Neues Projekt“ (ap-): links die Fragen, rechts die Bühne mit dem geplanten Raum. Geladen von dialog.js
+   ===================================================================== */
+.ap-dialog.dialog.riesig { width: min(1560px, 100%); height: min(94vh, 1040px); max-height: none; }
+.ap-dialog .dialog-inhalt { display: grid; padding: 0 20px 0 0; overflow: hidden; }
+.ap-dialog .dialog-fuss { justify-content: flex-start; align-items: center; padding: 16px 20px 18px 18px; }
+.ap-dialog .dialog-fuss > .dehnen { flex: 1; }
+
+/* ---------- 1. Aufteilung ---------- */
+.ap-flaeche { display: grid; grid-template-columns: 428px minmax(0, 1fr); min-height: 0; transition: grid-template-columns var(--t3) var(--kurve); }
+.ap-flaeche.breit { grid-template-columns: 560px minmax(0, 1fr); }
+.ap-links { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.ap-schritte { display: flex; gap: 6px; padding: 2px 32px 0 28px; }
+.ap-schritte button { flex: 1; display: grid; gap: 9px; color: var(--text-3); font-size: var(--g-s); text-align: left; }
+.ap-schritte i { height: 3px; border-radius: 2px; background: var(--flaeche-3); transition: background var(--t2); }
+.ap-schritte button:hover { color: var(--text); }
+.ap-schritte .war i { background: color-mix(in srgb, var(--marke) 45%, var(--flaeche-3)); }
+.ap-schritte [aria-current="step"] { color: var(--text); font-weight: 600; }
+.ap-schritte [aria-current="step"] i { background: var(--marke); }
+.ap-frage { padding: 22px 32px 16px 28px; font-size: 29px; font-weight: 300; line-height: 1.2; }
+.ap-inhalt { flex: 1; min-height: 0; overflow: auto; padding: 2px 32px 20px 28px; animation: ein var(--t2); }
+
+/* ---------- 2. Bedarf ---------- */
+.ap-menge { display: grid; gap: 12px; }
+.ap-bedarf { display: grid; gap: 20px; }
+.ap-gross { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ap-gross > .knopf { width: 42px; height: 42px; padding: 0; }
+.ap-wert { display: grid; justify-items: center; color: var(--text-3); }
+.ap-wert .eingabe { width: 190px; height: 58px; background: none; box-shadow: none; }
+.ap-wert .eingabe:hover { background: var(--flaeche-2); }
+.ap-wert .eingabe:focus-within { box-shadow: inset 0 0 0 1.5px var(--marke), 0 0 0 4px var(--marke-ring); }
+.ap-wert .eingabe.zahlfeld input { padding: 0 8px; color: var(--text); font-size: 48px; font-weight: 300; text-align: center; }
+.ap-liste { display: grid; gap: 5px; }
+.ap-je { margin-left: auto; color: var(--text-3); font-size: var(--g-s); }
+.ap-option { display: grid; grid-template-columns: 84px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 36px; padding: 4px 14px; border-radius: var(--r-s); box-shadow: inset 0 0 0 1px var(--linie-2); text-align: left; transition: box-shadow var(--t1), background var(--t1); }
+.ap-option b { font-weight: 400; }
+.ap-option span { color: var(--text-3); font-size: var(--g-s); }
+.ap-option small { color: var(--text-3); font-size: var(--g-s); font-variant-numeric: tabular-nums; }
+.ap-option:hover { box-shadow: inset 0 0 0 1px var(--text-3); }
+.ap-option.an { background: var(--flaeche-2); box-shadow: inset 0 0 0 1.5px var(--marke); }
+.ap-option.an b { font-weight: 600; }
+
+/* ---------- 3. Raum ---------- */
+.ap-masse { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.ap-paar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.ap-skizze { border-radius: var(--r-l); background: linear-gradient(var(--buehne-oben), var(--buehne-unten)); }
+.ap-skizze > svg { display: block; width: 100%; aspect-ratio: 340 / 236; overflow: hidden; touch-action: none; user-select: none; }
+.ap-skizze > svg * { vector-effect: non-scaling-stroke; }
+.ap-raum { fill: var(--flaeche); stroke: var(--text-2); stroke-width: 3; }
+.ap-geplant rect { fill: var(--linie-2); stroke: var(--flaeche); stroke-width: 1; }
+.ap-geplant .kuehler { fill: color-mix(in srgb, var(--kalt) 55%, var(--flaeche)); }
+.ap-greifen { fill: transparent; }
+.ap-saeule, .ap-tuer { cursor: grab; outline: none; }
+.ap-saeule:active, .ap-tuer:active { cursor: grabbing; }
+.ap-saeule-form { fill: var(--text-2); stroke: var(--flaeche); stroke-width: 1.5; }
+.ap-saeule:hover .ap-saeule-form, .ap-saeule.an .ap-saeule-form { fill: var(--marke); }
+.ap-tuer-luecke { stroke: var(--flaeche); stroke-width: 5; }
+.ap-tuer-bogen { fill: color-mix(in srgb, var(--marke) 8%, transparent); stroke: var(--text-3); stroke-width: 1.2; }
+.ap-tuer:hover .ap-tuer-bogen, .ap-tuer.an .ap-tuer-bogen { fill: color-mix(in srgb, var(--marke) 18%, transparent); stroke: var(--marke); stroke-width: 2; }
+.ap-ecke { cursor: nwse-resize; }
+.ap-ecke circle { fill: var(--flaeche); stroke: var(--marke); stroke-width: 2; }
+.ap-ecke:hover circle { fill: var(--marke); }
+.ap-mass { fill: var(--text-2); text-anchor: middle; }
+.ap-skizze-fuss { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; padding: 0 10px 8px; }
+.ap-teil { display: flex; align-items: center; gap: 8px; }
+.ap-teil b { font-weight: 600; }
+.ap-teil .eingabe { width: 104px; height: 32px; }
+
+/* ---------- 4. Vorschlag ---------- */
+.ap-vergleich { --ap-kopf: 130px; display: grid; }
+.ap-karten, .ap-zeile { display: grid; grid-template-columns: var(--ap-kopf) repeat(var(--ap-spalten), minmax(0, 1fr)); }
+.ap-karten::before { content: ''; }
+.ap-karte { display: grid; align-content: start; gap: 8px; padding: 8px 8px 12px; border-radius: var(--r-l) var(--r-l) 0 0; text-align: center; transition: background var(--t2); }
+.ap-karte .raum-plan { border-radius: var(--r-s); box-shadow: inset 0 0 0 1px var(--linie); }
+.ap-karte b { font-size: var(--g-m); font-weight: 400; line-height: 1.3; }
+.ap-karte:hover { background: var(--flaeche-2); }
+.ap-karte.an { background: var(--marke-zart); }
+.ap-karte.an b { font-weight: 600; }
+.ap-zeile { align-items: stretch; }
+.ap-name { display: flex; align-items: center; min-height: 36px; border-top: 1px solid var(--linie); color: var(--text-3); font-size: var(--g-s); }
+.ap-zelle { display: flex; align-items: center; justify-content: center; border-top: 1px solid var(--linie); font-variant-numeric: tabular-nums; transition: background var(--t2); }
+.ap-zelle { cursor: pointer; }
+.ap-zelle.an { background: var(--marke-zart); }
+.ap-zelle.best { color: var(--ok); font-weight: 600; }
+.ap-zeile:last-child .ap-zelle.an { border-radius: 0 0 var(--r-l) var(--r-l); }
+.ap-gruende h3 { font-size: var(--g-xl); font-weight: 300; line-height: 1.3; }
+.ap-gruende p { margin-top: 4px; }
+.ap-gruende ul { display: grid; gap: 9px; margin: 16px 0 0; padding: 0; list-style: none; }
+.ap-gruende li { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 10px; line-height: 1.45; }
+.ap-gruende .sym { width: 18px; height: 18px; margin-top: 1px; color: var(--text-3); }
+.ap-gruende .gut .sym { color: var(--ok); }
+.ap-fertig { padding: 16px 18px; border-radius: var(--r-l); background: var(--flaeche-2); color: var(--text-2); line-height: 1.5; }
+.ap-fertig b { display: block; color: var(--text); font-weight: 600; }
+
+/* ---------- 5. Bühne ---------- */
+.ap-buehne { position: relative; min-width: 0; min-height: 320px; border-radius: var(--r-l); background: linear-gradient(var(--buehne-oben), var(--buehne-unten)); overflow: hidden; }
+.ap-3d, .ap-plan, .ap-mitte { position: absolute; inset: 0; }
+.ap-3d canvas { display: block; width: 100%; height: 100%; }
+/* Der Plan liegt über dem 3D-Bild, damit beim Umschalten nichts neu gebaut wird */
+.ap-plan { padding: 72px 28px 116px; background: linear-gradient(var(--buehne-oben), var(--buehne-unten)); animation: ein var(--t2); }
+.ap-plan img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
+:root[data-thema="dunkel"] .ap-plan img { filter: invert(1) hue-rotate(180deg); mix-blend-mode: screen; }
+.ap-mitte { display: grid; place-content: center; }
+.ap-mitte .leer { max-width: 440px; }
+.ap-blick { top: 16px; left: 16px; }
+.ap-dialog .ap-blick .wahl button:has(> .sym) { padding: 0 14px 0 11px; }
+.ap-stand { position: absolute; top: 22px; right: 18px; }
+.ap-stand .marke { box-shadow: var(--schatten-1); }
+.ap-punkt { width: 7px; height: 7px; border-radius: 50%; background: var(--marke); animation: ap-puls 1s ease-in-out infinite alternate; }
+@keyframes ap-puls { from { opacity: .25; } to { opacity: 1; } }
+.ap-unten { position: absolute; left: 16px; right: 16px; bottom: 16px; display: grid; justify-items: center; pointer-events: none; }
+.ap-hinweis { position: absolute; top: 74px; left: 16px; display: flex; gap: 10px; max-width: min(620px, calc(100% - 32px)); padding: 10px 18px 10px 14px; border-radius: 20px; background: var(--flaeche); box-shadow: var(--schatten-2); line-height: 1.45; }
+.ap-hinweis .sym { flex: none; width: 18px; height: 18px; margin-top: 1px; color: var(--info); }
+.ap-zahlen { display: flex; margin: 0; padding: 14px 8px; border-radius: var(--r-l); background: var(--flaeche); box-shadow: var(--schatten-2); transition: opacity var(--t2); }
+.ap-zahlen.alt { opacity: .55; }
+.ap-zahlen > div { display: grid; align-content: start; min-width: 118px; padding: 0 20px; }
+.ap-zahlen > div + div { border-left: 1px solid var(--linie); }
+.ap-zahlen dt, .ap-zahlen small { color: var(--text-3); font-size: var(--g-s); white-space: nowrap; }
+.ap-zahlen dd { margin: 0; font-size: 26px; font-weight: 300; line-height: 1.3; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* ---------- 6. Vorlagen ---------- */
+.ap-vorlagen { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); grid-auto-rows: max-content; align-content: start; gap: 16px; padding: 4px 8px 24px 28px; overflow: auto; }
+.ap-vorlagen .neu-vorlage { align-content: start; text-align: left; }
+
+/* ---------- 7. Schmale Fenster ---------- */
+@media (max-width: 1240px) {
+  .ap-flaeche { grid-template-columns: 404px minmax(0, 1fr); }
+  .ap-flaeche.breit { grid-template-columns: 500px minmax(0, 1fr); }
+  .ap-frage { font-size: 26px; }
+  .ap-option { grid-template-columns: 70px minmax(0, 1fr) auto; }
+  .ap-zahlen > div { min-width: 0; padding: 0 14px; }
+  .ap-zahlen dd { font-size: 21px; }
+}
+@media (max-width: 960px) {
+  .ap-dialog .dialog-inhalt { display: block; padding: 0; overflow: auto; }
+  .ap-flaeche, .ap-flaeche.breit { grid-template-columns: minmax(0, 1fr); align-content: start; }
+  .ap-buehne { order: -1; height: 38vh; margin: 0 16px 20px; }
+  .ap-inhalt { overflow: visible; }
+  .ap-zahlen small { display: none; }
+}
+@media (max-width: 640px) {
+  .ap-dialog .dialog-fuss { flex-wrap: wrap; gap: 6px; padding: 10px 14px 14px; }
+  .ap-dialog .dialog-fuss > .dehnen { flex: 1 0 100%; }
+  .ap-dialog .dialog-fuss .knopf.gross { flex: 1; height: 42px; padding: 0 12px; font-size: var(--g-m); }
+  .ap-dialog .dialog-fuss .knopf:not(.gross) { height: var(--h-s); padding: 0 10px; }
+  .ap-buehne { height: 32vh; min-height: 240px; }
+  .ap-schritte, .ap-frage, .ap-inhalt { padding-left: 20px; padding-right: 20px; }
+  .ap-frage { font-size: 23px; }
+  .ap-zahlen { padding: 8px 2px; }
+  .ap-zahlen > div { padding: 0 9px; }
+  .ap-zahlen dd { font-size: 17px; }
+  .ap-vergleich { --ap-kopf: 92px; }
+  .ap-karte { min-width: 0; padding: 6px 4px 10px; }
+  .ap-karte b, .ap-zelle { font-size: var(--g-s); overflow-wrap: anywhere; }
+  .ap-vorlagen { padding: 4px 16px 20px; }
+}

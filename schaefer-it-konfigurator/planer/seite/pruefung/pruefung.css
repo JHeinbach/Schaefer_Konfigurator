@@ -1,11 +1,139 @@
-/* Prüfung: Liste der Hinweise (Fußzeile) */
+/* Modul Prüfung (Vorsilbe pruef-, im gedruckten Bericht pd-) */
+
+/* ---------- Zeichen: eine Farbe je Stufe, überall gleich ---------- */
+:is(.pruef-eintrag, .pruef-bereich, .pruef-schritt, .pruef-liste li) .sym { flex: none; width: 20px; height: 20px; color: var(--text-4); }
+:is(.pruef-eintrag, .pruef-bereich, .pruef-schritt, .pruef-liste li).ok .sym { color: var(--ok); }
+:is(.pruef-eintrag, .pruef-bereich, .pruef-schritt, .pruef-liste li).info .sym { color: var(--info); }
+:is(.pruef-eintrag, .pruef-bereich, .pruef-schritt, .pruef-liste li).warnung .sym { color: var(--warn-stark); }
+:is(.pruef-eintrag, .pruef-bereich, .pruef-schritt, .pruef-liste li).fehler .sym { color: var(--fehler); }
+
+/* ---------- Linke Spalte ---------- */
+.pruef-umfang { padding: 4px var(--rand) 14px; }
+.pruef-bereiche { display: grid; gap: 2px; padding: 0 calc(var(--rand) - 12px) 12px; }
+.pruef-bereich { display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 0 12px; border-radius: var(--r-s); text-align: left; }
+.pruef-bereich:hover { background: var(--flaeche-2); }
+.pruef-bereich.an { background: var(--marke-zart); font-weight: 600; }
+.pruef-bereich > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pruef-bereich .sym { width: 17px; height: 17px; }
+.pruef-bereich b { min-width: 22px; padding: 0 7px; border-radius: var(--r-pille); background: var(--warn-zart); color: var(--warn); font-size: var(--g-s); font-weight: 600; line-height: 22px; text-align: center; }
+.pruef-bereich.fehler b { background: var(--fehler-zart); color: var(--fehler); }
+
+/* ---------- Mitte ---------- */
+.pruef { position: absolute; inset: 0; container: pruef / inline-size; background: var(--flaeche-2); }
+:root[data-thema="dunkel"] .pruef { background: var(--grund); }
+.pruef-seite { max-width: 980px; margin: 0 auto; padding: 40px 40px 56px; }
+.pruef-kopf { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 24px; margin-bottom: 32px; }
+.pruef-kopf h1.fehler { color: var(--fehler); }
+.pruef-kopf p { margin-top: 4px; color: var(--text-3); }
+.pruef-gruppe + .pruef-gruppe { margin-top: 32px; }
+.pruef-gruppe h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: var(--g-l); font-weight: 600; }
+.pruef-gruppe h2 button { display: flex; align-items: center; gap: 8px; min-height: 32px; font: inherit; }
+.pruef-gruppe h2 small { color: var(--text-3); font-size: var(--g-m); font-weight: 400; }
+.pruef-gruppe h2 .sym { width: 15px; height: 15px; color: var(--text-4); transition: transform var(--t2) var(--kurve); }
+.pruef-gruppe h2 button[aria-expanded="true"] .sym { transform: rotate(180deg); }
+.pruef-gruppe ul { overflow: hidden; border-radius: var(--r-l); background: var(--flaeche); }
+.pruef-eintrag { display: flex; align-items: center; gap: 12px; padding-right: 16px; border-bottom: 1px solid var(--linie); }
+.pruef-eintrag:last-child { border-bottom: 0; }
+.pruef-eintrag:hover { background: color-mix(in srgb, var(--flaeche-3) 45%, var(--flaeche)); }
+.pruef-eintrag.an { background: var(--marke-zart); }
+.pruef-knopf { display: flex; flex: 1; align-items: flex-start; gap: 14px; min-width: 0; padding: 14px 4px 14px 18px; text-align: left; }
+.pruef-titel .marke { max-width: 220px; margin-block: -2px; overflow: hidden; text-overflow: ellipsis; }
+.pruef-text { flex: 1; min-width: 0; }
+.pruef-titel { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; }
+.pruef-titel b { font-weight: 600; }
+.pruef-titel i { color: var(--text-3); font-style: normal; }
+.pruef-text > span:not(.pruef-titel) { display: block; margin-top: 2px; color: var(--text-2); }
+.pruef-eintrag > .knopf { flex: none; max-width: 290px; }
+@container pruef (max-width: 640px) {
+  .pruef-seite { padding: 28px 20px 40px; }
+  .pruef-eintrag { flex-wrap: wrap; padding-right: 12px; }
+  .pruef-knopf { flex-basis: 100%; }
+  .pruef-eintrag > .knopf { margin: -4px 0 14px 52px; }
+}
+
+/* ---------- Rechte Spalte ---------- */
+.pruef-hinweis { display: grid; justify-items: start; gap: 10px; padding: 4px var(--rand) 20px; border-bottom: 1px solid var(--linie); }
+.pruef-hinweis h2 { margin: 4px 0 0; font-size: var(--g-xl); font-weight: 300; line-height: 1.3; }
+.pruef-hinweis p { color: var(--text-2); }
+.pruef-hinweis .pruef-wert { color: var(--text); font-size: var(--g-l); font-weight: 600; }
+.pruef-bild { width: 100%; margin: 4px 0; overflow: hidden; border-radius: var(--r-s); background: #fff; box-shadow: inset 0 0 0 1px var(--linie); }
+.pruef-bild svg { display: block; width: 100%; height: auto; aspect-ratio: 1.6; }
+.pruef-tun { display: grid; gap: 8px; width: 100%; margin-top: 4px; }
+.pruef-tun .knopf { width: 100%; height: auto; min-height: var(--h); padding-block: 7px; line-height: 1.35; white-space: normal; }
+.pruef-grund { display: grid; gap: 8px; width: 100%; padding: 14px 16px; border-radius: var(--r-s); background: var(--flaeche-2); }
+.pruef-grund b { font-weight: 600; }
+.pruef-grund p { overflow-wrap: anywhere; white-space: pre-line; }
+.pruef-rechts .abschnitt-inhalt { gap: 10px; color: var(--text-2); }
+.pruef-rechnung { display: grid; margin: -7px 0; }
+.pruef-rechnung > div { display: grid; gap: 1px; padding: 7px 0; border-bottom: 1px solid var(--linie); }
+.pruef-rechnung > div:last-child { border-bottom: 0; }
+.pruef-rechnung dt { color: var(--text-3); font-size: var(--g-s); }
+.pruef-rechnung dd { margin: 0; color: var(--text); overflow-wrap: anywhere; }
+.pruef-annahme { padding: 10px 12px; border-radius: var(--r-s); background: var(--warn-zart); }
+.pruef-annahme b { color: var(--warn); font-weight: 600; }
+.pruef-annahme .leise { display: block; font-size: var(--g-s); }
+
+/* ---------- Dialoge ---------- */
 .pruef-dialog { width: min(660px, 100%); }
 .pruef-liste { display: grid; }
 .pruef-liste li { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; align-items: start; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--linie); }
 .pruef-liste li:last-child { border: 0; }
-.pruef-liste .sym { width: 20px; height: 20px; margin-top: 1px; color: var(--text-4); }
-.pruef-liste .ok > .sym { color: var(--ok); } .pruef-liste .warnung > .sym { color: var(--warn-stark); } .pruef-liste .fehler > .sym { color: var(--fehler); }
-.pruef-liste b { font-weight: 600; } .pruef-liste b span { margin-left: 6px; color: var(--text-3); font-weight: 400; }
-.pruef-liste p { margin-top: 2px; color: var(--text-2); }
-.pruef-liste .knopf .sym { width: 16px; height: 16px; margin: 0; }
-.pruef-knoepfe { display: grid; gap: 6px; justify-items: stretch; }
+.pruef-liste li > .sym { margin-top: 1px; }
+.pruef-liste button:not(.knopf) { min-width: 0; text-align: left; }
+.pruef-liste button:not(.knopf):hover b { color: var(--marke-text); }
+.pruef-liste b { display: block; font-weight: 600; }
+.pruef-liste b span { margin-left: 6px; color: var(--text-3); font-weight: 400; }
+.pruef-liste button > span { display: block; margin-top: 2px; color: var(--text-2); }
+.pruef-dialog .leise { margin-top: 12px; }
+.pruef-vorschau { display: grid; gap: 16px; }
+.pruef-vergleich { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-height: 28px; font-size: var(--g-l); }
+.pruef-vergleich .sym { width: 16px; height: 16px; color: var(--text-4); }
+.pruef-vergleich b { font-weight: 600; }
+.pruef-vergleich .ok { color: var(--ok); }
+.pruef-vergleich .warnung { color: var(--warn); }
+.pruef-vergleich .fehler { color: var(--fehler); }
+.pruef-schritt { display: grid; grid-template-columns: 18px minmax(0, 1fr) 20px; align-items: center; gap: 14px; padding: 11px 0; border-bottom: 1px solid var(--linie); cursor: pointer; }
+.pruef-vorschau li:last-child .pruef-schritt { border-bottom: 0; }
+.pruef-schritt input { width: 18px; height: 18px; accent-color: var(--marke-text); }
+.pruef-schritt b, .pruef-schritt span > span { display: block; }
+.pruef-schritt b { font-weight: 600; }
+.pruef-schritt span > span { color: var(--text-3); }
+
+/* ---------- Bericht auf Papier ---------- */
+.pruef-druck { display: none; }
+@media print { .pruef-druck { display: block; } }
+.pruef-blatt { color: #1A1A1A; background: #fff; font: 400 8.5pt/1.45 'Open Sans', Arial, sans-serif; }
+.pruef-blatt header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10mm; margin-bottom: 8mm; }
+.pruef-blatt header img { width: auto; height: 8mm; }
+.pruef-blatt h1 { margin: 0; font-size: 22pt; font-weight: 300; line-height: 1.2; }
+.pruef-blatt header p { margin: 1mm 0 0; font-size: 10pt; color: #63676B; }
+.pruef-blatt h2 { margin: 8mm 0 3mm; font-size: 14pt; font-weight: 300; break-after: avoid; }
+.pruef-blatt h2 small { margin-left: 4mm; font-size: 9pt; font-weight: 600; }
+.pruef-blatt h3 { margin: 6mm 0 2mm; font-size: 10pt; font-weight: 600; break-after: avoid; }
+.pruef-blatt ul { padding-left: 4mm; list-style: disc; }
+.pruef-blatt li { margin-bottom: 1mm; }
+.pd-daten { display: flex; flex-wrap: wrap; gap: 3mm 10mm; margin: 0; padding: 3mm 0; border-block: .2mm solid #D5D8DA; }
+.pd-daten dt { color: #63676B; font-size: 7.5pt; }
+.pd-daten dd { margin: 0; font-weight: 600; }
+.pruef-blatt table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.pruef-blatt th, .pruef-blatt td { padding: 1.4mm 3mm 1.4mm 0; border-bottom: .2mm solid #E3E5E7; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+.pruef-blatt thead th { color: #63676B; font-size: 7.5pt; font-weight: 400; }
+.pruef-blatt thead th:nth-child(1) { width: 22%; }
+.pruef-blatt thead th:nth-child(2) { width: 15%; }
+.pruef-blatt thead th:nth-child(4) { width: 25%; }
+.pruef-blatt .pd-grenzen thead th:nth-child(1) { width: 32%; }
+.pruef-blatt .pd-grenzen thead th:nth-child(4) { width: 38%; }
+.pruef-blatt td:last-child { color: #63676B; font-size: 7.5pt; }
+.pruef-blatt tr { break-inside: avoid; }
+.pruef-blatt .pd-bereich th { padding-top: 4mm; font-size: 9pt; font-weight: 600; break-after: avoid; }
+.pruef-blatt td p { margin: 0 0 1mm; }
+.pruef-blatt td b { font-weight: 600; }
+.pruef-blatt td i { display: block; color: #63676B; }
+.pd-ergebnis { font-weight: 600; }
+.pd-ergebnis.ok { color: #1F7A45; }
+.pd-ergebnis.warnung { color: #8A5A00; }
+.pd-ergebnis.fehler { color: #B42318; }
+.pd-ergebnis.info { color: #0077B3; }
+.pd-ergebnis.kenntnis, .pd-ergebnis.ohne { color: #63676B; font-weight: 400; }
+.pd-eigen td { font-weight: 600; }
+.pd-ende { margin-top: 6mm; color: #63676B; font-size: 7.5pt; }

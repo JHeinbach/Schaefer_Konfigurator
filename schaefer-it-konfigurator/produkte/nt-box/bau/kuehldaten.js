@@ -8,10 +8,11 @@
      kuehler(id, v)                 Merkmale des Produkts → Rechendaten { kw, m3h, kpa, m3hLuft, watt, ventilatoren, oeffnungen, schall, gewicht, grenzen … }
      kuehlleistung(k, betrieb)      { wasserEin, wasserAus | m3h, luftEin, drehzahl | m3hLuft } → { kw, luftAus, watt, m3h, wasserAus, m3hLuft, kpa }
      drehzahlFuer(k, betrieb)       kleinste Drehzahl, die betrieb.kw abführt
-     grenzenPruefen(k, betrieb)     Liste der verletzten Betriebsgrenzen
+     grenzenPruefen(k, betrieb)     Liste der verletzten Betriebsgrenzen (Kühler oder Kaltwassersatz)
+     vorlaufHoechstens(kws)         höchster Vorlauf, bei dem der Rücklauf die Grenze des Kaltwassersatzes einhält
    Kaltwassersätze
      kaltwassersatz(id)             '11' | '15' | '27' | '47' (mit Freikühlung), '5' … '26' (Inverter)
-     kwsLeistung(kws, betrieb)      { aussen, vorlauf, ruecklauf, kw } → { kw, kwMax, watt, eer, modus: 'frei' | 'misch' | 'verdichter', kwFrei }
+     kwsLeistung(kws, betrieb)      { aussen, vorlauf, ruecklauf, kw } → { kw, kwMax, watt, eer, modus: 'frei' | 'misch' | 'verdichter', kwFrei, ausserhalb, zuWarm }
      freiAb(kws, { kw, vorlauf })   Außentemperatur, ab der die freie Kühlung allein reicht
      jahresenergie({ kw, kws, vorlauf, ort })  Strom im Jahr aus der Häufigkeit der Außentemperatur (ORTE)
 
@@ -37,6 +38,7 @@ export const RECHNUNG = {
   ...reihe('N', 'Trockene Luft bei 20 °C und 1.013 hPa: 1,2 kg/m³ × 1,006 kJ/(kg·K), umgerechnet in kW je m³/h und K', { luft: 1.2 * 1.006 / 3600 }),
   ...reihe('N', 'Wasser bei 20 °C: 998 kg/m³ × 4,184 kJ/(kg·K), umgerechnet in kWh je m³ und K', { wasser: 998 * 4.184 / 3600 }),
   ...reihe('K', `${CW} S. 36: Temperaturdifferenz zwischen Vorlauf und Zuluft 5 K. Damit liegt die Zuluft am Nennpunkt (Vorlauf 18 °C) bei 23 °C`, { annaeherung: 5 }),
+  // Dieselben 5 K rechnet das Modell für BackCooler und Slot-InCooler, dort nennt keine Unterlage einen Wert (siehe ANNAEHERUNG_ANNAHME)
   ...reihe('A', 'Anteil des luftseitigen Widerstands am Wärmedurchgang im Nennpunkt, üblich für Lamellenpakete 0,7 bis 0,8', { luftAnteil: 0.75 }),
   ...reihe('A', 'Luftseitiger Wärmeübergang steigt mit Luftmenge hoch 0,6 (Lamellenpaket)', { luftHoch: 0.6 }),
   ...reihe('A', 'Wasserseitiger Wärmeübergang steigt mit Wassermenge hoch 0,8 (Rohrströmung, turbulent)', { wasserHoch: 0.8 }),
@@ -321,12 +323,18 @@ function filterKuehler(v) {
   const daten = auspacken(REGISTER_KUEHLER.filterluefter[v.groesse || 'gross']);
   return fertig({ ...daten, id: 'filterluefter', name: NAMEN.filterluefter, art: 'luft', kw: 0, kwNenn: 0, m3hLuftNenn: daten.m3hLuft, grundlast: 0, module: 1, kreis: 'raum', oeffnungen: [] });
 }
+/** BackCooler und Slot-InCooler: Zuluft am Nennpunkt */
+const ANNAEHERUNG_ANNAHME = ['A', 'Zuluft 5 K über dem Vorlauf, übernommen vom SideCooler; für dieses Gerät nicht veröffentlicht'];
 /** Kennwerte des Wärmeübertragers am Nennpunkt: Wärmedurchgang UA in kW/K */
 function fertig(k) {
   if (k.art === 'wasser') {
     const luft = R.luft * k.m3hLuftNenn;
     k.luftEin = k.wasserEin + R.annaeherung + k.kwNenn / luft;
     k.luftAusNenn = k.wasserEin + R.annaeherung;
+    if (['backcooler', 'slot-incooler'].includes(k.id)) {
+      k.belege = { ...k.belege, luftAusNenn: ANNAEHERUNG_ANNAHME };
+      k.annahmen = [...k.annahmen, ANNAEHERUNG_ANNAHME[1]];
+    }
     k.ua = uaAusNennpunkt(k.kwNenn, luft, R.wasser * k.m3h, k.luftEin - k.wasserEin);
     k.m3hMax = k.m3h * Math.min(R.wasserHoechstens, (R.druckHoechstens / k.kpa) ** (1 / R.druckHoch));
     k.kw = k.m3hLuft > 0 ? kuehlleistung(k, {}).kw : 0;
@@ -482,7 +490,7 @@ export function taupunkt(gKg) {
   return 243.12 * l / (17.62 - l);
 }
 /** Verletzte Betriebsgrenzen als kurze Sätze; leer = alles in Ordnung */
-export function grenzenPruefen(k, { wasserEin, luftAus, raum, feuchte, aussen } = {}) {
+export function grenzenPruefen(k, { wasserEin, luftAus, raum, feuchte, aussen, ruecklauf } = {}) {
   const liste = [];
   const pruefen = (name, wert, bereich) => {
     if (wert === undefined || wert === null || !bereich) return;
@@ -492,6 +500,7 @@ export function grenzenPruefen(k, { wasserEin, luftAus, raum, feuchte, aussen } 
   pruefen('Zuluft', luftAus, k.zuluft);
   pruefen('Raumluft', raum, k.raum);
   pruefen('Außenluft', aussen, k.aussen);
+  if (ruecklauf !== undefined && k.einHoechstens && ruecklauf > k.einHoechstens + 1e-9) liste.push(`Rücklauf ${zahl(ruecklauf)} °C, der Kaltwassersatz nimmt höchstens ${k.einHoechstens} °C an.`);
   if (feuchte !== undefined && k.feuchte && feuchte > k.feuchte) liste.push(`Luftfeuchte ${zahl(feuchte)} g/kg, zulässig sind höchstens ${k.feuchte} g/kg.`);
   if (feuchte !== undefined && wasserEin !== undefined && wasserEin < taupunkt(feuchte)) liste.push(`Vorlauf liegt unter dem Taupunkt von ${zahl(taupunkt(feuchte))} °C, es fällt Kondensat an.`);
   return liste;
@@ -533,8 +542,9 @@ export function kwsLeistung(kws, { aussen, vorlauf, ruecklauf, kw }) {
   const verdichter = verdichterMax(k, { aussen, vorlauf: kalt });
   const kwMax = Math.max(frei, verdichter);
   const bedarf = kw === undefined ? kwMax : grenze(kw, 0, kwMax);
+  const zuWarm = !!k.einHoechstens && warm > k.einHoechstens + 1e-9;
   const ausserhalb = aussen < k.aussen[0] || aussen > k.aussen[1];
-  if (!(bedarf > 0)) return { kw: 0, kwMax, watt: 0, eer: 0, modus: 'aus', kwFrei: 0, kwVerdichter: 0, ausserhalb };
+  if (!(bedarf > 0)) return { kw: 0, kwMax, watt: 0, eer: 0, modus: 'aus', kwFrei: 0, kwVerdichter: 0, ausserhalb, zuWarm };
   const kwFrei = Math.min(frei, bedarf);
   const kwVerdichter = bedarf - kwFrei;
   // Nebenleistung: Pumpe läuft durch, Ventilatoren nach Luftbedarf (dritte Potenz)
@@ -548,7 +558,12 @@ export function kwsLeistung(kws, { aussen, vorlauf, ruecklauf, kw }) {
     strom += kwVerdichter / (k.verdichterEer * verhaeltnis) * taktFaktor(last / k.regelMin);
   }
   const modus = kwVerdichter > 1e-9 ? (kwFrei > 0 ? 'misch' : 'verdichter') : 'frei';
-  return { kw: bedarf, kwMax, watt: strom * 1000, eer: bedarf / strom, modus, kwFrei, kwVerdichter, ausserhalb };
+  return { kw: bedarf, kwMax, watt: strom * 1000, eer: bedarf / strom, modus, kwFrei, kwVerdichter, ausserhalb, zuWarm };
+}
+/** Höchster Vorlauf in °C, bei dem der Rücklauf die Grenze des Kaltwassersatzes noch einhält (Geräte mit freier Kühlung: 25 °C, Cooling-Katalog S. 67); null ohne Grenze */
+export function vorlaufHoechstens(kws, spreizung = 6) {
+  const k = alsKws(kws);
+  return k.einHoechstens ? k.einHoechstens - spreizung : null;
 }
 /** Außentemperatur in °C, bei der die freie Kühlung die ganze Last gerade noch allein deckt; null ohne Freikühlung. kw = Last je Gerät */
 export function freiAb(kws, { kw, vorlauf, ruecklauf } = {}) {
@@ -613,6 +628,7 @@ export function jahresenergie({ kw, kws, vorlauf = 18, ruecklauf = vorlauf + 6, 
   return {
     kwh: kaelte + kwhNeben,
     kwhKaelteerzeugung: kaelte,
+    zuWarm: !!k.einHoechstens && ruecklauf > k.einHoechstens + 1e-9,
     kwhNeben,
     ...summe,
     eer: kaelte > 0 ? summe.waerme / kaelte : 0,

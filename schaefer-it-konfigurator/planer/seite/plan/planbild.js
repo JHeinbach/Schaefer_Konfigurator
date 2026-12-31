@@ -79,7 +79,7 @@ const RAND = 8;
 const FELD = 26;
 /** Was außen um den Raum gebraucht wird, in mm auf dem Papier: Maßkette links und oben */
 const AUSSEN = { l: 11, o: 11, r: 4, u: 4 };
-function umfang(p, raum) {
+export function umfang(p, raum) {
   let k = { x0: -raum.breite / 2 - WAND, x1: raum.breite / 2 + WAND, z0: -raum.tiefe / 2 - WAND, z1: raum.tiefe / 2 + WAND };
   // Draußen stehende Kaltwassersätze gehören mit aufs Blatt
   for (const o of raum.objekte) if (o.art === 'produkt') k = { x0: Math.min(k.x0, o.x - 1300), x1: Math.max(k.x1, o.x + 1300), z0: Math.min(k.z0, o.z - 1300), z1: Math.max(k.z1, o.z + 1300) };

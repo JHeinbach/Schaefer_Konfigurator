@@ -124,7 +124,7 @@ test('Raum ohne Kühler: kein Dauerzustand, sondern Anstieg je Minute', () => {
   const e = schnell(s.projekt, raum());
   assert.equal(e.dauer, false);
   assert.ok(e.anstieg > 0);
-  assert.ok(raumPruefen(s.projekt, raum()).some(x => x.id === 'klima-eintritt' && x.art === 'fehler'));
+  assert.ok(raumPruefen(s.projekt, raum()).some(x => x.id === 'klima-eintritt' && x.art === 'warnung'));
 });
 test('Ausfälle: jeder Kühler und der Strom', () => {
   const { s, raum } = raumAus('kaltgang');

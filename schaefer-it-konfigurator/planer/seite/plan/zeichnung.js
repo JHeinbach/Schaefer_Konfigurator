@@ -19,6 +19,7 @@ import { planbar } from '../../../werkzeug/bau/planbar.js';
 import { trassenLage, STROMBREITE } from '../../../werkzeug/bau/raum.js';
 import { netz, rohrFlaechen } from '../../../werkzeug/bau/rohre.js';
 import { fertig } from '../../kern/produkte.js';
+import { UMLUFT } from '../../kern/luft/annahmen.js';
 import { formVon, gaenge, masseObjekt, reihenBild, reihenKasten, tuerLage, versetzen, WAND } from './geo.js';
 import { schrankFarbe } from './farben.js';
 
@@ -209,6 +210,14 @@ const objektFormen = merken((o, schraenke, w, faerben, namen, tueren, p, raum) =
   return l;
 }, 6);
 
+/** Umluftgeräte aus dem Bereich Klima: hier nur zu sehen, geändert werden sie dort */
+const umluftGruppe = merken((g, namen) => {
+  const [b, t] = [UMLUFT.breite / 2, UMLUFT.tiefe / 2];
+  const l = [R(-b, -t, b, t, { f: 'kuehler', s: 'kuehlerlinie', b: 1.2 }), { t: 'b', x: 0, z: -110, r: 230, von: 0, bis: 360, s: 'kuehlerlinie', b: 1, ab: 0.03 }];
+  if (namen) l.push({ t: 't', x: 0, z: 290, text: g.name || 'Umluftgerät', h: 120, min: 7, max: 11, f: 'text', breit: UMLUFT.breite - 40 });
+  return { ebene: 'objekte', x: g.x, z: g.z, dreh: g.dreh || 0, r: Math.hypot(b, t) + 100, l };
+}, 20);
+
 /* ---------- Alles ---------- */
 export function zeichnung(p, raum, { ebenen = EBENEN_VORGABE, faerben = 'farbe', versteckt = null } = {}) {
   const e = { ...EBENEN_VORGABE, ...ebenen };
@@ -226,6 +235,7 @@ export function zeichnung(p, raum, { ebenen = EBENEN_VORGABE, faerben = 'farbe',
     return { ebene: 'objekte', id: o.id, x: o.x, z: o.z, dreh: o.dreh || 0, r: Math.hypot(m.breite, m.tiefe) / 2 + 400, l: objektFormen(o, p.schraenke, raum.w, faerben, e.namen, e.tueren, p, raum) };
   };
   if (e.objekte) for (const o of objekte) if (['saeule', 'block'].includes(o.art) && !form.ecken.has(o.id)) l.push(objekt(o));
+  if (e.objekte) for (const g of raum.klima?.geraete || []) l.push(umluftGruppe(g, e.namen));
   raum.reihen.forEach((q, i) => {
     if (versteckt?.has(q.id)) return;
     const { laenge, T } = reihenBild(p, raum, q);

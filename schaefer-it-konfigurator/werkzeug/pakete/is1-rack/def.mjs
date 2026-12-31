@@ -47,4 +47,4 @@ const characteristics = is1.characteristics.flatMap(c => {
 export default { ...is1, characteristics, rules: [...is1.rules, ...bodenRegeln, schubladeRegel(['900', '1000', '1200'])], positions };
 
 // Alle Einbauten im Plan, damit ihre CAD-Körper im Paket liegen
-export const proben = ['chrom75', 'chrom110', 'stahl1', 'kunststoff'].map(rangierart => ({ rangierart, rangier: 1, buerstenblenden: 2, fachboeden: 1, auszugboeden: 1, schublade: '2', leuchte: 'ja', blenden: 10, brand: '1', monitoring: 'ja' }));
+export const proben = ['chrom75', 'chrom110', 'stahl1', 'kunststoff'].map(rangierart => ({ ...(rangierart === 'chrom110' ? { breite: '800', kabel: 'manager' } : {}), rangierart, rangier: 1, buerstenblenden: 2, fachboeden: 1, auszugboeden: 1, schublade: '2', leuchte: 'ja', blenden: 10, brand: '1', monitoring: 'ja' }));

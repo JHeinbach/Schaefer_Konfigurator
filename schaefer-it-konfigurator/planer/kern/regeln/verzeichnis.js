@@ -62,7 +62,7 @@ export const REGELN_VERZEICHNIS = {
   'strom-verteilung': { name: 'Stromverteilung', bereich: 'strom', quelle: 'DIN VDE 0100-430: Betriebsstrom höchstens so groß wie die Sicherung', erklaerung: 'Verteilung, Zuleitung und USV müssen die ganze Last tragen, auch wenn einer der beiden Stromwege ausfällt.' },
   'strom-weg-b': { name: 'Zweiter Stromweg', bereich: 'strom', quelle: 'Aufbau mit den Wegen A und B, Bereich Strom', erklaerung: 'Mit zwei getrennten Zuleitungen läuft die Technik weiter, wenn eine ausfällt oder gewartet wird.' },
   'strom-ein-weg': { name: 'Netzteile im OCP Rack', bereich: 'strom', quelle: 'Katalog IT Rack, OCP Rack: Leistung der Powershelves', erklaerung: 'Im OCP Rack versorgen Powershelves alle Geräte. Fällt ein Stromweg aus, müssen die übrigen reichen.' },
-  'strom-ein-netzteil': { name: 'Geräte mit einem Netzteil', bereich: 'strom', quelle: 'Ausstattung der Geräte: Richtwerte (docs/GERAETE.md)', erklaerung: 'Ein Gerät mit nur einem Netzteil hängt an nur einem Stromweg.' },
+  'strom-ein-netzteil': { name: 'Geräte mit einem Netzteil', bereich: 'strom', quelle: 'Ausstattung der Geräte: Richtwerte der Geräteliste, Annahme', erklaerung: 'Ein Gerät mit nur einem Netzteil hängt an nur einem Stromweg.' },
   'strom-schieflast': { name: 'Verteilung auf die Phasen', bereich: 'strom', quelle: 'Annahme: Hinweis ab 20 %', erklaerung: 'Drehstrom hat drei Phasen. Sind sie ähnlich belastet, bleibt überall Reserve.' },
   'strom-autonomie': { name: 'Batteriezeit der USV', bereich: 'strom', quelle: 'Näherung, Kapazität je Modul ist eine Annahme', erklaerung: 'So lange läuft die Technik ohne Netz weiter. Die Zeit muss reichen, um sie sauber herunterzufahren oder bis der Generator läuft.' },
   'strom-leitung': { name: 'Zuleitungen', bereich: 'strom', quelle: 'DIN VDE 0298-4', erklaerung: 'Je länger ein Kabel und je höher der Strom, desto dicker muss es sein.' },
@@ -79,14 +79,14 @@ export const REGELN_VERZEICHNIS = {
   eintritt: { name: 'Lufteintritt', bereich: 'luft', quelle: 'ASHRAE TC 9.9, Schnellrechnung', erklaerung: 'Entscheidend ist, wie warm die Luft ist, die ein Gerät vorn ansaugt. Empfohlen sind 18 bis 27 °C.' },
   zuluft: { name: 'Zuluft', bereich: 'luft', quelle: 'ASHRAE TC 9.9', erklaerung: 'Kältere Luft als nötig bringt den Geräten nichts und kostet Strom.' },
   blenden: { name: 'Blindblenden und Schottung', bereich: 'luft', quelle: `${KATALOG_RACK} S. 30, Wirkung der Blindblenden [44]`, erklaerung: 'Durch offene Höheneinheiten strömt warme Abluft wieder nach vorn. Blindblenden und Schottsets schließen diese Lücken.' },
-  luftrichtung: { name: 'Luftrichtung der Geräte', bereich: 'luft', quelle: 'Luftrichtung der Geräte: Richtwerte (docs/GERAETE.md)', erklaerung: 'Die meisten Geräte saugen vorn an und blasen hinten aus. Bläst ein Gerät umgekehrt, landet seine Wärme im kalten Bereich.' },
+  luftrichtung: { name: 'Luftrichtung der Geräte', bereich: 'luft', quelle: 'Luftrichtung der Geräte: Richtwerte der Geräteliste, Annahme', erklaerung: 'Die meisten Geräte saugen vorn an und blasen hinten aus. Bläst ein Gerät umgekehrt, landet seine Wärme im kalten Bereich.' },
   reihenrichtung: { name: 'Richtung der Reihen', bereich: 'luft', quelle: 'Aufstellung mit Kalt- und Warmgängen, wie in den Raumvorlagen', erklaerung: 'Steht eine Reihe mit dem Rücken zur Front der nächsten, saugt diese die warme Abluft an. Besser stehen Fronten zu Fronten.' },
 
   /* ---------- Kabel und Höhe ---------- */
   hoehe: { name: 'Kabel und Höhe', bereich: 'kabel', quelle: 'Maße der Schränke, Trassen und Rohre', erklaerung: 'Über den Schränken liegen Trassen, Rohre und das Dach der Einhausung. Alles zusammen muss unter die Decke passen.' },
 
   'kabel-trasse': { name: 'Füllung der Kabelwege', bereich: 'kabel', quelle: 'Platzbedarf je Kabel und 30 % Reserve (Leitfaden für Kabeltragsysteme)', erklaerung: 'Volle Rinnen lassen keinen Platz für neue Kabel, und Stromkabel werden darin zu warm.' },
-  'kabel-ports': { name: 'Datenanschlüsse', bereich: 'kabel', quelle: 'Anschlüsse der Geräte: Richtwerte (docs/GERAETE.md)', erklaerung: 'Jedes Gerät mit Netzwerk braucht einen freien Anschluss an einem Switch.' },
+  'kabel-ports': { name: 'Datenanschlüsse', bereich: 'kabel', quelle: 'Anschlüsse der Geräte: Richtwerte der Geräteliste, Annahme', erklaerung: 'Jedes Gerät mit Netzwerk braucht einen freien Anschluss an einem Switch.' },
 
   /* ---------- Sicherheit ---------- */
   kippen: { name: 'Kippgefahr', bereich: 'sicherheit', quelle: 'Eigene Rechnung, Sicherheit ist eine Annahme', erklaerung: 'Zieht jemand ein schweres Gerät ganz heraus, kann ein einzelner, leichter Schrank nach vorn kippen. In einer Reihe halten sich die Schränke gegenseitig.' },

@@ -9,7 +9,7 @@ import { verkabeln, DM, KABEL } from './verkabelung.js';
 import { systemtraeger, kanal, auslass, einlauf } from './trassen.js';
 import { titanus, rms } from './geraete.js';
 import { luftPfeile } from './luft.js';
-import { TEILE as EINBAUTEILE, kabelrinne, kabelmanager, schottung, bodenmodul, pduSenkrecht } from './einbau.js';
+import { TEILE as EINBAUTEILE, kabelrinne, kabelmanager, schottung, schottBlech, bodenmodul, pduSenkrecht } from './einbau.js';
 import { PDU_ARTEN } from './pdu-arten.js';
 import { ceePaar, CEE_LAENGE } from './pdu.js';
 
@@ -19,14 +19,16 @@ const TUER = { loch: ['loch', 0], glas: ['glas', 0], zu: ['zu', 0], loch2: ['loc
 export { HE_JE_FACH };
 /** Rack in eine Gruppe bauen. grob: vereinfachte Kabel für die Fernansicht · imRaum: Teil eines Raums, Trassen und Bodenöffnung kommen von dort · oben: Lage der Datentrasse über dem Rack (trassenLage) · strom: Trasse über dem Rack · flur: Kabelwege im Doppelboden (flurLage)
     stamm: Zahl der Glasfaser-Stammkabel, die der Raum an diesem Rack braucht · ansaug: Rohr der Brandfrüherkennung { y, z }. Rückgabe: Maße und Ebenen aus schrank(), dazu ausgaenge: Kabelenden, an denen der Raum weiterverlegt */
-export function rackIn(b, ziel, w, { grob = false, imRaum = grob, oben = null, strom = null, flur = null, ansaug = null, stamm } = {}) {
+export function rackIn(b, ziel, w, { grob = false, imRaum = grob, oben = null, strom = null, flur = null, ansaug = null, stamm, oeffnungH } = {}) {
   const B = +w.breite, T = +w.tiefe, H = +w.hoehe, sockel = (w.sockel || '0').split('-'), k = { colo2: 2, colo3: 3 }[w.art] || 1, ip = w.art === 'ip54', [vorn, gV] = TUER[w.vorn], [hinten, gH] = TUER[w.hinten];
-  const o = { B, H, T, farbe: w.farbe, vorn, hinten, geteiltV: !!gV, geteiltH: !!gH, seiten: w.seiten !== 'nein', sockel: +sockel[0], sockelLuft: sockel[1] !== 'zu', luefter: w.dach === 'zu' ? 0 : (+w.luefter || 0) * 2 + (w.art === 'netzluft' ? 2 : 0), dachZu: w.dach === 'zu', wand54: ip, faecher: k, kanal: k > 1 ? KANAL(B) : null, heJeFach: k > 1 ? Array(k).fill(HE_JE_FACH[k][B][H]) : null, griff: !w.schloss || w.schloss === 'griff' ? 'standard' : w.schloss, rollen: w.stand === 'rollen' && w.sockel === '0', gestell: !!flur, bodenblech: ip || k > 1, rahmenVorn: k > 1 && B === 600 && T === 1200 ? 162 : undefined };
+  const o = { B, H, T, farbe: w.farbe, vorn, hinten, geteiltV: !!gV, geteiltH: !!gH, seiten: w.seiten !== 'nein', sockel: +sockel[0], sockelLuft: sockel[1] !== 'zu', luefter: w.dach === 'zu' ? 0 : (+w.luefter || 0) * 2 + (w.art === 'netzluft' ? 2 : 0), dachZu: w.dach === 'zu', wand54: ip, faecher: k, kanal: k > 1 ? KANAL(B) : null, heJeFach: k > 1 ? Array(k).fill(HE_JE_FACH[k][B][H]) : null, griff: !w.schloss || w.schloss === 'griff' ? 'standard' : w.schloss, rollen: w.stand === 'rollen' && w.sockel === '0', gestell: !!flur, traeger: !!(oben || strom || (!imRaum && w.trasse && w.trasse !== 'ohne' && w.dach === 'zwei')), bodenblech: ip || k > 1, rahmenVorn: w.kabel === 'manager' || (k > 1 && B === 600 && T === 1200) ? 162 : undefined, oeffnungH /* Rangierraum vor der Ebene (Katalog S. 21 und 34) */ };
   const s = schrank(b, o, 0, ziel), { g, D, G, C, BH, p, y0, stoff } = s, F = s.F, e0 = s.ebenen[0], yi = y0 + p;
-  if (w.boden && w.boden !== 'ohne' && !o.bodenblech) bodenmodul(b, g, { D, G, y: yi - 14, mit: w.boden === 'kabel' });
+  // Neben einem Schottset ist das Bodenmodul 400 mm kürzer, vorn liegt der Schottboden (Katalog S. 27 und 30)
+  const schott = w.schottung === 'ja', yb = yi - mass('ein', 'bodenLage'); if (w.boden && w.boden !== 'ohne' && !o.bodenblech) bodenmodul(b, g, { D, G: G - (schott ? 400 : 0), zh: -G / 2, oben: yb, mit: w.boden === 'kabel' });
   if (k > 1) coloAusbau(b, g, s, { B, T, k });
-  if (w.schottung === 'ja') schottung(b, g, { D, y: yi, h: BH, z: e0.zv, zVorn: F / 2, x: e0.x, stoff, manager: w.kabel === 'manager' ? (B === 700 ? [-1] : [-1, 1]) : [] });
-  if (w.kabel === 'manager') for (const q of B === 700 ? [-1] : [-1, 1]) kabelmanager(b, g, { x: q * (D / 2 - 47), y: yi, z: e0.zv, h: BH, he: { 1200: 25, 2000: 41, 2200: 45 }[H] || 41, stoff });
+  if (schott) { const quer = B > 600; schottBlech(b, g, { D, x: e0.x, vorn: G / 2, oben: yb, yo: yi + BH, zf: e0.zv + (quer ? mass('is1', 'traverseVor') : 0), quer }); }
+  if (schott) schottung(b, g, { D, y: yi, h: BH, z: e0.zv, zVorn: F / 2, x: e0.x, stoff, manager: w.kabel === 'manager' ? (B === 700 ? [-1] : [-1, 1]) : [] });
+  if (w.kabel === 'manager') for (const q of B === 700 ? [-1] : [-1, 1]) kabelmanager(b, g, { x: q * (D / 2 - 48.5), y: yi, z: e0.zv, h: BH, he: { 1200: 25, 2000: 41, 2200: 45 }[H] || 41, stoff });
   if (w.kabel === 'rinne') for (const q of [-1, 1]) kabelrinne(b, g, { x: q * (D / 2 - 51), y: yi, z: -F / 2 + p + 4, h: BH, stoff });
   // Lange PDUs rücken von der Seite mit der Einspeisung weg, damit die Zuleitung Platz für ihren Bogen hat
   // Die PDU steht mit der Einspeisung dort, wo die Zuleitung den Schrank verlässt: unten am offenen Boden, sonst oben
@@ -49,7 +51,7 @@ export function einsetzen(b, g, s, w, plan, { pdus = [], trasse = null, grob = f
   for (const id of plan.kein) if (!TECHNIK[id] && (id !== 'x0' || !je.some(q => q.geraete.length))) b.hinweise.push(`${nameVon(id)}: kein Platz mehr`);
   if (w.luft === 'ja' && s.ebenen.length === 1) luftPfeile(b, g, { T: +w.tiefe, y0: s.y0, H: s.A });
   if (ansaug) for (const p of plan.plaetze) if (p.id === 'xt') { const e = s.ebenen[p.feld], y = e.y + (p.unten + 0.5) * HE; const zr = Math.min(ansaug.z, e.zv - 690); // hinter den Switches nach oben
-    b.rohr('Ansaugrohr', 'kunststoff:#C8372D', 25, [[e.x, y, e.zv - 302], [e.x, y, zr], [e.x, ansaug.y, zr], ...(zr < ansaug.z ? [[e.x, ansaug.y, ansaug.z]] : [])], { ecke: 30, in: g, still: true }); b.zylinder('Dachdurchführung', 'gummi', 42, 6, [e.x, ansaug.dach, zr], 'y', { in: g, still: true }); }
+    b.rohr('Ansaugrohr', 'kunststoff:#C8372D', 25, [[e.x, y, e.zv - mass('sicher', p.hoehe === 2 ? 'titanus2' : 'titanus')[2] - 2], [e.x, y, zr], [e.x, ansaug.y, zr], ...(zr < ansaug.z ? [[e.x, ansaug.y, ansaug.z]] : [])], { ecke: 30, in: g, still: true }); b.zylinder('Dachdurchführung', 'gummi', 42, 6, [e.x, ansaug.dach, zr], 'y', { in: g, still: true }); }
   if (w.verkabelung !== 'ja') return []; const { D, F, G } = s, einzeln = s.ebenen.length === 1, tief = flur?.tief || 0, zu = einzeln && offen, zk = -G / 2 + 70, lage = oben || trasse, dach = s.oben + mass('is1', 'dach') + 9, fein = grob ? 2 : 6, seiten = grob ? 6 : 10;
   const glas = lage && einzeln ? { art: 'oben', x: lage.x, z: lage.zk, y: dach } : zu ? { art: 'unten', x: -(D / 2 - 118), z: Math.min(zk + 30, -F / 2 + 130), y: tief ? 0 : 3 } : null, kupfer = zu ? { art: 'unten', y: tief ? 0 : 3 } : null, usv = einzeln ? (strom ? { y: dach + 20, z: strom.z } : zu ? { y: tief ? 0 : 3 } : null) : null, aus = [];
   s.ebenen.forEach((e, i) => { if (!je[i].geraete.length) return; const z = b.kabelzahl = verkabeln(b, e.gruppe, { ...je[i], ebene: e, D, F, dosen: pdus.map(p => p.dosen), hinten: -F / 2 + (w.kabel === 'rinne' ? 82 : 14), innenTuer: -F / 2 + 14, tor: w.boden === 'kabel' ? [zk - 32, Math.min(zk + 32, e.zh - 10)] : null, rinneInnen: w.kabel === 'rinne' ? D / 2 - 105 : undefined, grob, glas, kupfer, usv, stamm, rinne: flur ? flur.daten + flur.datenBreite / 2 - 20 : undefined }); aus.push(...z.ausgaenge); });
@@ -69,7 +71,7 @@ export function einsetzen(b, g, s, w, plan, { pdus = [], trasse = null, grob = f
 }
 /** Kabeltrasse quer über dem Rack auf zwei Systemträgern, mit Seitenauslass über der Kabeleinführung im Dach. Rückgabe: Lage der Trasse */
 function trasseUeberRack(b, g, s, w) {
-  if (!w.trasse || w.trasse === 'ohne' || w.dach !== 'zwei') return null; const breite = +w.trassenbreite || 220, farbe = w.trasse, I = n => mass('is1', n), yd = s.oben + I('dach') + 1.5, l = s.F - 2 * I('lochlinie'), ex = s.C / 2 - I('lochlinie'), ziel = b.gruppe('Kabeltrasse', [0, 0, 0], { in: g }); ziel.beiwerk = true;
+  if (!w.trasse || w.trasse === 'ohne' || w.dach !== 'zwei') return null; const breite = +w.trassenbreite || 220, farbe = w.trasse, I = n => mass('is1', n), yd = s.oben + I('dach'), l = s.F - 2 * I('lochlinie'), ex = s.C / 2 - I('lochlinie'), ziel = b.gruppe('Kabeltrasse', [0, 0, 0], { in: g }); ziel.beiwerk = true;
   let y = 0; for (const x of [-ex, ex]) y = systemtraeger(b, ziel, { x, y: yd, l }); const zb = -(s.F / 2 + I('tuerVor')) + 94.75, zw = zb + SCHACHTLAGE, a = -s.C / 2 - 110, bis = s.C / 2 + 110; kanal(b, ziel, { a, e: bis, m: zw + breite / 2, y, breite, farbe });
   const x = schachtX(s.C, w.kabel === 'rinne'); auslass(b, ziel, { x, zw, y, s: -1, farbe, yu: yd + 10 }); return { x, y, yd, zb, zw, zk: zw - 9, breite, bis };
 }
@@ -81,7 +83,7 @@ const KANAL = B => [B >= 800 ? 96 : 60, 58];   // Breite und Tiefe eines Kabelka
 /** Colocation: seitliche Luftschottung je Abteil (ab Breite 800) und getrennte Kabelkanäle mit Trennsteg von unten in jedes höhere Abteil */
 function coloAusbau(b, g, s, { B, k }) {
   const { D, F, p, y0, BH, teilung } = s, grenzen = s.ebenen.map((e, i) => [i ? y0 + teilung.trenn[i - 1] + teilung.schicht / 2 + 1 : y0 + p + 1, i < k - 1 ? y0 + teilung.trenn[i] - teilung.schicht / 2 - 1 : y0 + p + BH - 1]);
-  if (B >= 800) s.ebenen.forEach((e, i) => { const [a, c] = grenzen[i]; for (const q of [-1, 1]) { const x0 = q > 0 ? 254 : -D / 2 + 1; b.wanne('Luftschottung', 'zink', { o: [x0, a, e.zv - 4], b: D / 2 - 255, h: c - a, t: 1, r: 1, kanten: { [q > 0 ? 'rechts' : 'links']: [18] }, in: g }); } });
+  if (B >= 800) s.ebenen.forEach((e, i) => { const [a, c] = grenzen[i]; for (const q of [-1, 1]) { const x0 = q > 0 ? 254 : -D / 2 + 1; b.wanne('Luftschottung', 'zink', { o: [x0, a, e.zv - 0.9], b: D / 2 - 255, h: c - a, t: 1, r: 1, kanten: { [q > 0 ? 'rechts' : 'links']: [18] }, in: g }); } });
   const [bk, tk] = KANAL(B), z1 = -F / 2 + p + 10; for (let i = 1; i < k; i++) { const q = i === 1 ? -1 : 1, h = teilung.trenn[i - 1] - p + teilung.schicht / 2 - 2, x0 = q > 0 ? D / 2 - bk - 10 : -D / 2 + 10, k2 = b.gruppe('Kabelkanal', [x0, y0 + p + 1, z1 + tk], { in: g });
     b.wanne('Kabelkanal', 'zink', { b: bk, h, t: 1, r: 1, kanten: { links: [tk], rechts: [tk] }, in: k2 }); b.kasten('Trennsteg', 'zink', bk * 0.45, bk * 0.45 + 1, 0, h, -tk, -1.1, { in: k2 }); }
 }

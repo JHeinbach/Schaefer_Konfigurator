@@ -35,6 +35,8 @@ export function lochblech(frei) {
 }
 
 /** Eintrittstemperatur nach ASHRAE TC 9.9 (2021): empfohlen für alle Klassen, erlaubt je Klasse [28] */
+/** Umluftgerät am Doppelboden, Außenmaße in mm (Annahme, gilt für Rechnung, Grundriss und 3D) */
+export const UMLUFT = { breite: 1000, tiefe: 900, hoehe: 1950 };
 export const EMPFOHLEN = [18, 27];
 export const KLASSEN = { A1: [15, 32], A2: [10, 35], A3: [5, 40], A4: [5, 45] };
 /** Ab hier gilt ein Eintritt beim Ausfall als kritisch (obere Grenze der Klasse A1) */

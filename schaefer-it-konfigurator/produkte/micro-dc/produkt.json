@@ -102,6 +102,25 @@
     {
      "c": "leistung",
      "in": [
+      "2",
+      "6",
+      "10"
+     ]
+    }
+   ],
+   "then": {
+    "c": "rangierart",
+    "not": [
+     "chrom110"
+    ]
+   },
+   "message": "Der doppelte Bügel mit 110 mm braucht 137 mm Rangierraum vor der 19-Zoll-Ebene, hier sind es 112 mm."
+  },
+  {
+   "when": [
+    {
+     "c": "leistung",
+     "in": [
       "2"
      ]
     }

@@ -19,6 +19,8 @@ const UEBER = 0.05;   // ab hier zählt eine Grenze als überschritten, wie im M
 /** Erwärmung ohne ausreichende Kühlung; kleine Werte je Stunde, damit nie „0 °C je Minute“ dasteht */
 export const anstiegText = v => (v >= 0.95 ? `etwa ${grad(v)} je Minute` : `etwa ${grad(Math.max(0.1, v * 60))} je Stunde`);
 export const dauerText = s => (s < 60 ? (Math.round(s) <= 1 ? '1 Sekunde' : `${Math.round(s)} Sekunden`) : s < 120 ? 'gut 1 Minute' : `${Math.floor(s / 60)} Minuten`);
+/** Im Satz: Unter 10 Sekunden täuscht eine genaue Zahl mehr vor, als die Schnellrechnung hergibt */
+const knappText = s => (s < 10 ? 'wenigen Sekunden' : dauerText(s));
 
 export function klimaRegeln(p, raum) {
   const s = schnell(p, raum);
@@ -36,9 +38,14 @@ export function klimaRegeln(p, raum) {
     const e = schnell(p, raum, { luefter: 100 });
     return e.dauer && (!s.dauer || e.raum.max < s.raum.max - 0.8) ? { titel: 'Kühler mit voller Drehzahl', befehl: 'klima.uebernehmen', args: { raum: raum.id, luefter: 100 } } : null;
   };
+  // Offene Schränke zuerst schließen: die warme Luft strömt sonst durch sie zurück nach vorn
+  const schotten = raum.reihen.length && w.schottung === 'nein' ? { titel: 'Blenden und Schottsets planen', befehl: 'klima.uebernehmen', args: { raum: raum.id, schottung: 'ja' } } : null;
   const zuWarmImRaum = !s.dauer || s.raum.max > EMPFOHLEN[1] + UEBER;
-  const vorschlag = !zuWarmImRaum ? null : ohne ? { titel: 'Kaltgang einhausen', befehl: 'raum.aendern', args: { raum: raum.id, w: { einhausung: 'kalt' } } } : ergaenzen || drehzahl();
-  if (!s.dauer) aus.push({ id: 'klima-eintritt', bereich: 'luft', art: 'fehler', titel: 'Lufteintritt', wert: '', text: `Die Kühlung führt die Wärme nicht ab. Der Raum erwärmt sich um ${anstiegText(s.anstieg)}.`, vorschlag, quelle });
+  const vorschlag = !zuWarmImRaum ? null : ohne ? { titel: 'Kaltgang einhausen', befehl: 'raum.aendern', args: { raum: raum.id, w: { einhausung: 'kalt' } } } : schotten || ergaenzen || drehzahl();
+  if (!s.dauer && !(s.raum.kuehlungMax > 0)) {
+    // Gar keine Kühlung im Raum: vielleicht übernimmt sie das Gebäude, deshalb kein Fehler
+    aus.push({ id: 'klima-eintritt', bereich: 'luft', art: 'warnung', titel: 'Keine Kühlung geplant', wert: '', text: `Ohne Kühlung erwärmt sich der Raum um ${anstiegText(s.anstieg)}. Kühlt das Gebäude den Raum, bitte im Bereich Klima ein Umluftgerät eintragen.`, bereichOeffnen: 'klima', vorschlag, quelle });
+  } else if (!s.dauer) aus.push({ id: 'klima-eintritt', bereich: 'luft', art: 'fehler', titel: 'Lufteintritt', wert: '', text: `Die Kühlung führt die Wärme nicht ab. Der Raum erwärmt sich um ${anstiegText(s.anstieg)}.`, vorschlag, quelle });
   else if (zuWarmImRaum) {
     const zuWarm = s.racks.filter(r => r.max > EMPFOHLEN[1] + UEBER);
     const schlimm = s.raum.max > erlaubt[1] + UEBER;
@@ -62,11 +69,12 @@ export function klimaRegeln(p, raum) {
   if (!s.dauer) return aus;
   const l = ausfaelle(p, raum);
   const kuehler = l.filter(x => x.art === 'kuehler');
+  // Warnung nur, wenn die übrigen Kühler die Wärme gar nicht mehr schaffen. Sonst ist Reserve eine Entscheidung, wie beim Hinweis „Kühlung“
   const kritisch = kuehler.filter(x => x.sekunden !== null).sort((a, b) => a.sekunden - b.sekunden)[0];
-  if (kritisch && kritisch.sekunden > 0) aus.push({ id: 'klima-ausfall', bereich: 'kuehlung', art: 'warnung', titel: 'Ausfall eines Kühlers', wert: dauerText(kritisch.sekunden), text: `Fällt ${kritisch.name} aus, erreicht der erste Schrank frühestens nach ${dauerText(kritisch.sekunden)} 32 °C. Das ist vorsichtig überschlagen, den genauen Verlauf rechnet der Bereich Klima.`, bereichOeffnen: 'klima', vorschlag: ergaenzen, quelle });
+  if (kritisch && kritisch.sekunden > 0) aus.push({ id: 'klima-ausfall', bereich: 'kuehlung', art: kritisch.dauer ? 'info' : 'warnung', titel: 'Ausfall eines Kühlers', wert: kritisch.sekunden < 10 ? 'unter 10 Sekunden' : dauerText(kritisch.sekunden), text: `Fällt ${kritisch.name} aus, erreicht der erste Schrank frühestens nach ${knappText(kritisch.sekunden)} 32 °C. Das ist vorsichtig überschlagen, den genauen Verlauf rechnet der Bereich Klima.`, bereichOeffnen: 'klima', vorschlag: ergaenzen, quelle });
   else if (kuehler.length > 1 && !kritisch) aus.push({ id: 'klima-ausfall', bereich: 'kuehlung', art: 'ok', titel: 'Ausfall eines Kühlers', wert: 'abgedeckt', text: 'Fällt ein Kühler aus, bleiben alle Schränke unter 32 °C.', quelle });
   const strom = l.find(x => x.art === 'strom');
-  if (strom && strom.sekunden !== null && strom.sekunden > 0) aus.push({ id: 'klima-strom', bereich: 'kuehlung', art: 'info', titel: 'Stromausfall der Kühlung', wert: dauerText(strom.sekunden), text: `Laufen die Server auf der USV weiter und die Kühler stehen, sind 32 °C nach etwa ${dauerText(strom.sekunden)} erreicht. Lüfter und Pumpen gehören deshalb an die USV.`, quelle });
+  if (strom && strom.sekunden !== null && strom.sekunden > 0) aus.push({ id: 'klima-strom', bereich: 'kuehlung', art: 'info', titel: 'Stromausfall der Kühlung', wert: strom.sekunden < 10 ? 'unter 10 Sekunden' : dauerText(strom.sekunden), text: `Laufen die Server auf der USV weiter und die Kühler stehen, sind 32 °C frühestens nach ${knappText(strom.sekunden)} erreicht. Lüfter und Pumpen gehören deshalb an die USV.`, quelle });
   return aus;
 }
 REGELN.push(klimaRegeln);

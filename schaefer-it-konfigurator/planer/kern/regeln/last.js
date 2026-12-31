@@ -62,7 +62,7 @@ function boden(raum, l, g) {
     aus.push(hinweis('punktlast', zuviel.length ? 'warnung' : 'ok', 'Last auf dem Doppelboden', {
       wert: `${de(F, 1)} von ${de(nenn, 1)} kN je Fuß`, ziel: { art: 'schrank', id: q.t.schrank.id },
       text: zuviel.length ? `${aufzaehlen(zuviel.map(x => x.t.name))}: Ein Fuß drückt mit bis zu ${de(F, 1)} kN auf den Boden, Klasse ${g.bodenklasse} trägt ${de(nenn, 1)} kN. ${klasse ? '' : 'Hier braucht es eine Unterkonstruktion oder Platten, die die Last verteilen.'}`.trim() : `Doppelboden der Klasse ${g.bodenklasse} trägt den schwersten Schrank, ${q.t.name}.`,
-      vorschlag: zuviel.length && klasse ? { titel: `Doppelboden Klasse ${klasse} planen`, befehl: 'pruefung.grenze', args: { raum: raum.id, name: 'bodenklasse', wert: klasse } } : null,
+      vorschlag: zuviel.length && klasse ? { titel: `Doppelboden Klasse ${klasse} planen`, befehl: 'pruefung.grenze', args: { raum: raum.id, name: 'bodenklasse', wert: klasse }, nurEinzeln: true } : null,
       rechnung: [...gewichtZeilen(q.t, q.m), ['Last je Fuß', `${de(q.m.summe)} · 9,81 / ${q.m.fuesse} · ${de(g.ungleich, 2)} = ${de(F, 2)} kN`], [`Klasse ${g.bodenklasse}, Nennlast`, `${BRUCHLAST[g.bodenklasse]} / ${g.sicherheit} = ${de(nenn, 2)} kN`]],
     }));
   }
@@ -73,7 +73,7 @@ function boden(raum, l, g) {
   const bekannt = g.deckenlast > 0;
   aus.push(hinweis('flaechenlast', !bekannt ? 'info' : kn > g.deckenlast ? 'warnung' : 'ok', 'Last auf der Rohdecke', {
     wert: `${de(kn, 1)} kN/m²`, ziel: { art: 'schrank', id: q.t.schrank.id }, bereichOeffnen: null,
-    text: bekannt ? `${q.t.name} belastet die Decke mit ${de(kn, 1)} kN/m², zulässig sind ${de(g.deckenlast, 1)}.` : `Bitte vom Statiker bestätigen lassen, dass die Decke ${de(kn, 1)} kN/m² trägt.`,
+    text: bekannt ? `${q.t.name} belastet die Decke mit ${de(kn, 1)} kN/m², zulässig sind ${de(g.deckenlast, 1)}.` : 'Bitte vom Statiker bestätigen lassen, dass die Decke diese Last trägt.',
     rechnung: [...gewichtZeilen(q.t, q.m), ['Verteilfläche mit halben Gängen', `${de(q.t.daten.masse.breite)} × ${mm(q.t.daten.masse.tiefe + (PLATZ.vorn + PLATZ.hinten) / 2)}`], ['Last je m²', `${de(q.m.summe)} · 9,81 / ${de(flaeche(q), 2)} m² = ${de(kn, 1)} kN/m²`], ['Zulässig', bekannt ? `${de(g.deckenlast, 1)} kN/m²` : 'noch nicht bekannt']],
   }));
   return aus;

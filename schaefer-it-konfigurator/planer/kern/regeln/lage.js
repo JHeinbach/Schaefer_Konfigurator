@@ -16,6 +16,7 @@
 import { freieObjekte, grundflaeche, raumWerte, schrankDaten } from '../bruecke.js';
 import { eckenReihe, platzMasse, platzMitte } from '../geometrie.js';
 import { merken } from '../merken.js';
+import { UMLUFT } from '../luft/annahmen.js';
 import { buchstabe, platzName } from '../modell.js';
 
 export const schneiden = (a, b, spiel = 1) => a.x0 < b.x1 - spiel && a.x1 > b.x0 + spiel && a.z0 < b.z1 - spiel && a.z1 > b.z0 + spiel;
@@ -52,6 +53,7 @@ const gemerkt = merken((raum, schraenke, geraete, p) => {
     }
   });
   for (const o of raum.objekte) if (o.art === 'saeule' || o.art === 'block') dinge.push({ id: o.id, art: 'objekt', name: o.name || (o.art === 'saeule' ? 'Säule' : 'Gesperrte Fläche'), kasten: grundflaeche(o, o), objekt: o, bau: true });
+  for (const g of raum.klima?.geraete || []) dinge.push({ id: g.id, art: 'umluft', name: g.name || 'Umluftgerät', kasten: grundflaeche(g, UMLUFT), objekt: g, bau: true });
   for (const o of freieObjekte(p, raum)) {
     if (o.schrank) dazu(o.schrank, { art: 'objekt', id: o.objekt.id, name: o.name }, false);
     if (o.eintrag.gruppe === 'einhausung' || o.objekt.y > 1800) continue;

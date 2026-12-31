@@ -11,7 +11,7 @@ import { grundflaeche, freieObjekte, raumWerte, schrankDaten } from '../bruecke.
 import { eckenReihe, platzMitte, reihenMasse } from '../geometrie.js';
 import { feldlage, techVon } from '../technik.js';
 import { annahmenVon, platzName, schrankVon } from '../modell.js';
-import { ANNAHME as A } from './annahmen.js';
+import { ANNAHME as A, UMLUFT } from './annahmen.js';
 import { fallLaden } from './fall.js';
 
 export { FALL, fallLaden } from './fall.js';
@@ -162,7 +162,7 @@ export function aufgabe(p, raum, wunsch = {}) {
   for (const o of raum.objekte) if (o.art === 'saeule' || o.art === 'block') klotz.push(quader(grundflaeche(o, o), 0, o.art === 'saeule' ? m(raum.hoehe) : Math.min(m(o.hoehe), m(raum.hoehe))));
 
   // Umluftgeräte mit Luft durch den Doppelboden
-  const umluft = (raum.klima?.geraete || []).map((g, i) => ({ id: g.id, name: g.name || `Umluftgerät ${i + 1}`, x: m(g.x), z: m(g.z), r: dreh90(g.dreh), b: 1, t: 0.9, h: 1.95, kw: g.kw, v: g.m3h / 3600, bauart: 'Umluftgerät' }));
+  const umluft = (raum.klima?.geraete || []).map((g, i) => ({ id: g.id, name: g.name || `Umluftgerät ${i + 1}`, x: m(g.x), z: m(g.z), r: dreh90(g.dreh), b: m(UMLUFT.breite), t: m(UMLUFT.tiefe), h: m(UMLUFT.hoehe), kw: g.kw, v: g.m3h / 3600, bauart: 'Umluftgerät' }));
   const platten = [];
   if (umluft.length) for (const q of racks) {
     const [dx, dz] = [[0, 1], [1, 0], [0, -1], [-1, 0]][q.r];

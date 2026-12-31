@@ -1808,22 +1808,6 @@
      },
      "sap": "7979050",
      "price": null
-    },
-    {
-     "v": {
-      "rangierart": "chrom110",
-      "farbe": "7035"
-     },
-     "sap": "7979600",
-     "price": null
-    },
-    {
-     "v": {
-      "rangierart": "chrom110",
-      "farbe": "9005"
-     },
-     "sap": "7979650",
-     "price": null
     }
    ],
    "group": "Zubehör"
@@ -2504,11 +2488,6 @@
      "id": "chrom75",
      "name": "Stahl verchromt, 75 mm",
      "code": "chrom75"
-    },
-    {
-     "id": "chrom110",
-     "name": "Stahl doppelt, 110 mm",
-     "code": "chrom110"
     }
    ],
    "showIf": [

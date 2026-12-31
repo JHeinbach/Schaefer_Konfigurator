@@ -29,6 +29,14 @@ export const PRUEFUNG_BEFEHLE = {
       else q.grenzen[a.name] = wert;
     },
   },
+  'pruefung.grenze.vorgaben': {
+    titel: 'Grenzwerte auf Vorgabe gesetzt',
+    beschreibung: 'Alle eigenen Grenzwerte der Prüfung in einem Raum verwerfen, es gelten wieder die Vorgaben',
+    parameter: O({ raum: RAUM }, ['raum']),
+    tun(p, a) {
+      ort(p, a.raum).grenzen = {};
+    },
+  },
   'pruefung.kenntnis': {
     titel: 'Hinweis zur Kenntnis genommen',
     beschreibung: 'Einen Hinweis der Prüfung mit Begründung zur Kenntnis nehmen. Er zählt dann nicht mehr als offen und steht mit der Begründung im Prüfbericht',

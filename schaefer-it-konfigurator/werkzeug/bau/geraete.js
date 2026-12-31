@@ -14,8 +14,8 @@ const text = (b, g, t, x, y, w, h, z = 0.06, farbe = '#E8E8E8') => b.schild('Bes
 
 /* ---------- Zutritt ---------- */
 export function elockGriff(b, ziel, art, [x, y, z] = [0, 0, 0]) { // x, y = Mitte des Lochbilds; dahinter Stangenschloss mit kurzen Stangenstücken wie in der EMKA-Darstellung
-  const g = b.gruppe('e-lock Griff', [x, y, z], { in: ziel }), basic = art === '1150', stueck = (xs, y0, y1) => b.kasten('Schließstange 14 × 3', 'zink', xs - 1.5, xs + 1.5, y0, y1, -21, -7, { in: g }); griff(b, g, 0, 0, basic ? 'basic' : art); b.zukauf('stangenschloss', { o: [0, 50, -1.5], u: X, v: NY, ohne: ['Welle'], in: g, still: true }); stueck(10.2, 32, 128); stueck(-10.2, basic ? -8 : -20, 68);
-  if (art === 'kabel') b.rohr('Anschlusskabel', 'schwarz', 4.5, [[0, -68, -1], [0, -92, -5], [3, -170, -8], [12, -255, -8]], { ecke: 14, in: g }); return g;
+  const g = b.gruppe('e-lock Griff', [x, y, z], { in: ziel }), basic = art === '1150', stueck = (xs, y0, y1) => b.kasten('Schließstange 14 × 3', 'zink', xs - 1.5, xs + 1.5, y0, y1, -19.5, -5.5, { in: g }); griff(b, g, 0, 0, basic ? 'basic' : art); b.zukauf('stangenschloss', { o: [0, 50, -1.5], u: X, v: NY, ohne: ['Welle'], in: g, still: true }); stueck(10.2, 32, 128); stueck(-10.2, basic ? -8 : -20, 68);
+  if (art === 'kabel') b.rohr('Anschlusskabel', 'schwarz', 4.5, [[0, -78, -2.4], [0, -94, -5], [3, -170, -8], [12, -255, -8]], { ecke: 14, in: g }); return g;
 }
 const EINHEIT = { hid: 'Access Unit HID', funk2: 'Access Wireless EU', control: 'Control Unit', locking: 'Locking Unit 1150' };
 export function elockEinheit(b, ziel, art, x = 0) {
@@ -30,7 +30,7 @@ export function elockTastatur(b, ziel, [x, y, z]) { const [B, H, T] = M('tastatu
 
 /* ---------- TITANUS RACK·SENS ---------- */
 export function titanus(b, g, { he = 1 } = {}) {
-  const [B, H0, T] = M('titanus'), H = he === 1 ? H0 : 2 * N.he - 0.8, st = 'kunststoff:#1E2124';
+  const [B, H, T] = M(he === 1 ? 'titanus' : 'titanus2'), H0 = M('titanus')[1], st = 'kunststoff:#1E2124';
   b.wanne('Frontplatte', st, { o: [-B / 2, 0, 2], b: B, h: H, t: 2, r: 2, loecher: [-1, 1].flatMap(s => [6, H - 6].map(y => langloch(B / 2 + s * N.lochbreite / 2, y, 10, 6.8))), in: g });
   b.wanne('Gehäuse', 'zink', { o: [-219, 0.6, 0], b: 438, h: H - 1.2, t: 1, r: 1, kanten: { links: [T], rechts: [T], oben: [T], unten: [T] }, in: g });
   b.kasten('Rückwand', 'zink', -217.5, 217.5, 2, H - 2, -T, -T + 1, { in: g });
@@ -50,17 +50,17 @@ export function rms(b, ziel, art, { winkel = true } = {}) {
     const x0 = gross ? -B / 2 + 150 : -B / 2 + 14 + (art === '222' ? 36 : 52), n = gross ? 8 : art === '222' ? 2 : 4, zw = gross ? 2 : 1; for (let i = 0; i < n; i++) { const c = Math.floor(i / zw), y = zw === 2 ? 15 + (i % 2) * 15 : H / 2; rj(b, g, x0 + c * 16, y); b.schild('Port', `text|A${i + 1}|#E8E8E8`, { o: [x0 + c * 16 - 8, zw === 2 ? (i % 2 ? 38 : 3) : H - 7, 0.06], b: 16, h: 3.4, in: g }); }
     rj(b, g, -B / 2 + 30, H / 2 - 2, 0, 'zink'); text(b, g, 'LAN', -B / 2 + 18, H - 9, 24, 4); if (art !== '222') { rj(b, g, -B / 2 + (gross ? 66 : 48), H / 2 - 2, 0, 'zink'); text(b, g, 'CAN', -B / 2 + (gross ? 54 : 36), H - 9, 24, 4); }
     b.zylinder('Betriebs-LED', 'led:#5BE04B', 3, 0.8, [B / 2 - 14, H - 10, 0], 'z', { in: g, still: true }); text(b, g, `iQdata ${RMS[art]}`, B / 2 - (gross ? 120 : 62), H - 13, gross ? 92 : 44, 7); if (gross) { for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) b.zylinder('Lüftungsloch', 'schwarz', 2.6, 0.1, [20 + i * 6, 14 + j * 6, 0], 'z', { in: g, still: true }); b.kasten('1-Wire', 'grau', -8, 4, 14, 26, 0, 1, { r: 1, achse: 'z', in: g }); } }
-  if (lte) { const xa = gross ? -B / 2 + 108 : B / 2 - 24; b.dreh('LTE-Antenne', 'schwarz', [[9, 10], [8, 6]], [xa, H / 2, 0], 'z', { in: g }); b.dreh('LTE-Antenne', 'schwarz', [[9, 14], [8, 60], [6, 34]], [xa, H / 2 - 4, 12], 'y', { in: g }); }
+  if (lte) { const xa = gross ? -B / 2 + 108 : B / 2 - 24; b.dreh('LTE-Antenne', 'schwarz', [[9, 7.6]], [xa, H / 2, 0], 'z', { in: g }); b.dreh('LTE-Antenne', 'schwarz', [[9, 14], [8, 60], [6, 34]], [xa, H / 2 - 4, 12], 'y', { in: g }); }
   const r = b.gruppe('Rückseite', [0, 0, -T], { dreh: [0, 180, 0], in: g }); if (gross) { b.kasten('Einbaustecker C14', 'schwarz', -B / 2 + 22, -B / 2 + 50, 11, 35, 0, 2.5, { r: 2, achse: 'z', in: r }); b.kasten('C14 Öffnung', 'matt', -B / 2 + 25, -B / 2 + 47, 14, 30, 2.5, 2.6, { r: 2, achse: 'z', in: r, still: true }); b.dreh('Erdungsbolzen', 'messing', [[10, 1.5], [5, 9]], [-60, H / 2, 0], 'z', { in: r }); klemme(b, r, -30, 8, 2); klemme(b, r, -8, 8, 6); klemme(b, r, 34, 8, 8); klemme(b, r, 140, 20, 6); klemme(b, r, 176, 20, 4); text(b, r, 'RELAY PORTS', -10, 20, 40, 5); text(b, r, 'DRY CONTACTS', 32, 20, 44, 5); } else { b.dreh('Netzteilbuchse', 'schwarz', [[11, 2, 6]], [-B / 2 + 14, H / 2, 0], 'z', { in: r }); klemme(b, r, -B / 2 + 26, 7, art === '222' ? 6 : 10); if (art !== 'di') klemme(b, r, 24, 7, 6); }
   for (const x of [-1, 1]) for (const z of [-14, -T + 14]) if (!(gross && winkel)) b.zylinder('Gummipuffer', 'gummi', 9, 2, [x * (B / 2 - 14), -2, z], 'y', { in: g }); return B;
 }
 /** Sensoren: temp | feuchte | tuer | leck | leckkabel | vibration | rauch | ir | relais; liegt mit der Unterseite auf y = 0 */
 export function sensor(b, ziel, art, [x, y, z]) {
   const g = b.gruppe(`RMS Sensor ${art}`, [x, y, z], { in: ziel }), w = 'kunststoff:#EFEDE4', [B, H, T] = M('sensor');
-  if (art === 'rauch') { const [d, h] = M('rauch'); b.dreh('Rauchmelder Sockel', 'weiss', [[d, 12], [d - 6, 5]], [0, 0, 0], 'y', { in: g }); b.zylinder('Messkammer', 'schwarz', d - 22, 10, [0, 17, 0], 'y', { in: g }); for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8; b.zylinder('Steg', 'weiss', 4, 10, [Math.cos(a) * (d / 2 - 10), 17, Math.sin(a) * (d / 2 - 10)], 'y', { in: g, still: true }); } b.dreh('Rauchmelder Haube', 'weiss', [[d - 14, 6], [d - 26, 7], [d - 52, h - 40]], [0, 27, 0], 'y', { in: g }); b.zylinder('Alarm-LED', 'led:#D8231F', 5, 1, [d / 2 - 10, 14, 12], 'y', { in: g, still: true }); return; }
+  if (art === 'rauch') { const [d, h] = M('rauch'); b.dreh('Rauchmelder Sockel', 'weiss', [[d, 12], [d - 6, 5]], [0, 0, 0], 'y', { in: g }); b.zylinder('Messkammer', 'schwarz', d - 24.4, 10, [0, 17, 0], 'y', { in: g }); for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8; b.zylinder('Steg', 'weiss', 4, 10, [Math.cos(a) * (d / 2 - 10), 17, Math.sin(a) * (d / 2 - 10)], 'y', { in: g, still: true }); } b.dreh('Rauchmelder Haube', 'weiss', [[d - 14, 6], [d - 26, 7], [d - 52, h - 40]], [0, 27, 0], 'y', { in: g }); b.zylinder('Alarm-LED', 'led:#D8231F', 5, 1, [d / 2 - 10, 33, 0], 'y', { in: g, still: true }); return; }
   if (art === 'ir') { const [bi, hi, ti] = M('ir'); b.kasten('Bewegungsmelder', 'weiss', -bi / 2, bi / 2, 0, hi, -ti, -8, { r: 6, achse: 'z', in: g }); b.kasten('Fresnellinse', 'kunststoff:#F7F7F4', -bi / 2 + 7, bi / 2 - 7, 14, 58, -8, 0, { r: 8, achse: 'y', in: g }); b.zylinder('Status-LED', 'led:#D8231F', 3, 0.5, [0, hi - 14, -8], 'z', { in: g, still: true }); return; }
   b.kasten('Sensorgehäuse', w, -B / 2, B / 2, 0, H, -T, 0, { r: 2.5, achse: 'z', in: g }); b.kasten('RJ11-Buchse', 'schwarz', -5, 5, 5, 13, 0, 0.3, { in: g, still: true }); b.zylinder('Status-LED', 'led:#5BE04B', 2.5, 0.4, [0, H, -12], 'y', { in: g, still: true }); text(b, g, { temp: 'TEMP', feuchte: 'HUMIDITY', tuer: 'DOOR', leck: 'LEAK', leckkabel: 'LEAK CABLE', vibration: 'VIBRATION', relais: 'DRY OUT' }[art] || art, -8.6, H - 4.6, 17, 2.8, 0.06, '#444');
-  if (art === 'leck') for (const q of [-4, 4]) b.zylinder('Metallfinger', 'chrom', 3, 14, [q, H / 2, -T - 14], 'z', { in: g }); if (art === 'leckkabel') { klemme(b, g, -5, 4, 2, 0.4); b.rohr('Leckagekabel', 'kabel:#D9D2BE', 3, [[0, 6, 7], [0, 6, 24], [36, 2, 60], [-30, 2, 90], [60, 2, 110]], { ecke: 22, in: g }); } if (art === 'relais') klemme(b, g, -5, 4, 2, 0.4); if (art === 'tuer') { b.kasten('Magnet', w, B / 2 + 3, B / 2 + 15, 2, 14, -48, -12, { r: 2, achse: 'z', in: g }); b.kasten('Montagewinkel', 'zink', -B / 2, B / 2, -1.2, 0, -T - 14, 0, { in: g }); } if (['temp', 'feuchte'].includes(art)) for (let i = 0; i < 4; i++) b.kasten('Lüftungsschlitz', 'schwarz', -6, 6, H, H + 0.1, -44 + i * 5, -42 + i * 5, { in: g, still: true });
+  if (art === 'leck') for (const q of [-4, 4]) b.zylinder('Metallfinger', 'chrom', 3, 14, [q, H / 2, -T - 14], 'z', { in: g }); if (art === 'leckkabel') { klemme(b, g, -5, 4, 2, 0.4); b.rohr('Leckagekabel', 'kabel:#D9D2BE', 3, [[0, 6, 7], [0, 6, 22], [10, 2, 42], [-10, 2, 64], [10, 2, 90]], { ecke: 9, in: g }); } if (art === 'relais') klemme(b, g, -5, 4, 2, 0.4); if (art === 'tuer') { b.kasten('Magnet', w, B / 2 + 3, B / 2 + 15, 2, 14, -48, -12, { r: 2, achse: 'z', in: g }); b.kasten('Montagewinkel', 'zink', -B / 2, B / 2, -1.2, 0, -T - 14, 0, { in: g }); } if (['temp', 'feuchte'].includes(art)) for (let i = 0; i < 4; i++) b.kasten('Lüftungsschlitz', 'schwarz', -6, 6, H, H + 0.1, -44 + i * 5, -42 + i * 5, { in: g, still: true });
 }
 
 /* ---------- 19-Zoll-USV (Zukaufteil): Modul 3 HE oder 2 HE mit Wabengitter ---------- */
@@ -126,8 +126,8 @@ function leitungsschutz(b, g, x, y, z) {
   b.kasten('Schaltknebel', 'schwarz', x - 4, x + 4, y - 4, y + 7, z + 4, z + 12, { r: 1, achse: 'z', in: g, still: true });
 }
 /** Brandfrüherkennung und -löschung im Edge-Schrank, 2 HE (nur Früherkennung: 1 HE): links Alarmleuchte, rechts zwei Taster und der Schlüsselschalter mit Leuchtring.
-    farben: Farbe der drei Leuchtringe */
-export function meldefeld(b, g, farben = ['#5BE04B', '#5BE04B', '#5BE04B'], { he = 2, T = 420 } = {}) {
+    farben: Farbe der drei Leuchtringe. Tiefe wie der TITANUS, den die Stückliste dafür nennt (7809400 und 7809410) */
+export function meldefeld(b, g, farben = ['#5BE04B', '#5BE04B', '#5BE04B'], { he = 2, T = M(he === 1 ? 'titanus' : 'titanus2')[2] } = {}) {
   const H = he * N.he - 0.8, st = 'kunststoff:#2D3136', y = H / 2, loecher = [-1, 1].flatMap(s => [6.35, H - 6.35].map(v => langloch(N.front / 2 + s * N.lochbreite / 2, v, 10, 6.8)));
   b.wanne('Meldefeld Frontplatte RAL 7021', st, { o: [-N.front / 2, 0, 2], b: N.front, h: H, t: 2, r: 1, loecher, in: g });
   b.wanne('Meldefeld Gehäuse', 'zink', { o: [-219, 0.6, 0], b: 438, h: H - 1.2, t: 1, r: 1, kanten: { links: [T], rechts: [T], oben: [T], unten: [T] }, in: g });

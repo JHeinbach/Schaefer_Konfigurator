@@ -21,7 +21,7 @@ const ABSTAND = { 600: 347, 800: 547, 1000: 747, 1200: 747 };
 /** Ausnahme laut S. 55: Netzwerkrack mit zweiflügliger Rücktür und Tiefe 1.000 hat 547 */
 const abstandVon = w => (w.ebenen === '1' ? 0 : w.art === 'netzwerk' && w.rueck === '2' ? 547 : ABSTAND[w.tiefe]);
 /** Platz für Stecker und Kabel hinter einem Gerät, wie beim IS-1 Rack */
-const STECKER = 60;
+export const STECKER = 60;
 const P = n => mass('px', n), T = n => mass('nt', n);
 
 /** Größte Gerätetiefe ab der vorderen 19-Zoll-Ebene */
@@ -42,14 +42,15 @@ const beginnen = (name, { grob = false, tueren = 0 }) => {
   b.tuerStand = tueren || 0;
   return b;
 };
-/** Tiefe der Dokumentenschublade mit 1 und 2 HE (Rack-Katalog, 19-Zoll-Zubehör) */
-const SCHUBLADE = { 1: 485, 2: 395 };
+/** Tiefe der Dokumentenschublade mit 1 und 2 HE (Rack-Katalog S. 85). Die mit 1 HE braucht zwei 19-Zoll-Ebenen, der mit 2 HE reicht eine */
+export const SCHUBLADE = { 1: 485, 2: 395 };
 /** SCHÄFER-Einbauten, die in diesem Schrank nicht gehen, herausnehmen und melden. abstand 0 = nur eine 19-Zoll-Ebene */
-function einbautenPruefen(b, w, { abstand, innen, frontboden, rangier }) {
+function einbautenPruefen(b, w, { abstand, innen, frontboden, rangier, lade = true }) {
   const v = { ...w }, weg = (k, leer, grund) => { b.hinweise.push(grund); v[k] = leer; };
   if (!rangier && +v.rangier) weg('rangier', 0, 'Rangierpanel: vor der 19-Zoll-Ebene ist bis zur Tür zu wenig Platz.');
   if (v.schublade && v.schublade !== 'ohne') {
-    if (!abstand) weg('schublade', 'ohne', 'Dokumentenschublade: braucht zwei 19-Zoll-Ebenen.');
+    if (!lade) weg('schublade', 'ohne', 'Dokumentenschublade: Die 19-Zoll-Ebene steht hier senkrecht.');
+    else if (!abstand && v.schublade === '1') weg('schublade', 'ohne', 'Dokumentenschublade 1 HE: braucht zwei 19-Zoll-Ebenen.');
     else if (SCHUBLADE[v.schublade] > innen) weg('schublade', 'ohne', `Dokumentenschublade: ${SCHUBLADE[v.schublade]} mm tief, Platz sind ${innen} mm.`);
   }
   if (+v.auszugboeden && !bodenTiefe(abstand, true)) weg('auszugboeden', 0, 'Fachboden Vollauszug: passt nicht zum Abstand der 19-Zoll-Ebenen.');
@@ -57,9 +58,9 @@ function einbautenPruefen(b, w, { abstand, innen, frontboden, rangier }) {
   return v;
 }
 /** Technik und SCHÄFER-Einbauten in die 19-Zoll-Ebene setzen, auf Wunsch verkabeln. rangier: vor der Ebene ist Platz für Rangierbügel */
-function einrichten(b, s, w, { platz, felder, last, grob, frontboden = false, rangier = true }) {
+function einrichten(b, s, w, { platz, felder, last, grob, frontboden = false, rangier = true, lade = true }) {
   const abstand = s.ebenen[0].zv - s.ebenen[0].zh;
-  const v = { ...einbautenPruefen(b, w, { abstand, innen: platz + STECKER, frontboden, rangier }), platzTiefe: platz }, plan = belegung(v, felder);
+  const v = { ...einbautenPruefen(b, w, { abstand, innen: platz + STECKER, frontboden, rangier, lade }), platzTiefe: platz }, plan = belegung(v, felder);
   b.plan = plan;
   for (const id of new Set(plan.kein)) if (TECHNIK[id]) b.hinweise.push(`${nameVon(id)}: ${hindernis(id, v) || 'kein Platz mehr'}`);
   // Fachböden mit Frontbefestigung (NT, nur eine Ebene) setzt einsetzen() nicht: dort hängen Fachböden an zwei Ebenen
@@ -75,7 +76,7 @@ export function pxBauen(w, o = {}) {
   const B = +w.breite, H = +w.hoehe, Ti = +w.tiefe, b = beginnen('PX Rack', o), sockel = w.sockel === 'ja', offen = o.tueren === null, abstand = abstandVon(w);
   const vorn = w.art === 'server' ? 'loch' : 'glas', hinten = w.rueck === 'wand' ? 'wand' : w.art === 'server' ? 'loch' : 'zu';
   const s = schrankPx(b, { B, H, T: Ti, vorn: offen ? 'ohne' : vorn, hinten: offen && hinten !== 'wand' ? 'ohne' : hinten, geteilt: w.rueck === '2', seiten: w.seiten !== 'nein', abstand, luefter: (+w.luefter || 0) * 2, sockel, streben: +w.streben || 0, cschienen: +w.cschienen || 0, erdung: w.erdung === 'ja' });
-  if (w.boden === 'ja') bodenmodul(b, s.g, { D: 500, G: Ti - 2 * P('stufe') - 6, y: s.yBoden - 15, mit: true });
+  if (w.boden === 'ja') bodenmodul(b, s.g, { D: 500, G: Ti - 2 * P('stufe') - 6, oben: s.yBoden - 1, mit: true });
   // F und D für die Kabelwege: bis vor die Anschlagflächen der hinteren Pfosten
   einrichten(b, { ...s, F: Ti - 86 }, w, { platz: PLATZ.px(w), felder: [PX_HE[H]], last: LAST.px(w), grob: !!o.grob });
   b.masse = { breite: B, hoehe: H + P('fuss') + (sockel ? 100 : 0), tiefe: Ti };
@@ -116,7 +117,7 @@ export function ntMiniBauen(w, o = {}) {
 }
 export function slimBauen(w, o = {}) {
   const b = beginnen('NT Box Slimline', o), he = +w.he, s = slimline(b, { he, luefter: w.luefter === 'ja', tuer: o.tueren === null ? 'ohne' : 'glas' });
-  einrichten(b, s, { ...w, verkabelung: 'nein' }, { platz: PLATZ.slim(), felder: [he], last: LAST.slim(w), grob: !!o.grob, frontboden: true });
+  einrichten(b, s, { ...w, verkabelung: 'nein' }, { platz: PLATZ.slim(), felder: [he], last: LAST.slim(w), grob: !!o.grob, frontboden: true, lade: false });
   b.ansichten = [...ntAnsichten(b.masse).filter(a => a.id !== 'hinten'), { id: 'hinten', name: 'Rückseite und Winkeltür', richtung: [-0.9, 0.25, -1.2] }];
   return b;
 }

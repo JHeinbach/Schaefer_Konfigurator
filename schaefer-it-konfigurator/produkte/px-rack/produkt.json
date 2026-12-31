@@ -827,10 +827,11 @@
    "then": {
     "c": "schublade",
     "only": [
-     "ohne"
+     "ohne",
+     "2"
     ]
    },
-   "message": "Die Schublade braucht zwei 19-Zoll-Ebenen."
+   "message": "Die Schublade mit 1 HE braucht zwei 19-Zoll-Ebenen."
   },
   {
    "when": [
@@ -849,6 +850,82 @@
     ]
    },
    "message": "Die Schublade mit 1 HE braucht mehr Tiefe."
+  },
+  {
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "server",
+      "wand"
+     ]
+    },
+    {
+     "c": "tiefe",
+     "in": [
+      "1000",
+      "1200"
+     ]
+    },
+    {
+     "c": "schublade",
+     "in": [
+      "1"
+     ]
+    }
+   ],
+   "then": {
+    "c": "schublade",
+    "set": "2"
+   },
+   "message": "Die Schublade mit 1 HE passt nur bis 640 mm Abstand der 19-Zoll-Ebenen, das sind Schränke bis 800 mm Tiefe."
+  },
+  {
+   "when": [
+    {
+     "c": "rueck",
+     "in": [
+      "1",
+      "wand"
+     ]
+    },
+    {
+     "c": "tiefe",
+     "in": [
+      "1000",
+      "1200"
+     ]
+    },
+    {
+     "c": "schublade",
+     "in": [
+      "1"
+     ]
+    }
+   ],
+   "then": {
+    "c": "schublade",
+    "set": "2"
+   },
+   "message": "Die Schublade mit 1 HE passt nur bis 640 mm Abstand der 19-Zoll-Ebenen, das sind Schränke bis 800 mm Tiefe."
+  },
+  {
+   "when": [
+    {
+     "c": "tiefe",
+     "in": [
+      "600",
+      "800"
+     ]
+    }
+   ],
+   "then": {
+    "c": "brand",
+    "not": [
+     "2"
+    ]
+   },
+   "message": "Der TITANUS mit 2 HE ist 670 mm tief und passt ab 1.000 mm Schranktiefe."
   },
   {
    "when": [
@@ -2816,7 +2893,7 @@
      "id": "ja",
      "name": "iQdata RMS 842+",
      "code": "ja",
-     "zusatz": "1 HE, 8 Sensoren"
+     "zusatz": "1 HE, 8 Anschlüsse, Sensoren extra"
     }
    ]
   }

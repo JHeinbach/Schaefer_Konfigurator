@@ -8,7 +8,7 @@ export const MODULE = [
   { id: 'schrank', fertig: true, links: 'Geräte', rechts: 'Eigenschaften', name: 'Schränke', symbol: 'schrank', text: 'Schränke bestücken', laden: () => import('./schrank/modul.js') },
   { id: 'klima', fertig: true, links: 'Lastfall', rechts: 'Ergebnis', name: 'Klima', symbol: 'klima', text: 'Luft und Temperatur simulieren', laden: () => import('./klima/modul.js') },
   { id: 'strom', fertig: true, links: 'Einstellungen', rechts: 'Ergebnis', name: 'Strom', symbol: 'strom', text: 'Einspeisung, USV, Energie, Kabel', laden: () => import('./strom/modul.js') },
-  { id: 'pruefung', name: 'Prüfung', symbol: 'pruefung', text: 'Alle Hinweise', laden: () => import('./pruefung/modul.js') },
+  { id: 'pruefung', fertig: true, links: 'Bereiche', rechts: 'Hinweis', name: 'Prüfung', symbol: 'pruefung', text: 'Alle Hinweise', laden: () => import('./pruefung/modul.js') },
   { id: 'angebot', fertig: true, links: 'Gliederung', rechts: 'Summen', name: 'Angebot', symbol: 'angebot', text: 'Stückliste und Preise', laden: () => import('./angebot/modul.js') },
   { id: 'zeigen', name: 'Zeigen', symbol: 'zeigen', text: 'Kunden zeigen, PDF und Export', laden: () => import('./zeigen/modul.js') },
 ];

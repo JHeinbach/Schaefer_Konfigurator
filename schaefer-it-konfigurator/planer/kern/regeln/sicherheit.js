@@ -20,7 +20,7 @@ export function sicherheitRegeln(p, raum) {
   const schraenke = n => `${de(n)} ${n === 1 ? 'Schrank' : 'Schränke'}`;
   aus.push(hinweis('potentialausgleich', 'info', 'Potentialausgleich', {
     wert: schraenke(klein + gross),
-    text: `${[gross && `${schraenke(gross)} mit 16 mm²`, klein && `${schraenke(klein)} mit 4 mm²`].filter(Boolean).join(' und ')} an den Potentialausgleich anschließen.${l.typen.some(t => t.schrank.produkt === 'is1-rack') ? ' Im IS-1 Rack ist das Erdungsset schon montiert.' : ''} Den Anschluss macht eine Elektrofachkraft.`,
+    text: `${gross && klein ? `${schraenke(gross)} mit 16 mm² und ${schraenke(klein)} mit 4 mm²` : `Mit ${gross ? 16 : 4} mm² Kupfer`} an den Potentialausgleich anschließen.${l.typen.some(t => t.schrank.produkt === 'is1-rack') ? ' Im IS-1 Rack ist das Erdungsset schon montiert.' : ''} Den Anschluss macht eine Elektrofachkraft.`,
     rechnung: [...(gross ? [['Schränke über 21 HE', `${de(gross)} Mal 16 mm² Kupfer`]] : []), ...(klein ? [['Schränke bis 21 HE', `${de(klein)} Mal 4 mm² Kupfer`]] : []), ['Geräte und Metallteile', 'mindestens 4 mm²']],
   }));
 
@@ -41,7 +41,7 @@ export function sicherheitRegeln(p, raum) {
   }
   const loescht = l.typen.filter(t => String(t.daten.v.brand) === '2');
   const ohne = l.typen.filter(t => !loescht.includes(t) && t.daten.s.watt > 0);
-  if (ohne.length) aus.push(hinweis('loeschung', 'info', 'Löschung klären', { text: 'Die Früherkennung meldet einen Brand, löscht ihn aber nicht. Bitte mit dem Brandschutz des Gebäudes klären, ob eine Gaslöschung nötig ist.' }));
+  if (ohne.length) aus.push(hinweis('loeschung', 'info', 'Löschung klären', { text: 'Eine Löschanlage gehört nicht zur Planung. Bitte mit dem Brandschutz des Gebäudes klären, ob eine Gaslöschung nötig ist.' }));
   else if (loescht.length) aus.push(hinweis('loeschung', 'ok', 'Löschung', { wert: 'eingebaut', text: `${aufzaehlen(loescht.map(t => t.name))}: Früherkennung und Löschung sind eingebaut.` }));
   return aus;
 }

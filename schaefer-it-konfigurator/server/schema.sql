@@ -85,3 +85,19 @@ CREATE TABLE IF NOT EXISTS planer_vorlagen (
   id text PRIMARY KEY, name text NOT NULL, notiz text NOT NULL DEFAULT '', daten text NOT NULL,
   besitzer uuid REFERENCES konten(id) ON DELETE SET NULL, besitzer_name text NOT NULL DEFAULT '', angelegt timestamptz NOT NULL DEFAULT now()
 );
+-- Kundenansicht (planer/server/freigabe.js): hash = SHA-256 des Schlüssels im Link, inhalt = bereinigte Kopie zum Zeitpunkt der Freigabe (leer nach dem Zurückziehen),
+-- stand = Version des Projekts dieser Kopie, kennwort = scrypt oder NULL
+CREATE TABLE IF NOT EXISTS planer_freigaben (
+  id uuid PRIMARY KEY, projekt text NOT NULL REFERENCES planer_projekte(id) ON DELETE CASCADE, hash text NOT NULL UNIQUE,
+  titel text NOT NULL, zeigt jsonb NOT NULL, raeume jsonb NOT NULL, kennwort text, bis timestamptz NOT NULL, zurueckgezogen timestamptz,
+  inhalt text NOT NULL DEFAULT '', stand integer NOT NULL, aufrufe integer NOT NULL DEFAULT 0, zuletzt timestamptz,
+  von uuid REFERENCES konten(id) ON DELETE SET NULL, von_name text NOT NULL DEFAULT '', angelegt timestamptz NOT NULL DEFAULT now(), geaendert timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS planer_freigaben_projekt ON planer_freigaben (projekt);
+-- Kommentare aus der Kundenansicht: einfacher Text, geprüft und gekürzt; antwort = Antwort von SCHÄFER
+CREATE TABLE IF NOT EXISTS planer_kommentare (
+  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, freigabe uuid NOT NULL REFERENCES planer_freigaben(id) ON DELETE CASCADE,
+  name text NOT NULL, text text NOT NULL, wo text NOT NULL DEFAULT '', am timestamptz NOT NULL DEFAULT now(),
+  antwort text NOT NULL DEFAULT '', antwort_am timestamptz, gelesen boolean NOT NULL DEFAULT false
+);
+CREATE INDEX IF NOT EXISTS planer_kommentare_freigabe ON planer_kommentare (freigabe, id);

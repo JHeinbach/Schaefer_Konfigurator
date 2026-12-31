@@ -1,6 +1,6 @@
 /* PX Rack: Artikel aus dem Rack-Katalog S. 55 (Netzwerk), 57 (Rückwand), 59 (Server), Zubehör S. 60/61.
    S. 57 nennt für 600 × 2.000 mit zwei Lochwinkeln die Nummern der Breite 800 (Druckfehler). Diese zwei Ausführungen bleiben ohne Nummer. */
-import { wahl, menge, mm, regelnAus, position, einzel, kopf, zeilen } from '../hilfen.mjs';
+import { wahl, menge, mm, regelnAus, position, einzel, kopf, zeilen, schubladeRegel } from '../hilfen.mjs';
 const N = zeilen(`600|1200|600|ja
 600|1200|800|ja
 600|1200|1000|ja
@@ -82,7 +82,7 @@ const chars = [
   menge('blenden', 'Blindblende 1 HE', 'innen', 20, 0, { step: 10 }),
   wahl('leuchte', 'LED-Innenleuchte', 'innen', 'nein', [['nein', 'ohne'], ['ja', 'mit Leuchte', '7,2 W, 945 lm']]),
   wahl('brand', 'Brandfrüherkennung', 'innen', 'ohne', [['ohne', 'ohne'], ['1', 'TITANUS RACK·SENS', '1 HE'], ['2', 'TITANUS RACK·SENS', '2 HE, mit Löschung']]),
-  wahl('monitoring', 'Überwachung', 'innen', 'nein', [['nein', 'ohne'], ['ja', 'iQdata RMS 842+', '1 HE, 8 Sensoren']]),
+  wahl('monitoring', 'Überwachung', 'innen', 'nein', [['nein', 'ohne'], ['ja', 'iQdata RMS 842+', '1 HE, 8 Anschlüsse, Sensoren extra']]),
 ];
 
 /* ---------- Regeln ---------- */
@@ -92,8 +92,11 @@ const bei = (c, ...werte) => ({ c, in: werte });
 // Rack-Katalog S. 55 und 57, Spalte „Lüfteranzahl max.“
 r([bei('tiefe', '600')], { c: 'luefter', not: ['3'] }, 'Bei 600 mm Tiefe sind höchstens 4 Lüfter vorgesehen.');
 r([bei('breite', '600'), bei('hoehe', '1600')], { c: 'luefter', not: ['3'] }, 'Bei 600 mm Breite und 34 HE sind höchstens 4 Lüfter vorgesehen.');
-r([bei('ebenen', '1')], { c: 'schublade', only: ['ohne'] }, 'Die Schublade braucht zwei 19-Zoll-Ebenen.');
+r([bei('ebenen', '1')], { c: 'schublade', only: ['ohne', '2'] }, 'Die Schublade mit 1 HE braucht zwei 19-Zoll-Ebenen.');
 r([bei('tiefe', '600')], { c: 'schublade', only: ['ohne', '2'] }, 'Die Schublade mit 1 HE braucht mehr Tiefe.');
+const lade2 = schubladeRegel(['1000', '1200']);
+for (const w of [bei('art', 'server', 'wand'), bei('rueck', '1', 'wand')]) rules.push({ ...lade2, when: [w, ...lade2.when] });
+r([bei('tiefe', '600', '800')], { c: 'brand', not: ['2'] }, 'Der TITANUS mit 2 HE ist 670 mm tief und passt ab 1.000 mm Schranktiefe.');
 for (const c of ['fachboeden', 'auszugboeden']) {
   r([bei('ebenen', '1')], { c, max: 0 }, 'Dieser Fachboden braucht zwei 19-Zoll-Ebenen.');
   r([bei('tiefe', '600')], { c, max: 0 }, 'Der Ebenenabstand von 347 mm ist für diesen Fachboden zu klein.');

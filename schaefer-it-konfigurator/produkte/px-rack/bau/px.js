@@ -124,7 +124,7 @@ function dach(b, m, luefterZahl) {
   const loecher = [rechteck(b0, B / 2 - hb, b1, B / 2 + hb, 3)];
   felder.forEach(([r, x], i) => {
     if (besetzt.has(i)) loecher.push(vieleck(achteck(r, x + B / 2, sw)));
-    else if (!b.fern) for (const p of [-1, 1]) for (const q of [-1, 1]) loecher.push(kreis(r + p * 52.5, x + B / 2 + q * 52.5, 4.5));
+    if (!b.fern) for (const p of [-1, 1]) for (const q of [-1, 1]) loecher.push(kreis(r + p * 52.5, x + B / 2 + q * 52.5, besetzt.has(i) ? 9.4 : 4.5)); // bei eingebautem Lüfter liegt der Schraubenkopf im Blech
   });
   if (!b.fern) loecher.push(...linien.flatMap(laserlinien));
   b.wanne('Dach', STOFF, { o: [-B / 2, y, -T / 2], u: Z, v: X, b: T, h: B, t, r: 1.5, kanten: blenden(K), ecken: true, loecher, in: g });
@@ -235,7 +235,7 @@ function tuer(b, q, { id, name, art, x0, w, y, h, z, links = false, mitGriff = t
   // Scharniere: schwarze Blöcke nur oben und unten, in der Ecke der Umkantung
   const [bh, ba] = M('band'), s = links ? 1 : -1;
   for (const yy of [ba, h - ba - bh]) {
-    b.kasten('Scharnier', 'schwarz', Math.min(s * 2, s * 15), Math.max(s * 2, s * 15), yy, yy + bh, -17, -t, { r: 2, achse: 'y', in: d });
+    b.kasten('Scharnier', 'schwarz', Math.min(s * 2, s * 15), Math.max(s * 2, s * 15), yy, yy + bh, -17, -t, { r: 2, achse: 'y', loecher: b.fern ? [] : [kreis(8, 6.5, 5.2)], in: d });
     if (!b.fern) b.zylinder('Scharnierstift', 'edelstahl', 5, bh + 8, [s * 8.5, yy - 4, -9], 'y', { in: d, still: true });
   }
   if (erdung) erdungsleitung(b, d, [[s * 60, 90, -4], [s * 60, 45, -24], [s * 26, 30, -30], [s * 6, 60, -28]]);
@@ -245,7 +245,7 @@ function verschluss(b, d, x, y, s) {
   const gg = b.gruppe('Griff', [0, 0, 0], { in: d });
   griff(b, gg, x, y, 'standard', { aufdruck: true });
   const yv = y + mass('is1', 'griffAchse');
-  b.dreh('Vorreiber Gehäuse', 'zink', [[24, 12, 12], [30, 7, 21.6]], [x, yv, -20], 'z', { in: gg, still: true });
+  b.dreh('Vorreiber Gehäuse', 'zink', [[24, 12, 12], [30, 5.4, 21.6]], [x, yv, -20], 'z', { in: gg, still: true });
   b.kasten('Vorreiber Zunge', 'zink', Math.min(x + s * 45, x - s * 12), Math.max(x + s * 45, x - s * 12), yv - 9, yv + 9, -28, -25, { r: 3, achse: 'z', in: gg });
   if (b.fern) return;
   b.dreh('Sechskantmutter', 'zink', [[13, 5]], [x, yv, -33], 'z', { in: gg, still: true });

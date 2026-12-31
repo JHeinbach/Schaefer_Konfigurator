@@ -22,14 +22,16 @@ export const heVon = (id, w = {}) => TECHNIK[id]?.he ?? (id === 'xr' && w.rangie
 export const nameVon = id => (TECHNIK[id] || EINBAU[id])?.name || id;
 export const lesen = t => String(t || '').split('.').map(x => /^(\d{1,3})([a-z][a-z0-9])$/.exec(x)).filter(m => m && (TECHNIK[m[2]] || EINBAU[m[2]])).map(m => ({ he: +m[1], id: m[2] }));
 export const schreiben = l => [...l].sort((a, b) => a.he - b.he).map(x => `${x.he}${x.id}`).join('.');
-/** Größte Einbautiefe ab der vorderen 19-Zoll-Ebene; 60 mm bleiben hinten für Stecker und Kabel. Andere Schränke als das IS-1 geben ihren Wert als w.platzTiefe mit (planbar.js: platzTiefe(v)) */
-export const platzTiefe = w => Number(w.platzTiefe) || Number(w.tiefe) - 3 - (w.art?.startsWith('colo') && w.breite === '600' && w.tiefe === '1200' ? 162 : 112) - 60;
+/** Größte Einbautiefe ab der vorderen 19-Zoll-Ebene; 60 mm bleiben hinten für Stecker und Kabel. Mit dem vertikalen Kabelmanager sitzt die vordere Ebene auf 162 statt 112 mm (Rack-Katalog S. 33). Andere Schränke als das IS-1 geben ihren Wert als w.platzTiefe mit (planbar.js: platzTiefe(v)) */
+export const platzTiefe = w => Number(w.platzTiefe) || Number(w.tiefe) - 3 - (w.kabel === 'manager' || (w.art?.startsWith('colo') && w.breite === '600' && w.tiefe === '1200') ? 162 : 112) - 60;
 /** Gilt für diesen Schrank die Tiefe des IS-1? Andere Schränke bringen eine eigene platzTiefe mit */
 const wieIs1 = ({ platzTiefe: eigen, ...ohne }) => !eigen || Number(eigen) === platzTiefe(ohne);
-/** Höhe der Dokumentenschublade: Die mit 1 HE passt nur bis 640 mm Ebenenabstand, tiefere IS-1 Racks (ab 900 mm) bekommen die mit 2 HE */
+/** Höhe der Dokumentenschublade (Rack-Katalog S. 85): Die mit 1 HE ist 485 mm tief, braucht zwei 19-Zoll-Ebenen und passt nur bis 640 mm Abstand. Alle anderen Schränke bekommen die mit 2 HE, ihr reicht eine Ebene */
 export function schubladeHe(w) {
   if (Number(w.schublade) === 2) return 2;
-  return wieIs1(w) && mass('is1', 'ebene')[w.tiefe] > mass('ein', 'schubladeEbene') ? 2 : 1;
+  // PX Netzwerkschrank mit geteilter Rücktür: 547 mm bei jeder Tiefe (Rack-Katalog S. 55)
+  const abstand = w.ebenen === '1' ? 0 : w.art === 'netzwerk' && w.rueck === '2' ? 547 : mass('is1', 'ebene')[w.tiefe] || 0;
+  return abstand >= 485 && abstand <= mass('ein', 'schubladeEbene') ? 1 : 2;
 }
 /** Warum ein Gerät nicht in dieses Rack passt, sonst '' */
 export function hindernis(id, w) { const t = TECHNIK[id]; if (!t) return ''; const p = platzTiefe(w); if (t.tiefe <= p) return ''; const { platzTiefe: eigen, ...ohne } = w, n = wieIs1(w) ? ['800', '900', '1000', '1200'].find(T => t.tiefe <= platzTiefe({ ...ohne, tiefe: T })) : null; return `${t.tiefe.toLocaleString('de-DE')} mm tief, dafür braucht das Rack ${n ? `${Number(n).toLocaleString('de-DE')} mm` : 'mehr'} Tiefe.`; }

@@ -257,7 +257,7 @@ function sideTueren(b, k, id) {
   const l0 = I('tuerLuft');
   const lage = tuerLage(A);
   const w = C - 2 * l0;
-  const gemeinsam = { x0: -C / 2 + l0, w, y0: y0 + lage.u, h: lage.h, z: F / 2 + I('tuerVor'), griffY: lage.griffY, scharnierY: lage.scharnierY, schliessY: lage.schliessY };
+  const gemeinsam = { x0: -C / 2 + l0, w, y0: y0 + lage.u, h: lage.h, z: F / 2 + I('tuerVor'), griffY: lage.griffY, scharnierY: lage.scharnierY, schliessY: lage.schliessY, oeffnung: o.oeffnung };
   const vorn = 'OH'.includes(o.bauform) ? 'loch' : 'zu';
   const hinten = 'OY'.includes(o.bauform) ? 'loch' : 'zu';
   const yb = lage.h * 0.72;
@@ -267,7 +267,8 @@ function sideTueren(b, k, id) {
   tuer(b, { g: rueck, lack: stoff }, { id: id + 'h', name: 'Rücktür', art: hinten, ...gemeinsam });
 }
 
-/** Seitenbleche: Ausblasfenster vorn, Ansaugöffnung hinten, je nach Bauform. Sie liegen in der Stufe des Rahmens */
+/** Seitenbleche: Ausblasfenster vorn, Ansaugöffnung hinten, je nach Bauform. Sie liegen in der Stufe des Rahmens.
+    o.wand = Seite mit angesetzter Seitenwand (1 rechts): Dort ist das Blech in der Mitte geteilt und lässt Platz für die Fuge der zweiteiligen Seitenwand und ihre Verschlüsse */
 function sideWaende(b, k) {
   const { g, C, G, BH, F, p, y0, stoff, o, ys } = k;
   const bl = G - 2;
@@ -278,6 +279,11 @@ function sideWaende(b, k) {
     if (o.technik && s < 0) continue;
     const w = b.gruppe('Seitenblech', [s * (C / 2 - 2), y0 + p + 1, s > 0 ? G / 2 - 1 : -G / 2 + 1], { dreh: [0, s > 0 ? 90 : -90, 0], in: g });
     const x = a => (s > 0 ? a : bl - a);
+    if (o.wand === s) {
+      const fuge = 44;
+      for (const a of [0, (bl + fuge) / 2]) b.wanne('Seitenblech', stoff, { o: [a, 0, 0], b: (bl - fuge) / 2, h: hS, t: 1, r: 1, kanten: { links: [15], rechts: [15], oben: [15], unten: [15] }, in: w });
+      continue;
+    }
     const loecher = [];
     if ('CY'.includes(o.bauform)) for (const y of ys) loecher.push(feldMitte(x(fb / 2 + 26), y - y0 - p - 1, fb, fh, 8));
     if ('CH'.includes(o.bauform)) loecher.push(feldMitte(x(bl - 26 - schlitz / 2), hS / 2, schlitz, hS - 260, 8));

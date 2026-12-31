@@ -97,10 +97,12 @@ for (const id of IDS) {
   });
 }
 
-test('Einbauten, die nicht gehen, bleiben draußen: Rangierpanel hinter der Glastür, Schublade ohne zweite Ebene', () => {
-  const b = planbar('nt-box').bauen({ ...werte('nt-box'), rangier: 1, schublade: '2' });
+test('Einbauten, die nicht gehen, bleiben draußen: Rangierpanel hinter der Glastür, Schublade 1 HE ohne zweite Ebene', () => {
+  const b = planbar('nt-box').bauen({ ...werte('nt-box'), rangier: 1, schublade: '1' });
   assert.equal(b.plan.plaetze.length, 0);
   assert.equal(b.hinweise.length, 2);
+  // der mit 2 HE reicht eine Ebene (Rack-Katalog S. 85)
+  assert.equal(planbar('nt-box').bauen({ ...werte('nt-box'), schublade: '2' }).plan.plaetze.length, 1);
 });
 test('PX Rack: Beispielkabel gehen durch kein Bauteil', () => {
   for (const [breite, tiefe] of [['600', '800'], ['800', '1000']]) {

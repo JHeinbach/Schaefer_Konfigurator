@@ -161,7 +161,7 @@ function seitenrahmen(b, { H, k, zv, zh, g }) {
     profil(b, 'Rahmenstiel hinten', STOFF, { o: [x, yu + h, za], u, v: Z, lang: Y, laenge: ls - 2 * h, punkte: [[14, 0], [0, 0], [0, 28]].reverse(), t, r: 1.25, loecher: [schlitze, null], in: g });
     profil(b, 'Vertikalstrebe', 'zink', { // in der Mitte ein Schlitz für die Vorreiberzunge
       o: [x, yu, zv - STREBE_VOR], u, v: NZ, lang: Y, laenge: ls, punkte: [[0, st], [0, 0], [sb, 0], [sb, st]], t, r: 1.25, in: g,
-      loecher: b.fern ? null : [[feldMitte(ls / 2, st - ZUNGE - 1.25, 26, 5)], [22, ls / 2, ls - 22].map(a => kreis(a, sb / 2, 5)), [feldMitte(ls / 2, ZUNGE + 1.25, 26, 5)]],
+      loecher: b.fern ? null : [[feldMitte(ls / 2, st - ZUNGE - 1.5, 26, 5)], [22, ls / 2, ls - 22].map(a => kreis(a, sb / 2, 5)), [feldMitte(ls / 2, ZUNGE + 1.5, 26, 5)]],
     });
   }
 }

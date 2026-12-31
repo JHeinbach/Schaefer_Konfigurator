@@ -1,4 +1,6 @@
-/* Modul pruefung: Platzhalter, wird vom zuständigen Auftrag ausgebaut (docs/PLANER-ARCHITEKTUR.md) */
-import { html, Leer } from '../ui.js';
-const Flaeche = () => html`<${Leer} titel="Im Aufbau" />`;
-export default { Flaeche };
+/* Modul Prüfung: Bereiche links, alle Hinweise in der Mitte, der gewählte Hinweis rechts (Rechenkern: ../../kern/pruefung.js und ../../kern/regeln/) */
+import { Flaeche } from './flaeche.js';
+import { Links } from './links.js';
+import { Rechts } from './rechts.js';
+
+export default { Links, Flaeche, Rechts };

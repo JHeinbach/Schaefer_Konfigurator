@@ -6,7 +6,7 @@
    luft: offene Fläche geteilt durch die ganze Außenfläche dieser Seite, aus dem Maßregister gerechnet.
    Bürstenleisten lassen wenig Luft durch; angenommen sind 10 % ihrer Öffnung (Klasse A).
    ===================================================================== */
-import { pxBauen, ntBoxBauen, ntMiniBauen, slimBauen, PLATZ, LAST } from '../schrank-produkt.js';
+import { pxBauen, ntBoxBauen, ntMiniBauen, slimBauen, PLATZ, LAST, STECKER, SCHUBLADE } from '../schrank-produkt.js';
 import { PX_HE } from '../px.js';
 import { mass } from '../masse.js';
 
@@ -23,7 +23,9 @@ const anteil = (offen, breite, laenge) => Math.min(1, Math.round(offen / (breite
 /** Gründe wie in einbautenPruefen() in ../schrank-produkt.js */
 const KEIN_RANGIER = { xr: 'Vor der 19-Zoll-Ebene ist bis zur Tür zu wenig Platz.' };
 const KEIN_AUSZUG = { xa: 'Passt nicht zum Abstand der 19-Zoll-Ebenen.' };
-const KEINE_LADE = { xs: 'Braucht zwei 19-Zoll-Ebenen und 485 mm Platz.' };
+/** Ohne passende zweite Ebene wird die Schublade mit 2 HE geplant (schubladeHe in ../belegung.js); platz = platzTiefe des Schranks */
+const lade = platz => (platz + STECKER >= SCHUBLADE[2] ? {} : { xs: `Braucht ${SCHUBLADE[2]} mm Platz hinter der 19-Zoll-Ebene.` });
+const KEINE_LADE = { xs: 'Die 19-Zoll-Ebene steht hier senkrecht.' };
 const KEIN_BODEN = { xf: 'Passt nicht zum Abstand der 19-Zoll-Ebenen.' };
 
 /* ---------- PX Rack ---------- */
@@ -106,7 +108,7 @@ export const SCHRAENKE = {
     aufstellung: 'boden',
     masse: v => ({ breite: Number(v.breite), hoehe: pxHoehe(v), tiefe: Number(v.tiefe) }),
     felder: v => [PX_HE[v.hoehe] || 43],
-    ohne: v => (v.tiefe === '600' ? { ...KEINE_LADE, ...KEIN_AUSZUG, ...KEIN_BODEN } : {}),
+    ohne: v => (v.tiefe === '600' ? { ...lade(PLATZ.px(v)), ...KEIN_AUSZUG, ...KEIN_BODEN } : {}),
     platzTiefe: PLATZ.px,
     traglast: LAST.px,
     luft: pxLuft,
@@ -118,7 +120,7 @@ export const SCHRAENKE = {
     aufstellung: 'wand',
     masse: boxMasse,
     felder: v => [Number(v.he)],
-    ohne: () => ({ ...KEIN_RANGIER, ...KEINE_LADE, ...KEIN_AUSZUG }),
+    ohne: v => ({ ...KEIN_RANGIER, ...lade(PLATZ.box(v)), ...KEIN_AUSZUG }),
     platzTiefe: PLATZ.box,
     traglast: LAST.box,
     luft: v => ntLuft(v, boxTiefe(v), T('hoehe')[v.he]),
@@ -131,7 +133,7 @@ export const SCHRAENKE = {
     aufstellung: 'boden',
     masse: () => ({ breite: T('breite'), hoehe: T('miniHoehe')[0], tiefe: 600 }),
     felder: () => [18],
-    ohne: v => ({ ...KEIN_RANGIER, ...(v.ebene2 === 'ja' ? {} : KEINE_LADE), ...KEIN_AUSZUG }),
+    ohne: () => ({ ...KEIN_RANGIER, ...lade(PLATZ.mini()), ...KEIN_AUSZUG }),
     platzTiefe: PLATZ.mini,
     traglast: LAST.mini,
     luft: v => ntLuft(v, 600, T('miniHoehe')[1], v.tuer === 'loch' ? miniTuer() : 0),

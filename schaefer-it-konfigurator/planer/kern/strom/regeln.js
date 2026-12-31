@@ -43,7 +43,7 @@ export function stromRegeln(p, raum) {
 
   // Ein Weg oder ein Netzteil
   if (v.zweiWege) {
-    const ein = v.verbraucher.filter(x => x.art === 'rack' && x.wege === 1);
+    const ein = v.verbraucher.filter(x => x.art === 'rack' && x.wege === 1 && String(schrankVon(p, x.schrank)?.werte.pdus ?? '1') !== '0');   // ganz ohne PDU meldet schon die Regel „Steckdosenleisten“
     const typen = [...new Set(ein.map(x => x.schrank))].map(id => schrankVon(p, id));
     if (ein.length) aus.push({ id: 'strom-weg-b', bereich: 'strom', art: 'warnung', titel: 'Zweiter Stromweg fehlt', wert: mehr(ein.length, 'Schrank', 'Schränke'), text: `${namen(ein.map(x => x.name))}: nur eine Zuleitung. Fällt Weg A aus, steht die Technik.`, ziel: { art: ein[0].schrank && raum.objekte.some(o => o.id === ein[0].id) ? 'objekt' : 'platz', id: ein[0].id }, vorschlag: typen.length === 1 && String(typen[0].werte.pdus) === '1' ? { titel: 'Zweite PDU einbauen', befehl: 'schrank.aendern', args: { schrank: typen[0].id, werte: { pdus: '2' } } } : null });
     const knapp = v.verbraucher.filter(x => x.kwEinWeg !== null && x.kwEinWeg !== undefined && x.wege === 2 && x.watt > x.kwEinWeg * 1000 * 1.001);
@@ -72,7 +72,7 @@ export function stromRegeln(p, raum) {
   if (lang.length) aus.push({ id: 'strom-leitung', bereich: 'strom', art: 'warnung', titel: 'Zuleitung', wert: mehr(lang.length, 'Kabel', 'Kabel'), text: `${namen(lang.map(a => a.v.name))}: Strom oder Spannungsfall passt mit keinem üblichen Querschnitt.`, quelle: 'DIN VDE 0298-4' });
 
   const g = gesetz(p, raum, energie(p, raum));
-  if (g.betroffen) { const l = g.punkte.filter(x => x.art === 'warnung'); aus.push({ id: 'strom-gesetz', bereich: 'strom', art: 'info', titel: 'Energieeffizienzgesetz', wert: `${de(g.leistung)} kW`, text: `Ab ${g.schwelle} kW gilt das Gesetz.${l.length ? ` Noch offen: ${l.map(x => x.name).join(', ')}.` : ''}`, quelle: g.name }); }
+  if (g.betroffen) { const l = g.punkte.filter(x => x.art === 'warnung'); aus.push({ id: 'strom-gesetz', bereich: 'strom', art: 'info', titel: 'Energieeffizienzgesetz', wert: `${de(g.leistung)} kW`, text: `${p.raeume.length > 1 ? 'Alle Räume im Angebot zählen zusammen. ' : ''}Ab ${g.schwelle} kW gilt das Gesetz.${l.length ? ` Noch offen: ${l.map(x => x.name).join(', ')}.` : ''}`, quelle: g.name }); }
   return aus;
 }
 
@@ -87,7 +87,7 @@ export function kabelRegeln(p, raum) {
     const strom = voll[0].art === 'strom';
     const vorschlag = strom && w.stromtrasse !== 'ja' && Number(raum.hoehe) >= Number(w.hoehe) + 400 ? { titel: 'Strom über die Schränke', befehl: 'raum.aendern', args: { raum: raum.id, w: { stromtrasse: 'ja' } } }
       : !strom && w.trasse !== 'ohne' && w.trassenbreite !== '300' ? { titel: 'Trasse 300 mm', befehl: 'raum.aendern', args: { raum: raum.id, w: { trassenbreite: '300' } } } : null;
-    aus.push({ id: 'kabel-trasse', bereich: 'kabel', art: 'warnung', titel: 'Kabelweg zu voll', wert: `${de(100 * voll[0].anteil)} %`, text: `${namen(voll.map(t => t.name))}. Mit 30 % Reserve passen nicht alle Kabel hinein.`, vorschlag, quelle: 'Platzbedarf d² je Kabel, 30 % Reserve (OBO Leitfaden Kabeltragsysteme)' });
+    aus.push({ id: 'kabel-trasse', bereich: 'kabel', art: 'warnung', titel: 'Kabelweg zu voll', wert: `${de(100 * voll[0].anteil)} %`, text: `${namen(voll.map(t => t.name))}. Mit 30 % Reserve passen nicht alle Kabel hinein.`, vorschlag, quelle: 'Platzbedarf d² je Kabel, 30 % Reserve (Leitfaden für Kabeltragsysteme)' });
   }
   const offen = k.offen.filter(t => /ohne/.test(t));
   if (offen.length) aus.push({ id: 'kabel-ports', bereich: 'kabel', art: 'info', titel: 'Datenanschlüsse', wert: '', text: offen.join(' ') });

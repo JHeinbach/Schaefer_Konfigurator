@@ -1,10 +1,11 @@
 /* =====================================================================
    Prüfregeln: Ist alles dabei, was zusammengehört?
    ---------------------------------------------------------------------
-   leer · pdumontage · leckage je Raum, aufgestellt · varianten für das ganze Projekt (projektRegeln)
+   leer · pdumontage · leckage je Raum, aufgestellt · varianten · angebotsluecken für das ganze Projekt (projektRegeln)
    ===================================================================== */
 import { bewertung } from '../produkte.js';
 import { orteVon } from '../modell.js';
+import { luecken } from '../stueckliste.js';
 import { PROJEKT_REGELN, REGELN } from '../pruefung.js';
 import { aufzaehlen, de, hinweis } from './hinweis.js';
 import { lageVon } from './lage.js';
@@ -48,7 +49,13 @@ export function projektRegeln(p) {
   for (const r of p.raeume) if (r.imAngebot) gruppen.set(r.varianteVon || r.id, [...(gruppen.get(r.varianteVon || r.id) || []), r]);
   for (const [id, l] of gruppen) {
     if (l.length < 2) continue;
-    aus.push(hinweis('varianten', 'warnung', 'Zwei Varianten im Angebot', { id: `varianten-${id}`, text: `${aufzaehlen(l.map(r => r.name))} sind Alternativen und stehen gleichzeitig im Angebot.`, ziel: { art: 'raum', id: l[0].id }, vorschlag: { titel: `Nur ${l[0].name}`, befehl: 'raum.varianteWaehlen', args: { raum: l[0].id } } }));
+    aus.push(hinweis('varianten', 'warnung', 'Zwei Varianten im Angebot', { id: `varianten-${id}`, text: `${aufzaehlen(l.map(r => r.name))} sind Alternativen und stehen gleichzeitig im Angebot.`, ziel: { art: 'raum', id: l[0].id }, vorschlag: { titel: `Nur ${l[0].name}`, befehl: 'raum.varianteWaehlen', args: { raum: l[0].id }, nurEinzeln: true } }));
+  }
+  const offen = p.raeume.some(r => r.imAngebot) ? luecken(p) : [];
+  if (offen.length) {
+    aus.push(hinweis('angebotsluecken', 'info', offen.length === 1 ? 'Eine Lücke im Angebot' : `${de(offen.length)} Lücken im Angebot`, {
+      text: `${offen.slice(0, 3).map(x => x.titel).join(', ')}${offen.length > 3 ? ` und ${offen.length === 4 ? 'eine weitere' : `${de(offen.length - 3)} weitere`}` : ''}.`, bereichOeffnen: 'angebot', rechnung: offen.slice(0, 12).map((x, i) => [de(i + 1), x.titel]),
+    }));
   }
   return aus;
 }

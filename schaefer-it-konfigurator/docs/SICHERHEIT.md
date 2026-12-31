@@ -101,3 +101,16 @@ Erzeugte Schlüssel: 12 Zeichen aus 32 (60 Bit, `crypto.randomBytes`). Selbst ge
 - **Erstes Konto:** Der Einladungslink steht nur in der Konsole beim ersten Start; danach Zwei-Faktor einrichten (Pflicht).
 - **Überwachen:** `/api/status`; im Log auf `Tagesgrenze erreicht` und viele 429 achten. Regelmäßig `npm audit` und Node-24-Updates.
 - **Vercel (Übergang):** `DATABASE_URL`, `BLOB_READ_WRITE_TOKEN`, `GEHEIMNIS` sind Pflicht; https gilt dort immer. Blob ist öffentlich (Abschnitt 2).
+
+## 12. IT-Planer: Kundenansicht über einen Link
+
+`/planer/ansicht/<schlüssel>` zeigt einem Kunden eine Planung ohne Anmeldung (`planer/server/freigabe.js`, Tests in `tests/planer-zeigen.test.mjs`).
+
+- **Bereinigte Kopie statt Projekt:** Beim Freigeben baut der Server aus einer festen Liste erlaubter Felder eine neue Kopie (`planer/kern/zeigen/freigabe.js`). Neue Felder im Datenmodell gehen nicht von selbst mit. Nie enthalten: Preise, Angebot, freie Positionen, Kunde, Ort, Notizen, Vortragsnotizen, Annahmen (außer der Zulufttemperatur, wenn die Luft gezeigt wird), Freitextmerkmale wie Gravuren, unbenutzte Schränke, nicht gewählte Räume. Eigene Namen, Leistung, Bestückung, Zahlen und Stückliste nur, wenn sie freigegeben sind. Kennungen werden ersetzt.
+- **Schlüssel:** 192 Bit Zufall, gespeichert nur als SHA-256. Der Link ist deshalb nur beim Anlegen zu sehen; ein neuer Link macht den alten sofort ungültig.
+- **Einheitliche Antwort:** Falscher, abgelaufener und zurückgezogener Link sowie Projekt im Papierkorb bekommen denselben Fehler. 30 Fehlversuche je Netz in 15 Minuten sperren weitere Versuche.
+- **Kennwort (freiwillig):** scrypt wie bei den Konten, 10 Versuche je Netz und 60 je Link in 15 Minuten. Danach gilt 12 Stunden ein signierter Ausweis, gebunden an Link und Kennwort; das Kennwort selbst bleibt nicht im Browser.
+- **Laufzeit:** immer befristet (Vorgabe 30, höchstens 365 Tage). Zurückziehen löscht die Kopie sofort, abgelaufene werden 30 Tage später beim nächsten Öffnen der Liste geleert.
+- **Kommentare:** nur Text, ohne Steuer- und Richtungszeichen, höchstens 1.500 Zeichen, 10 je Netz in 15 Minuten, 60 je Link und Tag, 300 je Link. Die Oberfläche setzt sie nie als HTML ein. Der Kunde sieht Antworten ohne Namen des Mitarbeiters.
+- **Antworten** mit `no-store` und `noindex`; der Schlüssel steht nur in der Adresse der Seite, nie in Adressen von Schnittstellen.
+- **Restrisiken:** Wer den Link hat, sieht die Ansicht und die Kommentare; für vertrauliche Planungen ein Kennwort auf anderem Weg mitgeben. Der Schlüssel steht in der Adresse der Seite und damit im Browserverlauf des Kunden und in Zugriffsprotokollen des Proxys. Was ein Kunde einmal geladen hat, lässt sich nicht zurückholen. Eigene Überschriften und Texte der Szenen gehen im Wortlaut hinaus. Ist `ZUGANG_PASSWORT` gesetzt, braucht auch der Kunde dieses Passwort.

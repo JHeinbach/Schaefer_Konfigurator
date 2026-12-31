@@ -8,19 +8,20 @@
    grundflaeche(…)               Rechteck einer gedrehten Grundfläche in Raumkoordinaten
    ===================================================================== */
 import { TECHNIK, techVon } from './technik.js';
-import { belegung, schreiben } from '../../werkzeug/bau/belegung.js';
+import { belegung, schreiben, schubladeHe } from '../../werkzeug/bau/belegung.js';
 import { PDU_REIHEN, RUECKLUFT, bedarf, kuehlerDaten, pduFuer, pduPruefen } from '../../werkzeug/bau/auslegung.js';
 import { kuehler, kuehlleistung } from '../../werkzeug/bau/kuehldaten.js';
 import { pduReihe } from '../../werkzeug/bau/raumplan.js';
 import { einbetten, planbar } from '../../werkzeug/bau/planbar.js';
 import { fertig } from './produkte.js';
+import { UMLUFT } from './luft/annahmen.js';
 import { geraeteAnmelden } from './geraete.js';
 import { merken } from './merken.js';
 
 /** Merkmale, die sich aus der Bestückung ergeben: SCHÄFER-Einbauten sind Artikel und werden im Schrank gezählt */
-export function einbauMerkmale(bestueckung, zaehlt = {}) {
+export function einbauMerkmale(bestueckung, zaehlt = {}, werte = {}) {
   const n = id => bestueckung.filter(e => e.geraet === id).length;
-  return { rangier: n('xr'), buerstenblenden: n('xb'), auszugboeden: n('xa'), fachboeden: n('xf'), schublade: n('xs') ? '1' : 'ohne', leuchte: n('xl') ? 'ja' : 'nein', brand: n('xt') ? '1' : 'ohne', monitoring: n('xm') ? 'ja' : 'nein', blenden: n('x0'), ...Object.fromEntries(Object.entries(zaehlt).map(([id, merkmal]) => [merkmal, n(id)])) };
+  return { rangier: n('xr'), buerstenblenden: n('xb'), auszugboeden: n('xa'), fachboeden: n('xf'), schublade: n('xs') ? String(schubladeHe({ ...werte, schublade: '' })) : 'ohne', leuchte: n('xl') ? 'ja' : 'nein', brand: n('xt') ? '1' : 'ohne', monitoring: n('xm') ? 'ja' : 'nein', blenden: n('x0'), ...Object.fromEntries(Object.entries(zaehlt).map(([id, merkmal]) => [merkmal, n(id)])) };
 }
 const alsText = bestueckung => schreiben(bestueckung.map(e => ({ he: e.he, id: e.geraet })));
 
@@ -41,7 +42,7 @@ const bedarfMit = (plaetze, pdus) => bedarf(plaetze, { wege: String(pdus) === '1
 /** Werte eines Schranks; geraete = Liste der eigenen Geräte (nur für die Merkregel: ändert sie sich, wird neu gerechnet) */
 const werteGemerkt = merken((schrank, geraete) => {
   void geraete;
-  const v = { ...fertig(schrank.produkt, schrank.werte), ...einbauMerkmale(schrank.bestueckung, planbar(schrank.produkt)?.zaehlt), bestueckung: alsText(schrank.bestueckung) };
+  const w = fertig(schrank.produkt, schrank.werte), v = { ...w, ...einbauMerkmale(schrank.bestueckung, planbar(schrank.produkt)?.zaehlt, w), bestueckung: alsText(schrank.bestueckung) };
   if (!felderVon(schrank.produkt, v).length) return v;
   const b = belegungMit(schrank, { ...v, blenden: v.blenden }), reihe = v.pdus && v.pdus !== '0' ? pduReihe(v.pduart) : null;
   if (schrank.auto.pdu && reihe) v.pduart = pduFuer(reihe, bedarfMit(b.plaetze, v.pdus)).nr;
@@ -122,6 +123,7 @@ const raumGemerkt = merken((raum, schraenke, geraete, p) => {
     ...raum.objekte.filter(o => o.art === 'tuer').map(o => ({ id: o.id, art: 'T', a: o.wand, b: o.pos / 100, weite: o.breite, fest: true })),
     ...raum.objekte.filter(o => o.art === 'saeule' || o.art === 'block').map(o => { const f = grundflaeche(o, o); return { id: o.id, art: 'S', a: (f.x0 + f.x1) / 200, b: (f.z0 + f.z1) / 200, breite: f.x1 - f.x0, tiefe: f.z1 - f.z0, hoehe: o.hoehe, name: o.name || (o.art === 'block' ? 'Gesperrte Fläche' : ''), fest: true }; }),
     ...freieObjekte(p, raum).filter(o => o.eintrag.aufstellung !== 'wand' || !(o.objekt.y > 1800)).map(o => { const f = grundflaeche(o.objekt, o.masse); return { id: o.objekt.id, art: 'S', a: (f.x0 + f.x1) / 200, b: (f.z0 + f.z1) / 200, breite: f.x1 - f.x0, tiefe: f.z1 - f.z0, name: o.name, unsichtbar: true, fest: true }; }),
+    ...(raum.klima?.geraete || []).map(g => { const f = grundflaeche(g, UMLUFT); return { id: g.id, art: 'S', a: (f.x0 + f.x1) / 200, b: (f.z0 + f.z1) / 200, breite: f.x1 - f.x0, tiefe: f.z1 - f.z0, hoehe: UMLUFT.hoehe, name: g.name || 'Umluftgerät', fest: true }; }),
   ];
   return {
     ...w, raumbreite: raum.breite, raumtiefe: raum.tiefe, raumhoehe: String(raum.hoehe), doppelboden: String(raum.doppelboden), breite: haeufigste(racks.map(v => v.breite), '800'), fuehrung: haeufigste(racks.map(v => v.kabel).filter(Boolean), 'manager'),

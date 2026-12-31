@@ -11,11 +11,11 @@ export const TRASSENFARBE = { gelb: 'kunststoff:#F0BE00', orange: 'kunststoff:#E
 
 /** Systemträger 100 mm hoch, Stahlblech 1,5 verzinkt: läuft über die Schranktiefe von Dachschraube zu Dachschraube. x = Lage, y = Dachfläche, l = Abstand der Dachschrauben, z = Mitte */
 export function systemtraeger(b, ziel, { x, y, l, z = 0 }) {
-  const [h, t, fuss, schraeg, fl] = M('traeger'), g = b.gruppe('Systemträger', [x, y, z], { in: ziel }), a = l / 2 - fuss, o = a - schraeg, n = l > 1000 ? 4 : 3, [lb, lh] = M('traegerLoch'), teilung = 2 * o / n;
+  const [h, t, fuss, schraeg, fl] = M('traeger'), g = b.gruppe('Systemträger', [x + 14 /* Schlitz des Fußes mittig unter der Dachschraube */, y, z], { in: ziel }), a = l / 2 - fuss, o = a - schraeg, n = l > 1000 ? 4 : 3, [lb, lh] = M('traegerLoch'), teilung = 2 * o / n;
   const loch = m => { const x0 = m - lb / 2, x1 = m + lb / 2, y0 = h * 0.24, y1 = y0 + lh, q = Math.tan(Math.PI / 8), r = 14; return vieleck([[x0 + r, y0, 0], [x1 - r, y0, q], [x1, y0 + r, 0], [x1, y1 - r, q], [x1 - r, y1, 0], [x0 + r + 10, y1, q], [x0, y1 - r - 6, 0], [x0, y0 + r, q]]); };
   b.prisma('Systemträger Steg', 'zink', { o: [0, 0, 0], u: Z, v: Y, t, kontur: vieleck([[-a, 0], [a, 0], [o, h], [-o, h]]), loecher: reihe(n, -o + teilung / 2, 0, teilung, 0, loch), in: g });
-  b.prisma('Systemträger Auflage', 'zink', { o: [-fl, h - t, 0], u: Z, v: X, t, kontur: rechteck(-o, 0, o, fl, 1), loecher: reihe(Math.floor((2 * o - 30) / 25), -Math.floor((2 * o - 30) / 25 - 1) * 12.5, fl * 0.42, 25, 0, (p, q) => kreis(p, q, 7)), in: g });
-  for (const s of [-1, 1]) { b.prisma('Systemträger Fuß', 'zink', { o: [-28, 0, 0], u: Z, v: X, t, kontur: s > 0 ? vieleck([[a - 40, 0], [l / 2 + 12, 0], [l / 2 + 12, 9], [l / 2 - 8, 9], [l / 2 - 8, 19], [l / 2 + 12, 19], [l / 2 + 12, 28], [a - 40, 28]]) : vieleck([[-l / 2 - 12, 0], [40 - a, 0], [40 - a, 28], [-l / 2 - 12, 28], [-l / 2 - 12, 19], [-l / 2 + 8, 19], [-l / 2 + 8, 9], [-l / 2 - 12, 9]]), in: g }); }
+  b.prisma('Systemträger Auflage', 'zink', { o: [-fl, h - t, 0], u: Z, v: X, t, kontur: rechteck(-o, 0, o, fl - t, 1), loecher: reihe(Math.floor((2 * o - 30) / 25), -Math.floor((2 * o - 30) / 25 - 1) * 12.5, fl * 0.42, 25, 0, (p, q) => kreis(p, q, 7)), in: g });
+  for (const s of [-1, 1]) { b.prisma('Systemträger Fuß', 'zink', { o: [-28, 0, 0], u: Z, v: X, t, kontur: s > 0 ? vieleck([[a - 40, 0], [l / 2 + 12, 0], [l / 2 + 12, 7.5], [l / 2 - 8, 7.5], [l / 2 - 8, 20.5], [l / 2 + 12, 20.5], [l / 2 + 12, 28 - t], [a - 40, 28 - t]]) : vieleck([[-l / 2 - 12, 0], [40 - a, 0], [40 - a, 28 - t], [-l / 2 - 12, 28 - t], [-l / 2 - 12, 20.5], [-l / 2 + 8, 20.5], [-l / 2 + 8, 7.5], [-l / 2 - 12, 7.5]]), in: g }); }
   return y + h;
 }
 /** Achsen eines Kanals: richtung 'x' oder 'z'; längs, quer */
@@ -41,11 +41,11 @@ export function kreuzung(b, ziel, { x, z, y, bx, bz, offen, hoehe = 100, farbe =
   // Boden: Kreuzform mit gerundeten Innenecken
   const q = Math.tan(Math.PI / 8), p = [], ex = [hat('x-') ? hx : bz / 2, hat('x+') ? hx : bz / 2], ez = [hat('z-') ? hz : bx / 2, hat('z+') ? hz : bx / 2], ecke = (sx, sz) => { const ox = hat(sx > 0 ? 'x+' : 'x-'), oz = hat(sz > 0 ? 'z+' : 'z-'), cx = sx * (bz / 2), cz = sz * (bx / 2), X1 = sx * (sx > 0 ? ex[1] : ex[0]), Z1 = sz * (sz > 0 ? ez[1] : ez[0]); return { ox, oz, cx, cz, X1, Z1, sx, sz }; };
   for (const [sx, sz] of [[1, 1], [-1, 1], [-1, -1], [1, -1]]) { const e = ecke(sx, sz); // im Uhrzeigersinn in der Ebene (z, x)
-    const a = [e.cz, e.X1], c = [e.Z1, e.cx]; if (e.ox && e.oz) { p.push(...(sx * sz > 0 ? [[a[0], a[1], q], [c[0], c[1], 0]] : [[c[0], c[1], q], [a[0], a[1], 0]])); bogenwand(b, g, stoff, sx * (bz / 2 + R), sz * (bx / 2 + R), R, sx > 0 ? (sz > 0 ? 180 : 90) : (sz > 0 ? 270 : 0), sx > 0 ? (sz > 0 ? 270 : 180) : (sz > 0 ? 360 : 90), y, hoehe, t); }
+    const a = [e.cz, e.X1], c = [e.Z1, e.cx]; if (e.ox && e.oz) { p.push(...(sx * sz > 0 ? [[a[0], a[1], q], [c[0], c[1], 0]] : [[c[0], c[1], q], [a[0], a[1], 0]])); bogenwand(b, g, stoff, sx * (bz / 2 + R), sz * (bx / 2 + R), R, sx > 0 ? (sz > 0 ? 180 : 90) : (sz > 0 ? 270 : 0), sx > 0 ? (sz > 0 ? 270 : 180) : (sz > 0 ? 360 : 90), y + t, hoehe - t, t); }
     else p.push([e.oz ? e.Z1 : e.cz, e.ox ? e.X1 : e.cx, 0]); }
   b.prisma('Trassenboden', stoff, { o: [0, y, 0], u: Z, v: X, t, kontur: vieleck(p), in: g, still: true });
   // Geschlossene Seiten
-  const wand = (n, x0, x1, z0, z1) => b.kasten(n, stoff, x0, x1, y, y + hoehe, z0, z1, { in: g, still: true }); if (!hat('x+')) wand('Seitenwand', bz / 2 - t, bz / 2, -ez[0], ez[1]); if (!hat('x-')) wand('Seitenwand', -bz / 2, -bz / 2 + t, -ez[0], ez[1]); if (!hat('z+')) wand('Seitenwand', -ex[0], ex[1], bx / 2 - t, bx / 2); if (!hat('z-')) wand('Seitenwand', -ex[0], ex[1], -bx / 2, -bx / 2 + t);
+  const wand = (n, x0, x1, z0, z1) => b.kasten(n, stoff, x0, x1, y + t, y + hoehe, z0, z1, { in: g, still: true }), qx = [-ex[0] + (hat('x-') ? 0 : t), ex[1] - (hat('x+') ? 0 : t)]; if (!hat('x+')) wand('Seitenwand', bz / 2 - t, bz / 2, -ez[0], ez[1]); if (!hat('x-')) wand('Seitenwand', -bz / 2, -bz / 2 + t, -ez[0], ez[1]); if (!hat('z+')) wand('Seitenwand', ...qx, bx / 2 - t, bx / 2); if (!hat('z-')) wand('Seitenwand', ...qx, -bx / 2, -bx / 2 + t);
   return [hx, hz];
 }
 /** Endkappe am Ende eines Kanals; s = Richtung nach außen */
@@ -55,7 +55,7 @@ export function endkappe(b, ziel, { r = 'x', a, m, y, breite, hoehe = 100, farbe
 export const SCHACHT = { breiten: [110, 220], tiefe: 70 }; // Katalog S. 41: Seitenauslässe in verschiedenen Breiten
 export function auslass(b, ziel, { x, zw, y, s, breite = SCHACHT.breiten[0], hoehe = 100, farbe = 'gelb', yu }) {
   const stoff = TRASSENFARBE[farbe], t = M('wand'), R = M('auslass') - 10, W = breite / 2, T = SCHACHT.tiefe, g = b.gruppe('Seitenauslass', [x, 0, zw], { in: ziel }), q = Math.tan(Math.PI / 8), yo = y + hoehe, Zs = (a, e) => [a, e].map(v => v * s).sort((p, o) => p - o), o = { in: g, still: true };
-  const [r0, r1] = Zs(2.6, 2.6 + t), [f0, f1] = Zs(2.6, T); b.kasten('Schacht Rückwand', stoff, -W - t, W + t, yu, yo + 1, r0, r1, o);
+  const [r0, r1] = Zs(2.6, 2.6 + t), [f0, f1] = Zs(2.6 + t, T); b.kasten('Schacht Rückwand', stoff, -W - t, W + t, yu, yo + 1, r0, r1, o);
   // Abgerundete Kante über der Seitenwand: Halbrohr
   const ri = 6.5, ra = ri + t, m = (r0 + r1) / 2 - s * (ri + t / 2); b.prisma('Einlaufkante', stoff, { o: [-W, yo + 1, m], u: Y, v: Z, t: 2 * W, kontur: vieleck([[0, -ra, 1], [0, ra], [0, ri, -1], [0, -ri]]), ...o }); { const [k0, k1] = [m - s * ri, m - s * ra].sort((p, v) => p - v); b.kasten('Einlaufkante innen', stoff, -W, W, yo - 22, yo + 1, k0, k1, o); }
   for (const k of [-1, 1]) { b.kasten('Schachtwange', stoff, Math.min(k * W, k * (W + t)), Math.max(k * W, k * (W + t)), yu, yo + 10, f0, f1, o); const [z0, z1] = Zs(-46, T), c = k * (W + t + R), P = (r, a) => [c - k * r * Math.cos(a), yo + 10 + r * Math.sin(a)], h = Math.PI / 2; // Viertelbogen nach außen, läuft über die Wandkante in den Kanal

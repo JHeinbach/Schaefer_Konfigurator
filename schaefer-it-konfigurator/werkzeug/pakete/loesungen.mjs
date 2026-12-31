@@ -70,11 +70,13 @@ export const gestell = () => kopf({
 
 /* ---------- Einbauten für Filialschrank, Micro und Mini DC: dieselben Artikel wie im IS-1 Rack (is1.mjs) ---------- */
 const beide = (v, nr, nr2 = String(Number(nr) + 50)) => [{ v: { ...v, farbe: '7035' }, sap: nr }, { v: { ...v, farbe: '9005' }, sap: nr2 }];
-const einbauten = group => [
+/** Doppelter Rangierbügel: braucht 137 mm Rangierraum (Rack-Katalog S. 78). Den hat nur der Micro DC 50 kW, dort sitzt die vordere Ebene auf 162,5 mm */
+const BUEGEL_110 = ['chrom110', 'Stahl doppelt, 110 mm'];
+const einbauten = (group, tief = false) => [
   { id: 'bestueckung', name: 'Bestückung', type: 'text', default: '', maxLength: 900, internal: true, affectsNumber: true },
   wahl('verkabelung', 'Beispielkabel', group, 'nein', [['nein', 'ohne'], ['ja', 'anzeigen', 'nur Ansicht']], { showIf: [{ c: 'bestueckung', filled: true }] }),
   menge('rangier', 'Rangierpanel 1 HE', group, 6),
-  wahl('rangierart', 'Rangierbügel', group, 'kunststoff', [['kunststoff', 'Kunststoff, 56 mm'], ['stahl1', 'gekantet, 70 mm'], ['chrom75', 'Stahl verchromt, 75 mm'], ['chrom110', 'Stahl doppelt, 110 mm']], { showIf: [{ c: 'rangier', min: 1 }] }),
+  wahl('rangierart', 'Rangierbügel', group, 'kunststoff', [['kunststoff', 'Kunststoff, 56 mm'], ['stahl1', 'gekantet, 70 mm'], ['chrom75', 'Stahl verchromt, 75 mm'], ...(tief ? [BUEGEL_110] : [])], { showIf: [{ c: 'rangier', min: 1 }] }),
   menge('buerstenblenden', 'Kabeleinführblende 1 HE', group, 2, 0, { step: 2 }),
   menge('fachboeden', 'Fachboden fest 1 HE', group, 3),
   menge('auszugboeden', 'Fachboden Vollauszug', group, 2),
@@ -83,8 +85,8 @@ const einbauten = group => [
   wahl('leuchte', 'LED-Innenleuchte', group, 'nein', [['nein', 'ohne'], ['ja', 'mit Leuchte', '7,2 W, 945 lm']]),
 ];
 /** tiefen: Tiefe → Ebenenabstand (bestimmt den Fachboden) */
-const einbauPos = (group, tiefen) => [
-  position('rangier', 'Rangierpanel {rangierart.name}', ['rangierart', 'farbe'], [['kunststoff', '7970000', '7970050'], ['stahl1', '7979100', '7979250'], ['chrom75', '7979000', '7979050'], ['chrom110', '7979600', '7979650']].flatMap(([a, x, y]) => beide({ rangierart: a }, x, y)), { group, qty: '{rangier}' }),
+const einbauPos = (group, tiefen, tief = false) => [
+  position('rangier', 'Rangierpanel {rangierart.name}', ['rangierart', 'farbe'], [['kunststoff', '7970000', '7970050'], ['stahl1', '7979100', '7979250'], ['chrom75', '7979000', '7979050'], ['chrom110', '7979600', '7979650']].filter(([a]) => tief || a !== BUEGEL_110[0]).flatMap(([a, x, y]) => beide({ rangierart: a }, x, y)), { group, qty: '{rangier}' }),
   position('buerste', 'Kabeleinführblende SnapIn (VE 2)', ['farbe'], beide({}, '507977600'), { group, qty: '{buerstenblenden} / 2' }),
   position('blende', 'Blindblende SnapIn 1 HE (VE 10)', ['farbe'], beide({}, '507976000'), { group, qty: '{blenden} / 10' }),
   position('boeden', 'Fachboden fest 1 HE', ['tiefe', 'farbe'], Object.entries(tiefen).flatMap(([tiefe, e]) => beide({ tiefe }, e >= 622 ? '6550600' : '6550500')), { group, qty: '{fachboeden}' }),
@@ -192,12 +194,13 @@ const edge = o => {
       wahl('pdu', 'Rack PDU, 2 je Rack', 'innen', o.pdu, [...pduWerte(kleine), ...(gruppen.some(([q]) => q === 'gross') ? PDU_GROSS : [])]),
       jn('monitoring', 'Monitoring RMS 842+', 'innen', 'ja', '1 HE'),
       wahl('brand', 'Brandfrüherkennung', 'innen', '2', [['ohne', 'ohne'], ['1', 'TITANUS RACK·SENS 1 HE', 'nur Früherkennung'], ['2', 'TITANUS RACK·SENS 2 HE', 'mit Löscheinheit']]),
-      ...einbauten('einbau'),
+      ...einbauten('einbau', o.art === 'micro'),
     ],
     rules: [
       schubladeRegel(['1200']),
       ...gruppen.map(([q, l]) => regel('leistung', l, { c: 'pdu', only: pdus[q] }, PDU_GRUND[q])),
       ...(o.art === 'micro' ? [
+        regel('leistung', ['2', '6', '10'], { c: 'rangierart', not: ['chrom110'] }, 'Der doppelte Bügel mit 110 mm braucht 137 mm Rangierraum vor der 19-Zoll-Ebene, hier sind es 112 mm.'),
         regel('leistung', ['2'], { c: 'brand', only: ['ohne'] }, 'Beim Micro DC 2 kW gibt es keine Brandfrüherkennung.'),
         regel('leistung', ['2'], { c: 'monitoring', only: ['nein'] }, 'Beim Micro DC 2 kW hängen die Sensoren an den PDUs.'),
         regel('leistung', ['2'], { c: 'aussen', only: ['nein'] }, 'Der Micro DC 2 kW wird mit Raumluft gekühlt.'),
@@ -226,7 +229,7 @@ const edge = o => {
       position('brand', '{brand.name}', ['brand'], [{ v: { brand: '1' }, sap: '7809400' }, { v: { brand: '2' }, sap: '7809410' }], { group: g, when: [{ c: 'brand', notIn: ['ohne'] }] }),
       ...kws,
       ohneArtikel('wasser', 'Wasseraufbereitung', [bei('wasser', 'ja')]),
-      ...einbauPos(g, { 1200: 747 }),
+      ...einbauPos(g, { 1200: 747 }, o.art === 'micro'),
     ],
   });
 };

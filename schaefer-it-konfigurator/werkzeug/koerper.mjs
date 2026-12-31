@@ -180,13 +180,14 @@ export function koerperAus(bau, { tueren = 0, auszuege = 0, genau = false, ohne 
       const tuer = art === 'tuer';
       const stand = tuer ? tueren : auszuege;
       if (stand) hier.bewegt = `${eigen.bewegt}/${hier.gruppe}`;
+      if (tuer) hier.tuer ||= hier.gruppe; // gleiche Tür in jeder Stellung
       const schub = [0, 0, 0];
       schub[{ x: 0, y: 1, z: 2 }[achse]] = tuer ? 0 : strecke * stand;
-      m = tuer ? mal(m, lageVon({ pos: [0, 0, 0], dreh: [0, -winkel * stand, 0] })) : { ...m, o: m.o.map((q, i) => q + schub[i]) };
+      m = mal(m, lageVon(tuer ? { pos: [0, 0, 0], dreh: [0, -winkel * stand, 0] } : { pos: schub, dreh: [0, 0, 0] }));
     }
     for (const t of g.teile) {
       if (t.schild || KEIN_KOERPER.test(t.name)) continue;
-      const info = { teil: ++teilNr, name: t.name, stoff: t.stoff, still: t.still, weg: wege.join(' › '), gruppe: hier.gruppe, einheit: hier.einheit || '', bewegt: hier.bewegt, bausteine: hier.bausteine };
+      const info = { teil: ++teilNr, name: t.name, stoff: t.stoff, still: t.still, weg: wege.join(' › '), gruppe: hier.gruppe, einheit: hier.einheit || '', bewegt: hier.bewegt, tuer: hier.tuer || '', bausteine: hier.bausteine };
       if (t.rohr) {
         if (t.rohr.teile) continue;
         const p = leitungsPunkte(t.rohr.punkte, t.rohr.ecke, 4).map(q => anwenden(m, q));

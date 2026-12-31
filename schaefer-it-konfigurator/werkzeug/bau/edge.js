@@ -11,7 +11,7 @@
    ===================================================================== */
 import { Bau, X, Y, Z, rechteck, feldMitte, kreis, langloch, vieleck, kreuz, lageVon, anwenden } from './kern.js';
 import { mass, N } from './masse.js';
-import { schrank, seitenwand, fuesse, luefter, masse, HE_ZAHL } from './is1.js';
+import { schrank, seitenwand, fuesse, luefter, masse, HE_ZAHL, REIHE } from './is1.js';
 import { sideCooler, slotIn } from './kuehler.js';
 import { inRackDlc } from './fluessig.js';
 import { kaltwassersatz } from './kaltwasser.js';
@@ -50,7 +50,9 @@ function eckpfosten(b, stoff, { x, z, sx, sz, y, l, a, t, in: ziel }) {
 export function gestell(b, ziel, { B, T, hoehe, x = 0, farbe, enden = [true, true], blenden: mitBlenden = true }) {
   const { C, F } = masse({ B, H: 2000, T }), g = b.gruppe('Sockelgestell', [x, 0, 0], { in: ziel }), st = 'lack:' + farbe, fu = 25;
   const ax = C / 2 - 1.5, az = F / 2 - 1.5, [pf0, t] = M('gestellPfosten'), pf = mitBlenden ? pf0 : 40, [rb, rh] = M('gestellRahmen'), kn = Math.min(M('gestellKnoten'), ax - 6), stufen = GESTELL[hoehe];
-  fuesse(b, g, [-ax + pf / 2, ax - pf / 2], [-az + pf / 2, az - pf / 2], fu);
+  // Fußteller Ø 60: am schmalen Pfosten rücken sie nach innen, damit zwei Gestelle nebeneinander passen
+  const fx = Math.max(pf / 2, I('fussD') / 2 - 2);
+  fuesse(b, g, [-ax + fx, ax - fx], [-az + pf / 2, az - pf / 2], fu);
   let y = fu;   // Ohne Blenden (Serverraum) sind die Pfosten 40 mm breit: dort laufen die Stammkabel im Doppelboden dicht vorbei
   stufen.forEach((h0, i) => {
     const h = i ? h0 : h0 - fu, oben = i === stufen.length - 1, stufe = b.gruppe(`Stufe ${h0}`, [0, 0, 0], { in: g });
@@ -134,14 +136,17 @@ function innenraum(b, s, { y = 0, vorn, hinten }) {
   b.innen = { b: s.C / 2 + 3, t: s.F / 2 + 4, y0: y + s.y0, y1: y + s.oben + 2, vorn: vorn === 'kurz' ? 0.5 : LICHT[vorn] ?? 1, hinten: LICHT[hinten] ?? 1, seiten: 0, boden: 0, tueren: auf };
 }
 /** PDU der Auswahl. Ältere Planungen und Links ohne dieses Merkmal bekommen die Vorgabe, in 1.200 mm Höhe die kurze Bauart */
-const pduArt = w => PDU_ARTEN[w.pdu] || PDU_ARTEN[+w.hoehe === 1200 ? '7860100' : '7860206'];
-/** Lage der senkrechten PDUs hinter der hinteren Ebene: Abstand von der Mitte und Tiefe. eng: Platz wie im 600 mm breiten Rack, D = lichte Breite dort */
+/* 3 × 63 A (63e Messung am Eingang, 63s schaltbar) nennt der Power-Katalog nur auf Anfrage, ohne Länge und Dosen: gezeichnet ist die größte Bauform mit 3 × 32 A */
+const PDU_63 = { '63e': '7860208', '63s': '7860218' };
+const pduArt = w => PDU_ARTEN[PDU_63[w.pdu] || w.pdu] || PDU_ARTEN[+w.hoehe === 1200 ? '7860100' : '7860206'];
+/** Lage der senkrechten PDUs hinter der hinteren Ebene: Abstand von der Mitte und Tiefe. eng: Abstand der PDU-Mitte von der Seite, wenn neben den Geräten kein Platz ist (600 mm breites Rack, Slot-InCooler), D = lichte Breite dort */
 function pduOrt({ B, H, T, vorn = I('vorn') }, { eng, D }) {
   const m = masse({ B, H, T }), zh = m.F / 2 - vorn - I('ebene')[T];
-  return { x: eng ? (D ?? m.D) / 2 - 36 : (m.D / 2 + 254) / 2, z: eng ? Math.min(zh - 64, -m.F / 2 + 95) : zh + 14 };
+  return { x: eng ? (D ?? m.D) / 2 - eng : (m.D / 2 + 254) / 2, z: eng ? Math.min(zh - 69, -m.F / 2 + 95) : zh + 14 };
 }
-/** Die Zuleitung verlässt die PDU 26 mm vor ihrer Rückseite; dort sitzen auch die Verschraubungen in Dach und Bodenblech */
-const pduAusgaenge = (ort, zahl, d) => [-1, 1].slice(0, zahl).map(q => [q * ort.x, ort.z + 26, d + 9]);
+/** Die Zuleitung verlässt die PDU 26 mm vor ihrer Rückseite; dort sitzen auch die Verschraubungen im Dach. Im Bodenblech rücken sie um boden nach vorn, frei vom hinteren Querträger */
+const pduAusgaenge = (ort, zahl, d, boden = 0) => [-1, 1].slice(0, zahl).map(q => [q * ort.x, ort.z + 26 + boden, d + 9]);
+const BODEN_VOR = 9;
 /** Bis zu zwei PDUs, links Feed A, rechts Feed B. Rückgabe wie in rack.js: Dosen, Ende der Zuleitung, Kopf; fest = die Zuleitung verlegt diese Datei */
 function pduPaar(b, s, art, ort, { kopf, zahl = 2 }) {
   const yi = s.y0 + s.p, L = art.L, frei = s.BH - L, y = kopf === 'unten' ? Math.min(frei - 5, Math.max(frei / 2, 190)) : Math.max(10, Math.min(frei / 2, frei - 100));
@@ -184,15 +189,17 @@ export function filialeBauen(w, { grob = false, tueren = 0 } = {}) {
   const b = new Bau('Filialschrank'), P = filialPlan(w), B = +w.breite, H = +w.hoehe, T = +w.tiefe, pal = w.palette === 'ja', stoff = 'lack:' + w.farbe, yp = pal ? M('palette')[0] : 0, r = b.gruppe('Lage', [0, yp, 0]), offen = tueren === null;
   b.fern = grob;
   b.tuerStand = tueren || 0;
-  const zahl = +w.pdus || 0, matten = w.daemmung === 'ja' ? 48 : 0, D = masse({ B, H, T }).D - matten, ort = pduOrt({ B, H, T }, { eng: B < 800 || matten > 0, D });
+  const zahl = +w.pdus || 0, matten = w.daemmung === 'ja', { D, C } = masse({ B, H, T }), ort = pduOrt({ B, H, T }, { eng: B < 800 ? 36 : 0, D });
   const [tw, th] = tuerMass(B, H), aktiv = w.tuer !== 'glas', h = haube(tw, stoff, 'haubeKlein', false), aus = austritt(M('filialAustritt'), stoff);
-  const s = schrank(b, { B, H, T, farbe: w.farbe, vorn: offen ? 'ohne' : w.tuer === 'glas' ? 'glas' : 'zu', hinten: offen ? 'ohne' : 'zu', seiten: true, dachZu: true, wand54: w.schutzart === '54', bodenblech: true, bodenLoecher: pduAusgaenge(ort, zahl, 13), griff: griffArt(w), vorsatz: aktiv ? { loecher: [h.loch], bauen: h.bauen } : null, wandVorsatz: aktiv ? aus : null,
-    vorsatzH: matten ? { bauen: (b2, g, lx, f) => b.kasten('Akustikmatte 20 mm', 'schaum', lx + 75, lx + tw - 75, 80, th - 80, f - I('tuerBlech') - 20.5, f - I('tuerBlech') - 0.5, { r: 4, in: g }) } : null }, 0, r), yi = s.y0 + s.p;
+  const s = schrank(b, { B, H, T, farbe: w.farbe, vorn: offen ? 'ohne' : w.tuer === 'glas' ? 'glas' : 'zu', hinten: offen ? 'ohne' : 'zu', seiten: true, dachZu: true, wand54: w.schutzart === '54', bodenblech: true, bodenLoecher: pduAusgaenge(ort, zahl, 13, B < 800 ? 0 : BODEN_VOR), griff: griffArt(w), vorsatz: aktiv ? { loecher: [h.loch], bauen: h.bauen } : null, wandVorsatz: aktiv ? aus : null,
+    vorsatzH: matten ? { bauen: (b2, g, lx, f) => b.kasten('Akustikmatte 20 mm', 'schaum', lx + 75, lx + tw - 75, 104, th - 104, f - I('tuerBlech') - 20.5, f - I('tuerBlech') - 0.5, { r: 4, in: g }) } : null }, 0, r), yi = s.y0 + s.p;
   innenraum(b, { ...s, id: '' }, { y: yp, vorn: offen ? 'ohne' : aktiv ? 'zu' : 'glas', hinten: offen ? 'ohne' : 'zu' });
-  if (matten) for (const k of [-1, 1]) b.kasten('Akustikmatte 20 mm', 'schaum', k > 0 ? s.D / 2 - 22 : -s.D / 2 + 2, k > 0 ? s.D / 2 - 2 : -s.D / 2 + 22, yi + 10, yi + s.BH - 420, -s.G / 2 + 10, s.G / 2 - 60, { in: s.g });
+  // Matten 20 mm innen an den Seitenwänden, zwischen den Pfosten und der Mittelstrebe (Dicke und Lage angenommen)
+  const felderZ = T >= I('wandTeilung') ? [[-s.G / 2 + 8, -24], [24, s.G / 2 - 8]] : [[-s.G / 2 + 8, s.G / 2 - 8]];
+  if (matten) for (const k of [-1, 1]) for (const [z0, z1] of felderZ) b.kasten('Akustikmatte 20 mm', 'schaum', ...[k * (C / 2 - 21.5), k * (C / 2 - 1.5)].sort((p, q) => p - q), yi + 10, yi + s.BH - 420, z0, z1, { in: s.g });
   festeGeraete(b, s, P.liste);
   const pdus = pduPaar(b, s, pduArt(w), ort, { kopf: 'unten', zahl });
-  for (const p of pdus) bodenZuleitung(b, s, p);
+  for (const p of pdus) bodenZuleitung(b, s, p, B < 800 ? 0 : BODEN_VOR);
   const plan = planVon(w, P.felder, P.vorbelegt, P.einbautiefe);
   planHinweise(b, plan);
   bestuecken(b, s, w, plan, 0, { pdus, D });
@@ -202,11 +209,11 @@ export function filialeBauen(w, { grob = false, tueren = 0 } = {}) {
   return b;
 }
 /** Netzleitung einer PDU mit Einspeisung unten: Bogen nach unten durch das Bodenblech */
-function bodenZuleitung(b, s, p) {
+function bodenZuleitung(b, s, p, vor) {
   const [x, y, z] = p.ende, yb = s.y0 + 12;
   if (b.fern) return;
-  fest(b, 'PDU-Zuleitung', 13, [[x, y, z], [x, 3, z]], s.g);
-  verschraubung(b, s.g, [x, yb, z], 13);
+  fest(b, 'PDU-Zuleitung', 13, vor ? [[x, y, z], [x, y - 30, z], [x, y - 80, z + vor], [x, 3, z + vor]] : [[x, y, z], [x, 3, z]], s.g);
+  verschraubung(b, s.g, [x, yb, z + vor], 13);
 }
 /** Stahlpalette mit Einfahröffnungen, verzinkten Seitenschienen und abnehmbarem Rammschutz vorn */
 function rammschutzpalette(b, { C, F }) {
@@ -224,7 +231,7 @@ function rammschutzpalette(b, { C, F }) {
     for (const y of [ph - 28, 32]) for (const z of [z0 + 40, z1 - 24]) b.schraube([k * xa, y, z], k > 0 ? 'x' : '-x', { d: 13, kopf: 5, in: p });
   }
   // Rammschutz: gekanteter Kasten, seitlich nach unten zurückgeschrägt, mit zwei Schrauben je Seite und zwei von oben
-  const xr = xa + rs, zv = z1 + rt, r = b.gruppe('Rammschutz', [0, 0, 0], { in: p }), wange = vieleck([[-1, rh - 1], [-1, 12], [-20, 12], [-rt + 4, rh * 0.62], [-rt + 4, rh - 1]]);
+  const xr = xa + rs, zv = z1 + rt, r = b.gruppe('Rammschutz', [0, 0, 0], { in: p }), wange = vieleck([[-8, rh - 1], [-1, rh - 8], [-1, 19], [-8, 12], [-20, 12], [-rt + 4, rh * 0.62], [-rt + 4, rh - 1]]);
   b.kant('Rammschutz', 'zink', { o: [-xr, 8, zv], u: Y, v: Z, laenge: 2 * xr, punkte: [[rh - 6, -rt], [rh - 6, 0], [0, 0], [0, -20]], t: 3, r: 4, loecher: [], in: r });
   for (const k of [-1, 1]) {
     b.prisma('Rammschutz Wange', 'zink', { o: [k > 0 ? xr : -xr + 3, 0, zv - 3], u: Z, v: Y, t: 3, kontur: wange, blech: true, in: r });
@@ -279,17 +286,18 @@ export function edgeBauen(w, art, { grob = false, tueren = 0 } = {}) {
   b.tuerStand = tueren || 0;
   const wurzel = b.gruppe('Lage', [0, P.gestell, 0]), racks = [], pdu = pduArt(w), plan = planVon(w, P.felder, P.vorbelegt, P.einbautiefe);
   planHinweise(b, plan);
+  const oeffnung = teile.length > 1 ? { oeffnungV: REIHE.vorn, oeffnungH: w.hinten === 'zu2' ? REIHE.hinten : undefined } : {};
   let x = -P.masse.breite / 2;
   teile.forEach((t, i) => {
     const mitte = x + breiten[i] / 2;
     x += breiten[i];
     if (P.gestell) gestell(b, b.wurzel, { B: breiten[i], T, hoehe: P.gestell, x: mitte, farbe: w.farbe, enden: [i === 0, i === letzte] });
-    if (t === 's') { seitenkuehler(b, wurzel, w, P, { mitte, ende: i === letzte }); return; }
+    if (t === 's') { seitenkuehler(b, wurzel, w, P, { mitte, ende: i === letzte, oeffnung: oeffnung.oeffnungH }); return; }
     const nr = racks.length, seiten = teile.length === 1 ? true : i === 0 ? 'links' : i === letzte ? 'rechts' : false, vorn = offen ? 'ohne' : luft ? 'zu' : w.vorn || 'glas', hinten = offen ? 'ohne' : 'zu', [tw, th] = tuerMass(B, H);
     // Slot-InCooler stehen außen: links am ersten, rechts am letzten Rack (Anleitung S. 20–21). PDUs und Kabel rücken dort nach innen hinter die Geräte
-    const D = masse({ B, H, T }).D - (slot ? 2 * (mass('kuehl', 'slot')[0] + 1) : 0), ort = pduOrt({ B, H, T, vorn: dlc ? mass('kuehl', 'dlcVorn') : undefined }, { eng: slot, D }), aus = pduAusgaenge(ort, 2, art === 'mini' ? 15 : 13);
+    const D = masse({ B, H, T }).D - (slot ? 2 * (mass('kuehl', 'slot')[0] + 1) : 0), ort = pduOrt({ B, H, T, vorn: dlc ? mass('kuehl', 'dlcVorn') : undefined }, { eng: slot ? 42 : 0, D }), vorBoden = slot ? 0 : BODEN_VOR, aus = pduAusgaenge(ort, 2, art === 'mini' ? 15 : 13, art === 'mini' ? 0 : vorBoden);
     const teileVorn = luft ? [haube(tw, stoff, 'haube', true), ...(w.vorn === 'zu' ? [] : [kurzesFenster(tw, th)])] : null, rueck = austritt(M('austrittRueck'), stoff);
-    const s = schrank(b, { B, H, T, farbe: w.farbe, vorn, hinten, geteiltH: w.hinten === 'zu2', seiten, sockel, sockelLuft: false, gestell: P.gestell > 0, dachZu: true, bodenblech: true, griff: griffArt(w), id: `r${nr}`, dachLoecher: art === 'mini' ? [...aus, ...(nr ? [] : einspeiseLage(D, T, slot).map(q => [q.x, q.z, 31]))] : [], bodenLoecher: art === 'mini' || S.powerbox ? [] : aus, rahmenVorn: dlc ? mass('kuehl', 'dlcVorn') : undefined,
+    const s = schrank(b, { B, H, T, farbe: w.farbe, vorn, hinten, geteiltH: w.hinten === 'zu2', seiten, sockel, sockelLuft: false, gestell: P.gestell > 0, dachZu: true, bodenblech: true, griff: griffArt(w), id: `r${nr}`, dachLoecher: art === 'mini' ? [...aus, ...(nr ? [] : einspeiseLage(D, T, slot).map(q => [q.x, q.z, 31]))] : [], bodenLoecher: art === 'mini' || S.powerbox ? [] : aus, rahmenVorn: dlc ? mass('kuehl', 'dlcVorn') : undefined, ...oeffnung,
       vorsatz: teileVorn && { loecher: teileVorn.map(q => q.loch), bauen: (...a) => teileVorn.forEach(q => q.bauen(...a)) }, vorsatzH: luft ? { loecher: rueck.loecher(tw, th), bauen: (b2, g, lx, f) => rueck.bauen(b2, g, tw, th, lx, f) } : null }, mitte, wurzel), e = s.ebenen[0];
     if (teile.length === 1) innenraum(b, { ...s, id: `r${nr}` }, { y: P.gestell, vorn: luft && w.vorn !== 'zu' && !offen ? 'kurz' : vorn, hinten });
     if (slot) slotIn(b, s.g, { T, seite: nr ? 'rechts' : 'links', oben: false, x0: s.D / 2, y: s.y0 + 106 }); // über den unteren Einbauwinkeln der 19-Zoll-Ebenen
@@ -301,14 +309,14 @@ export function edgeBauen(w, art, { grob = false, tueren = 0 } = {}) {
   });
   const box = P.liste.find(q => q.was === 'powerbox');
   if (art === 'mini') stromschienen(b, wurzel, racks, { T, box, slot });
-  else for (const [i, p] of racks[0].pdus.entries()) box ? boxZuleitung(b, racks[0], p, box, i ? 1 : -1) : bodenZuleitung(b, racks[0].s, p);
+  else for (const [i, p] of racks[0].pdus.entries()) box ? boxZuleitung(b, racks[0], p, box, i ? 1 : -1) : bodenZuleitung(b, racks[0].s, p, slot ? 0 : BODEN_VOR);
   if (!w.nurSystem) beiwerk(b, w, P);
   b.masse = P.masse;
   b.ansichten = [{ id: 'hinten', name: 'Rückseite', richtung: [-0.6, 0.25, -1.3] }, { id: 'innen', name: 'Innenraum', richtung: [0.25, 0.12, 1], ziel: [racks[0].mitte, P.gestell + H * 0.5, T / 2], groesse: H, offen: true }, { id: 'innenhinten', name: 'Rückseite offen', richtung: [0.3, 0.15, -1], ziel: [racks[0].mitte, P.gestell + H * 0.5, -T / 2], groesse: H, offen: true }, ...(art === 'mini' ? [{ id: 'dach', name: 'Stromschienen', richtung: [-0.4, 0.5, 1], ziel: [0, P.masse.hoehe - 150, 0], groesse: P.masse.breite * 0.8 }] : [])];
   return b;
 }
-function seitenkuehler(b, ziel, w, P, { mitte, ende }) {
-  const k = sideCooler(b, { art: 'enterprise', H: P.H, T: +w.tiefe, farbe: w.farbe, bauform: 'C', module: P.H === 2200 ? 6 : 5, anschluss: P.gestell ? 'S' : 'U', sockel: P.sockel, gestell: P.gestell > 0 }, ziel, mitte, 'k');
+function seitenkuehler(b, ziel, w, P, { mitte, ende, oeffnung }) {
+  const k = sideCooler(b, { art: 'enterprise', H: P.H, T: +w.tiefe, farbe: w.farbe, bauform: 'C', module: P.H === 2200 ? 6 : 5, anschluss: P.gestell ? 'S' : 'U', sockel: P.sockel, gestell: P.gestell > 0, oeffnung, wand: ende ? 1 : 0 }, ziel, mitte, 'k');
   if (ende) seitenwand(b, k.g, 1, { F: k.F, A: k.A, C: k.C, y0: k.y0, teile: 2, stoff: 'lack:' + w.farbe });
 }
 /** Zuleitung einer PDU (Einspeisung unten) von hinten in die Powerbox */

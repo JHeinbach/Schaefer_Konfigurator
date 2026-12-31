@@ -4,8 +4,8 @@
    Aufruf: npm run koerper [-- is1-rack px-rack geraete raum … --alle --liste]
      ohne Angabe  alle Produkte, alle Geräte im Rack und alle Raumvorlagen
      --alle       mehr Ausführungen je Produkt (dauert länger) · --liste zeigt auch die erlaubten Paare · --teil=1/4 für mehrere Rechner
-   Je Produkt kommt jeder Wert jedes Merkmals mindestens einmal vor, reihum gemischt. Geprüft wird mit geschlossenen Türen, dann werden Türen und
-   Auszüge bewegt und gegen alles andere geprüft. Räume: jeder Schrank, Kühler und Aufbau gegen seine Nachbarn, Türen zu, halb und ganz offen.
+   Je Produkt kommt jeder Wert jedes Merkmals mindestens einmal vor, reihum gemischt. Geprüft wird mit geschlossenen Türen, dann öffnet jede Tür
+   einzeln, am Ende stehen alle Türen und Auszüge zugleich offen. Räume: jeder Schrank, Kühler und Aufbau gegen seine Nachbarn, Türen zu, halb und ganz offen.
    Messung: koerper.mjs · erlaubte Paare mit Grund: koerper-erlaubt.mjs · Kabel: durchdringung.mjs
    ===================================================================== */
 import os from 'node:os';
@@ -60,7 +60,7 @@ export function ausfuehrungen(id, { alle = false } = {}) {
 
 /* ---------- Messen ---------- */
 
-const trifft = (liste, e) => liste.find(q => ((q.a.test(e.a) && q.b.test(e.b)) || (q.a.test(e.b) && q.b.test(e.a))) && e.tiefe <= (q.bis ?? 99) && (!q.id || q.id.test(e.id)) && (!q.achse || e.passend));
+const trifft = (liste, e) => liste.find(q => ((q.a.test(e.a) && q.b.test(e.b)) || (q.a.test(e.b) && q.b.test(e.a))) && e.tiefe <= (q.bis ?? 99) && (!q.id || q.id.test(e.id)) && (!q.achse || e.passend) && (!q.offen || e.stellung));
 const nurBewegt = (a, b) => a.bewegt !== b.bewegt;
 /** Ein Bau in allen Stellungen. Rückgabe: Liste der Paare mit Stellung */
 export function bauPruefen(bau, { bewegen = true, auszuege = true, nur = null, ohne = null } = {}) {
@@ -72,8 +72,12 @@ export function bauPruefen(bau, { bewegen = true, auszuege = true, nur = null, o
       if (s.auszuege && !auszuege) break;
       const q = koerperAus(bau, { ...s, ohne });
       if (!q.some(k => k.bewegt)) break;
-      for (const e of ueberschneidungen(q, { nur: (a, b) => nurBewegt(a, b) && (!nur || nur(a, b)) })) {
-        if (bekannt.has(`${e.k[0].teil}|${e.k[1].teil}`)) continue;
+      // Halb offen: jede Tür für sich, die Nachbarn sind zu. Ganz offen: alle zugleich, wie in der Ansicht
+      const einzeln = s.tueren < 1;
+      const alle = einzeln ? [...l, ...q.filter(k => k.bewegt).map(k => ({ ...k, teil: k.teil + 1e7 }))] : q;
+      const paar = einzeln ? (a, b) => !a.bewegt !== !b.bewegt && a.tuer !== b.tuer : nurBewegt;
+      for (const e of ueberschneidungen(alle, { nur: (a, b) => paar(a, b) && (!nur || nur(a, b)) })) {
+        if (bekannt.has(e.k.map(k => k.teil % 1e7).join('|'))) continue;
         funde.push({ ...e, stellung: s });
       }
     }
@@ -113,6 +117,8 @@ async function raumPruefen(vorlage, extra, stand) {
 export async function aufgaben(ids = [], { alle = false } = {}) {
   await vorbereiten();
   const { TECHNIK } = await import('./bau/technik.js');
+  const unbekannt = ids.filter(id => !PLANBAR[id] && !TECHNIK[id] && !['raum', 'geraete'].includes(id) && !VORLAGEN.includes(id.replace(/^raum-/, '')));
+  if (unbekannt.length) throw new Error(`Unbekannt: ${unbekannt.join(', ')}. Möglich sind ${Object.keys(PLANBAR).join(', ')}, geraete, raum, ${VORLAGEN.map(v => `raum-${v}`).join(', ')} oder eine Gerätekennung aus technik.js`);
   const l = [];
   const will = id => !ids.length || ids.includes(id);
   for (const id of Object.keys(PLANBAR)) if (will(id)) for (const v of ausfuehrungen(id, { alle })) l.push({ art: 'produkt', id, v });
