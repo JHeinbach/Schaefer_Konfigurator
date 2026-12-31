@@ -16,6 +16,9 @@ import { merken } from './merken.js';
 /** Verlustwärme fest angeschlossener USV-Anlagen und Netzumschalter in einem Schrank (W), wie `bedarf` in auslegung.js: ohne eigenes Netzteil, also Teil der Versorgung */
 const usvVerlust = d => d.b.plaetze.reduce((a, q) => { const t = TECHNIK[q.id]; return a + (t?.gruppe === 'strom' && !t.netzteile ? t.watt : 0); }, 0);
 
+/** PDUs eines frei stehenden Schranks: nach Merkmal, bei Micro DC und Mini DC fest zwei je Rack */
+const pduZahl = d => (d.v.pdus == null ? (d.v.pdu ? 2 * d.felder.length : 0) : Number(d.v.pdus) || 0);
+
 const gemerkt = merken((raum, schraenke, geraete, p) => {
   const w = raumWerte(p, raum), l = lesenRaum(w.plan), z = zaehlen(l, w), frei = freieObjekte(p, raum), schrankZahl = new Map();
   for (const q of raum.reihen) for (const t of q.plaetze) if (t.typ !== 'K' && t.typ !== 'L') schrankZahl.set(t.typ, (schrankZahl.get(t.typ) || 0) + 1);
@@ -23,7 +26,7 @@ const gemerkt = merken((raum, schraenke, geraete, p) => {
   for (const o of frei) {
     if (o.daten) {
       schrankZahl.set(o.schrank.id, (schrankZahl.get(o.schrank.id) || 0) + 1);
-      k.racks++; k.geraete += o.daten.s.geraete; k.he += o.daten.felder.reduce((a, b) => a + b, 0); k.heFrei += o.daten.frei; k.watt += o.daten.s.watt; k.kg += o.daten.s.kg; k.pdus += Number(o.werte.pdus) || 0;
+      k.racks++; k.geraete += o.daten.s.geraete; k.he += o.daten.felder.reduce((a, b) => a + b, 0); k.heFrei += o.daten.frei; k.watt += o.daten.s.watt; k.kg += o.daten.s.kg; k.pdus += pduZahl(o.daten);
     }
     if (kuehltSelbst(o.daten)) { k.eigenKw += o.daten.kuehlung.kw; k.eigenWatt += o.daten.s.watt; }
     const kwPlan = kuehlerPlanKw(o); if (kwPlan) { k.kuehler++; k.kuehlung += kwPlan; k.kuehlerWatt += o.eintrag.kuehlung(o.werte)?.watt || 0; }

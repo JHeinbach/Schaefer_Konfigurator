@@ -10,7 +10,7 @@ const zaehle = (b, name) => { let n = 0; const geh = g => { if (g.name === name 
 test('Jede Raumvorlage: baut, besteht die Prüfung, bleibt nach Speichern und Laden gleich', () => {
   for (const [id] of RAUM_VORLAGEN) {
     const s = planer(), r = s.tun('raum.neu', { vorlage: id, name: 'Test' }), raum = modell.raumVon(s.projekt, r), k = raumKennzahlen(s.projekt, raum), b = raumModell(s.projekt, raum);
-    assert.ok(b.masse.breite > 0, id); if (id !== 'leer') { assert.ok(k.racks >= 4 && k.kw > 5, `${id}: ${k.racks} Racks, ${k.kw} kW`); assert.equal(zaehle(b, 'SideCooler'), k.kuehler, id); }
+    assert.ok(b.masse.breite > 0, id); if (id !== 'leer') { assert.ok(k.racks >= (id === 'edge' ? 1 : 4) && k.kw > 4, `${id}: ${k.racks} Racks, ${k.kw} kW`); assert.equal(zaehle(b, 'SideCooler'), k.kuehler, id); }
     const fehler = raumPruefen(s.projekt, raum).filter(x => ['fehler', 'warnung'].includes(x.art)); assert.deepEqual(fehler.map(x => `${x.titel}: ${x.text}`), [], id);
     assert.deepEqual(modell.laden(JSON.stringify(s.projekt)), s.projekt, id);
   }

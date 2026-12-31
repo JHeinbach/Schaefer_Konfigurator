@@ -37,9 +37,20 @@ const preiseFuer = p => ({ preise: Object.fromEntries(stueckliste(p).posten.filt
 test('Stückliste: jede Raumvorlage hat dieselben Artikel und Mengen wie das Produkt Serverraum', () => {
   for (const [vorlage] of RAUM_VORLAGEN) {
     const { s, raum } = mitRaum(vorlage);
-    assert.deepEqual(planerNummern(s.projekt), raumNummern(s.projekt, raum()), vorlage);
+    // Reihen: Produkt „Serverraum“. Frei stehende Lösungen (Micro DC) haben ihre eigene Stückliste
+    const frei = raum().objekte.filter(o => o.schrank).map(o => modell.schrankVon(s.projekt, o.schrank)).flatMap(x => bewertung(x.produkt, x.werte).bom.lines.map(l => [l.sap, l.qty]));
+    assert.deepEqual(planerNummern(s.projekt), jeNummer([...Object.entries(raumNummern(s.projekt, raum())), ...frei]), vorlage);
     const pdus = stueckliste(s.projekt).posten.filter(x => x.gruppe === 'strom' && /Rack PDU/.test(x.text)).reduce((a, x) => a + x.menge, 0);
     assert.equal(pdus, raumKennzahlen(s.projekt, raum()).pdus, `${vorlage}: PDUs`);
+  }
+});
+test('Stückliste: Micro DC und Mini DC zeigen in den Kennzahlen so viele PDUs, wie sie enthalten', () => {
+  for (const produktId of ['micro-dc', 'mini-dc']) for (const { id: value } of produkt(produktId).characteristics.find(c => c.id === 'leistung').values) {
+    const s = planer(), raum = s.tun('raum.neu', { vorlage: 'leer' }), schrank = s.tun('schrank.neu', { produkt: produktId, werte: { leistung: value } });
+    s.tun('objekt.neu', { raum, art: 'schrank', schrank, x: 0, z: 0 });
+    assert.equal(s.projekt.schraenke[0].werte.leistung, value);
+    const pdus = stueckliste(s.projekt).posten.filter(x => /Rack PDU/.test(x.text)).reduce((a, x) => a + x.menge, 0);
+    assert.ok(pdus >= 2, `${produktId} ${value}`); assert.equal(raumKennzahlen(s.projekt, modell.raumVon(s.projekt, raum)).pdus, pdus, `${produktId} ${value}`);
   }
 });
 test('Stückliste: elektronische Griffe bringen ihre Steuergeräte einmal je Raum mit', () => {
