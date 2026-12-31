@@ -211,7 +211,14 @@ function rechnen(eingabe, { zahl = 3, schnell = false, preis = null }, mehrRaeum
       if (r) gewaehlt.push({ ...r, name: rolle.name, rolle: rolle.id });
     }
   }
-  const liste = gewaehlt.map(phasenVerteilen).map((r, nr) => {
+  // Gleichmäßige Phasen nur, wenn die Prüfung danach noch sauber ist: andere Ströme heißt andere Kabel
+  const ausgeglichen = r => {
+    const p = phasenVerteilen(r);
+    if (p === r) return r;
+    const zahlen = zahlenVon(p);
+    return sauber({ zahlen }) ? { ...p, zahlen } : r;
+  };
+  const liste = gewaehlt.map(ausgeglichen).map((r, nr) => {
     const andere = gewaehlt.filter((o, i) => i !== nr).map(o => ({ zahlen: o.zahlen, kuehlerart: o.edge ? null : o.raum.w.kuehlerart }));
     const notizen = [...r.notizen];
     if (r.dichter) notizen.push('Damit alles passt, stecken die Server in weniger, dichter gepackten Schränken.');

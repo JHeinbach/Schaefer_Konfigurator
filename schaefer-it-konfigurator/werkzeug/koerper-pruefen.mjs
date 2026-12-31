@@ -60,7 +60,9 @@ export function ausfuehrungen(id, { alle = false } = {}) {
 
 /* ---------- Messen ---------- */
 
-const trifft = (liste, e) => liste.find(q => ((q.a.test(e.a) && q.b.test(e.b)) || (q.a.test(e.b) && q.b.test(e.a))) && e.tiefe <= (q.bis ?? 99) && (!q.id || q.id.test(e.id)) && (!q.achse || e.passend) && (!q.offen || e.stellung));
+const trifft = (liste, e) => liste.find(q => ((q.a.test(e.a) && q.b.test(e.b)) || (q.a.test(e.b) && q.b.test(e.a))) && e.tiefe <= (q.bis ?? 99) && (!q.id || q.id.test(e.id)) && (!q.achse || e.passend) && (!q.offen || e.stellung) && (!q.technik || e.technik));
+/** Gehört der Körper zu einem IT-Gerät (nur Ansicht, nie im Lieferumfang)? */
+const istTechnik = k => k.bausteine.some(m => m.startsWith('technik|'));
 const nurBewegt = (a, b) => a.bewegt !== b.bewegt;
 /** Ein Bau in allen Stellungen. Rückgabe: Liste der Paare mit Stellung */
 export function bauPruefen(bau, { bewegen = true, auszuege = true, nur = null, ohne = null } = {}) {
@@ -96,8 +98,7 @@ async function geraetPruefen(id) {
   const v = { ...fertig('is1-rack', { tiefe: '1200', kabel: 'manager', pdus: '2' }), bestueckung: `10${id}`, verkabelung: 'nein' };
   const b = planbar('is1-rack').bauen(v, { grob: false, tueren: 0 });
   if (!b.plan?.plaetze.some(p => p.id === id)) return [];
-  const technik = k => k.bausteine.some(m => m.startsWith('technik|'));
-  return bauPruefen(b, { bewegen: false, nur: (x, y) => technik(x) || technik(y) }).map(e => ({ ...e, bei: `${id} ${TECHNIK[id].name}` }));
+  return bauPruefen(b, { bewegen: false, nur: (x, y) => istTechnik(x) || istTechnik(y) }).map(e => ({ ...e, bei: `${id} ${TECHNIK[id].name}` }));
 }
 /** Raumvorlage: Schränke und Kühler in voller Fassung gegen alles, was nicht zu ihnen gehört */
 async function raumPruefen(vorlage, extra, stand) {
@@ -131,7 +132,7 @@ export async function aufgabePruefen(a) {
   await vorbereiten();
   const roh = a.art === 'produkt' ? await produktPruefen(a.id, a.v) : a.art === 'geraet' ? await geraetPruefen(a.id) : await raumPruefen(a.id, a.extra, a.stand);
   return roh.map(({ k, ...e }) => {
-    const f = { ...e, id: a.art === 'produkt' ? a.id : a.art };
+    const f = { ...e, id: a.art === 'produkt' ? a.id : a.art, technik: k.every(istTechnik) };
     return { ...f, erlaubt: trifft(ERLAUBT, f)?.grund || '', bekannt: trifft(BEKANNT, f)?.grund || '' };
   });
 }
