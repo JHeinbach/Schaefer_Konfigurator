@@ -204,6 +204,7 @@ const { naechsteSchritte } = await import('../planer/kern/projekt/schritte.js');
 const { raumGruppen } = await import('../planer/kern/projekt/gruppen.js');
 const { raumPruefen } = await import('../planer/kern/pruefung.js');
 const { raumKennzahlen } = await import('../planer/kern/kennzahlen.js');
+const { energie } = await import('../planer/kern/strom/energie.js');
 await import('../planer/kern/regeln.js');
 const beispiele = Object.fromEntries(BEISPIELE.map(b => [b.id, b.bauen()]));
 
@@ -227,6 +228,7 @@ test('Vergleich: Unterschiede und günstigster Wert', () => {
   const zeile = id => v.zeilen.find(z => z.id === id);
   assert.equal(zeile('kw').anders, false, 'gleiche IT-Last');
   assert.equal(zeile('kuehlung').anders, true);
+  p.raeume.forEach((r, i) => { const e = energie(p, r); assert.equal(zeile('kuehlJahr').werte[i], e.luefter + e.kaelte, 'Kühlstrom wie im Bereich Strom'); });
   assert.ok(v.technik.some(z => z.id === 'kuehlerart' && z.werte[0] !== z.werte[1]));
   assert.ok(!v.technik.some(z => z.id === 'masse'), 'gleiche Maße stehen nicht im Vergleich');
   for (const z of v.zeilen) if (z.bester != null) assert.equal(Math.min(...z.werte), z.werte[z.bester]);

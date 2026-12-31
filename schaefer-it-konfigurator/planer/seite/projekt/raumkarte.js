@@ -7,7 +7,7 @@
    ===================================================================== */
 import { ansichtSetzen, menue, tun, useProjekt, useZ } from '../zustand.js';
 import { html, klassen, Knopf, Marke, Symbol, useMemo } from '../ui.js';
-import { grad, kgText, kwText, mehrzahl, wattText, zahl } from '../format.js';
+import { grad, kgText, kwText, mehrzahl, zahl } from '../format.js';
 import { raumZahlen, vergleich } from '../../kern/projekt/vergleich.js';
 import { planSvg } from '../plan/planbild.js';
 import { raumEintraege, raumOeffnen, raumVariante } from './menues.js';
@@ -42,7 +42,7 @@ const SCHREIBEN = {
   kw: v => kwText(v),
   grad: v => (v == null ? '–' : grad(v)),
   kg: v => kgText(v),
-  watt: v => (v ? wattText(v) : '–'),
+  kwh: v => (v == null ? '–' : `${zahl(Math.round(v / 100) * 100)} kWh`),
   m2: v => `${zahl(v, 1)} m²`,
   he: v => [(v.he || !v.ou) && `${zahl(v.he)} HE`, v.ou && `${zahl(v.ou)} OU`].filter(Boolean).join(' + '),
 };

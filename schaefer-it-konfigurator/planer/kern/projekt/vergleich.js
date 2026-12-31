@@ -3,7 +3,7 @@
    ---------------------------------------------------------------------
    raumZahlen(p, raum)         Zahlen für Raumkarten und Vergleich (eine Quelle für beide)
    vergleich(p, raeume)  →  { zeilen: [{ id, name, art, werte: [je Raum], anders, bester }] , technik: [{ id, name, werte: [Text], anders }] }
-     art     wie der Wert zu schreiben ist: zahl | kw | grad | kg | watt | m2 | he | hinweise
+     art     wie der Wert zu schreiben ist: zahl | kw | grad | kg | kwh | m2 | he | hinweise
      anders  die Räume unterscheiden sich in dieser Zeile
      bester  Stelle des günstigsten Werts, nur wo „weniger ist besser“ eindeutig gilt, sonst null
      technik nur Einstellungen, in denen sich die Räume unterscheiden
@@ -11,6 +11,7 @@
 import { raumKennzahlen } from '../kennzahlen.js';
 import { schnell } from '../luft/index.js';
 import { ampel, raumPruefen } from '../pruefung.js';
+import { energie } from '../strom/energie.js';
 
 export function raumZahlen(p, raum) {
   const k = raumKennzahlen(p, raum);
@@ -28,7 +29,6 @@ export function raumZahlen(p, raum) {
     kuehlung: k.kuehlung + k.eigenKw,
     reserve: k.kaeltereserve + k.eigenKw - k.eigenWatt / 1000,
     kuehler: k.kuehler,
-    kuehlerWatt: k.kuehlerWatt,
     eintritt,
     heFrei: k.heFrei,
     ouFrei: k.ouFrei,
@@ -46,7 +46,7 @@ const ZEILEN = [
   { id: 'kuehlung', name: 'Kühlung', art: 'kw' },
   { id: 'reserve', name: 'Reserve der Kühlung', art: 'kw' },
   { id: 'eintritt', name: 'Wärmster Eintritt', art: 'grad', wenigerBesser: 1 },
-  { id: 'kuehlerWatt', name: 'Strom der Kühler', art: 'watt', wenigerBesser: 200 },
+  { id: 'kuehlJahr', name: 'Kühlstrom im Jahr', art: 'kwh', wenigerBesser: 1000 },
   { id: 'kg', name: 'Gewicht der Geräte', art: 'kg' },
   { id: 'flaeche', name: 'Raumfläche', art: 'm2', wenigerBesser: 1 },
   { id: 'hinweise', name: 'Prüfung', art: 'hinweise' },
@@ -83,8 +83,13 @@ const gleich = l => l.every(x => x === l[0]);
 /** Gleich heißt hier: in der Anzeige gleich. Eine Stelle nach dem Komma reicht */
 const gerundet = v => (typeof v === 'number' ? Math.round(v * 10) / 10 : v);
 
+/** Lüfter und Kälteerzeugung übers Jahr (kWh): erst damit sind Kaltwasser und Kältemittel vergleichbar */
+function kuehlJahr(p, raum, z) {
+  if (!z.racks || z.kw <= 0.05) return null;
+  const e = energie(p, raum); return e ? e.luefter + e.kaelte : null;
+}
 export function vergleich(p, raeume) {
-  const zahlen = raeume.map(r => raumZahlen(p, r));
+  const zahlen = raeume.map(r => { const z = raumZahlen(p, r); return { ...z, kuehlJahr: kuehlJahr(p, r, z) }; });
   const zeilen = ZEILEN.map(z => {
     if (z.id === 'hinweise') {
       const werte = zahlen.map(x => x.ampel);
