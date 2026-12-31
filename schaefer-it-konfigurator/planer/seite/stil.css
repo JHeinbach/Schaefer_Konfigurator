@@ -68,6 +68,7 @@ kbd { display: inline-flex; align-items: center; min-width: 20px; height: 20px; 
 .pfad::before { content: ''; width: 1px; height: 26px; margin-right: 6px; background: var(--linie-2); }
 .pfad > .sym { width: 14px; color: var(--text-4); }
 .pfad-knopf { display: flex; align-items: center; gap: 6px; min-width: 0; max-width: 220px; height: var(--h); padding: 0 10px; border-radius: var(--r-pille); }
+.pfad-knopf:first-of-type { flex-shrink: 1.5; }
 .pfad-knopf:hover, .pfad-knopf[aria-expanded="true"] { background: var(--flaeche-2); }
 .pfad-knopf .sym { width: 13px; height: 13px; color: var(--text-4); }
 .bereiche { display: flex; align-items: stretch; height: 100%; }
@@ -283,9 +284,11 @@ button.zeile { text-align: left; }
 
 /* ---------- 9. Schmale Fenster ---------- */
 .lade-knopf, .lade-schleier { display: none; }
-@media (max-width: 1360px) { :root { --links: 276px; --rechts: 300px; --rand: 16px; } .bereiche button { padding: 0 14px; } .bereiche button::after { left: 14px; right: 14px; } .pfad-knopf { max-width: 150px; } }
-@media (max-width: 1240px) { .kopf { grid-template-columns: minmax(0, 1fr) auto auto; gap: 0 12px; } .kopf-logo img { height: 28px; } .bereiche button { padding: 0 10px; } .bereiche button::after { left: 10px; right: 10px; } .speicherstand span { display: none; } }
-@media (max-width: 1140px) { :root { --links: 244px; --rechts: 272px; } .pfad > .sym, .pfad-knopf:first-of-type { display: none; } .fuss-wert { padding: 0 8px; } }
+@media (max-width: 1600px) { .kopf { grid-template-columns: minmax(0, 1fr) auto auto; } .bereiche button { padding: 0 14px; } .bereiche button::after { left: 14px; right: 14px; } }
+@media (max-width: 1440px) { .speicherstand span { display: none; } .kopf-logo img { height: 28px; } }
+@media (max-width: 1360px) { :root { --links: 276px; --rechts: 300px; --rand: 16px; } .pfad-knopf { max-width: 170px; } .pfad-knopf:first-of-type { flex-shrink: 1; } }
+@media (max-width: 1240px) { .kopf { gap: 0 12px; } .pfad > .sym, .pfad-knopf:first-of-type { display: none; } .bereiche button { padding: 0 10px; } .bereiche button::after { left: 10px; right: 10px; } }
+@media (max-width: 1140px) { :root { --links: 244px; --rechts: 272px; } .fuss-wert { padding: 0 8px; } }
 /* Die Spalten werden zu Schubladen über der Bühne, geöffnet aus der Fußzeile */
 @media (max-width: 980px) {
   :root { --links: 300px; --rechts: 320px; }

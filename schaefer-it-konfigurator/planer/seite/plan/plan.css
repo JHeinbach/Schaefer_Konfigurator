@@ -21,7 +21,7 @@
 .plan-tipp button:hover { background: color-mix(in srgb, var(--flaeche) 18%, transparent); }
 .plan-tipp kbd { margin-left: 4px; opacity: .7; font: inherit; font-size: var(--g-xs); }
 .plan-unten { position: absolute; z-index: 5; left: 40px; bottom: 20px; display: grid; gap: 10px; justify-items: start; pointer-events: none; }
-.plan-massstab { display: grid; gap: 2px; color: var(--text-2); font-size: var(--g-xs); font-variant-numeric: tabular-nums; }
+.plan-massstab { display: grid; gap: 2px; margin: 0 -8px; padding: 6px 8px 4px; border-radius: 8px; background: color-mix(in srgb, var(--flaeche) 82%, transparent); color: var(--text-2); font-size: var(--g-xs); font-variant-numeric: tabular-nums; }
 .plan-massstab i { display: block; height: 5px; border: 1.5px solid currentColor; border-top: 0; }
 .plan-legende { position: static; display: grid; gap: 5px; padding: 12px 16px; border-radius: var(--r-l); font-size: var(--g-s); pointer-events: auto; }
 .plan-legende span { display: flex; align-items: center; gap: 8px; color: var(--text-2); font-variant-numeric: tabular-nums; }
