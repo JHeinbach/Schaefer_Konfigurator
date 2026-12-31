@@ -10,6 +10,7 @@
 import { useEffect, useMemo, useState } from '../ui.js';
 import { api } from '../api.js';
 import { ansichtSetzen, melden, raumJetzt, useAnsicht, useProjekt, useRaum, useZ, z } from '../zustand.js';
+import { ohneInternes } from '../../kern/moduldaten/angebot.js';
 import { szenenVon } from '../../kern/zeigen/szenen.js';
 import { praesentieren } from './praesentation.js';
 
@@ -53,7 +54,8 @@ const laeuft = speicher(false);
 export const useLaeuft = () => laeuft.use();
 export function starten({ ab = null, messe = false, vortrag = false } = {}) {
   if (laeuft.lesen()) return;
-  const { projekt } = z;
+  if (!z.projekt) return;
+  const projekt = ohneInternes(z.projekt);
   const raum = raumJetzt();
   const szenen = raum ? szenenVon(projekt, raum) : [];
   if (!szenen.length) {

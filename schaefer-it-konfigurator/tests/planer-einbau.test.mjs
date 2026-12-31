@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { modell, planer } from './planer-hilfen.mjs';
-const { fertig } = await import('../planer/kern/produkte.js');
+const { fertig, produkt } = await import('../planer/kern/produkte.js');
 const { schrankDaten } = await import('../planer/kern/bruecke.js');
 const { techVon } = await import('../planer/kern/technik.js');
 const { PLANBAR } = await import('../werkzeug/bau/planbar.js');
@@ -22,6 +22,17 @@ for (const [id, faelle] of Object.entries(FAELLE)) test(`${PLANBAR[id].name}: ge
   }
 });
 
+test('Micro DC und Mini DC: so viele Höheneinheiten frei, wie das Produkt nennt; Überwachung und Brandfrüherkennung sind fest', () => {
+  for (const id of ['micro-dc', 'mini-dc']) for (const { id: leistung, zusatz } of produkt(id).characteristics.find(c => c.id === 'leistung').values) {
+    const [, hoch, niedrig] = zusatz.match(/(\d+) HE frei, bei 2\.000 mm Höhe (\d+)/);
+    for (const [hoehe, frei] of [['2200', hoch], ['2000', niedrig]]) {
+      const s = planer(), schrank = s.tun('schrank.neu', { produkt: id, werte: { leistung, hoehe } }), t = modell.schrankVon(s.projekt, schrank), d = schrankDaten(s.projekt, t), soll = fertig(id, t.werte);
+      assert.equal(d.v.hoehe, hoehe); assert.equal(d.frei, Number(frei), `${id} ${leistung} kW, ${hoehe} mm`);
+      assert.equal(d.v.monitoring, soll.monitoring); assert.equal(d.v.brand, soll.brand);
+      assert.equal(d.b.plaetze.length, 0, 'keine Geräte doppelt');
+    }
+  }
+});
 test('Zu tiefe Geräte lehnt der Planer mit Begründung ab, passende sitzen auf freien Höheneinheiten', () => {
   const s = planer(), box = s.tun('schrank.neu', { produkt: 'nt-box', werte: { tiefe: '600' } });
   assert.throws(() => s.tun('einbau.setzen', { schrank: box, geraet: 'sg' }), /tief|braucht/);

@@ -71,7 +71,7 @@ export function Vorschau({ projekt, raum, szene: s }) {
     { titel: 'Für die Messe', text: 'Läuft von selbst und beginnt immer wieder von vorn', symbol: 'gehen', tun: () => starten({ messe: true }) },
   ], { breite: 320 });
   const zahlen = s?.art === 'zahlen';
-  return html`<div class=${klassen('pz-vorschau pz-saal')} data-art=${zahlen ? 'zahlen' : undefined} data-plan=${plan ? 'ja' : undefined}>
+  return html`<div class=${klassen('pz-vorschau pz-saal', s?.art === 'gang' && s.geht && 'dunkel')} data-art=${zahlen ? 'zahlen' : undefined} data-plan=${plan ? 'ja' : undefined}>
     <div class="pz-bild" ref=${el} />
     ${plan && html`<div class="pz-plan" dangerouslySetInnerHTML=${{ __html: plan }} />`}
     <div class="pz-schatten" />

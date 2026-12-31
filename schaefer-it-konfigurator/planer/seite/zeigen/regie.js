@@ -31,6 +31,7 @@ import { baueFahrt } from './fahrt.js';
 
 const TECHNIK_BLASS = 0.2;
 const GEHEN = 1.15;
+const SEITENBLICK = 0.85;
 /** Was im Dunkeln übrig bleibt: Hintergrund, Umgebungslicht, Lampen. Das Rack im Detail braucht mehr Licht, sonst verschwindet Schwarz in Schwarz */
 const DUNKEL = { boden: { grund: 0.05, umgebung: 0.2, lampen: 0.2 }, schrank: { grund: 0.1, umgebung: 0.9, lampen: 1.5 } };
 const sanft = t => 1 - (1 - t) ** 3;
@@ -270,6 +271,18 @@ export function baueRegie({ projekt, raum: original, szenen, leinwand, ruhig = f
     return { von, nach: [von[0] + Math.sin(fuss.dreh) * cp, von[1] + Math.sin(fuss.hoch), von[2] + Math.cos(fuss.dreh) * cp], fov: 62 };
   }
   const winkelZu = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
+  /** Wohin die Racks ringsum den Blick ziehen: Richtung zur Laufrichtung, im Gang zwischen zwei Reihen hebt es sich auf */
+  function zugDerRacks([x, z], lauf) {
+    let [sx, sz, summe] = [0, 0, 0];
+    for (const k of hindernis.kaesten) {
+      const [dx, dz] = [(k.x0 + k.x1) / 2 - x, (k.z0 + k.z1) / 2 - z];
+      const d = Math.max(0.5, Math.hypot(dx, dz));
+      sx += dx / d ** 3;
+      sz += dz / d ** 3;
+      summe += 1 / d ** 2;
+    }
+    return summe ? Math.sin(winkelZu(lauf, Math.atan2(sx, sz))) * Math.hypot(sx, sz) / summe : 0;
+  }
   function fussBild(dt) {
     if (fuss.auto) {
       // Weich anlaufen und ausrollen
@@ -286,7 +299,12 @@ export function baueRegie({ projekt, raum: original, szenen, leinwand, ruhig = f
       fuss.ort = hole(fuss.s);
       const voraus = hole(fuss.s + 1.5);
       const weit = Math.hypot(voraus[0] - fuss.ort[0], voraus[1] - fuss.ort[1]);
-      if (weit > 0.35) fuss.dreh += winkelZu(fuss.dreh, Math.atan2(voraus[0] - fuss.ort[0], voraus[1] - fuss.ort[1])) * Math.min(1, dt * 1.6);
+      if (weit > 0.35) {
+        // Außen herum geht der Blick zu den Racks und nicht an die leere Wand; im Gang bleibt er in Laufrichtung
+        const lauf = Math.atan2(voraus[0] - fuss.ort[0], voraus[1] - fuss.ort[1]);
+        const ziel = lauf + SEITENBLICK * zugDerRacks(fuss.ort, lauf);
+        fuss.dreh += winkelZu(fuss.dreh, ziel) * Math.min(1, dt * 1.6);
+      }
       // Am Ende der Blick zurück auf den Raum
       else fuss.dreh += winkelZu(fuss.dreh, Math.atan2(-fuss.ort[0], -fuss.ort[1])) * Math.min(1, dt * 0.9);
       fuss.hoch += (-0.05 - fuss.hoch) * Math.min(1, dt * 1.5);

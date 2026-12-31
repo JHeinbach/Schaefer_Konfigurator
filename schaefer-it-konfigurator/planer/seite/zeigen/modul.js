@@ -36,7 +36,7 @@ function Links() {
   const wege = [
     ['praesentieren', 'abspielen', 'Präsentieren', 'Im Vollbild vorführen'],
     ['teilen', 'verbindung', 'Teilen', neu ? mehrzahl(neu, 'neuer Kommentar', 'neue Kommentare') : offen ? mehrzahl(offen, 'offener Link', 'offene Links') : 'Link für den Kunden', neu > 0],
-    Herunterladen && ['laden', 'herunterladen', 'Herunterladen', 'Pläne, Bilder und Dateien'],
+    Herunterladen && ['laden', 'herunterladen', 'Herunterladen', 'Pläne, Bilder, Folien'],
   ].filter(Boolean);
   return html`<${Spalte} titel="Zeigen">
     <div class="pz-wege" role="radiogroup" aria-label="Was möchten Sie tun?">${wege.map(([id, symbol, name, text, wichtig]) => html`<button type="button" key=${id} role="radio" aria-checked=${String(weg === id)} onClick=${() => setzen({ weg: id })}><${Symbol} name=${symbol} /><span><b>${name}</b><small class=${wichtig ? 'neu' : ''}>${text}</small></span></button>`)}</div>

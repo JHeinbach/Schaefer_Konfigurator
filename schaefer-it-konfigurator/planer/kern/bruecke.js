@@ -28,9 +28,13 @@ const alsText = bestueckung => schreiben(bestueckung.map(e => ({ he: e.he, id: e
 /** Felder (HE je Abteil) eines Schranks nach seinen Merkmalen */
 export const felderVon = (produkt, werte) => planbar(produkt)?.felder(werte) || [];
 
+/** Micro DC und Mini DC bringen Überwachung (xm) und Brandfrüherkennung (xt) fest mit: dort gilt das Merkmal des Produkts, nicht die Zahl der eingebauten Geräte */
+const festeTeile = (eintrag, werte) => eintrag?.ohne?.(werte) || {};
 /** Belegung samt eigener Angaben je Gerät (Name, Leistung, Gewicht) */
 function belegungMit(schrank, werte) {
-  const eintrag = planbar(schrank.produkt), b = eintrag.belegung ? eintrag.belegung(werte, TECHNIK) : belegung({ ...werte, platzTiefe: eintrag.platzTiefe(werte) }, eintrag.felder(werte), eintrag.vorbelegt(werte));
+  // Feste Überwachung und Brandfrüherkennung stehen schon in vorbelegt(), wie planVon() in edge.js
+  const eintrag = planbar(schrank.produkt), fest = festeTeile(eintrag, werte), w = { ...werte, ...(fest.xm ? { monitoring: 'nein' } : {}), ...(fest.xt ? { brand: 'ohne' } : {}) };
+  const b = eintrag.belegung ? eintrag.belegung(w, TECHNIK) : belegung({ ...w, platzTiefe: eintrag.platzTiefe(w) }, eintrag.felder(w), eintrag.vorbelegt(werte));
   const je = new Map(schrank.bestueckung.map(e => [`${e.he}|${e.geraet}`, e]));
   return { ...b, plaetze: b.plaetze.map(q => ({ ...q, einbau: je.get(`${q.he}|${q.id}`) || null })) };
 }
@@ -42,7 +46,8 @@ const bedarfMit = (plaetze, pdus) => bedarf(plaetze, { wege: String(pdus) === '1
 /** Werte eines Schranks; geraete = Liste der eigenen Geräte (nur für die Merkregel: ändert sie sich, wird neu gerechnet) */
 const werteGemerkt = merken((schrank, geraete) => {
   void geraete;
-  const w = fertig(schrank.produkt, schrank.werte), v = { ...w, ...einbauMerkmale(schrank.bestueckung, planbar(schrank.produkt)?.zaehlt, w), bestueckung: alsText(schrank.bestueckung) };
+  const e = planbar(schrank.produkt), w = fertig(schrank.produkt, schrank.werte), v = { ...w, ...einbauMerkmale(schrank.bestueckung, e?.zaehlt, w), bestueckung: alsText(schrank.bestueckung) };
+  const fest = festeTeile(e, w); if (fest.xm) v.monitoring = w.monitoring; if (fest.xt) v.brand = w.brand;
   if (!felderVon(schrank.produkt, v).length) return v;
   const b = belegungMit(schrank, { ...v, blenden: v.blenden }), reihe = v.pdus && v.pdus !== '0' ? pduReihe(v.pduart) : null;
   if (schrank.auto.pdu && reihe) v.pduart = pduFuer(reihe, bedarfMit(b.plaetze, v.pdus)).nr;

@@ -1,0 +1,71 @@
+/* Herunterladen, Mappe und Bilder (Präfix au). Grundwerte: ../stil.css */
+.au-seite { display: grid; gap: 24px; max-width: 1180px; margin: 0 auto; }
+.au-seite > header { display: flex; align-items: end; justify-content: space-between; gap: 24px; }
+.au-seite > header p { margin-top: 6px; color: var(--text-3); font-size: var(--g-l); }
+.au-karten { columns: 2; column-gap: 20px; }
+.au-karte { break-inside: avoid; margin-bottom: 20px; }
+.au-karte .karte-inhalt { padding-top: 8px; padding-bottom: 12px; }
+.au-datei { display: flex; align-items: center; gap: 14px; min-height: 58px; }
+.au-datei + .au-datei { border-top: 1px solid var(--linie); }
+.au-text { flex: 1; min-width: 0; }
+.au-text b { display: block; font-weight: 600; }
+.au-text small { display: block; color: var(--text-3); font-size: var(--g-s); }
+.au-text small.fehler { color: var(--fehler); }
+.au-text .balken { margin-top: 6px; }
+.au-karte ul + .feld { padding: 14px 0 6px; border-top: 1px solid var(--linie); }
+.au-format { flex: none; color: var(--text-2); font-size: var(--g-s); text-align: right; font-variant-numeric: tabular-nums; }
+.au-format small { display: block; color: var(--text-3); font-size: var(--g-xs); }
+@media (max-width: 1180px) { .au-karten { columns: 1; } }
+
+/* ---------- Mappe: Vorschau ---------- */
+.au-dialog .dialog-inhalt { padding: 0; overflow: hidden; }
+.au-mappe { display: grid; grid-template-columns: 270px minmax(0, 1fr); height: 100%; min-height: 0; }
+.au-wahl { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 12px; padding: 18px var(--rand); overflow: auto; border-right: 1px solid var(--linie); }
+.au-wahl h3 { margin: 14px 0 0; font-weight: 600; }
+.au-vorschau { position: relative; min-width: 0; min-height: 0; background: var(--grund); }
+.au-blaetter { display: grid; justify-content: center; align-content: start; gap: 24px; height: 100%; padding: 24px; overflow: auto; zoom: .74; }
+.au-blaetter .au-blatt { box-shadow: 0 2px 6px rgba(0,0,0,.08), 0 18px 40px -20px rgba(0,0,0,.35); }
+.au-stand { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 12px; text-align: center; }
+.au-stand .balken { width: 220px; }
+.au-stand.klein { inset: auto auto 16px 50%; translate: -50% 0; display: flex; align-items: center; padding: 9px 18px; border-radius: var(--r-pille); background: var(--flaeche); box-shadow: var(--schatten-2); white-space: nowrap; }
+.au-stand.klein .balken { width: 120px; }
+
+/* ---------- Bild und Film: die Szene als Vorschau ---------- */
+.au-blicke { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.au-blicke .knopf { justify-content: center; min-width: 0; padding-inline: 6px; }
+.au-szene { display: grid; place-items: center; padding: 24px; container-type: size; }
+.au-rahmen { position: relative; overflow: hidden; width: min(100cqw, 100cqh * var(--au-form, 1.7778)); max-width: 100%; border-radius: var(--r); background: #fff; box-shadow: 0 0 0 1px var(--linie); }
+.au-rahmen canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+.au-rahmen canvas:active { cursor: grabbing; }
+.au-rahmen.film canvas { cursor: default; pointer-events: none; }
+.au-rahmen.studio { background: linear-gradient(#F4F5F6, #E2E4E6); }
+.au-rahmen.ohne { background: repeating-conic-gradient(#E4E6E8 0 25%, #fff 0 50%) 0 0 / 22px 22px; }
+.au-rahmen .leer { position: absolute; inset: 0; color: #4D4D4D; }
+
+/* ---------- Mappe: Blatt in echten Millimetern, immer hell ---------- */
+.au-blatt { --p-leise: #63676B; --p-linie: #D5D8DA; position: relative; overflow: hidden; background: #fff; color: #1A1A1A; font: 400 9pt/1.35 var(--schrift); letter-spacing: 0; break-after: page; break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.au-blatt:last-child { break-after: auto; }
+.au-blatt .au-e { position: absolute; margin: 0; }
+.au-blatt img.au-e { object-fit: cover; }
+.au-blatt .au-logo { position: absolute; right: 16mm; top: 11mm; height: 7.6mm; width: auto; }
+.au-blatt .au-logo.gross { top: 12mm; height: 12mm; }
+.au-blatt h2 { position: absolute; left: 16mm; top: 9.5mm; max-width: 205mm; font-size: 22pt; font-weight: 300; line-height: 1.2; white-space: nowrap; }
+.au-blatt .au-unter { position: absolute; left: 16mm; top: 20.5mm; width: 265mm; color: var(--p-leise); font-size: 9pt; }
+.au-blatt footer { position: absolute; bottom: 6mm; display: flex; justify-content: space-between; color: var(--p-leise); font-size: 7.5pt; }
+.au-blatt .text p { margin: 0; }
+.au-blatt .au-zahl { line-height: 1.2; }
+.au-blatt .text ul { display: grid; gap: 2mm; }
+.au-blatt .text li { position: relative; padding-left: 5mm; }
+.au-blatt .text li::before { content: ''; position: absolute; left: 0; top: 1.7mm; width: 1.2mm; height: 1.2mm; border-radius: 50%; background: #009FE3; }
+.au-blatt .zeichnung { display: grid; place-items: center; }
+.au-blatt .zeichnung svg { display: block; }
+.au-blatt .zeichnung.passend svg { width: 100%; height: 100%; }
+.au-blatt table { border-collapse: collapse; table-layout: fixed; font-variant-numeric: tabular-nums; }
+.au-blatt th { padding: 0 1.5mm 1.2mm; border-bottom: .25mm solid #1A1A1A; color: var(--p-leise); font-weight: 400; text-align: left; vertical-align: bottom; white-space: nowrap; }
+.au-blatt td { padding: 0 1.5mm; border-bottom: .15mm solid var(--p-linie); vertical-align: middle; line-height: 1.35; }
+.au-blatt :is(th, td):first-child { padding-left: 0; }
+.au-blatt :is(th, td):last-child { padding-right: 0; }
+.au-blatt .r { text-align: right; }
+.au-blatt .leise { color: var(--p-leise); }
+.au-blatt .fett { font-weight: 600; }
+@media screen { .au-druck { position: absolute; left: -10000px; top: 0; visibility: hidden; } }

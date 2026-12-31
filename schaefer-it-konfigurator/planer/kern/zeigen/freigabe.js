@@ -15,6 +15,7 @@
 import { FORMAT, OBJEKTE, RAUM_W, laden } from '../modell.js';
 import { alleProdukte, produkt } from '../produkte.js';
 import { gliedern, stueckliste } from '../stueckliste.js';
+import { ohneInternes } from '../moduldaten/angebot.js';
 import { ARTEN } from '../moduldaten/zeigen.js';
 import { zahlenVon } from './zahlen.js';
 import { szenenVon } from './szenen.js';
@@ -203,7 +204,9 @@ function abspecken(k, zeigt) {
 const artenVon = zeigt => new Set(ARTEN.filter(a => (a !== 'luft' || zeigt.luft) && (a !== 'zahlen' || zeigt.kennzahlen) && (a !== 'grundriss' || zeigt.grundriss)));
 const zahlKopie = z => ({ id: z.id, name: z.name, wert: z.wert, einheit: z.einheit, stellen: z.stellen, hilfe: z.hilfe });
 
-export function inhaltVon(p, { titel, zeigt: wahl, raeume: ids = null }) {
+export function inhaltVon(original, { titel, zeigt: wahl, raeume: ids = null }) {
+  // Doppelt gesichert: eigene Kosten sind schon weg, bevor die Kopie aus erlaubten Feldern entsteht
+  const p = ohneInternes(original);
   const zeigt = zeigtLaden(wahl);
   const raeume = p.raeume.filter(r => !ids || ids.includes(r.id)).slice(0, RAEUME_MAX);
   const voll = kopie(p, raeume, { titel, namen: zeigt.namen });

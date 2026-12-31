@@ -32,7 +32,8 @@ function urteil(l, tabelle) {
   if (schwach) return { art: 'fehler', satz: `${schwach.name} ist zu klein.`, text: `Bei Ausfall des anderen Wegs braucht sie ${kwText(schwach.last)}, sie liefert ${kwText(schwach.kw)}.` };
   const einzeln = tabelle.filter(q => /^(usv|uv[AB])/.test(q.id));
   const schlecht = einzeln.filter(q => q.art === 'fehler');
-  if (!schlecht.length) return { art: einzeln.some(q => q.art === 'warnung') ? 'warnung' : 'ok', satz: v.zweiWege ? 'Fällt ein Weg aus, laufen die Schränke weiter.' : 'Alles hat Strom.', text: einzeln.find(q => q.art === 'warnung')?.text || '' };
+  const warnung = einzeln.find(q => q.art === 'warnung');
+  if (!schlecht.length) return { art: warnung ? 'warnung' : 'ok', satz: !v.zweiWege ? 'Alles hat Strom.' : warnung?.betrieb.teilweise.length ? 'Fällt ein Weg aus, sind einzelne Geräte ohne Strom.' : 'Fällt ein Weg aus, laufen die Schränke weiter.', text: warnung?.text || '' };
   return { art: 'warnung', satz: `Fällt ${schlecht[0].name} aus: ${schlecht[0].satz.charAt(0).toLowerCase()}${schlecht[0].satz.slice(1)}`, text: v.zweiWege ? schlecht[0].text : 'Ein zweiter Weg schützt davor.' };
 }
 function Versorgung({ l }) {

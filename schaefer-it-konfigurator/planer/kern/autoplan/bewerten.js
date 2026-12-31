@@ -1,7 +1,7 @@
 /* =====================================================================
    Entwürfe bewerten, nachbessern und in einfachen Worten begründen
    ---------------------------------------------------------------------
-   nachbessern(angaben, r)   behebt, was die Prüfung noch meldet (Leitungswege, Türen, Boden)
+   nachbessern(angaben, r)   behebt, was die Prüfung noch meldet (Leitungswege, Türen, Boden), zuletzt mit deren eigenen Vorschlägen (allesBeheben)
    zahlenVon(r)              Kennzahlen für Vergleich und Rang, alle aus kennzahlen.js und der Prüfung
    rang(z, angaben, preis)   kleiner ist besser: Prüfung, Aufwand oder Kosten je kW, Strom für die Kühlung, Fläche, Reserve, Platz für später
    gruende(z, alle, r)       { vorteile: [Text], nachteile: [Text] } im Vergleich zu den anderen Vorschlägen
@@ -13,7 +13,7 @@ import { raumKennzahlen } from '../kennzahlen.js';
 import { schnell } from '../luft/index.js';
 import { neuesObjekt } from '../modell.js';
 import { phasenLaden } from '../moduldaten/strom.js';
-import { ampel, raumPruefen } from '../pruefung.js';
+import { allesBeheben, ampel, raumPruefen } from '../pruefung.js';
 import '../regeln.js';
 import { energie } from '../strom/energie.js';
 import { phasenAusgleichen } from '../strom/phasen.js';
@@ -58,10 +58,19 @@ export function nachbessern(a, r0) {
     const l = offen(r.projekt, r.raum);
     if (!l.length) break;
     const neu = l.map(x => HILFE[x.regel]?.(a, r)).find(Boolean);
-    if (!neu) break;
+    if (!neu) return mitVorschlaegen(r);
     r = neu;
   }
   return r;
+}
+
+const schrankzahl = raum => raum.reihen.reduce((s, q) => s + q.plaetze.filter(t => t.typ !== 'K' && t.typ !== 'L').length, 0) + raum.objekte.filter(o => o.schrank).length;
+/** Was hier nicht bekannt ist, löst oft ein Vorschlag der Prüfung. Er zählt nur, wenn danach alles sauber ist und kein Schrank fehlt */
+function mitVorschlaegen(r) {
+  const b = allesBeheben(r.projekt, [r.raum.id]);
+  if (!b.schritte.length || b.offen.length) return r;
+  const raum = b.projekt.raeume.find(x => x.id === r.raum.id);
+  return schrankzahl(raum) === schrankzahl(r.raum) ? { ...r, projekt: b.projekt, raum } : r;
 }
 
 /** Schränke und Kühler gleichmäßig auf L1, L2 und L3 legen, wie der Befehl strom.phasen.ausgleichen */

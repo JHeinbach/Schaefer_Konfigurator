@@ -29,7 +29,10 @@
 .pz-saal[data-art="zahlen"] .pz-schatten { height: 100%; }
 .pz-saal[data-art="zahlen"] .pz-schatten::before { background: rgba(var(--pz-grund), .84); }
 .pz-saal[data-art="gang"] .pz-schatten { height: 48%; }
-/* Im Rundgang gehören die Worte nur zum Losgehen, danach ist der Blick frei */
+/* Im Rundgang gehören die Worte nur zum Losgehen, danach ist der Blick frei. Zwischen schwarzen Racks stehen sie hell auf dunklem Grund */
+.pz-saal[data-art="rundgang"] .pz-worte { --pz-text: #fff; --pz-text-2: rgba(255,255,255,.78); }
+.pz-saal[data-art="rundgang"] .pz-schatten::before { opacity: 0; }
+.pz-saal[data-art="rundgang"] .pz-schatten::after { opacity: 1; }
 .pz-saal[data-art="rundgang"] :is(.pz-schatten, .pz-worte, .pz-rechts) { animation: pz-geht 1.4s 6.5s forwards; }
 @keyframes pz-geht { to { opacity: 0; } }
 .pz-saal[data-plan] .pz-schatten { opacity: 0; }

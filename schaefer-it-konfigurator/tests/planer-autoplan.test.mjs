@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { planer } from './planer-hilfen.mjs';
 
-const { DICHTEN, VERFUEGBARKEIT, planen, uebernehmen, verbessern, vorschlaege } = await import('../planer/kern/autoplan.js');
+const { DICHTEN, VERFUEGBARKEIT, gesamt, planen, uebernehmen, verbessern, vorschlaege } = await import('../planer/kern/autoplan.js');
 const { angabenLesen } = await import('../planer/kern/autoplan/angaben.js');
 const { usvAuslegung } = await import('../planer/kern/autoplan/schraenke.js');
 const { ausfuehren } = await import('../planer/kern/befehle.js');
@@ -100,6 +100,23 @@ test('2 MW kommen in mehrere Räume, jeder für sich ohne Hinweis', () => {
   const { projekt } = uebernehmen(LEER, beste, 'Halle');
   assert.equal(projekt.raeume.length, v.raeume);
   assert.equal(projekt.raeume[1].name, 'Halle 2');
+  // Die Summen im Assistenten sind genau die des angelegten Projekts
+  const g = gesamt(beste);
+  const summe = feld => projekt.raeume.reduce((s, r) => s + raumKennzahlen(projekt, r)[feld], 0);
+  for (const feld of ['kw', 'racks', 'kuehler', 'flaeche', 'heFrei']) assert.ok(Math.abs(g[feld] - summe(feld)) < 0.001, feld);
+});
+test('Mit Kaltwasser, mit Kältemittel und mit großen Kühlern: im Projekt ist alles sauber', () => {
+  const arten = new Set();
+  for (const kaltwasser of ['ja', 'nein', null]) for (const dichte of ['normal', 'ki']) for (const kw of [45, 110, 260]) {
+    for (const v of vorschlaege(LEER, { kw, dichte, kaltwasser, hoehe: 3200 }).liste) {
+      const { projekt, raum } = uebernehmen(neuesProjekt({ annahmen: v.projekt.annahmen }), v);
+      const r = raumVon(projekt, raum);
+      arten.add(r.w.kuehlerart);
+      if (kaltwasser === 'nein') assert.equal(r.w.kuehlerart, 'dx');
+      assert.deepEqual(offen(projekt, r), [], `${kw} kW ${dichte}, Kaltwasser ${kaltwasser}, ${v.name}`);
+    }
+  }
+  assert.deepEqual([...arten].sort(), ['dx', 'enterprise', 'hpc']);
 });
 
 test('Zufallsräume: nie ein Fehler, nie eine Warnung', () => {

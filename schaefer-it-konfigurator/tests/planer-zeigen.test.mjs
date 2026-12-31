@@ -138,6 +138,26 @@ test('Kunde bekommt eine bereinigte Kopie: kein Freitext, kein Name, kein Preis,
   assert.equal(inhalt.raeume[0].szenen.at(-1).titel, 'Für den Kunden');
 });
 
+test('Kundenlink mit allen Freigaben: keine Preise, keine eigenen Kosten, keine Angaben aus dem Angebot, keine internen Notizen', async () => {
+  const p = JSON.parse(JSON.stringify(P));
+  const artikel = Object.fromEntries(stueckliste(P).posten.map((x, i) => [x.schluessel || x.id || `x${i}`, { preis: 65432.1, rabatt: 17.31, kosten: 43217.89, status: 'optional' }]));
+  p.angebot = { ...p.angebot, nummer: 'INTERN-nummer', ansprechpartner: 'INTERN-person', telefon: 'INTERN-telefon', email: 'INTERN-mail', rabatt: 17.31, aufschlag: 23.47, aufschlagName: 'INTERN-aufschlag', artikel, texte: { einleitung: 'INTERN-text' } };
+  const laut = modell.laden(p);
+  assert.ok(Object.values(laut.angebot.artikel).some(x => x.kosten === 43217.89), 'Prüfwerte stehen im Projekt');
+  const inhalt = JSON.parse(JSON.stringify(inhaltVon(laut, { titel: 'Alles', zeigt: ALLES })));
+  const text = JSON.stringify(inhalt);
+  assert.ok(inhalt.liste.flatMap(g => g.zeilen).length > 5 && inhalt.raeume.every(r => r.zahlen.length), 'Es ist wirklich alles freigegeben');
+  for (const x of ['INTERN', '65432', '43217', '17.31', '23.47', '98765', '54321', 'KANARIE-notiz', 'KANARIE-raumnotiz', 'KANARIE-schranknotiz', 'KANARIE-einbaunotiz', 'KANARIE-vortrag', 'KANARIE-kunde', 'KANARIE-ort', 'KANARIE-projekt', 'KANARIE-position', 'KANARIE-aus']) assert.ok(!text.includes(x), `„${x}“ darf nicht nach außen`);
+  const pruefen = (o, weg = '') => {
+    for (const [k, v] of Object.entries(o || {})) {
+      assert.doesNotMatch(k, /preis|kosten|rabatt|aufschlag|marge|angebot|position|kunde$|email|telefon/i, `Feld ${weg}.${k}`);
+      if (/notiz/i.test(k)) assert.equal(v, '', `Feld ${weg}.${k}`);
+      if (v && typeof v === 'object') pruefen(v, `${weg}.${k}`);
+    }
+  };
+  pruefen(inhalt);
+});
+
 test('Die Kopie rechnet wie das Original: gleiche Racks, Leistung, Kühlung, Luft und Stückliste', () => {
   const p = planer(modell.neuesProjekt());
   for (const vorlage of ['kaltgang', 'klein']) p.tun('raum.neu', { vorlage });
