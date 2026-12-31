@@ -242,8 +242,8 @@ function reihenPosten(p, raum, w, l) {
       fuge();
     });
     const racks = r.plaetze.filter(istRack).length;
-    // Je nach Überwachung der Sensor zum RMS oder der mit Schaltkontakt
-    if (r.plaetze.includes('K')) for (const pos of ['leckage', 'leckagegeb']) raumArtikel(pos, { n_kuehler: 1, n_leck: 1 }, imReihe, { gruppe: 'kuehl' });
+    // Nur bei Kühlern mit Wasser (nicht DX); je nach Überwachung der Sensor zum RMS oder der mit Schaltkontakt
+    if (r.plaetze.includes('K') && w.kuehlerart !== 'dx') for (const pos of ['leckage', 'leckagegeb']) raumArtikel(pos, { n_kuehler: 1, n_leck: 1 }, imReihe, { gruppe: 'kuehl' });
     if (racks) {
       const traeger = r.plaetze.reduce((a, t, i) => a + (inFlucht(t, w) ? (inFlucht(r.plaetze[i + 1] || 'L', w) ? 1 : 2) : 0), 0);
       const elemente = Math.ceil((masseReihe(r, w).len + 400) / 2000);
