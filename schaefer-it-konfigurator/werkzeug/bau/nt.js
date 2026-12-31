@@ -44,7 +44,7 @@ export function ntBox(b, o) {
   let g = wurzel;
   if (W) {
     wandteil(b, wurzel, { B, H, W, zv: zh, he: o.he });
-    const achse = [B / 2 - 6, 0, zh], schwenk = b.gruppe('Mittelteil', achse, { in: wurzel, bewegung: { art: 'tuer', id: 'mitte', name: 'Mittelteil schwenken', winkel: -95 } });
+    const achse = [B / 2 + 3.5, 0, zh - 0.75], schwenk = b.gruppe('Mittelteil', achse, { in: wurzel, bewegung: { art: 'tuer', id: 'mitte', name: 'Mittelteil schwenken', winkel: -95 } });
     g = b.gruppe('Korpus', achse.map(v => -v), { in: schwenk });
   }
   const m = { B, H, T, k, zv, zh, g, o, y0 };
@@ -94,7 +94,7 @@ function dachUndBoden(b, { B, H, T, k, zv, zh, g, o }) {
         loecher: mitLuefter ? [-1, 1].flatMap(s => [kreis(tief / 2 + rand, bb / 2 + rand + s * lx, ld - 4), ...[-1, 1].flatMap(p => [-1, 1].map(r => kreis(tief / 2 + rand + p * ld * 0.446, bb / 2 + rand + s * lx + r * ld * 0.446, 4.5)))]) : [],
       });
       if (!b.fern) for (const x of [-190, -65, 65, 190]) for (const z of [za0 - 5, za1 + 5]) b.dreh('Linsenschraube', 'zink', [[7, 0.5]], [x, 0, z], 'y', { in: q, still: true });
-      if (mitLuefter) for (const s of [-1, 1]) luefter(b, q, [s * lx, -t - tp - 0.4, (za0 + za1) / 2], 'y', ld, lt);
+      if (mitLuefter) for (const s of [-1, 1]) luefter(b, q, [s * lx, -t - tp - 0.4, (za0 + za1) / 2], 'y', ld, lt, { gitter: 0.78 }); // das Gitter sitzt in der Öffnung der Platte
     } else buerste(b, q, -bb / 2, bb / 2, za0, za1, -t);
   }
 }
@@ -108,7 +108,7 @@ function rueckwand(b, { B, H, k, zh, g, o }, rahmen) {
   b.wanne(rahmen ? 'Rahmen hinten' : 'Rückwand', STOFF, { b: B, h, t: M('korpus'), r: 1.25, kanten: { links: seite, rechts: seite, ...(rahmen ? {} : { oben: [16], unten: [16] }) }, loecher, in: q });
   if (rahmen) return;
   const schienen = Math.min(o.abfang || 0, H > 400 ? 2 : 1), ys = [H - k - 62, k + 62];
-  if (!b.fern) for (const s of [-1, 1]) for (const y of ys) { b.zylinder('Schweißbolzen M6', 'zink', 6, 16, [s * 185, y, zh + 1.5], 'z', { in: g, still: true }); b.dreh('Kunststoffmutter', KLAR, [[16, 6]], [s * 185, y, zh + 4], 'z', { in: g, still: true }); }
+  if (!b.fern) for (const s of [-1, 1]) for (const y of ys) { b.zylinder('Schweißbolzen M6', 'zink', 6, 16, [s * 185, y, zh + 1.5], 'z', { in: g, still: true }); b.dreh('Kunststoffmutter', KLAR, [[16, 6, 6.1]], [s * 185, y, zh + (ys.indexOf(y) < schienen ? 6.1 : 4)], 'z', { in: g, still: true }); }
   for (let i = 0; i < schienen; i++) abfangschiene(b, g, ys[i], zh + 6, i ? -1 : 1);
 }
 /** Kabelabfangschiene 7110150: Leiste an der Rückwand, davor ein Kamm mit T-förmigen Zähnen für Kabelbinder. auf: Zähne nach oben (1) oder unten (−1) */
@@ -134,7 +134,7 @@ function seitenwaende(b, { B, H, T, k, zv, zh, g, o }) {
     const oben = drei ? s > 0 : s < 0, ym = oben ? H - fy : fy;
     if (b.fern) loecher.push(kreis(x(fd), y(ym), 60)); else loecher.push(...luefterfeld(x(fd), y(ym), fb));
     b.wanne('Seitenwand', STOFF, { b: w, h, t: M('wand'), r: 1, kanten: { [s > 0 ? 'links' : 'rechts']: [M('flansch')], [s > 0 ? 'rechts' : 'links']: [10], oben: [12], unten: [12] }, loecher, in: q });
-    if ((o.seitluefter || 0) > (s > 0 ? 0 : 1)) luefter(b, g, [s * (B / 2 - M('wand') - 0.6), ym, zh + fd], s > 0 ? 'x' : '-x', 120, 20);
+    if ((o.seitluefter || 0) > (s > 0 ? 0 : 1)) luefter(b, g, [s * (B / 2 - M('wand') - 4), ym, zh + fd], s > 0 ? 'x' : '-x', 120, 20);
   }
 }
 /** Schlitzfeld für einen Lüfter, Umriss 116 × 118: neun Spalten mit 3 oder 5 Schlitzen, dazwischen zehn versetzte Spalten mit 2 oder 4 */
@@ -146,16 +146,23 @@ function luefterfeld(x, y, bohr) {
   return l;
 }
 
+/** Abstand der Vertikalstrebe von der Front: hinter der Umkantung der perforierten Tür und hinter der Kante der offenen Glastür (Lage angenommen) */
+const STREBE_VOR = 18;
+/** So weit hinter der Vorderkante der Strebe greift die Vorreiberzunge */
+const ZUNGE = 3.5;
 /** Je Seite: Rahmen aus oberem und unterem Tiefenprofil und hinterem Stiel, vorn die verzinkte Vertikalstrebe */
 function seitenrahmen(b, { H, k, zv, zh, g }) {
-  const t = M('korpus'), x0 = rahmenX(), [sb, st] = M('strebe'), za = zh + 14, l = zv - 8 - st - 1 - za, n = Math.floor((l - 24) / 25), h = 34, yu = k + 1, yo = H - k - 1, ls = yo - yu;
+  const t = M('korpus'), x0 = rahmenX(), [sb, st] = M('strebe'), za = zh + 17, l = zv - STREBE_VOR - st - 1 - za, n = Math.floor((l - 24) / 25), h = 34, yu = k + 1, yo = H - k - 1, ls = yo - yu;
   const raster = (z, y) => (b.fern ? null : reihe(z, 0, y, 25, 0, (a, c) => a).map(a => feldMitte((l - (z - 1) * 25) / 2 + a, y, 9.5, 9.5)));
   for (const s of [-1, 1]) {
     const u = s > 0 ? X : NX, x = s * x0;
     for (const auf of [1, -1]) profil(b, 'Tiefenprofil', STOFF, { o: [x, auf > 0 ? yu : yo, za], u, v: auf > 0 ? Y : [0, -1, 0], lang: Z, laenge: l, punkte: [[14, 0], [0, 0], [0, h]].reverse(), t, r: 1.25, loecher: [raster(n, h - 26), null], in: g });
     const schlitze = b.fern ? null : [20, 40, ls - 2 * h - 40, ls - 2 * h - 20].map(a => langloch(a, 15, 12, 6));
     profil(b, 'Rahmenstiel hinten', STOFF, { o: [x, yu + h, za], u, v: Z, lang: Y, laenge: ls - 2 * h, punkte: [[14, 0], [0, 0], [0, 28]].reverse(), t, r: 1.25, loecher: [schlitze, null], in: g });
-    profil(b, 'Vertikalstrebe', 'zink', { o: [x, yu, zv - 8], u, v: NZ, lang: Y, laenge: ls, punkte: [[0, st], [0, 0], [sb, 0], [sb, st]], t, r: 1.25, loecher: b.fern ? null : [null, [22, ls / 2, ls - 22].map(a => kreis(a, sb / 2, 5)), null], in: g });
+    profil(b, 'Vertikalstrebe', 'zink', { // in der Mitte ein Schlitz für die Vorreiberzunge
+      o: [x, yu, zv - STREBE_VOR], u, v: NZ, lang: Y, laenge: ls, punkte: [[0, st], [0, 0], [sb, 0], [sb, st]], t, r: 1.25, in: g,
+      loecher: b.fern ? null : [[feldMitte(ls / 2, st - ZUNGE - 1.25, 26, 5)], [22, ls / 2, ls - 22].map(a => kreis(a, sb / 2, 5)), [feldMitte(ls / 2, ZUNGE + 1.25, 26, 5)]],
+    });
   }
 }
 /** Lochwinkel 1,5 mit Quadratlochung vorn, einem Fenster je HE an der Seite und Langlöchern an den Enden */
@@ -191,7 +198,7 @@ function klemmscharnier(b, d, { y, s, za, t, ax, az }) {
 /** Rahmenlose Glastür zwischen den Seitenflanschen, Band rechts: Klemmscharniere oben und unten, Schloss links auf halber Höhe. Drehachse ist der Stift der Scharniere */
 function glastuer(b, g, { B, H, k, zv, schloss, schild = 'hell', name = 'Tür' }) {
   const [rand, spalt] = M('tuerRand'), w = B - 2 * rand, h = H - 2 * k - 2 * spalt, t = M('glas'), za = 2, xs = M('schloss') - rand, ym = h / 2, [ax, az] = [M('bandStift'), za - t - 3.5];
-  const dreh = b.gruppe(name, [B / 2 - rand - ax, k + spalt, zv - 0.5 - za + az], { in: g, bewegung: { art: 'tuer', id: 'tuer', name, winkel: -110 } }), d = b.gruppe('Türblatt', [ax, 0, -az], { in: dreh });
+  const dreh = b.gruppe(name, [B / 2 - rand - ax, k + spalt, zv - 0.5 - za + az], { in: g, bewegung: { art: 'tuer', id: 'tuer', name, winkel: -96 } }), d = b.gruppe('Türblatt', [ax, 0, -az], { in: dreh });
   b.kasten('Glastür ESG 4 mm', 'glas', -w, 0, 0, h, za - t, za, { r: 4, achse: 'z', loecher: [kreis(xs, ym, 22)], in: d });
   for (const s of [1, -1]) {
     klemmscharnier(b, d, { y: s > 0 ? h : 0, s, za, t, ax, az });
@@ -202,7 +209,7 @@ function glastuer(b, g, { B, H, k, zv, schloss, schild = 'hell', name = 'Tür' }
   // Klare Türpuffer am Korpus auf der Schlossseite
   const [px, py] = M('puffer');
   for (const y of [py, H - py]) b.dreh('Türpuffer', KLAR, [[11, 1.6], [8, 1.6]], [-B / 2 + px, y, zv - 8], 'z', { in: g, still: true });
-  verschluss(b, d, -w + xs, ym, za, { schloss, schild, s: -1, innen: za - t });
+  verschluss(b, d, -w + xs, ym, za, { schloss, schild, s: -1, innen: za - t, zunge: STREBE_VOR + ZUNGE - 0.5 - t });
 }
 /** Perforierte Tür des Mini Racks, Band links wie im Katalogbild: Quadratlochung 6 im Raster 8, 52 × 93 Löcher */
 function lochtuer(b, g, { B, H, k, zv, schloss, schild = 'schwarz' }) {
@@ -219,13 +226,13 @@ function lochtuer(b, g, { B, H, k, zv, schloss, schild = 'schwarz' }) {
     teil.abw.loecher = [umkehren(kreis(xs, ym, 22)), ...Array.from({ length: nx * ny }, (_, i) => { const a = x0 + (i % nx) * teilung, c = y0 + Math.floor(i / nx) * teilung; return umkehren(rechteck(a, c, a + loch, c + loch)); })];
   }
   for (const y of [22, h - 62]) b.kasten('Scharnier', 'zink', 2, 14, y, y + 40, -14, -t, { r: 2, achse: 'y', in: d });
-  verschluss(b, d, xs, ym, 0, { schloss, schild, s: 1, innen: -t });
+  verschluss(b, d, xs, ym, 0, { schloss, schild, s: 1, innen: -t, zunge: STREBE_VOR + ZUNGE - 0.5 - t });
 }
 /** Vorreiber mit Schließung EK333 oder Griff für Profilhalbzylinder (7100010). z: Außenfläche der Tür, innen: Innenfläche, s: Richtung zur Türkante */
-function verschluss(b, d, x, y, z, { schloss, schild, s, innen }) {
+function verschluss(b, d, x, y, z, { schloss, schild, s, innen, zunge = 9.5 }) { // zunge: Abstand der Vorreiberzunge von der Innenfläche der Tür
   if (schloss === 'griff') {
     b.kasten('Griff für Profilhalbzylinder', 'schwarz', x - 17, x + 17, y - 47, y + 17, z, z + 33, { r: 7, achse: 'z', loecher: [schluesselloch(17, 45, 17, 10.4, 28, true)], in: d });
-    b.kasten('Griffgrund', 'matt', x - 12, x + 12, y - 38, y + 10, z + 0.1, z + 6, { achse: 'z', in: d, still: true });
+    b.prisma('Griffgrund', 'matt', { o: [x, y - 2, z + 0.1], t: 6, kontur: schluesselloch(0, 0, 16.8, 10.2, 27.9, true), in: d, still: true });
   } else {
     const [bw, bh, o] = schild === 'schwarz' ? M('schild') : [22, 31, 16];
     b.kasten('Schild am Schloss', schild === 'schwarz' ? 'schwarz' : 'kunststoff:#D9DCDB', x - bw / 2, x + bw / 2, y + o - bh, y + o, z + 0.05, z + 1.2, { r: 1.5, achse: 'z', in: d });
@@ -233,9 +240,9 @@ function verschluss(b, d, x, y, z, { schloss, schild, s, innen }) {
     b.dreh('Schließzylinder', 'chrom', [[13, 0.6]], [x, y, z + 12.2], 'z', { in: d, still: true });
     b.kasten('Schlüsselkanal', 'schwarz', x - 0.7, x + 0.7, y - 4, y + 4, z + 12.8, z + 12.86, { achse: 'z', in: d, still: true });
   }
-  b.zylinder('Schlosskörper', 'zink', 20, 9, [x, y, innen - 9], 'z', { in: d, still: true });
+  b.zylinder('Schlosskörper', 'zink', 20, zunge, [x, y, innen - zunge], 'z', { in: d, still: true });
   const [x0, x1] = sortiert(x - s * 8, x + s * 34);
-  b.kasten('Vorreiberzunge', 'zink', x0, x1, y - 9, y + 9, innen - 12, innen - 9.5, { r: 4, achse: 'z', in: d });
+  b.kasten('Vorreiberzunge', 'zink', x0, x1, y - 9, y + 9, innen - zunge - 2.5, innen - zunge, { r: 4, achse: 'z', in: d });
 }
 
 /* ---------- 3-teilige Box ---------- */
@@ -250,7 +257,7 @@ function wandteil(b, g, { B, H, W, zv, he }) {
   b.prisma('Rahmenblech', STOFF, { o: [-B / 2, 0, zv - 5], t, kontur: rechteck(3, 3, B - 3, H - 3, 2), loecher: [vieleck([[a + eck, a], [x1 - eck, a], [x1, a + eck], [x1, y1 - eck], [x1 - eck, y1], [a + eck, y1], [a, y1 - eck], [a, a + eck]])], blech: true, in: g });
   for (const y of [H - t, t + 7]) buerste(b, g, -bb / 2, bb / 2, zv - W + 60, zv - W + 60 + bt, y);
   b.dreh('Doppelbartschloss', 'chrom', [[24, 2], [20, 3], [9, 0.5]], [-B / 2, H / 2, zv - W + 50], '-x', { in: g });
-  for (const y of [55, H - 95]) b.zylinder('Scharnier', 'zink', 9, 40, [B / 2 - 6, y, zv - 1], 'y', { in: g });
+  for (const y of [55, H - 95]) b.zylinder('Scharnier', 'zink', 7, 40, [B / 2 + 3.5, y, zv - 0.75], 'y', { in: g }); // Drehachse außen an der Ecke, sonst stößt der Korpus beim Schwenken an
 }
 
 /* ---------- NT Box Slimline ---------- */
@@ -295,11 +302,11 @@ function winkeltuer(b, g, { B, T, h, y, fest, o }) {
   // Die Ecke ist gekantet: das Seitenblech trägt die Biegung, die Rückseite schließt stumpf an
   const loch = b.fern ? [] : reihe(n, bh - 36, h / 2 - (n - 1) * st / 2, 0, st, (a, c) => langloch(a, c, sl, sb)), xs = 48, ym = h / 2; // Schloss neben dem 40 mm breiten Flansch der Montageseite, die Zunge greift dahinter
   b.wanne('Winkeltür Seite', STOFF, { b: w, h, t, r: 1.25, kanten: { links: [10], rechts: [16], oben: [14], unten: [14] }, in: seite });
-  b.wanne('Winkeltür Rückseite', STOFF, { b: bh - 16.6, h, t, r: 1.25, kanten: { links: [9] }, loecher: [kreis(xs, ym, 22), ...loch], in: hinten });
+  b.wanne('Winkeltür Rückseite', STOFF, { b: bh - 16.6, h, t, r: 1.25, loecher: [kreis(xs, ym, 22), ...loch], in: hinten }); // glatt neben der Fuge, sie liegt auf dem Flansch der Montageseite
   for (const yy of [0, h - t]) b.kasten('Winkeltür Rückseite', STOFF, 44, bh - 18, yy, yy + t, -t - 12.6, -t, { in: hinten });
   verschluss(b, hinten, xs, ym, 0, { schloss: 'vorreiber', schild: 'schwarz', s: -1, innen: -t });
   for (const yy of [40, h - 70]) b.zylinder('Scharnierstift', 'zink', 7, 30, [5, yy, -5], 'y', { in: d, still: true });
-  if (o.luefter) luefter(b, d, [66, h * 0.72, -w + t + 0.6], '-z', 120, 20);
+  if (o.luefter) luefter(b, d, [66, h * 0.72, -w + t + 4], '-z', 120, 20);
   if (!b.fern) b.rohr('Erdungsleitung', 'kabel:#8DB62A', 3.6, [[30, 40, -4 - t], [40, 26, -40], [60, 22, -80], [30, 30, -110], [6, 40, -120]], { ecke: 14, in: d, still: true });
 }
 /** Kleiner Kabelabfangwinkel mit Kamm hinten oben an der Montageseite */

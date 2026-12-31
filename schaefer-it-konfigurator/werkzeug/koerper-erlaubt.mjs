@@ -12,6 +12,8 @@ export const ERLAUBT = [
   { a: LEITUNG, b: ARMATUR, achse: true, grund: 'Rohr sitzt in der Armatur' },
   { a: LEITUNG, b: LEITUNG, achse: true, grund: 'Rohrverbindung oder Abzweig' },
   { a: /^Kernrohr$/, b: /^Lamellenpaket$/, bis: 6, grund: 'Rohre gehen durch die Lamellen' },
+  { a: /^Drehstift$/, b: /^Lagerblech$/, bis: 1.5, grund: 'Stift dreht im Lagerblech' },
+  { a: /Spindel/, b: /^(Boden|Sockelblende.*)$/, bis: 1.6, grund: 'Spindel im Gewinde' },
   { a: /^Schutzgitter$/, b: /^Schutzgitter$/, achse: true, grund: 'verschweißte Gitterstäbe' },
   { a: /^Türdichtung/, b: /^(Pfosten|Holm)/, bis: 1.5, grund: 'Dichtung liegt gepresst am Rahmen an' },
   { a: /^Zahnscheibe$/, b: /^Schließstange/, bis: 3.2, grund: 'Zahnscheibe greift in die Zahnung der Stange' },

@@ -45,7 +45,7 @@ export function reserveRegeln(p, raum) {
     }));
   }
 
-  const last = k.kw - k.eigenWatt / 1000;
+  const last = (k.watt - k.eigenWatt) / 1000;   // ganze Wärme samt USV, ohne Schränke mit eigener Kühlung
   if (k.kuehlung > 0 && last > 0) {
     const frei = 1 - last / k.kuehlung;
     const jahre = jahreBis(last, k.kuehlung, w);
@@ -53,7 +53,7 @@ export function reserveRegeln(p, raum) {
     aus.push(hinweis('reservekuehlung', frei < 0 ? 'info' : zuFrueh ? 'warnung' : frei < soll ? 'info' : 'ok', 'Reserve bei der Kühlung', {
       wert: prozent(Math.max(0, frei)),
       text: frei < 0 ? 'Schon heute reicht die Kühlung nicht.' : zuFrueh ? `Wächst die Last um ${de(w, 1)} % im Jahr, reicht die Kühlung nur ${jahre < 1 ? 'noch wenige Monate' : `etwa ${de(Math.floor(jahre))} ${Math.floor(jahre) === 1 ? 'Jahr' : 'Jahre'}`}. Geplant sind ${de(g.jahre)} Jahre.` : `${kw(k.kuehlung - last)} mehr sind möglich, wenn alle Kühler laufen.`,
-      rechnung: [['Kühlleistung', kw(k.kuehlung)], ['Wärme der Geräte', kw(last)], ['Reserve', `${prozent(Math.max(0, frei))}, gewünscht ${prozent(soll)}`], ...(w > 0 ? [['Wachstum', `${de(w, 1)} % im Jahr`], ['Reicht für', jahre > 50 ? 'über 50 Jahre' : `${de(jahre, 1)} Jahre`]] : [])],
+      rechnung: [['Kühlleistung', kw(k.kuehlung)], ['Wärme im Raum', kw(last)], ['Reserve', `${prozent(Math.max(0, frei))}, gewünscht ${prozent(soll)}`], ...(w > 0 ? [['Wachstum', `${de(w, 1)} % im Jahr`], ['Reicht für', jahre > 50 ? 'über 50 Jahre' : `${de(jahre, 1)} Jahre`]] : [])],
     }));
   }
   return aus;

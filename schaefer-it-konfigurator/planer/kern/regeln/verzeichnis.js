@@ -59,10 +59,19 @@ export const REGELN_VERZEICHNIS = {
   strom: { name: 'Strom je Schrank', bereich: 'strom', quelle: 'Katalog IT Power, Leistung der Geräte: Richtwerte', erklaerung: 'Jeder Schrank hat zwei PDUs. Fällt eine aus, muss die andere alle Geräte allein versorgen, auch je Phase und Dosengruppe.' },
   pdu: { name: 'Steckdosenleisten', bereich: 'strom', quelle: 'Katalog IT Power', erklaerung: 'Geräte im Schrank brauchen Steckdosen. Ohne PDU ist die Stromversorgung noch nicht geplant.' },
   usv: { name: 'USV', bereich: 'strom', quelle: 'Leistungsmodule der geplanten USV-Schränke', erklaerung: 'Die USV hält die Technik bei Stromausfall am Laufen. Sie muss mindestens die ganze Last tragen.' },
+  'strom-verteilung': { name: 'Stromverteilung', bereich: 'strom', quelle: 'DIN VDE 0100-430: Betriebsstrom höchstens so groß wie die Sicherung', erklaerung: 'Verteilung, Zuleitung und USV müssen die ganze Last tragen, auch wenn einer der beiden Stromwege ausfällt.' },
+  'strom-weg-b': { name: 'Zweiter Stromweg', bereich: 'strom', quelle: 'Aufbau mit den Wegen A und B, Bereich Strom', erklaerung: 'Mit zwei getrennten Zuleitungen läuft die Technik weiter, wenn eine ausfällt oder gewartet wird.' },
+  'strom-ein-weg': { name: 'Netzteile im OCP Rack', bereich: 'strom', quelle: 'Katalog IT Rack, OCP Rack: Leistung der Powershelves', erklaerung: 'Im OCP Rack versorgen Powershelves alle Geräte. Fällt ein Stromweg aus, müssen die übrigen reichen.' },
+  'strom-ein-netzteil': { name: 'Geräte mit einem Netzteil', bereich: 'strom', quelle: 'Ausstattung der Geräte: Richtwerte (docs/GERAETE.md)', erklaerung: 'Ein Gerät mit nur einem Netzteil hängt an nur einem Stromweg.' },
+  'strom-schieflast': { name: 'Verteilung auf die Phasen', bereich: 'strom', quelle: 'Annahme: Hinweis ab 20 %', erklaerung: 'Drehstrom hat drei Phasen. Sind sie ähnlich belastet, bleibt überall Reserve.' },
+  'strom-autonomie': { name: 'Batteriezeit der USV', bereich: 'strom', quelle: 'Näherung, Kapazität je Modul ist eine Annahme', erklaerung: 'So lange läuft die Technik ohne Netz weiter. Die Zeit muss reichen, um sie sauber herunterzufahren oder bis der Generator läuft.' },
+  'strom-leitung': { name: 'Zuleitungen', bereich: 'strom', quelle: 'DIN VDE 0298-4', erklaerung: 'Je länger ein Kabel und je höher der Strom, desto dicker muss es sein.' },
+  'strom-gesetz': { name: 'Energieeffizienzgesetz', bereich: 'strom', quelle: 'Energieeffizienzgesetz', erklaerung: 'Ab einer bestimmten Anschlussleistung gelten Vorgaben zu Energieverbrauch und Abwärme.' },
 
   /* ---------- Kühlung ---------- */
   kuehlung: { name: 'Kühlleistung', bereich: 'kuehlung', quelle: 'Kataloge und Datenblätter der Kühler, Betriebspunkt 38 °C Rückluft', erklaerung: 'Fast der ganze Strom wird zu Wärme. Die Kühler müssen sie abführen, am besten auch dann, wenn einer ausfällt.' },
   wasser: { name: 'Kaltwasser und Kältemittel', bereich: 'kuehlung', quelle: 'Datenblätter der Kühler, R32: DIN EN 378 [25] [27]', erklaerung: 'Rohre für Kaltwasser oder Kältemittel laufen im Doppelboden. Er muss dafür hoch genug sein.' },
+  betriebsgrenzen: { name: 'Betriebsgrenzen der Kühlung', bereich: 'kuehlung', quelle: 'Bedienungsanleitungen SideCooler, Katalog IT Cooling S. 67 bis 71', erklaerung: 'Jeder Kühler arbeitet nur in einem bestimmten Bereich. Ist das Wasser zu warm oder die Zuluft zu kalt, erreicht er seine Leistung nicht.' },
   ausfall: { name: 'Ausfall eines Kühlers', bereich: 'kuehlung', quelle: 'Schnellrechnung, Grenze 32 °C nach ASHRAE TC 9.9', erklaerung: 'Fällt ein Kühler aus, wird es wärmer. Die Zeit bis 32 °C zeigt, wie schnell jemand reagieren muss.' },
   ausfallstrom: { name: 'Stromausfall der Kühlung', bereich: 'kuehlung', quelle: 'Schnellrechnung, Grenze 32 °C nach ASHRAE TC 9.9', erklaerung: 'Laufen die Server über die USV weiter, die Kühler aber nicht, wird es in kurzer Zeit zu warm.' },
 
@@ -75,6 +84,9 @@ export const REGELN_VERZEICHNIS = {
 
   /* ---------- Kabel und Höhe ---------- */
   hoehe: { name: 'Kabel und Höhe', bereich: 'kabel', quelle: 'Maße der Schränke, Trassen und Rohre', erklaerung: 'Über den Schränken liegen Trassen, Rohre und das Dach der Einhausung. Alles zusammen muss unter die Decke passen.' },
+
+  'kabel-trasse': { name: 'Füllung der Kabelwege', bereich: 'kabel', quelle: 'Platzbedarf je Kabel und 30 % Reserve (Leitfaden für Kabeltragsysteme)', erklaerung: 'Volle Rinnen lassen keinen Platz für neue Kabel, und Stromkabel werden darin zu warm.' },
+  'kabel-ports': { name: 'Datenanschlüsse', bereich: 'kabel', quelle: 'Anschlüsse der Geräte: Richtwerte (docs/GERAETE.md)', erklaerung: 'Jedes Gerät mit Netzwerk braucht einen freien Anschluss an einem Switch.' },
 
   /* ---------- Sicherheit ---------- */
   kippen: { name: 'Kippgefahr', bereich: 'sicherheit', quelle: 'Eigene Rechnung, Sicherheit ist eine Annahme', erklaerung: 'Zieht jemand ein schweres Gerät ganz heraus, kann ein einzelner, leichter Schrank nach vorn kippen. In einer Reihe halten sich die Schränke gegenseitig.' },
@@ -93,6 +105,8 @@ export const REGELN_VERZEICHNIS = {
   bestueckung: { name: 'Geräte im Schrank', bereich: 'angebot', quelle: 'Maße der Schränke und Geräte', erklaerung: 'Nach einem Umbau kann ein Gerät zu tief sein oder keinen Platz mehr haben. Es wird dann nicht gezeichnet und nicht mitgerechnet.' },
   pdumontage: { name: 'Montage der PDUs', bereich: 'angebot', quelle: 'Katalog IT Power S. 39, Stückliste der Produkte', erklaerung: 'Zu jeder senkrechten PDU gehört ein Montageset, sonst lässt sie sich nicht befestigen.' },
   leckage: { name: 'Leckagemeldung', bereich: 'angebot', quelle: 'Bedienungsanleitung SideCooler CW S. 25 und 36', erklaerung: 'Wo Wasser neben Servern fließt, soll ein Sensor eine undichte Stelle sofort melden. Der SideCooler hat einen eingebaut, das Monitoring gibt die Meldung weiter.' },
+  zutritt: { name: 'Steuergeräte für den Zutritt', bereich: 'angebot', quelle: 'Katalog IT Security S. 12 bis 17', erklaerung: 'Elektronische Griffe, die mit einem Zutrittssystem verbunden sind, brauchen Steuergeräte und Netzteile.' },
+  angebotsluecken: { name: 'Lücken im Angebot', bereich: 'angebot', quelle: 'Stückliste des Projekts', erklaerung: 'Der Bereich Angebot nennt, was in der Stückliste noch fehlt oder zu klären ist.' },
   aufgestellt: { name: 'Nicht aufgestellte Schränke', bereich: 'angebot', quelle: 'Planung', erklaerung: 'Diese Schränke sind geplant, stehen aber in keinem Raum. Sie fehlen deshalb im Angebot.' },
   varianten: { name: 'Varianten', bereich: 'angebot', quelle: 'Planung', erklaerung: 'Varianten desselben Raums sind Alternativen. Nur eine davon gehört ins Angebot.' },
 };
@@ -105,6 +119,8 @@ const ZUORDNUNG = [
 ];
 export function regelZu(id) {
   if (REGELN_VERZEICHNIS[id]) return id;
+  const genau = Object.keys(REGELN_VERZEICHNIS).find(k => k.includes('-') && id.startsWith(`${k}-`));
+  if (genau) return genau;
   const z = ZUORDNUNG.find(([anfang]) => id === anfang || id.startsWith(`${anfang}-`));
   if (z) return z[1];
   return id.split('-')[0] in REGELN_VERZEICHNIS ? id.split('-')[0] : 'aufstellung';
